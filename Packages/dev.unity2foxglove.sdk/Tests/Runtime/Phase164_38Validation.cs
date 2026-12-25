@@ -61,38 +61,106 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string SourceFunction(string source, string signature)
         {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
+            var lines = source.Replace("\r\n", "\n").Split('\n');
+            var startLine = -1;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (LineContainsToken(lines[i], signature))
+                {
+                    startLine = i;
+                    break;
+                }
+            }
+            if (startLine < 0)
                 throw new Exception("[FAIL] missing function: " + signature);
 
-            var next = source.IndexOf("\nfunction ", start + signature.Length, StringComparison.Ordinal);
-            var nextExport = source.IndexOf("\nexport function ", start + signature.Length, StringComparison.Ordinal);
-            if (next < 0 || (nextExport >= 0 && nextExport < next))
-                next = nextExport;
-            return next < 0 ? source.Substring(start) : source.Substring(start, next - start);
+            var endLine = lines.Length;
+            for (var i = startLine + 1; i < lines.Length; i++)
+            {
+                if (LineHasPrefix(lines[i], "function ") || LineHasPrefix(lines[i], "export function "))
+                {
+                    endLine = i;
+                    break;
+                }
+            }
+            return string.Join("\n", lines, startLine, endLine - startLine);
         }
 
         private static string Slice(string source, string startToken, string endToken)
         {
-            var start = source.IndexOf(startToken, StringComparison.Ordinal);
-            if (start < 0)
+            var lines = source.Replace("\r\n", "\n").Split('\n');
+            var startLine = -1;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (LineContainsToken(lines[i], startToken))
+                {
+                    startLine = i;
+                    break;
+                }
+            }
+            if (startLine < 0)
                 throw new Exception("[FAIL] missing start token: " + startToken);
-            var end = source.IndexOf(endToken, start + startToken.Length, StringComparison.Ordinal);
-            if (end < 0)
+
+            var endLine = -1;
+            for (var i = startLine + 1; i < lines.Length; i++)
+            {
+                if (LineContainsToken(lines[i], endToken))
+                {
+                    endLine = i;
+                    break;
+                }
+            }
+            if (endLine < 0)
                 throw new Exception("[FAIL] missing end token: " + endToken);
-            return source.Substring(start, end - start);
+
+            return string.Join("\n", lines, startLine, endLine - startLine);
         }
 
         private static string ExtractReturnedObjectLiteral(string source)
         {
-            var returnIndex = source.IndexOf("return {", StringComparison.Ordinal);
-            if (returnIndex < 0)
+            var lines = source.Replace("\r\n", "\n").Split('\n');
+            var returnLine = -1;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (LineContainsToken(lines[i], "return {"))
+                {
+                    returnLine = i;
+                    break;
+                }
+            }
+            if (returnLine < 0)
                 throw new Exception("[FAIL] missing returned follow payload object");
-            var openBrace = source.IndexOf('{', returnIndex);
-            var closeBrace = FindMatchingBrace(source, openBrace);
+            var joined = string.Join("\n", lines, returnLine, lines.Length - returnLine);
+            var openBrace = -1;
+            for (var i = 0; i < joined.Length; i++)
+            {
+                if (joined[i] == '{')
+                {
+                    openBrace = i;
+                    break;
+                }
+            }
+            var closeBrace = openBrace >= 0 ? FindMatchingBrace(joined, openBrace) : -1;
             if (closeBrace < 0)
                 throw new Exception("[FAIL] unterminated returned follow payload object");
-            return source.Substring(openBrace, closeBrace - openBrace + 1);
+            return joined.Substring(openBrace, closeBrace - openBrace + 1);
+        }
+
+        private static bool LineHasPrefix(string line, string prefix)
+            => line.Length >= prefix.Length
+               && string.Equals(line.Substring(0, prefix.Length), prefix, StringComparison.Ordinal);
+
+        private static bool LineContainsToken(string line, string token)
+        {
+            if (token.Length == 0 || line.Length < token.Length)
+                return false;
+            var limit = line.Length - token.Length;
+            for (var i = 0; i <= limit; i++)
+            {
+                if (string.Equals(line.Substring(i, token.Length), token, StringComparison.Ordinal))
+                    return true;
+            }
+            return false;
         }
 
         private static int FindMatchingBrace(string source, int openBrace)

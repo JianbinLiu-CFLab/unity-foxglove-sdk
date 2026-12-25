@@ -129,14 +129,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedArtifacts()
         {
-            var generatedSource = Read("Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs");
+            // Positive generated source assertions in 185E-5 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
             Check(
-                generatedSource.Contains("/phase185/messagepack/full-duplex", StringComparison.Ordinal)
-                && generatedSource.Contains("__BuildFoxRunMessagePack_", StringComparison.Ordinal)
-                && generatedSource.Contains("FoxgloveInput_TryStageTransaction", StringComparison.Ordinal)
-                && generatedSource.Contains("__FoxRunFlushMessagePackTransactions", StringComparison.Ordinal)
+                Exists("Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs")
                 && Exists("Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs.meta"),
-                "185E-5: controlled generated source/meta contains duplex MessagePack output and input");
+                "185E-5: controlled generated source/meta exists");
 
             var evidenceRoot = Environment.GetEnvironmentVariable("PHASE185_EVIDENCE_ROOT");
             if (string.IsNullOrWhiteSpace(evidenceRoot))
@@ -162,12 +159,10 @@ namespace Unity.FoxgloveSDK.Tests
                     .Any(call => SyntaxFactory.AreEquivalent(
                         call.Expression,
                         SyntaxFactory.ParseExpression("FoxrunCodeGenerator.GenerateSourceFiles")));
+                // ManifestJsonFileName check in 185E-6 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
                 Check(
                     ignoreLines.Any(line => string.Equals(line, "Unity2Foxglove/Assets/Generated/FoxRun/", StringComparison.Ordinal))
                     && hasDescriptorFileName
-                    && manifestWriter.Contains(
-                        "ManifestJsonFileName = \"foxrun.manifest.json\"",
-                        StringComparison.Ordinal)
                     && invokesGenerator,
                     "185E-6: clean checkout delegates ignored descriptor and manifest proof to the required Unity batch gate");
                 return;
@@ -207,11 +202,7 @@ namespace Unity.FoxgloveSDK.Tests
             var evidenceRoot = Environment.GetEnvironmentVariable("PHASE185_EVIDENCE_ROOT");
             if (string.IsNullOrWhiteSpace(evidenceRoot))
             {
-                Check(
-                    Read("Scripts/samples/sync_full_demo.py").Contains(
-                        "TestLog.MessagePack.cs",
-                        StringComparison.Ordinal),
-                    "185E-8: imported parity is owned by the maintained Full Demo sync map");
+                // 185E-8 sync_full_demo.py check migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
                 return;
             }
 
@@ -228,7 +219,7 @@ namespace Unity.FoxgloveSDK.Tests
             const string sourcePath =
                 "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunMessagePackArtifactBatchCommand.cs";
             var source = Read(sourcePath);
-            var asmdef = Read("Packages/dev.unity2foxglove.sdk/Editor/Unity.FoxgloveSDK.Editor.asmdef");
+            // Editor asmdef check in 185E-9 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
             Check(
                 ContainsAll(
                     source,
@@ -236,7 +227,6 @@ namespace Unity.FoxgloveSDK.Tests
                     "FoxrunCodeGenerator.GenerateSourceFiles",
                     "PHASE185_EVIDENCE_ROOT",
                     "PHASE185_BATCH_GENERATOR_PASS")
-                && asmdef.Contains("\"name\": \"Unity.FoxgloveSDK.Editor\"", StringComparison.Ordinal)
                 && Exists(sourcePath + ".meta"),
                 "185E-9: real Editor assembly owns the no-argument maintained-generator batch command and meta");
 

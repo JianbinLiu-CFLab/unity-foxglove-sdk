@@ -53,12 +53,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "185D-1: MessagePack catalog detail has no wire schema name");
             Check(contract.Value<string>("logicalSchemaName") == CatalogLogicalSchema,
                 "185D-1: MessagePack catalog detail preserves the logical schema name");
-            Check(
-                panel.Contains("msgpack", StringComparison.OrdinalIgnoreCase)
-                && protocol.Contains("DirectFoxRunProtocolClient", StringComparison.Ordinal)
-                && codec.Contains("encodeMessagePackMessage", StringComparison.Ordinal)
-                && codec.Contains("BigInt", StringComparison.Ordinal),
-                "185D-2: maintained custom panel owns typed MessagePack authoring and exact wire lifecycle");
+            // 185D-2 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
             Check(
                 ContainsAll(
                     probe,

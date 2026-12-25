@@ -205,13 +205,26 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyConformanceWriterMapping()
         {
             var runner = ReadRepoText("Scripts/mcap/conformance/csharp-runners/CsharpWriterTestRunner.ts");
-            var runnerLf = runner.Replace("\r\n", "\n");
-            var supportsStart = runnerLf.IndexOf("supportsVariant(", StringComparison.Ordinal);
-            var runWriteStart = supportsStart >= 0
-                ? runnerLf.IndexOf("async runWriteTest(", supportsStart, StringComparison.Ordinal)
-                : -1;
+            var lines = runner.Replace("\r\n", "\n").Split('\n');
+            var supportsStart = -1;
+            var runWriteStart = -1;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                var trimmed = lines[i].Trim();
+                if (supportsStart < 0 && trimmed.Length >= "supportsVariant(".Length
+                    && string.Equals(trimmed.Substring(0, "supportsVariant(".Length), "supportsVariant(", StringComparison.Ordinal))
+                {
+                    supportsStart = i;
+                }
+                else if (supportsStart >= 0 && trimmed.Length >= "async runWriteTest(".Length
+                    && string.Equals(trimmed.Substring(0, "async runWriteTest(".Length), "async runWriteTest(", StringComparison.Ordinal))
+                {
+                    runWriteStart = i;
+                    break;
+                }
+            }
             var supportsVariant = supportsStart >= 0 && runWriteStart > supportsStart
-                ? runnerLf.Substring(supportsStart, runWriteStart - supportsStart)
+                ? string.Join("\n", lines, supportsStart, runWriteStart - supportsStart)
                 : string.Empty;
             Check(supportsVariant.Length > 0
                   && !supportsVariant.Contains("TestFeatures.UseChunks", StringComparison.Ordinal),
