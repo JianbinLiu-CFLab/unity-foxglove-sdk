@@ -25,7 +25,7 @@ Publishes a Transform's position and rotation to `world/<entity>`.
 |-------|-------------|
 | Target | Transform to publish. Empty = self |
 | Entity Path | Custom path. Empty = auto from GameObject |
-| Publish Rate Source | Follow the Manager's rate (default for new components) or use this component's own rate |
+| Publish Rate Source | Follow the Manager's rate (default for components added in the Editor) or use this component's own rate (default for components added by a script at runtime) |
 | Publish Rate Hz | 0 = every frame, 10 = 10 Hz |
 
 ## RerunScalarPublisher

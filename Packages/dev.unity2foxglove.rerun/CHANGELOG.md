@@ -13,7 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - `Recording Directory` and `Recording Prefix` on `RerunManager`. Every file name
   contains the UTC start time, so recordings no longer overwrite each other.
 - `Default Publish Rate Hz` on `RerunManager` and `Publish Rate Source` on
-  publishers. New publishers follow the Manager.
+  publishers. Publishers added in the Editor follow the Manager. Publishers a script
+  adds at runtime use their own rate until `PublishRateSource` is `UseManagerDefault`.
 - `Reconnect` on `RerunManager`, `LastError` and `GetRecordingDiagnostics()`.
 - `log_tick` and `source_time` timelines. Rows logged in the same frame share
   their `source_time`.

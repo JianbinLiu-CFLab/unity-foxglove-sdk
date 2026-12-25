@@ -24,7 +24,7 @@ Publisher 组件让你通过 Unity Inspector 录制 Rerun 数据——无需编�
 |------|------|
 | Target | 要发布的 Transform。为空时使用自身 |
 | Entity Path | 自定义路径。为空时自动从 GameObject 生成 |
-| Publish Rate Source | 跟随 Manager 的频率（新加组件的默认值），或使用本组件自己的频率 |
+| Publish Rate Source | 跟随 Manager 的频率（在编辑器里添加的组件默认如此），或使用本组件自己的频率（运行时由脚本添加的组件默认如此） |
 | Publish Rate Hz | 0 = 每帧，10 = 10 Hz |
 
 ## RerunScalarPublisher
