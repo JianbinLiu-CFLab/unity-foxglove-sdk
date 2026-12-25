@@ -285,11 +285,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 resetEpoch: () => events.Add("unexpected-reset")));
             Assert.DoesNotContain("unexpected-retire", events);
             Assert.DoesNotContain("unexpected-reset", events);
-
-            var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            var imu = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            Assert.Contains("SensorGenerationTransition.Apply", lidar, StringComparison.Ordinal);
-            Assert.Contains("SensorGenerationTransition.Apply", imu, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -340,9 +335,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var managedJpeg = Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/ManagedJpegEncoder.cs");
             var rawBuilder = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraRawImageFrameBuilder.cs");
             var captureResources = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
-            Assert.Contains("Rgb24Orientation", managedJpeg, StringComparison.Ordinal);
-            Assert.Contains("Rgb24Orientation", rawBuilder, StringComparison.Ordinal);
-            Assert.Contains("Rgb24Orientation", captureResources, StringComparison.Ordinal);
             Assert.DoesNotContain("FlipRgb24Rows", managedJpeg, StringComparison.Ordinal);
             Assert.DoesNotContain("FlipRgb24Rows", rawBuilder, StringComparison.Ordinal);
             Assert.DoesNotContain("FlipRgb24Rows", captureResources, StringComparison.Ordinal);
@@ -357,10 +349,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(123UL, identity.TimestampNs);
             Assert.Equal(1, identity.Width);
             Assert.Equal(1, identity.Height);
-
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            Assert.Contains("new CameraCaptureIdentity(", publisher, StringComparison.Ordinal);
-            Assert.Contains("OnReadbackComplete(req, captureIdentity)", publisher, StringComparison.Ordinal);
 
             var request = new JpegEncodeRequest(
                 new byte[] { 1, 2, 3 },

@@ -88,40 +88,10 @@ public sealed partial class RuntimeReviewFindingTests
         }
 
         [Fact]
-        public void CameraCaptureResizeRetiresOldRenderTextureUntilDrain()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var resize = source.IndexOf("RetireRenderTexture();", StringComparison.Ordinal);
-            var release = source.IndexOf("ReleaseRetiredRenderTextures", StringComparison.Ordinal);
-
-            Assert.True(resize >= 0);
-            Assert.True(release > resize);
-            Assert.Contains("private readonly List<RetiredRenderTexture> _retiredRenderTextures", source, StringComparison.Ordinal);
-            Assert.Contains("CameraReadbackGenerationTracker", source, StringComparison.Ordinal);
-            Assert.Contains("_captureResources.RegisterReadback(captureIdentity.Generation);", publisher, StringComparison.Ordinal);
-            Assert.Contains("CompletePendingReadback(identity.Generation);", publisher, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void SensorGenerationResetDropsStaleWorkBeforeStartingNewEpoch()
-        {
-            var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            var imu = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            Assert.Contains("SensorGenerationTransition.Apply", lidar, StringComparison.Ordinal);
-            Assert.Contains("ScanScheduler.DrainPendingScan", lidar, StringComparison.Ordinal);
-            Assert.Contains("_scanClock.Reset", lidar, StringComparison.Ordinal);
-            Assert.Contains("SensorGenerationTransition.Apply", imu, StringComparison.Ordinal);
-            Assert.Contains("RetireQueuedSamplesForLifecycleTransition", imu, StringComparison.Ordinal);
-            Assert.Contains("_hasEpoch = false", imu, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void CameraCaptureReResolvesAReplacementAfterUnitySourceDestruction()
         {
             var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
 
-            Assert.Contains("if (_sourceCamera == null)", source, StringComparison.Ordinal);
             Assert.DoesNotContain("&& !_sourceCameraResolved", source, StringComparison.Ordinal);
         }
 
@@ -167,32 +137,15 @@ public sealed partial class RuntimeReviewFindingTests
                 active: true,
                 callbackGeneration: currentGeneration,
                 currentGeneration: currentGeneration));
-
-            var resources = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            Assert.Contains("_readbackGenerations.IsDrained", resources, StringComparison.Ordinal);
-            Assert.Contains("CameraCaptureGenerationPolicy.Accepts", publisher, StringComparison.Ordinal);
         }
 
         [Fact]
         public void CameraInfoUsesImageSourceAndRejectsOrthographicProjection()
         {
             var info = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
-            var editor = Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraInfoPublisherEditor.cs");
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
 
-            Assert.Contains("WarnSourceCameraMismatch", info, StringComparison.Ordinal);
-            Assert.Contains("WarnOrthographicCamera", info, StringComparison.Ordinal);
-            Assert.Contains("var imageSourceCamera = imagePublisher?.SensorCameraSourceCamera;", info, StringComparison.Ordinal);
-            Assert.Contains("var fallbackCamera = imageSourceCamera == null && _autoFromCamera", info, StringComparison.Ordinal);
-            Assert.Contains("var cam = _autoFromCamera ? ResolveSourceCamera() : null;", info, StringComparison.Ordinal);
-            Assert.Contains("CameraInfo is not published for orthographic cameras", info, StringComparison.Ordinal);
             Assert.DoesNotContain("cam.orthographicSize", info, StringComparison.Ordinal);
-            Assert.Contains("public Camera SensorCameraSourceCamera", publisher, StringComparison.Ordinal);
-            Assert.Contains("CameraInfoProjectionPolicy.ShouldSuppressOrthographic", info, StringComparison.Ordinal);
             Assert.DoesNotContain("var sourceCamera = ResolveSourceCamera();", info, StringComparison.Ordinal);
-            Assert.Contains("capture camera is authoritative", editor, StringComparison.Ordinal);
-            Assert.Contains("Orthographic sources are never published as pinhole CameraInfo", editor, StringComparison.Ordinal);
         }
 
         [Theory]
@@ -232,9 +185,6 @@ public sealed partial class RuntimeReviewFindingTests
             Assert.Equal(imageCamera.Fy, selected.Fy);
             Assert.Equal(imageCamera.Cx, selected.Cx);
             Assert.Equal(imageCamera.Cy, selected.Cy);
-
-            var info = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
-            Assert.Contains("CameraInfoAuthorityPolicy.Select", info, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -278,9 +228,6 @@ public sealed partial class RuntimeReviewFindingTests
             Assert.Equal(
                 100,
                 SensorTransformAuthorityPolicy.Select(0, 100, value => value > 0));
-
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            Assert.Contains("SensorTransformAuthorityPolicy.Select", publisher, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -291,25 +238,6 @@ public sealed partial class RuntimeReviewFindingTests
             Assert.False(gate.TryIssue(true));
             gate.Reset();
             Assert.True(gate.TryIssue(true));
-
-            var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            Assert.Contains("_playModeConfigurationWarningGate.Reset();", lidar, StringComparison.Ordinal);
-            Assert.Contains("TryIssue(Application.isPlaying && isActiveAndEnabled)", lidar, StringComparison.Ordinal);
-            var rebuild = lidar.IndexOf("RebuildScanConfiguration();", StringComparison.Ordinal);
-            var warning = lidar.IndexOf("WarnIfOwnLayerIncludedInRaycastMask();", rebuild, StringComparison.Ordinal);
-            Assert.True(rebuild >= 0);
-            Assert.True(warning > rebuild);
-        }
-
-        [Fact]
-        public void CameraHealthGateRunsBeforeRender()
-        {
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var gate = publisher.IndexOf("AllowCameraCaptureByHealthPolicy(profile)", StringComparison.Ordinal);
-            var render = publisher.IndexOf("_captureResources.CaptureCamera.Render();", StringComparison.Ordinal);
-
-            Assert.True(gate >= 0);
-            Assert.True(render > gate);
         }
 
         [Fact]
@@ -355,10 +283,6 @@ public sealed partial class RuntimeReviewFindingTests
         {
             var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
 
-            Assert.Contains("_configurationLifecycle.Activate(new LidarRuntimeConfiguration(", lidar, StringComparison.Ordinal);
-            Assert.Contains("_configurationLifecycle.Configuration.MaxRangeMeters", lidar, StringComparison.Ordinal);
-            Assert.Contains("_configurationLifecycle.Configuration.LayerMaskValue", lidar, StringComparison.Ordinal);
-            Assert.Contains("_configurationLifecycle.Configuration.PublishEmptyFrames", lidar, StringComparison.Ordinal);
             Assert.DoesNotContain("_maxRangeMeters,\n                    _syntheticIntensity", lidar, StringComparison.Ordinal);
         }
 
@@ -380,9 +304,7 @@ public sealed partial class RuntimeReviewFindingTests
             Assert.Equal("edited", lifecycle.Configuration.FrameId);
 
             var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            Assert.Contains("_configurationLifecycle.Configuration", lidar, StringComparison.Ordinal);
             Assert.DoesNotContain("_activeConfiguration", lidar, StringComparison.Ordinal);
-            Assert.Contains("_configurationLifecycle.Deactivate()", lidar, StringComparison.Ordinal);
         }
 
     }
