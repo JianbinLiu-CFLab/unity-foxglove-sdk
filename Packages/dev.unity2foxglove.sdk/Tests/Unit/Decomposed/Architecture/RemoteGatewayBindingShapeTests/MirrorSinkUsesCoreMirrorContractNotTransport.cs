@@ -26,25 +26,8 @@ public sealed partial class RemoteGatewayBindingShapeTests
         {
             var source = Text(RuntimeRoot + "/RemoteGatewayMirrorSink.cs");
 
-            Assert.Contains("IFoxgloveMirrorSink", source, StringComparison.Ordinal);
-            Assert.Contains("RemoteGatewayChannelRegistry", source, StringComparison.Ordinal);
-            Assert.Contains("HasChannelDemand", source, StringComparison.Ordinal);
-            Assert.Contains("RegisterChannel", source, StringComparison.Ordinal);
-            Assert.Contains("Publish(", source, StringComparison.Ordinal);
-            Assert.Contains("MirroredMessageCount", source, StringComparison.Ordinal);
-            Assert.Contains("DroppedMessageCount", source, StringComparison.Ordinal);
             Assert.DoesNotContain("IFoxgloveTransport", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Process.Start", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ManagerPublishingImportsCoreMirrorContractNamespace()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-
-            Assert.Contains("using Unity.FoxgloveSDK.Core;", source, StringComparison.Ordinal);
-            Assert.Contains("public void SetMirrorSink(IFoxgloveMirrorSink sink)", source, StringComparison.Ordinal);
-            Assert.Contains("public IFoxgloveMirrorSink GetMirrorSink()", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -52,14 +35,6 @@ public sealed partial class RemoteGatewayBindingShapeTests
         {
             var source = Text(RuntimeRoot + "/RemoteGatewayChannelRegistry.cs");
 
-            Assert.Contains("RemoteGatewayNativeMethods.RawChannelCreate", source, StringComparison.Ordinal);
-            Assert.Contains("RemoteGatewayNativeMethods.ChannelLog", source, StringComparison.Ordinal);
-            Assert.Contains("RemoteGatewayNativeMethods.ChannelClose", source, StringComparison.Ordinal);
-            Assert.Contains("RemoteGatewayNativeMethods.ChannelFree", source, StringComparison.Ordinal);
-            Assert.Contains("GatewaySinkId", source, StringComparison.Ordinal);
-            Assert.Contains("Convert.FromBase64String", source, StringComparison.Ordinal);
-            Assert.Contains("GCHandle.Alloc", source, StringComparison.Ordinal);
-            Assert.Contains("FoxgloveSchema", source, StringComparison.Ordinal);
             Assert.DoesNotContain("IFoxgloveTransport", source, StringComparison.Ordinal);
             Assert.DoesNotContain("WaitAllRequests", source, StringComparison.Ordinal);
         }
@@ -69,16 +44,8 @@ public sealed partial class RemoteGatewayBindingShapeTests
         {
             var source = Text(RuntimeRoot + "/FoxgloveRemoteGatewayController.cs");
 
-            Assert.Contains("[SerializeField] private bool _enableRemoteGateway;", source, StringComparison.Ordinal);
-            Assert.Contains("FOXGLOVE_DEVICE_TOKEN", source, StringComparison.Ordinal);
-            Assert.Contains("EditorUserSettings", source, StringComparison.Ordinal);
             Assert.DoesNotContain("[SerializeField] private string _deviceToken", source, StringComparison.Ordinal);
             Assert.DoesNotContain("_deviceToken", source, StringComparison.Ordinal);
-            Assert.Contains("Foxglove Cloud", source, StringComparison.Ordinal);
-            Assert.Contains("SetMirrorSink", source, StringComparison.Ordinal);
-            Assert.Contains("RemoteGatewayLifecycleGate.CanStartNativeGateway", source, StringComparison.Ordinal);
-            Assert.Contains("RemoteGatewayLifecycleGate.CanStopNativeGateway", source, StringComparison.Ordinal);
-            Assert.Contains("StopGateway", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Debug.Log(_deviceToken", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Debug.LogWarning(_deviceToken", source, StringComparison.Ordinal);
             Assert.DoesNotContain("Process.Start", source, StringComparison.Ordinal);
@@ -109,8 +76,6 @@ public sealed partial class RemoteGatewayBindingShapeTests
             Assert.True(handleDispose >= 0, "StopGateway must dispose the native gateway handle.");
             Assert.True(callbacksDispose > handleDispose, "Callback GCHandle roots must outlive blocking native stop.");
             Assert.True(eventsClear > callbacksDispose, "Pending native callback events must be cleared after callback roots are released.");
-            Assert.Contains("_connectionStatus = \"ShuttingDown\";", source, StringComparison.Ordinal);
-            Assert.Contains("_connectionStatus = \"Shutdown\";", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -118,13 +83,6 @@ public sealed partial class RemoteGatewayBindingShapeTests
         {
             var source = Text(RuntimeRoot + "/RemoteGatewayCapabilityPolicy.cs");
 
-            Assert.Contains("V1CapabilityFlags = 0", source, StringComparison.Ordinal);
-            Assert.Contains("CreateOutboundOnlyCapabilities", source, StringComparison.Ordinal);
-            Assert.Contains("ClientPublish", source, StringComparison.Ordinal);
-            Assert.Contains("Services", source, StringComparison.Ordinal);
-            Assert.Contains("Parameters", source, StringComparison.Ordinal);
-            Assert.Contains("Assets", source, StringComparison.Ordinal);
-            Assert.Contains("ConnectionGraph", source, StringComparison.Ordinal);
             Assert.DoesNotContain("FOXGLOVE_GATEWAY_CAPABILITY_CLIENT_PUBLISH", source, StringComparison.Ordinal);
         }
 
