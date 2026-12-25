@@ -29,6 +29,8 @@
     <Compile Include="../../../Runtime/Core/RerunEntityPath.cs" Link="Core/RerunEntityPath.cs" />
     <Compile Include="../../../Runtime/Core/RerunTimeline.cs" Link="Core/RerunTimeline.cs" />
     <Compile Include="../../../Runtime/Core/RerunTimelineEntry.cs" Link="Core/RerunTimelineEntry.cs" />
+    <Compile Include="../../../Runtime/Core/RerunTimelineClock.cs" Link="Core/RerunTimelineClock.cs" />
+    <Compile Include="../../../Runtime/Core/RerunRecordingPath.cs" Link="Core/RerunRecordingPath.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSessionOptions.cs" Link="Core/RerunOutputSessionOptions.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputDiagnostics.cs" Link="Core/RerunOutputDiagnostics.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.cs" Link="Core/RerunOutputSession.cs" />
@@ -55,12 +57,12 @@
     <Compile Include="../../../Runtime/IO/Rrd/RrdPayloadSpan.cs" Link="IO/RrdPayloadSpan.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdFooterBuilder.cs" Link="IO/RrdFooterBuilder.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdRerunBackend.cs" Link="IO/RrdRerunBackend.cs" />
-    <Compile Include="../../../Runtime/Transport/CompositeRerunBackend.cs" Link="Transport/CompositeRerunBackend.cs" />
-    <Compile Include="../../../Runtime/Transport/RerunLiveBackendInit.cs" Link="Transport/RerunLiveBackendInit.cs" />
     <Compile Include="../../../Runtime/Transport/RerunTransportStatsSnapshot.cs" Link="Transport/RerunTransportStatsSnapshot.cs" />
+    <Compile Include="../../../Runtime/Transport/RerunViewerLauncher.cs" Link="Transport/RerunViewerLauncher.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcEndpoint.cs" Link="Transport/RerunGrpcEndpoint.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcViewerProbe.cs" Link="Transport/RerunGrpcViewerProbe.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcClient.cs" Link="Transport/RerunGrpcClient.cs" />
+    <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcHttpHandler.cs" Link="Transport/RerunGrpcHttpHandler.cs" />
     <Compile Include="../../../Runtime/Components/Publishing/RerunPublishRateLimiter.cs" Link="Components/Publishing/RerunPublishRateLimiter.cs" />
     <Compile Include="../../../Runtime/Components/Control/RerunControlContracts.cs" Link="Components/Control/RerunControlContracts.cs" />
     <Compile Include="../../../Runtime/Components/Control/RerunControlHttpParser.cs" Link="Components/Control/RerunControlHttpParser.cs" />

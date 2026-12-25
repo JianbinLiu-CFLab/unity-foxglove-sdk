@@ -24,7 +24,7 @@ namespace Unity.RerunSDK.Editor
             var publisher = (RerunPublisherBase)target;
 
             serializedObject.Update();
-            DrawPropertiesExcluding(serializedObject, "m_Script");
+            RerunInspectorGui.DrawPublisherFields(serializedObject);
             RerunInspectorGui.DrawPublisherPreflight(serializedObject, publisher);
             serializedObject.ApplyModifiedProperties();
         }

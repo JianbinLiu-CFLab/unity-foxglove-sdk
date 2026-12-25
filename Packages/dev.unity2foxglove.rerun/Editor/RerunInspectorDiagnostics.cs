@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Transport.Grpc;
 using Unity.RerunSDK.Unity;
 using UnityEditor;
@@ -23,7 +24,7 @@ namespace Unity.RerunSDK.Editor
     internal enum RerunInspectorRepairAction
     {
         None,
-        ResetOutputPath,
+        ResetRecordingPath,
         ClearViewerExecutablePath,
         ResetLiveDefaults,
         EnableRunInBackground,
@@ -57,7 +58,6 @@ namespace Unity.RerunSDK.Editor
 
     internal static class RerunInspectorDiagnostics
     {
-        internal const string DefaultOutputPath = "../build/RRD/unity_recording_{TIMESTAMP}.rrd";
         internal const int DefaultConnectTimeoutMs = 3000;
         internal const int DefaultReconnectDelayMs = 1000;
         internal const int DefaultMaxLiveQueueMessages = 2048;
@@ -92,8 +92,9 @@ namespace Unity.RerunSDK.Editor
 
             switch (diagnostic.RepairAction)
             {
-                case RerunInspectorRepairAction.ResetOutputPath:
-                    SetString(serializedObject, "_outputPath", DefaultOutputPath);
+                case RerunInspectorRepairAction.ResetRecordingPath:
+                    SetString(serializedObject, "_recordingDirectory", string.Empty);
+                    SetString(serializedObject, "_recordingPrefix", RerunRecordingPath.DefaultPrefix);
                     break;
                 case RerunInspectorRepairAction.ClearViewerExecutablePath:
                     SetString(serializedObject, "_viewerExecutablePath", string.Empty);

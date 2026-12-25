@@ -69,14 +69,19 @@ namespace Unity.RerunSDK.Transport.Grpc
         /// <summary>
         /// Returns a copy of this endpoint bound to a different port (for ephemeral owned viewers).
         /// </summary>
-        public RerunGrpcEndpoint WithPort(int newPort)
+        public RerunGrpcEndpoint WithPort(int newPort) => WithAddress(Host, newPort);
+
+        /// <summary>
+        /// Returns a copy of this endpoint for a different host and port.
+        /// </summary>
+        public RerunGrpcEndpoint WithAddress(string newHost, int newPort)
         {
             if (newPort <= 0 || newPort > 65535)
                 throw new ArgumentOutOfRangeException(nameof(newPort));
 
             var scheme = IsSecure ? "https" : "http";
-            var grpcAddr = $"{scheme}://{Host}:{newPort}{Path}";
-            return new RerunGrpcEndpoint(Host, newPort, grpcAddr, IsSecure, IsLoopback, Path);
+            var grpcAddr = $"{scheme}://{newHost}:{newPort}{Path}";
+            return new RerunGrpcEndpoint(newHost, newPort, grpcAddr, IsSecure, IsLoopbackHost(newHost), Path);
         }
 
         /// <summary>
