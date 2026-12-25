@@ -29,6 +29,14 @@ namespace Unity.RerunSDK.Core
                 512);
         }
 
+        internal bool WriteClear(string entityPath, bool recursive, RerunTimelineSnapshot snapshot)
+        {
+            if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null)
+                return Reject("Entity path and timeline snapshot are required.");
+            return Enqueue(() => _encoder.EncodeClearMessage(
+                _recordingId, _options.ApplicationId, entityPath, recursive, snapshot.Clone().ToEntries()), 512);
+        }
+
         public bool WriteTextLog(
             string entityPath,
             string text,

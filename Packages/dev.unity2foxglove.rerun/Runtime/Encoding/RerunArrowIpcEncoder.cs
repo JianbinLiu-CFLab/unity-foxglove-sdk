@@ -88,6 +88,25 @@ namespace Unity.RerunSDK.Encoding
             arrays.Add(CreateDoubleComponentColumn(value));
             return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
         }
+        /// <summary>Encodes a row that empties an entity and, if recursive, everything below it.</summary>
+        internal static byte[] EncodeClearArrowIpc(
+            string entityPath, bool recursive,
+            RerunTuid rowId, RerunTuid chunkId,
+            IReadOnlyList<RerunTimelineEntry> timelines,
+            out Schema schema)
+        {
+            var fields = new List<Field> { CreateRowIdField() };
+            foreach (var t in timelines)
+                fields.Add(CreateTimelineFieldFor(t.Kind, t.Name));
+            fields.Add(CreateComponentField("Clear:is_recursive", "rerun.archetypes.Clear",
+                "rerun.components.ClearIsRecursive", new ListType(new Field("item", BooleanType.Default, true))));
+            schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+
+            var arrays = new List<IArrowArray> { CreateTuidColumn(rowId) };
+            AppendTimelineValues(arrays, timelines);
+            arrays.Add(WrapComponentInstancesInList(1, new BooleanArray.Builder().Append(recursive).Build()));
+            return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
+        }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
         /// </summary>
