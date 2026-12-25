@@ -112,7 +112,59 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublicParitySurface()
         {
-            // 120-D1 and 120-D2 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
+            var writerMethods = typeof(McapWriter)
+                .GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+                .Select(method => method.Name)
+                .ToHashSet(StringComparer.Ordinal);
+            foreach (var required in new[]
+            {
+                "WriteHeader",
+                "WriteSchema",
+                "WriteChannel",
+                "WriteMessage",
+                "WriteChunk",
+                "WriteMessageIndex",
+                "WriteChunkIndex",
+                "WriteAttachment",
+                "WriteMetadata",
+                "WriteStatistics",
+                "WriteSummaryOffset",
+                "WriteDataEnd",
+                "WriteFooter"
+            })
+            {
+                Check(writerMethods.Contains(required),
+                    "120-D1: public MCAP writer exposes " + required);
+            }
+
+            byte[] invalidOpcodeBytes;
+            using (var ms = new MemoryStream())
+            {
+                using (var writer = new McapWriter(ms))
+                {
+                    writer.WriteMagic();
+                    writer.WriteHeader("", "phase120-invalid-opcode");
+                    ms.Write(new byte[9], 0, 9);
+                    writer.WriteFooter(0, 0, 0);
+                    writer.WriteMagic();
+                    invalidOpcodeBytes = ms.ToArray();
+                }
+            }
+
+            var rejectedZeroOpcode = false;
+            try
+            {
+                using var readerStream = new MemoryStream(invalidOpcodeBytes);
+                using var reader = new McapReader(readerStream);
+                reader.ReadSummary();
+            }
+            catch (InvalidDataException ex)
+            {
+                rejectedZeroOpcode = ex.Message.IndexOf("MCAP opcode 0x00 is invalid", StringComparison.Ordinal) >= 0;
+            }
+
+            Check(McapReader.DefaultRecordSizeLimit > 0 && rejectedZeroOpcode,
+                "120-D2: public MCAP reader enforces record-size and invalid-opcode guards");
             AddCore("public-mcap-parity-surface", "passed", "Tracked MCAP reader/writer surface covers the compatibility gate.");
         }
 

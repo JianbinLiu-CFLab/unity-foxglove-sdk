@@ -269,12 +269,24 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var path in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             {
-                var text = File.ReadAllText(path);
-                if (needles.Any(needle => System.Text.RegularExpressions.Regex.IsMatch(
-                        text,
-                        System.Text.RegularExpressions.Regex.Escape(needle),
-                        System.Text.RegularExpressions.RegexOptions.CultureInvariant)))
-                    return true;
+                var syntaxRoot = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree
+                    .ParseText(File.ReadAllText(path))
+                    .GetRoot();
+                foreach (var node in syntaxRoot.DescendantNodes())
+                {
+                    if (node is Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax memberAccess)
+                    {
+                        var text = memberAccess.ToString();
+                        if (needles.Any(needle => string.Equals(text, needle, StringComparison.Ordinal)))
+                            return true;
+                    }
+                    else if (node is Microsoft.CodeAnalysis.CSharp.Syntax.IdentifierNameSyntax identifier)
+                    {
+                        var text = identifier.Identifier.ValueText;
+                        if (needles.Any(needle => string.Equals(text, needle, StringComparison.Ordinal)))
+                            return true;
+                    }
+                }
             }
 
             return false;
