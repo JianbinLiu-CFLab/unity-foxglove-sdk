@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Shared constants and process helpers for the Unity Rerun integration gate."""
+"""Shared constants and process helpers for the per-product Unity integration gate."""
 
 from __future__ import annotations
 
@@ -9,24 +9,17 @@ import json
 from pathlib import Path
 import subprocess
 
-from Scripts.release.regression_checks.test_release_tooling import (
-    rerun_dependency_uniqueness_tests as dep_gate,
-)
-
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_UNITY = Path(r"C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unity.exe")
-MACRO = "UNITY2RERUN_USE_EXTERNAL_SHARED_DEPS"
-RERUN_COMMIT = dep_gate.load_dependency_lock()["rerun_repository"]["commit"]
-LOCKED_SHARED_ASSEMBLIES = tuple(
-    entry["assembly_name"] for entry in dep_gate.load_dependency_lock()["shared_assemblies"]
-)
 RERUN_CLI_VERSION = "0.31.4"
-SAMPLES_PREFIX = "samples-"
 CAPTURE_PREFIX = "capture-"
 
-STANDARD_UNITY_MODULES = {
-    "com.unity.burst": "1.8.29",
-    "com.unity.collections": "2.6.5",
+FOXGLOVE_PACKAGE = "dev.unity2foxglove.sdk"
+RERUN_PACKAGE = "dev.unity2foxglove.rerun"
+
+# Only what a new Unity project already contains: a missing package dependency must fail here.
+STANDARD_UNITY_PACKAGES = {
+    "com.unity.inputsystem": "1.19.0",
     "com.unity.test-framework": "1.6.0",
     "com.unity.ugui": "2.0.0",
     "com.unity.modules.imageconversion": "1.0.0",
@@ -36,6 +29,12 @@ STANDARD_UNITY_MODULES = {
     "com.unity.modules.ui": "1.0.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.unitywebrequest": "1.0.0",
+}
+LIVE_TRANSPORT_PACKAGES = {
+    "com.cysharp.yetanotherhttphandler.dependencies": (
+        "https://github.com/Cysharp/YetAnotherHttpHandler.git?path=src/YetAnotherHttpHandler.Dependencies#1.11.5"),
+    "com.cysharp.yetanotherhttphandler": (
+        "https://github.com/Cysharp/YetAnotherHttpHandler.git?path=src/YetAnotherHttpHandler#1.11.5"),
 }
 
 

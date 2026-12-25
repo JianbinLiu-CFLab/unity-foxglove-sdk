@@ -1,0 +1,197 @@
+"""Regression tests for the per-product Unity integration gate."""
+
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest import mock
+
+from Scripts.release import run_rerun_integration_validation as runner
+from Scripts.release.rerun_integration import checks, common, modes, project_files
+
+
+_REPO_ROOT = Path(__file__).resolve().parents[3]
+_FOXGLOVE = "dev.unity2foxglove.sdk"
+_RERUN = "dev.unity2foxglove.rerun"
+
+
+def _manifest(project: Path) -> dict:
+    """Read the generated Unity package manifest."""
+    return json.loads((project / "Packages/manifest.json").read_text(encoding="utf-8"))
+
+
+class RerunIntegrationValidationTests(unittest.TestCase):
+    """Behavioral tests for mode selection, generated projects, and recording checks."""
+
+    def test_validation_builds_only_the_requested_players(self) -> None:
+        """Selected modes run in the Editor and share one IL2CPP switch."""
+        both = ("foxglove-only", "rerun-only")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            unity = root / "Unity.exe"
+            unity.touch()
+            for arguments, expected_modes, expected_players in (
+                ([], both, both),
+                (["--il2cpp", "all"], both, both),
+                (["--il2cpp", "none"], both, ()),
+                (["--modes", "rerun-only"], ("rerun-only",), ("rerun-only",)),
+                (["--modes", "rerun-only,foxglove-only", "--il2cpp", "none"], both, ()),
+                (["--modes", "foxglove-only", "--il2cpp", "all"], ("foxglove-only",), ("foxglove-only",)),
+            ):
+                with self.subTest(arguments), \
+                        mock.patch.object(runner, "create_project"), \
+                        mock.patch.object(runner, "write_il2cpp_builder"), \
+                        mock.patch.object(runner, "write_integration_tests"), \
+                        mock.patch.object(runner, "run_mode", return_value={}) as run_mode, \
+                        mock.patch("builtins.print"):
+                    self.assertEqual(0, runner.main([
+                        "--unity", str(unity), "--output", str(root / "out"), *arguments]))
+                    calls = [call.args for call in run_mode.call_args_list]
+                    self.assertEqual(expected_modes, tuple(call[2] for call in calls))
+                    self.assertEqual(expected_players, tuple(call[2] for call in calls if call[3]))
+
+    def test_unknown_mode_is_rejected_before_unity_starts(self) -> None:
+        """A misspelled mode cannot pass as an empty selection."""
+        with tempfile.TemporaryDirectory() as temp:
+            unity = Path(temp) / "Unity.exe"
+            unity.touch()
+            with mock.patch.object(runner, "run_mode") as run_mode, mock.patch("builtins.print"):
+                self.assertEqual(1, runner.main([
+                    "--unity", str(unity), "--output", temp, "--modes", "combined-positive"]))
+            run_mode.assert_not_called()
+
+    def test_each_mode_installs_exactly_one_product(self) -> None:
+        """The two mutually exclusive packages never share a generated project."""
+        installed = {}
+        for mode in modes.MODES:
+            with tempfile.TemporaryDirectory() as temp:
+                project = Path(temp) / "project"
+                project_files.create_project(project, mode.package)
+                dependencies = _manifest(project)["dependencies"]
+                products = [name for name in dependencies if name.startswith("dev.unity2")]
+                self.assertEqual([mode.package], products)
+                source = Path(dependencies[mode.package].removeprefix("file:"))
+                self.assertEqual(
+                    mode.package, json.loads((source / "package.json").read_text(encoding="utf-8"))["name"])
+                installed[mode.name] = products[0]
+        self.assertEqual({"foxglove-only": _FOXGLOVE, "rerun-only": _RERUN}, installed)
+
+    def test_rerun_project_relies_on_the_package_dependencies(self) -> None:
+        """The project must not add a Unity package that the Rerun package forgot to declare."""
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp) / "project"
+            project_files.create_project(project, _RERUN)
+            manifest = _manifest(project)
+        declared = json.loads(
+            (_REPO_ROOT / "Packages" / _RERUN / "package.json").read_text(encoding="utf-8"))["dependencies"]
+        self.assertTrue(declared)
+        self.assertEqual(set(), set(declared) & set(manifest["dependencies"]))
+        self.assertNotIn("com.unity.burst", manifest["dependencies"])
+        self.assertEqual([_RERUN], manifest["testables"])
+
+    def test_create_project_adds_live_transport_and_samples(self) -> None:
+        """The persistent development project has every sample and the live-view packages."""
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp) / "rerun-dev"
+            with mock.patch.object(runner, "run_mode") as run_mode, mock.patch("builtins.print"):
+                self.assertEqual(0, runner.main([
+                    "--unity", str(Path(temp) / "missing.exe"), "--create-project", str(project)]))
+            run_mode.assert_not_called()
+            dependencies = _manifest(project)["dependencies"]
+            for name in ("com.cysharp.yetanotherhttphandler", "com.cysharp.yetanotherhttphandler.dependencies"):
+                self.assertTrue(dependencies[name].endswith("#1.11.5"), dependencies[name])
+            shipped = {path.name for path in (_REPO_ROOT / "Packages" / _RERUN / "Samples~").iterdir() if path.is_dir()}
+            copied = {path.name for path in (project / "Assets/Samples/Rerun").iterdir() if path.is_dir()}
+            self.assertEqual(5, len(shipped))
+            self.assertEqual(shipped, copied)
+            self.assertTrue((project / "ProjectSettings/ProjectVersion.txt").is_file())
+
+    def test_create_project_keeps_an_existing_folder(self) -> None:
+        """A wrong path must never delete or overwrite user files."""
+        with tempfile.TemporaryDirectory() as temp:
+            project = Path(temp) / "existing"
+            project.mkdir()
+            (project / "notes.txt").write_text("keep", encoding="utf-8")
+            with mock.patch("builtins.print"):
+                self.assertEqual(1, runner.main(["--create-project", str(project)]))
+            self.assertEqual(["notes.txt"], [path.name for path in project.iterdir()])
+            self.assertEqual("keep", (project / "notes.txt").read_text(encoding="utf-8"))
+
+    def test_test_results_fail_closed(self) -> None:
+        """Skipped, failed, empty, or missing tests cannot count as a pass."""
+        with tempfile.TemporaryDirectory() as temp:
+            results = Path(temp) / "results.xml"
+            for attributes, marker, accepted in (
+                ('total="1" passed="1" failed="0" inconclusive="0" skipped="0"', "Expected", True),
+                ('total="1" passed="1" failed="0" inconclusive="0" skipped="0"', "Missing", False),
+                ('total="1" passed="0" failed="0" inconclusive="0" skipped="1"', "Expected", False),
+                ('total="1" passed="0" failed="1" inconclusive="0" skipped="0"', "Expected", False),
+                ('total="0" passed="0" failed="0" inconclusive="0" skipped="0"', "Expected", False),
+            ):
+                results.write_text(
+                    f'<test-run {attributes}><test-case fullname="Suite.Expected" /></test-run>', encoding="utf-8")
+                with self.subTest(attributes=attributes, marker=marker):
+                    if accepted:
+                        self.assertEqual(1, checks.parse_nunit_results(results, (marker,))["passed"])
+                    else:
+                        with self.assertRaises(RuntimeError):
+                            checks.parse_nunit_results(results, (marker,))
+
+    def test_player_recording_requires_the_pinned_rerun_cli(self) -> None:
+        """Player RRD verification must fail closed unless the resolved CLI reports the pinned version."""
+        pinned = checks.RERUN_CLI_VERSION
+        with mock.patch.dict(os.environ, {"RERUN_CLI": "pinned-rerun"}):
+            for reported, code, accepted in (
+                (f"rerun-cli {pinned} (base web_viewer) [rustc 1.92.0]", 0, True),
+                (f"rerun-cli {pinned}0 (base)", 0, False),
+                ("rerun-cli 0.46.1 (base)", 0, False),
+                (f"rerun-cli {pinned} (base)", 1, False),
+                ("", 0, False),
+            ):
+                completed = subprocess.CompletedProcess(["pinned-rerun"], code, reported, "")
+                with self.subTest(reported=reported, code=code), \
+                        mock.patch.object(checks, "_run_cli", return_value=completed) as run_cli:
+                    if accepted:
+                        self.assertEqual("pinned-rerun", checks.resolve_rerun_cli())
+                    else:
+                        with self.assertRaises(RuntimeError):
+                            checks.resolve_rerun_cli()
+                    run_cli.assert_called_once_with("pinned-rerun", "--version", timeout=60)
+
+    def test_rerun_workflow_pins_the_cli_and_uploads_nested_evidence(self) -> None:
+        """The CI job installs the pinned CLI and its upload globs cover every evidence file the gate writes."""
+        workflow = (_REPO_ROOT / ".github/workflows/unity-compile.yml").read_text(encoding="utf-8")
+        job = workflow.split("\n  unity_rerun_integration:\n", 1)[1].split("\n  unity_required:\n", 1)[0]
+        self.assertIn(f" rerun-sdk=={common.RERUN_CLI_VERSION}", job)
+        upload = job.split("uses: actions/upload-artifact@", 1)[1]
+        block = upload.split("path: |\n", 1)[1].split("if-no-files-found:", 1)[0]
+        patterns = [line.strip() for line in block.splitlines() if line.strip()]
+        output = "build/226b/rerun-integration"
+        evidence = {
+            "summary.json",
+            "rerun-only/compile.log",
+            "rerun-only/editmode-results.xml",
+            "rerun-only/player.log",
+            f"rerun-only/{common.CAPTURE_PREFIX}c3/player.rrd",
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in evidence:
+                path = root / output / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"x")
+            uploaded = {
+                path.relative_to(root / output).as_posix()
+                for pattern in patterns
+                for path in root.glob(pattern)
+                if path.is_file()
+            }
+        self.assertEqual(evidence, uploaded)
+
+
+if __name__ == "__main__":
+    unittest.main()
