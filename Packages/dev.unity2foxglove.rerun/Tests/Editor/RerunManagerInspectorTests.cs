@@ -103,6 +103,7 @@ namespace Unity.RerunSDK.Editor.Tests
             LogAssert.Expect(LogType.Error, new Regex(@"^\[Rerun\] Recording to .* failed: "));
             _inspected.StartRecording();
             Assert.IsTrue(System.Threading.SpinWait.SpinUntil(() => !_inspected.IsRecording, 5000));
+            _inspected.StopRecording();
 
             var status = RerunManagerStatus.From(_inspected, _settings);
             Assert.AreEqual("Failed", status.Recording);
