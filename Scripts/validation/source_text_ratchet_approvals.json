@@ -332,6 +332,24 @@
       "replacement": "RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences, RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
       "base_count": 14,
       "head_count": 13
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_48Validation.cs",
+      "validation_flag": "--phase163-48",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_48Validation.cs to RuntimeHarnessAndValidationCacheContractsTests in Plan 230-P43 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeHarnessAndValidationCacheContractsTests (ValidationHarnessOptimizationAndBoundaryContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
+      "validation_flag": "--phase138m",
+      "class": "B",
+      "base_count": 6,
+      "head_count": 5,
+      "reason": "Migrate 1 coupled Class B check(s) from Phase138MValidation.cs to SensorImuPointCloudAndDemoContractsTests in Plan 230-P43 to avoid unapprovable Class B semantic drift.",
+      "replacement": "SensorImuPointCloudAndDemoContractsTests (MazeDemoSampleAndR2fuNativeBridgeContractsHold)"
     }
   ]
 }
