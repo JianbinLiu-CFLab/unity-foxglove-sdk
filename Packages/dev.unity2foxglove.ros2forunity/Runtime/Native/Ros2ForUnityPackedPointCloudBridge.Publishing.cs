@@ -286,8 +286,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 var publishers = _disposedPublishers;
                 _forgetPublishers = Task.Run(() =>
                 {
-                    while (publishers.TryPeek(out var publisher) && node.RemovePublisher(publisher))
-                        publishers.TryDequeue(out _);
+                    try
+                    {
+                        while (publishers.TryPeek(out var publisher) && node.RemovePublisher(publisher))
+                            publishers.TryDequeue(out _);
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        // The node is being released, and its publishers with it.
+                    }
                 });
             }
 

@@ -162,6 +162,28 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 yield return null;
             Assert.That(PublishersOfTheNode(), Is.EqualTo(2), "The node should have only the raw topic and /tf.");
 
+            // While a node is being released, it throws instead of removing a publisher. A release can fail, so the next scan tries again.
+            bool RemovalEnds() => ((Task)Read("_forgetPublishers")).Wait(TimeSpan.FromSeconds(5));
+            var releasing = typeof(ROS2Node).GetField("disposing", flags);
+            Set("_enableMotionCompensation", true);
+            PrepareNativeBridge(bridge.gameObject);
+            Assert.That(RemovalEnds(), Is.True);
+            releasing.SetValue(node, true);
+            try
+            {
+                Set("_enableMotionCompensation", false);
+                PrepareNativeBridge(bridge.gameObject);
+                Assert.That(RemovalEnds(), Is.True);
+                Assert.That(PublishersOfTheNode(), Is.EqualTo(3), "The node removed a publisher while it was being released.");
+            }
+            finally
+            {
+                releasing.SetValue(node, false);
+            }
+            PrepareNativeBridge(bridge.gameObject);
+            Assert.That(RemovalEnds(), Is.True);
+            Assert.That(PublishersOfTheNode(), Is.EqualTo(2));
+
             foreach (var topics in new[] { rawOnly, new[] { rawTopic, renamedTopic } })
             {
                 Set("_enableMotionCompensation", topics.Length > 1);
