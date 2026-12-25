@@ -51,6 +51,10 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                          (() => Set("_enableMotionCompensation", true), both),
                          (() => Set("_motionCompensationOutputPolicy", PointCloudMotionCompensationOutputPolicy.RawOnly), rawOnly),
                          (() => Set("_motionCompensationOutputPolicy", PointCloudMotionCompensationOutputPolicy.RawAndDeskewedTopic), both),
+                         (() => Set("_motionCompensationOutputPolicy", PointCloudMotionCompensationOutputPolicy.ReplaceOutput), rawOnly),
+                         (() => Set("_motionCompensationOutputPolicy", PointCloudMotionCompensationOutputPolicy.RawAndDeskewedTopic), both),
+                         (() => Set("_deskewedPackedPointCloudTopic", renamedTopic), new[] { rawTopic, renamedTopic }),
+                         (() => Set("_deskewedPackedPointCloudTopic", renamedTopic + " not valid"), rawOnly),
                          (() => Set("_deskewedPackedPointCloudTopic", renamedTopic), new[] { rawTopic, renamedTopic })
                      })
             {
@@ -78,8 +82,8 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             // The executor holds this gate while a callback runs, and a publisher cannot be removed in that time.
             var gate = typeof(ROS2Node).GetField("spinGate", flags).GetValue(node);
             var renamed = Publishers()[renamedTopic];
-            using var held = new ManualResetEventSlim();
-            using var release = new ManualResetEventSlim();
+            var held = new ManualResetEventSlim();
+            var release = new ManualResetEventSlim();
             var holder = Task.Run(() =>
             {
                 lock (gate)

@@ -6,8 +6,8 @@
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;
+using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 using ROS2;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
@@ -20,6 +20,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     {
         private sealed partial class Binding
         {
+            private readonly List<string> _unusedTopics = new List<string>();
+
             public void PrewarmPublishers(ROS2UnityComponent ros2Unity)
             {
                 if (ros2Unity == null || _source == null || _owner.IsShuttingDown)
@@ -214,6 +216,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     catch (Exception ex)
                     {
                         lastException = ex;
+                        // The other topic still works, so only this one is missing until a later scan can create it.
+                        if (_publishers.Count > 0)
+                            break;
+
                         CleanupRos2();
 
                         if (!CleanupComplete)
@@ -236,7 +242,14 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             /// </summary>
             private void RemoveUnusedPublishers()
             {
-                foreach (var topic in _publishers.Keys.Where(topic => !IsKnownFrameTopic(topic)).ToArray())
+                _unusedTopics.Clear();
+                foreach (var topic in _publishers.Keys)
+                {
+                    if (!IsKnownFrameTopic(topic))
+                        _unusedTopics.Add(topic);
+                }
+
+                foreach (var topic in _unusedTopics)
                 {
                     try
                     {
