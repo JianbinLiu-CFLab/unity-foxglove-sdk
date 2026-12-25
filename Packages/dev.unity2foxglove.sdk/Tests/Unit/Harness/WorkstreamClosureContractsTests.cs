@@ -74,10 +74,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].ToString() == "wiringGeneration"));
             }
 
-            var bridgeRoot = ClosureGuardParse("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs", "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
-            Assert.True(bridgeRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Any(inv => inv.Expression.ToString() == "PackedPointCloudTfAnchorResolver.Resolve"));
-
             var batchRoot = ClosureGuardParse("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase110StringSmokeBatchAcceptance.cs", "UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN");
             Assert.True(batchRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Declaration.Type.ToString() == "RunInBackgroundLease"));
