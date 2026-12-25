@@ -90,17 +90,18 @@ def _active_unity_project(project_path: Path) -> bool:
     return False
 
 
-def _describe_processes(pids: list[int]) -> list[dict[str, object]]:
+def describe_processes(pids: list[int]) -> list[dict[str, object]]:
     """Name residual processes before termination so runner contention can be classified."""
     import psutil
 
     described: list[dict[str, object]] = []
     for pid in pids:
-        entry: dict[str, object] = {"pid": pid, "ppid": None, "name": None, "cmdline": None}
+        entry: dict[str, object] = {"pid": pid, "ppid": None, "name": None, "exe": None, "cmdline": None}
         try:
             process = psutil.Process(pid)
             entry["ppid"] = process.ppid()
             entry["name"] = process.name()
+            entry["exe"] = process.exe()
             entry["cmdline"] = " ".join(process.cmdline())[:300]
         except (psutil.Error, OSError):
             pass
@@ -108,9 +109,15 @@ def _describe_processes(pids: list[int]) -> list[dict[str, object]]:
     return described
 
 
-def _unexpected_residuals(processes: list[dict[str, object]]) -> list[int]:
-    """Leave out Unity's licensing client and its console host. The client ends by its own timer."""
-    clients = {entry["pid"] for entry in processes if entry["name"] == LICENSING_CLIENT}
+def unexpected_residuals(processes: list[dict[str, object]], unity: Path) -> list[int]:
+    """Leave out the licensing client of this Unity and its console host. The client ends by its own timer."""
+    clients = {
+        entry["pid"]
+        for entry in processes
+        if entry["name"] == LICENSING_CLIENT
+        and entry["exe"]
+        and Path(str(entry["exe"])).resolve().is_relative_to(unity.parent)
+    }
     return [
         entry["pid"]
         for entry in processes
@@ -212,8 +219,8 @@ def run(
         else:
             observed_residual = await_tree_quiescence(tree, 10.0)
             if observed_residual:
-                residual_processes = _describe_processes(observed_residual)
-                unexpected = _unexpected_residuals(residual_processes)
+                residual_processes = describe_processes(observed_residual)
+                unexpected = unexpected_residuals(residual_processes, unity)
                 residual = list(dict.fromkeys([*unexpected, *tree.terminate()]))
     finally:
         tree.close()
