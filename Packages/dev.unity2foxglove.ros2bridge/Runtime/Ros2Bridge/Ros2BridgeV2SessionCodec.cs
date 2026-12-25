@@ -6,7 +6,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text;
 using Newtonsoft.Json;
@@ -69,13 +68,11 @@ namespace Unity2Foxglove.Ros2Bridge
 
     internal sealed class Ros2BridgeV2Request
     {
-        private readonly int _payloadOffset;
-        private readonly int _payloadLength;
-
         internal Ros2BridgeV2Request(
             byte[] wireBytes,
             U2R2ResponseExpectation expectation,
-            IReadOnlyCollection<U2R2Capability> offeredCapabilities = null)
+            IReadOnlyCollection<U2R2Capability> offeredCapabilities = null,
+            ReadOnlyMemory<byte> payload = default)
         {
             WireBytes = wireBytes
                 ?? throw new ArgumentNullException(nameof(wireBytes));
@@ -93,38 +90,29 @@ namespace Unity2Foxglove.Ros2Bridge
                     nameof(wireBytes));
             var headerBytes = ReadUInt32LE(wireBytes, 8);
             var payloadBytes = ReadUInt32LE(wireBytes, 12);
-            var payloadOffset = checked(16UL + headerBytes);
-            if (payloadOffset > int.MaxValue
-                || payloadBytes > int.MaxValue
-                || payloadOffset + payloadBytes
-                != checked((ulong)wireBytes.Length))
+            if (16UL + headerBytes != (ulong)wireBytes.Length
+                || payloadBytes != (ulong)payload.Length)
             {
                 throw new ArgumentException(
                     "A U2R2 request has inconsistent wire lengths.",
                     nameof(wireBytes));
             }
-
-            _payloadOffset = checked((int)payloadOffset);
-            _payloadLength = checked((int)payloadBytes);
+            Payload = payload;
         }
 
+        /// <summary>The fixed header and the JSON header. <see cref="Payload"/> follows them on the wire.</summary>
         internal byte[] WireBytes { get; }
 
-        internal byte[] Payload
+        /// <summary>The payload of the published frame, not a copy.</summary>
+        internal ReadOnlyMemory<byte> Payload { get; }
+
+        /// <summary>The whole frame in one new array.</summary>
+        internal byte[] ToArray()
         {
-            get
-            {
-                if (_payloadLength == 0)
-                    return Array.Empty<byte>();
-                var payload = new byte[_payloadLength];
-                Buffer.BlockCopy(
-                    WireBytes,
-                    _payloadOffset,
-                    payload,
-                    0,
-                    payload.Length);
-                return payload;
-            }
+            var frame = new byte[WireBytes.Length + Payload.Length];
+            WireBytes.CopyTo(frame, 0);
+            Payload.Span.CopyTo(frame.AsSpan(WireBytes.Length));
+            return frame;
         }
 
         internal U2R2ResponseExpectation Expectation { get; }
@@ -465,7 +453,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     nameof(measurement));
             }
 
-            var wireBytes = new byte[measurement.TotalWireBytes];
+            var wireBytes = new byte[FixedFrameBytes + measurement.HeaderBytes];
             Buffer.BlockCopy(
                 FramePrefix,
                 0,
@@ -492,20 +480,6 @@ namespace Unity2Foxglove.Ros2Bridge
                     "The U2R2 publish header changed after measurement.");
             }
 
-            using (var stream = new MemoryStream(
-                       wireBytes,
-                       writable: true))
-            {
-                stream.Position = checked(
-                    FixedFrameBytes + actualHeaderBytes);
-                frame.WritePayloadTo(stream);
-                if (stream.Position != wireBytes.Length)
-                {
-                    throw new InvalidOperationException(
-                        "The U2R2 publish encoder produced an unexpected byte count.");
-                }
-            }
-
             return new Ros2BridgeV2Request(
                 wireBytes,
                 U2R2ResponseExpectation.FromKnownRequest(
@@ -513,7 +487,8 @@ namespace Unity2Foxglove.Ros2Bridge
                     requestId,
                     snapshot.SessionId,
                     snapshot.ConnectionGeneration,
-                    messageId: messageId));
+                    messageId: messageId),
+                payload: frame.PayloadMemory);
         }
 
         internal static U2R2Message ValidateResponse(

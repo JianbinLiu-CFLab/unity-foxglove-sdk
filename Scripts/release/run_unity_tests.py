@@ -24,6 +24,8 @@ DEFAULT_UNITY = Path(r"C:\Program Files\Unity\Hub\Editor\6000.3.14f1\Editor\Unit
 REQUIRED_ENVIRONMENT = ("ALLUSERSPROFILE", "ProgramData", "APPDATA", "LOCALAPPDATA", "USERPROFILE")
 DEFAULT_TIMEOUT_SECONDS = 60 * 60
 VALID_PLATFORMS = ("EditMode", "PlayMode")
+LICENSING_CLIENT = "Unity.Licensing.Client.exe"
+CONSOLE_HOST = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "conhost.exe"
 
 
 def parse_nunit_results(results_path: Path) -> tuple[str, list[str], dict[str, int]]:
@@ -89,21 +91,40 @@ def _active_unity_project(project_path: Path) -> bool:
     return False
 
 
-def _describe_processes(pids: list[int]) -> list[dict[str, object]]:
+def describe_processes(pids: list[int]) -> list[dict[str, object]]:
     """Name residual processes before termination so runner contention can be classified."""
     import psutil
 
     described: list[dict[str, object]] = []
     for pid in pids:
-        entry: dict[str, object] = {"pid": pid, "name": None, "cmdline": None}
+        entry: dict[str, object] = {"pid": pid, "ppid": None, "name": None, "exe": None, "cmdline": None}
         try:
             process = psutil.Process(pid)
+            entry["ppid"] = process.ppid()
             entry["name"] = process.name()
+            entry["exe"] = process.exe()
             entry["cmdline"] = " ".join(process.cmdline())[:300]
         except (psutil.Error, OSError):
             pass
         described.append(entry)
     return described
+
+
+def unexpected_residuals(processes: list[dict[str, object]], unity: Path) -> list[int]:
+    """Leave out the licensing client of this Unity and its console host. The client ends by its own timer."""
+    clients = {
+        entry["pid"]
+        for entry in processes
+        if entry["name"] == LICENSING_CLIENT
+        and entry["exe"]
+        and Path(str(entry["exe"])).resolve().is_relative_to(unity.parent)
+    }
+    return [
+        entry["pid"]
+        for entry in processes
+        if entry["pid"] not in clients
+        and not (entry["ppid"] in clients and entry["exe"] and Path(str(entry["exe"])) == CONSOLE_HOST)
+    ]
 
 
 def _write_result(result_path: Path, result: dict) -> None:
@@ -199,9 +220,9 @@ def run(
         else:
             observed_residual = await_tree_quiescence(tree, 10.0)
             if observed_residual:
-                residual_processes = _describe_processes(observed_residual)
-                terminated_residual = tree.terminate()
-                residual = list(dict.fromkeys([*observed_residual, *terminated_residual]))
+                residual_processes = describe_processes(observed_residual)
+                unexpected = unexpected_residuals(residual_processes, unity)
+                residual = list(dict.fromkeys([*unexpected, *tree.terminate()]))
     finally:
         tree.close()
 

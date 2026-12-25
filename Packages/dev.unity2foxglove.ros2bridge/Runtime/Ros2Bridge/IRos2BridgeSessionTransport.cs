@@ -17,8 +17,10 @@ namespace Unity2Foxglove.Ros2Bridge
             U2R2ProtocolLimits limits,
             int timeoutMs);
 
+        /// <summary>Sends one frame: <paramref name="wireBytes"/>, then <paramref name="payload"/>.</summary>
         void WriteV2(
             ReadOnlyMemory<byte> wireBytes,
+            ReadOnlyMemory<byte> payload,
             U2R2ProtocolLimits limits,
             int timeoutMs);
 

@@ -44,12 +44,15 @@ namespace Unity2Foxglove.Ros2Bridge
     }
 
     /// <summary>
-    /// Internal zero-reencode seam for the Bridge runtime's already-owned
-    /// bounded U2R2 wire frames.
+    /// Internal seam for the Bridge runtime's bounded U2R2 v1 wire frames.
+    /// The payload follows the wire bytes and is not copied.
     /// </summary>
     internal interface IRos2BridgeRawWireSink
     {
-        void SendWire(ReadOnlyMemory<byte> wireBytes, int timeoutMs);
+        void SendWire(
+            ReadOnlyMemory<byte> wireBytes,
+            ReadOnlyMemory<byte> payload,
+            int timeoutMs);
     }
 
     /// <summary>

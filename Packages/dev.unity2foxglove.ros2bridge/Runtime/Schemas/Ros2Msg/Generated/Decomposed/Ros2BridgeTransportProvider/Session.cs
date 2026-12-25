@@ -28,7 +28,7 @@ namespace Unity2Foxglove.Ros2Bridge
             IFoxRunTransportStatusSource,
             IFoxRunGeneratedTransportSession,
             IFoxRunTransportSchemaContributor,
-            IFoxRunOrdinaryPayloadMapper,
+            IFoxRunOrdinaryValueSession,
             IFoxRunMcapDecoderContribution
         {
             private Ros2BridgeTransportProvider _owner;
@@ -112,6 +112,42 @@ namespace Unity2Foxglove.Ros2Bridge
                     reason = Bound(exception.Message);
                     return false;
                 }
+            }
+
+            public bool HasOrdinaryDemand(Type valueType) => MapsOrdinary(valueType);
+
+            public bool TryPublishOrdinaryValue(
+                in FoxRunOrdinaryPayloadRequest request,
+                out FoxRunTransportPublishResult result)
+            {
+                result = PublishOrdinary(in request);
+                return true;
+            }
+
+            /// <summary>Maps and publishes a value. Nobody else sees the mapped payload, so it is not copied.</summary>
+            private FoxRunTransportPublishResult PublishOrdinary(
+                in FoxRunOrdinaryPayloadRequest request)
+            {
+                if (!TryMap(
+                        in request,
+                        out var contribution,
+                        out var reason))
+                {
+                    return FoxRunTransportPublishResult.Rejected(
+                        Bound(reason));
+                }
+
+                var route = new FoxRunTransportPublishRoute(
+                    request.StablePublisherId,
+                    request.Topic,
+                    contribution.LogicalSchemaName,
+                    contribution.Payload,
+                    request.LogTimeNs,
+                    request.Sequence,
+                    request.DeliveryPolicy,
+                    contribution.MessageEncoding,
+                    contribution.SchemaEncoding);
+                return Publish(in route, clockClaim: null, ownsPayload: true);
             }
 
             public IMcapMessageDecoderFactory CreateFactory()
@@ -246,26 +282,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         request.LogTimeNs,
                         request.CaptureSequence,
                         selected.DeliveryPolicy);
-                if (!TryMap(
-                        in ordinary,
-                        out var contribution,
-                        out var reason))
-                {
-                    return FoxRunTransportPublishResult.Rejected(
-                        Bound(reason));
-                }
-
-                var route = new FoxRunTransportPublishRoute(
-                    ordinary.StablePublisherId,
-                    ordinary.Topic,
-                    contribution.LogicalSchemaName,
-                    contribution.Payload,
-                    ordinary.LogTimeNs,
-                    ordinary.Sequence,
-                    ordinary.DeliveryPolicy,
-                    contribution.MessageEncoding,
-                    contribution.SchemaEncoding);
-                return Publish(in route);
+                return PublishOrdinary(in ordinary);
             }
 
             public FoxRunTransportPublishResult Publish(
@@ -275,6 +292,12 @@ namespace Unity2Foxglove.Ros2Bridge
             internal FoxRunTransportPublishResult Publish(
                 in FoxRunTransportPublishRoute route,
                 Ros2BridgeClockClaim clockClaim)
+                => Publish(in route, clockClaim, ownsPayload: false);
+
+            private FoxRunTransportPublishResult Publish(
+                in FoxRunTransportPublishRoute route,
+                Ros2BridgeClockClaim clockClaim,
+                bool ownsPayload)
             {
                 var runtime = _runtime;
                 if (runtime == null)
@@ -307,7 +330,10 @@ namespace Unity2Foxglove.Ros2Bridge
 
                 try
                 {
-                    var payload = route.Payload.ToArray();
+                    // The queue keeps the payload, and the caller can change its own buffer later.
+                    var payload = ownsPayload
+                        ? route.Payload
+                        : route.Payload.ToArray();
                     Ros2CdrPayloadValidator.Validate(payload);
                     var qos = ResolveQos(route.DeliveryPolicy);
                     var readiness = runtime.PreparePublisher(
