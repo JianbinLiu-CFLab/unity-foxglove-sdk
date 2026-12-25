@@ -155,11 +155,12 @@ void ExpectPublisherContractConflictRejectedWithoutMutation(
     registry.register_or_validate(registered));
 }
 
-std::array<SocketHandle, 2> MakeConnectedSocketPair()
+std::array<SocketHandle, 2> MakeConnectedTcpPair()
 {
   std::array<SocketHandle, 2> sockets = {kInvalidSocket, kInvalidSocket};
 #ifdef _WIN32
   static WinsockRuntime winsock;
+#endif
   ScopedFd listener(::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP));
   if (!listener.valid()) {
     return sockets;
@@ -199,14 +200,22 @@ std::array<SocketHandle, 2> MakeConnectedSocketPair()
   }
   sockets[0] = client.release();
   sockets[1] = server.release();
+  return sockets;
+}
+
+std::array<SocketHandle, 2> MakeConnectedSocketPair()
+{
+#ifdef _WIN32
+  return MakeConnectedTcpPair();
 #else
+  std::array<SocketHandle, 2> sockets = {kInvalidSocket, kInvalidSocket};
   int raw[2] = {-1, -1};
   if (::socketpair(AF_UNIX, SOCK_STREAM, 0, raw) == 0) {
     sockets[0] = raw[0];
     sockets[1] = raw[1];
   }
-#endif
   return sockets;
+#endif
 }
 
 int ShutdownSocketWrite(SocketHandle socket)

@@ -191,23 +191,27 @@ public sealed class RerunDualOutputTests
     public void BlockedLiveQueueDoesNotDropFileRowsAndCountsUnsentData()
     {
         var path = Path.GetTempFileName();
-        var stream = new RecordingStream { Gate = Task.Delay(Timeout.Infinite) };
+        var stream = new RecordingStream();
         var options = DualSettings(path);
         options.ShutdownTimeoutMilliseconds = 300;
         try
         {
             using var session = new RerunOutputSession(options, null, LocalSink(stream, 1));
-            Assert.True(SpinWait.SpinUntil(() => stream.Calls == 1, 5000));
+            Assert.True(SpinWait.SpinUntil(
+                () => session.LiveDiagnostics.LiveState == RerunLiveState.Connected, 5000));
+            stream.Gate = Task.Delay(Timeout.Infinite);
+            Assert.True(session.WriteScalar("sensor", 0, RerunTimelineSnapshot.Create(12, 9)));
+            Assert.True(SpinWait.SpinUntil(() => stream.Calls == 2, 5000));
             for (var i = 1; i <= 3; i++)
                 Assert.True(session.WriteScalar("sensor", i, RerunTimelineSnapshot.Create(12, i)));
-            Assert.True(SpinWait.SpinUntil(() => session.Diagnostics.Written == 3, 5000));
+            Assert.True(SpinWait.SpinUntil(() => session.Diagnostics.Written == 4, 5000));
             Assert.Equal(2, session.LiveDiagnostics.DroppedCount);
             session.Stop();
             Assert.True(session.LiveStopTimedOut);
             Assert.Equal(3, session.LiveDiagnostics.DroppedCount);
             Assert.Equal(0, session.LiveDiagnostics.QueuedBytes);
             Assert.Equal(0, session.Diagnostics.Dropped);
-            Assert.Equal(3, RrdInspector.InspectFile(path).ArrowMsgCount);
+            Assert.Equal(4, RrdInspector.InspectFile(path).ArrowMsgCount);
         }
         finally { File.Delete(path); }
     }
