@@ -1,0 +1,392 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/Harness
+// Purpose: Roslyn AST, JSON, XML, CMake, TypeScript token, Python AST, and Unity YAML contracts for FoxRun artifacts and Unity project assets.
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Xml.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Newtonsoft.Json.Linq;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.UnitTests.Harness
+{
+    /// <summary>
+    /// Verifies structural contracts for FoxRun MessagePack artifacts, custom ROS2 interface
+    /// static package metadata, TypeScript panel/extension shapes, and Unity project/scene YAML settings.
+    /// </summary>
+    [Trait("Domain", "Harness")]
+    public sealed class FoxRunArtifactsScenesAndUnityAssetsContractsTests
+    {
+        /// <summary>
+        /// Verifies FoxRun MessagePack generated artifacts, manifest writer constants, Editor asmdef,
+        /// Full Demo sync script, static ROS2 interface lock/CMake, and publish/cursor panel TypeScript tokens.
+        /// </summary>
+        [Fact]
+        public void FoxRunMessagePackArtifactsAndCustomInterfaceContractsHold()
+        {
+            var generatedRoot = P47FxParseSingle("Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs");
+            Assert.Contains(generatedRoot.DescendantNodes().OfType<LiteralExpressionSyntax>(),
+                l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "/phase185/messagepack/full-duplex");
+            Assert.Contains(generatedRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText.StartsWith("__BuildFoxRunMessagePack_", StringComparison.Ordinal));
+            Assert.Contains(generatedRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "FoxgloveInput_TryStageTransaction");
+            Assert.Contains(generatedRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "__FoxRunFlushMessagePackTransactions");
+
+            var manifestWriter = P47FxParseSingle("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs");
+            var manifestField = manifestWriter.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Single(v => v.Identifier.ValueText == "ManifestJsonFileName");
+            Assert.Equal("foxrun.manifest.json",
+                Assert.IsType<LiteralExpressionSyntax>(manifestField.Initializer?.Value).Token.ValueText);
+
+            var editorAsmdef = JObject.Parse(File.ReadAllText(P47FxResolveFile(
+                "Packages/dev.unity2foxglove.sdk/Editor/Unity.FoxgloveSDK.Editor.asmdef")));
+            Assert.Equal("Unity.FoxgloveSDK.Editor", editorAsmdef["name"]?.Value<string>());
+
+            const string syncProbe = @"
+import ast, pathlib, sys
+repo = pathlib.Path(sys.argv[1])
+tree = ast.parse((repo / 'Scripts/samples/sync_full_demo.py').read_text(encoding='utf-8'))
+strs = {n.value for n in ast.walk(tree) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+assert 'TestLog.MessagePack.cs' in strs
+print('OK')
+";
+            P47FxAssertPythonProbe(syncProbe, "sync_full_demo.py AST contract");
+
+            var r2fuDiag = P47FxParseSingle(
+                "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/FoxRunR2fuDiagnostics.cs");
+            var diagLiterals = r2fuDiag.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
+                .Select(l => l.Token.ValueText)
+                .ToHashSet(StringComparer.Ordinal);
+            var r2fuLedgerEntries = File.ReadLines(P47FxResolveFile(
+                    "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md"))
+                .Select(line => line.Split('|'))
+                .Where(parts => parts.Length >= 2)
+                .Select(parts => (Id: parts[0].Trim(), Category: parts[1].Trim()))
+                .ToList();
+            foreach (var id in new[] { "FOXR2F008", "FOXR2F009", "FOXR2F010", "FOXR2F011", "FOXR2F012", "FOXR2F013" })
+            {
+                Assert.Contains(id, diagLiterals);
+                Assert.Contains(r2fuLedgerEntries, e => e.Id == id && e.Category == "FoxRun.R2FU");
+            }
+
+            var staticPkg = JObject.Parse(File.ReadAllText(P47FxResolveFile(
+                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/package.json")));
+            Assert.Equal("dev.unity2foxglove.foxrun.ros2.interfaces", staticPkg["name"]?.Value<string>());
+
+            var staticLock = JObject.Parse(File.ReadAllText(P47FxResolveFile(
+                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/RuntimeSupport/foxrun-ros2-interface-lock.json")));
+            Assert.Equal(1, staticLock["lockSchemaVersion"]?.Value<int>());
+            var rosPkgName = staticLock["rosPackageName"]?.Value<string>();
+            Assert.False(string.IsNullOrWhiteSpace(rosPkgName));
+            Assert.False(string.IsNullOrWhiteSpace(staticLock["interfaceDigest"]?.Value<string>()));
+
+            var staticCmakeTokens = P47FxLexCmake("Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Ros2Package~/CMakeLists.txt");
+            Assert.True(P47FxHasSeq(staticCmakeTokens, "project", "(", rosPkgName, ")"));
+            Assert.Contains("rosidl_generate_interfaces", staticCmakeTokens);
+
+            var (panelTokens, panelStrings) = P47FxLexTs("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
+            Assert.True(panelStrings.Any(s => s.IndexOf("msgpack", StringComparison.OrdinalIgnoreCase) >= 0)
+                || panelTokens.Any(t => t.IndexOf("msgpack", StringComparison.OrdinalIgnoreCase) >= 0));
+            var (protoTokens, _) = P47FxLexTs("Tools/foxglove-extensions/foxrun-publish-panel/src/protocol.ts");
+            Assert.Contains("DirectFoxRunProtocolClient", protoTokens);
+            var (mpTokens, _) = P47FxLexTs("Tools/foxglove-extensions/foxrun-publish-panel/src/msgpack.ts");
+            Assert.Contains("encodeMessagePackMessage", mpTokens);
+            Assert.Contains("BigInt", mpTokens);
+
+            var (cursorHelpersTokens, _) = P47FxLexTs("Tools/foxglove-extensions/unity-cursor-bridge/src/helpers.ts");
+            Assert.True(P47FxHasSeq(cursorHelpersTokens, "async", "function", "sendCursor"));
+            Assert.True(P47FxHasSeq(cursorHelpersTokens, "function", "buildFollowPayload"));
+            var (cursorPanelTokens, _) = P47FxLexTs("Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts");
+            Assert.True(P47FxHasSeq(cursorPanelTokens, "context", ".", "onRender"));
+        }
+
+        /// <summary>
+        /// Verifies Unity project settings, URP pipeline asset, and Phase138 smoke scene YAML documents
+        /// plus runtime test project wiring for Phase164_36Validation.
+        /// </summary>
+        [Fact]
+        public void UnityProjectSettingsAndSmokeSceneAssetContractsHold()
+        {
+            var editorDocs = P47FxParseUnityYamlDocuments("Unity2Foxglove/ProjectSettings/EditorSettings.asset");
+            Assert.Contains(editorDocs, d =>
+                d.Fields.TryGetValue("m_ForceAssetUnloadAndGCOnSceneLoad", out var v) && v == "0");
+
+            var urpDocs = P47FxParseUnityYamlDocuments("Unity2Foxglove/Assets/Settings/PC_RPAsset.asset");
+            Assert.Contains(urpDocs, d =>
+                d.Fields.TryGetValue("m_RequireOpaqueTexture", out var v) && v == "0");
+
+            var gfxDocs = P47FxParseUnityYamlDocuments("Unity2Foxglove/ProjectSettings/GraphicsSettings.asset");
+            Assert.Contains(gfxDocs, d =>
+                d.Fields.TryGetValue("m_LightmapStripping", out var lm) && lm == "1"
+                && d.Fields.TryGetValue("m_FogStripping", out var fog) && fog == "1");
+
+            var smokeDocs = P47FxParseUnityYamlDocuments("Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity");
+            Assert.Contains(smokeDocs, d => d.ClassId == "21");
+            Assert.Contains(smokeDocs, d =>
+                d.Fields.TryGetValue("m_Name", out var name) && name == "Vehicle"
+                && d.Fields.TryGetValue("m_Layer", out var layer) && layer == "2");
+
+            var doc = XDocument.Load(P47FxResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
+            var includes = doc.Descendants()
+                .Where(e => e.Name.LocalName == "Compile")
+                .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))
+                .Where(v => !string.IsNullOrEmpty(v))
+                .ToHashSet(StringComparer.Ordinal);
+            Assert.Contains("Phase164_36Validation.cs", includes);
+        }
+
+        private sealed class P47FxYamlDoc
+        {
+            public string ClassId { get; set; }
+            public Dictionary<string, string> Fields { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
+        }
+
+        private static List<P47FxYamlDoc> P47FxParseUnityYamlDocuments(string relativePath)
+        {
+            var rawLines = File.ReadAllLines(P47FxResolveFile(relativePath));
+            Assert.True(rawLines.Length > 0 && rawLines[0].Length >= 5 && rawLines[0].Substring(0, 5) == "%YAML");
+            var docs = new List<P47FxYamlDoc>();
+            P47FxYamlDoc current = null;
+            foreach (var raw in rawLines)
+            {
+                if (raw.Length >= 7 && raw.Substring(0, 7) == "--- !u!")
+                {
+                    var rest = raw.Substring(7);
+                    var space = rest.IndexOf(' ');
+                    var classId = space > 0 ? rest.Substring(0, space) : rest.Trim();
+                    current = new P47FxYamlDoc { ClassId = classId };
+                    docs.Add(current);
+                    continue;
+                }
+                if (current == null)
+                    continue;
+                var trimmed = raw.Trim();
+                var colon = trimmed.IndexOf(':');
+                if (colon > 0)
+                {
+                    var key = trimmed.Substring(0, colon).Trim();
+                    var value = trimmed.Substring(colon + 1).Trim();
+                    if (value.Length > 0)
+                        current.Fields[key] = value;
+                }
+            }
+            return docs;
+        }
+
+        private static List<string> P47FxLexCmake(string relativePath)
+        {
+            var text = File.ReadAllText(P47FxResolveFile(relativePath));
+            var tokens = new List<string>();
+            var i = 0;
+            while (i < text.Length)
+            {
+                var ch = text[i];
+                if (char.IsWhiteSpace(ch)) { i++; continue; }
+                if (ch == '#') { while (i < text.Length && text[i] != '\n') i++; continue; }
+                if (ch == '(' || ch == ')') { tokens.Add(ch.ToString()); i++; continue; }
+                if (ch == '"')
+                {
+                    i++;
+                    var sb = new StringBuilder();
+                    while (i < text.Length && text[i] != '"')
+                    {
+                        if (text[i] == '\\' && i + 1 < text.Length) { sb.Append(text[i + 1]); i += 2; }
+                        else { sb.Append(text[i++]); }
+                    }
+                    if (i < text.Length) i++;
+                    tokens.Add(sb.ToString());
+                    continue;
+                }
+                var start = i;
+                while (i < text.Length && !char.IsWhiteSpace(text[i]) && text[i] != '(' && text[i] != ')' && text[i] != '"' && text[i] != '#')
+                    i++;
+                tokens.Add(text.Substring(start, i - start));
+            }
+            return tokens;
+        }
+
+        private static (List<string> Tokens, List<string> Strings) P47FxLexTs(string relativePath)
+        {
+            var source = File.ReadAllText(P47FxResolveFile(relativePath));
+            var tokens = new List<string>();
+            var strings = new List<string>();
+            var i = 0;
+            var prevCanPrecedeRegex = true;
+            while (i < source.Length)
+            {
+                var ch = source[i];
+                if (char.IsWhiteSpace(ch)) { i++; continue; }
+                if (ch == '/' && i + 1 < source.Length && source[i + 1] == '/')
+                {
+                    i += 2;
+                    while (i < source.Length && source[i] != '\n') i++;
+                    continue;
+                }
+                if (ch == '/' && i + 1 < source.Length && source[i + 1] == '*')
+                {
+                    i += 2;
+                    while (i + 1 < source.Length && !(source[i] == '*' && source[i + 1] == '/')) i++;
+                    i = Math.Min(i + 2, source.Length);
+                    continue;
+                }
+                if (ch == '/' && prevCanPrecedeRegex)
+                {
+                    i++;
+                    var inClass = false;
+                    while (i < source.Length && source[i] != '\n')
+                    {
+                        if (source[i] == '\\' && i + 1 < source.Length) { i += 2; continue; }
+                        if (source[i] == '[') inClass = true;
+                        else if (source[i] == ']') inClass = false;
+                        else if (source[i] == '/' && !inClass)
+                        {
+                            i++;
+                            while (i < source.Length && char.IsLetter(source[i])) i++;
+                            break;
+                        }
+                        i++;
+                    }
+                    prevCanPrecedeRegex = false;
+                    continue;
+                }
+                if (ch == '"' || ch == '\'')
+                {
+                    var q = ch;
+                    i++;
+                    var sb = new StringBuilder();
+                    while (i < source.Length && source[i] != q)
+                    {
+                        if (source[i] == '\\' && i + 1 < source.Length) { sb.Append(source[i + 1]); i += 2; }
+                        else { sb.Append(source[i++]); }
+                    }
+                    if (i < source.Length) i++;
+                    var val = sb.ToString();
+                    strings.Add(val);
+                    tokens.Add("\"" + val + "\"");
+                    prevCanPrecedeRegex = false;
+                    continue;
+                }
+                if (ch == '`')
+                {
+                    i++;
+                    var sb = new StringBuilder();
+                    var interpDepth = 0;
+                    while (i < source.Length)
+                    {
+                        if (source[i] == '\\' && i + 1 < source.Length) { sb.Append(source[i + 1]); i += 2; continue; }
+                        if (interpDepth == 0 && source[i] == '$' && i + 1 < source.Length && source[i + 1] == '{')
+                        {
+                            interpDepth = 1; sb.Append("${"); i += 2; continue;
+                        }
+                        if (interpDepth > 0)
+                        {
+                            if (source[i] == '{') interpDepth++;
+                            else if (source[i] == '}') interpDepth--;
+                            sb.Append(source[i++]);
+                            continue;
+                        }
+                        if (source[i] == '`') { i++; break; }
+                        sb.Append(source[i++]);
+                    }
+                    var val = sb.ToString();
+                    strings.Add(val);
+                    tokens.Add("\"" + val + "\"");
+                    prevCanPrecedeRegex = false;
+                    continue;
+                }
+                if (char.IsLetter(ch) || ch == '_' || ch == '$')
+                {
+                    var start = i++;
+                    while (i < source.Length && (char.IsLetterOrDigit(source[i]) || source[i] == '_' || source[i] == '$')) i++;
+                    var ident = source.Substring(start, i - start);
+                    tokens.Add(ident);
+                    prevCanPrecedeRegex = ident == "return" || ident == "case" || ident == "throw" || ident == "typeof" || ident == "in" || ident == "of";
+                    continue;
+                }
+                tokens.Add(ch.ToString());
+                prevCanPrecedeRegex = ch == '(' || ch == ',' || ch == '=' || ch == ':' || ch == '?' || ch == '!' || ch == '[' || ch == '{' || ch == ';' || ch == '&' || ch == '|';
+                i++;
+            }
+            return (tokens, strings);
+        }
+
+        private static bool P47FxHasSeq(IReadOnlyList<string> tokens, params string[] seq)
+        {
+            for (var i = 0; i <= tokens.Count - seq.Length; i++)
+            {
+                var ok = true;
+                for (var j = 0; j < seq.Length; j++)
+                {
+                    if (!string.Equals(tokens[i + j], seq[j], StringComparison.Ordinal))
+                    {
+                        ok = false;
+                        break;
+                    }
+                }
+                if (ok)
+                    return true;
+            }
+            return false;
+        }
+
+        private static CompilationUnitSyntax P47FxParseSingle(string relativePath)
+            => CSharpSyntaxTree.ParseText(File.ReadAllText(P47FxResolveFile(relativePath))).GetCompilationUnitRoot();
+
+        private static void P47FxAssertPythonProbe(string script, string label)
+        {
+            var repoRoot = Path.GetDirectoryName(P47FxResolveFile("README.md"));
+            var python = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? "python" : "python3";
+            var psi = new ProcessStartInfo(python)
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            psi.ArgumentList.Add("-I");
+            psi.ArgumentList.Add("-c");
+            psi.ArgumentList.Add(script);
+            psi.ArgumentList.Add(repoRoot);
+            using var proc = Process.Start(psi);
+            var stdout = proc.StandardOutput.ReadToEnd();
+            var stderr = proc.StandardError.ReadToEnd();
+            proc.WaitForExit();
+            Assert.True(proc.ExitCode == 0 && stdout.Trim().EndsWith("OK", StringComparison.Ordinal),
+                $"{label} failed (exit={proc.ExitCode}): stdout={stdout} stderr={stderr}");
+        }
+
+        private static string P47FxResolveFile(string relativePath)
+        {
+            var explicitRoot = Environment.GetEnvironmentVariable("UNITY2FOXGLOVE_REPO_ROOT");
+            var dir = !string.IsNullOrWhiteSpace(explicitRoot)
+                ? new DirectoryInfo(Path.GetFullPath(explicitRoot))
+                : new DirectoryInfo(AppContext.BaseDirectory);
+            while (dir != null)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "Unity2Foxglove.sln"))
+                    || Directory.Exists(Path.Combine(dir.FullName, ".git"))
+                    || File.Exists(Path.Combine(dir.FullName, ".git")))
+                {
+                    return Path.Combine(dir.FullName, relativePath.Replace('/', Path.DirectorySeparatorChar));
+                }
+
+                dir = dir.Parent;
+            }
+
+            throw new DirectoryNotFoundException("Could not locate repository root for " + relativePath);
+        }
+    }
+}
