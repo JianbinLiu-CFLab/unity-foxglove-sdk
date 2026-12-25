@@ -13,17 +13,11 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("\n--- Phase 164-37 Tests ---");
             _passed = 0;
 
-            VerifyUnitySampleAssetTestsCacheRepoRoot();
             VerifyPhase17ScansOnlyTextCandidates();
             VerifyPhase16AvoidsPassingPathSortsAndUnneededReplace();
             VerifyRegistry();
 
             Console.WriteLine("Phase 164-37: " + _passed + " checks passed.\n");
-        }
-
-        private static void VerifyUnitySampleAssetTestsCacheRepoRoot()
-        {
-            // 164-37A-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests.
         }
 
         private static void VerifyPhase17ScansOnlyTextCandidates()

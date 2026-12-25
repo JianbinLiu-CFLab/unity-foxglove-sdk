@@ -27,9 +27,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyProtobufSchemaSetupDoesNotStronglyRetainRegistries();
-            VerifyManagerCachesSchemaChannelsOnlyAfterSuccessfulRegistration();
             VerifyNullMessageDataPayloadsEncodeAsEmptyFrames();
-            VerifyPointCloudPublisherAppliesProgrammaticPointBudget();
 
             Console.WriteLine($"Phase 57: {_passed} checks passed.");
         }
@@ -54,11 +52,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "57A-3: protobuf registration still populates independent registries");
         }
 
-        private static void VerifyManagerCachesSchemaChannelsOnlyAfterSuccessfulRegistration()
-        {
-            // 57B-1 migrated to SensorImuPointCloudAndDemoContractsTests.
-        }
-
         private static void VerifyNullMessageDataPayloadsEncodeAsEmptyFrames()
         {
             var frame = BinaryEncoding.EncodeServerMessageData(7, 123UL, null);
@@ -69,11 +62,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "57C-2: null-derived empty MessageData frame decodes successfully");
             Check(subscriptionId == 7 && logTimeNs == 123UL && payload.Length == 0,
                 "57C-3: null-derived empty MessageData frame preserves metadata");
-        }
-
-        private static void VerifyPointCloudPublisherAppliesProgrammaticPointBudget()
-        {
-            // 57E-1 and 57E-2 migrated to SensorImuPointCloudAndDemoContractsTests.
         }
 
         private static void Check(bool condition, string label)

@@ -14,7 +14,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             VerifySourceInspectionHardFails();
             VerifyProtocolEdgeHarness();
-            VerifyOriginDocumentation();
             VerifyWiring();
 
             Console.WriteLine("Phase 163-46: mid protocol/session validation checks passed.");
@@ -38,11 +37,6 @@ namespace Unity.FoxgloveSDK.Tests
             // 163-46B-1 migrated to RuntimeHarnessAndValidationCacheContractsTests.
             Check(!protocol.Contains("public void Log(string message)", StringComparison.Ordinal),
                 "163-46B-2: protocol edge capture logger matches IFoxgloveLogger surface");
-        }
-
-        private static void VerifyOriginDocumentation()
-        {
-            // 163-46D-1 migrated to RuntimeHarnessAndValidationCacheContractsTests.
         }
 
         private static void VerifyWiring()

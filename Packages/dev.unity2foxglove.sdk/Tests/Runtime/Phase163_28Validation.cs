@@ -23,7 +23,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             NativeRuntimeFailuresAreMutedDuringShutdown();
-            CameraMessageBuilderToleratesNullCollections();
             R2fuProviderRejectsUntypedPayloads();
             NativeCallbackThreadAssumptionsRemainAuditable();
             PhaseWiringIsPresent();
@@ -49,11 +48,6 @@ namespace Unity.FoxgloveSDK.Tests
                         && SyntaxFactory.AreEquivalent(guard.Condition, SyntaxFactory.ParseExpression("!IsShuttingDown"))),
                     "163-28C-" + (bridge == "Imu" ? "1" : "2") + ": " + bridge + " reports runtime failures only outside shutdown");
             }
-        }
-
-        private static void CameraMessageBuilderToleratesNullCollections()
-        {
-            // 163-28E-1..2 migrated to SensorImuPointCloudAndDemoContractsTests.
         }
 
         private static void R2fuProviderRejectsUntypedPayloads()

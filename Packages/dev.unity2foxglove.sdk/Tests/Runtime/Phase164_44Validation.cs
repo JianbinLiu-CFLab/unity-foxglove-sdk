@@ -12,7 +12,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyRegistryDispatchUsesFlagIndex();
-            VerifyProgramUsesArgumentSetForContainsChecks();
             VerifySharedHelpersAvoidExtraLookupsAndAllocations();
             VerifyRegistry();
 
@@ -35,11 +34,6 @@ namespace Unity.FoxgloveSDK.Tests
                   && findAll.Contains("new HashSet<PhaseValidationCase>()", StringComparison.Ordinal)
                   && !findAll.Contains("All.Where(item => item.Matches(args))", StringComparison.Ordinal),
                 "164-44A-3: phase validation FindAll uses indexed lookup and de-duplicates aliases");
-        }
-
-        private static void VerifyProgramUsesArgumentSetForContainsChecks()
-        {
-            // 164-44B-1..3 migrated to RuntimeHarnessAndValidationCacheContractsTests.
         }
 
         private static void VerifySharedHelpersAvoidExtraLookupsAndAllocations()

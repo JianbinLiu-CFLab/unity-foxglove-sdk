@@ -32,10 +32,7 @@ namespace Unity.FoxgloveSDK.Tests
             PlaybackRequestDecoderRejectsOversizedUintBeforeCast();
             FixedRateSchedulerUsesExactRateChangeDetection();
             TimeUtilNeverFallsBackToZeroAfterInitialization();
-            RuntimeReplaySuppressionIsDiagnosed();
-            OptionalProtobufSchemaShapeFailuresAreDiagnosed();
             TickCoordinatorSceneSnapshotHasNoUnusedWallClockParameter();
-            Ros2ClockDisposeGuardIsConsistentAcrossRuntimePackages();
             CameraPublishOrderDocumentsEqualTimestampDrop();
             PhaseRegistryWiresPhase163_6();
 
@@ -154,27 +151,12 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-6F-2: FoxgloveTimeUtil returns a positive initialized timestamp");
         }
 
-        private static void RuntimeReplaySuppressionIsDiagnosed()
-        {
-            // 163-6G is covered behaviorally by ManagedWebSocketAndRuntimeContractTests.
-        }
-
-        private static void OptionalProtobufSchemaShapeFailuresAreDiagnosed()
-        {
-            // 163-6H is covered by VideoSidecarPipelineAndSmokeLoaderContractTests.OptionalProtobufSchemaShapeDiagnosisAndRos2ClockAtomicDisposeContracts.
-        }
-
         private static void TickCoordinatorSceneSnapshotHasNoUnusedWallClockParameter()
         {
             var coordinator = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
             // Positive checks in 163-6I migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
             Check(!coordinator.Contains("TryConsumeReplaySceneSnapshot(out ulong timeNs, IFoxgloveClock wallClock)", StringComparison.Ordinal),
                 "163-6I: replay scene snapshot consumption no longer carries an unused wall-clock parameter");
-        }
-
-        private static void Ros2ClockDisposeGuardIsConsistentAcrossRuntimePackages()
-        {
-            // 163-6J is covered across humble/jazzy/lyrical by VideoSidecarPipelineAndSmokeLoaderContractTests.OptionalProtobufSchemaShapeDiagnosisAndRos2ClockAtomicDisposeContracts.
         }
 
         private static void CameraPublishOrderDocumentsEqualTimestampDrop()

@@ -15,7 +15,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyReusableFrameEncodersPreserveWireFormat();
             VerifyCommonServiceEncodingsAreCached();
-            VerifyEncodePathsUseUncheckedLittleEndianWriters();
             VerifyRegistry();
 
             Console.WriteLine("Phase 164-6: " + _passed + " checks passed.\n");
@@ -54,11 +53,6 @@ namespace Unity.FoxgloveSDK.Tests
             var jsonResponse = BinaryEncoding.EncodeServerServiceCallResponse(1, 2, "json", new byte[] { 3 });
             Check(BinaryEncoding.ReadU32LE(jsonResponse, 9) == 4u,
                 "164-6B-3: cached json encoding still writes the correct encoding length");
-        }
-
-        private static void VerifyEncodePathsUseUncheckedLittleEndianWriters()
-        {
-            // 164-6C-1 and 164-6C-4 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
         }
 
         private static void VerifyRegistry()

@@ -51,10 +51,8 @@ namespace Unity.FoxgloveSDK.Tests
             BackgroundEncodePipelineTimeoutInvalidatesStaleWorkerResults();
             BackgroundEncodePipelineDrainsIntoReusableList();
             BackgroundEncodePipelineDisposeIsIdempotent();
-            PointCloudStrideScanShortCircuitsWhenLayoutIsKnown();
             StreamCrcUsesPooledBuffer();
             SingleValueDebugEnvelopeAvoidsIntermediateDictionary();
-            PublisherRateStateReviewFindingStaysClosedOnCurrentHead();
 
             Console.WriteLine($"Phase 140-7: {_passed} checks passed.");
         }
@@ -247,11 +245,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "140-7G2-2: background encode pipeline allows empty tail drain after Dispose");
         }
 
-        private static void PointCloudStrideScanShortCircuitsWhenLayoutIsKnown()
-        {
-            // 140-7H-1 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-        }
-
         private static void StreamCrcUsesPooledBuffer()
         {
             var data = Enumerable.Range(0, 100_000).Select(i => (byte)i).ToArray();
@@ -279,11 +272,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "140-7J-1: single-value debug envelope preserves observable values");
             Check(!method.Contains("new Dictionary<string, object>", StringComparison.Ordinal),
                 "140-7J-2: single-value debug envelope avoids an intermediate Dictionary");
-        }
-
-        private static void PublisherRateStateReviewFindingStaysClosedOnCurrentHead()
-        {
-            // 140-7K-1 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
         }
 
         private sealed class Phase140_7Request : IBackgroundEncodeRequest
