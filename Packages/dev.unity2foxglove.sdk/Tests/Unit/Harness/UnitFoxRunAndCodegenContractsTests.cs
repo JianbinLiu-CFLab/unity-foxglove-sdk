@@ -65,7 +65,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void InputHubRouterTransportAndManifestContractsHold()
+        public void InputHubSessionRebindContractHolds()
         {
             var hubRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
             var setManager = UfcSingleMethod(hubRoot, "SetManager");
@@ -96,7 +96,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].ToString() == "null"), lifecycleName);
             }
+        }
 
+        [Fact]
+        public void InputHubRouterTransportAndManifestContractsHold()
+        {
+            var hubRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
             var dispatch = UfcSingleMethod(hubRoot, "OnClientMessage");
             var refreshCall = dispatch.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "ApplyManagerPolicy"
@@ -149,6 +154,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
+        public void RuntimeStopCleanupContractHolds()
+        {
+            var runtimeLifecycle = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs");
+            var runStop = UfcSingleMethod(runtimeLifecycle, "RunStopCleanup");
+            Assert.Equal(1, runStop.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Count(ma => ma.ToString() == "_recording.DetachFromSession"));
+            var detachCall = runStop.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(inv => inv.Expression.ToString() == "_stopCleanup.TryCleanup"
+                    && inv.ArgumentList.Arguments.Count == 3
+                    && inv.ArgumentList.Arguments[1].ToString() == "_recording.DetachFromSession");
+            var disposeCall = runStop.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Single(inv => inv.Expression.ToString() == "_stopCleanup.TryCleanup"
+                    && inv.ArgumentList.Arguments.Count == 3
+                    && inv.ArgumentList.Arguments[1].ToString() == "() => session?.Dispose()");
+            Assert.True(detachCall.SpanStart < disposeCall.SpanStart);
+        }
+
+        [Fact]
         public void ClientEventsTeardownRuntimeStopClockAndMsgPackContractsHold()
         {
             var ceRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
@@ -188,18 +211,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var validateTopic = UfcSingleMethod(pubBaseRoot, "ValidateConfiguredTopic");
             Assert.True(validateTopic.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(v =>
                 v.Identifier.ValueText == "key" && v.Initializer?.Value.ToString() == "\"invalid-topic\""));
-
-            var runtimeLifecycle = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.Lifecycle.cs");
-            var runStop = UfcSingleMethod(runtimeLifecycle, "RunStopCleanup");
-            var detachCall = runStop.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Single(inv => inv.Expression.ToString() == "_stopCleanup.TryCleanup"
-                    && inv.ArgumentList.Arguments.Count == 3
-                    && inv.ArgumentList.Arguments[1].ToString() == "_recording.DetachFromSession");
-            var disposeCall = runStop.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Single(inv => inv.Expression.ToString() == "_stopCleanup.TryCleanup"
-                    && inv.ArgumentList.Arguments.Count == 3
-                    && inv.ArgumentList.Arguments[1].ToString() == "() => session?.Dispose()");
-            Assert.True(detachCall.SpanStart < disposeCall.SpanStart);
 
             var serverRoot = UfcParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var enableEnc = serverRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()

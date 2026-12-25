@@ -322,43 +322,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies the R2FU transform bridge int32 timestamp clamp warning contract,
-        /// runtime validation csproj entry, and RViz/Zenoh Python contract pin.
+        /// Verifies the runtime validation csproj entry and the RViz/Zenoh Python contract pin. A PlayMode test
+        /// covers the timestamps of the R2FU transform bridge.
         /// </summary>
         [Fact]
         public void R2fuTransformClampAndSampleHardeningContractsHold()
         {
             AssertPinnedScriptHash();
-
-            var bridge = ParseSyntax(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs",
-                R2fuSymbols);
-            var warnedField = FindFieldVar(bridge, "_warnedTimestampClamp");
-            var warnedDecl = (FieldDeclarationSyntax)warnedField.Parent.Parent;
-            Assert.Contains(warnedDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
-            Assert.Contains(warnedDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            Assert.Equal("bool", warnedDecl.Declaration.Type.ToString());
-
-            var populate = FindDeclaredMethod(bridge, "PopulateTfMessage");
-            Assert.Contains(populate.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.Left.ToString() == "transform.Header.Stamp.Sec"
-                    && a.Right.ToString() == "ClampRosTimeSeconds(sec)");
-
-            var clamp = FindDeclaredMethod(bridge, "ClampRosTimeSeconds");
-            Assert.Contains(clamp.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
-            Assert.Contains(clamp.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            Assert.Equal("int", clamp.ReturnType.ToString());
-            Assert.Single(clamp.ParameterList.Parameters);
-            Assert.Equal("ulong", clamp.ParameterList.Parameters[0].Type.ToString());
-            Assert.Equal("seconds", clamp.ParameterList.Parameters[0].Identifier.ValueText);
-            Assert.Contains(clamp.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.LessThanOrEqualExpression)
-                    && b.Left.ToString() == "seconds"
-                    && b.Right.ToString() == "int.MaxValue");
-            Assert.Contains(CollectStringLiterals(clamp),
-                s => s.IndexOf("builtin_interfaces/Time int32 range", StringComparison.Ordinal) >= 0);
-            Assert.Contains(clamp.DescendantNodes().OfType<ReturnStatementSyntax>(),
-                r => r.Expression != null && r.Expression.ToString() == "int.MaxValue");
 
             AssertCsprojCompileInclude("Phase163_33Validation.cs");
         }

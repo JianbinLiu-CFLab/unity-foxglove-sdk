@@ -58,13 +58,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Assert.Equal(
                 100_000_000U,
                 Ros2ForUnityRosTime.ClampNanoseconds((ulong)int.MaxValue, 100_000_000U));
-            var bridge = File.ReadAllText(Path.Combine(
-                FindRepositoryRoot(),
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityTransformNativeBridge.cs"));
-            Assert.Contains(
-                "Ros2ForUnityRosTime.ClampNanoseconds(sec, nsec)",
-                bridge,
-                StringComparison.Ordinal);
         }
 
         [Fact]
