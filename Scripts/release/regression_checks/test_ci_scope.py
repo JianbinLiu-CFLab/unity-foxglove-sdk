@@ -243,6 +243,11 @@ class CiScopeTests(unittest.TestCase):
                 f"{sdk}/Editor/FoxRun/FoxrunManifestWriter.cs",
                 f"{sdk}/Editor/Publishers/OpenH264OfficialBinaryManifest.cs",
                 f"{sdk}/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
+                f"{sdk}/Tests/Unit/Harness/SharedHelper.cs",
+                f"{sdk}/Tests/Unit/Harness/PointCloudPipelineReviewTests.cs",
+                f"{sdk}/Tests/Unit/Sensors/RosSimulationTimestampContractTests.cs",
+                f"{sdk}/Tests/Unit/Ros2ForUnity/FoxRunRos2CustomContractTests.cs",
+                f"{sdk}/Tests/Unit/Decomposed/Harness/PointCloudContractTests.cs",
                 f"{sdk}/Tests/FoxgloveSdk.TestSurface.props",
                 f"{sdk}/Tests/AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs",
                 f"{sdk}/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
@@ -285,6 +290,10 @@ class CiScopeTests(unittest.TestCase):
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Foo.cs",
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Foo.cs",
                 f"{sdk}/Tests/Runtime/Phase190Validation.cs",
+                f"{sdk}/Tests/Unit/Architecture/GatewayBoundaryStructuralContractTests.cs",
+                f"{sdk}/Tests/Unit/Harness/PointCloudPipelineContractsTests.cs",
+                f"{sdk}/Tests/Unit/Harness/PointCloudPipelineContractsTests.cs.meta",
+                f"{sdk}/Tests/Unit/Sensors/CameraDiagnosticsContractTests.cs",
                 ".github/workflows/docs-check.yml",
             )
             for path in must_skip:
