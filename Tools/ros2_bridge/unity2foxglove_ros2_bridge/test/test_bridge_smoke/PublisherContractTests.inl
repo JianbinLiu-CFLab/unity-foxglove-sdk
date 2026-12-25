@@ -580,11 +580,15 @@ struct LargeBlockCounter
 // A whole session with a client that sends publish requests for one topic.
 struct PublishSession
 {
+  static constexpr size_t kLargePayloadBytes = 4U * 1024U * 1024U;
+
   explicit PublishSession(PayloadFormat payload_format)
   : format(payload_format)
   {
     configure_client_timeouts(client.get());
     configure_client_timeouts(server.get());
+    // Reserved here, so that the copy test does not count this block.
+    published.reserve(kLargePayloadBytes);
     thread = std::thread([this]() {serve();});
   }
 
@@ -679,8 +683,9 @@ struct PublishSession
   bridge_runtime::ProcessConnectionAuthority authority{
     u2r2::ProtocolLimits::defaults()};
   nlohmann::json header;
-  std::vector<uint8_t> published;
   std::atomic<int> publish_count{0};
+  // The session thread writes these two, so read them only after finish().
+  std::vector<uint8_t> published;
   std::string error_code;
   std::thread thread;
   SocketThreadJoiner joiner{client.get(), thread};
@@ -690,14 +695,13 @@ TEST(
   Unity2FoxgloveRos2BridgeProtocol,
   OwnedV2PublishKeepsLargePayloadIntactWithFewCopies)
 {
-  std::vector<uint8_t> payload(4U * 1024U * 1024U);
+  std::vector<uint8_t> payload(PublishSession::kLargePayloadBytes);
   for (size_t index = 4U; index < payload.size(); ++index) {
     payload[index] = static_cast<uint8_t>(index * 31U >> 3U);
   }
   payload[1] = 1U;
   PublishSession session(PayloadFormat::CdrWithEncapsulation);
   ASSERT_NO_FATAL_FAILURE(session.prepare());
-  session.published.reserve(payload.size());
   const auto request = u2r2::encode_frame(session.header, payload);
   std::vector<uint8_t> response;
   {
@@ -709,13 +713,13 @@ TEST(
   // The message for ROS 2 is not counted, because rcl allocates it with malloc.
   EXPECT_GE(large_blocks.load(), 1);
   EXPECT_LE(large_blocks.load(), 3);
-  EXPECT_TRUE(session.published == payload);
 
   // The replay store still holds the whole request.
   EXPECT_EQ(response, session.exchange(request));
   EXPECT_EQ(1, session.publish_count.load());
 
   EXPECT_EQ("", session.finish());
+  EXPECT_TRUE(session.published == payload);
 }
 
 TEST(
@@ -762,10 +766,11 @@ TEST(
   const auto request = u2r2::encode_frame(session.header, body);
   const auto response = session.exchange(request);
   EXPECT_EQ("ok", u2r2::parse_v2(u2r2::decode_frame(response)).status);
+  EXPECT_EQ(response, session.exchange(request));
+  EXPECT_EQ(1, session.publish_count.load());
+
+  EXPECT_EQ("", session.finish());
   std::vector<uint8_t> expected{0x00, 0x01, 0x00, 0x00};
   expected.insert(expected.end(), body.begin(), body.end());
   EXPECT_EQ(expected, session.published);
-
-  EXPECT_EQ(response, session.exchange(request));
-  EXPECT_EQ(1, session.publish_count.load());
 }
