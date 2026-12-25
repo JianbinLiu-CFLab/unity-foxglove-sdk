@@ -87,7 +87,7 @@ namespace Unity.RerunSDK.Unity.Publishers
             SetRanges(ranges);
             if (!_hasExternalRanges || !TryGetRecording(out var manager, out var entityPath))
                 return false;
-            PublishNowCore(manager, entityPath);
+            PublishNow(manager, entityPath);
             return true;
         }
         /// <summary>

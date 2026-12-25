@@ -7,6 +7,7 @@
 using System.Linq;
 using NUnit.Framework;
 using Unity.RerunSDK.Unity;
+using Unity.RerunSDK.Unity.Publishers;
 using UnityEditor;
 using UnityEngine;
 
@@ -85,6 +86,22 @@ namespace Unity.RerunSDK.Editor.Tests
 
             _joint.AddComponent<RerunTransformPublisher>().UseLocalTransform = true;
             Assert.AreEqual(string.Empty, WarningsOf(tool));
+        }
+
+        [Test]
+        public void DifferentImageSizesOfOneCameraAreExplained()
+        {
+            var image = _tool.AddComponent<RerunCameraImagePublisher>();
+            var pinhole = _tool.AddComponent<RerunPinholeCameraPublisher>();
+            image.TargetCamera = pinhole.TargetCamera = _tool.AddComponent<Camera>();
+            Assert.AreEqual(string.Empty, WarningsOf(image) + WarningsOf(pinhole));
+
+            pinhole.Width = 1280;
+            StringAssert.Contains("The image is 640 x 480, but the pinhole is 1280 x 480", WarningsOf(image));
+            StringAssert.Contains("The image is 640 x 480, but the pinhole is 1280 x 480", WarningsOf(pinhole));
+
+            pinhole.EntityPath = "sensors/other";
+            Assert.AreEqual(string.Empty, WarningsOf(image) + WarningsOf(pinhole));
         }
 
         [Test]

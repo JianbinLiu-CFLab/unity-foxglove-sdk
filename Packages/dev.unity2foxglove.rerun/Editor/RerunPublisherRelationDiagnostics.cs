@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using Unity.RerunSDK.Unity;
+using Unity.RerunSDK.Unity.Publishers;
 using UnityEngine;
 
 namespace Unity.RerunSDK.Editor
@@ -47,6 +48,19 @@ namespace Unity.RerunSDK.Editor
             if (publisher.UseLocalTransform && target.parent != null && !parentIsPublished)
                 Warn(diagnostics, $"'{target.parent.name}' does not publish its pose, so this object appears at the "
                     + "wrong place. Publish the parent too or turn off Use Local Transform.");
+        }
+
+        /// <summary>The Viewer draws an image into the frustum of the same entity only if both sizes agree.</summary>
+        internal static void AddImageSizeMessage(RerunPublisherBase publisher, List<RerunInspectorDiagnostic> diagnostics)
+        {
+            if (!publisher.TryGetComponent<RerunCameraImagePublisher>(out var image)
+                || !publisher.TryGetComponent<RerunPinholeCameraPublisher>(out var pinhole)
+                || !image.enabled || !pinhole.enabled
+                || image.Width == pinhole.Width && image.Height == pinhole.Height
+                || image.ResolveEntityPath() != pinhole.ResolveEntityPath())
+                return;
+            Warn(diagnostics, $"The image is {image.Width} x {image.Height}, but the pinhole is {pinhole.Width} x "
+                + $"{pinhole.Height}. Use the same size, or the image does not fit into the camera frustum.");
         }
 
         private static bool AddSharedNameMessage(Transform parent, List<RerunInspectorDiagnostic> diagnostics)

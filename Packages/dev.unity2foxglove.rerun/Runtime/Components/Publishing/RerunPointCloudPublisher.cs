@@ -71,6 +71,8 @@ namespace Unity.RerunSDK.Unity.Publishers
         /// <summary>Clouds left out because earlier ones were still being encoded.</summary>
         public long SkippedClouds => _rows.Skipped;
 
+        internal override long SkippedCount => _rows.Skipped;
+
         /// <summary>
         /// Publishes points in world space right away, independent of the publish rate. The arrays can be changed as
         /// soon as this returns. Points without a color use the default color; no points clear the cloud.
@@ -78,8 +80,10 @@ namespace Unity.RerunSDK.Unity.Publishers
         /// </summary>
         public bool PublishPoints(ReadOnlySpan<Vector3> positions, ReadOnlySpan<Color32> colors = default)
         {
-            if (!TryGetRecording(out var manager, out var entityPath)
-                || !TryBeginCloud(manager, positions.Length, out var row, out var cloud))
+            if (!TryGetRecording(out var manager, out var entityPath))
+                return false;
+            CountAttempt();
+            if (!TryBeginCloud(manager, positions.Length, out var row, out var cloud))
                 return false;
 
             positions.CopyTo(cloud.Positions);

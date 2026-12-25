@@ -47,6 +47,14 @@ namespace Unity.RerunSDK.Unity
 
         protected bool IsPublishing { get; set; }
 
+        private long _attempts;
+
+        /// <summary>How often this component has published since it was loaded.</summary>
+        internal long PublishedCount => Math.Max(0, _attempts - SkippedCount);
+
+        /// <summary>What this component left out because earlier data was still being encoded.</summary>
+        internal virtual long SkippedCount => 0;
+
         public RerunManager Manager
         {
             get => _manager;
@@ -129,9 +137,16 @@ namespace Unity.RerunSDK.Unity
             if (!_rateLimiter.CanPublish(PublishRateFor(manager), Time.unscaledTimeAsDouble))
                 return;
 
-            var path = ResolveEntityPath();
-            PublishNowCore(manager, path);
+            PublishNow(manager, ResolveEntityPath());
         }
+
+        internal void PublishNow(RerunManager manager, string entityPath)
+        {
+            CountAttempt();
+            PublishNowCore(manager, entityPath);
+        }
+
+        internal void CountAttempt() => _attempts++;
 
         /// Override in derived publishers to perform the actual log call.
         protected abstract void PublishNowCore(RerunManager manager, string entityPath);
@@ -140,7 +155,7 @@ namespace Unity.RerunSDK.Unity
         public void PublishOnce()
         {
             if (TryGetRecording(out var manager, out var entityPath))
-                PublishNowCore(manager, entityPath);
+                PublishNow(manager, entityPath);
         }
 
         /// <summary>Finds the Manager and the entity path. Returns false while nothing is recorded.</summary>

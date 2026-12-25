@@ -227,9 +227,11 @@ namespace Unity.RerunSDK.Editor
                     break;
                 case RerunCameraImagePublisher:
                     AddCameraImageDiagnostics(serializedObject, diagnostics);
+                    RerunPublisherRelationDiagnostics.AddImageSizeMessage(publisher, diagnostics);
                     break;
                 case RerunPinholeCameraPublisher:
                     AddPinholeDiagnostics(serializedObject, diagnostics);
+                    RerunPublisherRelationDiagnostics.AddImageSizeMessage(publisher, diagnostics);
                     break;
                 case RerunPoints3DPublisher:
                     AddPoints3DDiagnostics(serializedObject, diagnostics);

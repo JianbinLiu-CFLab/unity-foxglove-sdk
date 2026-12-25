@@ -31,6 +31,8 @@ namespace Unity.RerunSDK.Unity
         private readonly RerunBackgroundRows _rows = new RerunBackgroundRows(Debug.LogException);
         private int _lastPoseCount;
 
+        internal override long SkippedCount => _rows.Skipped;
+
         public Transform Target
         {
             get => _target;

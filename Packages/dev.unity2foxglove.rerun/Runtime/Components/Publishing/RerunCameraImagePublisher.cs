@@ -78,6 +78,8 @@ namespace Unity.RerunSDK.Unity.Publishers
         /// <summary>Images left out because earlier ones were still being read back or encoded.</summary>
         public long SkippedFrames => _rows.Skipped;
 
+        internal override long SkippedCount => _rows.Skipped;
+
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
             var cam = ResolveCamera();
