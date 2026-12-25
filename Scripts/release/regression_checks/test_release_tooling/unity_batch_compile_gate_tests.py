@@ -3,6 +3,25 @@ from .foundation import *
 
 UNITY_TEST_RUNNER_PATH = ROOT / "Scripts" / "release" / "run_unity_tests.py"
 
+CLIENT = {"pid": 11, "ppid": 1, "name": "Unity.Licensing.Client.exe", "exe": "Data/Unity.Licensing.Client.exe"}
+CONSOLE = {"pid": 12, "ppid": 11, "name": "conhost.exe", "exe": None}
+# Processes that are left after Unity, the ones that survive their termination, and the ones that fail the run.
+RESIDUAL_CASES = (
+    ([CLIENT], (), []),
+    ([CONSOLE, CLIENT], (), []),
+    ([CLIENT], (11,), [11]),
+    ([CLIENT, {**CONSOLE, "pid": 13, "ppid": 1}], (), [13]),
+    ([CLIENT, {"pid": 14, "ppid": 11, "name": "other.exe", "exe": "Data/other.exe"}], (), [14]),
+    ([CONSOLE], (), [12]),
+    ([CONSOLE, {**CLIENT, "exe": "../Unity.Licensing.Client.exe"}], (), [12, 11]),
+    ([{**CLIENT, "exe": None}], (), [11]),
+)
+
+
+def describe_in(unity_directory: Path, processes: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Return the processes with their paths inside the directory of the fake Unity."""
+    return [{**entry, "exe": entry["exe"] and str(unity_directory / entry["exe"])} for entry in processes]
+
 class UnityBatchCompileGateTests(unittest.TestCase):
     """Regression coverage for the non-interactive Unity gate wrapper."""
 
@@ -202,6 +221,49 @@ class UnityBatchCompileGateTests(unittest.TestCase):
             self.assertEqual(str(unity.resolve()), command[0])
             self.assertEqual(str(project.resolve()), command[command.index("-projectPath") + 1])
 
+    def test_run_accepts_only_the_licensing_client_after_unity(self) -> None:
+        """Apply the same rule as the Unity Test Runner to processes that outlive Unity."""
+        for processes, survivors, unexpected in RESIDUAL_CASES:
+            with self.subTest(processes=processes, survivors=survivors), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                project = root / "Project"
+                project.mkdir()
+                unity = root / "Unity.exe"
+                unity.write_text("stub", encoding="utf-8")
+                log_path = root / "unity.log"
+                tree = mock.Mock()
+                tree.process.wait.side_effect = lambda timeout, log=log_path: log.write_text("Done\n", encoding="utf-8") * 0
+                tree.terminate.return_value = list(survivors)
+                launcher = "Scripts.unity_build.unity_il2cpp"
+                with contextlib.ExitStack() as stack:
+                    environment = {name: "present" for name in self.gate.REQUIRED_ENVIRONMENT}
+                    stack.enter_context(mock.patch.dict(os.environ, environment, clear=False))
+                    stack.enter_context(mock.patch.object(self.gate, "_active_unity_project", return_value=False))
+                    stack.enter_context(mock.patch(f"{launcher}.start_owned_process", return_value=tree))
+                    stack.enter_context(
+                        mock.patch(
+                            f"{launcher}.await_tree_quiescence",
+                            return_value=[process["pid"] for process in processes],
+                        )
+                    )
+                    stack.enter_context(
+                        mock.patch(
+                            "Scripts.release.run_unity_tests.describe_processes",
+                            return_value=describe_in(root, processes),
+                        )
+                    )
+                    stack.enter_context(mock.patch("sys.stdout", new_callable=io.StringIO))
+                    result = self.gate.run(unity, project, log_path)
+                payload = json.loads(log_path.with_suffix(".json").read_text(encoding="utf-8"))
+                self.assertEqual("FAIL" if unexpected else "PASS", payload["verdict"])
+                self.assertEqual(1 if unexpected else 0, result)
+                self.assertEqual(sorted(unexpected), payload["residual_pids"])
+                self.assertEqual(
+                    [process["pid"] for process in processes],
+                    [process["pid"] for process in payload["residual_processes"]],
+                )
+
+
 UnityBatchCompileGateTests.__module__ = 'Scripts.release.regression_checks.test_release_tooling'
 
 
@@ -398,7 +460,7 @@ class UnityTestRunnerTests(unittest.TestCase):
                 stack.enter_context(mock.patch(f"{launcher}.await_tree_quiescence", return_value=list(residual)))
                 if described is not None:
                     stack.enter_context(
-                        mock.patch.object(self.runner, "_describe_processes", return_value=described)
+                        mock.patch.object(self.runner, "describe_processes", return_value=describe_in(root, described))
                     )
                 exit_code = self.runner.run(
                     unity, project, "PlayMode", results, root / "unity.log", timeout_seconds=1
@@ -426,21 +488,11 @@ class UnityTestRunnerTests(unittest.TestCase):
         self.assertEqual([424242, os.getpid()], list(described))
         self.assertEqual(psutil.Process().name(), described[os.getpid()]["name"])
         self.assertEqual(os.getppid(), described[os.getpid()]["ppid"])
+        self.assertEqual(psutil.Process().exe(), described[os.getpid()]["exe"])
 
     def test_run_accepts_only_the_licensing_client_after_unity(self) -> None:
         """The licensing client ends by its own timer, so it can outlive Unity. Nothing else may."""
-        client = {"pid": 11, "ppid": 1, "name": "Unity.Licensing.Client.exe", "cmdline": ""}
-        console = {"pid": 12, "ppid": 11, "name": "conhost.exe", "cmdline": ""}
-        other_console = {"pid": 13, "ppid": 1, "name": "conhost.exe", "cmdline": ""}
-        child = {"pid": 14, "ppid": 11, "name": "other.exe", "cmdline": ""}
-        for processes, survivors, unexpected in (
-            ([client], (), []),
-            ([console, client], (), []),
-            ([client], (11,), [11]),
-            ([client, other_console], (), [13]),
-            ([client, child], (), [14]),
-            ([console], (), [12]),
-        ):
+        for processes, survivors, unexpected in RESIDUAL_CASES:
             with self.subTest(processes=processes, survivors=survivors):
                 result, payload = self._run_unity(
                     "Passed",
@@ -451,7 +503,10 @@ class UnityTestRunnerTests(unittest.TestCase):
                 self.assertEqual("FAIL" if unexpected else "PASS", payload["verdict"])
                 self.assertEqual(1 if unexpected else 0, result)
                 self.assertEqual(unexpected, payload["residual_pids"])
-                self.assertEqual(processes, payload["residual_processes"])
+                self.assertEqual(
+                    [process["pid"] for process in processes],
+                    [process["pid"] for process in payload["residual_processes"]],
+                )
 
     def test_main_forwards_platform_and_paths(self) -> None:
         """Forward command-line test platform and output paths to run."""
