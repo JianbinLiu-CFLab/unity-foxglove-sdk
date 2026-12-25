@@ -215,6 +215,30 @@ public sealed class RerunSessionStartupTests : IDisposable
             session.LiveDiagnostics.LastError);
     }
 
+    [Fact]
+    public void RowsWaitUntilAViewerAnswers()
+    {
+        using var silent = new TcpListener(IPAddress.Loopback, 0);
+        silent.Start();
+        var options = StartupSettings(RerunOutputMode.LiveOnly);
+        options.GrpcEndpoint = $"rerun+http://127.0.0.1:{((IPEndPoint)silent.LocalEndpoint).Port}/proxy";
+        options.ConnectTimeoutMilliseconds = 200;
+        options.ReconnectDelayMilliseconds = 50;
+        using var session = new RerunOutputSession(options);
+        for (var row = 0; row < 5; row++)
+            Assert.True(session.WriteScalar("metrics/waiting", row, new RerunTimelineSnapshot()));
+
+        Assert.True(SpinWait.SpinUntil(() => session.LiveDiagnostics.ReconnectCount > 1, 5000));
+        var live = session.LiveDiagnostics;
+        Assert.Equal(RerunLiveState.Reconnecting, live.LiveState);
+        Assert.Equal(0, live.SentDataCount);
+        Assert.Equal(6, live.QueueDepth); // The rows and the recording header.
+        Assert.StartsWith("Could not reach the Rerun Viewer at ", live.LastError);
+        var stop = Stopwatch.StartNew();
+        session.Stop();
+        Assert.True(stop.ElapsedMilliseconds < 1000, $"Stop took {stop.ElapsedMilliseconds} ms");
+    }
+
     private RerunOutputSessionOptions StartupSettings(RerunOutputMode mode) => new()
     {
         ApplicationId = "startup",
