@@ -57,15 +57,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Single(m => m.Identifier.ValueText == "GetWireParameters"
                     && m.ParameterList.Parameters.Count == 1
                     && m.ParameterList.Parameters[0].Type?.ToString() == "IEnumerable<string>");
-            var foreachName = getWireEnum.DescendantNodes().OfType<ForEachStatementSyntax>()
-                .First(f => f.Identifier.ValueText == "name" && f.Expression.ToString() == "names");
+            Assert.Contains(
+                getWireEnum.DescendantNodes().OfType<ForEachStatementSyntax>(),
+                f => f.Identifier.ValueText == "name" && f.Expression.ToString() == "names");
+            Assert.Empty(getWireEnum.DescendantNodes().OfType<LockStatementSyntax>());
             var getWireList = paramStore.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "GetWireParameters"
                     && m.ParameterList.Parameters.Count == 1
                     && m.ParameterList.Parameters[0].Type?.ToString() == "IReadOnlyList<string>");
-            var lockInList = getWireList.DescendantNodes().OfType<LockStatementSyntax>()
-                .First(l => l.Expression.ToString() == "_lock");
-            Assert.True(foreachName.SpanStart < lockInList.SpanStart);
+            Assert.Contains(
+                getWireList.DescendantNodes().OfType<LockStatementSyntax>(),
+                l => l.Expression.ToString() == "_lock");
 
             var recDecoder = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapRecordDecoder.cs");
             Assert.Contains(

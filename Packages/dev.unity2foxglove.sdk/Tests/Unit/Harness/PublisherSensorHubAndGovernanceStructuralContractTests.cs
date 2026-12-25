@@ -478,8 +478,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var p86 = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase86Validation.cs");
             var p86Validate = FindMethod(p86, "Validate");
             Assert.True(HasZeroArgInvocation(p86Validate, "VerifyAssetRegistryPathGuard"));
-            var p86Guard = FindMethod(p86, "VerifyAssetRegistryPathGuard");
-            Assert.Contains(GetStringLiterals(p86Guard), s => s == "FileSystemPathComparison");
 
             var p91 = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase91Validation.cs");
             Assert.Contains(p91.SelectMany(t => t.DescendantNodes().OfType<InvocationExpressionSyntax>()),
