@@ -123,6 +123,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(videoLiterals, s => s.Contains("H.265/HEVC playback depends on platform decoder support", StringComparison.Ordinal));
             Assert.Contains(videoLiterals, s => s == "Check FFmpeg");
             Assert.Contains(videoLiterals, s => s == "Reveal Folder");
+
+            var mfLifecycle = P42CvParse(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.NativeLifecycle.cs");
+            var configureEncoder = P42CvSingleMethod(mfLifecycle, "ConfigureEncoder");
+            var configureLowLatency = P42CvFirstCall(configureEncoder, "ConfigureLowLatencyEncoderOptions");
+            Assert.Single(configureLowLatency.ArgumentList.Arguments);
+            Assert.Equal("options", configureLowLatency.ArgumentList.Arguments[0].Expression.ToString());
+            var setOutputType = P42CvFirstCall(configureEncoder, "_transform.SetOutputType");
+            var setInputType = P42CvFirstCall(configureEncoder, "_transform.SetInputType");
+            Assert.True(configureLowLatency.SpanStart < setOutputType.SpanStart);
+            Assert.True(setOutputType.SpanStart < setInputType.SpanStart);
         }
 
         [Fact]
