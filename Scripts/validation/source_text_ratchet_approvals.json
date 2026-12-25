@@ -332,6 +332,42 @@
       "replacement": "RuntimeTestSurfaceMsBuildContractTests.DefaultLaneExcludesOptionalR2fuRuntimeSourcesAndJazzyReferences, RuntimeTestSurfaceMsBuildContractTests.AdapterLaneCompilesFacadeAndExcludesUnallowedNativeSources",
       "base_count": 14,
       "head_count": 13
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_47Validation.cs",
+      "validation_flag": "--phase163-47",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_47Validation.cs to McapReplayRemoteAndDecodeRegistryContractsTests in Plan 230-P44 to avoid unapprovable Class B semantic drift.",
+      "replacement": "McapReplayRemoteAndDecodeRegistryContractsTests (McapWriterReaderDataLoaderAndAmendmentContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyManualOwnershipProbe.cs",
+      "validation_flag": "--phase179",
+      "class": "B",
+      "base_count": 29,
+      "head_count": 28,
+      "reason": "Migrate 1 coupled Class B check(s) from VerifyManualOwnershipProbe.cs to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests in Plan 230-P44 to avoid unapprovable Class B semantic drift.",
+      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests (Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
+      "validation_flag": "--phase179",
+      "class": "B",
+      "base_count": 3,
+      "head_count": 0,
+      "reason": "Migrate 3 coupled Class B check(s) from VerifyDiagnosticIdLegacyLedger.cs to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests in Plan 230-P44 to avoid unapprovable Class B semantic drift.",
+      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests (Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
+      "validation_flag": "--phase179",
+      "class": "B",
+      "base_count": 3,
+      "head_count": 0,
+      "reason": "Migrate 3 coupled Class B check(s) from FoxRunRos2NativeSubscriptionValidation.cs to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests in Plan 230-P44 to avoid unapprovable Class B semantic drift.",
+      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests (Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold)"
     }
   ]
 }
