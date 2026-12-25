@@ -257,6 +257,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 c => c.Declaration?.Type.ToString() == "OperationCanceledException");
             Assert.Contains(certDist.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "ReadFileWithinLimit");
+            var writeFilePathOverload = certDist.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "WriteFile"
+                             && m.ParameterList.Parameters.Count == 3
+                             && m.ParameterList.Parameters[1].Type?.ToString() == "string");
+            Assert.Contains(writeFilePathOverload.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "ReadFileWithinLimit");
+            foreach (var reader in new[] { handleClient, P48SesFindMethod(new[] { certDist }, "DrainHeaders") })
+            {
+                var readLineCall = reader.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Single(inv => inv.Expression.ToString() == "HttpRequestSyntax.ReadLine");
+                Assert.Equal(2, readLineCall.ArgumentList.Arguments.Count);
+                Assert.Equal("MaxRequestLineBytes", readLineCall.ArgumentList.Arguments[1].Expression.ToString());
+            }
             Assert.Contains(certDist.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                      && f.Declaration.Type.ToString() == "Task"
@@ -294,6 +307,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var tlsOptions = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveTlsOptions.cs");
             Assert.Contains(tlsOptions.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "X509KeyStorageFlags.DefaultKeySet");
+            Assert.DoesNotContain(tlsOptions.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+                m => m.ToString() == "X509KeyStorageFlags.Exportable");
 
             var frameCodec = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsFrameCodec.cs");
             var stackAllocs = frameCodec.DescendantNodes().OfType<StackAllocArrayCreationExpressionSyntax>()
