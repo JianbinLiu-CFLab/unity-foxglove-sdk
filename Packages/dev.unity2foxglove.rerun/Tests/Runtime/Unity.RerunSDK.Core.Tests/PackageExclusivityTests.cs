@@ -4,6 +4,7 @@
 // Module: Tests/Runtime/Unity.RerunSDK.Core.Tests
 // Purpose: Verifies that the package refuses to compile next to the Foxglove SDK.
 
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -22,8 +23,10 @@ public class PackageExclusivityTests
     {
         var error = Assert.Single(CompileGuard(SymbolDefinedBy("dev.unity2foxglove.sdk")));
         Assert.Equal("CS1029", error.Id);
-        Assert.Contains("dev.unity2foxglove.sdk", error.GetMessage());
-        Assert.Contains("dev.unity2foxglove.rerun", error.GetMessage());
+        Assert.Equal(
+            "#error: 'Unity2Foxglove SDK (dev.unity2foxglove.sdk) and Unity2Rerun SDK (dev.unity2foxglove.rerun) " +
+            "cannot be installed in the same project. Remove one of them in Window > Package Manager.'",
+            error.GetMessage(CultureInfo.InvariantCulture));
     }
 
     [Fact]
