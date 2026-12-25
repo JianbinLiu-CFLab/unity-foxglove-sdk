@@ -5,10 +5,7 @@
 // Purpose: Integrates managed Rerun logging with Unity runtime components.
 
 using System.Collections.Generic;
-using System.IO;
 using Unity.RerunSDK.Core;
-using Unity.RerunSDK.Encoding;
-using Unity.RerunSDK.IO.Rrd;
 using Unity.RerunSDK.Transport.Grpc;
 using UnityEngine;
 
@@ -20,10 +17,6 @@ namespace Unity.RerunSDK.Unity
     [AddComponentMenu("Rerun/Rerun Manager")]
     public partial class RerunManager : MonoBehaviour
     {
-        /// <summary>Default relative RRD path used when the inspector field has not been customized.</summary>
-        private const string DefaultOutputPath = "../build/RRD/unity_recording_{TIMESTAMP}.rrd";
-        /// <summary>Backward-compatible persistent-data token path retained for older scenes.</summary>
-        private const string LegacyPersistentOutputPath = "{PERSISTENT}/unity_recording.rrd";
         /// <summary>Polling interval for discovering generated log source components in active scenes.</summary>
         private const float GeneratedLogDiscoveryIntervalSeconds = 1f;
 
@@ -33,8 +26,18 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Output mode: file, live, or both.")]
         private RerunOutputMode _outputMode = RerunOutputMode.FileOnly;
 
-        [SerializeField, Tooltip(".rrd output file path. Relative paths resolve from the Unity project root. Use {PERSISTENT} and/or {TIMESTAMP}.")]
-        private string _outputPath = DefaultOutputPath;
+        [SerializeField, Tooltip("Folder for .rrd files. Relative folders start at the Unity project; empty means Recordings. {PERSISTENT} and {TIMESTAMP} are replaced.")]
+        private string _recordingDirectory = "";
+
+        [SerializeField, Tooltip("Start of the .rrd file name. The UTC start time is added to every file.")]
+        private string _recordingPrefix = RerunRecordingPath.DefaultPrefix;
+
+        // Only read from older scenes; its value moves to the folder and the prefix.
+        [SerializeField, HideInInspector]
+        private string _outputPath = "";
+
+        [SerializeField, Tooltip("Publish rate in Hz for publishers that follow the Manager. 0 or negative = every frame.")]
+        private float _defaultPublishRateHz = 10f;
 
         [SerializeField, Tooltip("Compression for .rrd file recording only. Live gRPC output remains uncompressed.")]
         private RerunRecordingCompression _recordingCompression = RerunRecordingCompression.None;
@@ -61,6 +64,9 @@ namespace Unity.RerunSDK.Unity
 
         [SerializeField, Tooltip("Connection timeout in milliseconds.")]
         private int _connectTimeoutMs = 3000;
+
+        [SerializeField, Tooltip("Keep trying to reach the Viewer after a failed or lost connection.")]
+        private bool _reconnect = true;
 
         [SerializeField, Tooltip("Reconnect delay in milliseconds.")]
         private int _reconnectDelayMs = 1000;
@@ -89,19 +95,17 @@ namespace Unity.RerunSDK.Unity
         // Runtime-only bearer capability token (never serialized into scene/prefab YAML assets).
         private string _liveAuthToken = "";
 
-        private RerunRuntime _runtime;
-        private IRerunBackend _backend;
-        private ManagedRerunEncoder _encoder;
-
-        // File-only resources
-        private FileStream _fileStream;
-        private RrdWriter _rrdWriter;
-
-        // Live resources
-        private RerunGrpcClient _grpcClient;
-        private RerunViewerLauncher _launcher;
-
-        private string _resolvedPath;
+        private readonly RerunTimelineClock _timelines = new RerunTimelineClock();
+        private RerunOutputSession _session;
+        [System.NonSerialized] private bool _sessionOpen;
+        private bool _startedOnce;
+        private bool _playing;
+        private int _mainThreadId;
+        private bool _fileProblemReported;
+        private bool _fileDropReported;
+        private bool _liveProblemReported;
+        private string _startError = "";
+        private string _resolvedPath = "";
         private readonly Dictionary<IRerunGeneratedLogSource, float[]> _generatedLogTimers = new();
         private readonly List<IRerunGeneratedLogSource> _generatedLogSnapshot = new();
         private readonly List<IRerunGeneratedLogSource> _generatedLogStale = new();
@@ -113,11 +117,33 @@ namespace Unity.RerunSDK.Unity
         private bool _warnedPoints3DColorLengthMismatch;
         private bool _warnedPoints3DRadiusLengthMismatch;
 
-        public bool IsRecording { get; private set; }
+        /// <summary>True while at least one output accepts data.</summary>
+        public bool IsRecording => _session != null && _session.IsRunning;
 
-        public RerunLiveState LiveState { get; private set; } = RerunLiveState.Disabled;
+        public RerunLiveState LiveState => GetTransportStatsSnapshot().LiveState;
 
         public string ResolvedOutputPath => _resolvedPath;
+
+        /// <summary>The latest file or live problem of the current or last recording, or an empty string.</summary>
+        public string LastError
+        {
+            get
+            {
+                if (_session == null) return _startError;
+                var file = _session.Diagnostics.LastError;
+                var live = _session.LiveDiagnostics.LastError;
+                return _session.OutputMode == RerunOutputMode.LiveOnly
+                    ? (live.Length > 0 ? live : file)
+                    : (file.Length > 0 ? file : live);
+            }
+        }
+
+        /// <summary>Publish rate in Hz for publishers that follow the Manager.</summary>
+        public float DefaultPublishRateHz
+        {
+            get => _defaultPublishRateHz;
+            set => _defaultPublishRateHz = value;
+        }
 
         public RerunRecordingCompression RecordingCompression
         {

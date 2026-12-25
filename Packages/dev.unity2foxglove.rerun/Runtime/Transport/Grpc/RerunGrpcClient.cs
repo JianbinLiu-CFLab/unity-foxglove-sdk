@@ -39,6 +39,7 @@ namespace Unity.RerunSDK.Transport.Grpc
         public const long DefaultMaxQueueBytes = 16 * 1024 * 1024;
         public const long DefaultMaxSingleMessageBytes = 4 * 1024 * 1024;
         public const int DefaultWriteTimeoutMs = 3000;
+        internal const string AuthTokenVariable = "UNITY2RERUN_LIVE_AUTH_TOKEN";
 
         /// <summary>
         /// Minimal stream abstraction allowing deterministic behavioral tests for write deadlines and stalled peers.
@@ -94,6 +95,8 @@ namespace Unity.RerunSDK.Transport.Grpc
         private int _isRunning;
         private int _liveState = (int)RerunLiveState.Disconnected;
         private string _lastError = "";
+        private string _lastWarning = "";
+        private bool _connected;
         private volatile bool _stopRequested;
         private volatile bool _disposed;
 
@@ -158,19 +161,6 @@ namespace Unity.RerunSDK.Transport.Grpc
                     return false;
                 return estimatedBytes <= _maxQueueBytes - _queuedDataBytes;
             }
-        }
-
-        /// <summary>
-        /// Checks pre-encode payload admission and records a drop when rejecting an oversized or over-budget live frame.
-        /// </summary>
-        internal bool ShouldAcceptBeforeEncode(long estimatedBytes)
-        {
-            if (CanAcceptPayloadSize(estimatedBytes))
-                return true;
-
-            if (!_disposed && estimatedBytes > 0)
-                Interlocked.Increment(ref _droppedCount);
-            return false;
         }
 
         /// Fire-and-forget write. Drops on full count/byte queue or oversized message; never blocks the caller.
@@ -336,7 +326,11 @@ namespace Unity.RerunSDK.Transport.Grpc
                             break;
                         }
 
-                        RecordLastError(ex);
+                        if (_connected)
+                            RecordLastError(ex);
+                        else
+                            Volatile.Write(ref _lastError, $"Could not reach the Rerun Viewer at {_endpoint.GrpcAddress} "
+                                + $"({(ex is RpcException failure ? failure.Status.Detail : ex.Message)}).");
 
                         if (_stopRequested)
                         {
@@ -352,10 +346,9 @@ namespace Unity.RerunSDK.Transport.Grpc
                         Interlocked.Increment(ref _reconnectCount);
                         SetLiveState(RerunLiveState.Reconnecting);
 
-                        var extra = ex is RpcException rpc
-                            ? $", StatusCode={rpc.StatusCode}, Detail={rpc.Status.Detail}"
-                            : "";
-                        LogWarning($"[RerunGrpcClient] Stream ended: {ex.GetType().Name}: {ex.Message}{extra}, reconnecting in {_reconnectDelayMs}ms");
+                        if (_lastError != _lastWarning)
+                            LogWarning($"[RerunGrpcClient] {_lastError} Trying again every {_reconnectDelayMs} ms.");
+                        _lastWarning = _lastError;
                     }
 
                     if (!_reconnect || _stopRequested)
@@ -374,6 +367,7 @@ namespace Unity.RerunSDK.Transport.Grpc
 
         private async Task ConnectAndStream(CancellationToken ct)
         {
+            _connected = false;
             GrpcChannel? channel = null;
             AsyncClientStreamingCall<RerunSdkComms.WriteMessagesRequest, RerunSdkComms.WriteMessagesResponse>? call = null;
             IWriteStreamAdapter? streamAdapter = null;
@@ -415,19 +409,14 @@ namespace Unity.RerunSDK.Transport.Grpc
                     if (!await WriteWithDeadlineAsync(streamAdapter, storeInfo, _connectTimeoutMs, streamCts, ct).ConfigureAwait(false))
                     {
                         Interlocked.Increment(ref _writeTimeoutCount);
-                        RecordLastError(new TimeoutException($"StoreInfo replay timed out after {_connectTimeoutMs}ms."));
-                        LogWarning("[RerunGrpcClient] StoreInfo replay timed out");
-                        if (_reconnect)
-                            Interlocked.Increment(ref _reconnectCount);
-                        SetLiveState(_reconnect ? RerunLiveState.Reconnecting : RerunLiveState.Failed);
-                        return;
+                        throw new TimeoutException($"no answer within {_connectTimeoutMs} ms");
                     }
                     LogSent(storeInfo);
                 }
                 if (_hasOpeningMessage
                     && !await WriteWithDeadlineAsync(streamAdapter, _openingMessage, _connectTimeoutMs, streamCts, ct)
                         .ConfigureAwait(false))
-                    throw new TimeoutException($"The first static message timed out after {_connectTimeoutMs}ms.");
+                    throw new TimeoutException($"no answer within {_connectTimeoutMs} ms");
                 MarkConnected();
                 LogInfo($"[RerunGrpcClient] WriteMessages stream opened to {_endpoint.GrpcAddress}");
 
@@ -535,6 +524,16 @@ namespace Unity.RerunSDK.Transport.Grpc
                 TaskScheduler.Default);
         }
 
+        /// <summary>
+        /// Returns the token set in code, or the one from the environment. Tokens are never stored in scenes.
+        /// </summary>
+        internal static string? ResolveAuthToken(string? token, Func<string, string?>? readVariable = null)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+                token = (readVariable ?? Environment.GetEnvironmentVariable)(AuthTokenVariable);
+            return string.IsNullOrWhiteSpace(token) ? null : token!.Trim();
+        }
+
         internal Metadata? BuildCallMetadata()
         {
             if (string.IsNullOrEmpty(_authToken))
@@ -610,6 +609,8 @@ namespace Unity.RerunSDK.Transport.Grpc
             lock (_queueGate)
             {
                 Volatile.Write(ref _lastError, "");
+                _lastWarning = "";
+                _connected = true;
                 SetLiveState(RerunLiveState.Connected);
                 if (_stopRequested)
                     _shutdownCts.CancelAfter(Timeout.Infinite);

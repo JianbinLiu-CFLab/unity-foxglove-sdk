@@ -5,6 +5,7 @@
 // Purpose: Exposes public Rerun logging helpers and local Unity conversion helpers.
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Encoding;
@@ -20,22 +21,16 @@ namespace Unity.RerunSDK.Unity
         /// </summary>
         public void LogText(string entityPath, string text, string level = "INFO")
         {
-            if (_runtime == null || !IsRecording) return;
-            var snapshot = _runtime.CaptureTimelineSnapshot();
-            _backend.Write(_encoder.EncodeTextLogMessage(
-                _runtime.RecordingId, _applicationId,
-                entityPath, text, level, snapshot.ToEntries()));
+            if (!IsRecording) return;
+            _session.WriteTextLog(entityPath, text, level, CaptureTimelines());
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
         public void LogScalar(string entityPath, double value)
         {
-            if (_runtime == null || !IsRecording) return;
-            var snapshot = _runtime.CaptureTimelineSnapshot();
-            _backend.Write(_encoder.EncodeScalarMessage(
-                _runtime.RecordingId, _applicationId,
-                entityPath, value, snapshot.ToEntries()));
+            if (!IsRecording) return;
+            _session.WriteScalar(entityPath, value, CaptureTimelines());
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
@@ -50,44 +45,28 @@ namespace Unity.RerunSDK.Unity
         /// </summary>
         public void LogTransform(string entityPath, Vector3 position, Quaternion rotation)
         {
-            if (_runtime == null || !IsRecording) return;
+            if (!IsRecording) return;
             var pos = RerunCoordinateConverter.ToRerunPosition(position);
             var rot = RerunCoordinateConverter.ToRerunRotation(rotation);
-            var snapshot = _runtime.CaptureTimelineSnapshot();
-            _backend.Write(_encoder.EncodeTransform3DMessage(
-                _runtime.RecordingId, _applicationId,
-                entityPath, pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, rot.w,
-                snapshot.ToEntries()));
+            _session.WriteTransform3D(
+                entityPath, pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, rot.w, CaptureTimelines());
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
         public void LogEncodedImage(string entityPath, byte[] encodedBytes, string mediaType)
         {
-            if (_runtime == null || !IsRecording) return;
+            if (!IsRecording) return;
             if (encodedBytes == null || encodedBytes.Length == 0) return;
-            if (_outputMode == RerunOutputMode.LiveOnly
-                && _grpcClient != null
-                && !_grpcClient.ShouldAcceptBeforeEncode(Math.Max(1024L, encodedBytes.LongLength)))
-            {
-                return;
-            }
-
-            var snapshot = _runtime.CaptureTimelineSnapshot();
-            _backend.Write(_encoder.EncodeEncodedImageMessage(
-                _runtime.RecordingId, _applicationId,
-                entityPath, encodedBytes, mediaType, snapshot.ToEntries()));
+            _session.WriteEncodedImage(entityPath, encodedBytes, mediaType, CaptureTimelines());
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
         public void LogPinhole(string entityPath, RerunPinhole pinhole)
         {
-            if (_runtime == null || !IsRecording) return;
-
-            _backend.Write(_encoder.EncodePinholeMessage(
-                _runtime.RecordingId, _applicationId,
-                entityPath, pinhole));
+            if (!IsRecording) return;
+            _session.WritePinhole(entityPath, pinhole, CaptureTimelines());
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
@@ -123,7 +102,7 @@ namespace Unity.RerunSDK.Unity
             IReadOnlyList<Quaternion> rotations = null,
             IReadOnlyList<Color> colors = null)
         {
-            if (_runtime == null || !IsRecording) return;
+            if (!IsRecording) return;
             if (centers == null || halfSizes == null) return;
 
             var count = Math.Min(centers.Count, halfSizes.Count);
@@ -158,10 +137,7 @@ namespace Unity.RerunSDK.Unity
                     ToRgba32(color)));
             }
 
-            var snapshot = _runtime.CaptureTimelineSnapshot();
-            _backend.Write(_encoder.EncodeBoxes3DMessage(
-                _runtime.RecordingId, _applicationId,
-                entityPath, boxes, snapshot.ToEntries()));
+            _session.WriteBoxes3D(entityPath, boxes, CaptureTimelines());
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
@@ -175,42 +151,25 @@ namespace Unity.RerunSDK.Unity
         /// </summary>
         public void LogLineStrips3D(string entityPath, IReadOnlyList<Vector3> points, Color color)
         {
-            if (_runtime == null || !IsRecording) return;
-            if (points == null || points.Count == 0) return;
+            if (!IsRecording) return;
+            if (points == null || points.Count < 2) return;
 
             var convertedPoints = new List<RerunVec3>(points.Count);
             for (var i = 0; i < points.Count; i++)
                 convertedPoints.Add(ToRerunVec3(RerunCoordinateConverter.ToRerunPosition(points[i])));
 
             var strip = new RerunLineStrip3D(convertedPoints, ToRgba32(color));
-            var snapshot = _runtime.CaptureTimelineSnapshot();
-            _backend.Write(_encoder.EncodeLineStrips3DMessage(
-                _runtime.RecordingId, _applicationId,
-                entityPath, new[] { strip }, snapshot.ToEntries()));
+            _session.WriteLineStrips3D(entityPath, new[] { strip }, CaptureTimelines());
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
         /// </summary>
         public void LogPoints3D(string entityPath, IReadOnlyList<Vector3> positions, Color color, float radius = 0.03f)
         {
-            if (_runtime == null || !IsRecording) return;
+            if (!IsRecording) return;
             if (positions == null || positions.Count == 0) return;
-            if (_outputMode == RerunOutputMode.LiveOnly
-                && _grpcClient != null
-                && !_grpcClient.ShouldAcceptBeforeEncode(Math.Max(1024L, (long)positions.Count * 32L)))
-            {
-                return;
-            }
-
-            var colors = new Color[positions.Count];
-            var radii = new float[positions.Count];
-            for (var i = 0; i < positions.Count; i++)
-            {
-                colors[i] = color;
-                radii[i] = radius;
-            }
-
-            LogPoints3D(entityPath, positions, colors, radii);
+            _session.WritePoints3D(
+                entityPath, new UnityPoints(positions, null, null, color, radius), CaptureTimelines());
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
@@ -221,15 +180,8 @@ namespace Unity.RerunSDK.Unity
             IReadOnlyList<Color> colors = null,
             IReadOnlyList<float> radii = null)
         {
-            if (_runtime == null || !IsRecording) return;
+            if (!IsRecording) return;
             if (positions == null || positions.Count == 0) return;
-            if (_outputMode == RerunOutputMode.LiveOnly
-                && _grpcClient != null
-                && !_grpcClient.ShouldAcceptBeforeEncode(Math.Max(1024L, (long)positions.Count * 32L)))
-            {
-                return;
-            }
-
             if (colors != null && colors.Count != positions.Count && !_warnedPoints3DColorLengthMismatch)
             {
                 Debug.LogWarning($"[Rerun] LogPoints3D('{entityPath}') colors count {colors.Count} does not match point count {positions.Count}; missing colors use cyan.");
@@ -242,25 +194,52 @@ namespace Unity.RerunSDK.Unity
                 _warnedPoints3DRadiusLengthMismatch = true;
             }
 
-            var points = new List<RerunPoint3D>(positions.Count);
-            for (var i = 0; i < positions.Count; i++)
-            {
-                var position = RerunCoordinateConverter.ToRerunPosition(positions[i]);
-                var color = colors != null && i < colors.Count ? colors[i] : Color.cyan;
-                var radius = radii != null && i < radii.Count ? Mathf.Max(0f, radii[i]) : 0.03f;
-                points.Add(new RerunPoint3D(ToRerunVec3(position), ToRgba32(color), radius));
-            }
-
-            var snapshot = _runtime.CaptureTimelineSnapshot();
-            _backend.Write(_encoder.EncodePoints3DMessage(
-                _runtime.RecordingId, _applicationId,
-                entityPath, points, snapshot.ToEntries()));
+            _session.WritePoints3D(
+                entityPath, new UnityPoints(positions, colors, radii, Color.cyan, 0.03f), CaptureTimelines());
         }
 
-        private void WriteViewCoordinates()
+        /// <summary>
+        /// Converts Unity points one by one, so that a full output queue costs no conversion.
+        /// </summary>
+        private sealed class UnityPoints : IReadOnlyList<RerunPoint3DValue>
         {
-            _backend.Write(_encoder.EncodeViewCoordinatesMessage(
-                _runtime.RecordingId, _applicationId, "world", 3, 1, 6));
+            private readonly IReadOnlyList<Vector3> _positions;
+            private readonly IReadOnlyList<Color> _colors;
+            private readonly IReadOnlyList<float> _radii;
+            private readonly Color _defaultColor;
+            private readonly float _defaultRadius;
+
+            internal UnityPoints(IReadOnlyList<Vector3> positions, IReadOnlyList<Color> colors,
+                IReadOnlyList<float> radii, Color defaultColor, float defaultRadius)
+            {
+                _positions = positions;
+                _colors = colors;
+                _radii = radii;
+                _defaultColor = defaultColor;
+                _defaultRadius = defaultRadius;
+            }
+
+            public int Count => _positions.Count;
+
+            public RerunPoint3DValue this[int index]
+            {
+                get
+                {
+                    var position = RerunCoordinateConverter.ToRerunPosition(_positions[index]);
+                    var color = _colors != null && index < _colors.Count ? _colors[index] : _defaultColor;
+                    var radius = _radii != null && index < _radii.Count ? _radii[index] : _defaultRadius;
+                    return new RerunPoint3DValue(
+                        position.x, position.y, position.z, ToRgba32(color), Mathf.Max(0f, radius));
+                }
+            }
+
+            public IEnumerator<RerunPoint3DValue> GetEnumerator()
+            {
+                for (var i = 0; i < Count; i++)
+                    yield return this[i];
+            }
+
+            IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
         }
 
         private static Vector3 AbsVector(Vector3 value)

@@ -55,17 +55,17 @@ public sealed class RerunTimelineClockTests
     public void OneFrameSharesOneTime()
     {
         var clock = new RerunTimelineClock();
-        var first = clock.FrameTimeNs(10, 0.5f);
+        var first = clock.FrameTimeNs(10, 0.5);
         Thread.Sleep(2);
-        Assert.Equal(first, clock.FrameTimeNs(10, 0.5f));
-        Assert.InRange(clock.FrameTimeNs(11, 0.5f), first + 1_000_000, first + 10_000_000_000);
+        Assert.Equal(first, clock.FrameTimeNs(10, 0.5));
+        Assert.InRange(clock.FrameTimeNs(11, 0.5), first + 1_000_000, first + 10_000_000_000);
     }
 
     [Fact]
     public void FixedStepsHaveTheirOwnTime()
     {
         var clock = new RerunTimelineClock();
-        var times = Enumerable.Range(0, 1000).Select(step => clock.FrameTimeNs(10, step * 0.02f)).ToArray();
+        var times = Enumerable.Range(0, 1000).Select(step => clock.FrameTimeNs(10, step * 0.02)).ToArray();
         for (var i = 1; i < times.Length; i++)
             Assert.True(times[i] > times[i - 1], $"Step {i} did not advance.");
     }

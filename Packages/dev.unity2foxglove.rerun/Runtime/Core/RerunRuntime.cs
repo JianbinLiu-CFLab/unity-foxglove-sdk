@@ -17,7 +17,6 @@ namespace Unity.RerunSDK.Core
         public string RecordingId { get; }
 
         private readonly IRerunBackend _backend;
-        private readonly RerunTimelineClock _timelines = new RerunTimelineClock();
 
         public bool IsRunning { get; private set; }
 
@@ -40,49 +39,6 @@ namespace Unity.RerunSDK.Core
             if (IsRunning) return;
             _backend.Initialize(this);
             IsRunning = true;
-        }
-        /// <summary>
-        /// Updates the active Rerun timeline state used by later log calls.
-        /// </summary>
-        public void SetTimeline(string name, long value, RerunTimelineKind kind)
-        {
-            if (!IsRunning) return;
-            _timelines.Set(name, value, kind);
-        }
-        /// <summary>
-        /// Updates the active Rerun timeline state used by later log calls.
-        /// </summary>
-        public void SetTime(RerunTimeline timeline, long value)
-        {
-            if (!IsRunning) return;
-            _timelines.Set(timeline.Name, value, RerunTimelineKind.Sequence);
-        }
-        /// <summary>
-        /// Returns the current runtime value or snapshot.
-        /// </summary>
-        public long GetTime(RerunTimeline timeline)
-        {
-            return _timelines.Get(timeline.Name);
-        }
-        /// <summary>
-        /// Updates the active Rerun timeline state used by later log calls.
-        /// </summary>
-        public void ResetTime(string name)
-        {
-            _timelines.Reset(name);
-        }
-        /// <summary>
-        /// Updates the active Rerun timeline state used by later log calls.
-        /// </summary>
-        public void ResetAllTimes()
-        {
-            _timelines.ResetAll();
-        }
-
-        /// Snapshot all active timelines plus auto-maintained log_tick / log_time.
-        public RerunTimelineSnapshot CaptureTimelineSnapshot()
-        {
-            return _timelines.Capture();
         }
         /// <summary>
         /// Stops the component or service and releases owned runtime resources.

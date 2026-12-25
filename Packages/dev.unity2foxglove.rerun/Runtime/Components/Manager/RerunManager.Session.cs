@@ -1,0 +1,153 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Rerun contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Runtime/Components/Manager
+// Purpose: Starts and stops the background output session and reports its state.
+
+using System;
+using System.Threading;
+using Unity.RerunSDK.Core;
+using Unity.RerunSDK.Transport;
+using Unity.RerunSDK.Transport.Grpc;
+using UnityEngine;
+
+namespace Unity.RerunSDK.Unity
+{
+    public partial class RerunManager
+    {
+        private const int FileQueueMessages = 8192;
+        private const long FileQueueBytes = 128L * 1024 * 1024;
+        private const int StopTimeoutMilliseconds = 3000;
+
+        /// <summary>
+        /// Returns the current state of the live output, or of the last one after recording has stopped.
+        /// </summary>
+        public RerunTransportStatsSnapshot GetTransportStatsSnapshot()
+        {
+            return _session?.LiveDiagnostics ?? new RerunTransportStatsSnapshot(
+                supported: _outputMode != RerunOutputMode.FileOnly,
+                isRunning: false,
+                liveState: RerunLiveState.Disabled,
+                queueDepth: 0,
+                droppedCount: 0,
+                reconnectCount: 0,
+                sentStoreInfoCount: 0,
+                sentDataCount: 0,
+                lastError: "");
+        }
+
+        /// <summary>
+        /// Returns the current state of the file output, or of the last one after recording has stopped.
+        /// </summary>
+        public RerunOutputDiagnostics GetRecordingDiagnostics() => _session?.Diagnostics ?? default;
+
+        /// <summary>
+        /// Starts file and live output. Opening the file and starting the Viewer happen in the background.
+        /// </summary>
+        public void StartRecording()
+        {
+            if (IsRecording) return;
+            StopRecording();
+
+            _session = null;
+            _startError = string.Empty;
+            _fileProblemReported = _fileDropReported = _liveProblemReported = false;
+            _mainThreadId = Thread.CurrentThread.ManagedThreadId;
+            _playing = Application.isPlaying;
+            _timelines.ResetAll();
+            try
+            {
+                MigrateLegacyOutputPath();
+                _resolvedPath = _outputMode == RerunOutputMode.LiveOnly ? string.Empty : ResolvePath();
+                _session = new RerunOutputSession(CreateSessionOptions());
+                _sessionOpen = true;
+                _generatedLogDiscoveryTimer = 0f;
+                DiscoverGeneratedLogSources();
+                Debug.Log($"[Rerun] Recording started mode={_outputMode}" + PathForLog());
+            }
+            catch (Exception ex)
+            {
+                _startError = ex.Message;
+                Debug.LogError($"[Rerun] Failed to start recording: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Stops both outputs. The recording file is complete when this method returns.
+        /// </summary>
+        public void StopRecording()
+        {
+            if (!_sessionOpen) return;
+            _sessionOpen = false;
+            _generatedLogTimers.Clear();
+            _session.Stop();
+            ReportOutputProblems();
+            Debug.Log("[Rerun] Recording stopped" + PathForLog());
+        }
+
+        /// <summary>
+        /// Describes the Viewer for this Manager. A user who asks for the Viewer gets one even without auto-launch.
+        /// </summary>
+        internal RerunViewerRequest CreateViewerRequest(bool openedByUser) => new RerunViewerRequest
+        {
+            Endpoint = RerunGrpcEndpoint.Parse(_liveEndpoint),
+            ExecutablePath = _viewerExecutablePath,
+            AutoLaunch = _autoLaunchViewer || openedByUser,
+            AllowAttach = _allowAttachToExistingViewer || !_autoLaunchViewer,
+            ExpectedServerCertSha256 = _liveExpectedServerCertSha256
+        };
+
+        private RerunOutputSessionOptions CreateSessionOptions() => new RerunOutputSessionOptions
+        {
+            OutputMode = _outputMode,
+            ApplicationId = string.IsNullOrWhiteSpace(_applicationId) ? "unity_app" : _applicationId,
+            RrdPath = _resolvedPath,
+            RecordingCompression = _recordingCompression,
+            WriteViewCoordinates = _writeViewCoordinates,
+            MaximumQueueMessages = FileQueueMessages,
+            MaximumQueueBytes = FileQueueBytes,
+            ShutdownTimeoutMilliseconds = StopTimeoutMilliseconds,
+            GrpcEndpoint = _liveEndpoint,
+            AuthToken = RerunGrpcClient.ResolveAuthToken(_liveAuthToken),
+            ExpectedServerCertSha256 = _liveExpectedServerCertSha256,
+            AllowInsecureRemoteEndpoint = _allowInsecureRemoteEndpoint,
+            Reconnect = _reconnect,
+            ConnectTimeoutMilliseconds = _connectTimeoutMs,
+            ReconnectDelayMilliseconds = _reconnectDelayMs,
+            WriteTimeoutMilliseconds = _liveWriteTimeoutMs,
+            MaximumLiveQueueMessages = Math.Max(1, _maxLiveQueueMessages),
+            MaximumLiveQueueBytes = Math.Max(1024L, _maxLiveQueueBytes),
+            MaximumLiveMessageBytes = Math.Max(1024L, _maxLiveSingleMessageBytes),
+            PrepareLiveEndpoint = _autoLaunchViewer
+                ? token => new RerunViewerLauncher().EnsureReady(CreateViewerRequest(openedByUser: false), token)
+                : null
+        };
+
+        private string PathForLog() => string.IsNullOrEmpty(_resolvedPath) ? string.Empty : $" -> {_resolvedPath}";
+
+        private void ReportOutputProblems()
+        {
+            if (_session == null) return;
+
+            var file = _session.Diagnostics;
+            if (file.IsFaulted && !_fileProblemReported)
+            {
+                _fileProblemReported = true;
+                Debug.LogError($"[Rerun] Recording to {_resolvedPath} failed: {file.LastError}");
+            }
+            if (file.Dropped > 0 && !file.IsFaulted && !_fileDropReported
+                && _session.OutputMode != RerunOutputMode.LiveOnly)
+            {
+                _fileDropReported = true;
+                Debug.LogWarning($"[Rerun] The recording is missing data: {file.LastError}");
+            }
+
+            var live = _session.LiveDiagnostics;
+            if (live.LiveState == RerunLiveState.Failed && !_liveProblemReported)
+            {
+                _liveProblemReported = true;
+                Debug.LogWarning($"[Rerun] Live output stopped: {live.LastError}");
+            }
+        }
+    }
+}

@@ -21,7 +21,7 @@ namespace Unity.RerunSDK.Core
         private readonly Dictionary<string, (long Value, RerunTimelineKind Kind)> _user = new();
         private long _tick;
         private int _frame;
-        private float _fixedTime;
+        private double _fixedTime;
         private long _frameTimeNs;
 
         internal static long UtcNowNs() => (DateTime.UtcNow.Ticks - UnixEpochTicks) * 100;
@@ -29,7 +29,7 @@ namespace Unity.RerunSDK.Core
         /// <summary>
         /// Returns the same time for one frame, and a later one for the next frame or physics step.
         /// </summary>
-        internal long FrameTimeNs(int frame, float fixedTime)
+        internal long FrameTimeNs(int frame, double fixedTime)
         {
             lock (_gate)
             {

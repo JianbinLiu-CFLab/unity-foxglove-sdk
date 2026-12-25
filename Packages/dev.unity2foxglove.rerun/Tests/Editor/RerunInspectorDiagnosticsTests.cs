@@ -123,12 +123,13 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
-        public void ManagerDiagnosticsWarnOnBlankApplicationIdAndOutputPathIssuesAndRepairWithUndo()
+        public void ManagerDiagnosticsWarnOnBlankApplicationIdAndRecordingPathIssuesAndRepairWithUndo()
         {
             var manager = new GameObject("Rerun").AddComponent<RerunManager>();
             var serialized = new SerializedObject(manager);
             serialized.FindProperty("_applicationId").stringValue = "   ";
-            serialized.FindProperty("_outputPath").stringValue = "../Packages/dev.unity2foxglove.rerun/Recordings/fixed.rrd";
+            serialized.FindProperty("_recordingDirectory").stringValue = "../Packages/dev.unity2foxglove.rerun/Recordings";
+            serialized.FindProperty("_recordingPrefix").stringValue = "robot/1";
             serialized.ApplyModifiedPropertiesWithoutUndo();
 
             var diagnostics = RerunInspectorDiagnostics.CollectManagerDiagnostics(serialized, manager).ToList();
@@ -137,45 +138,23 @@ namespace Unity.RerunSDK.Editor.Tests
                 d => d.Severity == RerunInspectorDiagnosticSeverity.Warning && d.Message.Contains("Application Id")));
             Assert.That(diagnostics, Has.Some.Matches<RerunInspectorDiagnostic>(
                 d => d.Severity == RerunInspectorDiagnosticSeverity.Warning &&
-                     d.RepairAction == RerunInspectorRepairAction.ResetOutputPath &&
+                     d.RepairAction == RerunInspectorRepairAction.ResetRecordingPath &&
                      d.Message.Contains("package")));
             Assert.That(diagnostics, Has.Some.Matches<RerunInspectorDiagnostic>(
-                d => d.Severity == RerunInspectorDiagnosticSeverity.Warning && d.Message.Contains("{TIMESTAMP}")));
+                d => d.Severity == RerunInspectorDiagnosticSeverity.Warning && d.Message.Contains("Recording Prefix")));
 
-            // Apply ResetOutputPath repair and verify Undo reverts it.
-            var resetDiag = diagnostics.First(d => d.RepairAction == RerunInspectorRepairAction.ResetOutputPath);
+            // Apply the recording path repair and verify Undo reverts it.
+            var resetDiag = diagnostics.First(d => d.RepairAction == RerunInspectorRepairAction.ResetRecordingPath);
             Undo.IncrementCurrentGroup();
             Assert.IsTrue(RerunInspectorDiagnostics.ApplyRepair(serialized, resetDiag));
             serialized.Update();
-            Assert.AreEqual(RerunInspectorDiagnostics.DefaultOutputPath, serialized.FindProperty("_outputPath").stringValue);
+            Assert.AreEqual(string.Empty, serialized.FindProperty("_recordingDirectory").stringValue);
+            Assert.AreEqual(RerunRecordingPath.DefaultPrefix, serialized.FindProperty("_recordingPrefix").stringValue);
 
             Undo.PerformUndo();
             serialized.Update();
-            Assert.AreEqual("../Packages/dev.unity2foxglove.rerun/Recordings/fixed.rrd", serialized.FindProperty("_outputPath").stringValue);
-        }
-
-        [Test]
-        public void ManagerDiagnosticsEnforceCaseSensitiveTimestampToken()
-        {
-            var manager = new GameObject("Rerun").AddComponent<RerunManager>();
-            var serialized = new SerializedObject(manager);
-
-            foreach (var badTokenPath in new[] { "../build/RRD/record_{timestamp}.rrd", "../build/RRD/record_{Timestamp}.rrd" })
-            {
-                serialized.FindProperty("_outputPath").stringValue = badTokenPath;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
-
-                var diags = RerunInspectorDiagnostics.CollectManagerDiagnostics(serialized, manager).ToList();
-                Assert.That(diags, Has.Some.Matches<RerunInspectorDiagnostic>(
-                    d => d.Severity == RerunInspectorDiagnosticSeverity.Warning && d.Message.Contains("{TIMESTAMP}")),
-                    $"Expected case-sensitive timestamp warning for {badTokenPath}");
-            }
-
-            serialized.FindProperty("_outputPath").stringValue = "../build/RRD/record_{TIMESTAMP}.rrd";
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-            var okDiags = RerunInspectorDiagnostics.CollectManagerDiagnostics(serialized, manager).ToList();
-            Assert.That(okDiags, Has.None.Matches<RerunInspectorDiagnostic>(
-                d => d.Severity == RerunInspectorDiagnosticSeverity.Warning && d.Message.Contains("{TIMESTAMP}")));
+            Assert.AreEqual("../Packages/dev.unity2foxglove.rerun/Recordings", serialized.FindProperty("_recordingDirectory").stringValue);
+            Assert.AreEqual("robot/1", serialized.FindProperty("_recordingPrefix").stringValue);
         }
 
         [Test]
@@ -767,10 +746,12 @@ namespace Unity.RerunSDK.Editor.Tests
                 {
                     "_applicationId",
                     "_outputMode",
-                    "_outputPath",
+                    "_recordingDirectory",
+                    "_recordingPrefix",
                     "_recordingCompression",
                     "_recordOnStart",
                     "_runInBackground",
+                    "_defaultPublishRateHz",
                     "_writeViewCoordinates",
                     "_liveEndpoint",
                     "_autoLaunchViewer",
@@ -779,6 +760,7 @@ namespace Unity.RerunSDK.Editor.Tests
                     "_allowInsecureRemoteEndpoint",
                     "_liveExpectedServerCertSha256",
                     "_connectTimeoutMs",
+                    "_reconnect",
                     "_reconnectDelayMs",
                     "_liveWriteTimeoutMs",
                     "_maxLiveQueueMessages",
@@ -860,7 +842,8 @@ namespace Unity.RerunSDK.Editor.Tests
             var manager = new GameObject("Rerun Smoke").AddComponent<RerunManager>();
             var so = new SerializedObject(manager);
             so.FindProperty("_outputMode").intValue = (int)RerunOutputMode.FileOnly;
-            so.FindProperty("_outputPath").stringValue = "../build/RRD/phase17_editmode_smoke_{TIMESTAMP}.rrd";
+            so.FindProperty("_recordingDirectory").stringValue = "../build/RRD";
+            so.FindProperty("_recordingPrefix").stringValue = "phase17_editmode_smoke";
             so.ApplyModifiedPropertiesWithoutUndo();
 
             string resolvedPath = null;

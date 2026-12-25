@@ -182,6 +182,39 @@ public sealed class RerunSessionStartupTests : IDisposable
         Assert.Equal(1, session.Diagnostics.Written);
     }
 
+    [Theory]
+    [InlineData(RerunOutputMode.FileAndLive, true)]
+    [InlineData(RerunOutputMode.LiveOnly, false)]
+    public void PlaintextRemoteEndpointIsRefusedWithoutStoppingTheFile(RerunOutputMode mode, bool keepsRunning)
+    {
+        var options = StartupSettings(mode);
+        options.GrpcEndpoint = "rerun+http://10.0.0.5:9876/proxy";
+        using var session = new RerunOutputSession(options);
+        Assert.Equal(RerunLiveState.Failed, session.LiveDiagnostics.LiveState);
+        Assert.Contains("Plaintext live transport", session.LiveDiagnostics.LastError);
+        Assert.Equal(keepsRunning, session.IsRunning);
+        Assert.Equal(keepsRunning, session.WriteScalar("value", 1, RerunTimelineSnapshot.Create(1, 1)));
+        session.Stop();
+        Assert.Equal(keepsRunning ? 1 : 0, session.Diagnostics.Written);
+        if (keepsRunning) Assert.True(RrdInspector.InspectFile(_path).SawStreamFooter);
+    }
+
+    [Fact]
+    public void UnreachableViewerIsNamedWhileTheClientKeepsTrying()
+    {
+        var options = StartupSettings(RerunOutputMode.LiveOnly);
+        var client = new RerunGrpcClient(RerunGrpcEndpoint.Default, reconnectDelayMs: 50)
+        {
+            CustomStreamFactory = (_, _) => throw new IOException("refused")
+        };
+        using var session = new RerunOutputSession(options, null, client);
+        Assert.True(SpinWait.SpinUntil(() => session.LiveDiagnostics.ReconnectCount > 2, 5000));
+        Assert.True(session.IsRunning);
+        Assert.Equal(RerunLiveState.Reconnecting, session.LiveDiagnostics.LiveState);
+        Assert.Equal("Could not reach the Rerun Viewer at http://127.0.0.1:9876/proxy (refused).",
+            session.LiveDiagnostics.LastError);
+    }
+
     private RerunOutputSessionOptions StartupSettings(RerunOutputMode mode) => new()
     {
         ApplicationId = "startup",
