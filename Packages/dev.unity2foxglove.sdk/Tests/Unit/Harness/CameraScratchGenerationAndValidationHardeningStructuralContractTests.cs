@@ -474,10 +474,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && StringLiteralValue(i.ArgumentList.Arguments[0].Expression) == "new float[checked(pointCount * 3)]");
             var poolContractRoot = ParseTree(CoreRoot + "/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs");
             var dracoContract = FindMethod(poolContractRoot, "DracoNativeEncoderAndMsgPackContractsHold");
-            Assert.Contains(dracoContract.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.EqualsExpression)
-                    && b.Left.ToString() == "inv.Expression.ToString()"
-                    && StringLiteralValue(b.Right) == "ArrayPool<float>.Shared.Return");
+            Assert.Contains(dracoContract.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "Assert.True"
+                    && i.Ancestors().OfType<ForEachStatementSyntax>()
+                        .Any(fe => fe.Expression.ToString() == "new[] { tryEncode, tryEncodeLidar }")
+                    && i.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                        .Any(b => b.IsKind(SyntaxKind.NotEqualsExpression)
+                            && b.Left.ToString() == "t.Finally"
+                            && b.Right.IsKind(SyntaxKind.NullLiteralExpression))
+                    && i.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                        .Any(fi => fi.Expression.ToString() == "t.Finally.DescendantNodes")
+                    && i.DescendantNodes().OfType<BinaryExpressionSyntax>()
+                        .Any(b => b.IsKind(SyntaxKind.EqualsExpression)
+                            && b.Left.ToString() == "inv.Expression.ToString()"
+                            && StringLiteralValue(b.Right) == "ArrayPool<float>.Shared.Return"));
 
             var lifecycleCheckRoot = ParseTree(CoreRoot + "/Tests/Runtime/Phase111FValidation.cs");
             Assert.Contains(lifecycleCheckRoot.DescendantNodes().OfType<BinaryExpressionSyntax>(),
