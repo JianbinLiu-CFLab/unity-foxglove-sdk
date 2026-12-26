@@ -97,17 +97,12 @@ namespace Unity.FoxgloveSDK.Tests
         private static string ExpectedObservedCommit()
         {
             var script = ReadRepoText("Scripts/mcap/conformance/run_phase121_conformance.py");
-            const string prefix = "EXPECTED_OBSERVED_COMMIT = \"";
-            foreach (var rawLine in script.Replace("\r\n", "\n").Split('\n'))
-            {
-                var trimmed = rawLine.Trim();
-                if (trimmed.Length > prefix.Length + 1
-                    && string.Equals(trimmed.Substring(0, prefix.Length), prefix, StringComparison.Ordinal)
-                    && trimmed[trimmed.Length - 1] == '"')
-                {
-                    return trimmed.Substring(prefix.Length, trimmed.Length - prefix.Length - 1);
-                }
-            }
+            var match = System.Text.RegularExpressions.Regex.Match(
+                script.Replace("\r\n", "\n"),
+                @"^[ \t]*EXPECTED_OBSERVED_COMMIT[ \t]*=[ \t]*""([^""\n]+)""[ \t]*(?:#[^\n]*)?$",
+                System.Text.RegularExpressions.RegexOptions.Multiline);
+            if (match.Success)
+                return match.Groups[1].Value;
 
             throw new InvalidOperationException("Phase121 conformance wrapper does not declare EXPECTED_OBSERVED_COMMIT.");
         }

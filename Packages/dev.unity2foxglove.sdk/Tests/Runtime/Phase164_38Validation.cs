@@ -118,32 +118,19 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string ExtractReturnedObjectLiteral(string source)
         {
-            var lines = source.Replace("\r\n", "\n").Split('\n');
-            var returnLine = -1;
-            for (var i = 0; i < lines.Length; i++)
-            {
-                if (LineContainsToken(lines[i], "return {"))
-                {
-                    returnLine = i;
-                    break;
-                }
-            }
-            if (returnLine < 0)
+            var normalized = source.Replace("\r\n", "\n");
+            var match = System.Text.RegularExpressions.Regex.Match(
+                normalized,
+                @"(?:/\*[\s\S]*?\*/|//[^\n]*|""(?:\\.|[^""\\])*""|'(?:\\.|[^'\\])*')|(?<ret>\breturn\s*\{)");
+            while (match.Success && !match.Groups["ret"].Success)
+                match = match.NextMatch();
+            if (!match.Success)
                 throw new Exception("[FAIL] missing returned follow payload object");
-            var joined = string.Join("\n", lines, returnLine, lines.Length - returnLine);
-            var openBrace = -1;
-            for (var i = 0; i < joined.Length; i++)
-            {
-                if (joined[i] == '{')
-                {
-                    openBrace = i;
-                    break;
-                }
-            }
-            var closeBrace = openBrace >= 0 ? FindMatchingBrace(joined, openBrace) : -1;
+            var openBrace = match.Groups["ret"].Index + match.Groups["ret"].Length - 1;
+            var closeBrace = FindMatchingBrace(normalized, openBrace);
             if (closeBrace < 0)
                 throw new Exception("[FAIL] unterminated returned follow payload object");
-            return joined.Substring(openBrace, closeBrace - openBrace + 1);
+            return normalized.Substring(openBrace, closeBrace - openBrace + 1);
         }
 
         private static bool LineHasPrefix(string line, string prefix)
