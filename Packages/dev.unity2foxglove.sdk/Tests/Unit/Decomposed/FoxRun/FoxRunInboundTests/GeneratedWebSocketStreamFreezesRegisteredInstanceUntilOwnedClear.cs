@@ -337,12 +337,8 @@ namespace Demo
         {
             new Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunAndCodegenContractsTests()
                 .InputHubDispatchAuthorizationContractHolds();
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
-            var dispatch = TestSources.ExtractMethod(
-                source,
-                "private void OnClientMessage(uint clientId, uint channelId, string topic, string encoding, byte[] payload)");
-            Assert.DoesNotContain("EnableFoxRunInbound", dispatch, StringComparison.Ordinal);
+            Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests
+                .EnforceInputHubDispatchNoEnableFoxRunInbound();
         }
 
     }

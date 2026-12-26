@@ -39,13 +39,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         [Fact]
         public void PublishPanelValidatesTheMaintainedCatalogFieldNames()
         {
-            var panel = TestSources.Text(
-                "Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
-
-            // Positive catalog field checks are enforced via the shared AST/TS contract helper.
             UnitSourceCompositionAndBoundaryContractsTests.EnforceFoxRunPublishPanelCatalogFieldTypes();
-            Assert.DoesNotContain("contract.flowMode", panel, StringComparison.Ordinal);
-            Assert.DoesNotContain("contract.rateHz", panel, StringComparison.Ordinal);
+            UnitFoxRunGenerationAndEditorNegativeContractsTests.EnforcePublishPanelNoLegacyContractFields();
         }
 
         [Fact]
@@ -118,20 +113,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         [Fact]
         public void ManagerCatalogReadsOneFrozenSnapshotWithEffectiveProviderGating()
         {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
-            var handler = TestSources.ExtractMethod(
-                source,
-                "private JToken HandleFoxRunSubscriptionCatalogRequest(JToken request)");
-
-            // Positive subscriptionPolicy snapshot checks are enforced via the shared AST contract helper.
             UnitSourceCompositionAndBoundaryContractsTests.EnforceFoxRunManagerSubscriptionCatalogSnapshot();
-            Assert.DoesNotContain(
-                "subscriptionPolicy.DefaultSubscribeRateHz",
-                handler,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain("subscriptionPolicy.DefaultSource", handler, StringComparison.Ordinal);
-            Assert.DoesNotContain("_defaultFoxRunSubscriptionSource", handler, StringComparison.Ordinal);
+            UnitFoxRunGenerationAndEditorNegativeContractsTests.EnforceManagerCatalogSnapshotNoLegacyPolicyReads();
         }
 
         private static FoxRunSchemaManifestInfo CreateManifest(bool isStream = false)

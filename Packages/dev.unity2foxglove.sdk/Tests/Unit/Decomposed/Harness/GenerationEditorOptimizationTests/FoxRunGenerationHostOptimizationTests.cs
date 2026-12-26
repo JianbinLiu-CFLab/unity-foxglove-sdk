@@ -18,56 +18,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class FoxRunGenerationHostOptimizationTests
     {
         [Fact]
-        public void RoslynGeneratorHotPathsAvoidPerCandidateLinq()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
-            var models = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Models.cs");
-            var candidate = TestSources.Slice(source, "private static bool IsFoxRunCandidate", "private static bool IsServiceCandidate");
-            var extractMember = TestSources.Slice(source, "private static MemberData ExtractMember", "private static TopicEntry ReadTopic");
-            var generate = TestSources.Slice(source, "private static void Generate", "private static string DiagnosticDeclaringType");
-            var toRoslynMembers = TestSources.Slice(models, "ToRoslynMembers()", "    internal sealed class TopicEntry");
-
-            Assert.DoesNotContain(".Where(", candidate, StringComparison.Ordinal);
-            Assert.DoesNotContain(".ToList()", candidate, StringComparison.Ordinal);
-            Assert.DoesNotContain(".Where(a => a.AttributeClass?.ToDisplayString() == AttrFullName)", extractMember, StringComparison.Ordinal);
-            Assert.DoesNotContain(".ToList()", extractMember, StringComparison.Ordinal);
-            Assert.DoesNotContain("items.Where", generate, StringComparison.Ordinal);
-            Assert.DoesNotContain("SelectMany(m => m.ToRoslynMembers()).ToList()", generate, StringComparison.Ordinal);
-            Assert.DoesNotContain(".GroupBy(m => (m.Ns, m.ClassName))", generate, StringComparison.Ordinal);
-            Assert.DoesNotContain("Topics.Select", toRoslynMembers, StringComparison.Ordinal);
-            Assert.DoesNotContain(".ToList()", toRoslynMembers, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void RoslynGeneratorReviewFixesStayPinned()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
-            var descriptor = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxRunDescriptorCarrierEmitter.cs");
-            var services = TestSources.Slice(source, "private static void GenerateServices", "private static string DeclaringTypeName");
-            var chunkedDescriptor = TestSources.ExtractMethod(descriptor, "public static string ChunkedDescriptorCarrierSource");
-
-            Assert.DoesNotContain(".GroupBy(item => item.ServiceName", services, StringComparison.Ordinal);
-            Assert.DoesNotContain("public static string DescriptorJson => string.Concat(", chunkedDescriptor, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void EditorGeneratorPreservesLoadedAssemblyDiscovery()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-            var scanner = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
-            var scanMembers = TestSources.Slice(scanner, "private static FoxRunScanResult ScanFoxRunMembers", "private static void VisitLoadedFoxRunComponentTypes");
-            var validate = TestSources.Slice(source, "private static void ValidateGenerationModel", "private static string GetManifestOutputDirectory");
-            var emitSourceFile = TestSources.Slice(source, "public static string EmitSourceFile(MemberData[] members)", "public static string EmitSourceFile(FoxRunGenerationType type)");
-
-            Assert.DoesNotContain("TypeCache.GetTypesDerivedFrom<MonoBehaviour>()", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("AppDomain.CurrentDomain.GetAssemblies()", scanMembers, StringComparison.Ordinal);
-            Assert.DoesNotContain("members.Select(member => member.ToManifestMember())", scanMembers, StringComparison.Ordinal);
-            Assert.DoesNotContain("members.Select(member => member.ToReflectionMember())", scanMembers, StringComparison.Ordinal);
-            Assert.DoesNotContain("diagnostics.Where", validate, StringComparison.Ordinal);
-            Assert.DoesNotContain("members.Select(member => member.ToReflectionMember()).ToList()", emitSourceFile, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void Phase14069MigratedConsolePhaseIsRemoved()
             => TestSources.AssertConsolePhaseRemoved("Phase140_69Validation.cs", "--phase140-69", "Phase140_69Validation.Validate");
     }

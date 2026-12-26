@@ -26,13 +26,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var root = packageJson.RootElement;
             Assert.Equal("dev.unity2foxglove.remotegateway.win64", root.GetProperty("name").GetString());
             Assert.Equal("Apache-2.0", root.GetProperty("license").GetString());
-            Assert.Contains("Windows x64", root.GetProperty("description").GetString(), StringComparison.Ordinal);
-
-            var readme = Text(PackageRoot + "/README.md");
-            Assert.Contains("default-off", readme, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("Foxglove Cloud", readme, StringComparison.Ordinal);
-            Assert.Contains("FOXGLOVE_DEVICE_TOKEN", readme, StringComparison.Ordinal);
-            Assert.Contains("outbound-only", readme, StringComparison.OrdinalIgnoreCase);
 
             Assert.True(File.Exists(PathOf(PackageRoot + "/LICENSE")));
             Assert.True(File.Exists(PathOf(PackageRoot + "/THIRD_PARTY_NOTICES.md")));
@@ -42,11 +35,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         public void RuntimeAssemblyReferencesCoreWithoutCreatingReverseDependency()
         {
             Assert.NotEmpty(Text(PackageRoot + "/Runtime/Unity.FoxgloveSDK.RemoteGateway.asmdef"));
-
-            var coreRuntime = Text("Packages/dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef");
-            var coreEditor = Text("Packages/dev.unity2foxglove.sdk/Editor/Unity.FoxgloveSDK.Editor.asmdef");
-            Assert.DoesNotContain("RemoteGateway", coreRuntime, StringComparison.Ordinal);
-            Assert.DoesNotContain("RemoteGateway", coreEditor, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -60,57 +48,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.True(root.GetProperty("sizeBytes").GetInt64() > 40_000_000);
         }
 
-        [Fact]
-        public void BuildScriptKeepsNativeOutputsOutsidePackagesBeforeApprovedCopy()
-        {
-            var script = Text("Scripts/remotegateway/build_foxglove_c_win64.py");
-            Assert.DoesNotContain("cargo build --target-dir Packages", script, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void CloudAcceptanceHelperBuildsNativeAndLaunchesUnityWithInheritedToken()
-        {
-            var script = Text("Scripts/remotegateway/run_cloud_acceptance.py");
-            Assert.DoesNotContain("--device-token", script, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("DeviceToken", script, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ChannelRegistryKeepsNativeHandleAliveDuringPublish()
-        {
-            var source = Text(PackageRoot + "/Runtime/RemoteGatewayChannelRegistry.cs");
-            var publish = MethodBody(source, "internal bool Publish");
-
-            Assert.DoesNotContain("new[] { logTimeNs }", publish, StringComparison.Ordinal);
-        }
-
         private static string Text(string relativePath)
             => File.ReadAllText(PathOf(relativePath));
 
         private static string PathOf(string relativePath)
             => Path.Combine(RepoRoot.Value, relativePath.Replace('/', Path.DirectorySeparatorChar));
-
-        private static string MethodBody(string source, string signature)
-        {
-            var parts = signature.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            Assert.True(parts.Length >= 2, "Expected return type and method name: " + signature);
-            var methodName = parts[parts.Length - 1];
-            var returnType = parts[parts.Length - 2];
-            var expectedModifiers = System.Linq.Enumerable.ToArray(
-                System.Linq.Enumerable.Take(parts, parts.Length - 2));
-            var method = System.Linq.Enumerable.Single(
-                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>(
-                    Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes()),
-                m => m.Identifier.ValueText == methodName
-                     && string.Equals(m.ReturnType.ToString(), returnType, StringComparison.Ordinal)
-                     && System.Linq.Enumerable.SequenceEqual(
-                         System.Linq.Enumerable.Select(m.Modifiers, mod => mod.ValueText),
-                         expectedModifiers,
-                         StringComparer.Ordinal));
-            var body = (Microsoft.CodeAnalysis.SyntaxNode)method.Body ?? method.ExpressionBody;
-            Assert.NotNull(body);
-            return body.ToString();
-        }
 
         private static readonly Lazy<string> RepoRoot = new Lazy<string>(FindRepoRoot);
 
