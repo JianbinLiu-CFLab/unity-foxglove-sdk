@@ -268,6 +268,25 @@ public sealed class RerunPoseCacheTests
         Assert.True(cache.HasConsistentPinhole("world/robot", RerunOutputs.File, step));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ManyClearsOfOtherEntitiesDoNotTakeAwayALatePoseOrLens(bool recursive)
+    {
+        var cache = new RerunPoseCache();
+        var step = new[] { "step" };
+        var beforeTheClears = SnapshotWith(1, ("step", 1));
+        for (var i = 2; i <= 5000; i++)
+            cache.Remove("other/" + i, recursive, RerunOutputs.File, SnapshotWith(i, ("step", i)), order: i);
+
+        cache.Add("world/robot", MakeTranslation(1f), RerunOutputs.File, beforeTheClears, isStatic: false, order: 1);
+        cache.RecordPinhole("world/robot", RerunOutputs.File, beforeTheClears, isStatic: false, order: 1);
+        Assert.Equal(MakeTranslation(1f), cache.PlaceOn(RerunOutputs.File, "world/robot"));
+        Assert.Equal(MakeTranslation(1f), cache.PlaceOn(RerunOutputs.File, "world/robot", "step"));
+        Assert.Equal(RerunOutputs.File, cache.OutputsWithConsistentPose("world/robot", step));
+        Assert.True(cache.HasConsistentPinhole("world/robot", RerunOutputs.File, step));
+    }
+
     [Fact]
     public void AReservedPoseThatWasClearedStaysAwayWhenItIsWrittenAfterManyClears()
     {
