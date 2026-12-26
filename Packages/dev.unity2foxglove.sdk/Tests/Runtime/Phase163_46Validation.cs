@@ -21,31 +21,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceInspectionHardFails()
         {
-            // Positive checks in 163-46A-1..3 migrated to RuntimeHarnessAndValidationCacheContractsTests.
-            var phase32 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase32Validation.cs");
-            Check(!phase32.Contains("skipping source inspection", StringComparison.Ordinal),
-                "163-46A-1: Phase32 source inspection avoids warning skip");
-
-            var phase40 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase40Validation.cs");
-            Check(!phase40.Contains("skipping source inspection", StringComparison.Ordinal),
-                "163-46A-2: Phase40 source inspection avoids warning skip");
+            // 163-46A-1..3 migrated to RuntimeHarnessAndValidationCacheContractsTests and RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static void VerifyProtocolEdgeHarness()
         {
-            var protocol = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/ProtocolEdgeHardeningValidation.cs");
-            // 163-46B-1 migrated to RuntimeHarnessAndValidationCacheContractsTests.
-            Check(!protocol.Contains("public void Log(string message)", StringComparison.Ordinal),
-                "163-46B-2: protocol edge capture logger matches IFoxgloveLogger surface");
+            // 163-46B-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests and RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static void VerifyWiring()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            // 163-46E-1 migrated to RuntimeHarnessAndValidationCacheContractsTests.
-            Check(registry.Contains("--phase163-46", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_46Validation.Validate", StringComparison.Ordinal),
-                "163-46E-2: validation registry exposes --phase163-46");
+            // 163-46E-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests and RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static string Read(string relativePath)

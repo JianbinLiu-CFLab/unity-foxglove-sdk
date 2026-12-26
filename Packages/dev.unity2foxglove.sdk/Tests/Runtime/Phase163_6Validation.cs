@@ -135,28 +135,19 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void FixedRateSchedulerUsesExactRateChangeDetection()
         {
-            var scheduler = Read("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/FixedRatePublishScheduler.cs");
-            // Positive check in 163-6E migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!scheduler.Contains("float.Epsilon", StringComparison.Ordinal),
-                "163-6E: fixed-rate scheduler avoids float.Epsilon rate comparison");
+            // 163-6E migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests and RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static void TimeUtilNeverFallsBackToZeroAfterInitialization()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs");
-            // Positive checks in 163-6F migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!source.Contains("return result > 0 ? (ulong)result : 0UL;", StringComparison.Ordinal),
-                "163-6F: FoxgloveTimeUtil clamps to the last process timestamp instead of zero");
+            // Source checks in 163-6F migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests and RuntimePhase1633To1638SessionCiAndReplayContractsTests.
             Check(FoxgloveTimeUtil.NowUnixTimeNs() > 0UL,
                 "163-6F-2: FoxgloveTimeUtil returns a positive initialized timestamp");
         }
 
         private static void TickCoordinatorSceneSnapshotHasNoUnusedWallClockParameter()
         {
-            var coordinator = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
-            // Positive checks in 163-6I migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!coordinator.Contains("TryConsumeReplaySceneSnapshot(out ulong timeNs, IFoxgloveClock wallClock)", StringComparison.Ordinal),
-                "163-6I: replay scene snapshot consumption no longer carries an unused wall-clock parameter");
+            // 163-6I migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests and RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static void CameraPublishOrderDocumentsEqualTimestampDrop()
@@ -168,10 +159,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseRegistryWiresPhase163_6()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("Ci(\"--phase163-6\",", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_6Validation.Validate", StringComparison.Ordinal),
-                "163-6L: PhaseValidationRegistry wires --phase163-6");
+            // 163-6L migrated to RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static string Read(string relativePath)

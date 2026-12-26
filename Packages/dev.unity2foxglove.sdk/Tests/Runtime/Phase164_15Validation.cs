@@ -26,38 +26,19 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCameraCaptureCopiesOnlyWhenDirty()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
-            var ensure = PhaseValidationSourceHelpers.SourceMethod(source, "public void Ensure");
-
-            Check(!ensure.Contains("CopyFrom(_sourceCamera)", StringComparison.Ordinal),
-                "architecture guard: 164-15A-2: capture Ensure delegates camera property sync instead of copying every frame");
-            Check(!ensure.Contains("&& !_sourceCameraResolved", StringComparison.Ordinal),
-                "architecture guard: 164-15A-5: capture resources re-probe Unity-null source cameras and destroy edit-mode objects immediately");
+            // 164-15A-2 and 164-15A-5 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
         private static void VerifyReadbackTimingUsesSmallRingBuffer()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs");
-
-            Check(!source.Contains("Dictionary<ulong, long>", StringComparison.Ordinal)
-                  && !source.Contains("lock (", StringComparison.Ordinal),
-                "architecture guard: 164-15B-2: camera readback timing avoids dictionary and lock overhead");
+            // 164-15B-2 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
         private static void VerifyVideoReadbackUsesReusableRgbScratch()
         {
-            var pipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
+            // 164-15C-1 and 164-15C-2 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
             var publisherVideo = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs");
-            var submit = PhaseValidationSourceHelpers.SourceMethodContaining(
-                pipeline,
-                "SubmitVideoFrame",
-                "frameBytes.CopyTo(_rgbScratch)");
             var source = PhaseValidationSourceHelpers.SourceMethod(publisherVideo, "public void CopyTo");
-
-            Check(!pipeline.Contains("EnsureRgbScratch(int length)", StringComparison.Ordinal),
-                "architecture guard: 164-15C-1: video publish pipeline owns a reusable RGB scratch buffer");
-            Check(!submit.Contains("frameBytes.ToArray()", StringComparison.Ordinal),
-                "architecture guard: 164-15C-2: video submit path copies readback bytes into reusable scratch without per-frame array allocation");
             var copyMethod = SyntaxFactory.ParseMemberDeclaration(source) as MethodDeclarationSyntax;
             var hasNativeCopy = copyMethod != null && copyMethod.DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
@@ -75,25 +56,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyJpegReadbackKeepsWorkerOwnedBufferBoundary()
         {
-            var pipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPublishPipeline.cs");
-
-            Check(!pipeline.Contains("frameBytes.ToArray()", StringComparison.Ordinal),
-                "architecture guard: 164-15D-2: JPEG queue contract still treats the supplied RGB buffer as the owned worker input");
+            // 164-15D-2 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
         private static void VerifyCameraInfoEditorUsesKnownTypeCache()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraInfoPublisherEditor.cs");
-            var get = PhaseValidationSourceHelpers.SourceMethod(source, "private static System.Type GetObjectFieldType");
-
-            Check(!get.Contains("switch (property.name)", StringComparison.Ordinal),
-                "architecture guard: 164-15E-2: camera info editor avoids repeated switch and type lookups for known fields");
+            // 164-15E-2 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-15\"", StringComparison.Ordinal), "architecture guard: 164-15F-1: validation registry exposes Phase164-15");
+            // 164-15F-1 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
         private static string Read(string relativePath)
