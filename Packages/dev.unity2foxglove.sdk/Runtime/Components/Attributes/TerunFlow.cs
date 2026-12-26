@@ -4,9 +4,7 @@
 // Module: Runtime/Components/Attributes
 // Purpose: Direction-aware Terun declaration flow.
 
-using Terun;
-
-namespace Unity.FoxgloveSDK.Components
+namespace Terun
 {
     /// <summary>
     /// Declares whether a Terun member publishes, subscribes, or does both.

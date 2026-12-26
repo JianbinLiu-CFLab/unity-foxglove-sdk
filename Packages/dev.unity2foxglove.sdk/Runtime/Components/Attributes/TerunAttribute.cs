@@ -6,9 +6,8 @@
 // source-generated publishing to Foxglove topics.
 
 using System;
-using Terun;
 
-namespace Unity.FoxgloveSDK.Components
+namespace Terun
 {
     /// <summary>
     /// Marks a field or property for source-generated publishing as a Foxglove

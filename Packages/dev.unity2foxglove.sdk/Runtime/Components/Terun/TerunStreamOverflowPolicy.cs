@@ -4,9 +4,7 @@
 // Module: Runtime/Components/Terun
 // Purpose: Closed overflow vocabulary for bounded Terun input streams.
 
-using Terun;
-
-namespace Unity.FoxgloveSDK.Components
+namespace Terun
 {
     /// <summary>Determines which owned sample is discarded when a stream is full.</summary>
     public enum TerunStreamOverflowPolicy

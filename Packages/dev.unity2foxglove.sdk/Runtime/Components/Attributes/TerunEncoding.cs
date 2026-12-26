@@ -4,9 +4,7 @@
 // Module: Runtime/Components/Attributes
 // Purpose: Public Terun encoding vocabulary for Foxglove directions.
 
-using Terun;
-
-namespace Unity.FoxgloveSDK.Components
+namespace Terun
 {
     /// <summary>
     /// Selects the wire encoding used by Foxglove publish and subscribe

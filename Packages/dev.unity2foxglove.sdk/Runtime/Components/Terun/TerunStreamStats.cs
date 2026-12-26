@@ -4,9 +4,7 @@
 // Module: Runtime/Components/Terun
 // Purpose: Immutable diagnostic snapshot for a bounded Terun input stream.
 
-using Terun;
-
-namespace Unity.FoxgloveSDK.Components
+namespace Terun
 {
     /// <summary>Saturating lifetime counters for one stream instance.</summary>
     public readonly struct TerunStreamStats

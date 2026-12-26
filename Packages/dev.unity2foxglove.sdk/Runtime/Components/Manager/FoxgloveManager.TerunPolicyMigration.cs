@@ -5,11 +5,13 @@
 // Purpose: Player-safe migration from the legacy single Terun wire policy.
 
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Unity.FoxgloveSDK.Components
 {
     public partial class FoxgloveManager : ISerializationCallbackReceiver
     {
+        [FormerlySerializedAs("_foxRunPolicySerializationVersion")]
         [SerializeField, HideInInspector] private int _terunPolicySerializationVersion;
         [SerializeField, HideInInspector] private int _coordinateTransportPolicySerializationVersion;
 

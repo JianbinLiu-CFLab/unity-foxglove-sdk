@@ -4,9 +4,7 @@
 // Module: Runtime/Components/Attributes
 // Purpose: Direction-aware Terun update policy.
 
-using Terun;
-
-namespace Unity.FoxgloveSDK.Components
+namespace Terun
 {
     /// <summary>
     /// Declares when an eligible Terun value crosses its Unity boundary.

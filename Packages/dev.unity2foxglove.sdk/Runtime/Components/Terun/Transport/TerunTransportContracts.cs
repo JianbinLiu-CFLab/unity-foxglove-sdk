@@ -331,30 +331,6 @@ namespace Unity.FoxgloveSDK.Components
         Failed = 4
     }
 
-    public enum TerunDeliveryReliability
-    {
-        ProviderDefault = 0,
-        Reliable = 1,
-        BestEffort = 2,
-        SystemDefault = 3
-    }
-
-    public enum TerunDeliveryDurability
-    {
-        ProviderDefault = 0,
-        Volatile = 1,
-        TransientLocal = 2,
-        SystemDefault = 3
-    }
-
-    public enum TerunDeliveryHistory
-    {
-        ProviderDefault = 0,
-        KeepLast = 1,
-        KeepAll = 2,
-        SystemDefault = 3
-    }
-
     /// <summary>Portable delivery intent; providers reject unsupported axes.</summary>
     public readonly struct TerunDeliveryPolicy : IEquatable<TerunDeliveryPolicy>
     {

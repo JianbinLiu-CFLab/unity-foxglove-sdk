@@ -5,9 +5,8 @@
 // Purpose: Declarative service attribute for generated Foxglove RPC handlers.
 
 using System;
-using Terun;
 
-namespace Unity.FoxgloveSDK.Components
+namespace Terun
 {
     /// <summary>
     /// Marks a method for generated Foxglove service registration.

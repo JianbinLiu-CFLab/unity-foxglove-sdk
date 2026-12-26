@@ -6,9 +6,8 @@
 
 using System;
 using System.Threading;
-using Terun;
 
-namespace Unity.FoxgloveSDK.Components
+namespace Terun
 {
     /// <summary>
     /// Caller-owned lease returned by a stream take operation. The value remains

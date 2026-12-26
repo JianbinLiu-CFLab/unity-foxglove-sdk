@@ -5,9 +5,8 @@
 // Purpose: Terun aggregate message attribute for class-level wire-contract topics.
 
 using System;
-using Terun;
 
-namespace Unity.FoxgloveSDK.Components
+namespace Terun
 {
     /// <summary>
     /// Declares a class-level Terun message. Members marked with

@@ -5,9 +5,8 @@
 // Purpose: Immutable finite bounds for one Terun input stream.
 
 using System;
-using Terun;
 
-namespace Unity.FoxgloveSDK.Components
+namespace Terun
 {
     /// <summary>Immutable finite bounds captured by a <see cref="TerunStream{T}"/>.</summary>
     public sealed class TerunStreamOptions

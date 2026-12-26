@@ -10,17 +10,20 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Unity.FoxgloveSDK.IO;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Unity.FoxgloveSDK.Components
 {
     public partial class FoxgloveManager
     {
+        [FormerlySerializedAs("_foxRunPublishTransportIds")]
         [SerializeField]
         private string[] _terunPublishTransportIds =
         {
             FoxgloveWebSocketTransport.Id
         };
 
+        [FormerlySerializedAs("_foxRunSubscribeTransportId")]
         [SerializeField]
         private string _terunSubscribeTransportId =
             FoxgloveWebSocketTransport.Id;
