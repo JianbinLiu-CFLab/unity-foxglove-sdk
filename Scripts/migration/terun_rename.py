@@ -13,6 +13,7 @@ fields, nodes and digests. ``all`` changes everything that is left.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import re
@@ -122,7 +123,8 @@ def import_user_types(path: str, data: bytes) -> bytes:
 
         if (match.string[:match.start()] + match[1]).rstrip().endswith(b"using Terun;"):
             return match[0]
-        return match[1] + b"using Terun;" + (match[3] + match[1] if match[3] else b" ") + match[2]
+        indent = match[1] if match[1].isspace() else b""
+        return match[1] + b"using Terun;" + (match[3] + indent if match[3] else b" ") + match[2]
 
     data, count = IMPORT.subn(add, data)
     if count or not path.endswith(".cs") or re.search(rb"(?m)^using Terun;", data):
@@ -144,6 +146,8 @@ def plan(root: Path, stage: str) -> tuple[dict[str, bytes], dict[str, str]]:
 
     rules = STAGES[stage]
     tracked = [name for name in git(root, "ls-files", "-z").decode("utf-8").split("\0") if name]
+    with ThreadPoolExecutor() as pool:
+        texts = dict(zip(tracked, pool.map(lambda path: Path(on_disk(root, path)).read_bytes(), tracked)))
     contents: dict[str, bytes] = {}
     moves: dict[str, str] = {}
     for path in tracked:
@@ -152,8 +156,7 @@ def plan(root: Path, stage: str) -> tuple[dict[str, bytes], dict[str, str]]:
             moves[path] = target
         if KEEP_TEXT.search(path):
             continue
-        with open(on_disk(root, path), "rb") as stream:
-            data = stream.read()
+        data = texts[path]
         if b"\0" in data[:8192]:
             continue
         changed = substitute(rules, data)
