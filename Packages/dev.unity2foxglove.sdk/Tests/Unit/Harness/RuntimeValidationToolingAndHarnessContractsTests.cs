@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     [Trait("Phase", "233-B1a")]
     [Trait("Domain", "Harness")]
-    public sealed class RuntimePhase134ToolingAndHarnessContractsTests
+    public sealed class RuntimeValidationToolingAndHarnessContractsTests
     {
         private const string Phase134PythonAstScript =
             "import ast, json, pathlib, sys\n"
@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase13428And31ReleaseToolingContractsHold()
         {
-            using (var doc = RuntimeCiWorkflowAndPhase100To118ContractsTests.B1aCiRunPythonReport(Phase134PythonAstScript))
+            using (var doc = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiRunPythonReport(Phase134PythonAstScript))
             {
                 var root = doc.RootElement;
                 Assert.False(root.GetProperty("has_unguarded_manifest_read").GetBoolean(),
@@ -148,7 +148,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                          "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_21Validation.cs",
                      })
             {
-                var roots = RuntimeCiWorkflowAndPhase100To118ContractsTests.B1aCiParseDecomposedAcrossProfiles(facadeTestPath);
+                var roots = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiParseDecomposedAcrossProfiles(facadeTestPath);
                 RoslynNegativeContractAssert.AssertNoUsingDirective(roots, "Unity2Foxglove.Ros2ForUnity");
                 RoslynNegativeContractAssert.AssertNoInvocation(
                     roots,
@@ -159,14 +159,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
             var entry13432 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase134-32");
+            Assert.Equal("Ci", entry13432.Kind);
             Assert.Equal("Phase134_32Validation.Validate", entry13432.TargetMethodExpression);
             Assert.Equal("Phase 134-32: regression coverage for optional R2FU adapter test harness isolation", entry13432.Description);
 
             var entry13433 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase134-33");
+            Assert.Equal("Ci", entry13433.Kind);
             Assert.Equal("Phase134_33Validation.Validate", entry13433.TargetMethodExpression);
             Assert.Equal("Phase 134-33: regression coverage for early baseline validation hardening", entry13433.Description);
 
-            var registryRoots = RuntimeCiWorkflowAndPhase100To118ContractsTests.B1aCiParseDecomposedAcrossProfiles(
+            var registryRoots = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiParseDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             Assert.True(
                 registryRoots.SelectMany(r => r.DescendantNodes().OfType<LiteralExpressionSyntax>())
@@ -178,13 +180,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Any(ma => SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("StringComparer.Ordinal"))),
                 "PhaseValidationRegistry must compare flags using StringComparer.Ordinal.");
 
-            var programRoots = RuntimeCiWorkflowAndPhase100To118ContractsTests.B1aCiParseDecomposedAcrossProfiles(
+            var programRoots = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiParseDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             foreach (var legacyWrapper in new[] { "RunPhase50Only", "RunPhase136Only", "RunPhase82NativeSmoke" })
             {
-                RoslynNegativeContractAssert.AssertNoTypeReference(programRoots, legacyWrapper);
-                foreach (var root in programRoots)
-                    Assert.Empty(RoslynNegativeContractAssert.FindMethodsByName(root, legacyWrapper));
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(programRoots, legacyWrapper);
             }
             var duplicateFlags = new HashSet<string>(StringComparer.Ordinal) { "--phase50", "--phase136", "--phase13" };
             RoslynNegativeContractAssert.AssertNoInvocation(
@@ -197,7 +197,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && lit.IsKind(SyntaxKind.StringLiteralExpression)
                         && duplicateFlags.Contains(lit.Token.ValueText)));
 
-            var readerRoots = RuntimeCiWorkflowAndPhase100To118ContractsTests.B1aCiParseDecomposedAcrossProfiles(
+            var readerRoots = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiParseDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunGenerationDescriptorJsonReader.cs");
             foreach (var root in readerRoots)
             {
@@ -216,14 +216,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var categoryRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationCategory.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(categoryRoots, "OptionalTooling");
-            foreach (var root in categoryRoots)
-            {
-                Assert.False(
-                    root.DescendantNodes().OfType<EnumMemberDeclarationSyntax>()
-                        .Any(m => string.Equals(m.Identifier.ValueText, "OptionalTooling", StringComparison.Ordinal)),
-                    "ValidationCategory must not declare unused OptionalTooling.");
-            }
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(categoryRoots, "OptionalTooling");
 
             var skeletonRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/SkeletonValidation.cs");
@@ -237,7 +230,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     "SkeletonValidation must keep pass state local per run instead of static _passCount.");
             }
 
-            var phase13Roots = RuntimeCiWorkflowAndPhase100To118ContractsTests.B1aCiParseDecomposedAcrossProfiles(
+            var phase13Roots = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiParseDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase13Validation.cs");
             foreach (var root in phase13Roots)
             {
@@ -256,7 +249,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && lit.IsKind(SyntaxKind.StringLiteralExpression)
                         && lit.Token.ValueText.StartsWith("Packages/dev.unity2foxglove.sdk", StringComparison.Ordinal)));
 
-            var phase16Roots = RuntimeCiWorkflowAndPhase100To118ContractsTests.B1aCiParseDecomposedAcrossProfiles(
+            var phase16Roots = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiParseDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs");
             foreach (var root in phase16Roots)
             {

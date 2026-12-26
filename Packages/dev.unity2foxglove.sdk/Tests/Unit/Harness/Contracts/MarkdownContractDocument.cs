@@ -142,49 +142,100 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             var proseLines = new List<string>();
 
             var inFence = false;
+            var inHtmlComment = false;
             var fenceChar = '\0';
             var fenceLength = 0;
             var fenceLanguage = string.Empty;
             var fenceStartLine = 0;
             var fenceLines = new List<string>();
+            var indentedCodeStartLine = 0;
+            var indentedCodeLines = new List<string>();
+            var canStartIndentedCode = true;
+
+            void FlushIndentedCode()
+            {
+                if (indentedCodeLines.Count == 0)
+                    return;
+                while (indentedCodeLines.Count > 0 && string.IsNullOrEmpty(indentedCodeLines[indentedCodeLines.Count - 1]))
+                    indentedCodeLines.RemoveAt(indentedCodeLines.Count - 1);
+                if (indentedCodeLines.Count > 0)
+                    codeBlocks.Add(new MarkdownCodeBlock(string.Empty, indentedCodeLines.ToArray(), indentedCodeStartLine));
+                indentedCodeLines = new List<string>();
+                indentedCodeStartLine = 0;
+            }
 
             for (var index = 0; index < lines.Count; index++)
             {
-                var line = lines[index] ?? string.Empty;
+                var rawLine = lines[index] ?? string.Empty;
                 var lineNumber = index + 1;
-                var trimmedStart = line.TrimStart();
 
-                if (TryParseFenceLine(trimmedStart, out var currentChar, out var currentLen, out var infoString))
+                if (inFence)
                 {
-                    if (!inFence)
-                    {
-                        inFence = true;
-                        fenceChar = currentChar;
-                        fenceLength = currentLen;
-                        fenceLanguage = ExtractFirstWord(infoString);
-                        fenceStartLine = lineNumber;
-                        fenceLines = new List<string>();
-                        continue;
-                    }
-
-                    if (currentChar == fenceChar && currentLen >= fenceLength && string.IsNullOrWhiteSpace(infoString))
+                    var fenceTrimmed = rawLine.TrimStart();
+                    if (TryParseFenceLine(fenceTrimmed, out var closeChar, out var closeLen, out var closeInfo)
+                        && closeChar == fenceChar
+                        && closeLen >= fenceLength
+                        && string.IsNullOrWhiteSpace(closeInfo))
                     {
                         codeBlocks.Add(new MarkdownCodeBlock(fenceLanguage, fenceLines.ToArray(), fenceStartLine));
                         inFence = false;
                         fenceLines = new List<string>();
+                        canStartIndentedCode = true;
                         continue;
                     }
-                }
 
-                if (inFence)
-                {
-                    fenceLines.Add(line);
+                    fenceLines.Add(rawLine);
                     continue;
                 }
 
-                if (TryParseHeading(trimmedStart, out var level, out var headingText))
+                if (!inHtmlComment && canStartIndentedCode && TryStripIndentedCodePrefix(rawLine, out var indentedContent))
+                {
+                    if (indentedCodeLines.Count == 0)
+                        indentedCodeStartLine = lineNumber;
+                    indentedCodeLines.Add(indentedContent);
+                    continue;
+                }
+
+                if (indentedCodeLines.Count > 0)
+                {
+                    if (string.IsNullOrWhiteSpace(rawLine))
+                    {
+                        indentedCodeLines.Add(string.Empty);
+                        continue;
+                    }
+                    FlushIndentedCode();
+                }
+
+                var line = StripHtmlCommentsFromLine(rawLine, ref inHtmlComment);
+                var leadingIndent = CountLeadingMarkdownSpaces(line);
+                var trimmedStart = line.TrimStart();
+
+                if (!inHtmlComment && leadingIndent < 4 && TryParseFenceLine(trimmedStart, out var currentChar, out var currentLen, out var infoString))
+                {
+                    inFence = true;
+                    fenceChar = currentChar;
+                    fenceLength = currentLen;
+                    fenceLanguage = ExtractFirstWord(infoString);
+                    fenceStartLine = lineNumber;
+                    fenceLines = new List<string>();
+                    canStartIndentedCode = false;
+                    continue;
+                }
+
+                if (string.IsNullOrWhiteSpace(line))
+                {
+                    canStartIndentedCode = true;
+                    continue;
+                }
+
+                if (leadingIndent < 4 && TryParseHeading(trimmedStart, out var level, out var headingText))
                 {
                     headings.Add(new MarkdownHeading(level, headingText, lineNumber));
+                    canStartIndentedCode = true;
+                }
+                else
+                {
+                    canStartIndentedCode = false;
                 }
 
                 ExtractInlineCodeTokens(line, inlineCodeTokens);
@@ -194,8 +245,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 {
                     if (!IsTableSeparatorRow(cells))
                     {
+                        var nextInComment = inHtmlComment;
                         var isHeader = index + 1 < lines.Count
-                            && TryParseTableCells((lines[index + 1] ?? string.Empty).TrimStart(), out var nextCells)
+                            && TryParseTableCells(
+                                StripHtmlCommentsFromLine(lines[index + 1] ?? string.Empty, ref nextInComment).TrimStart(),
+                                out var nextCells)
                             && IsTableSeparatorRow(nextCells);
                         tableRows.Add(new MarkdownTableRow(cells, lineNumber, isHeader));
                     }
@@ -205,6 +259,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 if (trimmed.Length > 0)
                     proseLines.Add(trimmed);
             }
+
+            FlushIndentedCode();
 
             if (inFence)
                 codeBlocks.Add(new MarkdownCodeBlock(fenceLanguage, fenceLines.ToArray(), fenceStartLine));
@@ -386,11 +442,133 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             return text.Length > 0;
         }
 
+        private static int CountLeadingMarkdownSpaces(string line)
+        {
+            var spaces = 0;
+            for (var i = 0; i < line.Length; i++)
+            {
+                if (line[i] == ' ')
+                    spaces++;
+                else if (line[i] == '\t')
+                    spaces += 4;
+                else
+                    break;
+            }
+            return spaces;
+        }
+
+        private static bool TryStripIndentedCodePrefix(string line, out string content)
+        {
+            content = string.Empty;
+            if (string.IsNullOrWhiteSpace(line))
+                return false;
+            if (line[0] == '\t')
+            {
+                content = line.Substring(1);
+                return true;
+            }
+            if (line.Length >= 4 && line[0] == ' ' && line[1] == ' ' && line[2] == ' ' && line[3] == ' ')
+            {
+                content = line.Substring(4);
+                return true;
+            }
+            return false;
+        }
+
+        private static string StripHtmlCommentsFromLine(string line, ref bool inHtmlComment)
+        {
+            if (string.IsNullOrEmpty(line))
+                return string.Empty;
+
+            var sb = new System.Text.StringBuilder(line.Length);
+            var i = 0;
+            while (i < line.Length)
+            {
+                if (inHtmlComment)
+                {
+                    if (i + 2 < line.Length && line[i] == '-' && line[i + 1] == '-' && line[i + 2] == '>')
+                    {
+                        inHtmlComment = false;
+                        i += 3;
+                    }
+                    else
+                    {
+                        i++;
+                    }
+                    continue;
+                }
+
+                if (line[i] == '\\' && i + 1 < line.Length)
+                {
+                    sb.Append(line[i]);
+                    sb.Append(line[i + 1]);
+                    i += 2;
+                    continue;
+                }
+
+                if (line[i] == '`')
+                {
+                    var ticks = 0;
+                    while (i + ticks < line.Length && line[i + ticks] == '`')
+                        ticks++;
+                    var start = i;
+                    var scan = i + ticks;
+                    var closed = false;
+                    while (scan < line.Length)
+                    {
+                        if (line[scan] == '`')
+                        {
+                            var run = 0;
+                            while (scan + run < line.Length && line[scan + run] == '`')
+                                run++;
+                            scan += run;
+                            if (run == ticks)
+                            {
+                                closed = true;
+                                break;
+                            }
+                        }
+                        else
+                        {
+                            scan++;
+                        }
+                    }
+
+                    var end = closed ? scan : start + ticks;
+                    sb.Append(line, start, end - start);
+                    i = end;
+                    continue;
+                }
+
+                if (i + 3 < line.Length
+                    && line[i] == '<'
+                    && line[i + 1] == '!'
+                    && line[i + 2] == '-'
+                    && line[i + 3] == '-')
+                {
+                    inHtmlComment = true;
+                    i += 4;
+                    continue;
+                }
+
+                sb.Append(line[i]);
+                i++;
+            }
+
+            return sb.ToString();
+        }
+
         private static void ExtractInlineCodeTokens(string line, List<string> target)
         {
             var i = 0;
             while (i < line.Length)
             {
+                if (line[i] == '\\' && i + 1 < line.Length)
+                {
+                    i += 2;
+                    continue;
+                }
+
                 if (line[i] != '`')
                 {
                     i++;
@@ -442,6 +620,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             var i = 0;
             while (i < line.Length)
             {
+                if (line[i] == '\\' && i + 1 < line.Length)
+                {
+                    i += 2;
+                    continue;
+                }
+
                 if (line[i] == '`')
                 {
                     var ticks = 0;
