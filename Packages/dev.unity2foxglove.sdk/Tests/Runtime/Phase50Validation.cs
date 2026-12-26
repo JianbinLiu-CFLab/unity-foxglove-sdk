@@ -107,9 +107,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyManagedWebSocketOrderedShutdownSource()
         {
-            var backendSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWsBackend.cs");
-            Check(!backendSource.Contains("using (tcpClient)"),
-                "50B-1: HandleClient does not dispose TcpClient before the send loop owns shutdown");
+            // 50B-1 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static void VerifyManagedWebSocketHandshakeBounds()

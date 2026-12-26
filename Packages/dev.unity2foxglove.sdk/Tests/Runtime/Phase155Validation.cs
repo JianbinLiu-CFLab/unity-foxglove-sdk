@@ -27,14 +27,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedSinkSideChannel()
         {
-            var emitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
-
-            Check(!emitter.Contains("router.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract(", StringComparison.Ordinal),
-                "155-8: generated sources never bypass PublishCompatible for sink fanout");
-
-            Check(!emitter.Contains("if (!IsAggregateTopic(fields))\r\n                    continue;", StringComparison.Ordinal)
-                  && !emitter.Contains("if (!IsAggregateTopic(fields))\n                    continue;", StringComparison.Ordinal),
-                "155-9: legacy field topics are not skipped before sink fanout");
+            // 155-8 and 155-9 migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()

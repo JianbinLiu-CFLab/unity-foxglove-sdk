@@ -65,18 +65,12 @@ namespace Unity.FoxgloveSDK.Tests
                     "163-54B-1: source reads are repository-root anchored in " + Path.GetFileName(relativePath));
             }
 
-            var phase138m = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs");
-            // Positive 163-54B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.SensorValidationHardeningContractsHold.
-            Check(!phase138m.Contains("Type.GetType(typeName + \", FoxgloveSdk.Tests\")", StringComparison.Ordinal),
-                "163-54B-2: Phase138M no longer hardcodes the test assembly name for reflection");
+            // 163-54B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyFloatingPointAndYamlTolerance()
         {
-            var phase138i = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs");
-            // Positive 163-54C-2 and 163-54C-3 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.SensorValidationHardeningContractsHold.
-            Check(!phase138i.Contains(@"m_Layer:\s*2\s+m_Name:\s*Vehicle", StringComparison.Ordinal),
-                "163-54C-2: Phase138I does not depend on Unity YAML field order for vehicle layer checks");
+            // 163-54C-2 and 163-54C-3 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyImuPropertyExtractionIsBounded()
