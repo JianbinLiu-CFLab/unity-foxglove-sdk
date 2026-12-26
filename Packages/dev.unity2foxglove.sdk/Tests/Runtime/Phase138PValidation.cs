@@ -81,16 +81,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VirtualImuUsesAxialAngularVelocityConversion()
         {
-            var converter = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Utilities/CoordinateConverter.cs");
             var imu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
             var createSample = PhaseValidationSourceHelpers.SourceMethod(imu, "private static ImuSample CreateSample");
 
-            Check(converter.Contains("UnityToFoxgloveAngularVelocity", StringComparison.Ordinal)
-                  && converter.Contains("new UnityEngine.Vector3(-angular.z, angular.x, -angular.y)", StringComparison.Ordinal),
-                "138P-3: CoordinateConverter exposes axial angular-velocity mapping");
-            Check(createSample.Contains("UnityToFoxgloveAngularVelocity(angularBody)", StringComparison.Ordinal)
-                  && !createSample.Contains("UnityToFoxglovePosition(angularBody)", StringComparison.Ordinal),
-                "138P-4: VirtualImu converts gyro data with axial-vector mapping");
+            // 138P-3 and positive check in 138P-4 migrated to SensorLidarCameraAndImuBridgeContractsTests.
+            Check(!createSample.Contains("UnityToFoxglovePosition(angularBody)", StringComparison.Ordinal),
+                "138P-4: VirtualImu avoids position conversion for axial gyro data");
         }
 
         private static void CameraVideoAccessUnitsUseResolvedFrameId()
@@ -109,12 +105,7 @@ namespace Unity.FoxgloveSDK.Tests
             var halfAtTenHz = (float)method.Invoke(null, new object[] { 0.5f, 10.0 });
             Check(Math.Abs(halfAtTenHz - 0.05f) < 1e-6f,
                 "138P-6C: normalized scan offsets are scaled by scan period");
-
-            var scheduler = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
-            Check(scheduler.Contains("LidarScanTiming.AcquisitionOffsetSeconds(", StringComparison.Ordinal)
-                  && scheduler.Contains("timeOffset", StringComparison.Ordinal)
-                  && scheduler.Contains("fixedDeltaTimeSeconds", StringComparison.Ordinal),
-                "138P-6D: VirtualLidar stores point offsets as seconds before packing");
+            // 138P-6D migrated to SensorLidarCameraAndImuBridgeContractsTests.
         }
 
         private static void SensorExtrinsicMathRoundTripsAndComposes()
@@ -202,10 +193,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void SubscriptionRegistryUsesSetReverseIndex()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
-            Check(source.Contains("Dictionary<uint, HashSet<(uint clientId, uint subscriptionId)>>", StringComparison.Ordinal)
-                  && !source.Contains("new HashSet<(uint, uint)>()", StringComparison.Ordinal)
+            // Positive reverse-index type check in 138P-9A migrated to SensorLidarCameraAndImuBridgeContractsTests.
+            Check(!source.Contains("new HashSet<(uint, uint)>()", StringComparison.Ordinal)
                   && !source.Contains("subscribers.Contains((clientId, subscriptionId))", StringComparison.Ordinal),
-                "138P-9A: SubscriptionRegistry reverse index is set-backed without per-copy dedupe allocation");
+                "138P-9A: SubscriptionRegistry reverse index avoids per-copy dedupe allocation");
 
             var registry = new SubscriptionRegistry();
             Check(registry.TryAddSubscriptions(1, new[] { (10U, 42U), (10U, 42U) }, out _, out _),

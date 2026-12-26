@@ -38,10 +38,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "92G-1: Bridge manifest and sensor docs describe Provider-owned ROS2 coverage");
             Check(readme.Contains("ROS2") || readme.Contains("ROS 2"),
                 "92G-2: README mentions user-facing ROS2 output");
-
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            Check(manager.Contains("_defaultPublisherEncoding = GlobalEncoding.Protobuf"),
-                "92G-3: existing scenes still default to Protobuf");
+            // 92G-3 migrated to ManagerMcapCodecAndBoundaryContractsTests.
         }
 
         private static List<Phase92Sample> BuildProductSamples()

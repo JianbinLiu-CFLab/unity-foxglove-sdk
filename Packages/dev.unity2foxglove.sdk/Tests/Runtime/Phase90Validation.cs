@@ -218,18 +218,13 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!catalog.Contains("HasDedicatedUnityPublisher"),
                 "90G-3: ROS2 catalog does not imply dedicated ROS2 CDR publisher support");
 
+            // Positive Bridge CDR mapping and catalog checks in 90G-4/90G-5 migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
             Check(SourceTreeAvoids(
                       componentsRoot,
                       "PublisherEffectiveEncoding.Ros2",
                       "TryPrepareRos2Publish",
-                      "PublishRos2")
-                  && bridgeProvider.Contains("IFoxRunOrdinaryPayloadMapper")
-                  && bridgeProvider.Contains("Ros2BridgeMcapCodecs.MessageEncoding"),
-                "90G-4: core publishers stay Provider-neutral while Bridge owns CDR mapping");
-            Check(catalog.Contains("deterministic startup cost", StringComparison.Ordinal)
-                  && catalog.Contains("Duplicate ROS2 schema name in Foxglove catalog", StringComparison.Ordinal)
-                  && catalog.Contains("Ros2StandardMsgSchemaCatalog.TryGet(schemaName, out entry)", StringComparison.Ordinal),
-                "90G-5: ROS2 msg catalog documents eager decode cost and fail-fast duplicate diagnostics");
+                      "PublishRos2"),
+                "90G-4: core publishers stay Provider-neutral");
         }
 
         private static void Check(bool condition, string name)
