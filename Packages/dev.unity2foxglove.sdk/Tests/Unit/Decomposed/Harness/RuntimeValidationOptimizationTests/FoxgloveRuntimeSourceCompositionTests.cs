@@ -45,21 +45,80 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 var cases = new[]
                 {
-                    ("Scripts/schema/generate_ros2_cdr_serializers.py", "def capacity_hint_for_schema"),
-                    ("Scripts/schema/regression_checks/test_schema_tooling/schema_tests.py", "class SchemaToolingTests"),
-                    ("Scripts/mcap/conformance/run_phase121_conformance.py", "OFFICIAL_REPOSITORY_URL"),
-                    ("Scripts/smoke/ros2/phase128_rviz2_acceptance.py", "pixi"),
-                    ("Scripts/smoke/ros2/phase129_pointcloud2_acceptance.py", "pixi"),
-                    ("Scripts/smoke/ros2/phase130_markerarray_acceptance.py", "pixi"),
-                    ("Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py", "_ros2_windows_env"),
-                    ("Scripts/smoke/ros2/_ros2_windows_env.py", "ros2_opt_bin_paths"),
+                    ("Scripts/schema/generate_ros2_cdr_serializers.py", "def", "capacity_hint_for_schema"),
+                    ("Scripts/schema/regression_checks/test_schema_tooling/schema_tests.py", "class", "SchemaToolingTests"),
+                    ("Scripts/mcap/conformance/run_phase121_conformance.py", "name", "OFFICIAL_REPOSITORY_URL"),
+                    ("Scripts/smoke/ros2/phase128_rviz2_acceptance.py", "str", "pixi"),
+                    ("Scripts/smoke/ros2/phase129_pointcloud2_acceptance.py", "str", "pixi"),
+                    ("Scripts/smoke/ros2/phase130_markerarray_acceptance.py", "str", "pixi"),
+                    ("Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py", "import", "_ros2_windows_env"),
+                    ("Scripts/smoke/ros2/_ros2_windows_env.py", "def", "ros2_opt_bin_paths"),
                 };
 
-                foreach (var (facade, signature) in cases)
+                var payload = Newtonsoft.Json.JsonConvert.SerializeObject(
+                    cases.Select(item => new
+                    {
+                        facade = item.Item1,
+                        kind = item.Item2,
+                        symbol = item.Item3,
+                        text = PhaseValidationSourceHelpers.ReadRequiredRepoText(item.Item1),
+                    }).ToArray());
+
+                const string script = @"
+import ast, json, re, sys
+items = json.loads(sys.stdin.read())
+for item in items:
+    src = re.sub(r'^[ \t]*from __future__ import [^\n]+', '', item['text'], flags=re.MULTILINE)
+    tree = ast.parse(src, filename=item['facade'])
+    kind = item['kind']
+    sym = item['symbol']
+    ok = False
+    for node in ast.walk(tree):
+        if kind == 'def' and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == sym:
+            ok = True
+            break
+        if kind == 'class' and isinstance(node, ast.ClassDef) and node.name == sym:
+            ok = True
+            break
+        if kind == 'name' and isinstance(node, ast.Name) and node.id == sym:
+            ok = True
+            break
+        if kind == 'import':
+            if isinstance(node, ast.alias) and sym in (node.name, node.asname or ''):
+                ok = True
+                break
+            if isinstance(node, ast.ImportFrom) and node.module and sym in node.module:
+                ok = True
+                break
+        if kind == 'str' and isinstance(node, ast.Constant) and isinstance(node.value, str) and sym in node.value:
+            ok = True
+            break
+    if not ok:
+        raise AssertionError(f'Missing Python AST {kind} {sym!r} in {item[""facade""]}')
+print('OK')
+";
+                var python = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(
+                    System.Runtime.InteropServices.OSPlatform.Windows) ? "python" : "python3";
+                var psi = new System.Diagnostics.ProcessStartInfo(python)
                 {
-                    var text = PhaseValidationSourceHelpers.ReadRequiredRepoText(facade);
-                    Assert.True(HasOrdinalSubstring(text, signature), $"Missing {signature} in {facade}");
-                }
+                    RedirectStandardInput = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                };
+                psi.ArgumentList.Add("-I");
+                psi.ArgumentList.Add("-c");
+                psi.ArgumentList.Add(script);
+                using var proc = System.Diagnostics.Process.Start(psi);
+                Assert.NotNull(proc);
+                proc.StandardInput.Write(payload);
+                proc.StandardInput.Close();
+                var stdout = proc.StandardOutput.ReadToEnd();
+                var stderr = proc.StandardError.ReadToEnd();
+                proc.WaitForExit();
+                Assert.True(proc.ExitCode == 0 && stdout.Trim() == "OK",
+                    $"Python AST verification failed (exit={proc.ExitCode}): stdout={stdout} stderr={stderr}");
             }
 
             [Fact]
@@ -97,16 +156,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 const string facadePath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs";
                 var facade = TestSources.Text(facadePath);
                 var source = PhaseValidationSourceHelpers.ReadRequiredRepoText(facadePath);
-                foreach (var section in new[]
+                var facadeSections = ExtractDeclaredPhase192Sections(facade);
+                var composedSections = ExtractDeclaredPhase192Sections(source);
+                var expectedSections = new HashSet<string>(StringComparer.Ordinal)
                 {
                     "MessagePackInputDispatchEmitter.Core.cs",
                     "MessagePackInputDispatchEmitter.Readers.cs",
                     "MessagePackInputDispatchEmitter.Shapes.cs",
-                })
-                {
-                    Assert.True(HasOrdinalSubstring(facade, section), "Missing section in facade: " + section);
-                    Assert.True(HasOrdinalSubstring(source, section), "Missing section in composed source: " + section);
-                }
+                };
+                Assert.True(expectedSections.IsSubsetOf(facadeSections), "Missing declared section in facade.");
+                Assert.True(expectedSections.IsSubsetOf(composedSections), "Missing declared section in composed source.");
 
                 var sourceLits = CSharpSyntaxTree.ParseText(source).GetRoot()
                     .DescendantTokens()
@@ -114,8 +173,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                                 || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
                     .Select(t => t.ValueText)
                     .ToList();
-                Assert.True(sourceLits.Any(l => HasOrdinalSubstring(l, "IFoxgloveTransactionalInputSource")));
-                Assert.True(sourceLits.Any(l => HasOrdinalSubstring(l, "FoxgloveMsgPackReader")));
+                Assert.True(sourceLits.Any(l => Regex.IsMatch(l, @"\bIFoxgloveTransactionalInputSource\b")));
+                Assert.True(sourceLits.Any(l => Regex.IsMatch(l, @"\bFoxgloveMsgPackReader\b")));
             }
 
             [Fact]
@@ -373,16 +432,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                               && m.ParameterList.Parameters.Count == 0));
             }
 
-            private static bool HasOrdinalSubstring(string haystack, string needle)
+            private static HashSet<string> ExtractDeclaredPhase192Sections(string csharpSource)
             {
-                if (string.IsNullOrEmpty(needle) || haystack.Length < needle.Length)
-                    return false;
-                for (var i = 0; i <= haystack.Length - needle.Length; i++)
+                var root = CSharpSyntaxTree.ParseText(csharpSource).GetRoot();
+                var result = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var trivia in root.DescendantTrivia())
                 {
-                    if (string.Compare(haystack, i, needle, 0, needle.Length, StringComparison.Ordinal) == 0)
-                        return true;
+                    var match = Regex.Match(trivia.ToFullString(), @"Phase192 source sections:\s*([^<\r\n]+)");
+                    if (!match.Success)
+                        continue;
+                    foreach (var part in match.Groups[1].Value.Split(','))
+                    {
+                        var trimmed = part.Trim();
+                        if (trimmed.Length > 0)
+                            result.Add(trimmed);
+                    }
                 }
-                return false;
+                return result;
             }
 
             [Fact]
