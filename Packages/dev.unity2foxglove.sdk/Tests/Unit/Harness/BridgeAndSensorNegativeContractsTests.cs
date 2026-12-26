@@ -65,11 +65,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var providerTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                providerTrees,
-                "Build",
-                inv => inv.Expression is MemberAccessExpressionSyntax access
-                    && IsTypeReceiverName(access.Expression, "PointCloudPackedDataBuilder"));
+            AssertNoPointCloudPackedDataBuilderBuildCalls(providerTrees);
+
+            foreach (var sampleCall in new[]
+                     {
+                         "PointCloudPackedDataBuilder.Build(frame);",
+                         "PointCloudPackedDataBuilder.BuildLayout(frame);",
+                         "PointCloudPackedDataBuilder.BuildPooled(frame, layout);",
+                         "Unity.FoxgloveSDK.Schemas.PointCloud.PointCloudPackedDataBuilder.BuildLayout(frame);",
+                         "Unity.FoxgloveSDK.Schemas.PointCloud.PointCloudPackedDataBuilder.BuildPooled(frame, layout);",
+                     })
+            {
+                var sampleRoot = CSharpSyntaxTree.ParseText("class C { void M() { " + sampleCall + " } }").GetCompilationUnitRoot();
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    AssertNoPointCloudPackedDataBuilderBuildCalls(new[] { sampleRoot }));
+            }
 
             var laserTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
@@ -435,6 +445,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     return true;
             }
             return false;
+        }
+
+        private static void AssertNoPointCloudPackedDataBuilderBuildCalls(IEnumerable<CompilationUnitSyntax> trees)
+        {
+            foreach (var tree in trees)
+            {
+                var forbiddenBuildCalls = tree.DescendantNodes()
+                    .OfType<InvocationExpressionSyntax>()
+                    .Where(inv => inv.Expression is MemberAccessExpressionSyntax access
+                        && IsTypeReceiverName(access.Expression, "PointCloudPackedDataBuilder")
+                        && access.Name.Identifier.ValueText.StartsWith("Build", StringComparison.Ordinal))
+                    .ToArray();
+                Assert.Empty(forbiddenBuildCalls);
+            }
         }
 
         private static bool IsTypeReceiverName(ExpressionSyntax receiver, string expectedTypeName)
