@@ -40,10 +40,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs",
       "validation_flag": "--phase55",
       "class": "A",
-      "base_signature": "dff91028799fe34291f75d64f40c57cdfc5a82aba10fb011bb7ca73ae82b957f",
-      "head_signature": "9d6c703c48c325053aabddf085374593e7cfdb9484092e9606edd1cce8bcb016",
-      "reason": "Update Class A signature for Phase55Validation.cs after removing retired Class C clauses in Plan 230-P44; all 1 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase55Validation.cs and McapReplayRemoteAndDecodeRegistryContractsTests."
+      "base_signature": "9d6c703c48c325053aabddf085374593e7cfdb9484092e9606edd1cce8bcb016",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase55 FoxgloveReplayObjectAdapter Start negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139CValidation.cs",
@@ -58,10 +66,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs",
       "validation_flag": "--phase55",
       "class": "HARNESS",
-      "base_signature": "302f8b09559d21a93f19bbaccf0f0d4aab112c6e09b6e221e346e41077510c32",
-      "head_signature": "a64cbf019e1492113d48d6fdc7eefde78ff18f3c441d1fd82ea960f92f33d457",
-      "reason": "Update harness signature for Phase55Validation.cs after retiring 6 Class C checks in Plan 230-P44.",
-      "replacement": "McapReplayRemoteAndDecodeRegistryContractsTests"
+      "base_signature": "a64cbf019e1492113d48d6fdc7eefde78ff18f3c441d1fd82ea960f92f33d457",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase55 FoxgloveReplayObjectAdapter Start negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_19Validation.cs",
@@ -1056,10 +1064,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
       "validation_flag": "--phase163-55",
       "class": "A",
-      "reason": "Retain the Class A assertion in Phase163_55Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
-      "replacement": "RemoteTimelinePreflightCleanupAndExtractorContractsHold",
-      "base_signature": "caaaf4b0d65041b314445e49d260660b78546bc3cf13a44a5333ae0363270fd8",
-      "head_signature": "ce122d27c53e0e70e0ad1f8f9b7fff9d9fa653b4a321f58809652bdd0b2a5ead"
+      "base_signature": "ce122d27c53e0e70e0ad1f8f9b7fff9d9fa653b4a321f58809652bdd0b2a5ead",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase163_55 Phase139B negative check with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
@@ -1130,10 +1146,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
       "validation_flag": "--phase163-55",
       "class": "HARNESS",
-      "base_signature": "640caa9e0e528c16379ec86434ae53d9b7216c57754b21ec74b014009ab35aa3",
-      "head_signature": "f44381f4d685fa8851d76446e64640d703df9a986f056405a7d4661ee1e2105e",
-      "reason": "Update harness signature for Phase163_55Validation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "f44381f4d685fa8851d76446e64640d703df9a986f056405a7d4661ee1e2105e",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase163_55 Phase139B negative check with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase117Validation.cs",
@@ -1188,10 +1204,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs",
       "validation_flag": "--phase73",
       "class": "HARNESS",
-      "base_signature": "f5c52a1a2403704c005910be3ca890d9e60bd41e6c5a267a3eb6a60711f3a953",
-      "head_signature": "2c0c46407fa0ea242bd70c5546c088f034d829e69d39020b789082b40b5f2880",
-      "reason": "Update harness signature for Phase73Validation.cs after retiring 20 Class C assertions in Plan 230-P20.",
-      "replacement": "SubscriptionDemandGatingAndPublisherPreflightContractsHold"
+      "base_signature": "2c0c46407fa0ea242bd70c5546c088f034d829e69d39020b789082b40b5f2880",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase73 SubscriptionRegistry, FoxgloveSession, and FoxglovePublisherBase negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_38Validation.cs",
@@ -1770,10 +1786,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
       "validation_flag": "--phase153",
       "class": "A",
-      "base_signature": "719ee73b8f84592a6c60ced8da3fdc36419d8e11088bf96ed9601cc4ff294e05",
-      "head_signature": "2372a8d3f8e3e079c275e5c1d04ba3ab5fe1bc8b97e76f7d11c926be3cc7cf69",
-      "reason": "Plan 230-P1: retain all 2 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "2372a8d3f8e3e079c275e5c1d04ba3ab5fe1bc8b97e76f7d11c926be3cc7cf69",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase153 FoxTopicBus and golden fixture negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
@@ -1860,10 +1884,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase53Validation.cs",
       "validation_flag": "--phase53",
       "class": "HARNESS",
-      "base_signature": "f05854c4300fa35def23877d59e8494f845ce8a261cee4e9226459772c940ff5",
-      "head_signature": "099271721cb4ae5b1f122991c1ca9248b8cc262914296a5f2b00d714e8352d6f",
-      "reason": "Update harness signature for Phase53Validation.cs after retiring all 12 Class C checks in Plan 230-P42.",
-      "replacement": "FoxRunInboundHubAndPublishingContractsTests"
+      "base_signature": "099271721cb4ae5b1f122991c1ca9248b8cc262914296a5f2b00d714e8352d6f",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase53 FoxgloveLogHub trigger negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunCustomRos2InterfaceValidation/VerifyNoImplicitWebSocketInputFallback.cs",
@@ -2613,10 +2637,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase151Validation.cs",
       "validation_flag": "--phase151",
       "class": "HARNESS",
-      "base_signature": "74253a9b9f6776641ddcacdb5df4b10ed97ed9c1bba53181c9d485cdf12577dc",
-      "head_signature": "7474d8df4e219b802fe3da3818177705bc3aa2aadd4ebad5fe97f02825826025",
-      "reason": "Update harness signature for Phase151Validation.cs after retiring 2 Class C checks in Plan 230-P45.",
-      "replacement": "ManagerMcapCodecAndBoundaryContractsTests"
+      "base_signature": "7474d8df4e219b802fe3da3818177705bc3aa2aadd4ebad5fe97f02825826025",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase151 profiler/PointCloud2 negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_18Validation.cs",
@@ -2876,10 +2900,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase57Validation.cs",
       "validation_flag": "--phase57",
       "class": "HARNESS",
-      "base_signature": "b7fea3ec93d9712e51fdd41edfb662a274295509b9582518650382f6dc4169d5",
-      "head_signature": "dca6e66e1a246354e13e6591b54e85d44dbd7f19015a2e0176de1eaa9167104d",
-      "reason": "Update harness signature for Phase57Validation.cs after retiring 8 Class C checks in Plan 230-P43.",
-      "replacement": "SensorImuPointCloudAndDemoContractsTests"
+      "base_signature": "dca6e66e1a246354e13e6591b54e85d44dbd7f19015a2e0176de1eaa9167104d",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase57 ProtobufSchemasSetup negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase70Validation.cs",
@@ -3004,10 +3028,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase96Validation.cs",
       "validation_flag": "--phase96",
       "class": "HARNESS",
-      "base_signature": "9a5c731c07d3e6b8d4023a48b7b6aebabff4ae5ec05a1c5bc5d484273c6b3330",
-      "head_signature": "5a19a5734618ff9cc071f0df2e16250240a382cf88546b161450d3714bd35d0f",
-      "reason": "Plan 230-P2: bind exact validation harness after retiring 44 Class C checks in place while preserving all 10 Class A and 0 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: GeneratedPublisherCarriesDefaultQosForV2Preparation."
+      "base_signature": "5a19a5734618ff9cc071f0df2e16250240a382cf88546b161450d3714bd35d0f",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase96 Publisher/Manager/Editor/Ros2BridgePublisher negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuActiveRuntimeSelectorValidation.cs",
@@ -3045,10 +3069,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuNativeBridgeHotPathLifecycleValidation.cs",
       "validation_flag": "--phase165",
       "class": "A",
-      "base_signature": "ba4fb4dbff05ea1e8a789a977c49a59eda51d9b35b79af52c2c8603b1af8e238",
-      "head_signature": "d5cd9e06fd7840cde17f3ed7b8f79ecaa71cb1519957eac6d42b51c314ab66c5",
-      "reason": "Plan 230-P5: retain all 6 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "d5cd9e06fd7840cde17f3ed7b8f79ecaa71cb1519957eac6d42b51c314ab66c5",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace R2fuNativeBridgeHotPathLifecycleValidation lifecycle gate and csproj negative checks with Roslyn AST and StructuredConfigContract XML.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuNativeBridgeHotPathLifecycleValidation.cs",
@@ -3095,10 +3127,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuNativeBridgeHotPathLifecycleValidation.cs",
       "validation_flag": "--phase165",
       "class": "HARNESS",
-      "base_signature": "45a3f29edafb8b60658b10b4761cbff51bfcd549fe9df8bd609880a2493b0d25",
-      "head_signature": "2f906bf0e5a06d48dc3875ecca785dc58d32a706da3b23b210834e58ec6745d0",
-      "reason": "Plan 230-P5: bind exact validation harness after retiring 63 Class C checks in place while preserving all 6 Class A and 0 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: BridgeStartupAndColdInitializationAreGuardedBeforeUnityCalls, CameraBindingsAvoidSceneLookupsOnFramesAndPublisherAccess, BridgeFacingShutdownReadsOnlyCachedSceneState, SceneAndEditorEventsControlColdStartAndHotShutdown, Phase165NativeBridgeHotPathLifecycleContracts."
+      "base_signature": "2f906bf0e5a06d48dc3875ecca785dc58d32a706da3b23b210834e58ec6745d0",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace R2fuNativeBridgeHotPathLifecycleValidation lifecycle gate and csproj negative checks with Roslyn AST and StructuredConfigContract XML.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/Ros2ForUnityPackageContractTests.cs",
@@ -3426,10 +3458,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_47Validation.cs",
       "validation_flag": "--phase163-47",
       "class": "A",
-      "base_signature": "75e24c696b24d02ab9d13409621eeb9897448c62430bfaf367ee4a2ecc833ce1",
-      "head_signature": "20186df1e30081f636144f1d10158ccfd252c3e187c39351434a65654b8b28a2",
-      "reason": "Update Class A signature for Phase163_47Validation.cs after removing retired Class C clauses in Plan 230-P44; all 3 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase163_47Validation.cs and McapReplayRemoteAndDecodeRegistryContractsTests."
+      "base_signature": "20186df1e30081f636144f1d10158ccfd252c3e187c39351434a65654b8b28a2",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase163_47 McapCompression and Phase50Validation negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_47Validation.cs",
@@ -3458,10 +3498,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_47Validation.cs",
       "validation_flag": "--phase163-47",
       "class": "HARNESS",
-      "base_signature": "99ea51f42f8fa8bdd94f3fa3a7fa98c4dc409225981e0d8fffa22b6cd4abd3c6",
-      "head_signature": "c384aba40d64d62c4f036f9f0f72555cb1d96daaf94c3dc4e84d60b957ce3157",
-      "reason": "Update harness signature for Phase163_47Validation.cs after retiring 6 Class C checks in Plan 230-P44.",
-      "replacement": "McapReplayRemoteAndDecodeRegistryContractsTests"
+      "base_signature": "c384aba40d64d62c4f036f9f0f72555cb1d96daaf94c3dc4e84d60b957ce3157",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase163_47 McapCompression and Phase50Validation negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_11Validation.cs",
@@ -4107,10 +4147,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_44Validation.cs",
       "validation_flag": "--phase163-44",
       "class": "HARNESS",
-      "base_signature": "3dd7bc2b2c7e02e61c87ffa6a9f71364e0efa5b6108b11f88c781f09d1cfb4c7",
-      "head_signature": "5f3bf763f617e19db4da330e8900ac3fe87a2d27f2ae10f962bcd70164087d0e",
-      "reason": "Update harness signature for Phase163_44Validation.cs after retiring 17 Class C assertions in Plan 230-P20.",
-      "replacement": "RuntimeHarnessLifecycleTimerAndLegacyToolListingContractsHold"
+      "base_signature": "5f3bf763f617e19db4da330e8900ac3fe87a2d27f2ae10f962bcd70164087d0e",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase163_44 Program.cs TempMcapHelper.Cleanup negative check with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_50Validation.cs",
@@ -4139,10 +4179,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_50Validation.cs",
       "validation_flag": "--phase163-50",
       "class": "HARNESS",
-      "base_signature": "98f2aaa87b7427bcdb52d456aee48b13f16923dfbc4c9cf1e9720752851c7caf",
-      "head_signature": "ec2ab1ec90bd85706ce44d1d976de4e6eb54bd9f4aa2501eaf8753ac0a03d729",
-      "reason": "Update harness signature for Phase163_50Validation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "ec2ab1ec90bd85706ce44d1d976de4e6eb54bd9f4aa2501eaf8753ac0a03d729",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase163_50 Phase111F/Phase100/FoxServiceDtoGraphWalkerConvergenceValidation negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_1Validation.cs",
@@ -4295,10 +4335,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase96Validation.cs",
       "validation_flag": "--phase96",
       "class": "A",
-      "base_signature": "758e0a8f34a596529d655825080819c85881701656568d8f66a80fc77c69814e",
-      "head_signature": "e56beca3c0352f180bce651c879f316b8c9cc439f8834489a3b0aa35f85ceb53",
-      "reason": "Plan 230-P2: retain all 10 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "e56beca3c0352f180bce651c879f316b8c9cc439f8834489a3b0aa35f85ceb53",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase96 Publisher/Manager/Editor/Ros2BridgePublisher negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs",
@@ -5006,10 +5054,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_54Validation.cs",
       "validation_flag": "--phase163-54",
       "class": "A",
-      "base_signature": "78476c63b7e055bec92b322f4254afd09236cba01151d186397135cc3663ebb5",
-      "head_signature": "8e406e3c9a4f20e2a664532bc73e8503f5e9afc94fe6215f24d1d66e92c48d4f",
-      "reason": "Retain both Class A assertions in Phase163_54Validation.cs while updating enclosing-context signatures after retiring sibling Class C operands.",
-      "replacement": "SensorValidationHardeningContractsHold"
+      "base_signature": "8e406e3c9a4f20e2a664532bc73e8503f5e9afc94fe6215f24d1d66e92c48d4f",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase163_54 Phase138M/Phase138I negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_5Validation.cs",
@@ -5144,19 +5200,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_48Validation.cs",
       "validation_flag": "--phase163-48",
       "class": "HARNESS",
-      "base_signature": "09889fa28f6335359043a2b1835da5feea1b44dcffc718fd3ecbab84afca2c11",
-      "head_signature": "974ee2b65ce23b67f428f36371b9e7e4a8ec38427f7236155aa031fe52d057a3",
-      "reason": "Update harness signature for Phase163_48Validation.cs after retiring 8 Class C checks in Plan 230-P43.",
-      "replacement": "RuntimeHarnessAndValidationCacheContractsTests"
+      "base_signature": "974ee2b65ce23b67f428f36371b9e7e4a8ec38427f7236155aa031fe52d057a3",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase163_48 Phase75/Phase77 helper hygiene negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_54Validation.cs",
       "validation_flag": "--phase163-54",
       "class": "HARNESS",
-      "base_signature": "1ffd949637d82ff76f60bcae4bca20794b752ba3e46a83a683c5c4e49955a248",
-      "head_signature": "7c308adfcaea97a90f18ea8f3dbda3515a75f34f2d422b98279d48d8fc4e4bd6",
-      "reason": "Update harness signature for Phase163_54Validation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "7c308adfcaea97a90f18ea8f3dbda3515a75f34f2d422b98279d48d8fc4e4bd6",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase163_54 Phase138M/Phase138I negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_5Validation.cs",
@@ -5610,10 +5666,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs",
       "validation_flag": "--phase50",
       "class": "HARNESS",
-      "base_signature": "9756a282dd5573d90af208c280927f7643973ebf8ccac16bd8958b6824b5779b",
-      "head_signature": "5dbd0dcaed527935396f60140b41e252fe1f34291b6fe58b20d4379cdee23723",
-      "reason": "Update harness signature for Phase50Validation.cs after retiring Class C checks in Plan 230-P41.",
-      "replacement": "DeclarativeRpcAndCoreRuntimeContractsTests"
+      "base_signature": "5dbd0dcaed527935396f60140b41e252fe1f34291b6fe58b20d4379cdee23723",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase50 ManagedWsBackend using(tcpClient) negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115DValidation.cs",
@@ -5718,10 +5774,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_55Validation.cs",
       "validation_flag": "--phase164-55",
       "class": "A",
-      "base_signature": "d74cf0d7646b1bb6bc960af738ef3e7b0f0babfed66a9c8c2a202ccd8b8ea1b8",
-      "head_signature": "4349a766a14111ddb267d20e79b3c09b96b3b70ada086236186d9e435efed70f",
-      "reason": "Update Class A signature for Phase164_55Validation.cs after removing retired Class C clauses in Plan 230-P45; all 2 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase164_55Validation.cs and RuntimeValidationSurfaceAndRegistryWiringContractsTests."
+      "base_signature": "4349a766a14111ddb267d20e79b3c09b96b3b70ada086236186d9e435efed70f",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase164_55 UnityReplayCursorEndpoint negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_55Validation.cs",
@@ -5795,10 +5859,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_55Validation.cs",
       "validation_flag": "--phase164-55",
       "class": "HARNESS",
-      "base_signature": "ca70d1b0c67d5ead4a9bf851ab7c48931d06ca9c7dfebd264f08c78fa1d00712",
-      "head_signature": "75037219a28587d55618868ec51483928ab237cc5fa265bd7bf8881b5baaa934",
-      "reason": "Update harness signature for Phase164_55Validation.cs after retiring 3 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "75037219a28587d55618868ec51483928ab237cc5fa265bd7bf8881b5baaa934",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase164_55 UnityReplayCursorEndpoint negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Mcap/McapReplayPerformanceMetricsTests/IndexedHistoryFallsBackForDuplicateLogTimesAtSelectionBoundary.cs",
@@ -6835,10 +6899,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase74Validation.cs",
       "validation_flag": "--phase74",
       "class": "HARNESS",
-      "base_signature": "74ba37322fead8873121f9429d2df3b3ff5cbf03c1fc73963a358cc5216380ec",
-      "head_signature": "e41da7ccf3a15609e42e840996ed0cfdddb4d726efb97045d398144a4457a27f",
-      "reason": "Update harness signature for Phase74Validation.cs after retiring Class C checks in Plan 230-P42.",
-      "replacement": "CameraVideoAndPointCloudContractsTests"
+      "base_signature": "e41da7ccf3a15609e42e840996ed0cfdddb4d726efb97045d398144a4457a27f",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase74 FoxgloveCompressedVideoCameraPublisher negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs",
@@ -6867,19 +6931,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs",
       "validation_flag": "--phase75",
       "class": "HARNESS",
-      "base_signature": "0d4a5ec3cfe5416b7eaf859e35567a000442dbe8ff348840fa6bd9b416fa2bda",
-      "head_signature": "020e798e644a0b4d60dd982ad1c82154ee4f02d18a0802091c8c6e37954ac321",
-      "reason": "Plan 230-P2: bind exact validation harness after retiring 35 Class C checks in place while preserving all 10 Class A and 0 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: VideoDrainUsesAStablePerTickBudget."
+      "base_signature": "020e798e644a0b4d60dd982ad1c82154ee4f02d18a0802091c8c6e37954ac321",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase75 FfmpegExecutableCheck and camera/manager editor negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase82Validation.cs",
       "validation_flag": "--phase82",
       "class": "HARNESS",
-      "base_signature": "a60b34357a55711e6412e7446a46e13631c5af0051ee82e93406945191c2774b",
-      "head_signature": "610b3497b4f7dc169830b7c95e0639b50cbf7de8d4d0cb4d826461eea79d0751",
-      "reason": "Update partial sibling harness signature for Phase82Validation.cs after migrating CheckOrdered calls to CameraVideoAndPointCloudContractsTests in Plan 230-P42.",
-      "replacement": "CameraVideoAndPointCloudContractsTests"
+      "base_signature": "610b3497b4f7dc169830b7c95e0639b50cbf7de8d4d0cb4d826461eea79d0751",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase82 MediaFoundationH264EncoderSidecar extern negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase83Validation.cs",
@@ -7251,10 +7315,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase157Validation.cs",
       "validation_flag": "--phase157",
       "class": "A",
-      "base_signature": "47ddfdb1bada1cc47465ec92d1ee8ebea3f3687cf86479e835dddc9903f8b258",
-      "head_signature": "4744dbdf45c7cdfaa4ea0e120100068ea47963f074d91f0b39ffbf40d18dd3df",
-      "reason": "Update Class A signature for Phase157Validation.cs after removing retired Class C clauses in Plan 230-P42; all 1 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase157Validation.cs and FoxRunInboundHubAndPublishingContractsTests."
+      "base_signature": "4744dbdf45c7cdfaa4ea0e120100068ea47963f074d91f0b39ffbf40d18dd3df",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase157 FoxRunInboundJson TypeNameHandling.Auto negative check with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_23Validation.cs",
@@ -7804,10 +7876,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase154Validation.cs",
       "validation_flag": "--phase154",
       "class": "A",
-      "base_signature": "66d7a424584df915bfab8f44da9d8107d194fe32ea8b6876c4fad6d7aaf17594",
-      "head_signature": "4f3dcd746001bd8a1cd0b97233aa2628dfc6aa736bc12b4ad9eb5aa384ec405e",
-      "reason": "Retain both Class A assertions in Phase154Validation.cs while updating enclosing-context signatures after retiring sibling Class C operand.",
-      "replacement": "FoxRunAggregateAttributeAndSchemaInfoContractsHold"
+      "base_signature": "4f3dcd746001bd8a1cd0b97233aa2628dfc6aa736bc12b4ad9eb5aa384ec405e",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase154 PublishDispatchEmitter and FoxRunJsonSchemaBuilder negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase71Validation.cs",
@@ -7836,10 +7916,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase71Validation.cs",
       "validation_flag": "--phase71",
       "class": "HARNESS",
-      "base_signature": "b9f5fedb79d91275442079dabd3e9a6ba0680e47abdac8fc1ac33182e2282cbf",
-      "head_signature": "221e86105bef450878275cd4d2aaae9139c5c84d8a0a301977f88465daaa54b7",
-      "reason": "Plan 230-P3B: bind exact validation harness after retiring 35 Class C checks in place while preserving all 1 Class A and 0 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: PublisherRatePolicyCoversAllModesAndNonPositivePassthrough, PublisherRatePolicyResolvesManagerDefaultAndLocalOverride."
+      "base_signature": "221e86105bef450878275cd4d2aaae9139c5c84d8a0a301977f88465daaa54b7",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase71 FoxglovePublisherBase rate division negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/SchemaEvidenceManifestOptimizationTests.cs",
@@ -8525,19 +8605,35 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase71Validation.cs",
       "validation_flag": "--phase71",
       "class": "A",
-      "base_signature": "37642cf5318eaedfe4096fe0e2809f6cdd1db6ffbcffd741b3894dd8ff9f39c9",
-      "head_signature": "e2ea224b102c6c4e7b0dec188506f0ed4016d99f7391344fbfc0f79c34b13702",
-      "reason": "Plan 230-P3B: retain all 1 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "e2ea224b102c6c4e7b0dec188506f0ed4016d99f7391344fbfc0f79c34b13702",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase71 FoxglovePublisherBase rate division negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs",
       "validation_flag": "--phase73",
       "class": "A",
-      "base_signature": "c71bb60add879948d88b3b431e7acf1aeb0f8fbadad32edd7ff94d7bb1ab10ee",
-      "head_signature": "49e9c637cd215f48a23ffffbb1274df45e181473541ebea8966c7db0522c130a",
-      "reason": "Retain all 4 Class A assertions in Phase73Validation.cs while updating enclosing-context signatures after retiring sibling Class C operands.",
-      "replacement": "SubscriptionDemandGatingAndPublisherPreflightContractsHold"
+      "base_signature": "49e9c637cd215f48a23ffffbb1274df45e181473541ebea8966c7db0522c130a",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase73 SubscriptionRegistry, FoxgloveSession, and FoxglovePublisherBase negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase105Validation.cs",
@@ -9302,10 +9398,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_52Validation.cs",
       "validation_flag": "--phase163-52",
       "class": "A",
-      "base_signature": "a2061d6d1f56727f45074f731e221c69685874e63c91a3b3c7b24a44f2e677ce",
-      "head_signature": "b1a65ec9994494ad736815164918d5533fac38f1525aefe781f9900b8665ea9a",
-      "reason": "Retain all 3 Class A assertions in Phase163_52Validation.cs while updating enclosing-context signatures after retiring sibling Class C operands.",
-      "replacement": "RealProjectSmokeAndTypedPublisherBindingContractsHold"
+      "base_signature": "b1a65ec9994494ad736815164918d5533fac38f1525aefe781f9900b8665ea9a",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase163_52 Phase127/Phase132/FoxRunRos2CustomPublisherBinding negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_52Validation.cs",
@@ -9450,19 +9554,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_51Validation.cs",
       "validation_flag": "--phase163-51",
       "class": "HARNESS",
-      "base_signature": "a1076e3b9ef64d10684c676aa26071d58db233d72e29106cab221d99b6feffe4",
-      "head_signature": "dee9edc53f40a2f3a3a1fa0bc3a394ec149ba0eaacd74d0a673371b9af13ced2",
-      "reason": "Update harness signature for Phase163_51Validation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "dee9edc53f40a2f3a3a1fa0bc3a394ec149ba0eaacd74d0a673371b9af13ced2",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase163_51 Phase116Validation reflection negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_52Validation.cs",
       "validation_flag": "--phase163-52",
       "class": "HARNESS",
-      "base_signature": "b824ca4ca613349f9de929a656796742484bfcc275dcd123e68b0e37192b7028",
-      "head_signature": "afb42a549137f700a146763719322fe22a2411f71a2b8430e37c49d3b5d6f3a9",
-      "reason": "Update harness signature for Phase163_52Validation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "afb42a549137f700a146763719322fe22a2411f71a2b8430e37c49d3b5d6f3a9",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase163_52 Phase127/Phase132/FoxRunRos2CustomPublisherBinding negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_25Validation.cs",
@@ -9961,10 +10065,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_57Validation.cs",
       "validation_flag": "--phase164-57",
       "class": "A",
-      "base_signature": "45fc544c6c54fc0a808d1840824dae351321063aa4e9303232a89c4094206f00",
-      "head_signature": "6fdac7aa01a71266015598e432715861e9e71594676900a782172e8f4c9ffd7c",
-      "reason": "Retain all 5 Class A assertions in Phase164_57Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
-      "replacement": "TestHarnessOptimizationAndClosedSetContractsHold"
+      "base_signature": "6fdac7aa01a71266015598e432715861e9e71594676900a782172e8f4c9ffd7c",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase164_57 performance/unit/conformance/case-helper negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_5Validation.cs",
@@ -10158,10 +10270,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_57Validation.cs",
       "validation_flag": "--phase164-57",
       "class": "HARNESS",
-      "base_signature": "dc0d98fd9323f061a95d58e7e996bc049b71f25c5a24a57e4fd54f2163397fbf",
-      "head_signature": "158af9ef871b197b2c9eb0fdf670992e40f7c09d843a67d36b1758f80a5138e2",
-      "reason": "Update harness signature for Phase164_57Validation.cs after retiring 16 Class C assertions in Plan 230-P19.",
-      "replacement": "TestHarnessOptimizationAndClosedSetContractsHold"
+      "base_signature": "158af9ef871b197b2c9eb0fdf670992e40f7c09d843a67d36b1758f80a5138e2",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase164_57 performance/unit/conformance/case-helper negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_8Validation.cs",
@@ -10850,37 +10962,37 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
       "validation_flag": "--phase153",
       "class": "HARNESS",
-      "base_signature": "3c841b3f2df2c136b8f9eb03a925fa7b2f36fe9501247d3f555907f934eb4eac",
-      "head_signature": "67338a103a28fe5adfe956c55fd30f05bebd487c0a56869eaf58d17d683744d0",
-      "reason": "Plan 230-P1: bind exact validation harness after retiring 40 Class C checks in place while preserving all 2 Class A and Class B checks.",
-      "replacement": "Mutation-verified sdk-xunit behavior coverage: TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe."
+      "base_signature": "67338a103a28fe5adfe956c55fd30f05bebd487c0a56869eaf58d17d683744d0",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase153 FoxTopicBus and golden fixture negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase154Validation.cs",
       "validation_flag": "--phase154",
       "class": "HARNESS",
-      "base_signature": "e46ab63eabda1b9bab5fb723962ceb039fd37e5d658556cc805d6d0bc30951a1",
-      "head_signature": "79cdbb21137d19f67b00713a139fd2c387f3dbaddbd966e8070aa935a000015a",
-      "reason": "Update harness signature for Phase154Validation.cs after retiring 14 Class C assertions in Plan 230-P23.",
-      "replacement": "FoxRunAggregateAttributeAndSchemaInfoContractsHold"
+      "base_signature": "79cdbb21137d19f67b00713a139fd2c387f3dbaddbd966e8070aa935a000015a",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase154 PublishDispatchEmitter and FoxRunJsonSchemaBuilder negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
       "validation_flag": "--phase155",
       "class": "HARNESS",
-      "base_signature": "0d7c735034fb8f8a506e74d3790f2575f18a10ca7cabfab909cd37e714dc584d",
-      "head_signature": "2d8a11d02928c1185ec5631335a21d637f003340208685d3bcdeb577c616a6e4",
-      "reason": "Plan 230-P3A: bind exact validation harness after retiring 22 Class C checks in place while preserving all 3 Class A and 0 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: FanoutDeliversToEverySinkInRegistrationOrder, EverySinkSharesOneSerializedPayloadBuffer, FailingSinkIsIsolatedAndReportedOnce, RemoveSinkUnregistersOwnedContractsBeforeDetaching, ProtobufLogicalContractRegistersAndPublishesOneJsonWireView, InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks, UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure, DisposeDisposesEverySinkAndClearsRouter."
+      "base_signature": "2d8a11d02928c1185ec5631335a21d637f003340208685d3bcdeb577c616a6e4",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase155 PublishDispatchEmitter negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase157Validation.cs",
       "validation_flag": "--phase157",
       "class": "HARNESS",
-      "base_signature": "b06dcac9e49b6ec56b2fcca342847899179302f36b14ed9f5745dd5bf5ffaa81",
-      "head_signature": "957814436c5129fd683d2284d5e9ba546b80f146850b9c158e0e51e1667115cf",
-      "reason": "Update harness signature for Phase157Validation.cs after retiring Class C checks in Plan 230-P42.",
-      "replacement": "FoxRunInboundHubAndPublishingContractsTests"
+      "base_signature": "957814436c5129fd683d2284d5e9ba546b80f146850b9c158e0e51e1667115cf",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase157 FoxRunInboundJson TypeNameHandling.Auto negative check with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
@@ -10942,10 +11054,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase151Validation.cs",
       "validation_flag": "--phase151",
       "class": "A",
-      "base_signature": "439fac871d8b18e64937b5d03c7013f63ddded4d71c82d26389bc50b1fdaad86",
-      "head_signature": "22b52f1b1be04c69f32951b304213e343072d0e3d7f24296797e6da0c45c24b3",
-      "reason": "Update Class A signature for Phase151Validation.cs after removing retired Class C clauses in Plan 230-P45; all 9 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase151Validation.cs and ManagerMcapCodecAndBoundaryContractsTests."
+      "base_signature": "22b52f1b1be04c69f32951b304213e343072d0e3d7f24296797e6da0c45c24b3",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase151 profiler/PointCloud2 negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138QValidation.cs",
@@ -10969,10 +11089,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs",
       "validation_flag": "--phase75",
       "class": "A",
-      "base_signature": "6804444cd8e203678af1b51e6b961ade53c86316ebd3bb5e53958ab26e06a0ab",
-      "head_signature": "47d28aa51f286c98dd088422067ffb87952c960b36c14272196762d7e9104371",
-      "reason": "Plan 230-P2: retain all 10 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "47d28aa51f286c98dd088422067ffb87952c960b36c14272196762d7e9104371",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase75 FfmpegExecutableCheck and camera/manager editor negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase87Validation.cs",
@@ -11084,10 +11212,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
       "validation_flag": "--phase155",
       "class": "A",
-      "base_signature": "97b03a838cae8e594be7205f5baaa6576edba5af97a3052749c89e96fc53287e",
-      "head_signature": "1f328ddd425597b900d61ad66f2d6ceaf8dd79148e410db9d0fe44383aa13531",
-      "reason": "Plan 230-P3A: retain all 3 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "1f328ddd425597b900d61ad66f2d6ceaf8dd79148e410db9d0fe44383aa13531",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase155 PublishDispatchEmitter negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_14Validation.cs",
@@ -11474,19 +11610,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase85Validation.cs",
       "validation_flag": "--phase85",
       "class": "A",
-      "base_signature": "8271fbc0ad7a966b183546e61f3154923b9f2887952584c121c3df6d6e670960",
-      "head_signature": "3fda843ee743d1284fc3bb8a06491eddfa576cb868401d3874f4dd48a56ea8fa",
-      "reason": "Plan 230-P7: retain all 3 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "3fda843ee743d1284fc3bb8a06491eddfa576cb868401d3874f4dd48a56ea8fa",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase85 FoxglovePointCloudPublisherEditor negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase85Validation.cs",
       "validation_flag": "--phase85",
       "class": "HARNESS",
-      "base_signature": "4482ff2088878314d672751b52ddb671c7d4cbda6e5b6a35672bd4ee55abcbaa",
-      "head_signature": "7630784e93844ac46eb2d7cc49afe30977a6e06306204504cdb8a5e5f9ccb9ce",
-      "reason": "Plan 230-P7 cleanup: remove two empty shell methods and unused CheckOrdered/IndexOf helpers.",
-      "replacement": "Mutation-verified behavior coverage: Phase85PointCloudInspectorAndSmokeSourceContracts."
+      "base_signature": "7630784e93844ac46eb2d7cc49afe30977a6e06306204504cdb8a5e5f9ccb9ce",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase85 FoxglovePointCloudPublisherEditor negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_24Validation.cs",
@@ -11904,19 +12048,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_49Validation.cs",
       "validation_flag": "--phase163-49",
       "class": "A",
-      "base_signature": "04d4db6fe66713c04899d885ce0eca60906765e5c174cfc0e73f127a4d58e6d0",
-      "head_signature": "fcb074688121642bcd39335eebe85e310ce900edb73365eb95aa2afd089e74c4",
-      "reason": "Plan 230-P10: retained Class A count unchanged (2->2) after removing sibling Class C conjuncts.",
-      "replacement": "Plan 230-P10 structural/script contract test Phase163_49ValidationHardeningContracts (sdk-xunit)."
+      "base_signature": "fcb074688121642bcd39335eebe85e310ce900edb73365eb95aa2afd089e74c4",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase163_49 Phase83/Phase84 empty-return negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_49Validation.cs",
       "validation_flag": "--phase163-49",
       "class": "HARNESS",
-      "base_signature": "edc28f4aa635eb9f7ee315c1e6344be3eae7358dcde61d36a14aae3f14b52e66",
-      "head_signature": "ac73a199f63d355fbea6e27e7e33a6e412d12416312191eae9ecb38129dbe006",
-      "reason": "Update harness signature for Phase163_49Validation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "ac73a199f63d355fbea6e27e7e33a6e412d12416312191eae9ecb38129dbe006",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase163_49 Phase83/Phase84 empty-return negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase126Validation.cs",
@@ -12310,19 +12462,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_50Validation.cs",
       "validation_flag": "--phase163-50",
       "class": "A",
-      "base_signature": "6da450130a388470d56b3269d1b72f1bd14c21d5d725700a41d67c17af848d5d",
-      "head_signature": "ed1c4689fed4c2324188aa948a1ec1ad1ff7d5319dc9d079ba6f030a621742e2",
-      "reason": "Retain all 5 Class A assertions in Phase163_50Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
-      "replacement": "SensorAssemblyDemoCoverageAndValidationHardeningContractsHold"
+      "base_signature": "ed1c4689fed4c2324188aa948a1ec1ad1ff7d5319dc9d079ba6f030a621742e2",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase163_50 Phase111F/Phase100/FoxServiceDtoGraphWalkerConvergenceValidation negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase90Validation.cs",
       "validation_flag": "--phase90",
       "class": "HARNESS",
-      "base_signature": "4eb1f7b6b54065cc0dc9ea5fa01754847e4c4e48a45d1af88669fd7a86484867",
-      "head_signature": "6c99b72a918e8bf9639007f7aac383412b4daf342f1bab07efa30ce4213b80ff",
-      "reason": "Update harness signature for Phase90Validation.cs after retiring 5 Class C checks in Plan 230-P44.",
-      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests"
+      "base_signature": "6c99b72a918e8bf9639007f7aac383412b4daf342f1bab07efa30ce4213b80ff",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase90 FoxgloveRos2MsgSchemaCatalog negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase99Validation/VerifyPhase98BoundaryAlignment.cs",
@@ -12573,10 +12733,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_51Validation.cs",
       "validation_flag": "--phase163-51",
       "class": "A",
-      "base_signature": "b95dcf6172bb0dea69bdad709e2d3daabad690cd6d2702a7e06486ec067c3908",
-      "head_signature": "62be18a28aadbfa1b8d1679407026cc778e659ff22c8312dadf284bd0de89edc",
-      "reason": "Retain all 2 Class A assertions in Phase163_51Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
-      "replacement": "DataLoaderDecodeRegistryAndPhaseClosureContractsHold"
+      "base_signature": "62be18a28aadbfa1b8d1679407026cc778e659ff22c8312dadf284bd0de89edc",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase163_51 Phase116Validation reflection negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_57Validation.cs",
@@ -12744,19 +12912,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase156Validation.cs",
       "validation_flag": "--phase156",
       "class": "A",
-      "base_signature": "69d7944f95ac62d0f32ebe635afe595281502ae63a8986e8b911d2051a745ea2",
-      "head_signature": "87bb91c048f73cce8cd859c7a37f8f2dc2795f4a53edd114f9f1bc8bfca3db26",
-      "reason": "Retain all 3 Class A assertions in Phase156Validation.cs while updating enclosing-context signatures after retiring sibling Class C operands.",
-      "replacement": "R2fuTransportProviderBoundaryAndTypedBindingContractsHold"
+      "base_signature": "87bb91c048f73cce8cd859c7a37f8f2dc2795f4a53edd114f9f1bc8bfca3db26",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase156 core asmdef and R2FU native transport negative checks with JSON and multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase156Validation.cs",
       "validation_flag": "--phase156",
       "class": "HARNESS",
-      "base_signature": "ea96f548a76859afde130ce428ef2ec242cf0a7c12f2c6251b2e132134b26a00",
-      "head_signature": "32c22777924ad8f15ff658a3a4f3bbadd1601c69e874351c8d5c59b64079fde2",
-      "reason": "Update harness signature for Phase156Validation.cs after retiring 14 Class C assertions in Plan 230-P24.",
-      "replacement": "R2fuTransportProviderBoundaryAndTypedBindingContractsHold"
+      "base_signature": "32c22777924ad8f15ff658a3a4f3bbadd1601c69e874351c8d5c59b64079fde2",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase156 core asmdef and R2FU native transport negative checks with JSON and multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_22Validation.cs",
@@ -14214,10 +14390,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase53Validation.cs",
       "validation_flag": "--phase53",
       "class": "A",
-      "base_signature": "ccdd593f376e5ec915f7e28a5eb14bccf1e0036d68fd0fd310bc42eb4066ca3a",
-      "head_signature": "5eba6ffe46c45f3806be980dfb303665de6097e7f14fd4bedc76df96ebe00d3d",
-      "reason": "Update Class A signature for Phase53Validation.cs after replacing ExtractMethodBody with PhaseValidationSourceHelpers.SourceMethod in Plan 230-P42; both Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase53Validation.cs and FoxRunInboundHubAndPublishingContractsTests."
+      "base_signature": "5eba6ffe46c45f3806be980dfb303665de6097e7f14fd4bedc76df96ebe00d3d",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase53 FoxgloveLogHub trigger negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_44Validation.cs",
@@ -14258,10 +14442,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_48Validation.cs",
       "validation_flag": "--phase163-48",
       "class": "A",
-      "base_signature": "8d5286efa000b4de40a2b715d69d1d1311e010d4f4df9c48870665c3e91a873c",
-      "head_signature": "4edfe2121567707dd2355f0b5a8a708e042ff24323944741d590ee921f601e10",
-      "reason": "Update Class A signature for Phase163_48Validation.cs after removing retired Class C clauses in Plan 230-P43; all 2 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase163_48Validation.cs and RuntimeHarnessAndValidationCacheContractsTests."
+      "base_signature": "4edfe2121567707dd2355f0b5a8a708e042ff24323944741d590ee921f601e10",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase163_48 Phase75/Phase77 helper hygiene negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_50Validation.cs",
@@ -14685,10 +14877,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase86Validation.cs",
       "validation_flag": "--phase86",
       "class": "HARNESS",
-      "base_signature": "a91318bada6339a211d7eb3363212b15c5dd76c033dfab0f60cf8b793bed43da",
-      "head_signature": "f3b7016ada063475849b331ece8c44987d611a7c97cc5bb90946258d345d71a0",
-      "reason": "Update harness signature for Phase86Validation.cs after retiring 3 Class C checks in Plan 230-P45.",
-      "replacement": "ManagerMcapCodecAndBoundaryContractsTests"
+      "base_signature": "f3b7016ada063475849b331ece8c44987d611a7c97cc5bb90946258d345d71a0",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase86 MediaFoundationH264EncoderSidecar bitrate cast negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase120BValidation.cs",
@@ -14737,10 +14929,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase36Validation.cs",
       "validation_flag": "--phase36",
       "class": "HARNESS",
-      "base_signature": "e01fa32644322d7982d68e8ece0a7bb2bb23fc88ef9b8924d9f0d770818cf751",
-      "head_signature": "c37890ae32ff4979bcde19911a1aa87a13e2fd003e198e41142ba1884d8c3926",
-      "reason": "Update harness signature for Phase36Validation.cs after retiring 2 Class C checks in Plan 230-P45.",
-      "replacement": "ManagerMcapCodecAndBoundaryContractsTests"
+      "base_signature": "c37890ae32ff4979bcde19911a1aa87a13e2fd003e198e41142ba1884d8c3926",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase36 FoxgloveManagerEditor stats-guard negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase93Validation.cs",
@@ -14910,19 +15102,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationRegistryDescriptiveNamesValidation.cs",
       "validation_flag": "--phase164-58",
       "class": "A",
-      "base_signature": "5a9376d7fa75b118b6b65d53f4a9c76902236c8c8202214a3b1af6d470d8765e",
-      "head_signature": "63a80092a11d9aae7aa757b2ce89f459b6f780d80aea2768611f61ae6ec4ea60",
-      "reason": "Update Class A signature for ValidationRegistryDescriptiveNamesValidation.cs after removing retired Class C clauses in Plan 230-P45; all 1 Class A checks remain.",
-      "replacement": "Retained Class A checks in ValidationRegistryDescriptiveNamesValidation.cs and RuntimeValidationSurfaceAndRegistryWiringContractsTests."
+      "base_signature": "63a80092a11d9aae7aa757b2ce89f459b6f780d80aea2768611f61ae6ec4ea60",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace ValidationRegistryDescriptiveNamesValidation csproj Phase164_58Validation negative check with StructuredConfigContract XML.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationRegistryDescriptiveNamesValidation.cs",
       "validation_flag": "--phase164-58",
       "class": "HARNESS",
-      "base_signature": "b7a506d2bcf7ba016aa98ab220a243ae923d755733f67fe42f541a46e912447d",
-      "head_signature": "abfd7eb27579299ee48a6bf9e56ad3bfc698b192a0cc1e0de7ec934abbcb27e1",
-      "reason": "Update harness signature for ValidationRegistryDescriptiveNamesValidation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "abfd7eb27579299ee48a6bf9e56ad3bfc698b192a0cc1e0de7ec934abbcb27e1",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace ValidationRegistryDescriptiveNamesValidation csproj Phase164_58Validation negative check with StructuredConfigContract XML.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase105Validation.cs",
@@ -15884,6 +16084,474 @@
       "head_signature": "f0f841981da236ae8d7576d5da37cc16729860aff22a56113c13b32b11e1cfb3",
       "reason": "Add TypeScript lexical tokenizer TokenizeTypeScript in RemoteTimelineOptimizationTests.cs replacing raw FindOrdinal/FindChar scanning in Plan 230-P49.",
       "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase151Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "469293002d30f5441c51298c95a969cdae5644b1",
+      "head_signature": "b1a0da19ee419ade06efd2b1549d23e5e9fabbec",
+      "reason": "Plan 233-R5: replace Phase151 profiler/PointCloud2 negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "cb83e477f714b9f121026ed73c8ff8bc20c7e2a3",
+      "head_signature": "916993acfef8dae9816aeec00acd6fba73ecb59a",
+      "reason": "Plan 233-R5: replace Phase153 FoxTopicBus and golden fixture negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase154Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "64393072b6abbc4b970b889af063f390ecd68098",
+      "head_signature": "a3a5e6882c99672892498af7e42e1dfbfb30893f",
+      "reason": "Plan 233-R5: replace Phase154 PublishDispatchEmitter and FoxRunJsonSchemaBuilder negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "1d3fcf13ce11ae560e38a2ce68fdf1d1c0fc48b5",
+      "head_signature": "bead211c4e1549d7acdfc81f18a08eb31c69db45",
+      "reason": "Plan 233-R5: replace Phase155 PublishDispatchEmitter negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase156Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "2748234f64f371905248d6bd0da0c188369776a8",
+      "head_signature": "9327cb43e3c6942c1c83960033c9f460b07814ad",
+      "reason": "Plan 233-R5: replace Phase156 core asmdef and R2FU native transport negative checks with JSON and multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase157Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "6870fc918e07c805f7512201bc2f8de5b3d7b05b",
+      "head_signature": "9780fbd4ce052f1b62e1790b459efdc48b637da1",
+      "reason": "Plan 233-R5: replace Phase157 FoxRunInboundJson TypeNameHandling.Auto negative check with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_44Validation.cs",
+      "validation_flag": "--phase163-44",
+      "class": "A",
+      "base_signature": "8c237147941cb48b0eee61a7848a1a8a5f713bd95a3ff8f468b8aa77ea189e09",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase163_44 Program.cs TempMcapHelper.Cleanup negative check with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "8a5eb9704834d241b790a00f8078614b38f049ea15477bd31ea0557d00ef4bbe"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_44Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "d9c49362c30ca8d6c551d0f8faee4b8152141bcd",
+      "head_signature": "8cc3baf5ab343d1398961fec660ba104e6fd15cc",
+      "reason": "Plan 233-R5: replace Phase163_44 Program.cs TempMcapHelper.Cleanup negative check with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_47Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "09af4217c03ace06fd5609108f204b11643ec63f",
+      "head_signature": "47b1e3ae4885fca5c3c700f41b5f77414ee1e49b",
+      "reason": "Plan 233-R5: replace Phase163_47 McapCompression and Phase50Validation negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_48Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "275c8ab2ae6c9b7e46040c7cb5f4d2a699f961d0",
+      "head_signature": "87ef3300764ab42d6a04718006de1ea7536bd0bc",
+      "reason": "Plan 233-R5: replace Phase163_48 Phase75/Phase77 helper hygiene negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_49Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "592ad3134443a0227fb1f2c1ee61b9c79f731af0",
+      "head_signature": "d40be7c1e0d4e620376f982960a035414f30e064",
+      "reason": "Plan 233-R5: replace Phase163_49 Phase83/Phase84 empty-return negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_50Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "ec21391790a1920ebb8a3c1043605d8888845782",
+      "head_signature": "840ea7f037421f6397dcb51cade2906a31046a2d",
+      "reason": "Plan 233-R5: replace Phase163_50 Phase111F/Phase100/FoxServiceDtoGraphWalkerConvergenceValidation negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_51Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "6fcfb2607cee17290b002b704b5e31426ec36af6",
+      "head_signature": "124f976b5af44b2d1532e17043fb18a86e482d19",
+      "reason": "Plan 233-R5: replace Phase163_51 Phase116Validation reflection negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_52Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "4cd65b97fb1ec621a3e9951a0dfa4f705e24107f",
+      "head_signature": "9f0c54b129d8563a0da30daccfd087ecc564e110",
+      "reason": "Plan 233-R5: replace Phase163_52 Phase127/Phase132/FoxRunRos2CustomPublisherBinding negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_54Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "cde36c8f8d6450011645f1fe170ef1682cf47396",
+      "head_signature": "08a4fc2390df64eac96ce0f0e851c9e1c3c739bb",
+      "reason": "Plan 233-R5: replace Phase163_54 Phase138M/Phase138I negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "002f919b583999ba265beafe287a9c1ed45f2478",
+      "head_signature": "f6a4b6b093a94d69eaefce9b728c6e6763d66644",
+      "reason": "Plan 233-R5: replace Phase163_55 Phase139B negative check with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_55Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "35f9a38a7a36cffdf544c0e913018255fe11c36c",
+      "head_signature": "2504bceefa36c452554c82b544c487e81a87c291",
+      "reason": "Plan 233-R5: replace Phase164_55 UnityReplayCursorEndpoint negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_57Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "d3fc435b80e49e1950818b646bead755d2ff0129",
+      "head_signature": "86a43bb7bb4959e878e919d3d97b5cadb461bbe3",
+      "reason": "Plan 233-R5: replace Phase164_57 performance/unit/conformance/case-helper negative checks with multi-profile Roslyn AST.",
+      "replacement": "ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase36Validation.cs",
+      "validation_flag": "--phase36",
+      "class": "A",
+      "base_signature": "dd03ca41505d8ac713ce5ce3517b9f68b4cad4bd9a2a4c09759cb2e1d46586b8",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase36 FoxgloveManagerEditor stats-guard negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase36Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "3bcb580fdf90d9fde1573c8f20e59895e18b25f9",
+      "head_signature": "0d31612e396e3f625fb0461ce98d6b56d8f18efd",
+      "reason": "Plan 233-R5: replace Phase36 FoxgloveManagerEditor stats-guard negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs",
+      "validation_flag": "--phase50",
+      "class": "A",
+      "base_signature": "8df91225ece69f323b964a645c58c156a7c853706f0059b202066dbb643a90b5",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase50 ManagedWsBackend using(tcpClient) negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "904a74b21fa8e568a9e545e9fb686e06f994e898",
+      "head_signature": "e64e344af5281cd95c074d6afcaf5e04b5091704",
+      "reason": "Plan 233-R5: replace Phase50 ManagedWsBackend using(tcpClient) negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase53Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "15c46f75c7f31f594a7392d0560726d4c59e3f72",
+      "head_signature": "ae31936da95a324676f0c0f224362da1a687b5e0",
+      "reason": "Plan 233-R5: replace Phase53 FoxgloveLogHub trigger negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "860aca6fb44f673adf62f094ad8246e214eefdc8",
+      "head_signature": "08e26116d5602af78cfd7b2e78adab349b32d3ee",
+      "reason": "Plan 233-R5: replace Phase55 FoxgloveReplayObjectAdapter Start negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase57Validation.cs",
+      "validation_flag": "--phase57",
+      "class": "A",
+      "base_signature": "8ce47cdb8d33383912a0231a73ff9bfdfda03b7086c3ffe00bdcb05db5ac3294",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase57 ProtobufSchemasSetup negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase57Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "5889e5db40c8d903443c7a923a7844dc167ba523",
+      "head_signature": "d1ca490018e939f540b38369858dbadeddbf6072",
+      "reason": "Plan 233-R5: replace Phase57 ProtobufSchemasSetup negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase71Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "df7962755c7ddaf355711e2d02410954e69d6302",
+      "head_signature": "ef29c64677a65f128941c26c98c8ab81d5e5aff7",
+      "reason": "Plan 233-R5: replace Phase71 FoxglovePublisherBase rate division negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase72Validation.cs",
+      "validation_flag": "--phase72",
+      "class": "A",
+      "base_signature": "101c27c8c3f43a9ff0cffa1dbef3b2472e43f350b895c048b138e78517e7f0cd",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase72 FoxglovePublisherBase and FoxgloveLogHub cadence negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase72Validation.cs",
+      "validation_flag": "--phase72",
+      "class": "HARNESS",
+      "base_signature": "3aa938258779d70b1ef6532a2926409295d976c92c4fcfcfce4df0e490b7c1d3",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R5: replace Phase72 FoxglovePublisherBase and FoxgloveLogHub cadence negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase72Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "2abc489e2c0f8460472287457457141658815ebc",
+      "head_signature": "1c8064256d251aa6a04f18958e7a98a7fde13a1d",
+      "reason": "Plan 233-R5: replace Phase72 FoxglovePublisherBase and FoxgloveLogHub cadence negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "41a059a5a3482e2b6c3abb508421615798381537",
+      "head_signature": "2132f9875d0d91bb87c5087e902f48f200914444",
+      "reason": "Plan 233-R5: replace Phase73 SubscriptionRegistry, FoxgloveSession, and FoxglovePublisherBase negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase74Validation.cs",
+      "validation_flag": "--phase74",
+      "class": "A",
+      "base_signature": "741c85b8d1771721814feb161d6b2f9568fbc398df445a62456ba9efdf767ceb",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase74 FoxgloveCompressedVideoCameraPublisher negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase74Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "7ff4660088246d4a82b36bb112646fbd7b59d49a",
+      "head_signature": "4f6c1083104730333f680f260895f6d423002c23",
+      "reason": "Plan 233-R5: replace Phase74 FoxgloveCompressedVideoCameraPublisher negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "e9009967be9f710a46e6b09d0e0bf06c8784ab5b",
+      "head_signature": "30a35580cd3296a198ad71f590b67ac6d47826e1",
+      "reason": "Plan 233-R5: replace Phase75 FfmpegExecutableCheck and camera/manager editor negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase82Validation.cs",
+      "validation_flag": "--phase82",
+      "class": "A",
+      "base_signature": "87b21842a36218c21f3f0b39efc5bde3ba0dfae0d7e19860efd950e0d9281510",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase82 MediaFoundationH264EncoderSidecar extern negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase82Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "4e57cde328511ac352aad3ef91960eefe3302320",
+      "head_signature": "815437c7797697791a5313254ed3bc553bd3a115",
+      "reason": "Plan 233-R5: replace Phase82 MediaFoundationH264EncoderSidecar extern negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase85Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "c6fbb3ae78a279406529f7621ff4f37df8ec5a0f",
+      "head_signature": "3e0ca9cf677138e30c50c63156470db1f5578b70",
+      "reason": "Plan 233-R5: replace Phase85 FoxglovePointCloudPublisherEditor negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase86Validation.cs",
+      "validation_flag": "--phase86",
+      "class": "A",
+      "base_signature": "ef2d30703be27745aebaa6e937021d547365fc5e264ea8d630dd596762788c32",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase86 MediaFoundationH264EncoderSidecar bitrate cast negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase86Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "a907c68502c336be522c000bae6ed9fde86ec951",
+      "head_signature": "dc39d252edf8b6df5c2691499164da42b3d10a1a",
+      "reason": "Plan 233-R5: replace Phase86 MediaFoundationH264EncoderSidecar bitrate cast negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase90Validation.cs",
+      "validation_flag": "--phase90",
+      "class": "A",
+      "base_signature": "57c1b321b483b5be6d23e777a615fdc65b92190afc777aab6b203524bf64d919",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R5: replace Phase90 FoxgloveRos2MsgSchemaCatalog negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1ffda42969334f4282d95fc3a2f8202b3cbc8a61225f1ec003a905a6d0110712"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase90Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "85482c190782d18e4adaf95cc28c093fced236ca",
+      "head_signature": "028f406f2d18f07cec346cff232b2aa8ae58c18f",
+      "reason": "Plan 233-R5: replace Phase90 FoxgloveRos2MsgSchemaCatalog negative check with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase96Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "8cb3514f38da9e3e644cacdb1cb5f6ac8346bf68",
+      "head_signature": "0d1e97db0f926a2ba6ffa2e5c8476fb662507745",
+      "reason": "Plan 233-R5: replace Phase96 Publisher/Manager/Editor/Ros2BridgePublisher negative checks with multi-profile Roslyn AST.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuNativeBridgeHotPathLifecycleValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "1fb783bfc93c2f24fe707ecc3ef16a6ffb999c64",
+      "head_signature": "999df3cd483b6441f6da95921b0b8aa04d24d7d9",
+      "reason": "Plan 233-R5: replace R2fuNativeBridgeHotPathLifecycleValidation lifecycle gate and csproj negative checks with Roslyn AST and StructuredConfigContract XML.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationRegistryDescriptiveNamesValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "c595b64575fdb2993359db26084c9ccefc8dbd0b",
+      "head_signature": "2a652e14a12230def9f1521e5049c8ca38c0be06",
+      "reason": "Plan 233-R5: replace ValidationRegistryDescriptiveNamesValidation csproj Phase164_58Validation negative check with StructuredConfigContract XML.",
+      "replacement": "LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
     }
   ],
   "required_behavior_runs": {
@@ -16641,7 +17309,11 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.SplitPythonAndDecomposedCsharpSourceCompositionContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.BridgeScriptConformanceRunnersAndPackageToolingContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
