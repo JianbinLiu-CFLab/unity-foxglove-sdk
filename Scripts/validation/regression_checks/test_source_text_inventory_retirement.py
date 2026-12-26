@@ -426,12 +426,12 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 "    }\n}\n",
                 encoding="utf-8",
             )
-            (root / zero_path).write_text(
+            zero_src = (
                 "public static class ZeroShellValidation {\n"
                 "    internal static string ReadRepoText(string p) => ReadRequiredRepoText(p);\n"
-                "    public static void Validate() { }\n}\n",
-                encoding="utf-8",
+                "    public static void Validate() { Check(1 + 1 == 2); }\n}\n"
             )
+            (root / zero_path).write_text(zero_src, encoding="utf-8")
             registry = runtime / "PhaseValidationRegistry.cs"
             survivor = '    Ci("--phase-fixture", "fixture", FixtureValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
             struct_entry = (
@@ -471,6 +471,11 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
             (root / test_file).write_text(test_source, encoding="utf-8")
             test_sha = hashlib.sha256(test_source.encode()).hexdigest()
 
+            def git_blob(rel_path: str) -> str:
+                return subprocess.check_output(
+                    ["git", "-C", str(root), "hash-object", rel_path], text=True
+                ).strip()
+
             base_rows = inventory(root)
             tokens = _ratchet_change_tokens(base_rows)
             semantics = _ratchet_assertion_semantics(base_rows)
@@ -506,6 +511,36 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 "behavior_tests": [{"file": test_file, "test": "ContractReplacementTests.CheckB",
                                     "lane": "sdk-xunit", "sha256": test_sha}],
             })
+            if case not in {"zero_row_unapproved", "zero_row_wrong_blob"}:
+                entries.append({
+                    "file": zero_path, "validation_flag": "--phase-zero", "class": "RETIRE",
+                    "base_signature": git_blob(zero_path),
+                    "head_signature": "0" * 40,
+                    "reason": "Approve exact zero-row runtime validation deletion backed by behavior test.",
+                    "replacement": "ContractReplacementTests",
+                    "behavior_tests": [{"file": test_file, "test": "ContractReplacementTests.CheckA",
+                                        "lane": "sdk-xunit", "sha256": test_sha}],
+                })
+            elif case == "zero_row_wrong_blob":
+                entries.append({
+                    "file": zero_path, "validation_flag": "--phase-zero", "class": "RETIRE",
+                    "base_signature": "f" * 40,
+                    "head_signature": "0" * 40,
+                    "reason": "Wrong blob hash must fail closed when retiring a zero-row validation.",
+                    "replacement": "ContractReplacementTests",
+                    "behavior_tests": [{"file": test_file, "test": "ContractReplacementTests.CheckA",
+                                        "lane": "sdk-xunit", "sha256": test_sha}],
+                })
+            if case not in {"decomposed_unapproved_row", "zero_row_companion_unapproved"}:
+                entries.append({
+                    "file": decomposed_path, "validation_flag": "--phase-struct", "class": "RETIRE",
+                    "base_signature": git_blob(decomposed_path),
+                    "head_signature": "0" * 40,
+                    "reason": "Approve exact zero-row Decomposed companion deletion backed by behavior test.",
+                    "replacement": "ContractReplacementTests",
+                    "behavior_tests": [{"file": test_file, "test": "ContractReplacementTests.CheckA",
+                                        "lane": "sdk-xunit", "sha256": test_sha}],
+                })
             (root / RATCHET_REPLACEMENTS_PATH).write_text(json.dumps({
                 "replacements": entries,
                 "required_behavior_runs": {"sdk-xunit": ["ContractReplacementTests.CheckA", "ContractReplacementTests.CheckB"]},
@@ -545,8 +580,16 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
         self.assertEqual(4, output.count("SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED"), output)
 
     def test_extended_approved_retirement_fails_closed_on_csproj_approval_and_companion_violations(self):
-        """Reject csproj drift, approvals-only retirement, and Decomposed companions with unapproved rows."""
-        for case in ("missing_csproj_removal", "csproj_extra_edit", "approvals_only", "decomposed_unapproved_row"):
+        """Reject csproj drift, approvals-only retirement, unapproved zero-row deletions, and unapproved companions."""
+        for case in (
+            "missing_csproj_removal",
+            "csproj_extra_edit",
+            "approvals_only",
+            "decomposed_unapproved_row",
+            "zero_row_unapproved",
+            "zero_row_wrong_blob",
+            "zero_row_companion_unapproved",
+        ):
             with self.subTest(case=case):
                 code, output = self._run_extended_approved_retirement(case)
                 self.assertEqual(1, code, output)
@@ -555,3 +598,102 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                     self.assertIn("SOURCE_TEXT_RATCHET_CLASS_A_DECREASE", output)
                 else:
                     self.assertNotIn("SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED", output)
+                    self.assertIn("SOURCE_TEXT_RATCHET_RETIREMENT_INVALID", output)
+
+    def test_retirement_projection_fails_closed_without_local_reader_helper(self):
+        """Fail closed on registry/csproj drift and unapproved zero-row deletions even with zero local reader helpers."""
+        from Scripts.validation.source_text_inventory import inventory
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _ratchet_assertion_semantics, _ratchet_change_tokens, _ratchet_key_signature,
+            RATCHET_REPLACEMENTS_PATH,
+        )
+
+        for case in ("exact", "registry_extra_edit", "missing_csproj_removal", "zero_row_behavior_no_approval"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                root = self._git_fixture(directory)
+                runtime = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime"
+                target_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/DirectReaderValidation.cs"
+                if case == "zero_row_behavior_no_approval":
+                    (root / target_path).write_text(
+                        "public static class DirectReaderValidation {\n"
+                        "    public static void Validate() {\n"
+                        "        Check(2 + 2 == 4);\n"
+                        "    }\n}\n",
+                        encoding="utf-8",
+                    )
+                else:
+                    (root / target_path).write_text(
+                        "public static class DirectReaderValidation {\n"
+                        "    public static void Validate() {\n"
+                        '        var src = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+                        '        Check(!src.Contains("Forbidden"));\n'
+                        "    }\n}\n",
+                        encoding="utf-8",
+                    )
+                registry = runtime / "PhaseValidationRegistry.cs"
+                survivor = '    Ci("--phase-fixture", "fixture", FixtureValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
+                target_entry = '    Ci("--phase-direct", "direct", DirectReaderValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
+                registry.write_text(survivor + target_entry, encoding="utf-8")
+                project = runtime / "FoxgloveSdk.Tests.csproj"
+                keep_compile = '    <Compile Include="OtherValidation.cs" />\n'
+                target_compile = '    <Compile Include="DirectReaderValidation.cs" />\n'
+                project.write_text(
+                    "<Project><ItemGroup>\n" + keep_compile + target_compile + "</ItemGroup></Project>\n",
+                    encoding="utf-8",
+                )
+                test_file = "Packages/fixture/Tests/Unit/DirectReplacementTests.cs"
+                test_source = "public sealed class DirectReplacementTests {}\n"
+                (root / test_file).parent.mkdir(parents=True, exist_ok=True)
+                (root / test_file).write_text(test_source, encoding="utf-8")
+                test_sha = hashlib.sha256(test_source.encode()).hexdigest()
+
+                base_rows = inventory(root)
+                entries = []
+                if case != "zero_row_behavior_no_approval":
+                    tokens = _ratchet_change_tokens(base_rows)
+                    semantics = _ratchet_assertion_semantics(base_rows)
+                    key_a = (target_path.lower(), "--phase-direct", "A")
+                    entries.append({
+                        "file": target_path, "validation_flag": "--phase-direct", "class": "A",
+                        "base_signature": _ratchet_key_signature(tokens[key_a], semantics[key_a]),
+                        "head_signature": _ratchet_key_signature(None, None),
+                        "reason": "Replace Class A check with Roslyn negative contract test.",
+                        "replacement": "DirectReplacementTests",
+                        "behavior_tests": [{"file": test_file, "test": "DirectReplacementTests.CheckA",
+                                            "lane": "sdk-xunit", "sha256": test_sha}],
+                    })
+                (root / RATCHET_REPLACEMENTS_PATH).write_text(json.dumps({
+                    "replacements": entries,
+                    "required_behavior_runs": {"sdk-xunit": ["DirectReplacementTests.CheckA"]},
+                }), encoding="utf-8")
+                subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+                subprocess.run(["git", "-C", str(root), "commit", "-qm", "seed-direct-reader"], check=True)
+
+                (root / target_path).unlink()
+                if case == "registry_extra_edit":
+                    registry.write_text(survivor.replace('"fixture"', '"tampered"'), encoding="utf-8")
+                else:
+                    registry.write_text(survivor, encoding="utf-8")
+                if case == "missing_csproj_removal":
+                    project.write_text(
+                        "<Project><ItemGroup>\n" + keep_compile + target_compile + "</ItemGroup></Project>\n",
+                        encoding="utf-8",
+                    )
+                else:
+                    project.write_text(
+                        "<Project><ItemGroup>\n" + keep_compile + "</ItemGroup></Project>\n",
+                        encoding="utf-8",
+                    )
+                subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+                subprocess.run(["git", "-C", str(root), "commit", "-qm", "retire-direct-reader"], check=True)
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = main(["--root", str(root), "--base-ref", "HEAD^", "--output", str(root / "inventory")])
+                text = output.getvalue()
+                if case == "exact":
+                    self.assertEqual(0, code, text)
+                    self.assertIn("SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED", text)
+                else:
+                    self.assertEqual(1, code, text)
+                    self.assertIn("SOURCE_TEXT_RATCHET_RETIREMENT_INVALID", text)
+                    self.assertNotIn("SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED", text)
