@@ -32,10 +32,6 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Start of the .rrd file name. The UTC start time is added to every file.")]
         private string _recordingPrefix = RerunRecordingPath.DefaultPrefix;
 
-        // Only read from older scenes; its value moves to the folder and the prefix.
-        [SerializeField, HideInInspector]
-        private string _outputPath = "";
-
         [SerializeField, Tooltip("Publish rate in Hz for publishers that follow the Manager. 0 or negative = every frame.")]
         private float _defaultPublishRateHz = 10f;
 
