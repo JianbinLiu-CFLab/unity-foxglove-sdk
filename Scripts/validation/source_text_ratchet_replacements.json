@@ -5771,7 +5771,7 @@
       "validation_flag": "--phase164-38",
       "class": "HARNESS",
       "base_signature": "1707c7f7a3174a422985d79b29416883926f720ac7542a9569d3bd85f856f421",
-      "head_signature": "cff855817060b588f00b28d44ac47963354a23fa4f18b45e68b723e17a8b49f3",
+      "head_signature": "a043b86126515bb7bb988ae57ce3e5f823ae230c29ea4e24561331c10b7724cf",
       "reason": "Update harness signature for Phase164_38Validation.cs after retiring 7 Class C checks in Plan 230-P47.",
       "replacement": "FoxRunArtifactsScenesAndUnityAssetsContractsTests"
     },
@@ -15201,7 +15201,7 @@
       "validation_flag": "SourceFunction",
       "class": "READER",
       "base_signature": "5ba0367d1e6723f939ea9c61ba331d84ad21633d8125311a573e89ae46daef7d",
-      "head_signature": "8d7b9eab53409468471d1af63e41ca314ad5350808d48c1f3a33195bf4a311f2",
+      "head_signature": "3e3aabf02f3309d82daadb27f6820a4c0e6ba7e2498a20e21e63c50a4aed7864",
       "reason": "Update or remove helper SourceFunction in Phase164_38Validation.cs after migrating Class C checks to FoxRunArtifactsScenesAndUnityAssetsContractsTests in Plan 230-P47.",
       "replacement": "FoxRunArtifactsScenesAndUnityAssetsContractsTests"
     },
