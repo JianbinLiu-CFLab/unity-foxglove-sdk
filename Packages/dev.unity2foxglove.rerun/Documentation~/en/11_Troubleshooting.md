@@ -24,7 +24,7 @@ The custom Inspector checks common setup issues before Play Mode. Warnings are a
 
 Common fixes:
 
-1. Use the reset button if Output Path points inside `Packages/dev.unity2foxglove.rerun`.
+1. Use the reset button if Recording Directory is inside `Packages/dev.unity2foxglove.rerun`.
 2. Add one `RerunManager`, or assign a specific Manager when the scene has more than one.
 3. Use `rerun+http://127.0.0.1:9876/proxy` for loopback or `rerun+https://host:port/proxy` for non-loopback live endpoints (plaintext remote endpoints are rejected unless Allow Insecure Remote Endpoint is enabled).
 4. If Live Expected Server Cert Sha256 is set, use a `rerun+https://` endpoint and a 64-character hex SHA-256 fingerprint.
@@ -40,7 +40,7 @@ Check:
 
 1. `RerunManager` is enabled and recording.
 2. Output Mode is `FileOnly` or `FileAndLive`.
-3. Output Path points outside the package and to a writable directory.
+3. Recording Directory is a folder you can write to. When it is not, the Console names the reason.
 4. At least one manager API call or publisher emitted data.
 5. Play Mode stopped cleanly so the file could close.
 
@@ -54,7 +54,7 @@ Check:
 2. Rerun Viewer is running, or Auto Launch Viewer is enabled.
 3. The live endpoint matches the Viewer proxy endpoint.
 4. Cysharp `YetAnotherHttpHandler` and its native dependency package are installed.
-5. Port `9876` is not owned by an unrelated process.
+5. The port of Live Endpoint is not used by another program. With Auto Launch Viewer the Console names the port.
 
 If live setup is not needed, use `FileOnly` and open the `.rrd` after recording.
 
@@ -81,8 +81,8 @@ Check:
 Run:
 
 ```powershell
-rerun rrd verify build/RRD/example.rrd
-rerun rrd stats build/RRD/example.rrd
+rerun rrd verify Recordings/example.rrd
+rerun rrd stats Recordings/example.rrd
 ```
 
 ## How To Verify LZ4 Is Active
@@ -118,7 +118,7 @@ Check:
 3. Publish Camera Pose is enabled when you expect a moving camera.
 4. ViewCoordinates are written by `RerunManager`.
 
-Use `RepublishPinhole` after changing static pinhole settings during Play Mode.
+Changed camera settings are recorded at the next publish tick. Use `RepublishPinhole` to publish them immediately.
 
 ## Point Cloud Or Laser Scan Is Missing
 

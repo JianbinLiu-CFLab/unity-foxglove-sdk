@@ -144,12 +144,47 @@ namespace Unity.RerunSDK.Editor
             }
         }
 
+        internal static bool FollowsManagerRate(SerializedObject serializedObject)
+        {
+            return RerunInspectorDiagnostics.EnumValue<RerunPublishRateSource>(serializedObject, "_publishRateSource")
+                == RerunPublishRateSource.UseManagerDefault;
+        }
+
+        /// <summary>
+        /// Reads the publish rate from the edited values. Returns false when it follows a Manager that is not clear yet.
+        /// </summary>
+        internal static bool TryReadPublishRate(SerializedObject serializedObject, out float publishRateHz)
+        {
+            publishRateHz = RerunInspectorDiagnostics.FloatValue(serializedObject, "_publishRateHz");
+            if (!FollowsManagerRate(serializedObject))
+                return true;
+
+            var manager = serializedObject.FindProperty("_manager")?.objectReferenceValue as RerunManager;
+            if (manager == null)
+            {
+                var managers = FindSceneManagers();
+                if (managers.Length != 1)
+                    return false;
+                manager = managers[0];
+            }
+
+            publishRateHz = manager.DefaultPublishRateHz;
+            return true;
+        }
+
         private static void AddPublishRateDiagnostics(
             SerializedObject serializedObject,
             RerunPublisherBase publisher,
             List<RerunInspectorDiagnostic> diagnostics)
         {
-            var publishRateHz = RerunInspectorDiagnostics.FloatValue(serializedObject, "_publishRateHz");
+            if (!TryReadPublishRate(serializedObject, out var publishRateHz))
+            {
+                diagnostics.Add(new RerunInspectorDiagnostic(
+                    RerunInspectorDiagnosticSeverity.Info,
+                    "Publish Rate: set by the Manager."));
+                return;
+            }
+
             if (publishRateHz <= 0f)
             {
                 var severity = IsHeavyPublisher(publisher)

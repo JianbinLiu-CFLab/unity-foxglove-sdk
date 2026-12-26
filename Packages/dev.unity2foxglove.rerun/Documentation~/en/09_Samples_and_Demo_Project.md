@@ -12,7 +12,7 @@ Use this page to choose the right Unity2Rerun entry point before opening Unity o
 | Generated project | You want a ready-made project for local smoke testing. | From a repository checkout, run `python -B Scripts/release/run_rerun_integration_validation.py --create-project build/rerun-dev`, then open `build/rerun-dev` in Unity. It contains every sample. |
 | UPM samples | You want importable examples inside another Unity project. | Import samples from Package Manager after installing the package. |
 
-Generated `.rrd` recordings should stay outside the package, normally under repository-level `build/RRD` or a project-specific output directory.
+Generated `.rrd` recordings should stay outside the package, normally in the default `Recordings` folder of the Unity project.
 
 ## Package Samples
 
