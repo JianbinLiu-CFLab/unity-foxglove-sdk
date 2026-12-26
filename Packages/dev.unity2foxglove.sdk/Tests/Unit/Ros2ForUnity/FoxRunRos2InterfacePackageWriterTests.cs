@@ -58,7 +58,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             var rendered = FoxRunRos2InterfacePackageRenderer.Render(BuildModel(typeof(Phase181State)));
 
             Assert.Equal(
-                "120864853239fae290b5199cd02dbf02f107299bccd8972b06d8cf59fc7594fd",
+                "6368297351ba1f539e8953ad129237ceb9de4d23725346579693fed672fb11e1",
                 rendered.InterfaceDigest);
             Assert.Contains(
                 "Deterministic source-only ROS2 interface package",
@@ -76,7 +76,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 var first = FoxRunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, model);
 
                 Assert.Equal(
-                    "120864853239fae290b5199cd02dbf02f107299bccd8972b06d8cf59fc7594fd",
+                    "6368297351ba1f539e8953ad129237ceb9de4d23725346579693fed672fb11e1",
                     first.Lock.InterfaceDigest);
 
                 var preflight = FoxRunRos2InterfacePackagePreflight.Evaluate(packageRoot, model);

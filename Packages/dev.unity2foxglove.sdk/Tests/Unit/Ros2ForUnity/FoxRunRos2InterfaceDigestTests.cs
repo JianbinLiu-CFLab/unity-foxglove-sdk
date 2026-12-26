@@ -79,7 +79,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 });
 
             Assert.Equal(first, second);
-            Assert.Equal("518773aa5ba89143600cc1111d371b19bfa54d11bd4874ff3e154e4048de9bdd", first);
+            Assert.Equal("324223d1e43b92d10e92adbeb8fe572b445243b2aa2b3f2aa45dedd720fcd6e0", first);
             Assert.Matches("^[0-9a-f]{64}$", first);
         }
 

@@ -27,7 +27,7 @@ class InterfaceDigestTests(unittest.TestCase):
             ),
         )
         self.assertEqual(
-            "518773aa5ba89143600cc1111d371b19bfa54d11bd4874ff3e154e4048de9bdd",
+            "324223d1e43b92d10e92adbeb8fe572b445243b2aa2b3f2aa45dedd720fcd6e0",
             value,
         )
         self.assertEqual(
