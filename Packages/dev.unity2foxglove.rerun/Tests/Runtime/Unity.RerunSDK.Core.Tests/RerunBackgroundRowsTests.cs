@@ -100,5 +100,57 @@ namespace Unity.RerunSDK.Core.Tests
 
             Assert.True(rows.WaitForAll(0));
         }
+
+        [Fact]
+        public void TakePendingClaimsConcurrentMissedOutputsWithoutDroppingFlags()
+        {
+            var clearState = new RerunPendingClearOutputs();
+            clearState.MarkShown(fromScript: false);
+            Assert.Equal(RerunOutputs.All, clearState.TakePending(hasExplicitFrame: false));
+            Assert.False(clearState.HasPending(hasExplicitFrame: false));
+
+            clearState.RecordMissed(RerunOutputs.Live);
+            Assert.True(clearState.HasPending(hasExplicitFrame: false));
+
+            clearState.RecordMissed(RerunOutputs.File);
+            Assert.Equal(RerunOutputs.All, clearState.TakePending(hasExplicitFrame: false));
+            Assert.False(clearState.HasPending(hasExplicitFrame: false));
+
+            clearState.MarkShown(fromScript: true);
+            Assert.False(clearState.HasPending(hasExplicitFrame: false));
+            Assert.Equal(RerunOutputs.None, clearState.TakePending(hasExplicitFrame: false));
+            Assert.Equal(RerunOutputs.All, clearState.TakePending(hasExplicitFrame: true));
+        }
+
+        [Fact]
+        public void ConcurrentTakePendingAndRecordMissedNeverLoseAnOutput()
+        {
+            var rows = IgnoringErrors();
+            var clearState = new RerunPendingClearOutputs();
+            using var overlap = new Barrier(2);
+
+            for (var round = 0; round < 200; round++)
+            {
+                clearState.MarkClearedAll();
+                clearState.RecordMissed(RerunOutputs.Live);
+
+                QueueRow(rows, () =>
+                {
+                    Assert.True(overlap.SignalAndWait(5000));
+                    clearState.RecordMissed(RerunOutputs.File);
+                });
+
+                Assert.True(clearState.HasPending(hasExplicitFrame: false));
+                Assert.True(overlap.SignalAndWait(5000));
+                var first = clearState.TakePending(hasExplicitFrame: false);
+
+                Assert.True(rows.WaitForAll(5000));
+                var second = clearState.TakePending(hasExplicitFrame: false);
+
+                Assert.Equal(RerunOutputs.All, first | second);
+                Assert.Equal(RerunOutputs.None, first & second);
+                Assert.False(clearState.HasPending(hasExplicitFrame: false));
+            }
+        }
     }
 }
