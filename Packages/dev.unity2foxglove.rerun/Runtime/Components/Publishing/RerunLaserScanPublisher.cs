@@ -121,7 +121,7 @@ namespace Unity.RerunSDK.Unity.Publishers
 
             // What is no longer part of the scan is removed from the Viewer. If an output did not take that row, it gets it
             // again at the next tick.
-            var outlinePath = entityPath.TrimEnd('/') + "_outline";
+            var outlinePath = RerunEntityPath.TrimEndSeparators(entityPath) + "_outline";
             var running = manager.RunningSession?.RunningOutputs ?? RerunOutputs.None;
             if (hasPoints)
             {

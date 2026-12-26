@@ -42,9 +42,11 @@ namespace Unity.RerunSDK.Core
         private long _dropped;
         private long _faulted;
         private long _encodingFaulted;
+        private long _commitOrder;
         private bool _stopTimedOut;
         private string _lastError = string.Empty;
         private string _lastEncodingError = string.Empty;
+        internal RerunPoseCache PoseCache { get; } = new RerunPoseCache();
 
         public RerunOutputSession(RerunOutputSessionOptions options)
             : this(options, backendFactory: null)
@@ -325,12 +327,22 @@ namespace Unity.RerunSDK.Core
         }
 
         private bool Enqueue(Func<EncodedRerunMessage> encode, long estimate)
-            => Enqueue(encode, estimate, RerunOutputs.All) != RerunOutputs.None;
+            => Enqueue(encode, estimate, RerunOutputs.All, out _) != RerunOutputs.None;
 
         /// <param name="room">Room that was kept for this row. The limits apply all the same.</param>
         private RerunOutputs Enqueue(
             Func<EncodedRerunMessage> encode, long estimate, RerunOutputs to, ReservedRows room = null)
+            => Enqueue(encode, estimate, to, out _, room);
+
+        /// <param name="room">Room that was kept for this row. The limits apply all the same.</param>
+        private RerunOutputs Enqueue(
+            Func<EncodedRerunMessage> encode,
+            long estimate,
+            RerunOutputs to,
+            out long commitOrder,
+            ReservedRows room = null)
         {
+            commitOrder = 0;
             var file = true;
             var live = true;
             if (room == null && !CanEnqueue(estimate, out file, out live, to)) return RerunOutputs.None;
@@ -356,11 +368,16 @@ namespace Unity.RerunSDK.Core
                     if (!live || _live == null) RejectLive();
                     else if (_live.TryWrite(message)) accepted = RerunOutputs.Live;
                 }
-                if (!HasFile || (to & RerunOutputs.File) == 0) return accepted;
+                if (!HasFile || (to & RerunOutputs.File) == 0)
+                {
+                    if (accepted != RerunOutputs.None) commitOrder = ++_commitOrder;
+                    return accepted;
+                }
                 if (!file || !FileFits(bytes))
                 {
                     Interlocked.Increment(ref _dropped);
                     if (!_fileFailed) _lastError = "Rerun output queue capacity was exceeded.";
+                    if (accepted != RerunOutputs.None) commitOrder = ++_commitOrder;
                     return accepted;
                 }
 
@@ -370,9 +387,12 @@ namespace Unity.RerunSDK.Core
                 _queueBytes += bytes;
                 Interlocked.Increment(ref _queued);
                 _signal.Set();
+                commitOrder = ++_commitOrder;
                 return accepted | RerunOutputs.File;
             }
         }
+
+        internal void RejectInvalidRow(string reason, RerunOutputs to = RerunOutputs.All) => Reject(reason, to);
 
         private void RejectLive()
         {

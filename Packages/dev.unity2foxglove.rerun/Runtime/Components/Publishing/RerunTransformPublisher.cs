@@ -56,6 +56,12 @@ namespace Unity.RerunSDK.Unity
 
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
+            if (string.IsNullOrWhiteSpace(entityPath))
+            {
+                manager.RunningSession?.RejectInvalidRow("Entity path and timeline snapshot are required.");
+                return;
+            }
+
             var t = PosedObject;
             var poses = _useLocalTransform
                 ? new[] { (To: RerunOutputs.All, Pose: RerunPublishedPoses.RelativePose(t, t.parent)) }
@@ -66,23 +72,64 @@ namespace Unity.RerunSDK.Unity
                 return;
             }
 
-            // Encoding one pose takes a fraction of a millisecond, so a robot with many parts goes to the background.
-            if (!manager.TryBeginRow(_rows, out var row))
-                return;
             var parts = new List<PartPose>(_lastPoseCount);
             foreach (var (to, pose) in poses) parts.Add(new PartPose(entityPath, pose, to));
             AddChildren(parts, entityPath, t);
+
+            // Encoding one pose takes a fraction of a millisecond, so a robot with many parts goes to the background.
+            if (!manager.TryBeginRow(_rows, out var row))
+                return;
             _lastPoseCount = parts.Count;
 
             // Other data may be placed below these poses before they are encoded, so the outputs have to decide now.
             var room = ReserveRoom(row, parts);
+            var reserved = room.Outputs;
+            if (reserved == RerunOutputs.None)
+            {
+                room.Dispose();
+                _rows.Release();
+                return;
+            }
+
+            var order = row.Timelines.CaptureOrder;
+            for (var i = 0; i < parts.Count; i++)
+            {
+                var part = parts[i];
+                var expected = part.To & reserved;
+                if (expected != RerunOutputs.None)
+                    manager.Poses.AddPending(row.Session, part.Path, part.Pose, expected, row.Timelines, order, i);
+            }
+
             _rows.Run(() =>
             {
-                using (room)
-                    foreach (var part in parts)
-                        if ((part.To & room.Outputs) != 0) WritePose(row, part, room);
+                var index = 0;
+                try
+                {
+                    using (room)
+                    {
+                        for (; index < parts.Count; index++)
+                        {
+                            var part = parts[index];
+                            var expected = part.To & reserved;
+                            if (expected == RerunOutputs.None) continue;
+                            var written = WritePose(row, part, room);
+                            manager.Poses.CompletePending(
+                                row.Session, part.Path, row.Timelines, order, index, written, expected);
+                        }
+                    }
+                }
+                finally
+                {
+                    for (var i = index; i < parts.Count; i++)
+                    {
+                        var part = parts[i];
+                        var expected = part.To & reserved;
+                        if (expected != RerunOutputs.None)
+                            manager.Poses.CompletePending(
+                                row.Session, part.Path, row.Timelines, order, i, RerunOutputs.None, expected);
+                    }
+                }
             });
-            foreach (var part in parts) manager.Poses.Add(part.Path, part.Pose, part.To & room.Outputs);
         }
 
         private static RerunOutputSession.ReservedRows ReserveRoom(RerunRow row, List<PartPose> parts)
@@ -108,11 +155,11 @@ namespace Unity.RerunSDK.Unity
             }
         }
 
-        private static void WritePose(RerunRow row, PartPose part, RerunOutputSession.ReservedRows room)
+        private static RerunOutputs WritePose(RerunRow row, PartPose part, RerunOutputSession.ReservedRows room)
         {
             var position = RerunCoordinateConverter.ToRerunPosition(part.Pose.position);
             var rotation = RerunCoordinateConverter.ToRerunRotation(part.Pose.rotation);
-            row.Session.WritePose(part.Path, position.x, position.y, position.z,
+            return row.Session.WritePose(part.Path, position.x, position.y, position.z,
                 rotation.x, rotation.y, rotation.z, rotation.w, row.Timelines,
                 to: part.To & room.Outputs, room: room);
         }

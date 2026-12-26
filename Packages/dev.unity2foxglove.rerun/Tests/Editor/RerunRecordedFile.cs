@@ -39,6 +39,8 @@ namespace Unity.RerunSDK.Editor.Tests
 
         internal bool HasColumn(string name) => _batch.Schema.FieldsList.Any(field => field.Name == name);
 
+        internal long SequenceOf(string timeline) => ((Int64Array)_batch.Column(timeline)).Values[_row];
+
         internal int CountOf(string column) => ((ListArray)_batch.Column(column)).GetValueLength(_row);
 
         internal bool FlagOf(string column) => ((BooleanArray)ItemsOf(column)).GetValue(0).Value;
@@ -112,9 +114,9 @@ namespace Unity.RerunSDK.Editor.Tests
         internal static Matrix4x4 PlaceOf(Dictionary<string, Matrix4x4> poses, string path)
         {
             var place = Matrix4x4.identity;
-            for (var end = path.IndexOf('/'); end >= 0; end = path.IndexOf('/', end + 1))
-                if (poses.TryGetValue(path.Substring(0, end), out var above)) place *= above;
-            return poses.TryGetValue(path, out var pose) ? place * pose : place;
+            for (var current = path; current.Length > 0; current = RerunEntityPath.ParentOf(current))
+                if (poses.TryGetValue(current, out var pose)) place = pose * place;
+            return place;
         }
 
         internal static void AssertEndsUpAt(Dictionary<string, Matrix4x4> poses, Transform part, string path = null)

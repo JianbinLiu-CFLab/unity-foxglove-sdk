@@ -8,6 +8,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
@@ -308,6 +309,35 @@ namespace Unity.RerunSDK.Editor.Tests
             yield return new ExitPlayMode();
             _tested = UnityEngine.Object.FindObjectOfType<RerunManager>();
             Assert.GreaterOrEqual(gone, 0.05);
+        }
+
+        [UnityTest]
+        public IEnumerator ATimelineThatStartsWithinAFrameGetsThePosesAboveAtOnce()
+        {
+            var cart = new GameObject("Cart").AddComponent<RerunTransformPublisher>();
+            cart.transform.SetParent(CreateTestedManager(serialized =>
+            {
+                serialized.FindProperty("_recordingDirectory").stringValue = ScratchFolder;
+                serialized.FindProperty("_recordingCompression").intValue = (int)RerunRecordingCompression.None;
+            }).transform, false);
+            yield return new EnterPlayMode();
+
+            var manager = UnityEngine.Object.FindObjectOfType<RerunManager>();
+            cart = UnityEngine.Object.FindObjectOfType<RerunTransformPublisher>();
+            manager.StopRecording();
+            manager.StartRecording();
+            cart.PublishRateHz = 0.001f;
+            cart.PublishIfDue(isNeeded: false);
+            manager.Poses.PlacesOf("world/Rerun/Cart/cloud");
+            manager.SetTimeSequence("step", 7);
+            for (var i = 0; i < 3; i++) manager.Poses.PlacesOf("world/Rerun/Cart/cloud");
+            manager.StopRecording();
+            var file = manager.ResolvedOutputPath;
+            yield return new ExitPlayMode();
+            _tested = UnityEngine.Object.FindObjectOfType<RerunManager>();
+
+            var poses = RerunRecordedRow.RowsIn(file).Where(row => row.HasColumn("Transform3D:translation")).ToArray();
+            CollectionAssert.AreEqual(new[] { false, true }, poses.Select(row => row.HasColumn("step")));
         }
 
         /// <summary>One point; asking for the count runs an action first.</summary>

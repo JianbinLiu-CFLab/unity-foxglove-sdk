@@ -45,6 +45,7 @@ namespace Unity.RerunSDK.Unity
         private RerunPublishRateLimiter _rateLimiter = new();
         private bool _hasWarnedManagerMissing;
         private int _publishedFrame = -1;
+        private int _publishedPoseChanges;
         private RerunOutputSession _publishedRecording;
 
         protected bool IsPublishing { get; set; }
@@ -131,17 +132,18 @@ namespace Unity.RerunSDK.Unity
 
         /// <summary>
         /// Publishes at this component's own rate, or right away if something else needs its data or if the recording is new.
-        /// Never publishes twice in one frame of a recording.
+        /// Publishes only once in a frame of a recording, unless a timeline or a clear of that frame made it needed again.
+        /// Returns whether it published.
         /// </summary>
-        internal void PublishIfDue(bool isNeeded)
+        internal bool PublishIfDue(bool isNeeded)
         {
             if (!IsPublishing)
-                return;
+                return false;
 
             var manager = ResolveManager();
             var recording = manager != null ? manager.RunningSession : null;
             if (recording == null)
-                return;
+                return false;
 
             if (_publishedRecording != recording)
             {
@@ -149,14 +151,18 @@ namespace Unity.RerunSDK.Unity
                 _publishedFrame = -1;
                 ResetRateLimiter();
             }
-            if (Application.isPlaying && _publishedFrame == Time.frameCount)
-                return;
+            var poseChanges = manager.PoseChanges;
+            if (Application.isPlaying && _publishedFrame == Time.frameCount
+                && !(isNeeded && _publishedPoseChanges != poseChanges))
+                return false;
 
             if (!_rateLimiter.CanPublish(PublishRateFor(manager), Time.unscaledTimeAsDouble) && !isNeeded)
-                return;
+                return false;
 
             _publishedFrame = Time.frameCount;
+            _publishedPoseChanges = poseChanges;
             PublishNow(manager, ResolveEntityPath());
+            return true;
         }
 
         internal void PublishNow(RerunManager manager, string entityPath)
