@@ -38,8 +38,11 @@ namespace Unity.RerunSDK.Unity.Publishers
 
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
-            BuildSyntheticCloud(manager.Poses.PlaceOf(entityPath));
-            manager.LogPoints3D(entityPath, _positions, _colors, _radii);
+            foreach (var (to, place) in manager.Poses.PlacesOf(entityPath))
+            {
+                BuildSyntheticCloud(place);
+                manager.LogPoints3D(entityPath, _positions, _colors, _radii, isStatic: false, to);
+            }
         }
 
         private void BuildSyntheticCloud(Pose place)

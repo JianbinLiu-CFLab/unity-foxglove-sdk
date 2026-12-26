@@ -6,12 +6,15 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Unity.RerunSDK.Encoding;
 
 namespace Unity.RerunSDK.Core
 {
     public sealed partial class RerunOutputSession
     {
+        private const long PoseBytes = 1024;
+
         public bool WriteScalar(
             string entityPath,
             double value,
@@ -29,12 +32,14 @@ namespace Unity.RerunSDK.Core
                 512);
         }
 
-        internal bool WriteClear(string entityPath, bool recursive, RerunTimelineSnapshot snapshot)
+        /// <summary>Returns the outputs that took the row.</summary>
+        internal RerunOutputs WriteClear(
+            string entityPath, bool recursive, RerunTimelineSnapshot snapshot, RerunOutputs to = RerunOutputs.All)
         {
             if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null)
-                return Reject("Entity path and timeline snapshot are required.");
+                return Refuse("Entity path and timeline snapshot are required.", to);
             return Enqueue(() => _encoder.EncodeClearMessage(
-                _recordingId, _options.ApplicationId, entityPath, recursive, snapshot.Clone().ToEntries()), 512);
+                _recordingId, _options.ApplicationId, entityPath, recursive, snapshot.Clone().ToEntries()), 512, to);
         }
 
         public bool WriteTextLog(
@@ -73,11 +78,39 @@ namespace Unity.RerunSDK.Core
             float tx, float ty, float tz,
             float qx, float qy, float qz, float qw,
             RerunTimelineSnapshot snapshot, string parentFrame)
+            => WritePose(entityPath, tx, ty, tz, qx, qy, qz, qw, snapshot, parentFrame) != RerunOutputs.None;
+
+        /// <summary>
+        /// Asks the outputs to take small rows that are encoded later. An output that says yes takes them all, also if its
+        /// queue is full by then, so it is known now which poses it will have. Returns these outputs.
+        /// </summary>
+        internal RerunOutputs PromisePoses(int count)
+        {
+            lock (_queueGate)
+            {
+                var taken = !_accepting ? RerunOutputs.None
+                    : (FileFits(PoseBytes) ? RerunOutputs.File : RerunOutputs.None)
+                    | (_live?.CanAcceptPayloadSize(PoseBytes) == true ? RerunOutputs.Live : RerunOutputs.None);
+                for (var i = 0; HasLive && (taken & RerunOutputs.Live) == 0 && i < count; i++) RejectLive();
+                if (!HasFile || (taken & RerunOutputs.File) != 0) return taken;
+                Interlocked.Add(ref _dropped, count);
+                if (_accepting && !_fileFailed) _lastError = "Rerun output queue capacity was exceeded.";
+                return taken;
+            }
+        }
+
+        /// <summary>Writes a pose and returns the outputs that took it.</summary>
+        internal RerunOutputs WritePose(
+            string entityPath,
+            float tx, float ty, float tz,
+            float qx, float qy, float qz, float qw,
+            RerunTimelineSnapshot snapshot, string parentFrame = null,
+            RerunOutputs to = RerunOutputs.All, bool isPromised = false)
         {
             if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null)
-                return Reject("Entity path and timeline snapshot are required.");
+                return Refuse("Entity path and timeline snapshot are required.", to);
             if (parentFrame != null && string.IsNullOrWhiteSpace(parentFrame))
-                return Reject("An explicit parent frame cannot be empty.");
+                return Refuse("An explicit parent frame cannot be empty.", to);
             return Enqueue(
                 () => _encoder.EncodeTransform3DMessage(
                     _recordingId,
@@ -92,7 +125,7 @@ namespace Unity.RerunSDK.Core
                     qw,
                     snapshot.Clone().ToEntries(),
                     parentFrame),
-                Math.Max(1024L, (parentFrame?.Length ?? 0) * 3L));
+                Math.Max(PoseBytes, (parentFrame?.Length ?? 0) * 3L), to, isPromised);
         }
 
         public bool WriteEncodedImage(
@@ -125,11 +158,16 @@ namespace Unity.RerunSDK.Core
             string entityPath,
             IReadOnlyList<RerunPoint3DValue> points,
             RerunTimelineSnapshot snapshot)
+            => WritePoints3D(entityPath, points, snapshot, RerunOutputs.All) != RerunOutputs.None;
+
+        /// <summary>Returns the outputs that took the row.</summary>
+        internal RerunOutputs WritePoints3D(string entityPath, IReadOnlyList<RerunPoint3DValue> points,
+            RerunTimelineSnapshot snapshot, RerunOutputs to)
         {
             if (string.IsNullOrWhiteSpace(entityPath)
                 || points == null
                 || snapshot == null)
-                return Reject("Entity path, points, and timeline snapshot are required.");
+                return Refuse("Entity path, points, and timeline snapshot are required.", to);
             return Enqueue(
                 () =>
                 {
@@ -149,7 +187,7 @@ namespace Unity.RerunSDK.Core
                         encodedPoints,
                         snapshot.Clone().ToEntries());
                 },
-                Math.Max(1024L, (long)points.Count * 32L));
+                Math.Max(1024L, (long)points.Count * 32L), to);
         }
 
         /// <summary>
@@ -161,10 +199,7 @@ namespace Unity.RerunSDK.Core
             RerunOutputs to = RerunOutputs.All)
         {
             if (string.IsNullOrWhiteSpace(entityPath) || points == null || snapshot == null)
-            {
-                Reject("Entity path, points, and timeline snapshot are required.", to);
-                return RerunOutputs.None;
-            }
+                return Refuse("Entity path, points, and timeline snapshot are required.", to);
             return Enqueue(() => _encoder.EncodePoints3DMessage(
                 _recordingId, _options.ApplicationId, entityPath, points, snapshot.Clone().ToEntries()),
                 Math.Max(1024L, points.Count * 32L), to);
@@ -197,25 +232,30 @@ namespace Unity.RerunSDK.Core
 
         public bool WriteLineStrips3D(
             string entityPath, IReadOnlyList<RerunLineStrip3D> strips, RerunTimelineSnapshot snapshot)
+            => WriteLineStrips3D(entityPath, strips, snapshot, RerunOutputs.All) != RerunOutputs.None;
+
+        /// <summary>Returns the outputs that took the row.</summary>
+        internal RerunOutputs WriteLineStrips3D(string entityPath, IReadOnlyList<RerunLineStrip3D> strips,
+            RerunTimelineSnapshot snapshot, RerunOutputs to)
         {
             if (string.IsNullOrWhiteSpace(entityPath) || strips == null || snapshot == null)
-                return Reject("A path, line strips and timeline are required.");
+                return Refuse("A path, line strips and timeline are required.", to);
             var estimate = strips.Count * 32L;
-            if (!CanEnqueue(Math.Max(1024L, estimate), out _, out _))
-                return false;
+            if (!CanEnqueue(Math.Max(1024L, estimate), out _, out _, to))
+                return RerunOutputs.None;
             for (var i = 0; i < strips.Count; i++)
             {
                 var count = strips[i].Points?.Count ?? 0;
                 if (count < 2)
-                    return Reject("Each line strip needs at least two vertices.");
+                    return Refuse("Each line strip needs at least two vertices.", to);
                 estimate += (count - 2L) * 12L;
                 if ((!HasFile || estimate > _options.MaximumQueueBytes)
                     && (!HasLive || estimate > _options.MaximumLiveMessageBytes))
-                    return Reject("Line strips exceed the output queue capacity.");
+                    return Refuse("Line strips exceed the output queue capacity.", to);
             }
             return Enqueue(() => _encoder.EncodeLineStrips3DMessage(
                 _recordingId, _options.ApplicationId, entityPath, strips, snapshot.Clone().ToEntries()),
-                Math.Max(1024L, estimate));
+                Math.Max(1024L, estimate), to);
         }
     }
 }

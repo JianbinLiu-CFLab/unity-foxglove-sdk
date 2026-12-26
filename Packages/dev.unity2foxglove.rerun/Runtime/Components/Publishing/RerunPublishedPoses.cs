@@ -23,7 +23,9 @@ namespace Unity.RerunSDK.Unity
 
         // Scripts may write poses from any thread. Only the recorded poses need the lock.
         private readonly object _gate = new object();
-        private readonly Dictionary<string, RecordedPose> _recorded =
+        private readonly Dictionary<string, RecordedPose> _inFile =
+            new Dictionary<string, RecordedPose>(StringComparer.Ordinal);
+        private readonly Dictionary<string, RecordedPose> _inViewer =
             new Dictionary<string, RecordedPose>(StringComparer.Ordinal);
 
         private readonly Dictionary<string, PublishedObject> _automatic =
@@ -59,80 +61,104 @@ namespace Unity.RerunSDK.Unity
 
         internal void Clear()
         {
-            lock (_gate) _recorded.Clear();
+            lock (_gate)
+            {
+                _inFile.Clear();
+                _inViewer.Clear();
+            }
             _automaticFrame = -1;
         }
 
-        /// <summary>
-        /// Remembers a pose. Static poses hide all others. If the pose is not written yet, call <see cref="Finish"/> with the
-        /// result as soon as it is.
-        /// </summary>
-        internal RecordedPose Add(string entityPath, Pose pose, bool isStatic = false, bool isWritten = true)
+        private IEnumerable<Dictionary<string, RecordedPose>> RecordedIn(RerunOutputs outputs)
         {
+            if ((outputs & RerunOutputs.File) != 0) yield return _inFile;
+            if ((outputs & RerunOutputs.Live) != 0) yield return _inViewer;
+        }
+
+        /// <summary>Remembers a pose for the outputs that took it. Static poses hide all others.</summary>
+        internal void Add(string entityPath, Pose pose, RerunOutputs takenBy, bool isStatic = false)
+        {
+            if (takenBy == RerunOutputs.None) return;
             var path = RerunEntityPath.Canonical(entityPath);
             lock (_gate)
-            {
-                _recorded.TryGetValue(path, out var earlier);
-                var added = new RecordedPose(path, pose, isStatic, isWritten ? null : earlier);
-                if (earlier == null || !earlier.IsStatic || isStatic) _recorded[path] = added;
-                return added;
-            }
+                foreach (var recorded in RecordedIn(takenBy))
+                    if (isStatic || !recorded.TryGetValue(path, out var earlier) || !earlier.IsStatic)
+                        recorded[path] = new RecordedPose(pose, isStatic);
         }
 
-        /// <summary>If the output did not take a pose, the one before it counts again.</summary>
-        internal void Finish(RecordedPose pose, bool isWritten)
+        internal void Remove(string entityPath, bool recursive, RerunOutputs takenBy)
         {
-            lock (_gate)
-            {
-                if (!isWritten && _recorded.TryGetValue(pose.Path, out var latest))
-                {
-                    if (latest == pose && pose.Earlier == null) _recorded.Remove(pose.Path);
-                    else if (latest == pose) _recorded[pose.Path] = pose.Earlier;
-                    for (var later = latest; later != null; later = later.Earlier)
-                        if (later.Earlier == pose) later.Earlier = pose.Earlier;
-                }
-                else pose.Earlier = null;
-            }
-        }
-
-        internal void Remove(string entityPath, bool recursive)
-        {
+            if (takenBy == RerunOutputs.None) return;
             var cleared = RerunEntityPath.Canonical(entityPath);
             lock (_gate)
-                foreach (var recorded in _recorded.Values.ToList())
-                    if (!recorded.IsStatic && (recorded.Path == cleared || recursive
-                        && (cleared.Length == 0 || recorded.Path.StartsWith(cleared + "/", StringComparison.Ordinal))))
-                        _recorded.Remove(recorded.Path);
+                foreach (var recorded in RecordedIn(takenBy))
+                foreach (var path in recorded.Keys.ToList())
+                    if (!recorded[path].IsStatic && (path == cleared || recursive
+                        && (cleared.Length == 0 || path.StartsWith(cleared + "/", StringComparison.Ordinal))))
+                        recorded.Remove(path);
         }
 
-        /// <summary>The pose that puts an object to its place in the world when it is written to this entity.</summary>
-        internal Pose PoseFor(string entityPath, Transform part)
+        /// <summary>The poses that put an object to its place in the world when they are written to this entity.</summary>
+        internal (RerunOutputs To, Pose Pose)[] PosesFor(string entityPath, Transform part)
         {
-            var above = PlaceAt(RerunEntityPath.ParentOf(RerunEntityPath.Canonical(entityPath)));
-            return RelativeTo(above, new Pose(part.position, part.rotation));
+            var poses = PlacesAt(RerunEntityPath.ParentOf(RerunEntityPath.Canonical(entityPath)));
+            var inWorld = new Pose(part.position, part.rotation);
+            for (var i = 0; i < poses.Length; i++) poses[i].Place = RelativeTo(poses[i].Place, inWorld);
+            return poses;
         }
 
-        /// <summary>Writes the pose of an object, unless a transform publisher already does.</summary>
+        /// <summary>Writes the pose of an object to the outputs that do not get it from a transform publisher.</summary>
         internal void WriteIfMissing(string entityPath, Transform part)
         {
+            var missing = RerunOutputs.All;
+            var path = RerunEntityPath.Canonical(entityPath);
             FindAutomaticPublishers();
-            if (_automatic.TryGetValue(RerunEntityPath.Canonical(entityPath), out var published)
+            if (_automatic.TryGetValue(path, out var published)
                 && published.Publisher is RerunTransformPublisher && published.Part == part)
-                return;
-            var pose = PoseFor(entityPath, part);
-            _manager.LogTransform(entityPath, pose.position, pose.rotation);
+            {
+                PublishPosesOf(path);
+                missing = RunningOutputs & ~OutputsWith(path);
+                if (missing == RerunOutputs.None) return;
+            }
+            foreach (var (to, pose) in PosesFor(entityPath, part))
+                if ((to & missing) != 0) _manager.LogPose(entityPath, pose, to & missing);
         }
 
-        /// <summary>Where the Viewer shows this entity in the world.</summary>
-        internal Pose PlaceOf(string entityPath) => PlaceAt(RerunEntityPath.Canonical(entityPath));
+        private RerunOutputs RunningOutputs => _manager.RunningSession?.RunningOutputs ?? RerunOutputs.None;
 
-        private Pose PlaceAt(string path)
+        private RerunOutputs OutputsWith(string path)
+        {
+            lock (_gate)
+                return (_inFile.ContainsKey(path) ? RerunOutputs.File : RerunOutputs.None)
+                    | (_inViewer.ContainsKey(path) ? RerunOutputs.Live : RerunOutputs.None);
+        }
+
+        /// <summary>
+        /// Where this entity is shown in the world. That is the same place in the file and in the Viewer, unless one of them
+        /// did not take a pose. What is placed there then has to be written to each of them separately.
+        /// </summary>
+        internal (RerunOutputs To, Pose Place)[] PlacesOf(string entityPath) => PlacesAt(RerunEntityPath.Canonical(entityPath));
+
+        private (RerunOutputs To, Pose Place)[] PlacesAt(string path)
         {
             PublishPosesOf(path);
-            var place = Pose.identity;
+            Pose inFile, inViewer;
             lock (_gate)
-                for (; path.Length > 0; path = RerunEntityPath.ParentOf(path))
-                    if (_recorded.TryGetValue(path, out var recorded)) place = place.GetTransformedBy(recorded.Pose);
+            {
+                inFile = PlaceIn(_inFile, path);
+                inViewer = PlaceIn(_inViewer, path);
+            }
+            var running = RunningOutputs;
+            if (running == RerunOutputs.All && !inFile.Equals(inViewer))
+                return new[] { (RerunOutputs.File, inFile), (RerunOutputs.Live, inViewer) };
+            return new[] { (RerunOutputs.All, running == RerunOutputs.Live ? inViewer : inFile) };
+        }
+
+        private static Pose PlaceIn(Dictionary<string, RecordedPose> recorded, string path)
+        {
+            var place = Pose.identity;
+            for (; path.Length > 0; path = RerunEntityPath.ParentOf(path))
+                if (recorded.TryGetValue(path, out var above)) place = place.GetTransformedBy(above.Pose);
             return place;
         }
 
@@ -146,9 +172,7 @@ namespace Unity.RerunSDK.Unity
             PublishPosesOf(RerunEntityPath.ParentOf(path));
             FindAutomaticPublishers();
             if (!_automatic.TryGetValue(path, out var published) || published.Publisher == null) return;
-            bool isRecorded;
-            lock (_gate) isRecorded = _recorded.ContainsKey(path);
-            published.Publisher.PublishIfDue(isNeeded: !isRecorded);
+            published.Publisher.PublishIfDue(isNeeded: OutputsWith(path) == RerunOutputs.None);
         }
 
         private void FindAutomaticPublishers()
@@ -174,22 +198,16 @@ namespace Unity.RerunSDK.Unity
                     AddTransforms(RerunEntityPath.Canonical(RerunEntityPath.Child(path, child.name)), publisher, child);
         }
 
-        internal sealed class RecordedPose
+        private readonly struct RecordedPose
         {
-            internal RecordedPose(string path, Pose pose, bool isStatic, RecordedPose earlier)
+            internal RecordedPose(Pose pose, bool isStatic)
             {
-                Path = path;
                 Pose = pose;
                 IsStatic = isStatic;
-                Earlier = earlier;
             }
 
-            internal string Path { get; }
             internal Pose Pose { get; }
             internal bool IsStatic { get; }
-
-            /// <summary>What counts if this pose is not written after all.</summary>
-            internal RecordedPose Earlier { get; set; }
         }
 
         private readonly struct PublishedObject
