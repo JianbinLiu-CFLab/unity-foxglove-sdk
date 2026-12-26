@@ -755,7 +755,7 @@ namespace Unity.FoxgloveSDK.Components
             }
         }
 
-        private static bool TryReadVarint(byte[] payload, ref int position, out ulong value)
+        internal static bool TryReadVarint(byte[] payload, ref int position, out ulong value)
         {
             value = 0;
             for (var shift = 0; shift < 64; shift += 7)

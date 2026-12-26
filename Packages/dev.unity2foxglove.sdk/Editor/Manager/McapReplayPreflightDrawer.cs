@@ -386,7 +386,7 @@ namespace Unity.FoxgloveSDK.Editor
             try
             {
                 var index = JObject.Parse(File.ReadAllText(indexPath));
-                var hash = index["foxRun"]?["globalManifestHash"]?.ToString() ?? string.Empty;
+                var hash = (index["terun"] ?? index[TerunContractIdentity.OldSidecarSection])?["globalManifestHash"]?.ToString() ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(hash))
                     warnings.Add("Recorded FoxRun hash is missing from schema-evidence.json.");
                 hash = hash.Trim();

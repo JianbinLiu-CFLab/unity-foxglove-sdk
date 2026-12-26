@@ -15,7 +15,7 @@ namespace Unity.FoxgloveSDK.Editor
 {
     public static class FoxRunProtobufContractBuilder
     {
-        private const string PackageName = "unity2foxglove.foxrun";
+        private const string PackageName = "terun";
 
         /// <summary>
         /// Resolves the fully-qualified root message name stored in a Foxglove
@@ -43,7 +43,7 @@ namespace Unity.FoxgloveSDK.Editor
             var message = new DescriptorProto { Name = messageName };
             var file = new FileDescriptorProto
             {
-                Name = "foxrun/" + messageName + ".proto",
+                Name = PackageName + "/" + messageName + ".proto",
                 Package = PackageName,
                 Syntax = "proto3"
             };
@@ -172,7 +172,9 @@ namespace Unity.FoxgloveSDK.Editor
         {
             return (declaringType ?? string.Empty) + "|"
                    + (topic ?? string.Empty) + "|"
-                   + ResolveMessageFullName(schemaName, declaringType, topic) + "|"
+                   + TerunContractIdentity.SchemaName(
+                       ResolveMessageFullName(schemaName, declaringType, topic),
+                       FoxRunGenerationDescriptorConstants.ProtobufEncoding) + "|"
                    + (memberName ?? string.Empty);
         }
 

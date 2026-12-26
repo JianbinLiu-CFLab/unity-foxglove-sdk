@@ -40,6 +40,7 @@
     <Compile Include="..\Shared\FoxRunDescriptor\FoxRunGenerationModel.cs" LinkBase="Shared/FoxRunDescriptor" />
     <Compile Include="..\Shared\FoxRunDescriptor\FoxRunGenerationModelValidator.cs" LinkBase="Shared/FoxRunDescriptor" />
     <Compile Include="..\Shared\FoxRunDescriptor\FoxRunProtobufContractBuilder.cs" LinkBase="Shared/FoxRunDescriptor" />
+    <Compile Include="..\Shared\FoxRunManifest\TerunContractIdentity.cs" LinkBase="Shared/FoxRunManifest" />
     <Compile Include="..\Shared\FoxRunDescriptor\FoxRunProtobufFieldNumber.cs" LinkBase="Shared/FoxRunDescriptor" />
     <Compile Include="..\Shared\FoxRunDescriptor\FoxRunTypeShape.cs" LinkBase="Shared/FoxRunDescriptor" />
     <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />

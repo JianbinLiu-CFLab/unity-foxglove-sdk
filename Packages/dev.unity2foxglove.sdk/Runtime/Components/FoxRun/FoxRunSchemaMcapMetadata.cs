@@ -307,7 +307,7 @@ namespace Unity.FoxgloveSDK.Components
     /// </summary>
     public static class FoxRunSchemaMcapMetadata
     {
-        public const string MetadataName = "unity2foxglove.foxrun.schema";
+        public const string MetadataName = "terun.schema";
         public const int SchemaMetadataVersion = 4;
 
         public static bool TryCreateJson(FoxRunSchemaManifestInfo manifest, out string json)
@@ -413,6 +413,12 @@ namespace Unity.FoxgloveSDK.Components
             {
                 error = "manifestHash is missing";
                 return false;
+            }
+
+            foreach (var contract in record.Contracts ?? Enumerable.Empty<FoxRunSchemaMcapContractMetadata>())
+            {
+                if (contract != null)
+                    contract.SchemaName = OldRecordingSchemas.CurrentSchemaName(contract.SchemaName, contract.Encoding);
             }
 
             if (record.Contracts == null)

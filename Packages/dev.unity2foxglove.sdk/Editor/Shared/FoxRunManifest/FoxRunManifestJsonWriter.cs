@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.Editor
             sb.Append(',');
             AppendPropertyName(sb, "sections");
             sb.Append('{');
-            AppendPropertyName(sb, "foxrun");
+            AppendPropertyName(sb, "terun");
             WriteFoxRunSection(sb, manifest.Sections.FoxRun, includeHash: true);
             if (manifest.ManifestVersion >= 2)
             {
@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.Editor
             AppendString(sb, declaringType);
             sb.Append(',');
             AppendPropertyName(sb, "schemaName");
-            AppendString(sb, schemaName);
+            AppendString(sb, TerunContractIdentity.SchemaName(schemaName, encoding));
             sb.Append(',');
             AppendPropertyName(sb, "logicalSchemaName");
             AppendString(sb, logicalSchemaName);
@@ -122,11 +122,11 @@ namespace Unity.FoxgloveSDK.Editor
                 sb,
                 publishAvailable,
                 subscribeAvailable,
-                unavailableDiagnosticId,
+                TerunContractIdentity.DiagnosticId(unavailableDiagnosticId),
                 unavailableReason,
-                publishUnavailableDiagnosticId,
+                TerunContractIdentity.DiagnosticId(publishUnavailableDiagnosticId),
                 publishUnavailableReason,
-                subscribeUnavailableDiagnosticId,
+                TerunContractIdentity.DiagnosticId(subscribeUnavailableDiagnosticId),
                 subscribeUnavailableReason);
             sb.Append(',');
             if (!IsDefaultFlow(flow))
@@ -160,7 +160,7 @@ namespace Unity.FoxgloveSDK.Editor
             AppendString(sb, topic);
             sb.Append(',');
             AppendPropertyName(sb, "schemaName");
-            AppendString(sb, schemaName);
+            AppendString(sb, TerunContractIdentity.SchemaName(schemaName, encoding));
             sb.Append(',');
             AppendPropertyName(sb, "encoding");
             AppendString(sb, encoding);
@@ -199,7 +199,7 @@ namespace Unity.FoxgloveSDK.Editor
             var sb = new StringBuilder();
             sb.Append('{');
             AppendPropertyName(sb, "types");
-            WriteTypes(sb, types);
+            WriteTypes(sb, types, forIdentity: true);
             sb.Append('}');
             return sb.ToString();
         }
@@ -231,11 +231,11 @@ namespace Unity.FoxgloveSDK.Editor
             AppendString(sb, packageName);
             sb.Append(',');
             AppendPropertyName(sb, "generator");
-            WriteGenerator(sb, generator);
+            WriteGenerator(sb, new FoxRunManifestGenerator(TerunContractIdentity.Generator(generator.Name), generator.MajorVersion));
             sb.Append(',');
             AppendPropertyName(sb, "sections");
             sb.Append('{');
-            AppendPropertyName(sb, "foxrun");
+            AppendPropertyName(sb, TerunContractIdentity.SectionKey);
             AppendString(sb, foxRunSectionHash);
             if (manifestVersion >= 2 && subscriptionSectionHash != null)
             {
@@ -272,7 +272,7 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.Append(',');
             }
             AppendPropertyName(sb, "types");
-            WriteTypes(sb, section.Types);
+            WriteTypes(sb, section.Types, forIdentity: false);
             sb.Append('}');
         }
 
@@ -349,52 +349,54 @@ namespace Unity.FoxgloveSDK.Editor
             sb.Append('}');
         }
 
-        private static void WriteTypes(StringBuilder sb, IReadOnlyList<FoxRunManifestType> types)
+        private static void WriteTypes(StringBuilder sb, IReadOnlyList<FoxRunManifestType> types, bool forIdentity)
         {
             sb.Append('[');
             for (var i = 0; i < types.Count; i++)
             {
                 if (i > 0)
                     sb.Append(',');
-                WriteType(sb, types[i]);
+                WriteType(sb, types[i], forIdentity);
             }
             sb.Append(']');
         }
 
-        private static void WriteType(StringBuilder sb, FoxRunManifestType type)
+        private static void WriteType(StringBuilder sb, FoxRunManifestType type, bool forIdentity)
         {
             sb.Append('{');
             AppendPropertyName(sb, "declaringType");
             AppendString(sb, type.DeclaringType);
             sb.Append(',');
             AppendPropertyName(sb, "contracts");
-            WriteContracts(sb, type.Contracts);
+            WriteContracts(sb, type.Contracts, forIdentity);
             sb.Append('}');
         }
 
-        private static void WriteContracts(StringBuilder sb, IReadOnlyList<FoxRunManifestContract> contracts)
+        private static void WriteContracts(StringBuilder sb, IReadOnlyList<FoxRunManifestContract> contracts, bool forIdentity)
         {
             sb.Append('[');
             for (var i = 0; i < contracts.Count; i++)
             {
                 if (i > 0)
                     sb.Append(',');
-                WriteContract(sb, contracts[i]);
+                WriteContract(sb, contracts[i], forIdentity);
             }
             sb.Append(']');
         }
 
-        private static void WriteContract(StringBuilder sb, FoxRunManifestContract contract)
+        private static void WriteContract(StringBuilder sb, FoxRunManifestContract contract, bool forIdentity)
         {
+            string SchemaName(string name) => forIdentity ? TerunContractIdentity.SchemaName(name, contract.Encoding) : name;
+            string DiagnosticId(string id) => forIdentity ? TerunContractIdentity.DiagnosticId(id) : id;
             sb.Append('{');
             AppendPropertyName(sb, "topic");
             AppendString(sb, contract.Topic);
             sb.Append(',');
             AppendPropertyName(sb, "schemaName");
-            AppendString(sb, contract.SchemaName);
+            AppendString(sb, SchemaName(contract.SchemaName));
             sb.Append(',');
             AppendPropertyName(sb, "wireSchemaName");
-            AppendString(sb, contract.WireSchemaName);
+            AppendString(sb, SchemaName(contract.WireSchemaName));
             sb.Append(',');
             AppendPropertyName(sb, "logicalSchemaName");
             AppendString(sb, contract.LogicalSchemaName);
@@ -415,11 +417,11 @@ namespace Unity.FoxgloveSDK.Editor
                 sb,
                 contract.PublishAvailable,
                 contract.SubscribeAvailable,
-                contract.UnavailableDiagnosticId,
+                DiagnosticId(contract.UnavailableDiagnosticId),
                 contract.UnavailableReason,
-                contract.PublishUnavailableDiagnosticId,
+                DiagnosticId(contract.PublishUnavailableDiagnosticId),
                 contract.PublishUnavailableReason,
-                contract.SubscribeUnavailableDiagnosticId,
+                DiagnosticId(contract.SubscribeUnavailableDiagnosticId),
                 contract.SubscribeUnavailableReason);
             sb.Append(',');
             AppendPropertyName(sb, "contractHash");
