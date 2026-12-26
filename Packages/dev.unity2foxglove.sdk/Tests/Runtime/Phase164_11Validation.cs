@@ -25,21 +25,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyReplayEngineHotPathCaches()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var pendingQueue = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayPendingQueue.cs");
             var tick = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Tick(ulong nowNs)");
-            var sortPending = PhaseValidationSourceHelpers.SourceMethod(source, "private void SortPending");
-            var addPending = PhaseValidationSourceHelpers.SourceMethod(source, "private void AddPending");
-            var seek = PhaseValidationSourceHelpers.SourceMethod(source, "public void Seek");
-
+            // 164-11A-2 and 164-11A-3 source checks migrated to ManagerReplayAndTransportSecurityContractsTests.
             Check(!tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
                 "164-11A-1: default Tick avoids constructing a new message list");
-            Check(source.Contains("private readonly McapReplayPendingQueue _pending = new()", StringComparison.Ordinal)
-                  && addPending.Contains("=> _pending.Add(message)", StringComparison.Ordinal)
-                  && sortPending.Contains("=> _pending.Sort(CompareMessages)", StringComparison.Ordinal),
-                "164-11A-2: replay engine routes pending messages through the dirty-sort queue");
-            Check(seek.Contains("_pending.Clear()", StringComparison.Ordinal)
-                  && CountOccurrences(pendingQueue, "_isSorted = true") >= 3,
-                "164-11A-3: pending sorted state resets with seek and loaded-state cleanup");
         }
 
         private static void VerifyReplayControllerChannelContextCache()
@@ -85,42 +74,20 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             var readBody = PhaseValidationSourceHelpers.SourceMethod(source, "private string ReadBody");
-            var handle = PhaseValidationSourceHelpers.SourceMethod(source, "private void Handle");
-
-            Check(source.Contains("private static readonly byte[] AcceptedCursorResponseBytes", StringComparison.Ordinal)
-                  && handle.Contains("TryWrite(context, 202, AcceptedCursorResponseBytes, cors)", StringComparison.Ordinal),
-                "164-11D-1: cursor endpoint keeps cached accepted response bytes");
-            Check(readBody.Contains("var maxBodyBytes = generation.Options.MaxBodyBytes", StringComparison.Ordinal)
-                  && readBody.Contains("ArrayPool<byte>.Shared.Rent(maxBodyBytes + 1)", StringComparison.Ordinal)
-                  && readBody.Contains("ArrayPool<byte>.Shared.Return(buffer)", StringComparison.Ordinal)
-                  && !readBody.Contains("new char[maxBodyBytes + 1]", StringComparison.Ordinal),
-                "164-11D-2: cursor endpoint keeps request body reads on pooled byte buffers");
+            // 164-11D-1 and positive pooling checks in 164-11D-2 migrated to ManagerReplayAndTransportSecurityContractsTests.
+            Check(!readBody.Contains("new char[maxBodyBytes + 1]", StringComparison.Ordinal),
+                "164-11D-2: cursor endpoint keeps request body reads off char buffer allocations");
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 164-11E-2 migrated to ManagerReplayAndTransportSecurityContractsTests.
             Check(registry.Contains("\"--phase164-11\"", StringComparison.Ordinal), "164-11E-1: validation registry exposes Phase164-11");
-            Check(project.Contains("Phase164_11Validation.cs", StringComparison.Ordinal), "164-11E-2: runtime validation project compiles Phase164-11");
         }
 
         private static string Read(string relativePath)
             => PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
-
-        private static int CountOccurrences(string text, string value)
-        {
-            var count = 0;
-            var offset = 0;
-            while (true)
-            {
-                var index = text.IndexOf(value, offset, StringComparison.Ordinal);
-                if (index < 0)
-                    return count;
-                count++;
-                offset = index + value.Length;
-            }
-        }
 
         private static void Check(bool condition, string label)
         {

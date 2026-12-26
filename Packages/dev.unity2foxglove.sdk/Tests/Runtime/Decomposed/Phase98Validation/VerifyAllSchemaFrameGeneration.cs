@@ -73,37 +73,19 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyLegacySampleAndReleaseChecks()
         {
-            var phase17 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase17Validation.cs");
-            var validatePackage = ReadRepoText("Scripts/package/validate_unity_package.py");
-
-            Check(phase17.Contains("samples.Count == 3", StringComparison.Ordinal)
-                  && phase17.Contains("dev.unity2foxglove.ros2bridge", StringComparison.Ordinal)
-                  && phase17.Contains("bridgeSamples.Count == 1", StringComparison.Ordinal),
-                "98F-1: Phase17 validates the core and Bridge sample manifests separately");
-            Check(validatePackage.Contains("EXPECTED_SAMPLE_COUNT = len(EXPECTED_SAMPLES)")
-                  && validatePackage.Contains("check_ros2_bridge_package", StringComparison.Ordinal)
-                  && validatePackage.Contains("\"ROS2 Bridge Sample\"")
-                  && validatePackage.Contains("Samples~/Ros2BridgeSample"),
-                "98F-2: release validation checks the Bridge package sample separately");
+            // 98F-1 and 98F-2 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
         }
 
         private static void VerifyCliWiring()
         {
-            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var csproj = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("\"--phase98\"", StringComparison.Ordinal)
                   && registry.Contains("Phase98Validation.Validate", StringComparison.Ordinal),
                 "98G-1: Program dispatches --phase98");
-            Check(program.Contains("--phase98-sample-send-all") && program.Contains("RunPhase98SampleSendAll"),
-                "98G-2: Program dispatches all-schema sample sender");
-            Check(program.Contains("--phase98-live"),
-                "98G-3: Program dispatches live sample evidence with explicit overrides");
+            // 98G-2, 98G-3, 98G-5 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
             Check(registry.Contains("Phase98Validation.Validate", StringComparison.Ordinal),
                 "98G-4: full validation includes Phase98");
-            Check(csproj.Contains("Phase98Validation.cs"),
-                "98G-5: Phase98 validation is included in test project");
         }
 
         private static List<Ros2BridgeFrame> BuildAllSchemaFrames()

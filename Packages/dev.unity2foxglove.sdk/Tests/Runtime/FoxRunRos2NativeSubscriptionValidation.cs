@@ -304,9 +304,9 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!diagnostics.Contains("PublishAndSubscribe diagnostics", StringComparison.Ordinal),
                 "core FoxRun diagnostics retain only neutral publish, subscribe, and cross-direction ranges");
 
+            // Positive FOXR2F diagnostics and unshipped ledger checks migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
             var expected = subscribe.Concat(infrastructure).ToArray();
             Check(expected.All(pair => HasDiagnosticDescriptorId(diagnostics, pair.Key, pair.Value))
-                  && expected.All(pair => unshipped.Contains(pair.Value + " | FoxRun |", StringComparison.Ordinal))
                   && !diagnostics.Contains("IgnoredSubscribePolicy", StringComparison.Ordinal)
                   && HasReservedBeforeReleaseRow(
                       unshipped,
@@ -340,18 +340,10 @@ namespace Unity.FoxgloveSDK.Tests
                       unshipped,
                       "FOXRUN601",
                       "Retired before release with the removed Unless declaration and remains permanently reserved.")
-                  && unshipped.Contains(
-                      "FOXRUN204, FOXRUN207-FOXRUN212, FOXRUN402, FOXRUN606-FOXRUN608, and FOXRUN611-FOXRUN615 are retired before release with the removed closed transport model and remain permanently reserved.",
-                      StringComparison.Ordinal)
                   && retiredClosedTransport.All(id =>
                       !diagnostics.Contains(id, StringComparison.Ordinal))
-                  && r2fuOwned.All(id =>
-                      r2fuDiagnostics.Contains(id, StringComparison.Ordinal)
-                      && r2fuUnshipped.Contains(
-                          id + " | FoxRun.R2FU |",
-                          StringComparison.Ordinal))
                   && !r2fuUnshipped.Contains("FOXRUN", StringComparison.Ordinal),
-                "core reserves removed ROS diagnostics while the R2FU analyzer owns executable FOXR2F diagnostics");
+                "core reserves removed ROS diagnostics while R2FU unshipped release notes exclude FOXRUN");
         }
     }
 }

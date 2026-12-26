@@ -28,21 +28,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyContractModelAndDescriptorBuilder()
         {
-            var attributes = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs");
-
-            Check(attributes.Contains("FoxRunEncoding Encoding", StringComparison.Ordinal)
-                  && attributes.Contains("ProtobufFieldNumber", StringComparison.Ordinal),
-                "175A-1: FoxRun attributes expose encoding and field-number overrides");
+            // 175A-1 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
         }
 
         private static void VerifyLiveTransportRemainsJsonOnly()
         {
-            var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
-            var publishEmitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
-
-            Check(hub.Contains("_router.Dispatch", StringComparison.Ordinal)
-                  && publishEmitter.Contains("PublishFoxRunJsonBytes", StringComparison.Ordinal),
-                "175A-4: the input hub routes dispatch and the emitter publishes JSON bytes");
+            // 175A-4 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()

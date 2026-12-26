@@ -44,23 +44,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ReplayAdapterDoesNotReclassifyManagerNonPose()
         {
-            var source = ReadRepoText(AdapterPath);
-            var resolveBehavior = ExtractMethodBody(source, "private ReplayChannelBehavior ResolveBehavior");
-
-            Check(Ordered(resolveBehavior,
-                    "behavior == ReplayChannelBehavior.NonPose",
-                    "return behavior;")
-                  && Ordered(resolveBehavior,
-                    "return behavior;",
-                    "ReplayChannelBehaviorClassifier.ClassifyJsonObject"),
-                "140-5B-1: manager NonPose classification is final before JSON shape heuristics");
+            // 140-5B-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static void ReplayAdapterCachesLookupMissesAndEvictsStaleTransforms()
         {
             var source = ReadRepoText(AdapterPath);
-            var resolveFrame = ExtractMethodBody(source, "private Transform ResolveFrame");
-            var resolveEntity = ExtractMethodBody(source, "private Transform ResolveEntity");
+            var resolveFrame = PhaseValidationSourceHelpers.SourceMethod(source, "private Transform ResolveFrame");
+            var resolveEntity = PhaseValidationSourceHelpers.SourceMethod(source, "private Transform ResolveEntity");
 
             Check(resolveFrame.Contains("!_missedFrames.Contains(childFrameId)", StringComparison.Ordinal)
                   && resolveEntity.Contains("!_missedEntities.Contains(entityId)", StringComparison.Ordinal),
@@ -84,38 +75,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(!source.Contains("type.FullName +", StringComparison.Ordinal),
                 "140-5E-3: property reflection cache uses a non-allocating value key");
-        }
-
-        private static string ExtractMethodBody(string source, string signaturePrefix)
-        {
-            var signatureIndex = source.IndexOf(signaturePrefix, StringComparison.Ordinal);
-            if (signatureIndex < 0)
-                return string.Empty;
-            var braceIndex = source.IndexOf('{', signatureIndex);
-            if (braceIndex < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = braceIndex; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(braceIndex, i - braceIndex + 1);
-                }
-            }
-
-            return string.Empty;
-        }
-
-        private static bool Ordered(string source, string first, string second)
-        {
-            var firstIndex = source.IndexOf(first, StringComparison.Ordinal);
-            var secondIndex = source.IndexOf(second, StringComparison.Ordinal);
-            return firstIndex >= 0 && secondIndex > firstIndex;
         }
 
         private static string ReadRepoText(string relativePath)

@@ -114,6 +114,7 @@ namespace Unity.RerunSDK.Unity.Publishers
             BuildWorldPoints();
             if (_worldPoints.Count == 0)
             {
+                if (!_hasPublishedScan) DoNotCountThisAttempt();
                 // Remove the last scan from the Viewer.
                 if (_hasPublishedScan && _publishPoints)
                     manager.LogPoints3D(entityPath, _worldPoints, _colors, _radii);

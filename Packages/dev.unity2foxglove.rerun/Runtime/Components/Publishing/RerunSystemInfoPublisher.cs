@@ -55,19 +55,19 @@ namespace Unity.RerunSDK.Unity.Publishers
             if (_describedRecording != manager.RunningSession)
             {
                 _describedRecording = manager.RunningSession;
-                manager.LogText(entityPath + "/info", DescribeDevice());
+                manager.LogText(RerunEntityPath.Child(entityPath, "info"), DescribeDevice());
             }
 
             MeasureFrameTime();
             if (_frameTimeMs > 0)
             {
-                manager.LogScalar(entityPath + "/fps", 1000.0 / _frameTimeMs);
-                manager.LogScalar(entityPath + "/frame_time_ms", _frameTimeMs);
+                manager.LogScalar(RerunEntityPath.Child(entityPath, "fps"), 1000.0 / _frameTimeMs);
+                manager.LogScalar(RerunEntityPath.Child(entityPath, "frame_time_ms"), _frameTimeMs);
             }
-            LogMegabytes(manager, entityPath + "/gc_memory_mb", GC.GetTotalMemory(false));
-            LogMegabytes(manager, entityPath + "/mono_used_mb", Profiler.GetMonoUsedSizeLong());
-            LogMegabytes(manager, entityPath + "/allocated_mb", Profiler.GetTotalAllocatedMemoryLong());
-            LogMegabytes(manager, entityPath + "/reserved_mb", Profiler.GetTotalReservedMemoryLong());
+            LogMegabytes(manager, RerunEntityPath.Child(entityPath, "gc_memory_mb"), GC.GetTotalMemory(false));
+            LogMegabytes(manager, RerunEntityPath.Child(entityPath, "mono_used_mb"), Profiler.GetMonoUsedSizeLong());
+            LogMegabytes(manager, RerunEntityPath.Child(entityPath, "allocated_mb"), Profiler.GetTotalAllocatedMemoryLong());
+            LogMegabytes(manager, RerunEntityPath.Child(entityPath, "reserved_mb"), Profiler.GetTotalReservedMemoryLong());
         }
 
         /// The average since the last publish says more than the single frame it falls into.

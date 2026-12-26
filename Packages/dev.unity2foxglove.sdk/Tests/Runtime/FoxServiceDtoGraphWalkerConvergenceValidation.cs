@@ -138,11 +138,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 141F-13 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("FoxServiceDtoGraphWalkerConvergenceValidation.cs", StringComparison.Ordinal),
-                "141F-13: runtime test project includes graph walker convergence validation");
             Check(registry.Contains("--phase141f", StringComparison.Ordinal)
                   && registry.Contains("FoxServiceDtoGraphWalkerConvergenceValidation.Validate", StringComparison.Ordinal),
                 "141F-14: validation registry wires --phase141f");

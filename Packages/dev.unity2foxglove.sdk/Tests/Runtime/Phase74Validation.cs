@@ -145,21 +145,21 @@ namespace Unity.FoxgloveSDK.Tests
                 "74C-4: FFmpeg stdin/stdout/stderr are redirected");
 
             var command = psi.FileName + " " + psi.Arguments;
-            CheckContains(command, "-f rawvideo", "74C-5: command declares rawvideo input");
-            CheckContains(command, "-pix_fmt rgb24", "74C-6: command declares rgb24 input");
-            CheckContains(command, "-s 320x240", "74C-7: command uses configured size");
-            CheckContains(command, "-r 24", "74C-8: command uses configured frame rate");
-            CheckContains(command, "-c:v libx264", "74C-9: command uses libx264");
-            CheckContains(command, "-tune zerolatency", "74C-10: command requests zerolatency tuning");
-            CheckContains(command, "-vf vflip", "74C-11: command flips Unity readback rows for Foxglove video display");
-            CheckContains(command, "-bf 0", "74C-12: command disables B frames");
-            CheckContains(command, "-g 24", "74C-13: command uses configured keyframe interval");
-            CheckContains(command, "-b:v 1200k", "74C-14: command uses configured bitrate");
-            CheckContains(command, "aud=1", "74C-15: command emits AUD NAL units");
-            CheckContains(command, "repeat-headers=1", "74C-16: command repeats SPS/PPS headers");
-            CheckContains(command, "bframes=0", "74C-17: command disables x264 B frames");
-            CheckContains(command, "-f mpegts", "74C-18: command outputs PTS-bearing MPEG-TS");
-            CheckContains(command, "pipe:1", "74C-19: command writes Annex B stream to stdout");
+            Check(command.Contains("-f rawvideo"), "74C-5: command declares rawvideo input");
+            Check(command.Contains("-pix_fmt rgb24"), "74C-6: command declares rgb24 input");
+            Check(command.Contains("-s 320x240"), "74C-7: command uses configured size");
+            Check(command.Contains("-r 24"), "74C-8: command uses configured frame rate");
+            Check(command.Contains("-c:v libx264"), "74C-9: command uses libx264");
+            Check(command.Contains("-tune zerolatency"), "74C-10: command requests zerolatency tuning");
+            Check(command.Contains("-vf vflip"), "74C-11: command flips Unity readback rows for Foxglove video display");
+            Check(command.Contains("-bf 0"), "74C-12: command disables B frames");
+            Check(command.Contains("-g 24"), "74C-13: command uses configured keyframe interval");
+            Check(command.Contains("-b:v 1200k"), "74C-14: command uses configured bitrate");
+            Check(command.Contains("aud=1"), "74C-15: command emits AUD NAL units");
+            Check(command.Contains("repeat-headers=1"), "74C-16: command repeats SPS/PPS headers");
+            Check(command.Contains("bframes=0"), "74C-17: command disables x264 B frames");
+            Check(command.Contains("-f mpegts"), "74C-18: command outputs PTS-bearing MPEG-TS");
+            Check(command.Contains("pipe:1"), "74C-19: command writes Annex B stream to stdout");
 
             var sidecarType = Type.GetType("Foxglove.Schemas.Video.FfmpegH264EncoderSidecar, FoxgloveSdk.Tests");
             Check(sidecarType != null, "74C-20: FfmpegH264EncoderSidecar type exists");
@@ -174,34 +174,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPublisherSource()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
+            // 74D-3..74D-13 source checks migrated to CameraVideoAndPointCloudContractsTests.
             Check(!string.IsNullOrEmpty(source), "74D-1: FoxgloveCompressedVideoCameraPublisher source exists");
-            Check(source.Contains("SchemaName => \"foxglove.CompressedVideo\""),
-                "74D-3: publisher schema is foxglove.CompressedVideo");
-            Check(source.Contains("_topic = \"/unity/camera/video\""),
-                "74D-4: publisher defaults topic to /unity/camera/video");
-            Check(source.Contains("SupportsJsonEncoding => false"),
-                "74D-5: publisher is protobuf-only");
-            Check(source.Contains("SupportsProtobufEncoding => true"),
-                "74D-6: publisher supports protobuf");
-            Check(source.Contains("_maxPendingReadbacks = 1"),
-                "74D-7: publisher defaults to one pending readback");
-
-            var update = Slice(source, "private void LateUpdate()", "private void OnReadbackComplete");
-            CheckOrdered(update, "ShouldPublishNow()", "ShouldPreparePublishPayload()", "74D-8: publisher applies Phase 73 demand preflight after cadence");
-            CheckOrdered(update, "ShouldPreparePublishPayload()", "_captureCam.Render()", "74D-9: publisher demand preflights before camera render");
-            CheckOrdered(update, "ShouldPreparePublishPayload()", "AsyncGPUReadback.Request", "74D-10: publisher demand preflights before GPU readback");
-            CheckOrdered(update, "DrainEncodedAccessUnits()", "ShouldPublishNow()", "74D-11: publisher drains encoded access units before capture scheduling");
-
-            Check(source.Contains("CameraCompressedVideoBuilder.Serialize"),
-                "74D-12: publisher serializes CompressedVideo payloads through builder");
-            Check(source.Contains("PublishProto(payload, unixNs)") || source.Contains("PublishProto(payload, timestampNs)"),
-                "74D-13: publisher uses inherited PublishProto helper");
             Check(!source.Contains("_manager.PublishProto"),
                 "74D-14: publisher does not bypass publisher base publish helper");
         }
-
-        private static void CheckContains(string text, string pattern, string name)
-            => Check(text.Contains(pattern), name);
 
         private static string GetStaticStringField(Type type, string name)
             => type.GetField(name, BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as string;
@@ -268,26 +245,6 @@ namespace Unity.FoxgloveSDK.Tests
                 offset += chunk.Length;
             }
             return result;
-        }
-
-        private static void CheckOrdered(string text, string before, string after, string name)
-        {
-            Check(IndexOf(text, before) >= 0 && IndexOf(text, after) >= 0 && IndexOf(text, before) < IndexOf(text, after), name);
-        }
-
-        private static int IndexOf(string text, string pattern)
-            => text.IndexOf(pattern, StringComparison.Ordinal);
-
-        private static string Slice(string text, string start, string end)
-        {
-            var startIndex = text.IndexOf(start, StringComparison.Ordinal);
-            if (startIndex < 0)
-                return string.Empty;
-
-            var endIndex = text.IndexOf(end, startIndex + start.Length, StringComparison.Ordinal);
-            return endIndex < 0
-                ? text.Substring(startIndex)
-                : text.Substring(startIndex, endIndex - startIndex);
         }
 
         private static void Check(bool condition, string name)

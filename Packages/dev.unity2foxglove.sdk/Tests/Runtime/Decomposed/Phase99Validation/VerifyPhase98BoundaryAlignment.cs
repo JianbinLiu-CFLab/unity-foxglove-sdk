@@ -27,13 +27,7 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyPhase98BoundaryAlignment()
         {
-            var phase98 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs");
-            Check(phase98.Contains("RequiredProductTopics") && phase98.Contains("OptionalDracoTopic"),
-                "99E-1: Phase98 separates required topics from optional Draco");
-            Check(phase98.Contains("ProductTopics")
-                  && phase98.Contains("AllSchema")
-                  && phase98.Contains("SentFrames"),
-                "99E-2: Phase98 live evidence exposes product topics and all-schema evidence");
+            // 99E-1 and 99E-2 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
 
             var sampleReadme = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md");
             var requiredTopics = new[]
@@ -53,21 +47,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCliWiring()
         {
-            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var csproj = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("\"--phase99\"", StringComparison.Ordinal)
                   && registry.Contains("Phase99Validation.Validate", StringComparison.Ordinal),
                 "99F-1: Program dispatches --phase99");
-            Check(program.Contains("--phase99-live")
-                  && program.Contains("--evidence-dir")
-                  && program.Contains("RunPhase99Live"),
-                "99F-2: Program dispatches --phase99-live evidence report");
+            // 99F-2 and 99F-4 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
             Check(registry.Contains("Phase99Validation.Validate", StringComparison.Ordinal),
                 "99F-3: full validation includes Phase99");
-            Check(csproj.Contains("Phase99Validation.cs"),
-                "99F-4: Phase99 validation is included in test project");
         }
 
         /// <summary>

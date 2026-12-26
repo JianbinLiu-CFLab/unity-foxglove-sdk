@@ -80,6 +80,7 @@ class BumpRerunVersionTests(unittest.TestCase):
             ("older version", ("0.3.9",), None, None),
             ("smaller than two digits", ("0.10.0",), 0, '{"version": "0.11.0"}'),
             ("not a version", ("0.5",), None, None),
+            ("leading zero", ("0.05.0",), None, None),
             ("not a date", ("0.5.0", "--date", "15.01.2027"), None, None),
             ("nothing to release", ("0.5.0",), 2, empty),
             ("no unreleased notes", ("0.5.0",), 2, CHANGELOG.replace("## Unreleased", "## Next")),

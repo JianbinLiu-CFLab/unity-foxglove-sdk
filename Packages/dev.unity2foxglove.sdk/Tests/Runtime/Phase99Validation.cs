@@ -286,22 +286,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEvidenceInventory()
         {
-            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             foreach (var phaseCommand in PhaseCommands)
                 Check(registry.Contains("\"" + phaseCommand + "\"", StringComparison.Ordinal),
                     "99C-1: Program exposes " + phaseCommand);
 
-            Check(program.Contains("--phase91-ros2-cdr-mcap")
-                  && program.Contains("--phase92-ros2-product-mcap")
-                  && program.Contains("--phase93-ros2-full-mcap"),
-                "99C-2: MCAP evidence commands remain available");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs")
-                    .Contains("--phase98-live"),
-                "99C-3: Phase98 live evidence path is documented in validation source");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs")
-                    .Contains("deferred_to_phase99_manual_gate"),
-                "99C-4: Phase98 honestly defers ROS2 graph observation to Phase99");
+            // 99C-2, 99C-3, 99C-4 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
         }
 
         private static void VerifyPackageAndDocsHygiene()
@@ -342,13 +332,7 @@ namespace Unity.FoxgloveSDK.Tests
                   == "Samples~/Ros2BridgeSample",
                 "99D-1: the optional Bridge package, not the ROS-free SDK, owns the Bridge identity, sole SDK dependency, and sample declaration");
 
-            var releaseValidation = ReadRepoText("Scripts/package/validate_unity_package.py");
-            Check(releaseValidation.Contains("EXPECTED_SAMPLE_COUNT = len(EXPECTED_SAMPLES)")
-                  && releaseValidation.Contains("ROS2_BRIDGE_PACKAGE")
-                  && releaseValidation.Contains("\"ROS2 Bridge package identity\"")
-                  && releaseValidation.Contains("\"ROS2 Bridge dependency boundary\"")
-                  && releaseValidation.Contains("\"ROS2 Bridge sample declaration\""),
-                "99D-2: release validation checks SDK samples and the optional Bridge package boundary independently");
+            // 99D-2 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
 
             var docsIndex = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/README.md");
             var bridgeGuide = ReadRepoText(

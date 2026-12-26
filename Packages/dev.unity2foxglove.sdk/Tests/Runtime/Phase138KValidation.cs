@@ -69,9 +69,7 @@ namespace Unity.FoxgloveSDK.Tests
                 Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs"),
                 "public CameraVideoSubmitResult SubmitVideoFrame");
 
-            Check(method.Contains("var captureWidth = identity.Width", StringComparison.Ordinal)
-                  && method.Contains("var captureHeight = identity.Height", StringComparison.Ordinal),
-                "138K-2A: video conversion dimensions come from captured readback size");
+            // 138K-2A migrated to SensorLidarCameraAndImuBridgeContractsTests.
             Check(!method.Contains("Math.Max(1, _width)", StringComparison.Ordinal)
                   && !method.Contains("Math.Max(1, _height)", StringComparison.Ordinal),
                 "138K-2B: video submission does not use mutable Inspector dimensions after readback");
@@ -111,21 +109,17 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CameraPublisherSurfacesVideoDiagnostics()
         {
             var root = CSharpSyntaxTree.ParseText(ReadCameraPublisherPartials()).GetRoot();
-            var diagnostics = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
 
             var hasDiagnosticsField = root.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Any(f => f.Declaration.Type.ToString() == "CameraPublishDiagnostics"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_diagnostics"));
-            Check(hasDiagnosticsField
-                  && diagnostics.Contains("[Foxglove][VideoDiag]", StringComparison.Ordinal),
-                "138K-4A: video path exposes VideoDiag logs");
+            // Diagnostics string checks in 138K-4A/4B migrated to SensorLidarCameraAndImuBridgeContractsTests.
+            Check(hasDiagnosticsField,
+                "138K-4A: camera publisher holds CameraPublishDiagnostics field");
             var callsEmitVideoDiag = root.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("EmitVideoDiagnosticsIfNeeded()")));
-            Check(callsEmitVideoDiag
-                  && diagnostics.Contains("dimensionMismatch", StringComparison.Ordinal)
-                  && diagnostics.Contains("videoSubmitMs", StringComparison.Ordinal)
-                  && diagnostics.Contains("videoDrainMs", StringComparison.Ordinal),
-                "138K-4B: VideoDiag reports dimension, submit, and drain evidence");
+            Check(callsEmitVideoDiag,
+                "138K-4B: camera publisher calls EmitVideoDiagnosticsIfNeeded");
         }
 
         private static void VideoSidecarsCarryCaptureTimestamps()

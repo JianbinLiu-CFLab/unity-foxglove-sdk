@@ -228,20 +228,12 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(!manager.Contains("Ros2Bridge"),
                 "95E-1: extracted Bridge Provider owns bridge settings and runtime");
-            var demandStart = managerProviders.IndexOf(
-                "public bool HasOrdinaryTransportDemand",
-                StringComparison.Ordinal);
-            var demandEnd = demandStart < 0
-                ? -1
-                : managerProviders.IndexOf(
-                    "public FoxRunOrdinaryTransportFanoutResult",
-                    demandStart,
-                    StringComparison.Ordinal);
-            var demandSource = demandStart >= 0 && demandEnd > demandStart
-                ? managerProviders.Substring(demandStart, demandEnd - demandStart)
-                : string.Empty;
-            Check(demandStart >= 0
-                  && demandEnd > demandStart
+            var parsedProviders = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(managerProviders).GetRoot();
+            var demandProp = System.Linq.Enumerable.FirstOrDefault(
+                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.PropertyDeclarationSyntax>(parsedProviders.DescendantNodes()),
+                p => p.Identifier.ValueText == "HasOrdinaryTransportDemand");
+            var demandSource = demandProp?.ToFullString() ?? string.Empty;
+            Check(demandProp != null
                   && !demandSource.Contains("IsRunning"),
                 "95E-3: frozen Provider demand is independent of WebSocket runtime state");
             Check(!publisherBase.Contains("_ros2BridgeOutput"),

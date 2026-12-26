@@ -234,18 +234,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ValidationRobustnessContracts()
         {
-            var p134_2 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_2Validation.cs", null);
-            var getWireInit = RequireLocalInitializer(p134_2, "getWireIndex");
-            Assert.True(IsOrdinalIndexOfCall(getWireInit, "parameterStore", "GetWireParameters", null));
-            var lockInit = Assert.IsType<ConditionalExpressionSyntax>(RequireLocalInitializer(p134_2, "lockIndex"));
-            Assert.True(IsNonNegativeCheck(lockInit.Condition, "getWireIndex"));
-            Assert.True(IsOrdinalIndexOfCall(lockInit.WhenTrue, "parameterStore", "lock (_lock)", "getWireIndex"));
-            Assert.True(IsMinusOne(lockInit.WhenFalse));
-            Assert.Contains(p134_2.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.LogicalAndExpression)
-                    && IsNonNegativeCheck(b.Left, "foreachIndex")
-                    && IsNonNegativeCheck(b.Right, "lockIndex"));
-
             var p134_14 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_14Validation.cs", null);
             var tryEncodeInit = Assert.IsType<ConditionalExpressionSyntax>(RequireLocalInitializer(p134_14, "tryEncodeIndex"));
             Assert.True(tryEncodeInit.Condition is BinaryExpressionSyntax notNull

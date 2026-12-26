@@ -77,6 +77,22 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void PublishersOnOtherObjectsAreExplainedToo()
+        {
+            var other = new GameObject("Settings");
+            try
+            {
+                other.AddComponent<RerunTransformPublisher>().Target = _base.transform;
+                var tool = _tool.AddComponent<RerunTransformPublisher>();
+                StringAssert.Contains("'Base' publishes its pose too", WarningsOf(tool));
+            }
+            finally
+            {
+                Object.DestroyImmediate(other);
+            }
+        }
+
+        [Test]
         public void LocalPoseNeedsAPublishedParent()
         {
             _base.AddComponent<RerunTransformPublisher>();
