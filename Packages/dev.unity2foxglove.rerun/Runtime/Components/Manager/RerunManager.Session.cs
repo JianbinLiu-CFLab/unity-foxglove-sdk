@@ -65,7 +65,6 @@ namespace Unity.RerunSDK.Unity
             Poses.Clear();
             try
             {
-                MigrateLegacyOutputPath();
                 _session = new RerunOutputSession(CreateSessionOptions());
                 _sessionOpen = IsRecording;
                 if (!_sessionOpen)
