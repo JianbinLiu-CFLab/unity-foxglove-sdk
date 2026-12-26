@@ -37,6 +37,7 @@
     <Compile Include="../../../Runtime/Core/RerunOutputDiagnostics.cs" Link="Core/RerunOutputDiagnostics.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.cs" Link="Core/RerunOutputSession.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.Rows.cs" Link="Core/RerunOutputSession.Rows.cs" />
+    <Compile Include="../../../Runtime/Core/RerunOutputSession.Reservations.cs" Link="Core/RerunOutputSession.Reservations.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.Worker.cs" Link="Core/RerunOutputSession.Worker.cs" />
     <Compile Include="../../../Runtime/Core/RerunPoint3DValue.cs" Link="Core/RerunPoint3DValue.cs" />
     <Compile Include="../../../Runtime/Core/RerunBackgroundRows.cs" Link="Core/RerunBackgroundRows.cs" />

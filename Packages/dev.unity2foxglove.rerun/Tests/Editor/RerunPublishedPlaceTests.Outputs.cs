@@ -46,7 +46,7 @@ namespace Unity.RerunSDK.Editor.Tests
             public void Shutdown() => _file.Shutdown();
         }
 
-        /// <summary>Lets the Manager record into a file with room for four rows until the disk is released.</summary>
+        /// <summary>Lets the Manager record into a file with room for eight rows until the disk is released.</summary>
         private string RecordOnAStalledDisk(Action<RerunOutputSession, ManualResetEventSlim> publish, RerunGrpcClient viewer = null)
         {
             var output = typeof(RerunManager).GetField("_session", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -57,7 +57,7 @@ namespace Unity.RerunSDK.Editor.Tests
                 RrdPath = Path.Combine(PlaceFolder, "stalled.rrd"),
                 RecordingCompression = RerunRecordingCompression.None,
                 OutputMode = viewer == null ? RerunOutputMode.FileOnly : RerunOutputMode.FileAndLive,
-                MaximumQueueMessages = 4
+                MaximumQueueMessages = 8
             }, file => new StalledFile(file, released), viewer);
             output.SetValue(_placeRecorder, stalled);
             try
@@ -110,6 +110,61 @@ namespace Unity.RerunSDK.Editor.Tests
 
             var poses = RerunRecordedPoses.In(file);
             foreach (var part in new[] { _cart, _mast, _sensor }) RerunRecordedPoses.AssertEndsUpAt(poses, part);
+        }
+
+        [Test]
+        public void AHierarchyThatDoesNotFitIsLeftOutAsAWhole()
+        {
+            for (var i = 0; i < 12; i++) PlacedBelow(_mast, "Limb" + i, new Vector3(i, 0, 1), new Vector3(0, i, 0));
+            var robot = PlacePublisher<RerunTransformPublisher>(_cart);
+            robot.IncludeChildren = true;
+            var cloud = PlacePublisher<RerunPointCloudPublisher>(_sensor);
+            cloud.EntityPath = "world/Cart/Mast/cloud";
+            var seen = new[] { new Vector3(1, 2, 3), new Vector3(-7, 0.5f, 20) };
+
+            var file = RecordOnAStalledDisk((session, released) =>
+            {
+                robot.PublishOnce();
+                Assert.IsTrue(BackgroundRowsOf(robot).WaitForAll(5000));
+                Assert.AreEqual((0, 15L, 15L),
+                    (session.Diagnostics.QueueDepth, session.Diagnostics.Dropped, session.LiveAccepted));
+                CollectionAssert.AreEqual(new[] { RerunOutputs.File, RerunOutputs.Live },
+                    _placeRecorder.Poses.PlacesOf(cloud.EntityPath).Select(place => place.To));
+                cloud.PublishPoints(seen);
+                Assert.IsTrue(BackgroundRowsOf(cloud).WaitForAll(5000));
+                ReleaseTheDisk(session, released);
+            }, RerunPointCloudTests.ViewerThatNeverAnswers(100));
+
+            var poses = RerunRecordedPoses.In(file);
+            Assert.IsEmpty(poses);
+            AssertPointsAt(seen, RerunRecordedRow.RowsIn(file), poses, cloud.EntityPath, "Points3D:positions");
+        }
+
+        [Test]
+        public void ATimelineThatGoesBackIsReportedOncePerRecording()
+        {
+            var reports = 0;
+            void Count(string text, string stack, LogType type)
+            {
+                if (type == LogType.Warning && text.Contains("timeline step went back")) reports++;
+            }
+
+            Application.logMessageReceived += Count;
+            try
+            {
+                foreach (var step in new[] { 3, 4, 4, 2, 1 }) _placeRecorder.SetTimeSequence("step", step);
+                Assert.AreEqual(1, reports);
+                _placeRecorder.StopRecording();
+                _placeRecorder.StartRecording();
+                _placeRecorder.SetTimeSequence("step", 0);
+                Assert.AreEqual(1, reports);
+                _placeRecorder.SetTimeSequence("step", -1);
+                Assert.AreEqual(2, reports);
+            }
+            finally
+            {
+                Application.logMessageReceived -= Count;
+            }
         }
 
         [Test]

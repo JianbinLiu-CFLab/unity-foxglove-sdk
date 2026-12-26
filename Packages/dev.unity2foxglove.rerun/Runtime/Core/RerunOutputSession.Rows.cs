@@ -6,15 +6,12 @@
 
 using System;
 using System.Collections.Generic;
-using System.Threading;
 using Unity.RerunSDK.Encoding;
 
 namespace Unity.RerunSDK.Core
 {
     public sealed partial class RerunOutputSession
     {
-        private const long PoseBytes = 1024;
-
         public bool WriteScalar(
             string entityPath,
             double value,
@@ -80,32 +77,13 @@ namespace Unity.RerunSDK.Core
             RerunTimelineSnapshot snapshot, string parentFrame)
             => WritePose(entityPath, tx, ty, tz, qx, qy, qz, qw, snapshot, parentFrame) != RerunOutputs.None;
 
-        /// <summary>
-        /// Asks the outputs to take small rows that are encoded later. An output that says yes takes them all, also if its
-        /// queue is full by then, so it is known now which poses it will have. Returns these outputs.
-        /// </summary>
-        internal RerunOutputs PromisePoses(int count)
-        {
-            lock (_queueGate)
-            {
-                var taken = !_accepting ? RerunOutputs.None
-                    : (FileFits(PoseBytes) ? RerunOutputs.File : RerunOutputs.None)
-                    | (_live?.CanAcceptPayloadSize(PoseBytes) == true ? RerunOutputs.Live : RerunOutputs.None);
-                for (var i = 0; HasLive && (taken & RerunOutputs.Live) == 0 && i < count; i++) RejectLive();
-                if (!HasFile || (taken & RerunOutputs.File) != 0) return taken;
-                Interlocked.Add(ref _dropped, count);
-                if (_accepting && !_fileFailed) _lastError = "Rerun output queue capacity was exceeded.";
-                return taken;
-            }
-        }
-
         /// <summary>Writes a pose and returns the outputs that took it.</summary>
         internal RerunOutputs WritePose(
             string entityPath,
             float tx, float ty, float tz,
             float qx, float qy, float qz, float qw,
             RerunTimelineSnapshot snapshot, string parentFrame = null,
-            RerunOutputs to = RerunOutputs.All, bool isPromised = false)
+            RerunOutputs to = RerunOutputs.All, ReservedRows room = null)
         {
             if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null)
                 return Refuse("Entity path and timeline snapshot are required.", to);
@@ -125,7 +103,7 @@ namespace Unity.RerunSDK.Core
                     qw,
                     snapshot.Clone().ToEntries(),
                     parentFrame),
-                Math.Max(PoseBytes, (parentFrame?.Length ?? 0) * 3L), to, isPromised);
+                Math.Max(1024L, (parentFrame?.Length ?? 0) * 3L), to, room);
         }
 
         public bool WriteEncodedImage(

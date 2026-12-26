@@ -13,7 +13,8 @@ namespace Unity.RerunSDK.Unity
     public partial class RerunManager
     {
         /// <summary>
-        /// Updates the active Rerun timeline state used by later log calls.
+        /// Updates the active Rerun timeline state used by later log calls. Within one recording the values of a timeline must
+        /// not go back, because objects are placed by the last recorded poses.
         /// </summary>
         public void SetTimeSequence(string name, long value) => SetTimeline(name, value, RerunTimelineKind.Sequence);
         /// <summary>
@@ -36,14 +37,16 @@ namespace Unity.RerunSDK.Unity
         /// </summary>
         public void ResetTime(string name) => _timelines.Reset(name);
         /// <summary>
-        /// Updates the active Rerun timeline state used by later log calls.
+        /// Removes all timelines that were set by a script. <c>log_tick</c>, <c>log_time</c> and <c>source_time</c> go on.
         /// </summary>
         public void ResetAllTimes() => _timelines.ResetAll();
 
         private void SetTimeline(string name, long value, RerunTimelineKind kind)
         {
-            if (IsRecording)
-                _timelines.Set(name, value, kind);
+            if (!IsRecording || _timelines.Set(name, value, kind) || _timeProblemReported) return;
+            _timeProblemReported = true;
+            Debug.LogWarning($"[Rerun] The timeline {name} went back to {value}. Objects below a moving object can appear at "
+                + "a wrong place at such times. Start a new recording to begin again.");
         }
 
         /// <summary>
