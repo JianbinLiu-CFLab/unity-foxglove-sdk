@@ -30,13 +30,7 @@ namespace Unity.FoxgloveSDK.Tests
             var phase141f = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoGraphWalkerConvergenceValidation.cs");
             Check(!phase141f.Contains("AppContext.BaseDirectory, \"..\", \"..\", \"..\", \"..\"", StringComparison.Ordinal),
                 "163-50C-1: Phase141F reads repository files from the discovered repo root");
-
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(project.Contains("Phase163_50Validation.cs", StringComparison.Ordinal)
-                  && registry.Contains("--phase163-50", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_50Validation.Validate", StringComparison.Ordinal),
-                "163-50G-1: validation registry exposes --phase163-50");
+            // 163-50G-1 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
 
             Console.WriteLine($"Phase 163-50: {_passed} generator/service validation checks passed.");
         }

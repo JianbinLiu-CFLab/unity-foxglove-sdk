@@ -24,25 +24,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEditorSceneLoadAvoidsForcedGc()
         {
-            var editorSettings = Read("Unity2Foxglove/ProjectSettings/EditorSettings.asset");
-            Check(editorSettings.Contains("m_ForceAssetUnloadAndGCOnSceneLoad: 0", StringComparison.Ordinal),
-                "164-36A-1: Editor scene loads do not force asset unload and full GC");
+            // 164-36A-1 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyRenderPipelineAvoidsOpaqueCopy()
         {
-            var pcAsset = Read("Unity2Foxglove/Assets/Settings/PC_RPAsset.asset");
-            Check(pcAsset.Contains("m_RequireOpaqueTexture: 0", StringComparison.Ordinal),
-                "164-36B-1: URP asset avoids the per-frame opaque texture copy");
+            // 164-36B-1 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyBuildStrippingForUnusedLightingVariants()
         {
-            var graphics = Read("Unity2Foxglove/ProjectSettings/GraphicsSettings.asset");
-            Check(graphics.Contains("m_LightmapStripping: 1", StringComparison.Ordinal),
-                "164-36C-1: build strips unused lightmap shader variants");
-            Check(graphics.Contains("m_FogStripping: 1", StringComparison.Ordinal),
-                "164-36C-2: build strips unused fog shader variants");
+            // 164-36C-1 and 164-36C-2 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifySmokeScenesAvoidUnusedLightingWork()
@@ -63,17 +55,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDeferredMaterialExtractionBoundary()
         {
-            var phase138 = Read("Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity");
-            Check(phase138.Contains("--- !u!21", StringComparison.Ordinal),
-                "164-36E-1: inline material extraction remains deferred for Unity-generated asset GUIDs");
+            // 164-36E-1 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-36\"", StringComparison.Ordinal), "164-36F-1: validation registry exposes Phase164-36");
-            Check(project.Contains("Phase164_36Validation.cs", StringComparison.Ordinal), "164-36F-2: runtime validation project compiles Phase164-36");
+            // 164-36F-2 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static readonly string[] SmokeScenePaths =

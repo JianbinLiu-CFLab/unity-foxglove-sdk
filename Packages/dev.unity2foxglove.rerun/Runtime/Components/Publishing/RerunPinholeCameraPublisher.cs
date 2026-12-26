@@ -74,7 +74,10 @@ namespace Unity.RerunSDK.Unity.Publishers
         {
             var cam = ResolveCamera();
             if (cam == null)
+            {
+                DoNotCountThisAttempt();
                 return;
+            }
 
             manager.LogPinhole(entityPath, RerunPinhole.FromUnityCamera(
                 cam,

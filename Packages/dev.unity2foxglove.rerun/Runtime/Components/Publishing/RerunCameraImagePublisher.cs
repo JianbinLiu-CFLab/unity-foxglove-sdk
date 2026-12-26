@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using Unity.Collections;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Unity;
 using UnityEngine;
@@ -84,7 +85,10 @@ namespace Unity.RerunSDK.Unity.Publishers
         {
             var cam = ResolveCamera();
             if (cam == null)
+            {
+                DoNotCountThisAttempt();
                 return;
+            }
 
             if (!SystemInfo.supportsAsyncGPUReadback)
             {
@@ -92,6 +96,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                     Debug.LogWarning("[Rerun] Camera images need a graphics device with asynchronous GPU readback. "
                         + "No images are published.");
                 _warnedNoReadback = true;
+                DoNotCountThisAttempt();
                 return;
             }
 
@@ -147,31 +152,33 @@ namespace Unity.RerunSDK.Unity.Publishers
             var quality = Mathf.Clamp(_jpegQuality, 1, 100);
             var maxBytes = _maxEncodedBytes;
 
-            var target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
+            RenderTexture target = null;
             var previousTarget = cam.targetTexture;
             try
             {
+                target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
                 cam.targetTexture = target;
                 cam.Render();
                 AsyncGPUReadback.Request(target, 0, TextureFormat.RGBA32, image =>
                 {
                     RenderTexture.ReleaseTemporary(target);
-                    if (image.hasError)
+                    byte[] pixels = null;
+                    try
                     {
-                        _rows.Cancel();
-                        return;
+                        if (!image.hasError) pixels = CopyOf(image.GetData<byte>());
                     }
-
-                    var data = image.GetData<byte>();
-                    if (!_freePixels.TryTake(out var pixels) || pixels.Length != data.Length)
-                        pixels = new byte[data.Length];
-                    data.CopyTo(pixels);
-                    _rows.Run(() => EncodeAndWrite(row, entityPath, pixels, width, height, format, quality, maxBytes));
+                    finally
+                    {
+                        if (pixels == null) _rows.Cancel();
+                    }
+                    if (pixels != null)
+                        _rows.Run(() => EncodeAndWrite(
+                            row, entityPath, pixels, image.width, image.height, format, quality, maxBytes));
                 });
             }
             catch
             {
-                RenderTexture.ReleaseTemporary(target);
+                if (target != null) RenderTexture.ReleaseTemporary(target);
                 _rows.Cancel();
                 throw;
             }
@@ -179,6 +186,14 @@ namespace Unity.RerunSDK.Unity.Publishers
             {
                 cam.targetTexture = previousTarget;
             }
+        }
+
+        private byte[] CopyOf(NativeArray<byte> data)
+        {
+            if (!_freePixels.TryTake(out var pixels) || pixels.Length != data.Length)
+                pixels = new byte[data.Length];
+            data.CopyTo(pixels);
+            return pixels;
         }
 
         private void EncodeAndWrite(RerunRow row, string entityPath, byte[] pixels, int width, int height,
@@ -192,6 +207,8 @@ namespace Unity.RerunSDK.Unity.Publishers
                 : ImageConversion.EncodeArrayToJPG(
                     pixels, GraphicsFormat.R8G8B8A8_UNorm, (uint)width, (uint)height, 0, quality);
             _freePixels.Add(pixels);
+            if (encoded == null || encoded.Length == 0)
+                throw new InvalidOperationException($"Unity could not encode an image of {width} x {height} pixels.");
 
             if (maxBytes > 0 && encoded.Length > maxBytes)
                 row.Session.WriteTextLog("logs/rerun/image",

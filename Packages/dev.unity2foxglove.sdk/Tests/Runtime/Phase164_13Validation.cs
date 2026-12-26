@@ -22,13 +22,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRos1ServiceEncodingIsCached()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs");
-            var cache = PhaseValidationSourceHelpers.SourceMethod(source, "private static byte[] GetCachedServiceEncodingBytes");
-
-            Check(source.Contains("Ros1EncodingBytes", StringComparison.Ordinal)
-                  && cache.Contains("string.Equals(encoding, \"ros1\", StringComparison.Ordinal)", StringComparison.Ordinal),
-                "164-13B-1: common ros1 service response encoding avoids per-call UTF-8 allocation");
-
+            // 164-13B-1 migrated to SensorLidarCameraAndImuBridgeContractsTests.
             var ros1Response = BinaryEncoding.EncodeServerServiceCallResponse(1, 2, "ros1", new byte[] { 3 });
             Check(BinaryEncoding.ReadU32LE(ros1Response, 9) == 4u,
                 "164-13B-2: cached ros1 encoding writes the correct encoding length");
@@ -40,12 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPointCloudBuildersRemainDeferredToPointCloudPhase()
         {
-            var packed = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-            var nativePacked = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
-
-            Check(packed.Contains("public static PointCloudPackedData Build(PointCloudFrame frame)", StringComparison.Ordinal)
-                  && nativePacked.Contains("internal static PointCloudPackedData BuildVirtualLidarFullStride", StringComparison.Ordinal),
-                "164-13C-1: point-cloud builder optimization candidates are present for the dedicated point-cloud phase");
+            // 164-13C-1 migrated to SensorLidarCameraAndImuBridgeContractsTests.
         }
 
         private static void VerifyTimeUtilityAvoidsPerCallUtcNow()
@@ -53,18 +42,17 @@ namespace Unity.FoxgloveSDK.Tests
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs");
             var now = PhaseValidationSourceHelpers.SourceMethod(source, "public static ulong NowUnixTimeNs");
 
-            Check(now.Contains("Stopwatch.GetTimestamp()", StringComparison.Ordinal)
-                  && !now.Contains("DateTimeOffset.UtcNow", StringComparison.Ordinal)
+            // Positive Stopwatch check in 164-13D-1 migrated to SensorLidarCameraAndImuBridgeContractsTests.
+            Check(!now.Contains("DateTimeOffset.UtcNow", StringComparison.Ordinal)
                   && !now.Contains("DateTime.UtcNow", StringComparison.Ordinal),
-                "164-13D-1: timestamp hot path uses the Stopwatch anchor instead of per-call UTC lookup");
+                "164-13D-1: timestamp hot path avoids per-call UTC lookup");
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-13\"", StringComparison.Ordinal), "164-13E-1: validation registry exposes Phase164-13");
-            Check(project.Contains("Phase164_13Validation.cs", StringComparison.Ordinal), "164-13E-2: runtime validation project compiles Phase164-13");
+            // 164-13E-2 migrated to SensorLidarCameraAndImuBridgeContractsTests.
         }
 
         private static string Read(string relativePath)

@@ -92,6 +92,8 @@ namespace Unity.RerunSDK.IO.Rrd
 
         private static long BytesOf(ArrayData data, int start, int count)
         {
+            // Empty arrays may leave their offsets out.
+            if (count == 0) return 0;
             switch (data.DataType)
             {
                 case ListType _:
@@ -104,6 +106,8 @@ namespace Unity.RerunSDK.IO.Rrd
                 case StringType _:
                 case BinaryType _:
                     return OffsetsOf(data, start, count).Count;
+                case FixedSizeBinaryType binary:
+                    return (long)count * binary.ByteWidth;
                 case FixedWidthType type:
                     return ((long)count * type.BitWidth + 7) / 8;
                 default:

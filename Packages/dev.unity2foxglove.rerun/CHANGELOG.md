@@ -78,6 +78,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Removed
 
+- The constants `RerunPinhole.CameraXyzDown` and `RerunPinhole.CameraXyzForward`. They described the
+  camera frustum that pointed backwards. Use `CameraXyzUp` and `CameraXyzBack`.
 - The scripting define that turned off the bundled Protobuf and LZ4 DLLs in
   projects that also contained the Foxglove SDK. The two packages can no longer
   share a project.

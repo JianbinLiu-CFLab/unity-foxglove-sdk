@@ -89,6 +89,39 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void ShownRateIsTheOneThatIsUsed()
+        {
+            var info = InspectedPublisher(typeof(RerunSystemInfoPublisher));
+            info.FindProperty("_publishRateHz").floatValue = 100;
+            Assert.IsTrue(RerunPublisherPreflightDiagnostics.TryReadPublishRate(info, out var shown));
+            info.ApplyModifiedPropertiesWithoutUndo();
+            Assert.AreEqual(((RerunPublisherBase)info.targetObject).EffectivePublishRateHz, shown);
+        }
+
+        [Test]
+        public void PublishingNothingDoesNotCountAsPublished()
+        {
+            var main = Camera.main;
+            if (main != null) main.enabled = false;
+            foreach (var type in new[]
+            {
+                typeof(RerunPointCloudPublisher), typeof(RerunPinholeCameraPublisher), typeof(RerunCameraImagePublisher)
+            })
+            {
+                var publisher = (RerunPublisherBase)InspectedPublisher(type).targetObject;
+                publisher.PublishNow(null, "world");
+                Assert.AreEqual(0, publisher.PublishedCount, type.Name);
+                RemoveTheInspectedObject();
+            }
+            if (main != null) main.enabled = true;
+
+            var scan = (RerunLaserScanPublisher)InspectedPublisher(typeof(RerunLaserScanPublisher)).targetObject;
+            scan.SetRanges(new[] { float.NaN, float.PositiveInfinity });
+            scan.PublishNow(null, "world");
+            Assert.AreEqual(0, scan.PublishedCount);
+        }
+
+        [Test]
         public void SkippedDataDoesNotCountAsPublished()
         {
             var publisher = (RerunPublisherBase)InspectedPublisher(typeof(RerunTransformPublisher)).targetObject;

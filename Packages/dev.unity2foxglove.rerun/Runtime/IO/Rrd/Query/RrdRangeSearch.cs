@@ -7,6 +7,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 namespace Unity.RerunSDK.IO.Rrd
@@ -31,6 +32,7 @@ namespace Unity.RerunSDK.IO.Rrd
 
         internal IEnumerable<RrdQueryStep<RrdRow>> Steps(IEnumerable<string> entities)
         {
+            if (_first > _last) yield break;
             var chunks = entities.SelectMany(ChunksOf).OrderBy(chunk => chunk.First).ThenBy(chunk => chunk.Entry.Offset).ToList();
             var next = 0;
             // Rows of the chunks that were read. The oldest one is the next result as soon as no unread chunk can have an older one.
@@ -85,7 +87,8 @@ namespace Unity.RerunSDK.IO.Rrd
 
         private IEnumerable<(RrdRowAge, int, int)> RowsOf(RrdChunk chunk, List<RrdDataColumn> columns, int index)
         {
-            var times = chunk.Timelines.First(timeline => timeline.Name == _timeline).Values;
+            var times = chunk.Timelines.FirstOrDefault(timeline => timeline.Name == _timeline)?.Values
+                ?? throw new InvalidDataException($"A chunk of {chunk.EntityPath} has no times on '{_timeline}', but the index lists them.");
             for (var row = 0; row < chunk.RowCount; row++)
             {
                 if (times[row] >= _first && times[row] <= _last && columns.Any(column => !column.Values.IsNull(row)))

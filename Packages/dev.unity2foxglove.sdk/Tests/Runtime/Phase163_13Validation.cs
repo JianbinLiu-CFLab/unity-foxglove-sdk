@@ -132,26 +132,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SourceShapeGuards()
         {
-            var pointCloud = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
-            var cameraCalibration = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/CameraCalibrationMessageBuilder.cs");
-            var foxRunJson = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunJsonSchemaBuilder.cs");
-
-            Check(pointCloud.Contains("already copied these bytes", StringComparison.Ordinal),
-                "163-13F-1: point-cloud build result documents payload copy semantics");
-            Check(cameraCalibration.Contains("CreateAutoIntrinsicsProtobuf", StringComparison.Ordinal)
-                  && cameraCalibration.Contains("CreateAutoIntrinsicsArrays", StringComparison.Ordinal),
-                "163-13F-2: camera calibration exposes shared auto-intrinsics for protobuf");
-            Check(foxRunJson.Contains("JSON has no NaN/Infinity literal", StringComparison.Ordinal),
-                "163-13F-3: FoxRun nullable-number schema documents non-finite sentinel rationale");
+            // 163-13F-1..3 migrated to SensorLidarCameraAndImuBridgeContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 163-13G-1 migrated to SensorLidarCameraAndImuBridgeContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("Phase163_13Validation.cs", StringComparison.Ordinal),
-                "163-13G-1: runtime test project compiles Phase163_13Validation");
             Check(registry.Contains("--phase163-13", StringComparison.Ordinal)
                   && registry.Contains("Phase163_13Validation.Validate", StringComparison.Ordinal),
                 "163-13G-2: validation registry exposes --phase163-13");

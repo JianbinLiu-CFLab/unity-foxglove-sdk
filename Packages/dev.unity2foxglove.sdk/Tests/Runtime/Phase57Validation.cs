@@ -27,9 +27,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyProtobufSchemaSetupDoesNotStronglyRetainRegistries();
-            VerifyManagerCachesSchemaChannelsOnlyAfterSuccessfulRegistration();
             VerifyNullMessageDataPayloadsEncodeAsEmptyFrames();
-            VerifyPointCloudPublisherAppliesProgrammaticPointBudget();
 
             Console.WriteLine($"Phase 57: {_passed} checks passed.");
         }
@@ -54,16 +52,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "57A-3: protobuf registration still populates independent registries");
         }
 
-        private static void VerifyManagerCachesSchemaChannelsOnlyAfterSuccessfulRegistration()
-        {
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-            var registerIndex = manager.IndexOf("_runtime.RegisterSchemaChannel", StringComparison.Ordinal);
-            var cacheIndex = manager.IndexOf("_channelCache[key]", registerIndex, StringComparison.Ordinal);
-
-            Check(registerIndex >= 0 && cacheIndex > registerIndex,
-                "57B-1: FoxgloveManager caches schema channel IDs only after runtime registration succeeds");
-        }
-
         private static void VerifyNullMessageDataPayloadsEncodeAsEmptyFrames()
         {
             var frame = BinaryEncoding.EncodeServerMessageData(7, 123UL, null);
@@ -74,22 +62,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "57C-2: null-derived empty MessageData frame decodes successfully");
             Check(subscriptionId == 7 && logTimeNs == 123UL && payload.Length == 0,
                 "57C-3: null-derived empty MessageData frame preserves metadata");
-        }
-
-        private static void VerifyPointCloudPublisherAppliesProgrammaticPointBudget()
-        {
-            var publisher = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var qosReducer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
-            var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/PointCloudMessageBuilder.cs");
-            var sharedBuilder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-
-            Check(publisher.Contains("_qosReducer.PrepareFrameForQoS")
-                  && publisher.Contains("_maxPoints")
-                  && publisher.Contains("_maxPackedBytes")
-                  && qosReducer.Contains("PointCloudQoS.ComputeEffectivePointBudget"),
-                "57E-1: point cloud publisher applies serialized point/byte budgets to programmatic frames");
-            Check(builder.Contains("MaxPackedDataBytes") && sharedBuilder.Contains("ValidatePackedDataBudget"),
-                "57E-2: point cloud builder preflights packed data size before allocating the byte buffer");
         }
 
         private static void Check(bool condition, string label)

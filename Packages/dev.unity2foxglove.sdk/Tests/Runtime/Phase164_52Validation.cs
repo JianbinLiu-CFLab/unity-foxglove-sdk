@@ -48,16 +48,22 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyManualSmokeCachesReflectionAndHandlesAllLocalDistroEntrypoints()
         {
             var source = Read("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
-            var batchRunnerStart = source.IndexOf("private sealed class BatchRunner", StringComparison.Ordinal);
-            var batchRunnerEnd = source.LastIndexOf("#endif", StringComparison.Ordinal);
-            var batchRunner = batchRunnerStart < 0 || batchRunnerEnd < batchRunnerStart
-                ? string.Empty
-                : PhaseValidationSourceHelpers.SourceType(
-                    source.Substring(batchRunnerStart, batchRunnerEnd - batchRunnerStart),
-                    "private sealed class BatchRunner");
-            var ensureExecutor = SourceMethod(batchRunner, "private void EnsureExecutorStarted()");
+            var parsedSmoke = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(
+                source,
+                Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN")).GetRoot();
+            var batchRunnerClass = System.Linq.Enumerable.FirstOrDefault(
+                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.ClassDeclarationSyntax>(parsedSmoke.DescendantNodes()),
+                c => c.Identifier.ValueText == "BatchRunner");
+            var ensureExecutorNode = batchRunnerClass == null
+                ? null
+                : System.Linq.Enumerable.FirstOrDefault(
+                    System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>(batchRunnerClass.DescendantNodes()),
+                    m => m.Identifier.ValueText == "EnsureExecutorStarted");
+            var ensureExecutor = ensureExecutorNode?.ToFullString() ?? string.Empty;
 
-            Check(!ensureExecutor.Contains("typeof(ROS2UnityComponent).GetMethod", StringComparison.Ordinal),
+            Check(ensureExecutorNode != null
+                  && !ensureExecutor.Contains("typeof(ROS2UnityComponent).GetMethod", StringComparison.Ordinal),
                 "164-52E-2: Phase127 batch smoke does not reflect in the editor update loop");
             var syntaxRoot = CSharpSyntaxTree.ParseText(
                 source,
