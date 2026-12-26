@@ -427,7 +427,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 var tok = tokens[i];
                 body.Add(tok);
-                if (string.Equals(tok, "{", StringComparison.Ordinal))
+                if (string.Equals(tok, "{", StringComparison.Ordinal)
+                    || string.Equals(tok, "${", StringComparison.Ordinal))
                 {
                     depth++;
                 }
@@ -685,6 +686,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "const doc = \"iso.replace('T', ' ') and 1000 / state.maxHz\";");
             Assert.False(U3PtContainsTokenSequence(plainStringTokens, new[] { ".", "replace", "(" }));
             Assert.False(U3PtContainsTokenSequence(plainStringTokens, new[] { "1000", "/", "state", ".", "maxHz" }));
+
+            var multiInterpExtracted = U3PtExtractTypeScriptFunctionTokensFromSource(
+                "export function formatReplayTimeUtc(iso: string): string {\n"
+                + "  cache.text = `${iso.slice(0, 10)} ${iso.slice(11).replace(\"Z\", \" UTC\")}`;\n"
+                + "  return cache.text;\n"
+                + "}\n",
+                new[] { "export", "function", "formatReplayTimeUtc" });
+            Assert.True(U3PtContainsTokenSequence(multiInterpExtracted, new[] { ".", "replace", "(", "\"Z\"" }));
+            Assert.True(U3PtContainsTokenSequence(multiInterpExtracted, new[] { "return", "cache", ".", "text" }));
+
+            var nestedExtracted = U3PtExtractTypeScriptFunctionTokensFromSource(
+                "export function formatReplayTimeUtc(iso: string): string {\n"
+                + "  const out = `${`inner ${iso.slice(0, 10)} ${iso.slice(11).replace(\"T\", \" \")}`}`;\n"
+                + "  const afterTpl = iso.replace(\"Z\", \"\");\n"
+                + "  return out + afterTpl;\n"
+                + "}\n",
+                new[] { "export", "function", "formatReplayTimeUtc" });
+            Assert.True(U3PtContainsTokenSequence(nestedExtracted, new[] { ".", "replace", "(", "\"T\"" }));
+            Assert.True(U3PtContainsTokenSequence(nestedExtracted, new[] { ".", "replace", "(", "\"Z\"" }));
+            Assert.True(U3PtContainsTokenSequence(nestedExtracted, new[] { "return", "out", "+", "afterTpl" }));
         }
 
         private static bool U3PtIsManagerNullCheck(ExpressionSyntax condition)
