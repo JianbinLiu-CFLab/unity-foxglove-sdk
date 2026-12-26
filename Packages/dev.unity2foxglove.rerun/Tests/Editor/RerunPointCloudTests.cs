@@ -233,6 +233,19 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void AnEmptyFrameClearsPointsOfAScript()
+        {
+            _cloudRecorder.StartRecording();
+            _cloud.PublishPoints(new[] { Vector3.one });
+            _cloud.SetFrame(default);
+            _cloud.PublishOnce();
+            _cloud.PublishOnce();
+            FinishCloudFile();
+
+            Assert.AreEqual(2, _cloudRecorder.GetRecordingDiagnostics().Written);
+        }
+
+        [Test]
         public void NegativeRadiiBecomeZero()
         {
             var positions = new[] { Vector3.one, Vector3.zero, Vector3.one };
