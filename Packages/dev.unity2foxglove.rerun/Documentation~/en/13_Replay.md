@@ -22,10 +22,10 @@ if (manager.StartReplay())
 
 | Member | Meaning |
 | --- | --- |
-| `StartReplay()` | Opens `ReplayFilePath` in the background. Returns `false` during a recording. |
+| `StartReplay()` | Opens `ReplayFilePath` in the background. Returns `false` during a recording and if the `RerunManager` is disabled. |
 | `PlayReplay()`, `PauseReplay()`, `StopReplay()` | `PlayReplay` starts again if the replay is at its end. `StopReplay` closes the file. |
 | `SeekReplay(seconds)` | Goes to a time since the start of the recording. The scene follows a moment later. |
-| `ReplaySpeed`, `ReplayLoop` | Can be changed at any time. |
+| `ReplaySpeed`, `ReplayLoop` | Can be changed at any time. `Time.timeScale` has no effect on the replay. |
 | `ReplayTime`, `ReplayDuration` | In seconds. The length is zero until the file is open. |
 | `ReplayState`, `ReplayError` | `Off`, `Opening`, `Paused`, `Playing` or `Failed`, and the reason for `Failed`. |
 | `SetReplayTarget(path, transform)` | Selects the object for an entity path. |
@@ -41,6 +41,8 @@ For every entity with a pose, the replay looks for an object in this order:
 Active objects come before inactive ones. Poses without an object are listed in the Console and do not disturb the others.
 
 Like the Viewer, the replay combines the poses along the entity path. An object that is at the wrong place in the Viewer is at the same wrong place here. An object without a recorded pose at the current time, for example after `LogClear`, is where it was before the replay.
+
+If several entities belong to one object, for example a transform and a box publisher with different rates, the newest recorded pose counts.
 
 Boxes without an object are drawn as wireframes, at most 1000. An object with a `RerunBoxPublisher` for the same path also gets the recorded size.
 

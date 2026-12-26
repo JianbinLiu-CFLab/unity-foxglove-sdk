@@ -55,7 +55,8 @@ namespace Unity.RerunSDK.Editor.Tests
         [TearDown]
         public void RemoveTheReplayedScene()
         {
-            _replayed.StopReplay();
+            foreach (var manager in _replayObjects.Where(created => created != null).SelectMany(created => created.GetComponents<RerunManager>()))
+                manager.StopReplay();
             _replayed.StopRecording();
             foreach (var created in _replayObjects)
                 if (created != null) UnityEngine.Object.DestroyImmediate(created);
@@ -377,6 +378,66 @@ namespace Unity.RerunSDK.Editor.Tests
             }
             _replayed.StopReplay();
             AssertIsAt(_robot, position, rotation);
+        }
+
+        [Test]
+        public void TheNewestPoseOfASharedObjectCounts([Values] bool withStaticPose)
+        {
+            var box = PublisherFor<RerunBoxPublisher>(_robot, "z/box");
+            var pose = PublisherFor<RerunTransformPublisher>(_robot, "a/pose");
+            var file = RecordSteps(5, step =>
+            {
+                _robot.position = new Vector3(step, 0, 0);
+                if (step == 0 && withStaticPose) _replayed.LogTransform("static", _robot, isStatic: true);
+                if (step % 4 == 0) PublishWithoutSkipping(box);
+                PublishWithoutSkipping(pose);
+            });
+            if (withStaticPose) _replayed.SetReplayTarget("static", _robot);
+
+            OpenReplay(file);
+            for (var step = 0; step < 5; step++)
+            {
+                ShowStep(step);
+                Assert.AreEqual(step, _robot.position.x, 1e-4f);
+            }
+        }
+
+        [Test]
+        public void ParentsMoveFirstAlsoInTheReplayOfAnotherManager([Values] bool childIsShownFirst)
+        {
+            var parent = PublisherFor<RerunTransformPublisher>(_robot, "robot");
+            var parentFile = RecordRobot(3);
+            UnityEngine.Object.DestroyImmediate(parent);
+            PublisherFor<RerunTransformPublisher>(_hand, "hand");
+            var childFile = RecordRobot(3);
+            var expected = (_hand.position, _hand.rotation);
+            MoveRobot(7);
+
+            _replayed.SetReplayTarget("robot", _robot);
+            OpenReplay(parentFile);
+            var first = _replayed;
+            var second = _replayed = NewObject("Second").AddComponent<RerunManager>();
+            OpenReplay(childFile);
+            foreach (var manager in childIsShownFirst ? new[] { second, first } : new[] { first, second })
+            {
+                _replayed = manager;
+                ShowStep(2);
+            }
+            AssertIsAt(_hand, expected.position, expected.rotation);
+        }
+
+        [Test]
+        public void ADisabledManagerDoesNotStartAReplay([Values] bool objectIsInactive)
+        {
+            PublisherFor<RerunTransformPublisher>(_robot);
+            _replayed.ReplayFilePath = RecordRobot(3);
+            if (objectIsInactive) _replayed.gameObject.SetActive(false);
+            else _replayed.enabled = false;
+            LogAssert.Expect(LogType.Warning, new Regex(@"^\[Rerun\] Enable the RerunManager"));
+
+            Assert.IsFalse(_replayed.StartReplay());
+            Assert.IsFalse(RerunManager.IsSceneReplayed);
+            Assert.AreEqual(RerunReplayState.Off, _replayed.ReplayState);
         }
 
         [Test]

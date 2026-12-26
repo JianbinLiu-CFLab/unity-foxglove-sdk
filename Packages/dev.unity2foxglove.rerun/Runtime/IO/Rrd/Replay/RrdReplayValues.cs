@@ -60,17 +60,35 @@ namespace Unity.RerunSDK.IO.Rrd
         /// Returns 3 numbers for a position or size and 4 for a rotation or color, for all boxes in a row. Empty without a value.
         /// The same array is returned until the value changes.
         /// </summary>
-        internal float[] NumbersOf(int entity, RrdReplayColumn column)
+        internal float[] NumbersOf(int entity, RrdReplayColumn column) => ValueOf(entity, column).Numbers ?? Array.Empty<float>();
+
+        /// <summary>
+        /// Returns when the pose of the entity was recorded, or null without a pose. A static pose counts as the oldest.
+        /// </summary>
+        internal RrdRowAge? PoseAgeOf(int entity)
+        {
+            RrdRowAge? newest = null;
+            for (var column = RrdReplayColumn.Translation; column <= RrdReplayColumn.Rotation; column++)
+            {
+                var value = ValueOf(entity, column);
+                if (!(value.Numbers?.Length > 0)) continue;
+                var age = value.Age.IsStatic ? new RrdRowAge(false, long.MinValue, value.Age.RowId) : value.Age;
+                if (newest == null || age.CompareTo(newest.Value) > 0) newest = age;
+            }
+            return newest;
+        }
+
+        /// <summary>Has no numbers if there is no value or a Clear removed it.</summary>
+        private RrdReplayChange ValueOf(int entity, RrdReplayColumn column)
         {
             var latest = LatestOf(entity, column);
-            if (latest.Numbers == null) return Array.Empty<float>();
+            if (latest.Numbers == null) return default;
             for (var other = entity; other >= 0; other = _entities[other].Parent)
             {
                 var clear = LatestOf(other, other == entity ? RrdReplayColumn.Clear : RecursiveClear);
-                if (clear.Numbers != null && clear.Age.CompareTo(latest.Age) >= 0)
-                    return Array.Empty<float>();
+                if (clear.Numbers != null && clear.Age.CompareTo(latest.Age) >= 0) return default;
             }
-            return latest.Numbers;
+            return latest;
         }
 
         private static void KeepNewest(ref RrdReplayChange latest, in RrdReplayChange change)

@@ -11,7 +11,7 @@
 
 Play 模式下，Inspector 顶部的状态框里有 **Play**、**Pause**、**Stop Replay** 和时间滑块。不勾选 **Enable Replay** 时，也可以用 **Start Replay** 打开文件。
 
-脚本接口：`StartReplay()`、`PlayReplay()`、`PauseReplay()`、`StopReplay()`、`SeekReplay(秒)`、`SetReplayTarget(路径, 物体)`，以及 `ReplayFilePath`、`ReplaySpeed`、`ReplayLoop`、`ReplayTime`、`ReplayDuration`、`ReplayState`、`ReplayError`。
+脚本接口：`StartReplay()`、`PlayReplay()`、`PauseReplay()`、`StopReplay()`、`SeekReplay(秒)`、`SetReplayTarget(路径, 物体)`，以及 `ReplayFilePath`、`ReplaySpeed`、`ReplayLoop`、`ReplayTime`、`ReplayDuration`、`ReplayState`、`ReplayError`。录制期间或 `RerunManager` 已停用时，`StartReplay()` 返回 `false`。回放速度不受 `Time.timeScale` 影响。
 
 ## 哪个物体会动
 
@@ -23,7 +23,7 @@ Play 模式下，Inspector 顶部的状态框里有 **Play**、**Pause**、**Sto
 
 启用的物体优先。找不到物体的位姿会列在 Console 中，不影响其他物体。
 
-位姿沿 Entity 路径合成，与 Viewer 一致：在 Viewer 里位置不对的物体，回放时也在同样不对的位置。当前时刻没有位姿的物体（例如 `LogClear` 之后）保持回放前的位置。没有对应物体的方块画成线框，最多 1000 个。
+位姿沿 Entity 路径合成，与 Viewer 一致：在 Viewer 里位置不对的物体，回放时也在同样不对的位置。当前时刻没有位姿的物体（例如 `LogClear` 之后）保持回放前的位置。多个 Entity 对应同一个物体时（例如频率不同的 Transform 与 Box 发布组件），以记录时间最新的位姿为准。没有对应物体的方块画成线框，最多 1000 个。
 
 ## 回放期间
 
