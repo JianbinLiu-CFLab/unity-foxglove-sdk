@@ -26,7 +26,7 @@ const summary = {
       topic: "/zeta",
       flow: "Subscribe",
       encoding: "protobuf",
-      schemaName: "unity2foxglove.foxrun.Demo_Input",
+      schemaName: "terun.Demo_Input",
       hz: 10,
       isStream: true,
       writableFieldCount: 1,

@@ -361,7 +361,7 @@ machine-local build state rather than versioned authoring input.
 Editor Play Mode registers runtime schema info carrying the manifest hash used
 as MCAP metadata and later replay drift evidence.
 
-MCAP stores this evidence as `unity2foxglove.foxrun.schema`, including
+MCAP stores this evidence as `terun.schema`, including
 `globalManifestHash`. A replay schema mismatch is handled by the Manager's
 configured schema-identity guard instead of silently applying incompatible
 FoxRun data.

@@ -104,6 +104,7 @@ namespace UnityEngine
             var result = compilation.Emit(image);
             Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
 
+            ComponentMessagePackCodecRegistry.ResetForSubsystemRegistration();
             FoxRunSchemaInfoRegistry.ClearForTests();
             Assert.Single(Assembly.Load(image.ToArray()).GetTypes(), type => type.GetField("GlobalManifestHash") != null)
                 .GetMethod("Register", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);

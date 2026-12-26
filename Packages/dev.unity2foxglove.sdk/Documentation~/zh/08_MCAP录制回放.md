@@ -155,7 +155,7 @@ MCAP 文件包含以下数据类型：
 
 ## FoxRun schema metadata
 
-如果当前项目生成了 FoxRun runtime schema info，MCAP 录制会写入名为 `unity2foxglove.foxrun.schema` 的 metadata。它的 `value` 是紧凑 JSON，包含 `globalManifestHash`、FoxRun section 的 `manifestHash`、manifest/generator 版本、计数和每个 contract 的诊断 hash。
+如果当前项目生成了 FoxRun runtime schema info，MCAP 录制会写入名为 `terun.schema` 的 metadata。它的 `value` 是紧凑 JSON，包含 `globalManifestHash`、FoxRun section 的 `manifestHash`、manifest/generator 版本、计数和每个 contract 的诊断 hash。
 
 Unity replay 会在 MCAP 文件 load 完成后、正式 playback 前读取这条 metadata。recorded `globalManifestHash` 和当前 runtime `globalManifestHash` 不一致时，先由 FoxRun compatibility analyzer 分类为 `Exact`、`PolicyOnlyChange`、`BindingOnlyChange`、`BackwardCompatible`、`ForwardCompatible`、`Breaking` 或 `Unknown`，再由 schema identity mode 决定继续、告警或阻断。缺少 recorded metadata、缺少当前 schema info、或 recorded metadata malformed 只会 warning，以便旧 MCAP 文件还能回放。
 

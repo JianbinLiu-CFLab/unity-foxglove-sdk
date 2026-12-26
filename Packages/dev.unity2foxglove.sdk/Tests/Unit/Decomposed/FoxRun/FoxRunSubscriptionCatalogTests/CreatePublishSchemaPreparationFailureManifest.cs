@@ -113,7 +113,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 
         private static string PublishCollisionSchemaName(string encoding)
             => string.Equals(encoding, "protobuf", StringComparison.Ordinal)
-                ? "unity2foxglove.foxrun.PublishCollision"
+                ? "terun.PublishCollision"
                 : "Demo.PublishCollision";
 
         private static string SchemaEncoding(string encoding)
@@ -131,7 +131,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 .Select(index => new FoxRunSchemaContractInfo(
                     "Demo.Input",
                     "/phase176/input/" + index.ToString("D2"),
-                    "unity2foxglove.foxrun.Demo_Input_" + index,
+                    "terun.Demo_Input_" + index,
                     "protobuf",
                     "protobuf-input-" + index,
                     "protobuf-input-" + index,

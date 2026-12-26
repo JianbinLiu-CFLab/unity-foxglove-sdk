@@ -533,17 +533,17 @@ namespace Unity.FoxgloveSDK.Components
             return new ServiceDescriptor
             {
                 Name = serviceName,
-                Type = "unity2foxglove.foxrun.SubscriptionContracts",
+                Type = "terun.SubscriptionContracts",
                 Request = new ServiceSchemaDescriptor
                 {
                     Encoding = "json",
-                    SchemaName = "unity2foxglove.foxrun.SubscriptionContractsRequest",
+                    SchemaName = "terun.SubscriptionContractsRequest",
                     Schema = Request
                 },
                 Response = new ServiceSchemaDescriptor
                 {
                     Encoding = "json",
-                    SchemaName = "unity2foxglove.foxrun.SubscriptionContractsResponse",
+                    SchemaName = "terun.SubscriptionContractsResponse",
                     Schema = Response
                 }
             };

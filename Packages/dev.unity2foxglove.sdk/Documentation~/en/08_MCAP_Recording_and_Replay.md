@@ -81,7 +81,7 @@ Unity2Foxglove treats recording and replay as separate modes. If both are enable
 
 ## 9. FoxRun Schema Metadata
 
-If generated FoxRun runtime schema info is present, MCAP recording writes a metadata record named `unity2foxglove.foxrun.schema`. Its `value` is compact JSON containing `globalManifestHash`, the FoxRun section `manifestHash`, manifest/generator versions, counts, and per-contract diagnostic hashes.
+If generated FoxRun runtime schema info is present, MCAP recording writes a metadata record named `terun.schema`. Its `value` is compact JSON containing `globalManifestHash`, the FoxRun section `manifestHash`, manifest/generator versions, counts, and per-contract diagnostic hashes.
 
 Unity replay reads this metadata after the MCAP file is loaded and before playback starts. A differing `globalManifestHash` is first classified by the FoxRun compatibility analyzer as `Exact`, `PolicyOnlyChange`, `BindingOnlyChange`, `BackwardCompatible`, `ForwardCompatible`, `Breaking`, or `Unknown`. The configured schema identity mode then decides whether that classification proceeds, warns, or blocks replay. Files without recorded FoxRun metadata remain playable, including in Strict mode. Malformed recorded FoxRun metadata blocks Strict replay and produces a warning in Warn mode. When the runtime lacks current schema information, the analyzer returns Unknown for a valid recording.
 

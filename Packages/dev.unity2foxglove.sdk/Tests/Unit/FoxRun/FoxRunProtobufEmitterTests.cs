@@ -224,7 +224,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 "mgr.PublishProto(\"/phase175/implicit\", \"" + expectedSchemaName + "\"",
                 source);
             var expectedFieldNumber = FoxRunProtobufFieldNumber.Resolve(
-                "Demo.Counter|/phase175/implicit|" + expectedSchemaName + "|_count",
+                "Demo.Counter|/phase175/implicit|" + TerunContractIdentity.SchemaName(expectedSchemaName, "protobuf") + "|_count",
                 0);
             Assert.Contains(
                 "FoxRunProtobufWire.WriteInt32(__payload, " + expectedFieldNumber + ", __foxRunCapture_0_0)",
@@ -250,7 +250,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 "Demo.InputProbe",
                 "/phase175/samples");
             var expectedFieldNumber = FoxRunProtobufFieldNumber.Resolve(
-                "Demo.InputProbe|/phase175/samples|" + expectedSchemaName + "|_samples",
+                "Demo.InputProbe|/phase175/samples|" + TerunContractIdentity.SchemaName(expectedSchemaName, "protobuf") + "|_samples",
                 0);
 
             var source = FoxgloveSourceEmitter.EmitClass("Demo", "InputProbe", new[] { member });

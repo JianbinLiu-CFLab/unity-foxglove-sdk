@@ -43,11 +43,11 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 
             var protobuf = FoxRunProtobufContractBuilder.Build(CreateContract());
             Assert.Equal(
-                "CvoBChZmb3hydW4vV2lyZVN0YXRlLnByb3RvEhV1bml0eTJmb3hnbG92ZS5mb3hydW4ihQEKCVdpcmVTdGF0ZRIUCgVjb3VudBgRIAEoBVIFY291bnQSRAoIcG9zaXRpb24Y35SypgEgASgLMiQudW5pdHkyZm94Z2xvdmUuZm94cnVuLlVuaXR5X1ZlY3RvcjNSCHBvc2l0aW9uEhwKB3NhbXBsZXMYr9j4ngEgAygCUgdzYW1wbGVzIjkKDVVuaXR5X1ZlY3RvcjMSDAoBeBgBIAEoAlIBeBIMCgF5GAIgASgCUgF5EgwKAXoYAyABKAJSAXpiBnByb3RvMw==",
+                "CtgBChV0ZXJ1bi9XaXJlU3RhdGUucHJvdG8SBXRlcnVuInUKCVdpcmVTdGF0ZRIUCgVjb3VudBgRIAEoBVIFY291bnQSNAoIcG9zaXRpb24Y35SypgEgASgLMhQudGVydW4uVW5pdHlfVmVjdG9yM1IIcG9zaXRpb24SHAoHc2FtcGxlcxiv2PieASADKAJSB3NhbXBsZXMiOQoNVW5pdHlfVmVjdG9yMxIMCgF4GAEgASgCUgF4EgwKAXkYAiABKAJSAXkSDAoBehgDIAEoAlIBemIGcHJvdG8z",
                 Convert.ToBase64String(protobuf.FileDescriptorSet));
             using var sha256 = SHA256.Create();
             Assert.Equal(
-                "e4bec17adf20ae1d18763954f3e9acb8a476843ba800f042d18dd25dce4f974c",
+                "1cf558945ac03cf7dbebd80f651a29280df3de50cb0a1838f1d624ac227d09a3",
                 BitConverter.ToString(sha256.ComputeHash(protobuf.FileDescriptorSet)).Replace("-", string.Empty).ToLowerInvariant());
 
             var descriptor = FileDescriptorSet.Parser.ParseFrom(protobuf.FileDescriptorSet);

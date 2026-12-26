@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 "Demo.Counter", "/phase175/implicit", string.Empty, "json",
                 "json-contract", "json-binding", "policy", "FixedRate", 10f, 0f, fields);
             var protobuf = new FoxRunSchemaContractInfo(
-                "Demo.Counter", "/phase175/implicit", "unity2foxglove.foxrun.Demo_Counter_a1b2c3d4", "protobuf",
+                "Demo.Counter", "/phase175/implicit", "terun.Demo_Counter_a1b2c3d4", "protobuf",
                 "protobuf-contract", "protobuf-binding", "policy", "FixedRate", 10f, 0f, fields,
                 protobufDescriptorSet: new byte[] { 1 });
             var manifest = new FoxRunSchemaManifestInfo(
@@ -181,9 +181,9 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var contracts = new[]
             {
                 new FoxRunSchemaContractInfo("Demo.Output", "/phase176/output", string.Empty, "json", "json-output", "json-output", "policy", "FixedRate", 10f, 0f, fields, flow: "Publish"),
-                new FoxRunSchemaContractInfo("Demo.Output", "/phase176/output", "unity2foxglove.foxrun.Demo_Output", "protobuf", "protobuf-output", "protobuf-output", "policy", "FixedRate", 10f, 0f, fields, flow: "Publish", protobufDescriptorSet: new byte[] { 1 }),
+                new FoxRunSchemaContractInfo("Demo.Output", "/phase176/output", "terun.Demo_Output", "protobuf", "protobuf-output", "protobuf-output", "policy", "FixedRate", 10f, 0f, fields, flow: "Publish", protobufDescriptorSet: new byte[] { 1 }),
                 new FoxRunSchemaContractInfo("Demo.Input", "/phase176/input", string.Empty, "json", "json-input", "json-input", "policy", "FixedRate", 10f, 0f, fields, flow: "Subscribe"),
-                new FoxRunSchemaContractInfo("Demo.Input", "/phase176/input", "unity2foxglove.foxrun.Demo_Input", "protobuf", "protobuf-input", "protobuf-input", "policy", "FixedRate", 10f, 0f, fields, flow: "Subscribe", protobufDescriptorSet: new byte[] { 2 })
+                new FoxRunSchemaContractInfo("Demo.Input", "/phase176/input", "terun.Demo_Input", "protobuf", "protobuf-input", "protobuf-input", "policy", "FixedRate", 10f, 0f, fields, flow: "Subscribe", protobufDescriptorSet: new byte[] { 2 })
             };
             var manifest = new FoxRunSchemaManifestInfo(
                 1,

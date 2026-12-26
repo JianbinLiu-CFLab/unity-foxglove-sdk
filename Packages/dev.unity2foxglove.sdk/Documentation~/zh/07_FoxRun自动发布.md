@@ -228,7 +228,7 @@ source 是已忽略的本机（machine-local）构建状态，不是需要纳入
 Editor Play Mode 会注册包含 manifest hash 的 runtime schema info；该证据会写入 MCAP
 元数据，并在之后的 Replay 中用于检测契约漂移。
 
-MCAP 以 `unity2foxglove.foxrun.schema` 元数据保存该证据，其中包含
+MCAP 以 `terun.schema` 元数据保存该证据，其中包含
 `globalManifestHash`。Replay 发现 schema mismatch 时会按 Manager 的 schema identity
 防护策略处理，不会静默应用不兼容的 FoxRun 数据。
 
