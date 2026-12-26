@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_gateway_and_governance_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_gateway_and_governance_script_contracts";
-        private const string ScriptContractTestSha256 = "9d607e35ae86b6d36eb1ca5f70101c4723133ea63ded021dafbdbd3745cdad35";
+        private const string ScriptContractTestSha256 = "0cfbaaa1faf4e5a9f0b8cd112b668b25a63336480f0f833011b87aad754ab4c9";
 
         private static readonly string[] R2fuEditorSymbols = { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
         private static readonly string[] R2fuPlayerSymbols = { "UNITY_5_3_OR_NEWER", "UNITY_STANDALONE_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };

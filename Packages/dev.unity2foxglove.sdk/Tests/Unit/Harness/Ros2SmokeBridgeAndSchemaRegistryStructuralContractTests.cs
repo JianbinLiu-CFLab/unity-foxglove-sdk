@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "245d83967cd74fed7a095b2ecc123cd2bd1537db3a91f251fea73b16bb0c1749";
+            "689bf3b61084c001fdf971ca2626c96127d680e01b234384a084aa2d6e83cee0";
 
         private const string TestsCsprojRelPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
