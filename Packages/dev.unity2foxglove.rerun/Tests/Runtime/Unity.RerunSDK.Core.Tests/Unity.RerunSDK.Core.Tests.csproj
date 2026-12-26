@@ -24,6 +24,10 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="OfficialSample/official_recording.*" Exclude="OfficialSample/*.meta" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Compile non-UnityEngine SDK source files directly -->
   <ItemGroup>
     <Compile Include="../../../Runtime/Core/IRerunBackend.cs" Link="Core/IRerunBackend.cs" />
@@ -67,6 +71,14 @@
     <Compile Include="../../../Runtime/IO/Rrd/RrdPayloadSpan.cs" Link="IO/RrdPayloadSpan.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdFooterBuilder.cs" Link="IO/RrdFooterBuilder.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdRerunBackend.cs" Link="IO/RrdRerunBackend.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdReadOptions.cs" Link="IO/RrdReadOptions.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdChunk.cs" Link="IO/RrdChunk.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdMessageReader.cs" Link="IO/RrdMessageReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdStreamingReader.cs" Link="IO/RrdStreamingReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/FlatBufferTable.cs" Link="IO/FlatBufferTable.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdArrowTable.cs" Link="IO/RrdArrowTable.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdFileIndex.cs" Link="IO/RrdFileIndex.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdIndexedReader.cs" Link="IO/RrdIndexedReader.cs" />
     <Compile Include="../../../Runtime/Transport/RerunTransportStatsSnapshot.cs" Link="Transport/RerunTransportStatsSnapshot.cs" />
     <Compile Include="../../../Runtime/Transport/RerunViewerLauncher.cs" Link="Transport/RerunViewerLauncher.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcEndpoint.cs" Link="Transport/RerunGrpcEndpoint.cs" />
