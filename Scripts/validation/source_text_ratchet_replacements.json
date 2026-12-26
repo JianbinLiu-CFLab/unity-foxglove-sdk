@@ -2368,10 +2368,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_4Validation.cs",
       "validation_flag": "--phase134-4",
       "class": "HARNESS",
-      "base_signature": "ee19d59097579bbdd5935cf291c166b24114b1fe96380bbbf3af3093147d767d",
-      "head_signature": "1ab67cf9c6d5650b64d364438be5fee77b21d7a923cbed510c88862abf9be14a",
-      "reason": "Plan 230-P1: bind exact validation harness after retiring 56 Class C checks in place while preserving all 3 Class A and Class B checks.",
-      "replacement": "Mutation-verified sdk-xunit behavior coverage: TopicNameNormalizerPreservesManagerPublishTopicValidity."
+      "base_signature": "1ab67cf9c6d5650b64d364438be5fee77b21d7a923cbed510c88862abf9be14a",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase134_4 publisher/manager topic-validation negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
@@ -2394,10 +2394,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
       "validation_flag": "--phase134-6",
       "class": "HARNESS",
-      "base_signature": "86e0e3fcf9ada93199dc58b437734d0f2bc2dea8cca3ee02d924dec49bdf67cc",
-      "head_signature": "2767c3cc3e85d34aacd9e19238e4278486b5b7851bbeb402135d520137390166",
-      "reason": "Update harness signature for Phase134_6Validation.cs after retiring Class C checks in Plan 230-P42.",
-      "replacement": "ManagerReplayAndTransportSecurityContractsTests"
+      "base_signature": "2767c3cc3e85d34aacd9e19238e4278486b5b7851bbeb402135d520137390166",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase134_6 WsConnection and WsHandshakeHandler negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138LValidation.cs",
@@ -3417,10 +3417,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase149BValidation.cs",
       "validation_flag": "--phase149b",
       "class": "HARNESS",
-      "base_signature": "0c71510726821d4e3824953edf6de3f4b2aff199339ef88039df9045a42bbff4",
-      "head_signature": "66ddfc80182913cef7886c92da0cbb41bbe21685af2e2c0e6af6adeeedabe9bf",
-      "reason": "Update harness signature for Phase149BValidation.cs after retiring 4 Class C checks in Plan 230-P44.",
-      "replacement": "McapReplayRemoteAndDecodeRegistryContractsTests"
+      "base_signature": "66ddfc80182913cef7886c92da0cbb41bbe21685af2e2c0e6af6adeeedabe9bf",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase149B McapAmendmentWriter SetLength negative check with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_47Validation.cs",
@@ -3827,10 +3827,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_27Validation.cs",
       "validation_flag": "--phase134-27",
       "class": "HARNESS",
-      "base_signature": "cff971675dd1623432a4b55b405b78c344cd9b13558c74323ccb7740f148fb16",
-      "head_signature": "331cf5694b691669cfe560631966969188a922d9c4dafdc2c0c21e0b4946fd3e",
-      "reason": "Plan 230-P9: bind exact validation harness after retiring 26 Class C checks in place while preserving all 6 Class A and 0 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: StandardMessageSampleAndMarkerArrayContracts."
+      "base_signature": "331cf5694b691669cfe560631966969188a922d9c4dafdc2c0c21e0b4946fd3e",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase134_27 ROS2 standard-message and MarkerArray negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
@@ -3880,10 +3880,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_4Validation.cs",
       "validation_flag": "--phase134-4",
       "class": "A",
-      "base_signature": "cb2cc94cf9eb5fee2beba321320baccfc9f5c74b87ecb5b72dbfcf0e6caa9902",
-      "head_signature": "20bcb2a66f02a7b898c80cf93ec3ee8def81faea162047e9a1712fa9132ac85a",
-      "reason": "Plan 230-P1: retain all 3 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "20bcb2a66f02a7b898c80cf93ec3ee8def81faea162047e9a1712fa9132ac85a",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase134_4 publisher/manager topic-validation negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
@@ -6158,10 +6166,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase150Validation.cs",
       "validation_flag": "--phase150",
       "class": "A",
-      "base_signature": "835cb3faf885a51bbce84d856169ec5e5ac645480514112582462cbf69d18cf2",
-      "head_signature": "570ae2bd8b4de62561c31d100fee2398c6e5a4cb06abc17b0de0e62fa7110244",
-      "reason": "Plan 230-P1: retain all 5 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "570ae2bd8b4de62561c31d100fee2398c6e5a4cb06abc17b0de0e62fa7110244",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase150 raw/proto channel facade and csproj negative checks with Roslyn AST and StructuredConfigContract XML.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SessionReplayMcapCompressionAndChannelApiContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "15856ab372a83d4f37d9d73f092aea54ff1cbafcf0ebae5b81776cc8e13dfaf7"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase150Validation.cs",
@@ -6190,10 +6206,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase150Validation.cs",
       "validation_flag": "--phase150",
       "class": "HARNESS",
-      "base_signature": "65a856a8d8ea30b804651ee3493baab0dfd781d4f3a0146b89fa2b1986e1b4ff",
-      "head_signature": "d30522bccfc2502974dd790684a8276bfe3c1df1f54f665841cfb775b3848cb0",
-      "reason": "Plan 230-P1: bind exact validation harness after retiring 38 Class C checks in place while preserving all 5 Class A and Class B checks.",
-      "replacement": "Mutation-verified sdk-xunit behavior coverage: ProtoChannelRejectsLogAfterSessionGenerationChanges, TryGetByClrTypeResolvesBundledFoxgloveMessage."
+      "base_signature": "d30522bccfc2502974dd790684a8276bfe3c1df1f54f665841cfb775b3848cb0",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase150 raw/proto channel facade and csproj negative checks with Roslyn AST and StructuredConfigContract XML.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_3Validation.cs",
@@ -7066,10 +7082,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
       "validation_flag": "--phase134-6",
       "class": "A",
-      "base_signature": "c6590c15a25d6568c6866fb810eb1b518293213a4c3ed8d13de775ea6f538fb1",
-      "head_signature": "1caddbf7b8f2763bf7c220c1f1d4eb8ec058b38358c8677ac66972e890426966",
-      "reason": "Update Class A signature for Phase134_6Validation.cs after removing retired Class C clauses in Plan 230-P42; all 3 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase134_6Validation.cs and ManagerReplayAndTransportSecurityContractsTests."
+      "base_signature": "1caddbf7b8f2763bf7c220c1f1d4eb8ec058b38358c8677ac66972e890426966",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase134_6 WsConnection and WsHandshakeHandler negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_2Validation.cs",
@@ -7421,10 +7445,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_2Validation.cs",
       "validation_flag": "--phase140-2",
       "class": "A",
-      "base_signature": "3752e5ad7caa500ab7d37abfd3ffbcf5a3cf658ba3edace69739d1e0b8c1a786",
-      "head_signature": "bc166696d4a63e36256c4737252c135d23e09f6ff61aa54ef3e13e034ce67ac2",
-      "reason": "Retain all 5 Class A assertions in Phase140_2Validation.cs while updating enclosing-context signatures after retiring sibling Class C operands.",
-      "replacement": "SessionSynchronizationAndGraphAtomicityContractsHold"
+      "base_signature": "bc166696d4a63e36256c4737252c135d23e09f6ff61aa54ef3e13e034ce67ac2",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase140_2 FoxgloveSession and SessionTimeBroadcaster negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SessionReplayMcapCompressionAndChannelApiContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "15856ab372a83d4f37d9d73f092aea54ff1cbafcf0ebae5b81776cc8e13dfaf7"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_2Validation.cs",
@@ -7447,10 +7479,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_2Validation.cs",
       "validation_flag": "--phase140-2",
       "class": "HARNESS",
-      "base_signature": "861a6a369fe0fb73da28c17a26206dbe08c1ff874d4b1919ad92a59011115c1e",
-      "head_signature": "837729ec96daa2c91f1295c70bbd0b1eedbb0be2cc5cd54d7dcf0120afb44ac0",
-      "reason": "Update harness signature for Phase140_2Validation.cs after retiring 16 Class C assertions in Plan 230-P21.",
-      "replacement": "SessionSynchronizationAndGraphAtomicityContractsHold"
+      "base_signature": "837729ec96daa2c91f1295c70bbd0b1eedbb0be2cc5cd54d7dcf0120afb44ac0",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase140_2 FoxgloveSession and SessionTimeBroadcaster negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_6Validation.cs",
@@ -8201,19 +8233,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_5Validation.cs",
       "validation_flag": "--phase140-5",
       "class": "HARNESS",
-      "base_signature": "c9c469fd60a8419c8a227499d47e2c8d70d948d336a97e9ae02a843069942692",
-      "head_signature": "562f7192a59e929d35570f6c0f2ad8f39157034d7439ef01bbd525df254962df",
-      "reason": "Update harness signature for Phase140_5Validation.cs after retiring 4 Class C checks in Plan 230-P44.",
-      "replacement": "McapReplayRemoteAndDecodeRegistryContractsTests"
+      "base_signature": "562f7192a59e929d35570f6c0f2ad8f39157034d7439ef01bbd525df254962df",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase140_5 FoxgloveReplayObjectAdapter negative/miss-cache checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_8Validation.cs",
       "validation_flag": "--phase140-8",
       "class": "HARNESS",
-      "base_signature": "28b8586211a3972e2e9eac6f8a788182bcb2a689264f98687287317328e5ec84",
-      "head_signature": "cb7ff4854b3f5660121aa7472bc39a577c446555d28ebc473a070231499b06b2",
-      "reason": "Plan 229B: bind exact validation harness after migrating UNRESOLVED assertions to standalone behavioral/IL/AST contract tests.",
-      "replacement": "Plan 229B standalone contract tests (sdk-xunit, bridge-xunit, unity-editmode)."
+      "base_signature": "cb7ff4854b3f5660121aa7472bc39a577c446555d28ebc473a070231499b06b2",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase140_8 McapCompression and McapConformanceWriter negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_6Validation.cs",
@@ -8359,10 +8391,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
       "validation_flag": "--phase134-5",
       "class": "A",
-      "base_signature": "88ae6c1ded3ff0e6f51769f27922dd6113dad4924f99c415cec4935aca4142ab",
-      "head_signature": "521ac79f06f85a47051ad9fc5d91f419010be02cb3465822be07ae32e1654ef7",
-      "reason": "Plan 230-P1: retain all 5 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "521ac79f06f85a47051ad9fc5d91f419010be02cb3465822be07ae32e1654ef7",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase134_5 replay adapter, FoxRun hub, and schema registry negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_12Validation.cs",
@@ -8412,10 +8452,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_7Validation.cs",
       "validation_flag": "--phase140-7",
       "class": "A",
-      "base_signature": "96ea27a8ec4666d0981aedc32e9eb28b1a5e413032ea501b623f5438cef2debf",
-      "head_signature": "9bbbd698919840e105ac9ec60794ba165b7979c38fc8edcf42efcde133f87026",
-      "reason": "Update Class A signature for Phase140_7Validation.cs after removing retired Class C clauses in Plan 230-P43; all 2 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase140_7Validation.cs and BinaryEncodingServicesReplayAndDescriptorContractsTests."
+      "base_signature": "9bbbd698919840e105ac9ec60794ba165b7979c38fc8edcf42efcde133f87026",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase140_7 BinaryEncoding and FoxgloveDebugOverlayEnvelope negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SessionReplayMcapCompressionAndChannelApiContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "15856ab372a83d4f37d9d73f092aea54ff1cbafcf0ebae5b81776cc8e13dfaf7"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_7Validation.cs",
@@ -8570,10 +8618,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_29Validation.cs",
       "validation_flag": "--phase134-29",
       "class": "HARNESS",
-      "base_signature": "c59461e32b68674df8ee71184ef21290cc7448e35cf4631823bc8d9caea44ece",
-      "head_signature": "19e2176787e46a508352b160ea5d1dd624130686fb36c7f2a369b5610171b486",
-      "reason": "Plan 230-P8: bind exact validation harness after retiring 30 Class C checks in place while preserving all 5 Class A and 0 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: PointCloudFanoutAndProbeScriptBindingContracts."
+      "base_signature": "19e2176787e46a508352b160ea5d1dd624130686fb36c7f2a369b5610171b486",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase134_29 core smoke script negative checks with Python AST inspection.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139Validation.cs",
@@ -8597,19 +8645,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_1Validation.cs",
       "validation_flag": "--phase140-1",
       "class": "HARNESS",
-      "base_signature": "cd2d9c22e5149b50be51eaf2045db1112b973b98b614c1ba311294dafa698b23",
-      "head_signature": "dd8e941107adf2bf9c273820ac3f294d50cdda71247cc034e4217582c29d5cfe",
-      "reason": "Plan 230-P10: bind exact validation harness after retiring 28 Class C assertions.",
-      "replacement": "Plan 230-P10 structural/script contract test Phase140_1StartupAndProviderContracts (sdk-xunit)."
+      "base_signature": "dd8e941107adf2bf9c273820ac3f294d50cdda71247cc034e4217582c29d5cfe",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase140_1 Manager Bridge namespace negative check with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_7Validation.cs",
       "validation_flag": "--phase140-7",
       "class": "HARNESS",
-      "base_signature": "1b80d8db9ba1c807a116513c7e47db7b7ced45150f41f33aa7b79948e4572692",
-      "head_signature": "e8782591dcb4ff1f25c4aa54fc83e94642374da6e5d814c1a4dfc13d270fa783",
-      "reason": "Update harness signature for Phase140_7Validation.cs after retiring 8 Class C checks in Plan 230-P43.",
-      "replacement": "BinaryEncodingServicesReplayAndDescriptorContractsTests"
+      "base_signature": "e8782591dcb4ff1f25c4aa54fc83e94642374da6e5d814c1a4dfc13d270fa783",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase140_7 BinaryEncoding and FoxgloveDebugOverlayEnvelope negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase143Validation.cs",
@@ -9645,10 +9693,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_15Validation.cs",
       "validation_flag": "--phase140-15",
       "class": "A",
-      "base_signature": "0eb34c03c64dfd55f6baf5a5bf8b9d9acc39d6472dc77f0960cbb1b8ac3f23a5",
-      "head_signature": "b33a2409b08ab2d3029ae46bb4eba201cc3c20c8d25daa27ca42d4034a16579d",
-      "reason": "Plan 230-P11: retain all 9 Class A assertions unchanged while updating enclosing context after retiring sibling Class C checks.",
-      "replacement": "VideoSidecarAndToolingStructuralContractTests.VideoSidecarArchitectureContracts (sdk-xunit)."
+      "base_signature": "b33a2409b08ab2d3029ae46bb4eba201cc3c20c8d25daa27ca42d4034a16579d",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase140_15 video pipeline, H264 normalizer, and sidecar allocation negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_15Validation.cs",
@@ -9799,19 +9855,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138HValidation.cs",
       "validation_flag": "--phase138h",
       "class": "HARNESS",
-      "base_signature": "e6ca0525b2914f72dbb5a3cd96bcbdb5ea8e710121999f6be5070e11ce8e7c2e",
-      "head_signature": "ab27ee21c7bc0ada0895b98616740b875dc49ac5724a0a5e32d7e57e38e758f6",
-      "reason": "Plan 230-P1: bind exact validation harness after retiring 56 Class C checks in place while preserving all 18 Class A and Class B checks.",
-      "replacement": "Mutation-verified sdk-xunit behavior coverage: SharedSensorClockResetReanchorsAndAdvancesGeneration."
+      "base_signature": "ab27ee21c7bc0ada0895b98616740b875dc49ac5724a0a5e32d7e57e38e758f6",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase138H sensor extrinsic/Inspector/maze demo negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_15Validation.cs",
       "validation_flag": "--phase140-15",
       "class": "HARNESS",
-      "base_signature": "c4b87ab560cb94e2c010291b0d5a7a2613aa48ea71734b51ec934c3cedca7079",
-      "head_signature": "f87b1a257747f49e9dd0fcd2a09c9e3984adb4e0c964212591e49585fa152c85",
-      "reason": "Plan 230-P11: bind exact validation harness after retiring 38 Class C checks across video sidecar architecture contracts.",
-      "replacement": "VideoSidecarAndToolingStructuralContractTests.VideoSidecarArchitectureContracts (sdk-xunit)."
+      "base_signature": "f87b1a257747f49e9dd0fcd2a09c9e3984adb4e0c964212591e49585fa152c85",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase140_15 video pipeline, H264 normalizer, and sidecar allocation negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140HValidation.cs",
@@ -9897,10 +9953,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138KValidation.cs",
       "validation_flag": "--phase138k",
       "class": "A",
-      "base_signature": "578a73a3711d92da23e5453c08def6bfaebae8fb278d4299d3a30ee1fcabed9b",
-      "head_signature": "5238b07a29fe9f6b25301e4d500136f5324c24382aad741debc7b149197be6f9",
-      "reason": "Plan 229E: retain all 2 Class A assertions unchanged while migrating sibling UNRESOLVED checks to Roslyn AST, YamlDotNet, and Unity EditMode reflection contracts.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "5238b07a29fe9f6b25301e4d500136f5324c24382aad741debc7b149197be6f9",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase138K CameraVideoPublishPipeline mutable-dimension checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138KValidation.cs",
@@ -10041,28 +10105,28 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_30Validation.cs",
       "validation_flag": "--phase134-30",
       "class": "HARNESS",
-      "base_signature": "765575496686268cf437d69be9cb904d57158467f1e58784bd853aeb11602313",
-      "head_signature": "83b1195a22c94db94b6f19c0ef2cdb361181a363d97e2faf2bb873e2a67dc65b",
-      "reason": "Update harness signature for Phase134_30Validation.cs after retiring 31 Class C assertions in Plan 230-P14.",
-      "replacement": "test_r2fu_build_and_smoke_script_contracts.py + RuntimeValidationCacheCsprojEntriesAndPythonPinHold"
+      "base_signature": "83b1195a22c94db94b6f19c0ef2cdb361181a363d97e2faf2bb873e2a67dc65b",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase134_30 Jazzy build/RViz/acceptance Python script negative checks with Python AST inspection.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase137FValidation.cs",
       "validation_flag": "--phase137f",
       "class": "HARNESS",
-      "base_signature": "a26b5dadeebd5f9cac4734488f12a72b8877f7f9cf34567a5e428ec399560a05",
-      "head_signature": "800dbbfc9042dbc23b710acc87fb9ee7be092e230ed3ec6633987a30a588eccc",
-      "reason": "Plan 229E: bind exact validation harness after migrating 380 UNRESOLVED assertions across structural guards and Phase138Q.",
-      "replacement": "Plan 229E standalone contract tests (sdk-xunit / unity-editmode)."
+      "base_signature": "800dbbfc9042dbc23b710acc87fb9ee7be092e230ed3ec6633987a30a588eccc",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase137F SessionFactory/ReplayOrchestrator/TickCoordinator acyclicity checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138KValidation.cs",
       "validation_flag": "--phase138k",
       "class": "HARNESS",
-      "base_signature": "84d1fe21c22c842e634c63462dc01fd7f5e769f51d121ef42b73f89ab4d24a7a",
-      "head_signature": "bffeb0ebc2e1c60383ecf9fed6f5023d4f888d76297ebead63d1a6fb29030a5b",
-      "reason": "Update harness signature for Phase138KValidation.cs after retiring 6 Class C checks in Plan 230-P44.",
-      "replacement": "SensorLidarCameraAndImuBridgeContractsTests"
+      "base_signature": "bffeb0ebc2e1c60383ecf9fed6f5023d4f888d76297ebead63d1a6fb29030a5b",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase138K CameraVideoPublishPipeline mutable-dimension checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_35Validation.cs",
@@ -10657,10 +10721,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_3Validation.cs",
       "validation_flag": "--phase134-3",
       "class": "HARNESS",
-      "base_signature": "04a5dd30e04b174bd2d526d11bee101323c74163cc76abcd5a7316517635ccb5",
-      "head_signature": "0a065a24062cd90125e3353b398cd3fcf64417cc9d30b3b0489a45c5ab38b9a6",
-      "reason": "Plan 230 P3 cleanup: bind exact Phase134-3 harness after removing dead assertionless VerifyParameterMetadataWriteIsExceptionIsolated shell.",
-      "replacement": "Retain all remaining Phase134-3 checks unchanged."
+      "base_signature": "0a065a24062cd90125e3353b398cd3fcf64417cc9d30b3b0489a45c5ab38b9a6",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase134_3 RecordingController negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
@@ -10841,10 +10905,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
       "validation_flag": "--phase134-5",
       "class": "HARNESS",
-      "base_signature": "65a0786e520287af6005e43d4b25a45f6b4bc6164b2e1796cf04ea072926cc1f",
-      "head_signature": "d091b236c25a2d446e52a0c2b4720a2fad04848ce587549aef13e3e1484741fb",
-      "reason": "Plan 230-P1: bind exact validation harness after retiring 64 Class C checks in place while preserving all 5 Class A and Class B checks.",
-      "replacement": "Mutation-verified sdk-xunit behavior coverage: ExceptionPolicyKeepsRecoverableFailuresSeparateFromFatalRuntimeFailures, SchemaContractNormalizesInvalidRateWithoutChangingTolerance."
+      "base_signature": "d091b236c25a2d446e52a0c2b4720a2fad04848ce587549aef13e3e1484741fb",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase134_5 replay adapter, FoxRun hub, and schema registry negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
@@ -10933,10 +10997,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138HValidation.cs",
       "validation_flag": "--phase138h",
       "class": "A",
-      "base_signature": "adf00897186de87c5edb0adb41e02db50a82a9bfc2c3d245039997e514db2a95",
-      "head_signature": "905dfb6548cac1f78586c0d259157721227dd4f42448113dec1657c13fca05de",
-      "reason": "Plan 230-P1: retain all 18 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "905dfb6548cac1f78586c0d259157721227dd4f42448113dec1657c13fca05de",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase138H sensor extrinsic/Inspector/maze demo negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase151Validation.cs",
@@ -11075,10 +11147,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_5Validation.cs",
       "validation_flag": "--phase140-5",
       "class": "A",
-      "base_signature": "d62b71b751ea281f2fcf5439e755881ff257977af7e2cb8e20b428e90d8f7f36",
-      "head_signature": "3a1093cdde6df907f867d6ea3dbb84605cf41f04c47b2005c23b365cd638ca9f",
-      "reason": "Update Class A signature for Phase140_5Validation.cs after removing retired Class C clauses in Plan 230-P44; all 7 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase140_5Validation.cs and McapReplayRemoteAndDecodeRegistryContractsTests."
+      "base_signature": "3a1093cdde6df907f867d6ea3dbb84605cf41f04c47b2005c23b365cd638ca9f",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase140_5 FoxgloveReplayObjectAdapter negative/miss-cache checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SessionReplayMcapCompressionAndChannelApiContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "15856ab372a83d4f37d9d73f092aea54ff1cbafcf0ebae5b81776cc8e13dfaf7"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase155Validation.cs",
@@ -11580,10 +11660,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_29Validation.cs",
       "validation_flag": "--phase134-29",
       "class": "A",
-      "base_signature": "361022dd75346d22d11a43c4f28da316bdf0b8283dbfc23a032b5f83b9944966",
-      "head_signature": "6f819536804d94f4415f6cf3233c1c0b767e0ef2359f6fbdad1dd3d5e896d233",
-      "reason": "Plan 230-P8: retain all 5 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "6f819536804d94f4415f6cf3233c1c0b767e0ef2359f6fbdad1dd3d5e896d233",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase134_29 core smoke script negative checks with Python AST inspection.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_24Validation.cs",
@@ -11691,10 +11779,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_27Validation.cs",
       "validation_flag": "--phase134-27",
       "class": "A",
-      "base_signature": "c250c6d88c5c86867c14faa3e6e1b37ff4e930a7e313a81c6e58a601f636a032",
-      "head_signature": "62c85be9e3dce15bce449e61e62cfe1bc69e0a4e624c7b51f9eabcf44d445b1f",
-      "reason": "Plan 230-P9: retain all 6 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "62c85be9e3dce15bce449e61e62cfe1bc69e0a4e624c7b51f9eabcf44d445b1f",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase134_27 ROS2 standard-message and MarkerArray negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase118Validation.cs",
@@ -11776,10 +11872,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_1Validation.cs",
       "validation_flag": "--phase140-1",
       "class": "A",
-      "base_signature": "ca87d3a923a37b815e1ce4ba607e91c241eb215b271d5dc81861867f4cd51687",
-      "head_signature": "cebda29709de1f483109ceade5c6c64de76bc9c2ab51b0badd5454cafae6163e",
-      "reason": "Plan 230-P10: retained Class A count unchanged (1->1) after removing sibling Class C conjuncts.",
-      "replacement": "Plan 230-P10 structural/script contract test Phase140_1StartupAndProviderContracts (sdk-xunit)."
+      "base_signature": "cebda29709de1f483109ceade5c6c64de76bc9c2ab51b0badd5454cafae6163e",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase140_1 Manager Bridge namespace negative check with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SessionReplayMcapCompressionAndChannelApiContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "15856ab372a83d4f37d9d73f092aea54ff1cbafcf0ebae5b81776cc8e13dfaf7"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_2Validation.cs",
@@ -12150,10 +12254,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_30Validation.cs",
       "validation_flag": "--phase134-30",
       "class": "A",
-      "base_signature": "e6df491b699a04f9e08bb33284b7c6b925de09426a34ef686ae6b762748edb3e",
-      "head_signature": "1ae49587d0a367f8b405cfee6bb186faa6dd5dcdf5ab811e9eab9127b4435835",
-      "reason": "Retain all 9 Class A assertions in Phase134_30Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
-      "replacement": "test_r2fu_build_and_smoke_script_contracts.py + RuntimeValidationCacheCsprojEntriesAndPythonPinHold"
+      "base_signature": "1ae49587d0a367f8b405cfee6bb186faa6dd5dcdf5ab811e9eab9127b4435835",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase134_30 Jazzy build/RViz/acceptance Python script negative checks with Python AST inspection.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_30Validation.cs",
@@ -14319,10 +14431,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140GValidation.cs",
       "validation_flag": "--phase140g",
       "class": "HARNESS",
-      "base_signature": "876a88e4704d0d815c5414e77e7c673cb239ff44edda67addb0a6bf3f93069de",
-      "head_signature": "3a2e3708b07260c5aac2679db3958642af3fa477be9c0bb46a207bd6d92a3987",
-      "reason": "Update harness signature for Phase140GValidation.cs after retiring 10 Class C checks in Plan 230-P43.",
-      "replacement": "SensorImuPointCloudAndDemoContractsTests"
+      "base_signature": "3a2e3708b07260c5aac2679db3958642af3fa477be9c0bb46a207bd6d92a3987",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase140G ImuMessageBuilder and VirtualImu negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_6Validation.cs",
@@ -14459,10 +14571,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase149BValidation.cs",
       "validation_flag": "--phase149b",
       "class": "A",
-      "base_signature": "c96147f65bb32b624ca6e7df3529d8c2f879e057659c8f1b9fb92adf07e33e37",
-      "head_signature": "1a3fbb2c8633aeaaeeb8b7958926ebb394151e4f02e488bb3d9098cafb3e724a",
-      "reason": "Update Class A signature for Phase149BValidation.cs after removing retired Class C clauses in Plan 230-P44; all 1 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase149BValidation.cs and McapReplayRemoteAndDecodeRegistryContractsTests."
+      "base_signature": "1a3fbb2c8633aeaaeeb8b7958926ebb394151e4f02e488bb3d9098cafb3e724a",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase149B McapAmendmentWriter SetLength negative check with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SessionReplayMcapCompressionAndChannelApiContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "15856ab372a83d4f37d9d73f092aea54ff1cbafcf0ebae5b81776cc8e13dfaf7"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs",
@@ -14650,19 +14770,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_9Validation.cs",
       "validation_flag": "--phase140-9",
       "class": "A",
-      "base_signature": "076eeee550cf54a64d2421922cb506e8f9f79a429b4f494ed506ed63a84527ff",
-      "head_signature": "e285f2baf843ad1302cf4850e39ae2ef9435a10f3577f10b5adb48b4305793b1",
-      "reason": "Update Class A signature for Phase140_9Validation.cs after removing retired Class C clauses in Plan 230-P45; all 7 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase140_9Validation.cs and ManagerMcapCodecAndBoundaryContractsTests."
+      "base_signature": "e285f2baf843ad1302cf4850e39ae2ef9435a10f3577f10b5adb48b4305793b1",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase140_9 MCAP reader/decoder optimization negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SessionReplayMcapCompressionAndChannelApiContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "15856ab372a83d4f37d9d73f092aea54ff1cbafcf0ebae5b81776cc8e13dfaf7"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_9Validation.cs",
       "validation_flag": "--phase140-9",
       "class": "HARNESS",
-      "base_signature": "1ae11e249451e88855020f6e688cae81912f0977c6a6d94741dfe85ce4f971c2",
-      "head_signature": "61869a6eebe80e29568044a68289476861e232d3e886460b49888a7758345ab9",
-      "reason": "Update harness signature for Phase140_9Validation.cs after retiring 3 Class C checks in Plan 230-P45.",
-      "replacement": "ManagerMcapCodecAndBoundaryContractsTests"
+      "base_signature": "61869a6eebe80e29568044a68289476861e232d3e886460b49888a7758345ab9",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase140_9 MCAP reader/decoder optimization negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase86Validation.cs",
@@ -15082,10 +15210,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_9Validation.cs",
       "validation_flag": "ReaderOptimizationShapesAvoidKnownCopies",
       "class": "READER",
-      "base_signature": "7c9c7333585ea44be886cb23126b1e535cd733c5d2541b8f26cc7be6483c7076",
-      "head_signature": "9113d338738150c917d0e280719f7ce317aa4ba03347a607c702c298d53b07b9",
-      "reason": "Update or remove helper ReaderOptimizationShapesAvoidKnownCopies in Phase140_9Validation.cs after migrating Class C checks to ManagerMcapCodecAndBoundaryContractsTests in Plan 230-P45.",
-      "replacement": "ManagerMcapCodecAndBoundaryContractsTests"
+      "base_signature": "9113d338738150c917d0e280719f7ce317aa4ba03347a607c702c298d53b07b9",
+      "head_signature": "64e4eba3091b7fb0d649c46c22bfdc86d20571d39385481a3e62a9128f698294",
+      "reason": "Update/remove tracked helper ReaderOptimizationShapesAvoidKnownCopies after migrating source-text assertions to structured contracts.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_42Validation.cs",
@@ -15450,19 +15578,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138JValidation.cs",
       "validation_flag": "--phase138j",
       "class": "A",
-      "base_signature": "4d4c34e98390f37e16c05a5d402fb180a9450f1fb7df13d2c0de70cacf89a04a",
-      "head_signature": "7f8e096df87398853d5437b96ad4ecd1fbba77b92bc08f834e548f926dd63996",
-      "reason": "Update Class A signature for Phase138JValidation.cs after removing retired Class C clauses in Plan 230-P48; all 3 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase138JValidation.cs and SensorCameraAndDemoSceneAssetContractsTests."
+      "base_signature": "7f8e096df87398853d5437b96ad4ecd1fbba77b92bc08f834e548f926dd63996",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase138J CameraJpegPipeline Unity-API exclusion checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138JValidation.cs",
       "validation_flag": "--phase138j",
       "class": "HARNESS",
-      "base_signature": "5f960b21dfd5d5b4f34b71779d1ce9391e03340ad2064b315aa956a73099dde0",
-      "head_signature": "82ba30eaa69189d6bcd01c4ccccf3316f589bfc17e5d0eaff70bf8f2ac5ed3fc",
-      "reason": "Update harness signature for Phase138JValidation.cs after retiring 18 Class C checks in Plan 230-P48.",
-      "replacement": "SensorCameraAndDemoSceneAssetContractsTests"
+      "base_signature": "82ba30eaa69189d6bcd01c4ccccf3316f589bfc17e5d0eaff70bf8f2ac5ed3fc",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-R4: replace Phase138J CameraJpegPipeline Unity-API exclusion checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_36Validation.cs",
@@ -15884,6 +16020,272 @@
       "head_signature": "f0f841981da236ae8d7576d5da37cc16729860aff22a56113c13b32b11e1cfb3",
       "reason": "Add TypeScript lexical tokenizer TokenizeTypeScript in RemoteTimelineOptimizationTests.cs replacing raw FindOrdinal/FindChar scanning in Plan 230-P49.",
       "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_27Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "18c02754fc4d2a9ba7fea426cad2de0426dfbdf5",
+      "head_signature": "9578d1a95ae088fd53ee127634c06b3fb96f5058",
+      "reason": "Plan 233-R4: replace Phase134_27 ROS2 standard-message and MarkerArray negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_29Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "ebc6d1a6aeb8ef5bd11beb2b3cc3ff13baf511ac",
+      "head_signature": "b740bdcb972aeedadfb56c6b0cd4d7aa4d02df5e",
+      "reason": "Plan 233-R4: replace Phase134_29 core smoke script negative checks with Python AST inspection.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_30Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "eab982c08a191bf9428f56f3fb0ee72ad41524f3",
+      "head_signature": "ad45afe6b0a7ed93cd53784256ac357197475588",
+      "reason": "Plan 233-R4: replace Phase134_30 Jazzy build/RViz/acceptance Python script negative checks with Python AST inspection.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_3Validation.cs",
+      "validation_flag": "--phase134-3",
+      "class": "A",
+      "base_signature": "83425a0c8f72d9515426704e23912ccb0feccac82fd47755f0dd6b0536d293f7",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase134_3 RecordingController negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_3Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "fa972eba59209d41d3cae3c0c4b08f9c7c1c3e7f",
+      "head_signature": "e52c98f3dd28b758461d34d5c0219f20381412c3",
+      "reason": "Plan 233-R4: replace Phase134_3 RecordingController negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_4Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "e6ddc2597fc9c197e4a60b85c85babb4a5c191ca",
+      "head_signature": "7cd0b5a647e82aab8ea4ce4df6d5e93dc520de35",
+      "reason": "Plan 233-R4: replace Phase134_4 publisher/manager topic-validation negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_5Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "12e4119ccac2800f58d11cbe06d062afbf56806a",
+      "head_signature": "3f7fec868a8948d7165888a759f592ab28123f3a",
+      "reason": "Plan 233-R4: replace Phase134_5 replay adapter, FoxRun hub, and schema registry negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_6Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "75c1712a0c8fc5d706601473d00485515bc50db3",
+      "head_signature": "86149e9e9422fe168a32d69f747252165f089b8d",
+      "reason": "Plan 233-R4: replace Phase134_6 WsConnection and WsHandshakeHandler negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase137FValidation.cs",
+      "validation_flag": "--phase137f",
+      "class": "A",
+      "base_signature": "109aa40bb1fcd5a7f2cb6a987d25e2e647341b98bba17a4e761c81560544688f",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase137F SessionFactory/ReplayOrchestrator/TickCoordinator acyclicity checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase137FValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "a38b42cc6a4cb61c37ce614e60b725c4a4e62fb4",
+      "head_signature": "fdf081d2e818c1fd6e155b39c2a0d188a58955c1",
+      "reason": "Plan 233-R4: replace Phase137F SessionFactory/ReplayOrchestrator/TickCoordinator acyclicity checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138HValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "7c67191849fb5997ae2dc90f919e36fdc53e2af7",
+      "head_signature": "7394070572459cca57aa3b76e0efbfa5f4f483c2",
+      "reason": "Plan 233-R4: replace Phase138H sensor extrinsic/Inspector/maze demo negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138JValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "74e2733d4f00c80a3285969dee4003870238ef02",
+      "head_signature": "a52e014a2c12d7eaed514e052e4f7824f122d644",
+      "reason": "Plan 233-R4: replace Phase138J CameraJpegPipeline Unity-API exclusion checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138KValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "76a58c3608b420c7e3cb7512798dd5c0cc3c62ee",
+      "head_signature": "3d1184ead2636de68d673755248952a0338c9481",
+      "reason": "Plan 233-R4: replace Phase138K CameraVideoPublishPipeline mutable-dimension checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140GValidation.cs",
+      "validation_flag": "--phase140g",
+      "class": "A",
+      "base_signature": "5ef8d622dec34687b6462808ceea2d9a170c7b19021faf4b4c20212a4d8a45dc",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase140G ImuMessageBuilder and VirtualImu negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "96061cc1088c749e47d3890d0938ffe4ccf630857709d1f9eaa7a155f5351503"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140GValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "f90c93e52d82d15208c880175c51ac6d22eb61cc",
+      "head_signature": "4d98f64c22c47ce1cc2a0b252af1ab7d06cfaf71",
+      "reason": "Plan 233-R4: replace Phase140G ImuMessageBuilder and VirtualImu negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_15Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "60f56a239f879c759cf4db6a57279cb3ee48af97",
+      "head_signature": "e1785e8f30c1f366609a69fa2634085e3f7cf948",
+      "reason": "Plan 233-R4: replace Phase140_15 video pipeline, H264 normalizer, and sidecar allocation negative checks with multi-profile Roslyn AST.",
+      "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_1Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "7794e2df9006be95396043f275c595e2390833fd",
+      "head_signature": "10f9b2db23b31209dfb0d5586460463eae72db89",
+      "reason": "Plan 233-R4: replace Phase140_1 Manager Bridge namespace negative check with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_2Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "3e2096196d41bba616a2136725f59235c14a989c",
+      "head_signature": "0e50efa3788d510bb556213ad8bc850125345ed6",
+      "reason": "Plan 233-R4: replace Phase140_2 FoxgloveSession and SessionTimeBroadcaster negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_5Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "11dd4bfac9fbf0b51d1f828ed3c2a52d65b14e62",
+      "head_signature": "7f81541f458741573d7f46a981bc4d6e216faf60",
+      "reason": "Plan 233-R4: replace Phase140_5 FoxgloveReplayObjectAdapter negative/miss-cache checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_7Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "84477e2444b90e42f0f58b6328dd278c49d99950",
+      "head_signature": "f75cb32e648ab2698583a000370ab5507adc7701",
+      "reason": "Plan 233-R4: replace Phase140_7 BinaryEncoding and FoxgloveDebugOverlayEnvelope negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_8Validation.cs",
+      "validation_flag": "--phase140-8",
+      "class": "A",
+      "base_signature": "1fce2bccf9bb30d69880445ba0f5111834575c61c98702a3492d222388f34215",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-R4: replace Phase140_8 McapCompression and McapConformanceWriter negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SessionReplayMcapCompressionAndChannelApiContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "15856ab372a83d4f37d9d73f092aea54ff1cbafcf0ebae5b81776cc8e13dfaf7"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_8Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "393e1993595051849a0102dd06ac1a47c743b3ea",
+      "head_signature": "a5b7315189d6ee0fd7a1530c6dd3ade64979a89c",
+      "reason": "Plan 233-R4: replace Phase140_8 McapCompression and McapConformanceWriter negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_9Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "3370a5207922d79ac014305411412929b93a7794",
+      "head_signature": "827a5a61190839b63b7addda15e35fa71de6a551",
+      "reason": "Plan 233-R4: replace Phase140_9 MCAP reader/decoder optimization negative checks with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_9Validation.cs",
+      "validation_flag": "ReaderXmlDocDoesNotContainDuplicateSummaryTag",
+      "class": "READER",
+      "base_signature": "74917175640fc0c1afc97916f3b4c13eb36f08e07ccc9c744e60a63b0aa6423d",
+      "head_signature": "b94233cd86ed425c50b442a5fafa7088beb3e82b14db9f9ac45fae651187865a",
+      "reason": "Update/remove tracked helper ReaderXmlDocDoesNotContainDuplicateSummaryTag after migrating source-text assertions to structured contracts.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase149BValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "ae8b862ea183a722b21fb69012c30bbde3cff314",
+      "head_signature": "a35660a24ac0f12b3cda5f2d8c4921748a03a7ed",
+      "reason": "Plan 233-R4: replace Phase149B McapAmendmentWriter SetLength negative check with multi-profile Roslyn AST.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase150Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "7b00ca8dfef1414003defd8b561ff2668df22d5d",
+      "head_signature": "4e5d503d5e3bd04514b4df225c5548f599672474",
+      "reason": "Plan 233-R4: replace Phase150 raw/proto channel facade and csproj negative checks with Roslyn AST and StructuredConfigContract XML.",
+      "replacement": "SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
     }
   ],
   "required_behavior_runs": {
@@ -16641,7 +17043,11 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.SplitPythonAndDecomposedCsharpSourceCompositionContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.BridgeScriptConformanceRunnersAndPackageToolingContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SessionReplayMcapCompressionAndChannelApiContractsTests.SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.SessionReplayMcapCompressionAndChannelApiContractsTests.McapCompressionReadersAmendmentAndChannelApiContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
