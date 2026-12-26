@@ -63,12 +63,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationRegistered()
         {
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(project.Contains("Phase163_52Validation.cs", StringComparison.Ordinal)
-                  && registry.Contains("--phase163-52", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_52Validation.Validate", StringComparison.Ordinal),
-                "163-52E-1: validation registry exposes --phase163-52");
+            // 163-52E-1 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static string Read(string relativePath)

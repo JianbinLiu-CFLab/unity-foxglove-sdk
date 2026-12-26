@@ -204,20 +204,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void SerializerUsesExactByteBuffer()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
-            Check(source.Contains("new byte[ComputeSerializedSize", StringComparison.Ordinal),
-                "140G-5A: WebSocket IMU serializer writes into a pre-sized byte buffer");
-            Check(source.Contains("CheckNoSpaceLeft()", StringComparison.Ordinal),
-                "140G-5B: WebSocket IMU serializer verifies exact protobuf buffer sizing");
+            // 140G-5A, 140G-5B, and 140G-5D migrated to SensorImuPointCloudAndDemoContractsTests.
             Check(!source.Contains("new System.IO.MemoryStream", StringComparison.Ordinal)
                   && !source.Contains(".ToArray()", StringComparison.Ordinal),
                 "140G-5C: WebSocket IMU serializer avoids MemoryStream and ToArray allocations");
-
-            var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            Check(virtualImu.Contains("ImuMessageBuilder.Serialize(", StringComparison.Ordinal)
-                  && virtualImu.Contains("ImuOrientationCovariance", StringComparison.Ordinal)
-                  && virtualImu.Contains("ImuAngularVelocityCovariance", StringComparison.Ordinal)
-                  && virtualImu.Contains("ImuLinearAccelerationCovariance", StringComparison.Ordinal),
-                "140G-5D: VirtualImu WebSocket path passes configured covariance to serializer");
         }
 
         private static void VirtualImuQueueIsExtractedWithValidMeta()
@@ -231,14 +221,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(HasValidUnityGuid(queueMeta) && queueMeta.Contains("MonoImporter:", StringComparison.Ordinal),
                 "140G-6B: extracted IMU queue has a valid Unity script meta");
 
-            var queue = Read(queuePath);
+            // 140G-6C and 140G-6D migrated to SensorImuPointCloudAndDemoContractsTests.
             var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            Check(queue.Contains("internal readonly struct ImuSample", StringComparison.Ordinal)
-                  && queue.Contains("internal sealed class ImuSampleQueue", StringComparison.Ordinal),
-                "140G-6C: extracted IMU queue types are internal runtime types");
-            Check(queue.Contains("internal const int MinCapacity = 8", StringComparison.Ordinal)
-                  && virtualImu.Contains("ImuSampleQueue.MinCapacity", StringComparison.Ordinal),
-                "140G-6D: IMU queue owns its minimum capacity after extraction");
             Check(!virtualImu.Contains("private readonly struct ImuSample", StringComparison.Ordinal)
                   && !virtualImu.Contains("private sealed class ImuSampleQueue", StringComparison.Ordinal),
                 "140G-6E: VirtualImu no longer contains nested queue types");

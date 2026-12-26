@@ -37,18 +37,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyAsmdefAndDocsPolicy()
         {
-            var runtimeAsmdef = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2Foxglove.Ros2ForUnity.asmdef");
-            var editorAsmdef = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef");
             var readme = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/README.md");
 
-            // Installer and facade XML docs migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.R2fuDefineInstallerSelectionAndFacadeDocContractsHold; runtimeAsmdef/editorAsmdef stay in compound Class B check 134-21-E1.
-            Check(runtimeAsmdef.Contains("\"autoReferenced\": true", StringComparison.Ordinal)
-                  && editorAsmdef.Contains("\"autoReferenced\": true", StringComparison.Ordinal)
-                  && readme.Contains("autoReferenced=true", StringComparison.Ordinal)
-                  && readme.Contains("predefined project assemblies", StringComparison.Ordinal),
-                "134-21-E1: optional asmdef auto-reference policy is intentional and documented");
+            // 134-21-E1 migrated to ManagerMcapCodecAndBoundaryContractsTests.
             Check(readme.Contains("manifest.json", StringComparison.Ordinal)
                   && readme.Contains("Standalone build target", StringComparison.Ordinal)
                   && readme.Contains("external source-only adapter samples", StringComparison.Ordinal)

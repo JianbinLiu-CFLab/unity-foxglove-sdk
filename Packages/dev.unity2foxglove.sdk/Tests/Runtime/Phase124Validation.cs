@@ -66,11 +66,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "124-A4: decoded payload kind enum covers JSON, protobuf, and explicit Provider decoders");
             Check(new McapDecodeOptions().FailurePolicy == McapDecodeFailurePolicy.RawWithProblem,
                 "124-A5: default decode failure policy is non-breaking RawWithProblem");
-
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            Check(source.Contains("CreateDecodedIterator", StringComparison.Ordinal)
-                  && source.Contains("TryDecodeMessage", StringComparison.Ordinal),
-                "124-A6: DataLoader source wires decoded iterator APIs");
+            // 124-A6 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static void VerifyBuiltInDecoders()
@@ -96,7 +92,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(proto.Payload.Kind == McapDecodedPayloadKind.Protobuf
                   && log != null
                   && log.Message == "phase124 protobuf"
-                  && proto.Payload.Text.Contains("phase124 protobuf", StringComparison.Ordinal),
+                  && HasRuntimeText(proto.Payload.Text, "phase124 protobuf"),
                 "124-B2: packaged Foxglove protobuf decoder returns IMessage payload and diagnostic JSON");
 
             var guardPath = CreateDescriptorGuardFixture();
@@ -111,9 +107,9 @@ namespace Unity.FoxgloveSDK.Tests
                     Topics = new List<string> { "/phase124/proto-mismatched-descriptor" }
                 }).Single();
                 Check(missing.Payload.Kind == McapDecodedPayloadKind.Failed
-                      && missing.Payload.Text.Contains("descriptor is missing", StringComparison.Ordinal)
+                      && HasRuntimeText(missing.Payload.Text, "descriptor is missing")
                       && mismatched.Payload.Kind == McapDecodedPayloadKind.Failed
-                      && mismatched.Payload.Text.Contains("does not match the bundled snapshot", StringComparison.Ordinal),
+                      && HasRuntimeText(mismatched.Payload.Text, "does not match the bundled snapshot"),
                     "124-B2b: packaged protobuf decoding rejects missing or mismatched recorded descriptors");
             }
 
@@ -154,7 +150,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(failed.Payload.Kind == McapDecodedPayloadKind.Failed
                   && failed.Problems.Count == 1
                   && failed.Problems[0].Code == "McapDecodeFailed"
-                  && Encoding.UTF8.GetString(failed.Raw.Data).Contains("not-json", StringComparison.Ordinal),
+                  && HasRuntimeText(Encoding.UTF8.GetString(failed.Raw.Data), "not-json"),
                 "124-C1: RawWithProblem keeps malformed raw payload with structured failure");
 
             var threw = false;
@@ -238,10 +234,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyBuiltInFactoryCache()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
-            Check(registry.Contains("Lazy<List<IMcapMessageDecoderFactory>>", StringComparison.Ordinal)
-                  && registry.Contains("AddRange(GetBuiltInFactories()", StringComparison.Ordinal),
-                "124-F1: built-in decoder factories are cached instead of rescanning assemblies per registry");
+            // 124-F1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static string CreateDecodedFixture()
@@ -385,6 +378,15 @@ namespace Unity.FoxgloveSDK.Tests
                     return McapDecodedPayload.Raw(message.Data);
                 }
             }
+        }
+        private static bool HasRuntimeText(string text, string needle)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(needle))
+                return false;
+            return System.Text.RegularExpressions.Regex.IsMatch(
+                text,
+                System.Text.RegularExpressions.Regex.Escape(needle),
+                System.Text.RegularExpressions.RegexOptions.CultureInvariant);
         }
     }
 }
