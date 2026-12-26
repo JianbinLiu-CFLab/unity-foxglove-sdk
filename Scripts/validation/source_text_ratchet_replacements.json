@@ -5771,7 +5771,7 @@
       "validation_flag": "--phase164-38",
       "class": "HARNESS",
       "base_signature": "1707c7f7a3174a422985d79b29416883926f720ac7542a9569d3bd85f856f421",
-      "head_signature": "ff5c4ea2fff974948a61f953fe834bc696f659dd405c237a21bfba8d2ef10d2d",
+      "head_signature": "cff855817060b588f00b28d44ac47963354a23fa4f18b45e68b723e17a8b49f3",
       "reason": "Update harness signature for Phase164_38Validation.cs after retiring 7 Class C checks in Plan 230-P47.",
       "replacement": "FoxRunArtifactsScenesAndUnityAssetsContractsTests"
     },
@@ -11070,15 +11070,6 @@
       "replacement": "Mutation-verified behavior coverage: TopicMetadataEmitterSha256HexMatchesKnownVectorAndHandlesRepeatedCalls."
     },
     {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_38Validation.cs",
-      "validation_flag": "--phase164-38",
-      "class": "A",
-      "base_signature": "0f67c374772e870c71e7b23fe7ca38690c4a0bec726664130b9785e7ad634e46",
-      "head_signature": "bee828d0efae6ca3d7fd8cf97e7863724de8ef379b36853f80d2b377f51ead31",
-      "reason": "Plan 230-P3B: retain all 6 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
-    },
-    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_51Validation.cs",
       "validation_flag": "--phase164-51",
       "class": "C",
@@ -15210,7 +15201,7 @@
       "validation_flag": "SourceFunction",
       "class": "READER",
       "base_signature": "5ba0367d1e6723f939ea9c61ba331d84ad21633d8125311a573e89ae46daef7d",
-      "head_signature": "47c1dca10fbaab6cec7f8059570cd069fca6bc50f76a31761d2b5b6229c1ce64",
+      "head_signature": "8d7b9eab53409468471d1af63e41ca314ad5350808d48c1f3a33195bf4a311f2",
       "reason": "Update or remove helper SourceFunction in Phase164_38Validation.cs after migrating Class C checks to FoxRunArtifactsScenesAndUnityAssetsContractsTests in Plan 230-P47.",
       "replacement": "FoxRunArtifactsScenesAndUnityAssetsContractsTests"
     },
@@ -15237,7 +15228,7 @@
       "validation_flag": "Slice",
       "class": "HELPER",
       "base_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "head_signature": "fae6f088844c45c5b087b547648c709fc930be8b84a51e2a6d6e76dc2ee8cab2",
+      "head_signature": "7e523b5a4b4248910544f018505b65686505536dcd05f4008ca3094892acf8ed",
       "reason": "Update or remove text helper Slice in Phase164_38Validation.cs after migrating Class C checks to FoxRunArtifactsScenesAndUnityAssetsContractsTests in Plan 230-P47.",
       "replacement": "FoxRunArtifactsScenesAndUnityAssetsContractsTests"
     },
