@@ -48,8 +48,8 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     ),
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity/"),
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity\.runtime\.jazzy\.win64/"),
-    re.compile(r"^Packages/dev\.unity2foxglove\.foxrun\.ros2\.interfaces/"),
-    re.compile(r"^Packages/dev\.unity2foxglove\.foxrun\.ros2\.interfaces\.typesupport\.jazzy\.win64/"),
+    re.compile(r"^Packages/dev\.terun\.ros2\.interfaces/"),
+    re.compile(r"^Packages/dev\.terun\.ros2\.interfaces\.typesupport\.jazzy\.win64/"),
     re.compile(r"^Tools/source_text_delegate_targets/"),
     re.compile(r"^Scripts/validation/source_text_delegate_targets\.tsv$"),
     re.compile(r"^NuGet\.config$"),
@@ -76,16 +76,16 @@ _SDK_NON_IMPORT_TEST_PREFIXES = (
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/",
 )
 _HUMBLE_DISTRO_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\."
-    r"(?:ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.humble\.win64/"
+    r"^Packages/dev\."
+    r"(?:unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.humble\.win64/"
 )
 _LYRICAL_DISTRO_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\."
-    r"(?:ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.lyrical\.win64/"
+    r"^Packages/dev\."
+    r"(?:unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.lyrical\.win64/"
 )
 _JAZZY_TYPESUPPORT_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\."
-    r"(?:ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.jazzy\.win64/"
+    r"^Packages/dev\."
+    r"(?:unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.jazzy\.win64/"
 )
 _SHARED_TYPESUPPORT_PATTERN = re.compile(
     r"^Scripts/smoke/ros2/(?:packaged_typesupport/|run_packaged_typesupport\.py$)"

@@ -210,7 +210,7 @@ def _workflow_w4(checks: list[audit_lib.Check], output: Path, head_sha: str | No
     evidence.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"{name}={needle in text}" for name, needle in required.items()]
     distro_path_markers = (
-        r"Packages/dev\.unity2foxglove\.(ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.(humble|lyrical)\.win64",
+        r"Packages/dev\.(unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.(humble|lyrical)\.win64",
         "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
         "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
     )

@@ -13,7 +13,7 @@ from typing import Iterable
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 PHASE_PATH_PATTERN = re.compile(r"(?i)phase\d+")
 ALLOWED_TYPESUPPORT_ARTIFACT_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\.foxrun\.ros2\.interfaces\.typesupport\."
+    r"^Packages/dev\.terun\.ros2\.interfaces\.typesupport\."
     r"(?:humble|jazzy|lyrical)\.win64/"
     r"Runtime/Ros2ForUnity/Plugins/Windows/x86_64/"
     r"terun_interfaces_v1_phase181_"
