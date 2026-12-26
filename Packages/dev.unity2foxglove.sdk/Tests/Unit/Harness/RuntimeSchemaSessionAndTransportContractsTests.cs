@@ -6,7 +6,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -21,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// Verifies Plan 233-B1d Roslyn AST, Python AST, and reflection registry contracts
     /// migrated from Phase 164-49, 164-4, 164-50, 164-51, 164-52, 164-53, 164-5, 164-6, and 164-8 runtime validations.
     /// </summary>
-    public sealed class RuntimePhase16449To1648SchemaSessionAndTransportContractsTests
+    public sealed class RuntimeSchemaSessionAndTransportContractsTests
     {
         private const string SchemaInfoWriterPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs";
         private const string ModelValidatorPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs";
@@ -189,7 +188,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 call => call.Expression is MemberAccessExpressionSyntax ma
                         && string.Equals(ma.Expression.ToString(), "Regex", StringComparison.Ordinal));
 
-            var pyReport = B1dSsRunPythonReport(
+            var pyReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "def qname(n):\n"
@@ -404,49 +403,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Where(m => string.Equals(m.Identifier.ValueText, methodName, StringComparison.Ordinal))
                 .ToArray();
-        }
-
-        private static string B1dSsRunPythonReport(string script)
-        {
-            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
-            var candidates = OperatingSystem.IsWindows()
-                ? new[] { "python", "python3" }
-                : new[] { "python3", "python" };
-            foreach (var candidate in candidates)
-            {
-                try
-                {
-                    var psi = new ProcessStartInfo
-                    {
-                        FileName = candidate,
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                    };
-                    psi.ArgumentList.Add("-c");
-                    psi.ArgumentList.Add(script);
-                    psi.ArgumentList.Add(repoRoot);
-                    using (var proc = Process.Start(psi))
-                    {
-                        if (proc == null)
-                            continue;
-                        var stdout = proc.StandardOutput.ReadToEnd();
-                        var stderr = proc.StandardError.ReadToEnd();
-                        proc.WaitForExit(30000);
-                        if (proc.ExitCode == 0)
-                            return stdout.Trim();
-                        if (proc.ExitCode == 9009)
-                            continue;
-                        throw new InvalidOperationException("Python probe failed: " + stderr);
-                    }
-                }
-                catch (System.ComponentModel.Win32Exception)
-                {
-                }
-            }
-
-            throw new InvalidOperationException("Unable to locate Python interpreter for probe.");
         }
     }
 }

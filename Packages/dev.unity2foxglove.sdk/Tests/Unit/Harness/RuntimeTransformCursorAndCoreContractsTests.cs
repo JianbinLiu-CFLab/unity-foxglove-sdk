@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// Verifies Plan 233-B1d Roslyn AST, Python AST, TypeScript lexical, and reflection registry contracts
     /// migrated from Phase 164-33 through Phase 164-48 runtime validations.
     /// </summary>
-    public sealed class RuntimePhase16433To16448TransformCursorAndCoreContractsTests
+    public sealed class RuntimeTransformCursorAndCoreContractsTests
     {
         private const string TransformPublisherPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs";
         private const string CoordConverterPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/CoordinateConverterFloat3.cs";
@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && string.Equals(innerMa.Expression.ToString(), "origin", StringComparison.Ordinal)
                         && string.Equals(innerMa.Name.Identifier.ValueText, "Trim", StringComparison.Ordinal));
 
-            var tsReport = B1dTcRunPythonReport(
+            var tsReport = B1dRunPythonReport(
                 "import json, pathlib, re, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "src = '\\n'.join(p.read_text(encoding='utf-8').replace('\\r\\n', '\\n') for p in sorted((root / 'Tools/foxglove-extensions/unity-cursor-bridge/src').rglob('*.ts')))\n"
@@ -246,7 +246,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("\"no_end_spread\": true", tsReport, StringComparison.Ordinal);
             Assert.Contains("\"no_render_interval\": true", tsReport, StringComparison.Ordinal);
 
-            var pyReport = B1dTcRunPythonReport(
+            var pyReport = B1dRunPythonReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "def qname(n):\n"
@@ -498,9 +498,46 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
         }
 
-        private static string B1dTcRunPythonReport(string script)
+        internal static string B1dRunPythonReport(string script, int timeoutMs = 30000)
         {
             var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            var pythonExe = B1dLocatePythonExecutable();
+            var psi = new ProcessStartInfo
+            {
+                FileName = pythonExe,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            psi.ArgumentList.Add("-I");
+            psi.ArgumentList.Add("-B");
+            psi.ArgumentList.Add("-c");
+            psi.ArgumentList.Add(script);
+            psi.ArgumentList.Add(repoRoot);
+
+            using (var proc = Process.Start(psi))
+            {
+                if (proc == null)
+                    throw new InvalidOperationException("Failed to start Python interpreter for probe.");
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                var stderrTask = proc.StandardError.ReadToEndAsync();
+                if (!proc.WaitForExit(timeoutMs))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python probe timed out after " + timeoutMs + " ms.");
+                }
+
+                var stdout = stdoutTask.GetAwaiter().GetResult();
+                var stderr = stderrTask.GetAwaiter().GetResult();
+                if (proc.ExitCode != 0)
+                    throw new InvalidOperationException("Python probe failed (exit " + proc.ExitCode + "): " + stderr);
+                return stdout.Trim();
+            }
+        }
+
+        private static string B1dLocatePythonExecutable()
+        {
             var candidates = OperatingSystem.IsWindows()
                 ? new[] { "python", "python3" }
                 : new[] { "python3", "python" };
@@ -516,24 +553,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         RedirectStandardError = true,
                         CreateNoWindow = true,
                     };
-                    psi.ArgumentList.Add("-c");
-                    psi.ArgumentList.Add(script);
-                    psi.ArgumentList.Add(repoRoot);
+                    psi.ArgumentList.Add("--version");
                     using (var proc = Process.Start(psi))
                     {
                         if (proc == null)
                             continue;
-                        var stdout = proc.StandardOutput.ReadToEnd();
-                        var stderr = proc.StandardError.ReadToEnd();
-                        proc.WaitForExit(30000);
-                        if (proc.ExitCode == 0)
-                            return stdout.Trim();
-                        if (proc.ExitCode == 9009)
+                        var outTask = proc.StandardOutput.ReadToEndAsync();
+                        var errTask = proc.StandardError.ReadToEndAsync();
+                        if (!proc.WaitForExit(5000))
+                        {
+                            try { proc.Kill(entireProcessTree: true); } catch { }
                             continue;
-                        throw new InvalidOperationException("Python probe failed: " + stderr);
+                        }
+                        _ = outTask.GetAwaiter().GetResult();
+                        _ = errTask.GetAwaiter().GetResult();
+                        if (proc.ExitCode == 0)
+                            return candidate;
                     }
                 }
-                catch (System.ComponentModel.Win32Exception)
+                catch
                 {
                 }
             }
