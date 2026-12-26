@@ -115,6 +115,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Assert.Throws<FailException>(() =>
                 RoslynNegativeContractAssert.AssertNoInvocation(undefTrees, "PublishRos2Cdr"));
 
+            const string conditionalDefine =
+                "#if A\n"
+                + "#define B\n"
+                + "#endif\n"
+                + "public static class ConditionalDefine { public static void Run() {} }\n";
+            Assert.Throws<InvalidOperationException>(() =>
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles(conditionalDefine));
+
+            const string conditionalUndef =
+                "#if A\n"
+                + "#undef B\n"
+                + "#endif\n"
+                + "public static class ConditionalUndef { public static void Run() {} }\n";
+            Assert.Throws<InvalidOperationException>(() =>
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles(conditionalUndef));
+
             const string malformedSmallSymbolDirective =
                 "public static class BadDirective {\n"
                 + "#if A\n"
@@ -415,6 +431,30 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             {
                 "bad: >invalid",
                 "  x",
+            }));
+            Assert.Throws<FormatException>(() => StructuredYamlContract.ParseYamlMappingLines(new[]
+            {
+                "defaults: &base",
+                "  timeout: 10",
+            }));
+            Assert.Throws<FormatException>(() => StructuredYamlContract.ParseYamlMappingLines(new[]
+            {
+                "job:",
+                "  <<: *base",
+            }));
+            Assert.Throws<FormatException>(() => StructuredYamlContract.ParseYamlMappingLines(new[]
+            {
+                "items: [a,",
+                "  b]",
+            }));
+            Assert.Throws<FormatException>(() => StructuredYamlContract.ParseYamlMappingLines(new[]
+            {
+                "obj: {bad_entry_without_colon}",
+            }));
+            Assert.Throws<FormatException>(() => StructuredYamlContract.ParseYamlMappingLines(new[]
+            {
+                "? complex_key",
+                ": value",
             }));
 
             var yamlInlineCommentParent = StructuredYamlContract.ParseYamlMappingLines(new[]
