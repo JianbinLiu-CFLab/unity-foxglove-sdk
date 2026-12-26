@@ -79,7 +79,8 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
         {
             RunNodeChurn((core, node, i) =>
             {
-                node.Dispose();
+                Assert.That(SpinWait.SpinUntil(() => DisposesUnlessTheExecutorIsBusy(node), TimeSpan.FromSeconds(3)),
+                    Is.True, "Node disposal did not complete at iteration " + i + ".");
                 Assert.That(core.TryRemoveNode(node), Is.True, "Disposed node was not released at iteration " + i + ".");
             });
         }
@@ -142,6 +143,23 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
 
                 blockingNode.RemovePublisher(publisher);
                 core.RemoveNode(blockingNode);
+            }
+        }
+
+        /// <summary>
+        /// Dispose waits only a short time for the executor and can then be repeated. A failed native release has an inner
+        /// exception and must not be repeated, because the next Dispose would hide it.
+        /// </summary>
+        private static bool DisposesUnlessTheExecutorIsBusy(ROS2Node node)
+        {
+            try
+            {
+                node.Dispose();
+                return true;
+            }
+            catch (InvalidOperationException pending) when (pending.InnerException == null)
+            {
+                return false;
             }
         }
 
