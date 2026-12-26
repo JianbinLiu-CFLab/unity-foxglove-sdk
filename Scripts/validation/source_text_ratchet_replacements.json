@@ -510,10 +510,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
       "validation_flag": "--phase146b",
       "class": "A",
-      "reason": "Retain all 5 Class A assertions in R2fuLyricalRuntimePackageValidation.cs while updating enclosing-context signatures after retiring sibling Class C checks.",
-      "replacement": "LyricalRuntimePackageAndZenohContracts",
-      "base_signature": "125c93cf3cb46e4b320ef98df885bca51091a8c2eb0f62a2481219709c68dda7",
-      "head_signature": "cfcaae395a34c2ef32c52120015ad377fe86fffe62d9db24f3f39c4e8bea8e4c"
+      "base_signature": "cfcaae395a34c2ef32c52120015ad377fe86fffe62d9db24f3f39c4e8bea8e4c",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase146B Lyrical package/asmdef JSON checks, selector AST guards, README docs, and registry wiring with StructuredConfigContract, Roslyn AST, MarkdownContractDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
@@ -773,10 +781,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
       "validation_flag": "--phase146b",
       "class": "HARNESS",
-      "base_signature": "3cc3a5faf7bee5fb4ba9192a1fe612795c40ba9d720f0a330b3d712c6f9b6120",
-      "head_signature": "aa4e8aa21785ea4d94d9ab05d818dd4bbdc55afcbcb01e8586b2dab636a3640d",
-      "reason": "Update partial sibling harness signature for R2fuLyricalRuntimePackageValidation.cs after retiring Class C checks in Plan 230-P45.",
-      "replacement": "Plan 230-P45 partial sibling sync"
+      "base_signature": "aa4e8aa21785ea4d94d9ab05d818dd4bbdc55afcbcb01e8586b2dab636a3640d",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase146B Lyrical package/asmdef JSON checks, selector AST guards, README docs, and registry wiring with StructuredConfigContract, Roslyn AST, MarkdownContractDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/JazzyRuntimeWrapperOptimizationTests.cs",
@@ -1752,10 +1760,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs",
       "validation_flag": "--phase80",
       "class": "HARNESS",
-      "base_signature": "b12bf25d1195d6a95a676a7353e165435eb1f0350b7089f0ebad9b61459793ca",
-      "head_signature": "816f3bbe7fa198e042faf91e650afd82a5ade458b873da9863fd3c08d50f530e",
-      "reason": "Update harness signature for Phase80Validation.cs after retiring 29 Class C assertions in Plan 230-P18.",
-      "replacement": "OpenH264ProbeAndNativeHelperContractsHold"
+      "base_signature": "816f3bbe7fa198e042faf91e650afd82a5ade458b873da9863fd3c08d50f530e",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase80 OpenH264 probe README documentation checks with MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173093ReviewTests.cs",
@@ -2940,10 +2948,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase89Validation.cs",
       "validation_flag": "--phase89",
       "class": "HARNESS",
-      "base_signature": "57ac904d4044725d5279bee0c82803f07e4538de323a26b08f88cab2d4d64897",
-      "head_signature": "a8fb41d8779b6359ea62cd4348bc4ec655369508223a60c609bfb4263dc6c579",
-      "reason": "Plan 230-P2: bind exact validation harness after retiring 79 Class C checks in place while preserving all 14 Class A and 12 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: DracoMsgPackFailureNeverPublishesProtobufFallback."
+      "base_signature": "a8fb41d8779b6359ea62cd4348bc4ec655369508223a60c609bfb4263dc6c579",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase89 point-cloud output/Draco AST guards and Inspector/Troubleshooting/Sensor docs checks with multi-profile Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase95Validation.cs",
@@ -2978,10 +2986,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase95Validation.cs",
       "validation_flag": "--phase95",
       "class": "HARNESS",
-      "base_signature": "a829414dabac9aebefb34ed35dbcd7870d725ef82493372ac586b56d600496f4",
-      "head_signature": "00b700036bda235f735513ddb3bdc4f1c96ea1d23f99634b188bed55cb8a9b98",
-      "reason": "Update harness signature for Phase95Validation.cs after retiring 2 Class C checks in Plan 230-P45.",
-      "replacement": "ManagerMcapCodecAndBoundaryContractsTests"
+      "base_signature": "00b700036bda235f735513ddb3bdc4f1c96ea1d23f99634b188bed55cb8a9b98",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase95 Bridge Provider boundary AST checks, package.json metadata, and protocol/README docs checks with multi-profile Roslyn AST, StructuredConfigContract, and MarkdownContractDocument.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase96Validation.cs",
@@ -4277,19 +4285,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase81Validation.cs",
       "validation_flag": "--phase81",
       "class": "HARNESS",
-      "base_signature": "0d760bf4b06c5296442d5a1ff7875fffe1d53086998fb19630045a11c3ee43c0",
-      "head_signature": "4746983bf26d70dc7111ad374ca712d526fc55c3f33ce73b3325d2fa55ad6530",
-      "reason": "Plan 230-P1: bind exact validation harness after retiring 68 Class C checks in place while preserving all 5 Class A and Class B checks.",
-      "replacement": "Mutation-verified sdk-xunit behavior coverage: ConversionMatchesLegacyOutputForRepresentativeFrames, InvalidInputsReturnFalseWithError, OverflowingGeometryFailsBeforeEncoderLaunch."
+      "base_signature": "4746983bf26d70dc7111ad374ca712d526fc55c3f33ce73b3325d2fa55ad6530",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase81 OpenH264 editor/manifest/installer guards and notices checks with multi-profile Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase89Validation.cs",
       "validation_flag": "--phase89",
       "class": "A",
-      "base_signature": "14caf1aae388a4233fff5d763028c4ff0d5cd9ff7c22159cfea9b20000aeb25e",
-      "head_signature": "f235a480334168ab46a695a6665c09c3b87734f0edd85d714c72fd8cdb3cb9fa",
-      "reason": "Plan 230-P2: retain all 14 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "f235a480334168ab46a695a6665c09c3b87734f0edd85d714c72fd8cdb3cb9fa",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase89 point-cloud output/Draco AST guards and Inspector/Troubleshooting/Sensor docs checks with multi-profile Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase96Validation.cs",
@@ -4336,10 +4352,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/RemoteGatewayBoundaryValidation.cs",
       "validation_flag": "--phase171",
       "class": "HARNESS",
-      "base_signature": "e68e715660a0d8b9edfaa465c238a45724a246d9a6797dd628cd2167e8b29ae7",
-      "head_signature": "8e7dbee4efb990853547b551bf333198c05f5f1d0f451331f50ebe1ed39e554c",
-      "reason": "Plan 230-P10: bind exact validation harness after retiring 32 Class C assertions.",
-      "replacement": "Plan 230-P10 structural/script contract test RemoteGatewayPackageAndBoundaryContracts (sdk-xunit)."
+      "base_signature": "8e7dbee4efb990853547b551bf333198c05f5f1d0f451331f50ebe1ed39e554c",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase171 remote gateway package/asmdef JSON checks, core/mirror/controller/policy/callback AST guards, docs/notices, and registry wiring with StructuredConfigContract, Roslyn AST, MarkdownContractDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs",
@@ -6954,10 +6970,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/RemoteGatewayBoundaryValidation.cs",
       "validation_flag": "--phase171",
       "class": "A",
-      "base_signature": "618a17b86af7216078320a852694c8be6b2abe1673c54c2c0ca38872a20fa247",
-      "head_signature": "6c643481bf60450937272484bd7233396c85accd9f7ae9807ef73d9afd9c1d81",
-      "reason": "Plan 230-P10: retained Class A count unchanged (11->11) after removing sibling Class C conjuncts.",
-      "replacement": "Plan 230-P10 structural/script contract test RemoteGatewayPackageAndBoundaryContracts (sdk-xunit)."
+      "base_signature": "6c643481bf60450937272484bd7233396c85accd9f7ae9807ef73d9afd9c1d81",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase171 remote gateway package/asmdef JSON checks, core/mirror/controller/policy/callback AST guards, docs/notices, and registry wiring with StructuredConfigContract, Roslyn AST, MarkdownContractDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase51Validation/VerifySessionCachesPrioritizedTransportCapability.cs",
@@ -7600,10 +7624,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase94Validation.cs",
       "validation_flag": "--phase94",
       "class": "HARNESS",
-      "base_signature": "6e74038cf4c24bf317a0f8655ac96de07dd352fe53e27f646b7995bed17f55c3",
-      "head_signature": "db920d5b3070167093429142a6d41a32de9e8a827e9282799369bc97c9390fc6",
-      "reason": "Update harness signature for Phase94Validation.cs after retiring 11 Class C checks in Plan 230-P46.",
-      "replacement": "Ros2BridgeSampleSidecarAndReleaseGateContractsTests"
+      "base_signature": "db920d5b3070167093429142a6d41a32de9e8a827e9282799369bc97c9390fc6",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase94 README and sidecar README checks with MarkdownContractDocument.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase94Validation.cs",
@@ -9790,10 +9814,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase76Validation.cs",
       "validation_flag": "--phase76",
       "class": "A",
-      "base_signature": "b86b27310df189f416714b642f0eb44eef02f78d8718ffb33ff0e7f2f83783ac",
-      "head_signature": "65048ea1d8947f08678195cf8c91789e03731342795c27146e46dc6b14ad09fa",
-      "reason": "Plan 229D: retain all 2 Class A assertions unchanged while updating shared Roslyn syntax readers and enclosing context after migrating sibling UNRESOLVED assertions.",
-      "replacement": "Plan 229D standalone contract tests (sdk-xunit)."
+      "base_signature": "65048ea1d8947f08678195cf8c91789e03731342795c27146e46dc6b14ad09fa",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase76 H.265 sidecar fallback AST check and Inspector docs checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138HValidation.cs",
@@ -9853,10 +9885,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase76Validation.cs",
       "validation_flag": "--phase76",
       "class": "HARNESS",
-      "base_signature": "cb06255ea74a53a795752194d3d406d8b010ad87ffa163e1592fc33806a8683b",
-      "head_signature": "fe440ddf4a428c074941ed94966b40e9318b93f9a1f49e03d497cd080792eb28",
-      "reason": "Update harness signature for Phase76Validation.cs after retiring Class C checks in Plan 230-P42.",
-      "replacement": "CameraVideoAndPointCloudContractsTests"
+      "base_signature": "fe440ddf4a428c074941ed94966b40e9318b93f9a1f49e03d497cd080792eb28",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase76 H.265 sidecar fallback AST check and Inspector docs checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase81Validation.cs",
@@ -10924,10 +10956,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase81Validation.cs",
       "validation_flag": "--phase81",
       "class": "A",
-      "base_signature": "7509b54cd01b510f30b69a7ea56f7648533389a9b1cf73da114ee80ee58b7ca7",
-      "head_signature": "7c5698a80ac9482dc99e70f0ea5d5ce7b13a4f72ab95a44ee339b5a535732293",
-      "reason": "Plan 230-P1: retain all 5 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "7c5698a80ac9482dc99e70f0ea5d5ce7b13a4f72ab95a44ee339b5a535732293",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase81 OpenH264 editor/manifest/installer guards and notices checks with multi-profile Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138HValidation.cs",
@@ -11019,19 +11059,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase87Validation.cs",
       "validation_flag": "--phase87",
       "class": "A",
-      "base_signature": "82fd152c7b55fa14c2d604c1592c0606e9521d38f52636aa8611bf8c6f9f41f0",
-      "head_signature": "0c9855e77a7f276a1cf6d32c0df04561b26a474e89eb523de7611d12b937de11",
-      "reason": "Plan 230-P2: retain all 2 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "0c9855e77a7f276a1cf6d32c0df04561b26a474e89eb523de7611d12b937de11",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase87 Draco spike publisher guards and helper README checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase87Validation.cs",
       "validation_flag": "--phase87",
       "class": "HARNESS",
-      "base_signature": "5bb398cc8cdf686d45a26274278c5010eacbcad299d32932965305347b64caa3",
-      "head_signature": "b917eacfd2385691ac9ca3903f49c99e68af9589c1d77e5726193aec4316061b",
-      "reason": "Plan 230-P2: bind exact validation harness after retiring 31 Class C checks in place while preserving all 2 Class A and 9 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: DracoMsgPackFailureNeverPublishesProtobufFallback."
+      "base_signature": "b917eacfd2385691ac9ca3903f49c99e68af9589c1d77e5726193aec4316061b",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase87 Draco spike publisher guards and helper README checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase52Validation/TestWebSocketFrameProtocolRejectsInvalidClientFrames.cs",
@@ -11269,10 +11317,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase95Validation.cs",
       "validation_flag": "--phase95",
       "class": "A",
-      "base_signature": "bfd5e6670796e7968f95bf05418fe50261c257749efa217a1b60c73c3d12455b",
-      "head_signature": "972c53601a4efae353f926dbd46fdc1d8a5bddf9ab1f82233e22b6ef263727b1",
-      "reason": "Update Class A signature for Phase95Validation.cs after removing retired Class C clauses in Plan 230-P45; all 9 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase95Validation.cs and ManagerMcapCodecAndBoundaryContractsTests."
+      "base_signature": "972c53601a4efae353f926dbd46fdc1d8a5bddf9ab1f82233e22b6ef263727b1",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase95 Bridge Provider boundary AST checks, package.json metadata, and protocol/README docs checks with multi-profile Roslyn AST, StructuredConfigContract, and MarkdownContractDocument.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase129Validation.cs",
@@ -11544,19 +11600,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase88Validation.cs",
       "validation_flag": "--phase88",
       "class": "A",
-      "base_signature": "1abe990c1dc805e232ed6cc6b3fd7b745f217db78b985730ef09b7b1c7fe4265",
-      "head_signature": "d68e68d4c54defaa4fca1d1e8f0f2086b8667de0d92127875cd3220c906bfdfa",
-      "reason": "Plan 230-P8: retain all 3 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "d68e68d4c54defaa4fca1d1e8f0f2086b8667de0d92127875cd3220c906bfdfa",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase88 fanout source AST guards and Draco evidence template checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase88Validation.cs",
       "validation_flag": "--phase88",
       "class": "HARNESS",
-      "base_signature": "b86703e5e7629dddcef35d54624f6127f539d077cbdd16f5710c126ca63691a4",
-      "head_signature": "bd17e7f91d9b78825e7cd57c8db652ab9e50a190a43b38b92b7697d4aaa6a1a0",
-      "reason": "Plan 230-P8: bind exact validation harness after retiring 33 Class C checks in place while preserving all 3 Class A and 13 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: PointCloudFanoutAndProbeScriptBindingContracts."
+      "base_signature": "bd17e7f91d9b78825e7cd57c8db652ab9e50a190a43b38b92b7697d4aaa6a1a0",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase88 fanout source AST guards and Draco evidence template checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/MessagePackRawChannelEncodingValidation.cs",
@@ -12907,19 +12971,27 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase77Validation.cs",
       "validation_flag": "--phase77",
       "class": "A",
-      "base_signature": "5eba15ecf88b69757a8fbd1091d8d391eec7b044a92ab04bb7a1f0924e51795e",
-      "head_signature": "1edde1b95e7fbcb232b328bd139193982e09d71da4d1d18f656433a521426507",
-      "reason": "Retain all 8 Class A assertions in Phase77Validation.cs while updating enclosing-context signatures after retiring sibling Class C operands.",
-      "replacement": "CameraEditorManualFfmpegHelpUxContractsHold"
+      "base_signature": "1edde1b95e7fbcb232b328bd139193982e09d71da4d1d18f656433a521426507",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase77 camera editor FFmpeg boundaries and docs/notices checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase77Validation.cs",
       "validation_flag": "--phase77",
       "class": "HARNESS",
-      "base_signature": "c02d2f5c4d26a63d40ee1dae2ded1a35421a97e76847dae7ecd0329929a382e7",
-      "head_signature": "b98a4a97d6fdace5d2b91367bf35bb754cd296bf6f44a6907c910339bbcd51f9",
-      "reason": "Update harness signature for Phase77Validation.cs after retiring 13 Class C assertions in Plan 230-P25.",
-      "replacement": "CameraEditorManualFfmpegHelpUxContractsHold"
+      "base_signature": "b98a4a97d6fdace5d2b91367bf35bb754cd296bf6f44a6907c910339bbcd51f9",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B4: replace Phase77 camera editor FFmpeg boundaries and docs/notices checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase106Validation.cs",
@@ -15884,6 +15956,292 @@
       "head_signature": "f0f841981da236ae8d7576d5da37cc16729860aff22a56113c13b32b11e1cfb3",
       "reason": "Add TypeScript lexical tokenizer TokenizeTypeScript in RemoteTimelineOptimizationTests.cs replacing raw FindOrdinal/FindChar scanning in Plan 230-P49.",
       "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase76Validation.cs",
+      "validation_flag": "--phase76",
+      "class": "B",
+      "base_signature": "86d836dc56cf9b3b74af432d417201a769962217f1f7c522e6fcd164bc9f88d2",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase76 H.265 sidecar fallback AST check and Inspector docs checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase76Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "6b6016f4f16a912edcbb4dcd9c8fc54cf50b42f3",
+      "head_signature": "0ff9a3092689c119c3c223e3c44e6995e1794490",
+      "reason": "Plan 233-B4: replace Phase76 H.265 sidecar fallback AST check and Inspector docs checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase77Validation.cs",
+      "validation_flag": "--phase77",
+      "class": "B",
+      "base_signature": "997d0442608b4f004b33e145044ab519479c9b669da367ed593da8021796e8e3",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase77 camera editor FFmpeg boundaries and docs/notices checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase77Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "fea4733c82ae3a94fb38c0e011c5bd9ae83530b3",
+      "head_signature": "b89f865288d4086e7f941b56dd72a5552fee583e",
+      "reason": "Plan 233-B4: replace Phase77 camera editor FFmpeg boundaries and docs/notices checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs",
+      "validation_flag": "--phase80",
+      "class": "B",
+      "base_signature": "4012a89709ff27f3084b03216264510129c7e5321340f463e5be833b2a3e8467",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase80 OpenH264 probe README documentation checks with MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "98607a9cfef7ee3d42225c8fb3601a1d12d60d09",
+      "head_signature": "daf1fdc306006f24aaf8c1ad3ccf2f9a462c9d50",
+      "reason": "Plan 233-B4: replace Phase80 OpenH264 probe README documentation checks with MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase81Validation.cs",
+      "validation_flag": "--phase81",
+      "class": "B",
+      "base_signature": "fc3d1085b141ea65e55343ace01d6c2e8b94b7998421340316c9b645f4084192",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase81 OpenH264 editor/manifest/installer guards and notices checks with multi-profile Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase81Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "b41ba77f5b76eeb17c3f4ff4eff14aace2f09f60",
+      "head_signature": "cb03ea068da8f33a26c895fabd1978a65c4c94b5",
+      "reason": "Plan 233-B4: replace Phase81 OpenH264 editor/manifest/installer guards and notices checks with multi-profile Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase87Validation.cs",
+      "validation_flag": "--phase87",
+      "class": "B",
+      "base_signature": "58c03cba1fd5a70b787efee15cdc74fffe68b4f273401830c978ee4533eaf8ec",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase87 Draco spike publisher guards and helper README checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase87Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "624d9ab3999e3c7eb74124ab0e0065ffce892aa2",
+      "head_signature": "8dac4bb46d822da65c31ae3a22f3fef9af7ae80e",
+      "reason": "Plan 233-B4: replace Phase87 Draco spike publisher guards and helper README checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase88Validation.cs",
+      "validation_flag": "--phase88",
+      "class": "B",
+      "base_signature": "9b91ffee8be935540d1bf56bc162c4f7800578f9b6f2ff47313c1d1d72c06aa0",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase88 fanout source AST guards and Draco evidence template checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase88Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "111ec0461da0c68fa3b21fd52a7b0cd4cba59b83",
+      "head_signature": "bdc9ce9adcdbcd712370d662e2c9347473be2fa3",
+      "reason": "Plan 233-B4: replace Phase88 fanout source AST guards and Draco evidence template checks with Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase89Validation.cs",
+      "validation_flag": "--phase89",
+      "class": "B",
+      "base_signature": "edf89757ef361b1b6c0cacc01dff9c462e90b96674b8b1822ac69c6da683318c",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase89 point-cloud output/Draco AST guards and Inspector/Troubleshooting/Sensor docs checks with multi-profile Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase89Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "a3dd76849eb89abefc0645d44bc515759dfa9c46",
+      "head_signature": "f972b3f4353f17a69518f3ecd7ebaa6aca1ff345",
+      "reason": "Plan 233-B4: replace Phase89 point-cloud output/Draco AST guards and Inspector/Troubleshooting/Sensor docs checks with multi-profile Roslyn AST and MarkdownContractDocument.",
+      "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase94Validation.cs",
+      "validation_flag": "--phase94",
+      "class": "B",
+      "base_signature": "bbf71bda89afe78a53c6e5ee0e6e371f1bd21196d7dbadbee138b962090301bb",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase94 README and sidecar README checks with MarkdownContractDocument.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase94Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "a3be797b31d57b94d9c9d3240a747da66e4fdc83",
+      "head_signature": "a83e1994b28cf481d613cf22dfe96bbcc3827b94",
+      "reason": "Plan 233-B4: replace Phase94 README and sidecar README checks with MarkdownContractDocument.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase95Validation.cs",
+      "validation_flag": "--phase95",
+      "class": "B",
+      "base_signature": "13aa4cc441ef14d305ac7feff7d2bec964e3cddc549c20edbde36ccc8fea2983",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase95 Bridge Provider boundary AST checks, package.json metadata, and protocol/README docs checks with multi-profile Roslyn AST, StructuredConfigContract, and MarkdownContractDocument.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase95Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "3ec1d8c9307cd55147ed7bc048a8e10b1453fcdb",
+      "head_signature": "97e6f8c59592186a5b8a3c363225b9ec49bb8cda",
+      "reason": "Plan 233-B4: replace Phase95 Bridge Provider boundary AST checks, package.json metadata, and protocol/README docs checks with multi-profile Roslyn AST, StructuredConfigContract, and MarkdownContractDocument.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
+      "validation_flag": "--phase146b",
+      "class": "B",
+      "base_signature": "e8895a06f9b5c87c4c4dfc7e683a043cfdb5b84cfdcdcb398314f86055ddcaba",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase146B Lyrical package/asmdef JSON checks, selector AST guards, README docs, and registry wiring with StructuredConfigContract, Roslyn AST, MarkdownContractDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "08e610a0d40009c990e3fdf467a58c6f30423cad",
+      "head_signature": "aa1faeb4fabe6956c51eb4d9acf18805984e9351",
+      "reason": "Plan 233-B4: replace Phase146B Lyrical package/asmdef JSON checks, selector AST guards, README docs, and registry wiring with StructuredConfigContract, Roslyn AST, MarkdownContractDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/RemoteGatewayBoundaryValidation.cs",
+      "validation_flag": "--phase171",
+      "class": "B",
+      "base_signature": "d88a521571175c9d2ffcc347dff2cf0e378f162e387be4a36e00b17b0c60eef9",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B4: replace Phase171 remote gateway package/asmdef JSON checks, core/mirror/controller/policy/callback AST guards, docs/notices, and registry wiring with StructuredConfigContract, Roslyn AST, MarkdownContractDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/RemoteGatewayBoundaryValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "8dd17579f7373f55af3accca7eeac03b19268077",
+      "head_signature": "95ae6bfe0b9906e79c895f4099fa751eaf88cf46",
+      "reason": "Plan 233-B4: replace Phase171 remote gateway package/asmdef JSON checks, core/mirror/controller/policy/callback AST guards, docs/notices, and registry wiring with StructuredConfigContract, Roslyn AST, MarkdownContractDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold"
     }
   ],
   "required_behavior_runs": {
@@ -16641,7 +16999,12 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.SplitPythonAndDecomposedCsharpSourceCompositionContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.BridgeScriptConformanceRunnersAndPackageToolingContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
