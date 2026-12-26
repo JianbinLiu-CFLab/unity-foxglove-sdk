@@ -237,6 +237,33 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 stdinText: blockCommentIgnored);
             Assert.Contains("\"no_publisher_create\": true", cleanReport, StringComparison.Ordinal);
 
+            const string encodedRawStringsClean =
+                "void handle_health_ping(int fd)\n"
+                + "{\n"
+                + "  auto a = u8R\"(a \" } b)\";\n"
+                + "  auto b = uR\"tag(a \" } ) b)tag\";\n"
+                + "  auto c = UR\"(a \" } b)\";\n"
+                + "  auto d = LR\"(a \" } b)\";\n"
+                + "  auto e = u8\"escaped \\\" }\";\n"
+                + "  auto f = u'x';\n"
+                + "  write_health_pong_ok(fd);\n"
+                + "}\n";
+            var encodedCleanReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                stdinText: encodedRawStringsClean);
+            Assert.Contains("\"no_publisher_create\": true", encodedCleanReport, StringComparison.Ordinal);
+
+            const string encodedRawStringWithRegression =
+                "void handle_health_ping(int fd)\n"
+                + "{\n"
+                + "  auto a = u8R\"(a \" } b)\";\n"
+                + "  create_generic_publisher();\n"
+                + "}\n";
+            var encodedRegReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                stdinText: encodedRawStringWithRegression);
+            Assert.Contains("\"no_publisher_create\": false", encodedRegReport, StringComparison.Ordinal);
+
             const string duplicateDef =
                 "void handle_health_ping(int fd) {}\n"
                 + "void handle_health_ping(int fd) {}\n";
@@ -277,15 +304,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "            end = s.find('*/', i + 2)\n"
                 + "            if end < 0: raise ValueError('unterminated block comment')\n"
                 + "            i = end + 2; continue\n"
-                + "        if c == 'R' and nxt == '\"':\n"
-                + "            lp = s.find('(', i + 2)\n"
+                + "        raw_prefix = None\n"
+                + "        for pfx in ('u8R\"', 'uR\"', 'UR\"', 'LR\"', 'R\"'):\n"
+                + "            if s.startswith(pfx, i):\n"
+                + "                raw_prefix = pfx; break\n"
+                + "        if raw_prefix is not None:\n"
+                + "            qpos = i + len(raw_prefix)\n"
+                + "            lp = s.find('(', qpos)\n"
                 + "            if lp < 0: raise ValueError('unterminated raw string delimiter')\n"
-                + "            delim = s[i+2:lp]\n"
+                + "            delim = s[qpos:lp]\n"
+                + "            if len(delim) > 16 or any(ch in ' ()\\\\\\t\\v\\f\\n\\r' for ch in delim):\n"
+                + "                raise ValueError('invalid raw string delimiter')\n"
                 + "            end = s.find(')' + delim + '\"', lp + 1)\n"
                 + "            if end < 0: raise ValueError('unterminated raw string literal')\n"
                 + "            toks.append(('str', s[lp+1:end])); i = end + len(delim) + 2; continue\n"
-                + "        if c == '\"':\n"
-                + "            i += 1\n"
+                + "        str_prefix = None\n"
+                + "        for pfx in ('u8\"', 'u\"', 'U\"', 'L\"', '\"'):\n"
+                + "            if s.startswith(pfx, i):\n"
+                + "                str_prefix = pfx; break\n"
+                + "        if str_prefix is not None:\n"
+                + "            i += len(str_prefix)\n"
                 + "            while i < n and s[i] != '\"':\n"
                 + "                if s[i] == '\\n': raise ValueError('unterminated string literal')\n"
                 + "                if s[i] == '\\\\':\n"
@@ -298,8 +336,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "            i += 1\n"
                 + "            while i < n and (s[i].isalnum() or s[i] in ('_', \"'\", '.')): i += 1\n"
                 + "            toks.append(('num', '')); continue\n"
-                + "        if c == \"'\":\n"
-                + "            i += 1\n"
+                + "        char_prefix = None\n"
+                + "        for pfx in (\"u8'\", \"u'\", \"U'\", \"L'\", \"'\"):\n"
+                + "            if s.startswith(pfx, i):\n"
+                + "                char_prefix = pfx; break\n"
+                + "        if char_prefix is not None:\n"
+                + "            i += len(char_prefix)\n"
                 + "            while i < n and s[i] != \"'\":\n"
                 + "                if s[i] == '\\n': raise ValueError('unterminated char literal')\n"
                 + "                if s[i] == '\\\\':\n"

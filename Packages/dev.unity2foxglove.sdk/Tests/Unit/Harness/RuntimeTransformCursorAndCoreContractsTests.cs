@@ -171,34 +171,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var pyReport = B1dRunPythonReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
-                + "def qname(n):\n"
-                + "    if isinstance(n, ast.Name): return n.id\n"
-                + "    if isinstance(n, ast.Attribute):\n"
-                + "        p = qname(n.value)\n"
-                + "        return (p + '.' + n.attr) if p else n.attr\n"
-                + "    return ''\n"
-                + "def find_func(paths, name):\n"
-                + "    for p in paths:\n"
-                + "        tree = ast.parse(p.read_text(encoding='utf-8'), filename=str(p))\n"
-                + "        for n in ast.walk(tree):\n"
-                + "            if isinstance(n, ast.FunctionDef) and n.name == name:\n"
-                + "                return n\n"
-                + "    return None\n"
-                + "smoke_files = [root / 'Scripts/smoke/test_core_smoke_scripts.py'] + sorted((root / 'Scripts/smoke/test_core_smoke_scripts').glob('*.py'))\n"
-                + "fn_loader = find_func(smoke_files, 'load_smoke_module')\n"
-                + "fn_p110 = find_func(smoke_files, 'test_phase110_import_does_not_exit_when_ros2_env_helper_is_missing')\n"
+                + B1dBuildPythonFacadeAstHelpers()
+                + "smoke_files = resolve_facade_files(root / 'Scripts/smoke/test_core_smoke_scripts.py')\n"
+                + "fn_loader = find_unique_func(smoke_files, 'load_smoke_module', require_exported_in_all=True)\n"
+                + "fn_p110 = find_unique_func(smoke_files, 'test_phase110_import_does_not_exit_when_ros2_env_helper_is_missing', require_exported_in_all=True)\n"
                 + "def has_orig_path(fn):\n"
                 + "    return any(isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'original_path' for t in n.targets) for n in ast.walk(fn))\n"
                 + "def has_slice_restore(fn):\n"
                 + "    return any(isinstance(n, ast.Assign) and any(isinstance(t, ast.Subscript) and qname(t.value) == 'sys.path' for t in n.targets) for n in ast.walk(fn))\n"
                 + "def has_sys_path_listcomp(fn):\n"
                 + "    return any(isinstance(n, ast.Assign) and any(qname(t) == 'sys.path' for t in n.targets) and isinstance(n.value, ast.ListComp) for n in ast.walk(fn))\n"
-                + "fn_gen = find_func([root / 'Scripts/schema/generate_ros2_msg_schema_catalog.py'], 'generate')\n"
-                + "has_direct_write = fn_gen is None or any(\n"
+                + "fn_gen = find_unique_func([root / 'Scripts/schema/generate_ros2_msg_schema_catalog.py'], 'generate')\n"
+                + "has_direct_write = any(\n"
                 + "    isinstance(n, ast.Call) and qname(n.func) == 'output.write_text' for n in ast.walk(fn_gen))\n"
                 + "print(json.dumps({\n"
-                + "    'loader_clean': fn_loader is not None and not has_orig_path(fn_loader) and not has_slice_restore(fn_loader),\n"
-                + "    'p110_clean': fn_p110 is not None and not has_orig_path(fn_p110) and not has_sys_path_listcomp(fn_p110),\n"
+                + "    'loader_clean': not has_orig_path(fn_loader) and not has_slice_restore(fn_loader),\n"
+                + "    'p110_clean': not has_orig_path(fn_p110) and not has_sys_path_listcomp(fn_p110),\n"
                 + "    'catalog_clean': not has_direct_write,\n"
                 + "}))\n");
             Assert.Contains("\"loader_clean\": true", pyReport, StringComparison.Ordinal);
@@ -432,6 +420,60 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var tplReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: braceInTemplateAndRegexRegression);
             Assert.Contains("\"no_inline_headers\": false", tplReport, StringComparison.Ordinal);
 
+            var validPostfixDivision =
+                "export async function sendCursor(token: string): Promise<SendStatus> {\n"
+                + "  let count = 8;\n"
+                + "  const average = count++ / 2;\n"
+                + "  const decremented = count-- / 2;\n"
+                + "  const asserted = token.length! / 2;\n"
+                + "  return average + decremented + asserted > 0 ? NO_TOKEN_HEADERS : NO_TOKEN_HEADERS;\n"
+                + "}\n" + validTail;
+            var validPostfixReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: validPostfixDivision);
+            Assert.Contains("\"no_inline_headers\": true", validPostfixReport, StringComparison.Ordinal);
+            Assert.Contains("\"no_render_interval\": true", validPostfixReport, StringComparison.Ordinal);
+
+            var postfixIncrementBypassRegression =
+                "export async function sendCursor(): Promise<void> {}\n"
+                + "export function buildFollowPayload(): { a: number } { return { a: 1 }; }\n"
+                + "context.onRender = (renderState, done) => {\n"
+                + "  let n = 1;\n"
+                + "  const ratio = n++ / 2; const minIntervalMs = 1000 / state.maxHz;\n"
+                + "  done();\n"
+                + "};\n";
+            var postfixIncReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixIncrementBypassRegression);
+            Assert.Contains("\"no_render_interval\": false", postfixIncReport, StringComparison.Ordinal);
+
+            var postfixDecrementBypassRegression =
+                "export async function sendCursor(): Promise<void> {}\n"
+                + "export function buildFollowPayload(): { a: number } { return { a: 1 }; }\n"
+                + "context.onRender = (renderState, done) => {\n"
+                + "  let n = 2;\n"
+                + "  const ratio = n-- / 2; const minIntervalMs = 1000 / state.maxHz;\n"
+                + "  done();\n"
+                + "};\n";
+            var postfixDecReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixDecrementBypassRegression);
+            Assert.Contains("\"no_render_interval\": false", postfixDecReport, StringComparison.Ordinal);
+
+            var postfixNonNullBypassRegression =
+                "export async function sendCursor(): Promise<void> {}\n"
+                + "export function buildFollowPayload(): { a: number } { return { a: 1 }; }\n"
+                + "context.onRender = (renderState, done) => {\n"
+                + "  const ratio = value! / 2; const minIntervalMs = 1000 / state.maxHz;\n"
+                + "  done();\n"
+                + "};\n";
+            var postfixNonNullReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixNonNullBypassRegression);
+            Assert.Contains("\"no_render_interval\": false", postfixNonNullReport, StringComparison.Ordinal);
+
+            var prefixBangRegexRegression =
+                "export async function sendCursor(): Promise<void> {}\n"
+                + "export function buildFollowPayload(): { a: number } { return { a: 1 }; }\n"
+                + "context.onRender = (renderState, done) => {\n"
+                + "  if (!/}/.test('x')) { const minIntervalMs = 1000 / state.maxHz; }\n"
+                + "  done();\n"
+                + "};\n";
+            var prefixBangReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: prefixBangRegexRegression);
+            Assert.Contains("\"no_render_interval\": false", prefixBangReport, StringComparison.Ordinal);
+
             var duplicateDefinition =
                 "export async function sendCursor(): Promise<void> {}\n"
                 + "export async function sendCursor(): Promise<void> {}\n" + validTail;
@@ -442,6 +484,143 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "export async function sendCursor(): Promise<void> {\n  const x = 1;\n";
             Assert.Throws<InvalidOperationException>(() =>
                 B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: unterminatedBlock));
+        }
+
+        /// <summary>
+        /// Verifies the Python AST facade resolver rejects shadowed duplicate definitions, unimported decoy modules, and unexported symbols.
+        /// </summary>
+        [Fact]
+        public void PythonFacadeAstProbeRejectsDuplicateAndUnexportedDefinitions()
+        {
+            var tempRoot = Path.Combine(Path.GetTempPath(), "u2f-b1d-pyast-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempRoot);
+            try
+            {
+                var duplicateWaitFile = Path.Combine(tempRoot, "dup_wait.py");
+                File.WriteAllText(duplicateWaitFile,
+                    "import time\n"
+                    + "def wait_for_subscription(remaining):\n"
+                    + "    time.sleep(min(2.0, remaining))\n"
+                    + "def wait_for_subscription(remaining):\n"
+                    + "    time.sleep(2)\n");
+
+                var checkDupScript =
+                    "import ast, json, pathlib, sys\n"
+                    + "root = pathlib.Path(sys.argv[1])\n"
+                    + B1dBuildPythonFacadeAstHelpers()
+                    + "fn = find_unique_func([root / 'dup_wait.py'], 'wait_for_subscription')\n"
+                    + "print(json.dumps({'ok': fn is not None}))\n";
+                Assert.Throws<InvalidOperationException>(() =>
+                    B1dRunPythonReport(checkDupScript, rootOverride: tempRoot));
+
+                var pkgDir = Path.Combine(tempRoot, "my_facade");
+                Directory.CreateDirectory(pkgDir);
+                File.WriteAllText(Path.Combine(tempRoot, "my_facade.py"),
+                    "from my_facade import *\n");
+                File.WriteAllText(Path.Combine(pkgDir, "__init__.py"),
+                    "from . import exported_mod as _m0\n");
+                File.WriteAllText(Path.Combine(pkgDir, "exported_mod.py"),
+                    "__all__ = ['check_text_boundaries']\n"
+                    + "def check_text_boundaries():\n"
+                    + "    return True\n");
+                File.WriteAllText(Path.Combine(pkgDir, "unimported_decoy.py"),
+                    "__all__ = ['check_text_boundaries']\n"
+                    + "def check_text_boundaries():\n"
+                    + "    combined = 'bad'\n");
+
+                var facadeScript =
+                    "import ast, json, pathlib, sys\n"
+                    + "root = pathlib.Path(sys.argv[1])\n"
+                    + B1dBuildPythonFacadeAstHelpers()
+                    + "files = resolve_facade_files(root / 'my_facade.py')\n"
+                    + "fn = find_unique_func(files, 'check_text_boundaries', require_exported_in_all=True)\n"
+                    + "print(json.dumps({'name': fn.name, 'file_count': len(files)}))\n";
+                var cleanFacadeReport = B1dRunPythonReport(facadeScript, rootOverride: tempRoot);
+                Assert.Contains("\"name\": \"check_text_boundaries\"", cleanFacadeReport, StringComparison.Ordinal);
+
+                File.WriteAllText(Path.Combine(pkgDir, "exported_mod.py"),
+                    "__all__ = ['other_fn']\n"
+                    + "def check_text_boundaries():\n"
+                    + "    return True\n");
+                Assert.Throws<InvalidOperationException>(() =>
+                    B1dRunPythonReport(facadeScript, rootOverride: tempRoot));
+
+                File.WriteAllText(Path.Combine(pkgDir, "exported_mod.py"),
+                    "__all__ = ['other_fn']\n"
+                    + "def other_fn():\n"
+                    + "    return True\n");
+                Assert.Throws<InvalidOperationException>(() =>
+                    B1dRunPythonReport(facadeScript, rootOverride: tempRoot));
+            }
+            finally
+            {
+                try { Directory.Delete(tempRoot, recursive: true); } catch { }
+            }
+        }
+
+        internal static string B1dBuildPythonFacadeAstHelpers()
+        {
+            return "def qname(n):\n"
+                + "    if isinstance(n, ast.Name): return n.id\n"
+                + "    if isinstance(n, ast.Attribute):\n"
+                + "        p = qname(n.value)\n"
+                + "        return (p + '.' + n.attr) if p else n.attr\n"
+                + "    return ''\n"
+                + "def resolve_facade_files(facade_path):\n"
+                + "    facade_path = pathlib.Path(facade_path)\n"
+                + "    tree = ast.parse(facade_path.read_text(encoding='utf-8'), filename=str(facade_path))\n"
+                + "    pkg_name = facade_path.stem\n"
+                + "    pkg_dir = facade_path.with_suffix('')\n"
+                + "    init_path = pkg_dir / '__init__.py'\n"
+                + "    imports_pkg = any(\n"
+                + "        isinstance(node, ast.ImportFrom) and node.module == pkg_name\n"
+                + "        for node in ast.walk(tree))\n"
+                + "    if not (imports_pkg and init_path.is_file()):\n"
+                + "        return [facade_path]\n"
+                + "    init_tree = ast.parse(init_path.read_text(encoding='utf-8'), filename=str(init_path))\n"
+                + "    resolved = [facade_path, init_path]\n"
+                + "    seen = {facade_path.resolve(), init_path.resolve()}\n"
+                + "    for node in ast.walk(init_tree):\n"
+                + "        if isinstance(node, ast.ImportFrom) and node.level == 1:\n"
+                + "            if node.module is None:\n"
+                + "                for alias in node.names:\n"
+                + "                    if alias.name == '*': raise ValueError(f'wildcard import in {init_path}')\n"
+                + "                    cand = pkg_dir / (alias.name + '.py')\n"
+                + "                    if not cand.is_file(): raise ValueError(f'missing imported module {cand}')\n"
+                + "                    rc = cand.resolve()\n"
+                + "                    if rc not in seen: seen.add(rc); resolved.append(cand)\n"
+                + "            else:\n"
+                + "                cand = pkg_dir / (node.module.split('.')[0] + '.py')\n"
+                + "                if not cand.is_file(): raise ValueError(f'missing imported module {cand}')\n"
+                + "                rc = cand.resolve()\n"
+                + "                if rc not in seen: seen.add(rc); resolved.append(cand)\n"
+                + "    return resolved\n"
+                + "def _extract_all_exports(tree):\n"
+                + "    for stmt in tree.body:\n"
+                + "        if isinstance(stmt, ast.Assign) and any(isinstance(t, ast.Name) and t.id == '__all__' for t in stmt.targets):\n"
+                + "            if isinstance(stmt.value, (ast.List, ast.Tuple, ast.Set)) and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in stmt.value.elts):\n"
+                + "                return {e.value for e in stmt.value.elts}\n"
+                + "    return None\n"
+                + "def find_unique_func(paths, name, require_exported_in_all=False):\n"
+                + "    matches = []\n"
+                + "    for p in paths:\n"
+                + "        tree = ast.parse(p.read_text(encoding='utf-8'), filename=str(p))\n"
+                + "        exports = _extract_all_exports(tree) if require_exported_in_all else None\n"
+                + "        parent_map = {}\n"
+                + "        for parent in ast.walk(tree):\n"
+                + "            for child in ast.iter_child_nodes(parent):\n"
+                + "                parent_map[child] = parent\n"
+                + "        for n in ast.walk(tree):\n"
+                + "            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name:\n"
+                + "                enclosing = parent_map.get(n)\n"
+                + "                export_symbol = enclosing.name if isinstance(enclosing, ast.ClassDef) else name\n"
+                + "                matches.append((p, n, exports, export_symbol))\n"
+                + "    if len(matches) != 1:\n"
+                + "        raise ValueError(f'expected unique function {name}, found {len(matches)} across {[str(p) for p, _, _, _ in matches]}')\n"
+                + "    p, fn, exports, export_symbol = matches[0]\n"
+                + "    if require_exported_in_all and exports is not None and export_symbol not in exports:\n"
+                + "        raise ValueError(f'symbol {export_symbol} for {name} in {p} is not exported via __all__')\n"
+                + "    return fn\n";
         }
 
         private static string B1dTcBuildTypeScriptProbeScript(bool useStdin)
@@ -524,6 +703,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "            if not closed: raise ValueError('unterminated regex literal')\n"
                 + "            while i < n and (s[i].isalpha() or s[i] == '_'): i += 1\n"
                 + "            toks.append(('regex', '/.../')); can_regex = False; continue\n"
+                + "        if c == '/' and nxt == '=':\n"
+                + "            toks.append(('op', '/=')); i += 2; can_regex = True; continue\n"
+                + "        if (c == '+' and nxt == '+') or (c == '-' and nxt == '-'):\n"
+                + "            toks.append(('op', c + nxt)); i += 2; continue\n"
+                + "        if c == '!' and s[i:i+3] == '!==':\n"
+                + "            toks.append(('op', '!==')); i += 3; can_regex = True; continue\n"
+                + "        if c == '!' and nxt == '=':\n"
+                + "            toks.append(('op', '!=')); i += 2; can_regex = True; continue\n"
+                + "        if c == '!':\n"
+                + "            toks.append(('punct', '!')); i += 1; continue\n"
+                + "        if c == '?' and nxt == '.':\n"
+                + "            toks.append(('op', '?.')); i += 2; can_regex = True; continue\n"
                 + "        if c == '.' and s[i:i+3] == '...':\n"
                 + "            toks.append(('op', '...')); i += 3; can_regex = True; continue\n"
                 + "        if c == '=' and nxt == '>':\n"
@@ -532,12 +723,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "            st = i; i += 1\n"
                 + "            while i < n and (s[i].isalnum() or s[i] in ('_', '$')): i += 1\n"
                 + "            w = s[st:i]\n"
+                + "            prev_is_dot = bool(toks) and toks[-1] in (('punct', '.'), ('op', '?.'))\n"
                 + "            toks.append(('ident', w))\n"
-                + "            can_regex = w in REGEX_PRECEDING_KW\n"
+                + "            can_regex = (not prev_is_dot) and (w in REGEX_PRECEDING_KW)\n"
                 + "            continue\n"
                 + "        if c.isdigit():\n"
                 + "            st = i; i += 1\n"
-                + "            while i < n and (s[i].isalnum() or s[i] in ('_', '.')): i += 1\n"
+                + "            while i < n and (s[i].isalnum() or s[i] in ('_', '.')):\n"
+                + "                if s[i] in ('e', 'E') and i + 1 < n and s[i+1] in ('+', '-'):\n"
+                + "                    i += 2; continue\n"
+                + "                i += 1\n"
                 + "            toks.append(('num', s[st:i])); can_regex = False; continue\n"
                 + "        if c == '{':\n"
                 + "            brace_depth += 1; toks.append(('punct', '{')); i += 1; can_regex = True; continue\n"
@@ -688,9 +883,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
         }
 
-        internal static string B1dRunPythonReport(string script, int timeoutMs = 30000, string stdinText = null)
+        internal static string B1dRunPythonReport(string script, int timeoutMs = 30000, string stdinText = null, string rootOverride = null)
         {
-            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            var repoRoot = rootOverride ?? RoslynNegativeContractAssert.LocateRepositoryRoot();
             var pythonExe = B1dLocatePythonExecutable();
             var psi = new ProcessStartInfo
             {
