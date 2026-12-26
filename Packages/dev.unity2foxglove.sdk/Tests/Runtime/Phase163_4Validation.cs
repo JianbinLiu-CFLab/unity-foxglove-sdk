@@ -164,20 +164,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void SourceContractsRemainExplicit()
         {
             var root = Phase16Validation.FindRepoRoot();
-            var assets = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
-            var serviceRegistry = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
-            var paramSubs = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ParameterSubscriptionRegistry.cs");
             var subscriptions = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
-            var registry = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(assets.Contains("System.Security.SecurityException", StringComparison.Ordinal)
-                  && assets.Contains("NormalizeUriPrefix", StringComparison.Ordinal)
-                  && serviceRegistry.Contains("Completed timeout failures remain pending until DrainCompleted", StringComparison.Ordinal)
-                  && paramSubs.Contains("named unsubscription", StringComparison.Ordinal)
-                  && !subscriptions.Contains("RemoveEmptyClientEntriesLocked", StringComparison.Ordinal)
-                  && registry.Contains("Ci(\"--phase163-4\"", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_4Validation.Validate", StringComparison.Ordinal),
-                "163-4J: source-level compatibility and docs contracts are wired");
+            // Positive asset/service/parameter/registry checks migrated to SessionReplayAndTransportSecurityContractsTests.
+            Check(!subscriptions.Contains("RemoveEmptyClientEntriesLocked", StringComparison.Ordinal),
+                "163-4J: SubscriptionRegistry does not reintroduce removed empty-client lock helpers");
         }
 
         private static string Read(string root, string relativePath)
