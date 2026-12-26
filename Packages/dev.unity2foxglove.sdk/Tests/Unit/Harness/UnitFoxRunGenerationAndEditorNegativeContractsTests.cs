@@ -55,6 +55,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(U1FgeHasLegacyContractFieldAccess(probeTokens, "rateHz"),
                 "TypeScript lexer must inspect nested template literal interpolations for contract.rateHz.");
 
+            var regexBraceProbe = U1FgeLexTypeScriptSource(
+                "option.textContent = `${contract.topic.replace(/\\}/g, \"\") + contract.flowMode}`;");
+            Assert.True(U1FgeHasLegacyContractFieldAccess(regexBraceProbe, "flowMode"),
+                "TypeScript lexer must not close template interpolations on '}' inside regex literals.");
+
+            var regexCharClassProbe = U1FgeLexTypeScriptSource(
+                "option.textContent = `${contract.topic.replace(/[}]/g, \"\") + contract.rateHz}`;");
+            Assert.True(U1FgeHasLegacyContractFieldAccess(regexCharClassProbe, "rateHz"),
+                "TypeScript lexer must not close template interpolations on '}' inside regex character classes.");
+
+            var optionalSubscriptProbe = U1FgeLexTypeScriptSource(
+                "const a = contract?.[\"flowMode\"]; const b = contract?.['rateHz']; const c = x / y;");
+            Assert.True(U1FgeHasLegacyContractFieldAccess(optionalSubscriptProbe, "flowMode"),
+                "TypeScript contract check must detect optional-chaining subscript contract?.[\"flowMode\"].");
+            Assert.True(U1FgeHasLegacyContractFieldAccess(optionalSubscriptProbe, "rateHz"),
+                "TypeScript contract check must detect optional-chaining subscript contract?.['rateHz'].");
+
+            var divisionProbe = U1FgeLexTypeScriptSource(
+                "const ratio = a / b; const leaked = contract.flowMode;");
+            Assert.True(U1FgeHasLegacyContractFieldAccess(divisionProbe, "flowMode"),
+                "TypeScript lexer must treat '/' after an expression as division rather than a regex literal.");
+
             var tokens = U1FgeLexTypeScript("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
             Assert.NotEmpty(tokens);
             Assert.False(U1FgeHasLegacyContractFieldAccess(tokens, "flowMode"),
@@ -464,6 +486,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static void U1FgeLexTypeScriptRange(string text, ref int i, List<string> tokens, bool stopAtClosingBrace)
         {
             var braceDepth = 0;
+            var canStartRegex = true;
             while (i < text.Length)
             {
                 var ch = text[i];
@@ -481,6 +504,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     i = Math.Min(text.Length, i + 2);
                     continue;
                 }
+                if (ch == '/' && canStartRegex)
+                {
+                    i++;
+                    var inCharClass = false;
+                    while (i < text.Length && text[i] != '\n' && text[i] != '\r')
+                    {
+                        if (text[i] == '\\' && i + 1 < text.Length) { i += 2; continue; }
+                        if (text[i] == '[') { inCharClass = true; i++; continue; }
+                        if (text[i] == ']' && inCharClass) { inCharClass = false; i++; continue; }
+                        if (text[i] == '/' && !inCharClass) { i++; break; }
+                        i++;
+                    }
+                    while (i < text.Length && char.IsLetter(text[i])) i++;
+                    tokens.Add("<regex>");
+                    canStartRegex = false;
+                    continue;
+                }
                 if (ch == '"' || ch == '\'')
                 {
                     var quote = ch;
@@ -495,6 +535,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     if (i < text.Length) i++;
                     sb.Append('"');
                     tokens.Add(sb.ToString());
+                    canStartRegex = false;
                     continue;
                 }
                 if (ch == '`')
@@ -522,6 +563,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     if (i < text.Length && text[i] == '`') i++;
                     sb.Append('"');
                     tokens.Add(sb.ToString());
+                    canStartRegex = false;
                     continue;
                 }
                 if (ch == '{')
@@ -529,6 +571,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     if (stopAtClosingBrace)
                         braceDepth++;
                     tokens.Add("{");
+                    canStartRegex = true;
                     i++;
                     continue;
                 }
@@ -544,26 +587,72 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         braceDepth--;
                     }
                     tokens.Add("}");
+                    canStartRegex = false;
                     i++;
+                    continue;
+                }
+                if (char.IsDigit(ch) || (ch == '.' && i + 1 < text.Length && char.IsDigit(text[i + 1])))
+                {
+                    var start = i;
+                    i++;
+                    while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_' || text[i] == '.')) i++;
+                    tokens.Add(text.Substring(start, i - start));
+                    canStartRegex = false;
                     continue;
                 }
                 if (char.IsLetter(ch) || ch == '_' || ch == '$')
                 {
                     var start = i;
                     while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_' || text[i] == '$')) i++;
-                    tokens.Add(text.Substring(start, i - start));
+                    var ident = text.Substring(start, i - start);
+                    tokens.Add(ident);
+                    canStartRegex = U1FgeKeywordAllowsRegex(ident);
+                    continue;
+                }
+                if ((ch == '+' || ch == '-') && i + 1 < text.Length && text[i + 1] == ch)
+                {
+                    tokens.Add(text.Substring(i, 2));
+                    canStartRegex = false;
+                    i += 2;
                     continue;
                 }
                 tokens.Add(ch.ToString());
+                canStartRegex = ch != ')' && ch != ']';
                 i++;
+            }
+        }
+
+        private static bool U1FgeKeywordAllowsRegex(string ident)
+        {
+            switch (ident)
+            {
+                case "return":
+                case "throw":
+                case "case":
+                case "delete":
+                case "void":
+                case "typeof":
+                case "yield":
+                case "await":
+                case "in":
+                case "instanceof":
+                case "of":
+                case "new":
+                case "else":
+                case "do":
+                    return true;
+                default:
+                    return false;
             }
         }
 
         private static bool U1FgeHasLegacyContractFieldAccess(IReadOnlyList<string> tokens, string fieldName)
         {
+            var quoted = "\"" + fieldName + "\"";
             return U1FgeHasTokenSequence(tokens, "contract", ".", fieldName)
                 || U1FgeHasTokenSequence(tokens, "contract", "?", ".", fieldName)
-                || U1FgeHasTokenSequence(tokens, "contract", "[", "\"" + fieldName + "\"", "]");
+                || U1FgeHasTokenSequence(tokens, "contract", "[", quoted, "]")
+                || U1FgeHasTokenSequence(tokens, "contract", "?", ".", "[", quoted, "]");
         }
 
         private static bool U1FgeHasTokenSequence(IReadOnlyList<string> tokens, params string[] expected)

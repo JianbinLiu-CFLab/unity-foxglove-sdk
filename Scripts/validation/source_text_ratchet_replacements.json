@@ -15642,7 +15642,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "9da1d0f7079536c87e767cbf13fd944cadf47521ce0faf62428672dbfd344353"
+          "sha256": "b67340995191d706877ee12c754ed6badde11c7b634b08da2ed5fd208e0319dd"
         }
       ]
     },
@@ -15914,7 +15914,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.GeneratedProtoAndCoreRosIsolationContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "9da1d0f7079536c87e767cbf13fd944cadf47521ce0faf62428672dbfd344353"
+          "sha256": "b67340995191d706877ee12c754ed6badde11c7b634b08da2ed5fd208e0319dd"
         }
       ]
     },
@@ -15940,7 +15940,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "9da1d0f7079536c87e767cbf13fd944cadf47521ce0faf62428672dbfd344353"
+          "sha256": "b67340995191d706877ee12c754ed6badde11c7b634b08da2ed5fd208e0319dd"
         }
       ]
     },
@@ -15966,7 +15966,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayPackageDocsAndScriptsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "9da1d0f7079536c87e767cbf13fd944cadf47521ce0faf62428672dbfd344353"
+          "sha256": "b67340995191d706877ee12c754ed6badde11c7b634b08da2ed5fd208e0319dd"
         }
       ]
     },
@@ -15983,7 +15983,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayPackageDocsAndScriptsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "9da1d0f7079536c87e767cbf13fd944cadf47521ce0faf62428672dbfd344353"
+          "sha256": "b67340995191d706877ee12c754ed6badde11c7b634b08da2ed5fd208e0319dd"
         }
       ]
     },
@@ -16018,7 +16018,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "9da1d0f7079536c87e767cbf13fd944cadf47521ce0faf62428672dbfd344353"
+          "sha256": "b67340995191d706877ee12c754ed6badde11c7b634b08da2ed5fd208e0319dd"
         }
       ]
     },
@@ -16044,7 +16044,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "9da1d0f7079536c87e767cbf13fd944cadf47521ce0faf62428672dbfd344353"
+          "sha256": "b67340995191d706877ee12c754ed6badde11c7b634b08da2ed5fd208e0319dd"
         }
       ]
     },
@@ -16070,7 +16070,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5d12f4c9a02d4f3b02da22aa5490d7330f99cba9e431dcae14ec3e3ef9db6f14"
+          "sha256": "d134a9206fcf7a470d24191213cac34705e6ff5326a8cf4a234291205fb60304"
         }
       ]
     },
@@ -16096,7 +16096,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5d12f4c9a02d4f3b02da22aa5490d7330f99cba9e431dcae14ec3e3ef9db6f14"
+          "sha256": "d134a9206fcf7a470d24191213cac34705e6ff5326a8cf4a234291205fb60304"
         }
       ]
     },
@@ -16122,7 +16122,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5d12f4c9a02d4f3b02da22aa5490d7330f99cba9e431dcae14ec3e3ef9db6f14"
+          "sha256": "d134a9206fcf7a470d24191213cac34705e6ff5326a8cf4a234291205fb60304"
         }
       ]
     },
@@ -16148,7 +16148,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.FoxRunGenerationHostNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5d12f4c9a02d4f3b02da22aa5490d7330f99cba9e431dcae14ec3e3ef9db6f14"
+          "sha256": "d134a9206fcf7a470d24191213cac34705e6ff5326a8cf4a234291205fb60304"
         }
       ]
     },
@@ -16174,7 +16174,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5d12f4c9a02d4f3b02da22aa5490d7330f99cba9e431dcae14ec3e3ef9db6f14"
+          "sha256": "d134a9206fcf7a470d24191213cac34705e6ff5326a8cf4a234291205fb60304"
         }
       ]
     },
@@ -16200,7 +16200,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5d12f4c9a02d4f3b02da22aa5490d7330f99cba9e431dcae14ec3e3ef9db6f14"
+          "sha256": "d134a9206fcf7a470d24191213cac34705e6ff5326a8cf4a234291205fb60304"
         }
       ]
     },
@@ -16226,7 +16226,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5d12f4c9a02d4f3b02da22aa5490d7330f99cba9e431dcae14ec3e3ef9db6f14"
+          "sha256": "d134a9206fcf7a470d24191213cac34705e6ff5326a8cf4a234291205fb60304"
         }
       ]
     },
@@ -16252,7 +16252,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5d12f4c9a02d4f3b02da22aa5490d7330f99cba9e431dcae14ec3e3ef9db6f14"
+          "sha256": "d134a9206fcf7a470d24191213cac34705e6ff5326a8cf4a234291205fb60304"
         }
       ]
     },
@@ -16278,7 +16278,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.Ros2ForUnityPackageAndReadmeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5d12f4c9a02d4f3b02da22aa5490d7330f99cba9e431dcae14ec3e3ef9db6f14"
+          "sha256": "d134a9206fcf7a470d24191213cac34705e6ff5326a8cf4a234291205fb60304"
         }
       ]
     },
@@ -16295,7 +16295,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.Ros2ForUnityPackageAndReadmeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5d12f4c9a02d4f3b02da22aa5490d7330f99cba9e431dcae14ec3e3ef9db6f14"
+          "sha256": "d134a9206fcf7a470d24191213cac34705e6ff5326a8cf4a234291205fb60304"
         }
       ]
     },
