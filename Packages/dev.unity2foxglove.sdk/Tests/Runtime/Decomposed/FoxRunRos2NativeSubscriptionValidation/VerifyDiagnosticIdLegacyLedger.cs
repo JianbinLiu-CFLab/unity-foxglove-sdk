@@ -19,65 +19,7 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyDiagnosticIdLegacyLedger()
         {
-            var diagnostics = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
-            var shipped = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
-            var unshipped = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
-            var retired = new[]
-            {
-                new KeyValuePair<string, string>("FOXRUN023", "FOXRUN600"),
-                new KeyValuePair<string, string>("FOXRUN024", "FOXRUN200"),
-                new KeyValuePair<string, string>("FOXRUN025", "FOXRUN201"),
-                new KeyValuePair<string, string>("FOXRUN026", "FOXRUN400"),
-                new KeyValuePair<string, string>("FOXRUN027", "FOXRUN202"),
-                new KeyValuePair<string, string>("FOXRUN028", "FOXRUN203"),
-                new KeyValuePair<string, string>("FOXRUN029", "FOXRUN601"),
-                new KeyValuePair<string, string>("FOXRUN030", "FOXRUN602"),
-                new KeyValuePair<string, string>("FOXRUN031", "FOXRUN603"),
-                new KeyValuePair<string, string>("FOXRUN032", "FOXRUN604"),
-                new KeyValuePair<string, string>("FOXRUN033", "FOXRUN605"),
-                new KeyValuePair<string, string>("FOXRUN034", "FOXRUN401"),
-                new KeyValuePair<string, string>("FOXRUN035", "FOXRUN204"),
-                new KeyValuePair<string, string>("FOXRUN036", "FOXRUN205"),
-                new KeyValuePair<string, string>("FOXRUN037", "FOXRUN206"),
-                new KeyValuePair<string, string>("FOXRUN038", "FOXRUN207"),
-                new KeyValuePair<string, string>("FOXRUN039", "FOXRUN208"),
-                new KeyValuePair<string, string>("FOXRUN040", "FOXRUN209"),
-                new KeyValuePair<string, string>("FOXRUN041", "FOXRUN210"),
-                new KeyValuePair<string, string>("FOXRUN042", "FOXRUN211"),
-                new KeyValuePair<string, string>("FOXRUN043", "FOXRUN212"),
-                new KeyValuePair<string, string>("FOXRUN044", "FOXRUN213"),
-            };
-            var activeNeutralReplacements = new[]
-            {
-                "FOXRUN200",
-                "FOXRUN202",
-                "FOXRUN203",
-                "FOXRUN600",
-                "FOXRUN602",
-                "FOXRUN603",
-                "FOXRUN604",
-                "FOXRUN605",
-            };
-
-            Check(diagnostics.Contains(
-                      "Legacy FoxRun diagnostic IDs 023 through 044 and unshipped IDs 201, 205, 206, 214, 400, 401, and 601 are permanently retired and must never be reused.",
-                      StringComparison.Ordinal)
-                  && retired.All(pair => shipped.Contains(pair.Key + " | FoxRun |", StringComparison.Ordinal))
-                  && retired.All(pair => HasReleaseTrackingRow(
-                      unshipped,
-                      pair.Key,
-                      "Retired; renumbered as " + pair.Value + " and permanently reserved."))
-                  && activeNeutralReplacements.All(id =>
-                      unshipped.Contains(
-                          id + " | FoxRun |",
-                          StringComparison.Ordinal))
-                  && unshipped.Contains(
-                      "FOXRUN204, FOXRUN207-FOXRUN212, FOXRUN402, FOXRUN606-FOXRUN608, and FOXRUN611-FOXRUN615 are retired before release with the removed closed transport model and remain permanently reserved.",
-                      StringComparison.Ordinal),
-                "FoxRun diagnostic migration retains shipped history while neutral replacements stay active and closed-transport replacements stay reserved");
+            // Migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
         }
 
         private static void VerifyOptionalCompilationLanes()
