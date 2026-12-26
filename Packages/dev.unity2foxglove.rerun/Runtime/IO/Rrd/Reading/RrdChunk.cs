@@ -18,7 +18,7 @@ namespace Unity.RerunSDK.IO.Rrd
     {
         internal RrdChunk(string recordingId, string applicationId, string entityPath, RerunTuid chunkId, bool isStatic,
             IReadOnlyList<RerunTuid> rowIds, IReadOnlyList<RrdTimeColumn> timelines, IReadOnlyList<RrdDataColumn> columns,
-            IReadOnlyList<string> unsupportedColumns)
+            IReadOnlyList<string> unsupportedColumns, long bytes)
         {
             RecordingId = recordingId;
             ApplicationId = applicationId;
@@ -29,6 +29,7 @@ namespace Unity.RerunSDK.IO.Rrd
             Timelines = timelines;
             Columns = columns;
             UnsupportedColumns = unsupportedColumns;
+            Bytes = bytes;
         }
 
         internal string RecordingId { get; }
@@ -46,6 +47,9 @@ namespace Unity.RerunSDK.IO.Rrd
 
         /// <summary>Names of the columns whose Arrow type this package does not read.</summary>
         internal IReadOnlyList<string> UnsupportedColumns { get; }
+
+        /// <summary>Size after decompression. The columns keep all of it in memory.</summary>
+        internal long Bytes { get; }
     }
 
     /// <summary>The time of every row on one timeline.</summary>

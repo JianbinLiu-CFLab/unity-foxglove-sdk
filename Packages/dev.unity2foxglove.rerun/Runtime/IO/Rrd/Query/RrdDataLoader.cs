@@ -42,6 +42,7 @@ namespace Unity.RerunSDK.IO.Rrd
         internal bool HasIndex => _reader.HasIndex;
         internal bool IsTruncated => _reader.IsTruncated;
         internal IReadOnlyList<string> Warnings => _reader.Warnings;
+        internal long MaximumOpenBytes => _reader.Options.MaximumOpenBytes;
 
         /// <summary>Takes over the stream, which must support seeking.</summary>
         internal static RrdDataLoader Open(Stream file, RrdReadOptions? options = null)
@@ -74,6 +75,20 @@ namespace Unity.RerunSDK.IO.Rrd
         internal IEnumerable<string> ColumnNamesOf(string entity) => _columnNames[entity];
 
         internal RrdChunk Read(RrdChunkEntry entry) => _reader.Read(entry);
+
+        /// <summary>Returns the times of a chunk that the index lists for the timeline.</summary>
+        internal static long[] TimesOf(RrdChunk chunk, string timeline)
+            => chunk.Timelines.FirstOrDefault(candidate => candidate.Name == timeline)?.Values
+                ?? throw new InvalidDataException($"A chunk of {chunk.EntityPath} has no times on '{timeline}', but the index lists them.");
+
+        /// <summary>Returns a column that the index lists, or null if its type is not supported.</summary>
+        internal static RrdDataColumn? ColumnOf(RrdChunk chunk, string name)
+        {
+            var column = chunk.Columns.FirstOrDefault(candidate => candidate.Name == name);
+            if (column == null && !chunk.UnsupportedColumns.Contains(name))
+                throw new InvalidDataException($"A chunk of {chunk.EntityPath} has no column {name}, but the index lists it.");
+            return column;
+        }
 
         internal static NotSupportedException UnsupportedColumn(RrdChunk chunk, string column)
             => new NotSupportedException($"This package does not read the type of column {column} of {chunk.EntityPath}.");

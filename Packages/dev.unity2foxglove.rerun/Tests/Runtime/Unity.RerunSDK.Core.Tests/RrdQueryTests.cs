@@ -367,17 +367,49 @@ public class RrdQueryTests
         Assert.Equal(6, Assert.Single(EverythingOf(loader.ReadLatest(6, "frame"))).Time);
     }
 
-    [Fact]
-    public void ChunkWithoutItsListedTimelineIsDamaged()
+    [Theory]
+    [InlineData("frame")]
+    [InlineData("X:x")]
+    public void ChunkWithoutAListedColumnIsDamaged(string column)
     {
         var file = TenChunks();
         using var loader = LoaderOf(file);
         using (var reader = RrdIndexedReader.Open(new MemoryStream(file)))
         {
             var chunk = file.AsSpan((int)reader.Chunks[0].Offset, (int)reader.Chunks[0].Size);
-            for (var place = chunk.IndexOf("frame"u8); place >= 0; place = chunk.IndexOf("frame"u8)) chunk[place] = (byte)'g';
+            var name = System.Text.Encoding.UTF8.GetBytes(column);
+            for (var place = chunk.IndexOf(name); place >= 0; place = chunk.IndexOf(name)) chunk[place]++;
         }
-        Assert.Contains("frame", Assert.Throws<InvalidDataException>(() => loader.ReadRange(0, 99, "frame").Next()).Message);
+        Assert.Contains(column, Assert.Throws<InvalidDataException>(() => loader.ReadRange(0, 99, "frame").Next()).Message);
+        Assert.Contains(column, Assert.Throws<InvalidDataException>(() => loader.ReadLatest(1, "frame").Next()).Message);
+        Assert.Equal(5, Assert.Single(EverythingOf(loader.ReadLatest(5, "frame"))).Time);
+    }
+
+    /// <summary>Five chunks with about 8000 bytes each. All of them have a row at the end.</summary>
+    private static byte[] OverlappingChunks()
+        => FileOf(Enumerable.Range(1, 5).Select(i => ChunkOf("/a", new[] { (ulong)i, 100 + (ulong)i }, Frames(i, 99),
+            ($"X:{i}", Numbers(new double[1000], new double[] { i })))).ToArray());
+
+    [Fact]
+    public void ChunksThatOverlapAreLimited()
+    {
+        using var loader = RrdDataLoader.Open(new MemoryStream(OverlappingChunks()), new RrdReadOptions { MaximumOpenBytes = 30_000 });
+        var limits = new RrdQueryLimits { MaximumResults = 1 };
+        var query = loader.ReadRange(0, 99, "frame");
+        Assert.Equal(new long[] { 1, 2 }, new[] { query.Next(limits), query.Next(limits) }.Select(part => Assert.Single(part.Results).Time));
+        Assert.Contains("30000", Assert.Throws<RrdLimitException>(() => EverythingOf(query, limits)).Message);
+
+        // A shorter time or fewer columns need less.
+        Assert.Equal(new long[] { 1, 2 }, EverythingOf(loader.ReadRange(0, 2, "frame"), limits).Select(row => row.Time));
+        Assert.Equal(4, EverythingOf(loader.ReadRange(0, 99, "frame", columns: new[] { "X:1", "X:5" }), limits).Count);
+        Assert.Equal(5, EverythingOf(loader.ReadLatest(99, "frame"), limits).Count);
+    }
+
+    [Fact]
+    public void ChunksOneAfterTheOtherNeedNoMoreThanOne()
+    {
+        using var loader = RrdDataLoader.Open(new MemoryStream(TenChunks()), new RrdReadOptions { MaximumOpenBytes = 1 });
+        Assert.Equal(10, EverythingOf(loader.ReadRange(0, 99, "frame")).Count);
     }
 
     [Fact]

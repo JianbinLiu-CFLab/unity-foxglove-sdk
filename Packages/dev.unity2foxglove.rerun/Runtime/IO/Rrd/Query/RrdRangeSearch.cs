@@ -38,6 +38,7 @@ namespace Unity.RerunSDK.IO.Rrd
             // Rows of the chunks that were read. The oldest one is the next result as soon as no unread chunk can have an older one.
             var rows = new SortedSet<(RrdRowAge Age, int Chunk, int Row)>();
             var open = new Dictionary<int, (RrdChunk Chunk, List<RrdDataColumn> Columns, int Rows)>();
+            var openBytes = 0L;
             while (true)
             {
                 while (next < chunks.Count && (rows.Count == 0 || chunks[next].First <= rows.Min.Age.Time))
@@ -47,7 +48,14 @@ namespace Unity.RerunSDK.IO.Rrd
                     var columns = ColumnsOf(chunk, chunks[next].Columns);
                     var found = RowsOf(chunk, columns, next).ToList();
                     rows.UnionWith(found);
-                    if (found.Count > 0) open[next] = (chunk, columns, found.Count);
+                    if (found.Count > 0)
+                    {
+                        openBytes += chunk.Bytes;
+                        if (open.Count > 0 && openBytes > _loader.MaximumOpenBytes)
+                            throw new RrdLimitException($"{open.Count + 1} chunks with overlapping times need {openBytes} bytes at once, more "
+                                + $"than the limit of {_loader.MaximumOpenBytes}. Ask for a shorter time, fewer entities or fewer columns.");
+                        open[next] = (chunk, columns, found.Count);
+                    }
                     next++;
                 }
                 if (rows.Count == 0) yield break;
@@ -55,7 +63,11 @@ namespace Unity.RerunSDK.IO.Rrd
                 var (age, index, row) = rows.Min;
                 rows.Remove(rows.Min);
                 var source = open[index];
-                if (source.Rows == 1) open.Remove(index);
+                if (source.Rows == 1)
+                {
+                    open.Remove(index);
+                    openBytes -= source.Chunk.Bytes;
+                }
                 else open[index] = (source.Chunk, source.Columns, source.Rows - 1);
                 var changed = source.Columns.Where(column => !column.Values.IsNull(row)).ToList();
                 yield return RrdQueryStep<RrdRow>.Found(new RrdRow(source.Chunk, row, age.Time, changed),
@@ -80,15 +92,14 @@ namespace Unity.RerunSDK.IO.Rrd
 
         private List<RrdDataColumn> ColumnsOf(RrdChunk chunk, List<string> names)
         {
-            var unsupported = chunk.UnsupportedColumns.FirstOrDefault(names.Contains);
+            var unsupported = names.FirstOrDefault(name => RrdDataLoader.ColumnOf(chunk, name) == null);
             if (_columns != null && unsupported != null) throw RrdDataLoader.UnsupportedColumn(chunk, unsupported);
             return chunk.Columns.Where(column => names.Contains(column.Name)).ToList();
         }
 
         private IEnumerable<(RrdRowAge, int, int)> RowsOf(RrdChunk chunk, List<RrdDataColumn> columns, int index)
         {
-            var times = chunk.Timelines.FirstOrDefault(timeline => timeline.Name == _timeline)?.Values
-                ?? throw new InvalidDataException($"A chunk of {chunk.EntityPath} has no times on '{_timeline}', but the index lists them.");
+            var times = RrdDataLoader.TimesOf(chunk, _timeline);
             for (var row = 0; row < chunk.RowCount; row++)
             {
                 if (times[row] >= _first && times[row] <= _last && columns.Any(column => !column.Values.IsNull(row)))

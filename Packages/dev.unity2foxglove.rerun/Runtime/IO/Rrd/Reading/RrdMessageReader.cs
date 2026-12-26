@@ -231,7 +231,8 @@ namespace Unity.RerunSDK.IO.Rrd
             }
             return new RrdChunk(message.StoreId.RecordingId, message.StoreId.ApplicationId?.Id ?? string.Empty,
                 PathOf(path), new RerunTuid(message.ChunkId.TimeNs, message.ChunkId.Inc), timelines.Count == 0,
-                rowIds ?? throw new InvalidDataException("The chunk has no row IDs."), timelines, columns, unsupported);
+                rowIds ?? throw new InvalidDataException("The chunk has no row IDs."), timelines, columns, unsupported,
+                message.Compression == Compression.Lz4 ? (long)message.UncompressedSize : message.Payload.Length);
         }
 
         /// <summary>The spelling of the official library, because this package writes a path as it was given.</summary>

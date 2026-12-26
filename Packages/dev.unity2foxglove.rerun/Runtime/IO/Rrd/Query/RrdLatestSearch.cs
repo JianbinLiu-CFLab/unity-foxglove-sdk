@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Apache.Arrow;
+using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Encoding;
 
 namespace Unity.RerunSDK.IO.Rrd
@@ -29,6 +30,7 @@ namespace Unity.RerunSDK.IO.Rrd
 
         /// <summary>Chunks of the current entity, because its columns often are in the same chunk.</summary>
         private readonly Dictionary<long, RrdChunk> _chunks = new Dictionary<long, RrdChunk>();
+        private long _chunkBytes;
         private readonly Dictionary<string, RrdValue?> _clears = new Dictionary<string, RrdValue?>(StringComparer.Ordinal);
         private RrdValue? _found;
 
@@ -44,7 +46,7 @@ namespace Unity.RerunSDK.IO.Rrd
         {
             foreach (var entity in entities)
             {
-                _chunks.Clear();
+                ForgetChunks();
                 RrdValue? clear = null;
                 for (var path = entity; path != null; path = ParentOf(path))
                 {
@@ -78,15 +80,25 @@ namespace Unity.RerunSDK.IO.Rrd
                 if (!_chunks.TryGetValue(entry.Offset, out var chunk))
                 {
                     yield return entry.Size;
-                    _chunks[entry.Offset] = chunk = _loader.Read(entry);
+                    chunk = _loader.Read(entry);
+                    if (_chunkBytes + chunk.Bytes > _loader.MaximumOpenBytes) ForgetChunks();
+                    _chunks[entry.Offset] = chunk;
+                    _chunkBytes += chunk.Bytes;
                 }
-                if (chunk.UnsupportedColumns.Contains(column))
+                var values = RrdDataLoader.ColumnOf(chunk, column);
+                if (values == null)
                 {
                     if (_columns != null) throw RrdDataLoader.UnsupportedColumn(chunk, column);
                     yield break;
                 }
-                KeepNewest(chunk, column);
+                KeepNewest(chunk, values);
             }
+        }
+
+        private void ForgetChunks()
+        {
+            _chunks.Clear();
+            _chunkBytes = 0;
         }
 
         private IEnumerable<(RrdChunkEntry Chunk, long Newest)> StaticChunks(string entity, string column)
@@ -108,11 +120,9 @@ namespace Unity.RerunSDK.IO.Rrd
                 .OrderByDescending(chunk => chunk.Newest).ThenByDescending(chunk => chunk.Chunk.Offset);
         }
 
-        private void KeepNewest(RrdChunk chunk, string name)
+        private void KeepNewest(RrdChunk chunk, RrdDataColumn column)
         {
-            var column = chunk.Columns.FirstOrDefault(candidate => candidate.Name == name);
-            var times = chunk.Timelines.FirstOrDefault(timeline => timeline.Name == _timeline)?.Values;
-            if (column == null || (times == null && !chunk.IsStatic)) return;
+            var times = chunk.IsStatic ? null : RrdDataLoader.TimesOf(chunk, _timeline);
             for (var row = 0; row < chunk.RowCount; row++)
             {
                 if ((times != null && times[row] > _time) || column.Values.IsNull(row)) continue;
@@ -124,18 +134,7 @@ namespace Unity.RerunSDK.IO.Rrd
         private static bool IsRecursive(RrdValue clear)
             => clear.Items is BooleanArray flags && flags.Length > 0 && flags.GetValue(0) == true;
 
-        /// <summary>Returns the path above, or null for the root. A slash that belongs to a name follows a backslash.</summary>
-        private static string? ParentOf(string path)
-        {
-            if (path == "/") return null;
-            for (var i = path.Length - 1; i > 0; i--)
-            {
-                if (path[i] != '/') continue;
-                var backslashes = 0;
-                while (path[i - 1 - backslashes] == '\\') backslashes++;
-                if (backslashes % 2 == 0) return path.Substring(0, i);
-            }
-            return "/";
-        }
+        /// <summary>Returns the path above, or null for the root.</summary>
+        private static string? ParentOf(string path) => path == "/" ? null : "/" + RerunEntityPath.ParentOf(path.Substring(1));
     }
 }

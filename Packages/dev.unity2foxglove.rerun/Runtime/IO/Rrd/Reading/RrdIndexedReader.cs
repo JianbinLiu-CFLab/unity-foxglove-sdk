@@ -33,6 +33,8 @@ namespace Unity.RerunSDK.IO.Rrd
 
         internal IReadOnlyList<string> Warnings { get; }
 
+        internal RrdReadOptions Options => _messages.Options;
+
         /// <summary>False if the chunks were listed by reading the whole file.</summary>
         internal bool HasIndex { get; }
 
