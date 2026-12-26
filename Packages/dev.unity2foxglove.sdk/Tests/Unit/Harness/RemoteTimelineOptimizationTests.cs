@@ -82,6 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var panelSource = Text("Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts");
             var render = ExtractFunction(panelSource, "context.onRender =");
+            Assert.NotEmpty(render);
 
             // Phase 140K Stage 1 promoted the cursor rate to a panel setting. Phase 164 caches the
             // derived interval outside onRender so the render loop only reads the current value.
@@ -129,6 +130,31 @@ function later() { dropMe(); }";
         }
 
         [Fact]
+        public void ExtractFunctionIgnoresRegexLiteralQuotesAndBraces()
+        {
+            const string source = @"
+const quote = /""/;
+context.onRender = () => {
+  if (enabled) /[}]/.test(text);
+  if ((a + b) / c > 0) /}/.test(text);
+  const interval = 1000 / state.maxHz;
+  const escaped = text.replace(/}/g, """");
+  panel.replaceChildren();
+};
+function later() { dropMe(); }";
+
+            var render = ExtractFunction(source, "context.onRender =");
+            Assert.NotEmpty(render);
+            var renderLines = render
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Select(line => line.Trim())
+                .ToArray();
+
+            Assert.True(renderLines.Any(line => string.Equals(line, "panel.replaceChildren();", StringComparison.Ordinal)));
+            Assert.False(renderLines.Any(line => line.StartsWith("function later()", StringComparison.Ordinal)));
+        }
+
+        [Fact]
         public void Phase14095MigratedConsolePhaseIsRemoved()
         {
             var registryRoot = CSharpSyntaxTree.ParseText(RuntimeText("PhaseValidationRegistry.cs")).GetRoot();
@@ -154,108 +180,251 @@ function later() { dropMe(); }";
 
         private static string ExtractFunction(string source, string signature)
         {
-            var index = source.IndexOf(signature, StringComparison.Ordinal);
-            if (index < 0)
+            var sigTokens = TokenizeTypeScript(signature);
+            if (sigTokens.Count == 0)
+                return string.Empty;
+            var tokens = TokenizeTypeScript(source);
+            var matchTokenIndex = -1;
+            for (var i = 0; i <= tokens.Count - sigTokens.Count; i++)
+            {
+                var matched = true;
+                for (var j = 0; j < sigTokens.Count; j++)
+                {
+                    if (!string.Equals(tokens[i + j].Text, sigTokens[j].Text, StringComparison.Ordinal))
+                    {
+                        matched = false;
+                        break;
+                    }
+                }
+                if (matched)
+                {
+                    matchTokenIndex = i;
+                    break;
+                }
+            }
+            if (matchTokenIndex < 0)
                 return string.Empty;
 
-            var brace = source.IndexOf('{', index);
-            if (brace < 0)
+            var startOffset = tokens[matchTokenIndex].Start;
+            var braceTokenIndex = -1;
+            for (var i = matchTokenIndex + sigTokens.Count; i < tokens.Count; i++)
+            {
+                if (tokens[i].Text == "{")
+                {
+                    braceTokenIndex = i;
+                    break;
+                }
+            }
+            if (braceTokenIndex < 0)
                 return string.Empty;
 
             var depth = 0;
-            var inString = false;
-            var inChar = false;
-            var inLineComment = false;
-            var inBlockComment = false;
-            var templateDepth = 0;
-            for (var i = brace; i < source.Length; i++)
+            for (var i = braceTokenIndex; i < tokens.Count; i++)
             {
-                var ch = source[i];
-                var next = i + 1 < source.Length ? source[i + 1] : '\0';
-
-                if (inLineComment)
+                if (tokens[i].Text == "{")
                 {
-                    if (ch == '\n')
-                        inLineComment = false;
-                    continue;
+                    depth++;
                 }
-
-                if (inBlockComment)
-                {
-                    if (ch == '*' && next == '/')
-                    {
-                        inBlockComment = false;
-                        i++;
-                    }
-                    continue;
-                }
-
-                if (inString)
-                {
-                    if (ch == '"' && !IsEscaped(source, i))
-                        inString = false;
-                    continue;
-                }
-
-                if (inChar)
-                {
-                    if (ch == '\'' && !IsEscaped(source, i))
-                        inChar = false;
-                    continue;
-                }
-
-                if (templateDepth > 0)
-                {
-                    if (ch == '`' && !IsEscaped(source, i))
-                    {
-                        templateDepth = 0;
-                        continue;
-                    }
-                    continue;
-                }
-
-                if (ch == '/' && next == '/')
-                {
-                    inLineComment = true;
-                    i++;
-                    continue;
-                }
-
-                if (ch == '/' && next == '*')
-                {
-                    inBlockComment = true;
-                    i++;
-                    continue;
-                }
-
-                if (ch == '"')
-                {
-                    inString = true;
-                    continue;
-                }
-
-                if (ch == '\'')
-                {
-                    inChar = true;
-                    continue;
-                }
-
-                if (ch == '`')
-                {
-                    templateDepth = 1;
-                    continue;
-                }
-
-                if (ch == '{') depth++;
-                else if (ch == '}')
+                else if (tokens[i].Text == "}")
                 {
                     depth--;
                     if (depth == 0)
-                        return source.Substring(index, i - index + 1);
+                        return source.Substring(startOffset, tokens[i].End - startOffset);
                 }
             }
 
-            return source.Substring(index);
+            return source.Substring(startOffset);
+        }
+
+        private static System.Collections.Generic.List<(string Text, int Start, int End)> TokenizeTypeScript(string source)
+        {
+            var tokens = new System.Collections.Generic.List<(string Text, int Start, int End)>();
+            var parenIsCondition = new System.Collections.Generic.Stack<bool>();
+            var i = 0;
+            var prevCanPrecedeRegex = true;
+            var prevIsConditionKeyword = false;
+            var prevWasDot = false;
+            while (i < source.Length)
+            {
+                var ch = source[i];
+                var next = i + 1 < source.Length ? source[i + 1] : '\0';
+                if (char.IsWhiteSpace(ch))
+                {
+                    i++;
+                    continue;
+                }
+                if (ch == '/' && next == '/')
+                {
+                    i += 2;
+                    while (i < source.Length && source[i] != '\n')
+                        i++;
+                    continue;
+                }
+                if (ch == '/' && next == '*')
+                {
+                    i += 2;
+                    while (i + 1 < source.Length && !(source[i] == '*' && source[i + 1] == '/'))
+                        i++;
+                    i = Math.Min(i + 2, source.Length);
+                    continue;
+                }
+                if (ch == '/' && prevCanPrecedeRegex)
+                {
+                    var start = i++;
+                    var inCharClass = false;
+                    while (i < source.Length && source[i] != '\n')
+                    {
+                        if (source[i] == '\\' && i + 1 < source.Length)
+                        {
+                            i += 2;
+                            continue;
+                        }
+                        if (source[i] == '[')
+                        {
+                            inCharClass = true;
+                        }
+                        else if (source[i] == ']')
+                        {
+                            inCharClass = false;
+                        }
+                        else if (source[i] == '/' && !inCharClass)
+                        {
+                            i++;
+                            while (i < source.Length && char.IsLetter(source[i]))
+                                i++;
+                            break;
+                        }
+                        i++;
+                    }
+                    tokens.Add((source.Substring(start, i - start), start, i));
+                    prevCanPrecedeRegex = false;
+                    prevIsConditionKeyword = false;
+                    prevWasDot = false;
+                    continue;
+                }
+                if (ch == '"' || ch == '\'')
+                {
+                    var quote = ch;
+                    var start = i++;
+                    while (i < source.Length)
+                    {
+                        if (source[i] == '\\') { i += 2; continue; }
+                        if (source[i] == quote) { i++; break; }
+                        i++;
+                    }
+                    tokens.Add((source.Substring(start, i - start), start, i));
+                    prevCanPrecedeRegex = false;
+                    prevIsConditionKeyword = false;
+                    prevWasDot = false;
+                    continue;
+                }
+                if (ch == '`')
+                {
+                    var start = i++;
+                    var exprDepth = 0;
+                    while (i < source.Length)
+                    {
+                        if (source[i] == '\\') { i += 2; continue; }
+                        if (exprDepth == 0 && source[i] == '`') { i++; break; }
+                        if (exprDepth == 0 && source[i] == '$' && i + 1 < source.Length && source[i + 1] == '{')
+                        {
+                            exprDepth = 1;
+                            i += 2;
+                            continue;
+                        }
+                        if (exprDepth > 0)
+                        {
+                            if (source[i] == '/' && i + 1 < source.Length && source[i + 1] == '/')
+                            {
+                                i += 2;
+                                while (i < source.Length && source[i] != '\n') i++;
+                                continue;
+                            }
+                            if (source[i] == '/' && i + 1 < source.Length && source[i + 1] == '*')
+                            {
+                                i += 2;
+                                while (i + 1 < source.Length && !(source[i] == '*' && source[i + 1] == '/')) i++;
+                                i = Math.Min(i + 2, source.Length);
+                                continue;
+                            }
+                            if (source[i] == '"' || source[i] == '\'')
+                            {
+                                var q = source[i++];
+                                while (i < source.Length)
+                                {
+                                    if (source[i] == '\\') { i += 2; continue; }
+                                    if (source[i] == q) { i++; break; }
+                                    i++;
+                                }
+                                continue;
+                            }
+                            if (source[i] == '{') exprDepth++;
+                            else if (source[i] == '}') exprDepth--;
+                        }
+                        i++;
+                    }
+                    tokens.Add((source.Substring(start, i - start), start, i));
+                    prevCanPrecedeRegex = false;
+                    prevIsConditionKeyword = false;
+                    prevWasDot = false;
+                    continue;
+                }
+                if (char.IsLetterOrDigit(ch) || ch == '_' || ch == '$')
+                {
+                    var start = i++;
+                    while (i < source.Length && (char.IsLetterOrDigit(source[i]) || source[i] == '_' || source[i] == '$'))
+                        i++;
+                    var ident = source.Substring(start, i - start);
+                    tokens.Add((ident, start, i));
+                    if (prevWasDot)
+                    {
+                        prevCanPrecedeRegex = false;
+                        prevIsConditionKeyword = false;
+                    }
+                    else
+                    {
+                        prevCanPrecedeRegex = ident == "return" || ident == "case" || ident == "throw"
+                            || ident == "typeof" || ident == "void" || ident == "delete"
+                            || ident == "in" || ident == "instanceof" || ident == "of"
+                            || ident == "new" || ident == "yield" || ident == "await"
+                            || ident == "else" || ident == "do" || ident == "export" || ident == "default";
+                        prevIsConditionKeyword = ident == "if" || ident == "while" || ident == "for" || ident == "with"
+                            || (ident == "await" && prevIsConditionKeyword);
+                    }
+                    prevWasDot = false;
+                    continue;
+                }
+                if ((ch == '+' && next == '+') || (ch == '-' && next == '-'))
+                {
+                    tokens.Add((source.Substring(i, 2), i, i + 2));
+                    i += 2;
+                    prevCanPrecedeRegex = false;
+                    prevIsConditionKeyword = false;
+                    prevWasDot = false;
+                    continue;
+                }
+                tokens.Add((ch.ToString(), i, i + 1));
+                if (ch == '(')
+                {
+                    parenIsCondition.Push(prevIsConditionKeyword);
+                    prevCanPrecedeRegex = true;
+                }
+                else if (ch == ')')
+                {
+                    prevCanPrecedeRegex = parenIsCondition.Count > 0 && parenIsCondition.Pop();
+                }
+                else
+                {
+                    prevCanPrecedeRegex = ch == ',' || ch == '=' || ch == ':' || ch == '?'
+                        || ch == '!' || ch == '[' || ch == '{' || ch == '}' || ch == ';'
+                        || ch == '&' || ch == '|' || ch == '^' || ch == '~' || ch == '+'
+                        || ch == '-' || ch == '*' || ch == '%' || ch == '<' || ch == '>';
+                }
+                prevIsConditionKeyword = false;
+                prevWasDot = ch == '.';
+                i++;
+            }
+            return tokens;
         }
 
         private static bool IsEscaped(string source, int index)
@@ -264,19 +433,6 @@ function later() { dropMe(); }";
             for (var i = index - 1; i >= 0 && source[i] == '\\'; i--)
                 slashCount++;
             return slashCount % 2 == 1;
-        }
-
-        private static int Count(string source, string value)
-        {
-            var count = 0;
-            var index = 0;
-            while ((index = source.IndexOf(value, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += value.Length;
-            }
-
-            return count;
         }
 
         private static string CompactWhitespace(string source)

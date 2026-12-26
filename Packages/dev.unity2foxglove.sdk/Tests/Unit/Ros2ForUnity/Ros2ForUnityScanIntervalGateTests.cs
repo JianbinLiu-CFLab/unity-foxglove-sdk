@@ -70,11 +70,10 @@ namespace FoxgloveSdk.UnitTests.Ros2ForUnity
             var scan = invocations.Single(invocation => invocation.Expression.ToString().EndsWith("TryAdvance"));
             var refresh = invocations.Single(invocation => invocation.Expression.ToString() == "RefreshBindings");
 
-            Assert.Contains(
-                invocations,
+            Assert.True(invocations.Any(
                 invocation => invocation.Expression.ToString() == "EnsureRos2UnityReady"
                               && invocation.SpanStart > scan.SpanStart
-                              && invocation.SpanStart < refresh.SpanStart);
+                              && invocation.SpanStart < refresh.SpanStart));
         }
     }
 }

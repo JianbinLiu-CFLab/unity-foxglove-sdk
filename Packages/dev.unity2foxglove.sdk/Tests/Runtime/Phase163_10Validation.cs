@@ -136,21 +136,10 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var replaySource = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
             var recordReaderSource = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayChunkRecordReader.cs");
-            var tick = PhaseValidationSourceHelpers.SourceMethod(
-                replaySource,
-                "public List<McapMessage> Tick(ulong nowNs, List<McapMessage> result)");
-            var snapshot = PhaseValidationSourceHelpers.SourceMethod(
-                replaySource,
-                "public List<McapMessage> Snapshot(ulong timeNs, List<McapMessage> result)");
-            var history = PhaseValidationSourceHelpers.SourceMethod(
-                replaySource,
-                "public List<McapMessage> History(ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result, int maxMessages)");
 
+            // Positive Tick/Snapshot/History McapReplayChunkRecordReader.ReadNext checks migrated to SessionReplayAndTransportSecurityContractsTests.
             Check(Count(recordReaderSource, "MCAP opcode 0x00 is invalid inside chunk.") == 1
-                  && !replaySource.Contains("MCAP opcode 0x00 is invalid inside chunk.", StringComparison.Ordinal)
-                  && tick.Contains("McapReplayChunkRecordReader.ReadNext", StringComparison.Ordinal)
-                  && snapshot.Contains("McapReplayChunkRecordReader.ReadNext", StringComparison.Ordinal)
-                  && history.Contains("McapReplayChunkRecordReader.ReadNext", StringComparison.Ordinal),
+                  && !replaySource.Contains("MCAP opcode 0x00 is invalid inside chunk.", StringComparison.Ordinal),
                 "163-10F: replay tick, snapshot, and history chunk loops reject opcode 0x00");
         }
 
@@ -158,7 +147,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var readerSource = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
             var indexedReaderSource = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapIndexedReader.cs");
-            var decoderSource = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapRecordDecoder.cs");
 
             Check(!readerSource.Contains("_stream.CanSeek && _stream.Length < minFileBytes", StringComparison.Ordinal),
                 "163-10G-1: ReadSummary removes the dead seekability clause after the explicit seekable-stream guard");
@@ -168,8 +156,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!string.IsNullOrEmpty(readLatestBeforeSequential)
                   && !readLatestBeforeSequential.Contains("_stream.Seek(0, SeekOrigin.Begin);", StringComparison.Ordinal),
                 "163-10G-2: ReadLatestBeforeSequential avoids the redundant seek before VisitSequentialMessages");
-            Check(decoderSource.Contains("RequireExactSegmentEnd(off, mapEnd, fieldName + \" map\");", StringComparison.Ordinal),
-                "163-10G-3: McapRecordDecoder.ReadMap keeps exact map segment accounting");
+            // 163-10G-3 migrated to SessionReplayAndTransportSecurityContractsTests.
         }
 
         private static void PhaseRegistryWiresPhase163_10()

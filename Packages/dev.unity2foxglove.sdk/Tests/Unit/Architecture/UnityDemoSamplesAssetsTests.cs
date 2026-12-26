@@ -62,13 +62,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             var sync = Text("Scripts/samples/sync_full_demo.py");
             Assert.DoesNotContain("InputSystem_Actions.inputactions", sync, StringComparison.Ordinal);
 
-            var validator = Text("Scripts/package/validate_unity_package.py");
-            var requiredFullStart = validator.IndexOf("required_full = [", StringComparison.Ordinal);
-            var requiredFullEnd = validator.IndexOf("missing = [rel(p) for p in required_full", StringComparison.Ordinal);
+            var validatorLines = Text("Scripts/package/validate_unity_package/asset_contracts.py")
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+            var requiredFullStart = Array.FindIndex(validatorLines, l => l.TrimStart().StartsWith("required_full = [", StringComparison.Ordinal));
+            var requiredFullEnd = requiredFullStart >= 0
+                ? Array.FindIndex(validatorLines, requiredFullStart + 1, l => l.TrimStart().StartsWith("missing = [rel(p) for p in required_full", StringComparison.Ordinal))
+                : -1;
             Assert.True(requiredFullStart >= 0 && requiredFullEnd > requiredFullStart);
-            var requiredFull = validator.Substring(requiredFullStart, requiredFullEnd - requiredFullStart);
+            var requiredFull = string.Join("\n", validatorLines.Skip(requiredFullStart).Take(requiredFullEnd - requiredFullStart));
             Assert.DoesNotContain("InputSystem_Actions.inputactions", requiredFull, StringComparison.Ordinal);
-            Assert.Contains("FullDemo avoids project-level input action assets", validator, StringComparison.Ordinal);
+            // Positive FullDemo validator label check migrated to HarnessToolingEditorAndLongUptimeContractsTests.
 
             var readme = Text("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/README.md");
             Assert.DoesNotContain("InputSystem_Actions.inputactions", readme, StringComparison.Ordinal);

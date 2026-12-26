@@ -35,14 +35,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void Ros2CatalogGeneratorTemplateStaysInSync()
         {
-            var generator = ReadRepoText("Scripts/schema/generate_ros2_msg_schema_catalog.py");
-
-            Check(generator.Contains("Ros2StandardMsgSchemaCatalog.TryGet(schemaName, out entry)", StringComparison.Ordinal),
-                "163-12A-1: ROS2 msg catalog generator keeps standard schema fallback");
-            Check(generator.Contains("throw new ArgumentNullException(nameof(registry));", StringComparison.Ordinal),
-                "163-12A-2: ROS2 msg catalog generator preserves null registry throw");
-            Check(generator.Contains("Ros2StandardMsgSchemaCatalog.RegisterSchemas(registry);", StringComparison.Ordinal),
-                "163-12A-3: ROS2 msg catalog generator registers standard schemas");
+            // 163-12A-1..3 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
         }
 
         private static void Ros2CatalogSourceFileCountMatchesEntries()
@@ -71,40 +64,24 @@ namespace Unity.FoxgloveSDK.Tests
             var result = FoxRunSchemaMcapMetadata.Evaluate(recorded, current);
             Check(result.State == FoxRunReplaySchemaGuardState.Mismatch && result.IsBlocking,
                 "163-12C-1: schema guard marks mismatches as strict-mode blocking-capable");
-
-            var guardSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaMcapMetadata.cs");
-            Check(guardSource.Contains("not an unconditional replay-stop signal for warn mode", StringComparison.Ordinal),
-                "163-12C-2: schema guard documents policy-scoped blocking");
+            // 163-12C-2 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
         }
 
         private static void ProtobufRegistryDocumentsNamespaceBoundary()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
-            Check(source.Contains("intentionally lives beside the generated", StringComparison.Ordinal)
-                  && source.Contains("ISchemaRegistry", StringComparison.Ordinal),
-                "163-12D-1: protobuf schema registry documents generated/schema abstraction boundary");
+            // 163-12D-1 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
         }
 
         private static void SchemaEvidenceSettingsSaveModeIndependently()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
-            Check(source.Contains("var previousMode = DefaultIdentityMode;", StringComparison.Ordinal)
-                  && source.Contains("mode != previousMode", StringComparison.Ordinal)
-                  && source.Contains("shouldSave = true;", StringComparison.Ordinal),
-                "163-12E-1: schema evidence settings save identity mode independently");
-            Check(source.Contains("TryNormalizeAssetsRootCached(root, out var normalized, out var error)", StringComparison.Ordinal)
-                  && source.Contains("private static bool TryNormalizeAssetsRootCached", StringComparison.Ordinal)
-                  && source.Contains("EditorGUILayout.HelpBox(error, MessageType.Error);", StringComparison.Ordinal),
-                "163-12E-2: schema evidence settings still reject invalid evidence roots");
+            // 163-12E-1..2 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 163-12F-1 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("Phase163_12Validation.cs", StringComparison.Ordinal),
-                "163-12F-1: runtime test project compiles Phase163_12Validation");
             Check(registry.Contains("--phase163-12", StringComparison.Ordinal)
                   && registry.Contains("Phase163_12Validation.Validate", StringComparison.Ordinal),
                 "163-12F-2: validation registry exposes --phase163-12");

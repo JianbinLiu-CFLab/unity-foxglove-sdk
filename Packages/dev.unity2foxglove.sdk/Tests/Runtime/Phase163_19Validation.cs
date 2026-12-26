@@ -69,26 +69,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void GeneratorSupportsFuturePrimitivesAndGeometrySequences()
         {
             var generator = ReadRepoText("Scripts/schema/generate_ros2_cdr_serializers.py");
-            var regression = ReadRepoText("Scripts/schema/regression_checks/test_schema_tooling/schema_tests.py");
 
-            Check(generator.Contains("\"int16\"", StringComparison.Ordinal)
-                  && generator.Contains("writer.WriteInt16((short)", StringComparison.Ordinal)
-                  && generator.Contains("reader.ReadInt16()", StringComparison.Ordinal)
-                  && generator.Contains("writer.WriteFloat32", StringComparison.Ordinal),
-                "163-19D-1: CDR generator covers additional ROS2 primitive scalar types");
-            Check(generator.Contains("WriteProtoVector3(writer, item);", StringComparison.Ordinal)
-                  && generator.Contains("WriteProtoQuaternion(writer, item);", StringComparison.Ordinal)
-                  && generator.Contains("ReadProtoQuaternion(reader)", StringComparison.Ordinal),
-                "163-19D-2: CDR generator supports repeated Vector3 and Quaternion fields");
-            Check(generator.Contains("if (value == null)", StringComparison.Ordinal)
-                  && !generator.Contains("value?.W ?? 1.0", StringComparison.Ordinal),
+            // 163-19D-1..2, positive 163-19D-3, 163-19D-4, and 163-19D-5 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
+            Check(!generator.Contains("value?.W ?? 1.0", StringComparison.Ordinal),
                 "163-19D-3: generated Quaternion writer rejects null instead of silently writing identity");
-            Check(generator.Contains("Fixed float64 sample field must declare a positive length", StringComparison.Ordinal),
-                "163-19D-4: generator rejects zero-length fixed float64 sample fields clearly");
-            Check(regression.Contains("test_cdr_generator_supports_future_geometry_sequences", StringComparison.Ordinal)
-                  && regression.Contains("test_cdr_generator_supports_future_scalar_primitives", StringComparison.Ordinal)
-                  && regression.Contains("test_cdr_generator_rejects_zero_length_fixed_samples", StringComparison.Ordinal),
-                "163-19D-5: schema tooling regression tests cover generator compatibility fixes");
         }
 
         private static void GeneratedCdrFilesLiveOutsideProtoDirectory()
@@ -125,11 +109,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 163-19F-1 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("Phase163_19Validation.cs", StringComparison.Ordinal),
-                "163-19F-1: runtime test project compiles Phase163_19Validation");
             Check(registry.Contains("--phase163-19", StringComparison.Ordinal)
                   && registry.Contains("Phase163_19Validation.Validate", StringComparison.Ordinal),
                 "163-19F-2: validation registry exposes --phase163-19");
