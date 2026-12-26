@@ -38,20 +38,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B2R2AssertNoIdentifierNamed(phase106Roots, "QualityOfServiceProfile");
             B2R2AssertNoIdentifierNamed(phase106Roots, "SpinOnce");
 
-            var phase107Root = RoslynNegativeContractAssert.ParseRepositoryFile(
+            var phase107Roots = B2R2ParseAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs");
-            var negatedRuntimeDirChecks = phase107Root.DescendantNodes()
-                .OfType<PrefixUnaryExpressionSyntax>()
-                .Where(u => u.IsKind(SyntaxKind.LogicalNotExpression)
-                            && u.Operand is InvocationExpressionSyntax inv
-                            && inv.Expression.ToString().IndexOf("RepoDirectoryExists", StringComparison.Ordinal) >= 0
-                            && inv.ArgumentList.Arguments.Any(a =>
-                                a.Expression.DescendantNodesAndSelf()
-                                    .OfType<LiteralExpressionSyntax>()
-                                    .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
-                                              && string.Equals(l.Token.ValueText, "/Runtime", StringComparison.Ordinal))))
-                .ToArray();
-            Assert.Empty(negatedRuntimeDirChecks);
+            B2R2AssertNoNegatedRuntimeDirCheck(phase107Roots);
 
             var factoryRoots = B2R2ParseAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2FoxgloveRos2ContextFactory.cs");
@@ -148,35 +137,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase128And131RvizAcceptanceScriptsDocsAndEvidenceContractsHold()
         {
-            var pyReport = B2R2RunPythonReport(
-                "import ast, json, pathlib, sys\n"
-                + "root = pathlib.Path(sys.argv[1])\n"
-                + "def has_run_rviz2_seq(path):\n"
-                + "    tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))\n"
-                + "    for node in ast.walk(tree):\n"
-                + "        if isinstance(node, (ast.List, ast.Tuple)):\n"
-                + "            vals = [e.value if isinstance(e, ast.Constant) and isinstance(e.value, str) else None for e in node.elts]\n"
-                + "            for i in range(len(vals) - 1):\n"
-                + "                if vals[i] == 'run' and vals[i + 1] == 'rviz2':\n"
-                + "                    return True\n"
-                + "    return False\n"
-                + "def has_forced_subnet_env(path):\n"
-                + "    tree = ast.parse(path.read_text(encoding='utf-8'), filename=str(path))\n"
-                + "    for node in ast.walk(tree):\n"
-                + "        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and node.value.value == 'SUBNET':\n"
-                + "            for tgt in node.targets:\n"
-                + "                if isinstance(tgt, ast.Subscript) and isinstance(tgt.value, ast.Name) and tgt.value.id == 'env':\n"
-                + "                    sl = tgt.slice\n"
-                + "                    if isinstance(sl, ast.Constant) and sl.value == 'ROS_AUTOMATIC_DISCOVERY_RANGE':\n"
-                + "                        return True\n"
-                + "    return False\n"
-                + "p128 = root / 'Scripts/smoke/ros2/phase128_rviz2_acceptance.py'\n"
-                + "p131 = root / 'Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py'\n"
-                + "print(json.dumps({\n"
-                + "    'p128_no_run_rviz2': not has_run_rviz2_seq(p128),\n"
-                + "    'p128_no_forced_subnet': not has_forced_subnet_env(p128),\n"
-                + "    'p131_no_run_rviz2': not has_run_rviz2_seq(p131),\n"
-                + "}))\n");
+            var pyReport = B2R2RunPythonReport(B2R2BuildRvizPythonProbeScript(useStdin: false));
             Assert.Contains("\"p128_no_run_rviz2\": true", pyReport, StringComparison.Ordinal);
             Assert.Contains("\"p128_no_forced_subnet\": true", pyReport, StringComparison.Ordinal);
             Assert.Contains("\"p131_no_run_rviz2\": true", pyReport, StringComparison.Ordinal);
@@ -298,6 +259,139 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("Phase128Validation.Validate", p128.TargetMethodExpression);
         }
 
+        /// <summary>
+        /// Verifies the RViz Python AST probe catches call-argument and non-'env' env-assignment mutations,
+        /// and that Phase107 multi-profile Roslyn analysis catches conditional-compilation regressions.
+        /// </summary>
+        [Fact]
+        public void RvizPythonAstAndPhase107MultiProfileContractsCatchMutations()
+        {
+            var cleanPy = "def run_ok(env):\n    launch_via_ros2(pixi, script, '--version', env=env)\n    env['ROS_DOMAIN_ID'] = '0'\n";
+            var cleanPyReport = B2R2RunPythonReport(B2R2BuildRvizPythonProbeScript(useStdin: true), stdinText: cleanPy);
+            Assert.Contains("\"no_run_rviz2\": true", cleanPyReport, StringComparison.Ordinal);
+            Assert.Contains("\"no_forced_subnet\": true", cleanPyReport, StringComparison.Ordinal);
+
+            var callArgsRunRviz = "launch_via_ros2(pixi_python, ros2_script, 'run', 'rviz2', env=env)\n";
+            var callArgsReport = B2R2RunPythonReport(B2R2BuildRvizPythonProbeScript(useStdin: true), stdinText: callArgsRunRviz);
+            Assert.Contains("\"no_run_rviz2\": false", callArgsReport, StringComparison.Ordinal);
+
+            var launchEnvSubnet = "launch_env['ROS_AUTOMATIC_DISCOVERY_RANGE'] = 'SUBNET'\n";
+            var launchEnvReport = B2R2RunPythonReport(B2R2BuildRvizPythonProbeScript(useStdin: true), stdinText: launchEnvSubnet);
+            Assert.Contains("\"no_forced_subnet\": false", launchEnvReport, StringComparison.Ordinal);
+
+            var dictUpdateSubnet = "launch_env.update({'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET'})\n";
+            var dictUpdateReport = B2R2RunPythonReport(B2R2BuildRvizPythonProbeScript(useStdin: true), stdinText: dictUpdateSubnet);
+            Assert.Contains("\"no_forced_subnet\": false", dictUpdateReport, StringComparison.Ordinal);
+
+            var setdefaultSubnet = "launch_env.setdefault('ROS_AUTOMATIC_DISCOVERY_RANGE', 'SUBNET')\n";
+            var setdefaultReport = B2R2RunPythonReport(B2R2BuildRvizPythonProbeScript(useStdin: true), stdinText: setdefaultSubnet);
+            Assert.Contains("\"no_forced_subnet\": false", setdefaultReport, StringComparison.Ordinal);
+
+            var kwUpdateSubnet = "launch_env.update(ROS_AUTOMATIC_DISCOVERY_RANGE='SUBNET')\n";
+            var kwUpdateReport = B2R2RunPythonReport(B2R2BuildRvizPythonProbeScript(useStdin: true), stdinText: kwUpdateSubnet);
+            Assert.Contains("\"no_forced_subnet\": false", kwUpdateReport, StringComparison.Ordinal);
+
+            var cleanPhase107 = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class V { void Check(string root) { if (RepoDirectoryExists(root + \"/Runtime\")) { } } bool RepoDirectoryExists(string p) => true; }",
+                "SyntheticCleanPhase107.cs");
+            B2R2AssertNoNegatedRuntimeDirCheck(cleanPhase107);
+
+            var conditionalRegression = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class V { void Check(string root) {\n#if UNITY2FOXGLOVE_R2FU_VALIDATION\n if (!RepoDirectoryExists(root + \"/Runtime\")) { }\n#endif\n } bool RepoDirectoryExists(string p) => true; }",
+                "SyntheticConditionalPhase107.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                B2R2AssertNoNegatedRuntimeDirCheck(conditionalRegression));
+
+            var interpolatedConditionalRegression = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class V { void Check(string root) {\n#if UNITY2FOXGLOVE_R2FU_VALIDATION\n if (!RepoDirectoryExists($\"{root}/Runtime\")) { }\n#endif\n } bool RepoDirectoryExists(string p) => true; }",
+                "SyntheticInterpolatedPhase107.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                B2R2AssertNoNegatedRuntimeDirCheck(interpolatedConditionalRegression));
+        }
+
+        private static void B2R2AssertNoNegatedRuntimeDirCheck(IReadOnlyList<CompilationUnitSyntax> roots)
+        {
+            foreach (var root in roots)
+            {
+                var hit = root.DescendantNodes()
+                    .OfType<PrefixUnaryExpressionSyntax>()
+                    .FirstOrDefault(u => u.IsKind(SyntaxKind.LogicalNotExpression)
+                                         && u.Operand is InvocationExpressionSyntax inv
+                                         && inv.Expression.ToString().IndexOf("RepoDirectoryExists", StringComparison.Ordinal) >= 0
+                                         && inv.ArgumentList.Arguments.Any(a =>
+                                             a.Expression.DescendantNodesAndSelf()
+                                                 .OfType<LiteralExpressionSyntax>()
+                                                 .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
+                                                           && l.Token.ValueText.IndexOf("/Runtime", StringComparison.Ordinal) >= 0)
+                                             || a.Expression.DescendantNodesAndSelf()
+                                                 .OfType<InterpolatedStringTextSyntax>()
+                                                 .Any(t => t.TextToken.ValueText.IndexOf("/Runtime", StringComparison.Ordinal) >= 0)));
+                Assert.True(hit == null,
+                    "Forbidden negated RepoDirectoryExists('/Runtime') check found at "
+                    + (hit == null ? string.Empty : B2R2FormatSpan(hit.GetLocation().GetLineSpan()) + ": " + hit));
+            }
+        }
+
+        private static string B2R2BuildRvizPythonProbeScript(bool useStdin)
+        {
+            var body = "import ast, json, pathlib, sys\n"
+                + "def _str_const(node):\n"
+                + "    return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None\n"
+                + "def _has_adjacent_run_rviz2(nodes):\n"
+                + "    vals = [_str_const(e) for e in nodes]\n"
+                + "    return any(vals[i] == 'run' and vals[i + 1] == 'rviz2' for i in range(len(vals) - 1))\n"
+                + "def has_run_rviz2_seq(tree):\n"
+                + "    for node in ast.walk(tree):\n"
+                + "        if isinstance(node, (ast.List, ast.Tuple)) and _has_adjacent_run_rviz2(node.elts):\n"
+                + "            return True\n"
+                + "        if isinstance(node, ast.Call) and _has_adjacent_run_rviz2(node.args):\n"
+                + "            return True\n"
+                + "    return False\n"
+                + "def _is_discovery_range_subscript(tgt):\n"
+                + "    return isinstance(tgt, ast.Subscript) and _str_const(tgt.slice) == 'ROS_AUTOMATIC_DISCOVERY_RANGE'\n"
+                + "def has_forced_subnet_env(tree):\n"
+                + "    for node in ast.walk(tree):\n"
+                + "        if isinstance(node, ast.Assign) and _str_const(node.value) == 'SUBNET':\n"
+                + "            if any(_is_discovery_range_subscript(tgt) for tgt in node.targets):\n"
+                + "                return True\n"
+                + "        if isinstance(node, ast.AnnAssign) and _str_const(node.value) == 'SUBNET':\n"
+                + "            if _is_discovery_range_subscript(node.target):\n"
+                + "                return True\n"
+                + "        if isinstance(node, ast.Dict):\n"
+                + "            for k, v in zip(node.keys, node.values):\n"
+                + "                if _str_const(k) == 'ROS_AUTOMATIC_DISCOVERY_RANGE' and _str_const(v) == 'SUBNET':\n"
+                + "                    return True\n"
+                + "        if isinstance(node, ast.Call):\n"
+                + "            callee = node.func.attr if isinstance(node.func, ast.Attribute) else (node.func.id if isinstance(node.func, ast.Name) else '')\n"
+                + "            if callee in ('setdefault', 'putenv') and len(node.args) >= 2 and _str_const(node.args[0]) == 'ROS_AUTOMATIC_DISCOVERY_RANGE' and _str_const(node.args[1]) == 'SUBNET':\n"
+                + "                return True\n"
+                + "            if callee == 'update' and any(kw.arg == 'ROS_AUTOMATIC_DISCOVERY_RANGE' and _str_const(kw.value) == 'SUBNET' for kw in node.keywords):\n"
+                + "                return True\n"
+                + "    return False\n";
+            if (useStdin)
+            {
+                return body
+                    + "tree = ast.parse(sys.stdin.read(), filename='<stdin>')\n"
+                    + "print(json.dumps({'no_run_rviz2': not has_run_rviz2_seq(tree), 'no_forced_subnet': not has_forced_subnet_env(tree)}))\n";
+            }
+
+            return body
+                + "root = pathlib.Path(sys.argv[1])\n"
+                + "p128 = ast.parse((root / 'Scripts/smoke/ros2/phase128_rviz2_acceptance.py').read_text(encoding='utf-8'), filename='phase128_rviz2_acceptance.py')\n"
+                + "p131 = ast.parse((root / 'Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py').read_text(encoding='utf-8'), filename='phase131_standard_visualization_acceptance.py')\n"
+                + "print(json.dumps({\n"
+                + "    'p128_no_run_rviz2': not has_run_rviz2_seq(p128),\n"
+                + "    'p128_no_forced_subnet': not has_forced_subnet_env(p128),\n"
+                + "    'p131_no_run_rviz2': not has_run_rviz2_seq(p131),\n"
+                + "}))\n";
+        }
+
+        private static string B2R2FormatSpan(FileLinePositionSpan span)
+        {
+            var path = string.IsNullOrEmpty(span.Path) ? "<memory>" : span.Path;
+            return path + ":" + (span.StartLinePosition.Line + 1);
+        }
+
         private static IReadOnlyList<CompilationUnitSyntax> B2R2ParseAcrossProfiles(string relativePath)
         {
             return RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(relativePath);
@@ -312,7 +406,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var hit = root.DescendantTokens()
                     .FirstOrDefault(t => t.IsKind(SyntaxKind.IdentifierToken)
                                          && string.Equals(t.ValueText, exactIdentifier, StringComparison.Ordinal));
-                Assert.True(hit == default, "Forbidden identifier '" + exactIdentifier + "' found in AST.");
+                Assert.True(hit == default,
+                    "Forbidden identifier '" + exactIdentifier + "' found at " + B2R2FormatSpan(hit.GetLocation().GetLineSpan()) + ".");
             }
         }
 
@@ -326,7 +421,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .OfType<LiteralExpressionSyntax>()
                     .FirstOrDefault(l => l.IsKind(SyntaxKind.StringLiteralExpression)
                                          && string.Equals(l.Token.ValueText, exactValue, StringComparison.Ordinal));
-                Assert.Null(hit);
+                Assert.True(hit == null,
+                    "Forbidden string literal '" + exactValue + "' found at "
+                    + (hit == null ? string.Empty : B2R2FormatSpan(hit.GetLocation().GetLineSpan()) + ": " + hit));
+
+                var interpHit = root.DescendantNodes()
+                    .OfType<InterpolatedStringTextSyntax>()
+                    .FirstOrDefault(t => string.Equals(t.TextToken.ValueText, exactValue, StringComparison.Ordinal));
+                Assert.True(interpHit == null,
+                    "Forbidden interpolated string text '" + exactValue + "' found at "
+                    + (interpHit == null ? string.Empty : B2R2FormatSpan(interpHit.GetLocation().GetLineSpan()) + ": " + interpHit.TextToken.ValueText));
             }
         }
 
@@ -347,7 +451,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(lines, l => l.IndexOf(expectedFragment, comparison) >= 0);
         }
 
-        private static string B2R2RunPythonReport(string script, int timeoutMs = 30000)
+        private static string B2R2RunPythonReport(string script, int timeoutMs = 30000, string stdinText = null)
         {
             var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
             var pythonExe = B2R2LocatePythonExecutable();
@@ -355,6 +459,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 FileName = pythonExe,
                 UseShellExecute = false,
+                RedirectStandardInput = stdinText != null,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 CreateNoWindow = true,
@@ -370,6 +475,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     throw new InvalidOperationException("Failed to start Python interpreter for probe.");
                 var stdoutTask = proc.StandardOutput.ReadToEndAsync();
                 var stderrTask = proc.StandardError.ReadToEndAsync();
+                if (stdinText != null)
+                {
+                    proc.StandardInput.Write(stdinText);
+                    proc.StandardInput.Close();
+                }
                 if (!proc.WaitForExit(timeoutMs))
                 {
                     try { proc.Kill(entireProcessTree: true); } catch { }

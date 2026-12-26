@@ -260,6 +260,30 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
+        /// <summary>
+        /// Verifies the string-literal negative contract catches both plain and interpolated string regressions.
+        /// </summary>
+        [Fact]
+        public void StringLiteralContractCatchesPlainAndInterpolatedRegressions()
+        {
+            var cleanRoots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class Hook { string P() => \"Assets/Other/file.cs\"; }",
+                "SyntheticCleanHook.cs");
+            B2BrAssertNoStringLiteralContaining(cleanRoots, "Scripts/Generated", StringComparison.Ordinal);
+
+            var plainRegression = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class Hook { string P() => \"Assets/Scripts/Generated/file.cs\"; }",
+                "SyntheticPlainHook.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                B2BrAssertNoStringLiteralContaining(plainRegression, "Scripts/Generated", StringComparison.Ordinal));
+
+            var interpolatedRegression = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class Hook { string P(string root, string file) => $\"{root}/Scripts/Generated/{file}\"; }",
+                "SyntheticInterpolatedHook.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                B2BrAssertNoStringLiteralContaining(interpolatedRegression, "Scripts/Generated", StringComparison.Ordinal));
+        }
+
         private static IReadOnlyList<CompilationUnitSyntax> B2BrParseWithPartials(string primaryRelativePath)
         {
             var rootDir = RoslynNegativeContractAssert.LocateRepositoryRoot();
@@ -276,24 +300,52 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
                         files.Add(rel);
                 }
-
-                var decomposedDir = Path.Combine(dir, "Decomposed", stem);
-                if (Directory.Exists(decomposedDir))
-                {
-                    foreach (var part in Directory.GetFiles(decomposedDir, "*.cs", SearchOption.AllDirectories)
-                        .OrderBy(p => p, StringComparer.Ordinal))
-                    {
-                        var rel = Path.GetRelativePath(rootDir, part).Replace('\\', '/');
-                        if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
-                            files.Add(rel);
-                    }
-                }
             }
 
             var roots = new List<CompilationUnitSyntax>();
+            var parsedDecomposedDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (var file in files)
-                roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file));
+            {
+                var full = RoslynNegativeContractAssert.ResolveRepositoryFile(file);
+                var fileDir = Path.GetDirectoryName(full) ?? string.Empty;
+                var stemDecomposedDir = Path.Combine(fileDir, "Decomposed", Path.GetFileNameWithoutExtension(full));
+                IReadOnlyList<CompilationUnitSyntax> fileRoots;
+                if (Directory.Exists(stemDecomposedDir))
+                {
+                    parsedDecomposedDirs.Add(stemDecomposedDir);
+                    fileRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(file);
+                }
+                else
+                {
+                    fileRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file);
+                }
+
+                roots.AddRange(fileRoots);
+
+                foreach (var typeName in fileRoots
+                    .SelectMany(r => r.DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
+                    .Select(t => t.Identifier.ValueText)
+                    .Distinct(StringComparer.Ordinal))
+                {
+                    var typeDecomposedDir = Path.Combine(fileDir, "Decomposed", typeName);
+                    if (Directory.Exists(typeDecomposedDir) && parsedDecomposedDirs.Add(typeDecomposedDir))
+                    {
+                        foreach (var part in Directory.GetFiles(typeDecomposedDir, "*.cs", SearchOption.AllDirectories)
+                            .OrderBy(p => p, StringComparer.Ordinal))
+                        {
+                            var partRel = Path.GetRelativePath(rootDir, part).Replace('\\', '/');
+                            roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(partRel));
+                        }
+                    }
+                }
+            }
             return roots;
+        }
+
+        private static string B2BrFormatSpan(FileLinePositionSpan span)
+        {
+            var path = string.IsNullOrEmpty(span.Path) ? "<memory>" : span.Path;
+            return path + ":" + (span.StartLinePosition.Line + 1);
         }
 
         private static void B2BrAssertNoIdentifierNamed(
@@ -305,7 +357,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var hit = root.DescendantTokens()
                     .FirstOrDefault(t => t.IsKind(SyntaxKind.IdentifierToken)
                                          && string.Equals(t.ValueText, exactIdentifier, StringComparison.Ordinal));
-                Assert.True(hit == default, "Forbidden identifier '" + exactIdentifier + "' found in AST.");
+                Assert.True(hit == default,
+                    "Forbidden identifier '" + exactIdentifier + "' found at " + B2BrFormatSpan(hit.GetLocation().GetLineSpan()) + ".");
             }
         }
 
@@ -316,11 +369,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var root in roots)
             {
-                var hit = root.DescendantNodes()
+                var literalHit = root.DescendantNodes()
                     .OfType<LiteralExpressionSyntax>()
                     .FirstOrDefault(l => l.IsKind(SyntaxKind.StringLiteralExpression)
                                          && l.Token.ValueText.IndexOf(fragment, comparison) >= 0);
-                Assert.Null(hit);
+                Assert.True(literalHit == null,
+                    "Forbidden string literal containing '" + fragment + "' at "
+                    + (literalHit == null ? string.Empty : B2BrFormatSpan(literalHit.GetLocation().GetLineSpan()) + ": " + literalHit));
+
+                var interpHit = root.DescendantNodes()
+                    .OfType<InterpolatedStringTextSyntax>()
+                    .FirstOrDefault(t => t.TextToken.ValueText.IndexOf(fragment, comparison) >= 0);
+                Assert.True(interpHit == null,
+                    "Forbidden interpolated string text containing '" + fragment + "' at "
+                    + (interpHit == null ? string.Empty : B2BrFormatSpan(interpHit.GetLocation().GetLineSpan()) + ": " + interpHit.TextToken.ValueText));
             }
         }
 
@@ -335,19 +397,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .FirstOrDefault(t => t.IsKind(SyntaxKind.IdentifierToken)
                                          && t.ValueText.IndexOf(fragment, comparison) >= 0);
                 Assert.True(identHit == default,
-                    "Forbidden identifier containing '" + fragment + "' found: " + identHit.ValueText);
-
-                var literalHit = root.DescendantNodes()
-                    .OfType<LiteralExpressionSyntax>()
-                    .FirstOrDefault(l => l.IsKind(SyntaxKind.StringLiteralExpression)
-                                         && l.Token.ValueText.IndexOf(fragment, comparison) >= 0);
-                Assert.Null(literalHit);
-
-                var interpHit = root.DescendantNodes()
-                    .OfType<InterpolatedStringTextSyntax>()
-                    .FirstOrDefault(t => t.TextToken.ValueText.IndexOf(fragment, comparison) >= 0);
-                Assert.Null(interpHit);
+                    "Forbidden identifier containing '" + fragment + "' found at "
+                    + B2BrFormatSpan(identHit.GetLocation().GetLineSpan()) + ": " + identHit.ValueText);
             }
+
+            B2BrAssertNoStringLiteralContaining(roots, fragment, comparison);
         }
 
         private static void B2BrAssertNoQualifiedOrLiteralContaining(
@@ -360,42 +414,41 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var qHit = root.DescendantNodes()
                     .OfType<QualifiedNameSyntax>()
                     .FirstOrDefault(q => q.ToString().IndexOf(qualifiedFragment, comparison) >= 0);
-                Assert.Null(qHit);
+                Assert.True(qHit == null,
+                    "Forbidden qualified name containing '" + qualifiedFragment + "' at "
+                    + (qHit == null ? string.Empty : B2BrFormatSpan(qHit.GetLocation().GetLineSpan()) + ": " + qHit));
 
                 var mHit = root.DescendantNodes()
                     .OfType<MemberAccessExpressionSyntax>()
                     .FirstOrDefault(m => m.ToString().IndexOf(qualifiedFragment, comparison) >= 0);
-                Assert.Null(mHit);
-
-                var lHit = root.DescendantNodes()
-                    .OfType<LiteralExpressionSyntax>()
-                    .FirstOrDefault(l => l.IsKind(SyntaxKind.StringLiteralExpression)
-                                         && l.Token.ValueText.IndexOf(qualifiedFragment, comparison) >= 0);
-                Assert.Null(lHit);
+                Assert.True(mHit == null,
+                    "Forbidden member access containing '" + qualifiedFragment + "' at "
+                    + (mHit == null ? string.Empty : B2BrFormatSpan(mHit.GetLocation().GetLineSpan()) + ": " + mHit));
             }
+
+            B2BrAssertNoStringLiteralContaining(roots, qualifiedFragment, comparison);
         }
 
         private static IReadOnlyList<(string RuleId, string Category, string Severity, string Notes)> B2BrLoadAnalyzerReleaseRows(
             string relativePath)
         {
-            var doc = MarkdownContractDocument.LoadRepositoryFile(relativePath);
-            var rows = new List<(string RuleId, string Category, string Severity, string Notes)>();
-            foreach (var line in doc.ProseLines)
-            {
-                var parts = line.Split('|');
-                if (parts.Length < 4)
-                    continue;
-                var ruleId = parts[0].Trim();
-                var category = parts[1].Trim();
-                var severity = parts[2].Trim();
-                var notes = parts[3].Trim();
-                if (string.IsNullOrEmpty(ruleId)
-                    || string.Equals(ruleId, "Rule ID", StringComparison.OrdinalIgnoreCase)
-                    || ruleId.All(ch => ch == '-' || ch == ' '))
+            var rawDoc = MarkdownContractDocument.LoadRepositoryFile(relativePath);
+            var normalizedLines = rawDoc.ProseLines
+                .Select(line =>
                 {
+                    var trimmed = line.Trim();
+                    return trimmed.IndexOf('|') >= 0 && !trimmed.StartsWith("|", StringComparison.Ordinal)
+                        ? "| " + trimmed + " |"
+                        : line;
+                })
+                .ToArray();
+            var parsedDoc = MarkdownContractDocument.ParseLines(normalizedLines);
+            var rows = new List<(string RuleId, string Category, string Severity, string Notes)>();
+            foreach (var row in parsedDoc.TableRows)
+            {
+                if (row.IsHeader || row.Cells.Count < 4)
                     continue;
-                }
-                rows.Add((ruleId, category, severity, notes));
+                rows.Add((row.Cells[0], row.Cells[1], row.Cells[2], row.Cells[3]));
             }
             return rows;
         }
