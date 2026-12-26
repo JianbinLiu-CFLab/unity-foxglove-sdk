@@ -71,36 +71,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var cppReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
-                "import json, pathlib, sys\n"
-                + "root = pathlib.Path(sys.argv[1])\n"
-                + "src = (root / 'Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/PublisherRuntime.inl').read_text(encoding='utf-8').replace('\\r\\n', '\\n')\n"
-                + "sig = 'void handle_health_ping('\n"
-                + "idx = src.find(sig)\n"
-                + "assert idx >= 0, 'missing handle_health_ping'\n"
-                + "brace = src.find('{', idx)\n"
-                + "assert brace >= 0\n"
-                + "depth, i = 0, brace\n"
-                + "while i < len(src):\n"
-                + "    c = src[i]\n"
-                + "    nxt = src[i+1] if i+1 < len(src) else ''\n"
-                + "    if c == '/' and nxt == '/':\n"
-                + "        while i < len(src) and src[i] != '\\n': i += 1\n"
-                + "        continue\n"
-                + "    if c == '/' and nxt == '*':\n"
-                + "        i += 2\n"
-                + "        while i+1 < len(src) and not (src[i] == '*' and src[i+1] == '/'): i += 1\n"
-                + "        i += 2; continue\n"
-                + "    if c in ('\"', \"'\"):\n"
-                + "        q = c; i += 1\n"
-                + "        while i < len(src) and src[i] != q:\n"
-                + "            i += 2 if src[i] == '\\\\' else 1\n"
-                + "        i += 1; continue\n"
-                + "    if c == '{': depth += 1\n"
-                + "    elif c == '}':\n"
-                + "        depth -= 1\n"
-                + "        if depth == 0: body = src[brace:i+1]; break\n"
-                + "    i += 1\n"
-                + "print(json.dumps({'found': True, 'no_publisher_create': 'create_generic_publisher' not in body}))\n");
+                B1dJsBuildCppHealthPingProbeScript(useStdin: false));
             Assert.Contains("\"found\": true", cppReport, StringComparison.Ordinal);
             Assert.Contains("\"no_publisher_create\": true", cppReport, StringComparison.Ordinal);
 
@@ -233,6 +204,145 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("Ci", p145.Kind);
             Assert.Equal("SystemInfoPublisherValidation.Validate", p145.TargetMethodExpression);
             Assert.Equal("Phase 145: validation for the structured System Info publisher", p145.Description);
+        }
+
+        /// <summary>
+        /// Verifies the C++ health-ping lexical probe ignores commented signatures, handles C++20 literals, and fails closed on ambiguity or truncation.
+        /// </summary>
+        [Fact]
+        public void CppHealthPingProbeIgnoresCommentsAndFailsClosed()
+        {
+            const string commentedDecoyWithRegression =
+                "// void handle_health_ping(SocketHandle fd, const RawFrame & raw) { }\n"
+                + "void handle_health_ping(SocketHandle fd, const RawFrame & raw)\n"
+                + "{\n"
+                + "  constexpr int limit = 1'000;\n"
+                + "  const char * decoy = R\"(})\";\n"
+                + "  create_generic_publisher();\n"
+                + "}\n";
+            var regReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                stdinText: commentedDecoyWithRegression);
+            Assert.Contains("\"no_publisher_create\": false", regReport, StringComparison.Ordinal);
+
+            const string blockCommentIgnored =
+                "/* void handle_health_ping(int fd) { create_generic_publisher(); } */\n"
+                + "void handle_health_ping(int fd);\n"
+                + "void handle_health_ping(int fd)\n"
+                + "{\n"
+                + "  write_health_pong_ok(fd);\n"
+                + "}\n";
+            var cleanReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                stdinText: blockCommentIgnored);
+            Assert.Contains("\"no_publisher_create\": true", cleanReport, StringComparison.Ordinal);
+
+            const string duplicateDef =
+                "void handle_health_ping(int fd) {}\n"
+                + "void handle_health_ping(int fd) {}\n";
+            Assert.Throws<InvalidOperationException>(() =>
+                RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                    B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                    stdinText: duplicateDef));
+
+            const string unterminatedDef =
+                "void handle_health_ping(int fd) {\n  write_health_pong_ok(fd);\n";
+            Assert.Throws<InvalidOperationException>(() =>
+                RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                    B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                    stdinText: unterminatedDef));
+        }
+
+        private static string B1dJsBuildCppHealthPingProbeScript(bool useStdin)
+        {
+            var sourceExpr = useStdin
+                ? "src = sys.stdin.read().replace('\\r\\n', '\\n')\n"
+                : "root = pathlib.Path(sys.argv[1])\n"
+                  + "src = (root / 'Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/PublisherRuntime.inl').read_text(encoding='utf-8').replace('\\r\\n', '\\n')\n";
+
+            return "import json, pathlib, sys\n"
+                + sourceExpr
+                + "QUALIFIERS = {'const', 'noexcept', 'override', 'final'}\n"
+                + "def tokenize_cpp(s):\n"
+                + "    toks, i, n = [], 0, len(s)\n"
+                + "    while i < n:\n"
+                + "        c = s[i]\n"
+                + "        nxt = s[i+1] if i+1 < n else ''\n"
+                + "        if c.isspace(): i += 1; continue\n"
+                + "        if c == '/' and nxt == '/':\n"
+                + "            i += 2\n"
+                + "            while i < n and s[i] != '\\n': i += 1\n"
+                + "            continue\n"
+                + "        if c == '/' and nxt == '*':\n"
+                + "            end = s.find('*/', i + 2)\n"
+                + "            if end < 0: raise ValueError('unterminated block comment')\n"
+                + "            i = end + 2; continue\n"
+                + "        if c == 'R' and nxt == '\"':\n"
+                + "            lp = s.find('(', i + 2)\n"
+                + "            if lp < 0: raise ValueError('unterminated raw string delimiter')\n"
+                + "            delim = s[i+2:lp]\n"
+                + "            end = s.find(')' + delim + '\"', lp + 1)\n"
+                + "            if end < 0: raise ValueError('unterminated raw string literal')\n"
+                + "            toks.append(('str', s[lp+1:end])); i = end + len(delim) + 2; continue\n"
+                + "        if c == '\"':\n"
+                + "            i += 1\n"
+                + "            while i < n and s[i] != '\"':\n"
+                + "                if s[i] == '\\n': raise ValueError('unterminated string literal')\n"
+                + "                if s[i] == '\\\\':\n"
+                + "                    if i + 1 >= n: raise ValueError('unterminated string escape')\n"
+                + "                    i += 2\n"
+                + "                else: i += 1\n"
+                + "            if i >= n: raise ValueError('unterminated string literal')\n"
+                + "            toks.append(('str', '')); i += 1; continue\n"
+                + "        if c.isdigit():\n"
+                + "            i += 1\n"
+                + "            while i < n and (s[i].isalnum() or s[i] in ('_', \"'\", '.')): i += 1\n"
+                + "            toks.append(('num', '')); continue\n"
+                + "        if c == \"'\":\n"
+                + "            i += 1\n"
+                + "            while i < n and s[i] != \"'\":\n"
+                + "                if s[i] == '\\n': raise ValueError('unterminated char literal')\n"
+                + "                if s[i] == '\\\\':\n"
+                + "                    if i + 1 >= n: raise ValueError('unterminated char escape')\n"
+                + "                    i += 2\n"
+                + "                else: i += 1\n"
+                + "            if i >= n: raise ValueError('unterminated char literal')\n"
+                + "            toks.append(('char', '')); i += 1; continue\n"
+                + "        if c.isalpha() or c == '_':\n"
+                + "            st = i; i += 1\n"
+                + "            while i < n and (s[i].isalnum() or s[i] == '_'): i += 1\n"
+                + "            toks.append(('ident', s[st:i])); continue\n"
+                + "        toks.append(('punct', c)); i += 1\n"
+                + "    return toks\n"
+                + "def match_balanced(toks, open_idx, op, cl):\n"
+                + "    depth, j = 0, open_idx\n"
+                + "    while j < len(toks):\n"
+                + "        if toks[j] == ('punct', op): depth += 1\n"
+                + "        elif toks[j] == ('punct', cl):\n"
+                + "            depth -= 1\n"
+                + "            if depth == 0: return j\n"
+                + "        j += 1\n"
+                + "    raise ValueError('unterminated ' + op + cl)\n"
+                + "toks = tokenize_cpp(src)\n"
+                + "defs = []\n"
+                + "sig = [('ident', 'void'), ('ident', 'handle_health_ping'), ('punct', '(')]\n"
+                + "for idx in range(len(toks) - len(sig) + 1):\n"
+                + "    if toks[idx:idx+len(sig)] == sig:\n"
+                + "        end_p = match_balanced(toks, idx + 2, '(', ')')\n"
+                + "        k = end_p + 1\n"
+                + "        while k < len(toks) and toks[k][0] == 'ident' and toks[k][1] in QUALIFIERS:\n"
+                + "            k += 1\n"
+                + "        if k < len(toks) and toks[k] == ('punct', ';'):\n"
+                + "            continue\n"
+                + "        if k < len(toks) and toks[k] == ('punct', '{'):\n"
+                + "            end_b = match_balanced(toks, k, '{', '}')\n"
+                + "            defs.append(toks[k+1:end_b])\n"
+                + "        else:\n"
+                + "            raise ValueError('unexpected handle_health_ping syntax')\n"
+                + "if len(defs) != 1:\n"
+                + "    raise ValueError(f'expected unique handle_health_ping definition, found {len(defs)}')\n"
+                + "body = defs[0]\n"
+                + "print(json.dumps({'found': True, 'no_publisher_create': not any(t == ('ident', 'create_generic_publisher') for t in body)}))\n";
         }
 
         private static void B1dJsAssertJsonDoesNotContain(JsonElement element, string forbidden)
