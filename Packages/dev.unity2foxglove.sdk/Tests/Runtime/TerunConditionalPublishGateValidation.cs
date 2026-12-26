@@ -312,7 +312,6 @@ namespace Unity.FoxgloveSDK.Components
 
             var method = generatedSource.Substring(methodStart, methodEnd - methodStart);
             return @"
-using Terun;
 using Unity.FoxgloveSDK.Components;
 
 namespace Phase141A

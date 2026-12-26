@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Editor/Shared/FoxRunManifest
+// Module: Editor/Shared/TerunManifest
 // Purpose: The names that count for contract hashes and automatic Protobuf field numbers.
 
 using System;

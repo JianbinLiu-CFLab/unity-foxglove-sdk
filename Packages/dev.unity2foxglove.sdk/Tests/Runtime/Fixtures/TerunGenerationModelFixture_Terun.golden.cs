@@ -710,7 +710,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
             if (__terunCapture_0_0 != null)
             {
                 foreach (var __item in __terunCapture_0_0)
-                    TerunProtobufWire.WriteFloat(__payload, 186546222, __item);
+                    TerunProtobufWire.WriteFloat(__payload, 258173558, __item);
             }
             return __payload.ToArray();
         }
@@ -718,7 +718,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
         private byte[] __BuildTerunProtobuf_1()
         {
             var __payload = new global::System.Collections.Generic.List<byte>(64);
-            TerunProtobufWire.WriteString(__payload, 461206746, __terunCapture_1_0);
+            TerunProtobufWire.WriteString(__payload, 305370586, __terunCapture_1_0);
             return __payload.ToArray();
         }
 
@@ -728,7 +728,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
             if (__terunCapture_2_0 != null)
             {
                 foreach (var __item in __terunCapture_2_0)
-                    TerunProtobufWire.WriteFloat(__payload, 514787135, __item);
+                    TerunProtobufWire.WriteFloat(__payload, 141608799, __item);
             }
             return __payload.ToArray();
         }
@@ -738,7 +738,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
             var __payload = new global::System.Collections.Generic.List<byte>(64);
             if (__terunCapture_3_0.HasValue)
             {
-                TerunProtobufWire.WriteInt32(__payload, 72755912, __terunCapture_3_0.Value);
+                TerunProtobufWire.WriteInt32(__payload, 485618604, __terunCapture_3_0.Value);
             }
             return __payload.ToArray();
         }
@@ -746,22 +746,22 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
         private byte[] __BuildTerunProtobuf_4()
         {
             var __payload = new global::System.Collections.Generic.List<byte>(64);
-            TerunProtobufWire.WriteInt32(__payload, 392378020, __terunCapture_4_0);
+            TerunProtobufWire.WriteInt32(__payload, 337453519, __terunCapture_4_0);
             return __payload.ToArray();
         }
 
         private byte[] __BuildTerunProtobuf_5()
         {
             var __payload = new global::System.Collections.Generic.List<byte>(64);
-            TerunProtobufWire.WriteFloat(__payload, 467028584, __terunCapture_5_0);
-            TerunProtobufWire.WriteFloat(__payload, 363099991, __terunCapture_5_1);
+            TerunProtobufWire.WriteFloat(__payload, 77488142, __terunCapture_5_0);
+            TerunProtobufWire.WriteFloat(__payload, 80038862, __terunCapture_5_1);
             return __payload.ToArray();
         }
 
         private byte[] __BuildTerunProtobuf_6()
         {
             var __payload = new global::System.Collections.Generic.List<byte>(64);
-            TerunProtobufWire.WriteVector3(__payload, 39083297, __terunCapture_6_0);
+            TerunProtobufWire.WriteVector3(__payload, 338114625, __terunCapture_6_0);
             return __payload.ToArray();
         }
         private byte[] __terunLastMessagePack_0;
@@ -1219,21 +1219,21 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
             published |= FoxgloveLogHub.Trigger(this, 4);
             return published;
         }
-        private float[] __TerunRead_samples_ee5552edf7db96a9() => __terunCapture_0_0;
+        private float[] __TerunRead_samples_da9cbf1e70982aa9() => __terunCapture_0_0;
 
-        private string __TerunRead_extra_d38bfc70d930f492() => __terunCapture_1_0;
+        private string __TerunRead_extra_4cd4f67595e30892() => __terunCapture_1_0;
 
-        private System.Collections.Generic.List<float> __TerunRead_sampleList_3b2b8000796afd9a() => __terunCapture_2_0;
+        private System.Collections.Generic.List<float> __TerunRead_sampleList_d21fc08632d9319a() => __terunCapture_2_0;
 
-        private int? __TerunRead_optionalCount_4e5493976d91a131() => __terunCapture_3_0;
+        private int? __TerunRead_optionalCount_eef5e67ca4ea1531() => __terunCapture_3_0;
 
-        private int __TerunRead_trigger_342c76e698075d00() => __terunCapture_4_0;
+        private int __TerunRead_trigger_2c014fc81b873100() => __terunCapture_4_0;
 
-        private float __TerunRead_value_b2ddfbbed3a8dbb3() => __terunCapture_5_0;
+        private float __TerunRead_value_2c26f5c3905aefb3() => __terunCapture_5_0;
 
-        private float __TerunRead_valueMirror_a81a546626512ef6() => __terunCapture_5_1;
+        private float __TerunRead_valueMirror_4960a6614ee322f6() => __terunCapture_5_1;
 
-        private UnityEngine.Vector3 __TerunRead_position_fa1c12bd59505221() => __terunCapture_6_0;
+        private UnityEngine.Vector3 __TerunRead_position_83bdcd7569c54621() => __terunCapture_6_0;
 
         private ITerunGeneratedMemberAccess __terunTransportMember_0;
         private ITerunGeneratedMemberAccess __terunTransportMember_1;
@@ -1264,7 +1264,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
                             TerunDeliveryDurability.ProviderDefault,
                             TerunDeliveryHistory.ProviderDefault,
                             0),
-                        __TerunRead_samples_ee5552edf7db96a9,
+                        __TerunRead_samples_da9cbf1e70982aa9,
                         null);
                 case 1:
                     return __terunTransportMember_1 ??= new TerunGeneratedMemberAccess<string>(
@@ -1280,7 +1280,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
                             TerunDeliveryDurability.ProviderDefault,
                             TerunDeliveryHistory.ProviderDefault,
                             0),
-                        __TerunRead_extra_d38bfc70d930f492,
+                        __TerunRead_extra_4cd4f67595e30892,
                         null);
                 case 2:
                     return __terunTransportMember_2 ??= new TerunGeneratedMemberAccess<System.Collections.Generic.List<float>>(
@@ -1296,7 +1296,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
                             TerunDeliveryDurability.ProviderDefault,
                             TerunDeliveryHistory.ProviderDefault,
                             0),
-                        __TerunRead_sampleList_3b2b8000796afd9a,
+                        __TerunRead_sampleList_d21fc08632d9319a,
                         null);
                 case 3:
                     return __terunTransportMember_3 ??= new TerunGeneratedMemberAccess<int?>(
@@ -1312,7 +1312,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
                             TerunDeliveryDurability.ProviderDefault,
                             TerunDeliveryHistory.ProviderDefault,
                             0),
-                        __TerunRead_optionalCount_4e5493976d91a131,
+                        __TerunRead_optionalCount_eef5e67ca4ea1531,
                         null);
                 case 4:
                     return __terunTransportMember_4 ??= new TerunGeneratedMemberAccess<int>(
@@ -1328,7 +1328,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
                             TerunDeliveryDurability.ProviderDefault,
                             TerunDeliveryHistory.ProviderDefault,
                             0),
-                        __TerunRead_trigger_342c76e698075d00,
+                        __TerunRead_trigger_2c014fc81b873100,
                         null);
                 case 5:
                     return __terunTransportMember_5 ??= new TerunGeneratedMemberAccess<float>(
@@ -1344,7 +1344,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
                             TerunDeliveryDurability.ProviderDefault,
                             TerunDeliveryHistory.ProviderDefault,
                             0),
-                        __TerunRead_value_b2ddfbbed3a8dbb3,
+                        __TerunRead_value_2c26f5c3905aefb3,
                         null);
                 case 6:
                     return __terunTransportMember_6 ??= new TerunGeneratedMemberAccess<float>(
@@ -1360,7 +1360,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
                             TerunDeliveryDurability.ProviderDefault,
                             TerunDeliveryHistory.ProviderDefault,
                             0),
-                        __TerunRead_valueMirror_a81a546626512ef6,
+                        __TerunRead_valueMirror_4960a6614ee322f6,
                         null);
                 case 7:
                     return __terunTransportMember_7 ??= new TerunGeneratedMemberAccess<UnityEngine.Vector3>(
@@ -1376,7 +1376,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
                             TerunDeliveryDurability.ProviderDefault,
                             TerunDeliveryHistory.ProviderDefault,
                             0),
-                        __TerunRead_position_fa1c12bd59505221,
+                        __TerunRead_position_83bdcd7569c54621,
                         null);
                 default: throw new ArgumentOutOfRangeException(nameof(index));
             }
