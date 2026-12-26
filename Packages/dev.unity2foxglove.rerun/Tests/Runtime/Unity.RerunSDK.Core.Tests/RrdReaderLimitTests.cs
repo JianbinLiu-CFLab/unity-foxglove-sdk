@@ -47,8 +47,10 @@ public class RrdReaderLimitTests
     private static void AssertBothReject<TException>(byte[] file, string expectedText, RrdReadOptions? options = null)
         where TException : Exception
     {
-        Assert.Contains(expectedText, Assert.Throws<TException>(() => StreamedChunks(file, options)).Message);
-        Assert.Contains(expectedText, Assert.Throws<TException>(() => IndexedReaderOf(file, options)).Message);
+        var streamed = Assert.Throws<TException>(() => StreamedChunks(file, options));
+        Assert.Contains(expectedText, streamed.Message);
+        var indexed = Assert.Throws<TException>(() => IndexedReaderOf(file, options));
+        Assert.Contains(expectedText, indexed.Message);
     }
 
     [Theory]

@@ -225,7 +225,8 @@ public class RrdForgedFileTests
         using var reader = RrdIndexedReader.Open(new MemoryStream(file));
         Assert.True(reader.HasIndex);
         Assert.Equal("/a", reader.Read(reader.Chunks[0]).EntityPath);
-        Assert.Contains("another chunk", Assert.Throws<InvalidDataException>(() => reader.Read(reader.Chunks[1])).Message);
+        var error = Assert.Throws<InvalidDataException>(() => reader.Read(reader.Chunks[1]));
+        Assert.Contains("another chunk", error.Message);
     }
 
     /// <summary>Replaces the lists of chunks in the index. Its checksum fits again.</summary>
