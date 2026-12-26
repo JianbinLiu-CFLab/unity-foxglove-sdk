@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness/Contracts
-// Purpose: Fail-closed preprocessor directive path-condition solver for exhaustive Roslyn branch coverage.
+// Purpose: Fail-closed preprocessor directive path-condition solver with #define/#undef awareness and Roslyn BranchTaken proof.
 
 using System;
 using System.Collections.Generic;
@@ -14,9 +14,10 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 {
     /// <summary>
-    /// Extracts preprocessor directive path conditions from C# source text and computes a concrete set of
-    /// symbol profiles that guarantees every reachable <c>#if</c>/<c>#elif</c>/<c>#else</c> branch is parsed,
-    /// failing closed when coverage cannot be guaranteed.
+    /// Extracts preprocessor directive path conditions from C# source text (including in-file
+    /// <c>#define</c>/<c>#undef</c> overrides), computes symbol profiles covering every satisfiable
+    /// <c>#if</c>/<c>#elif</c>/<c>#else</c> branch, parses the syntax trees, and verifies via Roslyn's
+    /// own <see cref="BranchingDirectiveTriviaSyntax.BranchTaken"/> that every satisfiable branch was entered.
     /// </summary>
     internal static class RoslynPreprocessorBranchSolver
     {
@@ -42,31 +43,43 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         }
 
         /// <summary>
-        /// Computes preprocessor symbol profiles covering every reachable directive branch in
-        /// <paramref name="sourceText"/>. Throws <see cref="InvalidOperationException"/> if directives are
-        /// malformed, use unsupported expressions, or exceed the branch-path symbol solver budget.
+        /// Parses <paramref name="sourceText"/> across covering preprocessor symbol profiles and proves via
+        /// Roslyn's <c>BranchTaken</c> metadata that every satisfiable directive branch is entered.
+        /// Throws <see cref="InvalidOperationException"/> on malformed directives, unsupported expressions,
+        /// solver budget overflow, or unverified branch coverage.
         /// </summary>
-        public static IReadOnlyList<string[]> ResolveCoveringProfiles(
+        public static IReadOnlyList<CompilationUnitSyntax> ParseAndVerifyCoveringTrees(
             string sourceText,
             string logicalPath,
             IReadOnlyList<string[]> standardProfiles,
             IEnumerable<string[]> extraProfiles = null)
         {
-            var tree = CSharpSyntaxTree.ParseText(
-                sourceText,
-                CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp9),
-                logicalPath);
-            var root = tree.GetCompilationUnitRoot();
+            var baseOptions = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp9);
+            var baseTree = CSharpSyntaxTree.ParseText(sourceText, baseOptions, logicalPath);
+            ValidatePreprocessorDiagnostics(baseTree, logicalPath);
 
-            var directives = CollectDirectives(root);
-            var allSymbols = CollectSymbolsFromDirectives(directives);
+            var root = baseTree.GetCompilationUnitRoot();
+            var directives = CollectAllDirectives(root);
+            var inFileOverrides = CollectInFileSymbolOverrides(directives);
+            var branchingDirectives = directives
+                .Where(d => d is IfDirectiveTriviaSyntax
+                            || d is ElifDirectiveTriviaSyntax
+                            || d is ElseDirectiveTriviaSyntax
+                            || d is EndIfDirectiveTriviaSyntax)
+                .ToList();
+
+            var constraints = ExtractBranchConstraints(branchingDirectives, logicalPath);
+            var allSymbols = CollectSymbolsFromDirectives(branchingDirectives)
+                .Where(s => !inFileOverrides.ContainsKey(s))
+                .ToList();
+
             var seenKeys = new HashSet<string>(StringComparer.Ordinal);
             var profiles = new List<string[]>();
 
             void AddProfile(IEnumerable<string> symbols)
             {
                 var ordered = (symbols ?? Array.Empty<string>())
-                    .Where(s => !string.IsNullOrWhiteSpace(s))
+                    .Where(s => !string.IsNullOrWhiteSpace(s) && !inFileOverrides.ContainsKey(s))
                     .Distinct(StringComparer.Ordinal)
                     .OrderBy(s => s, StringComparer.Ordinal)
                     .ToArray();
@@ -75,9 +88,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                     profiles.Add(ordered);
             }
 
+            var satisfiableLines = new HashSet<int>();
             if (allSymbols.Count == 0)
             {
                 AddProfile(Array.Empty<string>());
+                foreach (var constraint in constraints)
+                {
+                    if (SatisfiesConstraint(constraint, Array.Empty<string>(), inFileOverrides, logicalPath))
+                        satisfiableLines.Add(constraint.LineNumber);
+                }
             }
             else if (allSymbols.Count <= ExhaustiveFileSymbolLimit)
             {
@@ -92,6 +111,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                     }
                     AddProfile(active);
                 }
+
+                foreach (var constraint in constraints)
+                {
+                    if (profiles.Any(p => SatisfiesConstraint(constraint, p, inFileOverrides, logicalPath)))
+                        satisfiableLines.Add(constraint.LineNumber);
+                }
             }
             else
             {
@@ -102,38 +127,46 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                         AddProfile(profile);
                 }
 
-                var constraints = ExtractBranchConstraints(directives, logicalPath);
                 foreach (var constraint in constraints)
                 {
-                    if (profiles.Any(p => SatisfiesConstraint(constraint, p, logicalPath)))
+                    if (profiles.Any(p => SatisfiesConstraint(constraint, p, inFileOverrides, logicalPath)))
+                    {
+                        satisfiableLines.Add(constraint.LineNumber);
                         continue;
+                    }
 
-                    var branchSymbols = CollectConstraintSymbols(constraint);
-                    if (branchSymbols.Count > MaxSymbolsPerBranchPath)
+                    var freeSymbols = CollectConstraintSymbols(constraint)
+                        .Where(s => !inFileOverrides.ContainsKey(s))
+                        .ToList();
+                    if (freeSymbols.Count > MaxSymbolsPerBranchPath)
                     {
                         throw new InvalidOperationException(
                             "RoslynNegativeContractAssert cannot guarantee preprocessor branch coverage for "
                             + logicalPath + ":" + constraint.LineNumber + " because the branch path references "
-                            + branchSymbols.Count + " distinct symbols (limit " + MaxSymbolsPerBranchPath
-                            + "): " + string.Join(", ", branchSymbols) + ".");
+                            + freeSymbols.Count + " distinct free symbols (limit " + MaxSymbolsPerBranchPath
+                            + "): " + string.Join(", ", freeSymbols) + ".");
                     }
 
-                    var limit = 1 << branchSymbols.Count;
-                    var env = new Dictionary<string, bool>(branchSymbols.Count, StringComparer.Ordinal);
+                    var limit = 1 << freeSymbols.Count;
+                    var env = new Dictionary<string, bool>(freeSymbols.Count + inFileOverrides.Count, StringComparer.Ordinal);
+                    foreach (var pair in inFileOverrides)
+                        env[pair.Key] = pair.Value;
+
                     for (var mask = 0; mask < limit; mask++)
                     {
-                        for (var bit = 0; bit < branchSymbols.Count; bit++)
-                            env[branchSymbols[bit]] = (mask & (1 << bit)) != 0;
+                        for (var bit = 0; bit < freeSymbols.Count; bit++)
+                            env[freeSymbols[bit]] = (mask & (1 << bit)) != 0;
 
                         if (EvaluateConstraint(constraint, env, logicalPath))
                         {
-                            var active = new List<string>(branchSymbols.Count);
-                            for (var bit = 0; bit < branchSymbols.Count; bit++)
+                            var active = new List<string>(freeSymbols.Count);
+                            for (var bit = 0; bit < freeSymbols.Count; bit++)
                             {
                                 if ((mask & (1 << bit)) != 0)
-                                    active.Add(branchSymbols[bit]);
+                                    active.Add(freeSymbols[bit]);
                             }
                             AddProfile(active);
+                            satisfiableLines.Add(constraint.LineNumber);
                             break;
                         }
                     }
@@ -151,26 +184,81 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 }
             }
 
-            return profiles;
+            var trees = new List<CompilationUnitSyntax>(profiles.Count);
+            var takenLines = new HashSet<int>();
+            foreach (var profile in profiles)
+            {
+                var options = profile.Length > 0 ? baseOptions.WithPreprocessorSymbols(profile) : baseOptions;
+                var parsed = CSharpSyntaxTree.ParseText(sourceText, options, logicalPath);
+                ValidatePreprocessorDiagnostics(parsed, logicalPath);
+                var unit = parsed.GetCompilationUnitRoot();
+                trees.Add(unit);
+
+                foreach (var trivia in unit.DescendantTrivia())
+                {
+                    if (trivia.HasStructure
+                        && trivia.GetStructure() is BranchingDirectiveTriviaSyntax branchDir
+                        && branchDir.BranchTaken)
+                    {
+                        takenLines.Add(branchDir.GetLocation().GetLineSpan().StartLinePosition.Line + 1);
+                    }
+                }
+            }
+
+            foreach (var expectedLine in satisfiableLines.OrderBy(l => l))
+            {
+                if (!takenLines.Contains(expectedLine))
+                {
+                    throw new InvalidOperationException(
+                        "RoslynNegativeContractAssert failed to prove Roslyn BranchTaken coverage for satisfiable "
+                        + "preprocessor directive at " + logicalPath + ":" + expectedLine + ".");
+                }
+            }
+
+            return trees;
         }
 
-        private static List<DirectiveTriviaSyntax> CollectDirectives(CompilationUnitSyntax root)
+        private static void ValidatePreprocessorDiagnostics(SyntaxTree tree, string logicalPath)
+        {
+            foreach (var diagnostic in tree.GetDiagnostics())
+            {
+                if (diagnostic.Severity != DiagnosticSeverity.Error)
+                    continue;
+
+                var id = diagnostic.Id ?? string.Empty;
+                if (id == "CS1024" || id == "CS1025" || id == "CS1027" || id == "CS1028"
+                    || id == "CS1032" || id == "CS1038" || id == "CS1040" || id == "CS1517")
+                {
+                    var line = diagnostic.Location.GetLineSpan().StartLinePosition.Line + 1;
+                    throw new InvalidOperationException(
+                        "Malformed preprocessor directive (" + id + ") at " + logicalPath + ":" + line
+                        + ": " + diagnostic.GetMessage());
+                }
+            }
+        }
+
+        private static List<DirectiveTriviaSyntax> CollectAllDirectives(CompilationUnitSyntax root)
         {
             var result = new List<DirectiveTriviaSyntax>();
             foreach (var trivia in root.DescendantTrivia())
             {
-                if (!trivia.HasStructure)
-                    continue;
-                var structure = trivia.GetStructure();
-                if (structure is IfDirectiveTriviaSyntax
-                    || structure is ElifDirectiveTriviaSyntax
-                    || structure is ElseDirectiveTriviaSyntax
-                    || structure is EndIfDirectiveTriviaSyntax)
-                {
-                    result.Add((DirectiveTriviaSyntax)structure);
-                }
+                if (trivia.HasStructure && trivia.GetStructure() is DirectiveTriviaSyntax directive)
+                    result.Add(directive);
             }
             return result;
+        }
+
+        private static Dictionary<string, bool> CollectInFileSymbolOverrides(IReadOnlyList<DirectiveTriviaSyntax> directives)
+        {
+            var overrides = new Dictionary<string, bool>(StringComparer.Ordinal);
+            foreach (var directive in directives)
+            {
+                if (directive is DefineDirectiveTriviaSyntax def && !string.IsNullOrEmpty(def.Name.ValueText))
+                    overrides[def.Name.ValueText] = true;
+                else if (directive is UndefDirectiveTriviaSyntax undef && !string.IsNullOrEmpty(undef.Name.ValueText))
+                    overrides[undef.Name.ValueText] = false;
+            }
+            return overrides;
         }
 
         private static List<string> CollectSymbolsFromDirectives(IReadOnlyList<DirectiveTriviaSyntax> directives)
@@ -280,17 +368,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         private static bool SatisfiesConstraint(
             BranchPathConstraint constraint,
             string[] activeSymbols,
+            IReadOnlyDictionary<string, bool> inFileOverrides,
             string logicalPath)
         {
             var activeSet = new HashSet<string>(activeSymbols ?? Array.Empty<string>(), StringComparer.Ordinal);
+            Func<string, bool> lookup = name => inFileOverrides.TryGetValue(name, out var fixedVal)
+                ? fixedVal
+                : activeSet.Contains(name);
+
             foreach (var expr in constraint.MustBeTrue)
             {
-                if (!EvaluateExpression(expr, s => activeSet.Contains(s), logicalPath))
+                if (!EvaluateExpression(expr, lookup, logicalPath))
                     return false;
             }
             foreach (var expr in constraint.MustBeFalse)
             {
-                if (EvaluateExpression(expr, s => activeSet.Contains(s), logicalPath))
+                if (EvaluateExpression(expr, lookup, logicalPath))
                     return false;
             }
             return true;
@@ -319,8 +412,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Func<string, bool> lookup,
             string logicalPath)
         {
-            if (expression == null)
-                throw new InvalidOperationException("Missing preprocessor directive condition in " + logicalPath + ".");
+            if (expression == null || expression.ContainsDiagnostics)
+                throw new InvalidOperationException("Invalid preprocessor directive condition in " + logicalPath + ".");
             if (expression is ParenthesizedExpressionSyntax paren)
                 return EvaluateExpression(paren.Expression, lookup, logicalPath);
             if (expression is LiteralExpressionSyntax lit)

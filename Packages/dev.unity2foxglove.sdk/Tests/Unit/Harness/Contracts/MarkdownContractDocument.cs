@@ -148,6 +148,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             var fenceLanguage = string.Empty;
             var fenceStartLine = 0;
             var fenceLines = new List<string>();
+            var indentedCodeStartLine = 0;
+            var indentedCodeLines = new List<string>();
+            var canStartIndentedCode = true;
+
+            void FlushIndentedCode()
+            {
+                if (indentedCodeLines.Count == 0)
+                    return;
+                while (indentedCodeLines.Count > 0 && string.IsNullOrEmpty(indentedCodeLines[indentedCodeLines.Count - 1]))
+                    indentedCodeLines.RemoveAt(indentedCodeLines.Count - 1);
+                if (indentedCodeLines.Count > 0)
+                    codeBlocks.Add(new MarkdownCodeBlock(string.Empty, indentedCodeLines.ToArray(), indentedCodeStartLine));
+                indentedCodeLines = new List<string>();
+                indentedCodeStartLine = 0;
+            }
 
             for (var index = 0; index < lines.Count; index++)
             {
@@ -165,6 +180,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                         codeBlocks.Add(new MarkdownCodeBlock(fenceLanguage, fenceLines.ToArray(), fenceStartLine));
                         inFence = false;
                         fenceLines = new List<string>();
+                        canStartIndentedCode = true;
                         continue;
                     }
 
@@ -172,10 +188,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                     continue;
                 }
 
+                if (!inHtmlComment && canStartIndentedCode && TryStripIndentedCodePrefix(rawLine, out var indentedContent))
+                {
+                    if (indentedCodeLines.Count == 0)
+                        indentedCodeStartLine = lineNumber;
+                    indentedCodeLines.Add(indentedContent);
+                    continue;
+                }
+
+                if (indentedCodeLines.Count > 0)
+                {
+                    if (string.IsNullOrWhiteSpace(rawLine))
+                    {
+                        indentedCodeLines.Add(string.Empty);
+                        continue;
+                    }
+                    FlushIndentedCode();
+                }
+
                 var line = StripHtmlCommentsFromLine(rawLine, ref inHtmlComment);
+                var leadingIndent = CountLeadingMarkdownSpaces(line);
                 var trimmedStart = line.TrimStart();
 
-                if (!inHtmlComment && TryParseFenceLine(trimmedStart, out var currentChar, out var currentLen, out var infoString))
+                if (!inHtmlComment && leadingIndent < 4 && TryParseFenceLine(trimmedStart, out var currentChar, out var currentLen, out var infoString))
                 {
                     inFence = true;
                     fenceChar = currentChar;
@@ -183,15 +218,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                     fenceLanguage = ExtractFirstWord(infoString);
                     fenceStartLine = lineNumber;
                     fenceLines = new List<string>();
+                    canStartIndentedCode = false;
                     continue;
                 }
 
                 if (string.IsNullOrWhiteSpace(line))
+                {
+                    canStartIndentedCode = true;
                     continue;
+                }
 
-                if (TryParseHeading(trimmedStart, out var level, out var headingText))
+                if (leadingIndent < 4 && TryParseHeading(trimmedStart, out var level, out var headingText))
                 {
                     headings.Add(new MarkdownHeading(level, headingText, lineNumber));
+                    canStartIndentedCode = true;
+                }
+                else
+                {
+                    canStartIndentedCode = false;
                 }
 
                 ExtractInlineCodeTokens(line, inlineCodeTokens);
@@ -215,6 +259,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 if (trimmed.Length > 0)
                     proseLines.Add(trimmed);
             }
+
+            FlushIndentedCode();
 
             if (inFence)
                 codeBlocks.Add(new MarkdownCodeBlock(fenceLanguage, fenceLines.ToArray(), fenceStartLine));
@@ -394,6 +440,39 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             level = count;
             text = raw;
             return text.Length > 0;
+        }
+
+        private static int CountLeadingMarkdownSpaces(string line)
+        {
+            var spaces = 0;
+            for (var i = 0; i < line.Length; i++)
+            {
+                if (line[i] == ' ')
+                    spaces++;
+                else if (line[i] == '\t')
+                    spaces += 4;
+                else
+                    break;
+            }
+            return spaces;
+        }
+
+        private static bool TryStripIndentedCodePrefix(string line, out string content)
+        {
+            content = string.Empty;
+            if (string.IsNullOrWhiteSpace(line))
+                return false;
+            if (line[0] == '\t')
+            {
+                content = line.Substring(1);
+                return true;
+            }
+            if (line.Length >= 4 && line[0] == ' ' && line[1] == ' ' && line[2] == ' ' && line[3] == ' ')
+            {
+                content = line.Substring(4);
+                return true;
+            }
+            return false;
         }
 
         private static string StripHtmlCommentsFromLine(string line, ref bool inHtmlComment)

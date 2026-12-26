@@ -133,26 +133,49 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             string primaryRelativePath,
             IEnumerable<string[]> extraProfiles = null)
         {
-            var rootDir = LocateRepositoryRoot();
-            var fullPath = ResolveRepositoryFile(primaryRelativePath);
+            return ParseFileWithDecomposedAcrossProfiles(LocateRepositoryRoot(), primaryRelativePath, extraProfiles);
+        }
+
+        internal static IReadOnlyList<CompilationUnitSyntax> ParseFileWithDecomposedAcrossProfiles(
+            string rootDir,
+            string primaryRelativePath,
+            IEnumerable<string[]> extraProfiles = null)
+        {
+            if (string.IsNullOrWhiteSpace(primaryRelativePath))
+                throw new ArgumentException("Repository-relative path is required.", nameof(primaryRelativePath));
+
+            var fullPath = Path.Combine(rootDir, primaryRelativePath.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(fullPath))
+                throw new FileNotFoundException("Expected repository file was not found: " + primaryRelativePath, fullPath);
+
             var primarySource = File.ReadAllText(fullPath);
             var trees = new List<CompilationUnitSyntax>();
             trees.AddRange(ParseSourceAcrossProfiles(primarySource, primaryRelativePath, extraProfiles));
 
-            var sectionDir = Path.Combine(
-                Path.GetDirectoryName(fullPath) ?? string.Empty,
-                "Decomposed",
-                Path.GetFileNameWithoutExtension(fullPath));
-            if (!Directory.Exists(sectionDir))
-                return trees;
-
-            var sectionFiles = Directory.GetFiles(sectionDir, "*.cs", SearchOption.TopDirectoryOnly);
             var marker = primarySource
                 .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
                 .Select(line => Phase192SectionsRegex.Match(line))
                 .FirstOrDefault(match => match.Success);
+            var sectionDir = Path.Combine(
+                Path.GetDirectoryName(fullPath) ?? string.Empty,
+                "Decomposed",
+                Path.GetFileNameWithoutExtension(fullPath));
+
+            if (marker != null && !Directory.Exists(sectionDir))
+            {
+                throw new DirectoryNotFoundException(
+                    "Declared Phase192 source sections directory is missing for " + primaryRelativePath + ": "
+                    + Path.GetRelativePath(rootDir, sectionDir).Replace('\\', '/'));
+            }
+
+            if (!Directory.Exists(sectionDir))
+                return trees;
+
+            var sectionFiles = Directory.GetFiles(sectionDir, "*.cs", SearchOption.TopDirectoryOnly);
             if (marker == null)
             {
+                if (sectionFiles.Length == 0)
+                    return trees;
                 throw new InvalidDataException(
                     "Missing Phase192 source sections marker in " + primaryRelativePath + ".");
             }
@@ -165,7 +188,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             var filesByName = sectionFiles.ToDictionary(
                 file => Path.GetFileName(file),
                 StringComparer.OrdinalIgnoreCase);
-            if (declaredNames.Length != filesByName.Count
+            if (declaredNames.Length == 0
+                || declaredNames.Length != filesByName.Count
                 || declaredNames.Distinct(StringComparer.OrdinalIgnoreCase).Count() != declaredNames.Length
                 || declaredNames.Any(name => !filesByName.ContainsKey(name)))
             {
@@ -193,15 +217,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             string logicalPath = "<memory>",
             IEnumerable<string[]> extraProfiles = null)
         {
-            var profiles = RoslynPreprocessorBranchSolver.ResolveCoveringProfiles(
+            return RoslynPreprocessorBranchSolver.ParseAndVerifyCoveringTrees(
                 sourceText,
                 logicalPath,
                 StandardUnitySymbolProfiles,
                 extraProfiles);
-            var trees = new List<CompilationUnitSyntax>(profiles.Count);
-            foreach (var profile in profiles)
-                trees.Add(ParseSourceText(sourceText, logicalPath, profile));
-            return trees;
         }
 
         /// <summary>
@@ -235,7 +255,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         }
 
         /// <summary>
-        /// Asserts that none of the provided syntax scopes construct <paramref name="typeName"/> with <c>new</c>.
+        /// Asserts that none of the provided syntax scopes construct <paramref name="typeName"/> with
+        /// explicit <c>new T(...)</c> or C# 9 target-typed <c>new(...)</c>, failing closed on unresolved target types.
         /// </summary>
         public static void AssertNoObjectCreation(
             IEnumerable<SyntaxNode> scopes,
@@ -259,6 +280,33 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                         continue;
 
                     Assert.Fail(FormatViolation("Forbidden object creation", typeName, creation));
+                }
+
+                foreach (var implicitCreation in scope.DescendantNodesAndSelf().OfType<ImplicitObjectCreationExpressionSyntax>())
+                {
+                    var inferredType = TryInferTargetTypeSyntax(implicitCreation);
+                    if (inferredType == null)
+                    {
+                        Assert.Fail(FormatViolation(
+                            "Unresolved target-typed new() cannot be proven distinct from",
+                            typeName,
+                            implicitCreation));
+                    }
+
+                    if (!MatchesTypeName(inferredType, typeName))
+                        continue;
+
+                    if (predicate != null)
+                    {
+                        var synthetic = SyntaxFactory.ObjectCreationExpression(
+                            inferredType,
+                            implicitCreation.ArgumentList,
+                            implicitCreation.Initializer);
+                        if (!predicate(synthetic))
+                            continue;
+                    }
+
+                    Assert.Fail(FormatViolation("Forbidden target-typed object creation", typeName, implicitCreation));
                 }
             }
         }
@@ -625,6 +673,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                     continue;
                 }
 
+                if (current is AssignmentExpressionSyntax assign
+                    && assign.IsKind(SyntaxKind.CoalesceAssignmentExpression))
+                {
+                    stack.Push(assign.Left);
+                    continue;
+                }
+
                 if (current is ConditionalAccessExpressionSyntax condAccess)
                 {
                     stack.Push(condAccess.Expression);
@@ -689,6 +744,125 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 return MatchesTypeName(aliasQualified.Name, normalizedExpected);
 
             return false;
+        }
+
+        private static TypeSyntax TryInferTargetTypeSyntax(ImplicitObjectCreationExpressionSyntax implicitCreation)
+        {
+            var parent = implicitCreation.Parent;
+            while (parent is ParenthesizedExpressionSyntax)
+                parent = parent.Parent;
+
+            if (parent is EqualsValueClauseSyntax equals)
+            {
+                if (equals.Parent is VariableDeclaratorSyntax varDecl
+                    && varDecl.Parent is VariableDeclarationSyntax declaration
+                    && !declaration.Type.IsVar)
+                {
+                    return declaration.Type;
+                }
+                if (equals.Parent is PropertyDeclarationSyntax prop)
+                    return prop.Type;
+                if (equals.Parent is ParameterSyntax param)
+                    return param.Type;
+            }
+
+            if (parent is CastExpressionSyntax cast)
+                return cast.Type;
+
+            if (parent is ArrowExpressionClauseSyntax arrow)
+            {
+                if (arrow.Parent is MethodDeclarationSyntax method)
+                    return method.ReturnType;
+                if (arrow.Parent is PropertyDeclarationSyntax prop)
+                    return prop.Type;
+                if (arrow.Parent is LocalFunctionStatementSyntax localFn)
+                    return localFn.ReturnType;
+            }
+
+            if (parent is ReturnStatementSyntax)
+            {
+                var enclosing = parent.Ancestors().FirstOrDefault(a =>
+                    a is MethodDeclarationSyntax
+                    || a is PropertyDeclarationSyntax
+                    || a is LocalFunctionStatementSyntax
+                    || a is AnonymousFunctionExpressionSyntax);
+                if (enclosing is MethodDeclarationSyntax method)
+                    return method.ReturnType;
+                if (enclosing is PropertyDeclarationSyntax prop)
+                    return prop.Type;
+                if (enclosing is LocalFunctionStatementSyntax localFn)
+                    return localFn.ReturnType;
+            }
+
+            if (parent is AssignmentExpressionSyntax assign && assign.Right == implicitCreation)
+                return TryResolveAssignedIdentifierType(assign.Left, assign);
+
+            if (parent is InitializerExpressionSyntax initializer)
+            {
+                if (initializer.Parent is ArrayCreationExpressionSyntax arrayCreation)
+                    return arrayCreation.Type.ElementType;
+                if (initializer.Parent is ObjectCreationExpressionSyntax containerCreation)
+                {
+                    if (containerCreation.Type is GenericNameSyntax generic && generic.TypeArgumentList.Arguments.Count == 1)
+                        return generic.TypeArgumentList.Arguments[0];
+                    if (containerCreation.Type is QualifiedNameSyntax qualified
+                        && qualified.Right is GenericNameSyntax qGeneric
+                        && qGeneric.TypeArgumentList.Arguments.Count == 1)
+                    {
+                        return qGeneric.TypeArgumentList.Arguments[0];
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static TypeSyntax TryResolveAssignedIdentifierType(ExpressionSyntax left, SyntaxNode site)
+        {
+            string targetName = null;
+            if (left is IdentifierNameSyntax id)
+                targetName = id.Identifier.ValueText;
+            else if (left is MemberAccessExpressionSyntax ma && ma.Expression is ThisExpressionSyntax)
+                targetName = ma.Name.Identifier.ValueText;
+
+            if (string.IsNullOrEmpty(targetName))
+                return null;
+
+            foreach (var ancestor in site.Ancestors())
+            {
+                if (ancestor is BaseMethodDeclarationSyntax method)
+                {
+                    foreach (var local in method.DescendantNodes().OfType<VariableDeclarationSyntax>())
+                    {
+                        if (!local.Type.IsVar
+                            && local.Variables.Any(v => string.Equals(v.Identifier.ValueText, targetName, StringComparison.Ordinal)))
+                        {
+                            return local.Type;
+                        }
+                    }
+                    foreach (var param in method.ParameterList.Parameters)
+                    {
+                        if (string.Equals(param.Identifier.ValueText, targetName, StringComparison.Ordinal))
+                            return param.Type;
+                    }
+                }
+                else if (ancestor is TypeDeclarationSyntax typeDecl)
+                {
+                    foreach (var field in typeDecl.Members.OfType<FieldDeclarationSyntax>())
+                    {
+                        if (field.Declaration.Variables.Any(v => string.Equals(v.Identifier.ValueText, targetName, StringComparison.Ordinal)))
+                            return field.Declaration.Type;
+                    }
+                    foreach (var prop in typeDecl.Members.OfType<PropertyDeclarationSyntax>())
+                    {
+                        if (string.Equals(prop.Identifier.ValueText, targetName, StringComparison.Ordinal))
+                            return prop.Type;
+                    }
+                    break;
+                }
+            }
+
+            return null;
         }
 
         private static bool IsTargetIdentifier(ExpressionSyntax expression, string identifierName)

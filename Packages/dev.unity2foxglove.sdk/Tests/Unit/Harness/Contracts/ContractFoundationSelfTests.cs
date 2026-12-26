@@ -89,6 +89,40 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Assert.Throws<InvalidOperationException>(() =>
                 RoslynNegativeContractAssert.ParseSourceAcrossProfiles(exceededSolverBudget));
 
+            const string inFileDefineViolation =
+                "#define A\n"
+                + "public static class DefineOverride {\n"
+                + "    public static void Run() {\n"
+                + "#if (A && F && G && !B) || (!A && B && !C && !D && !E && !F && !G)\n"
+                + "        ForbiddenSink.PublishRos2Cdr();\n"
+                + "#endif\n"
+                + "    }\n"
+                + "}\n";
+            var defineTrees = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(inFileDefineViolation);
+            Assert.Throws<FailException>(() =>
+                RoslynNegativeContractAssert.AssertNoInvocation(defineTrees, "PublishRos2Cdr"));
+
+            const string inFileUndefViolation =
+                "#undef A\n"
+                + "public static class UndefOverride {\n"
+                + "    public static void Run() {\n"
+                + "#if (!A && B && !C && !D && !E && !F && !G)\n"
+                + "        ForbiddenSink.PublishRos2Cdr();\n"
+                + "#endif\n"
+                + "    }\n"
+                + "}\n";
+            var undefTrees = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(inFileUndefViolation);
+            Assert.Throws<FailException>(() =>
+                RoslynNegativeContractAssert.AssertNoInvocation(undefTrees, "PublishRos2Cdr"));
+
+            const string malformedSmallSymbolDirective =
+                "public static class BadDirective {\n"
+                + "#if A\n"
+                + "    public static void Run() {}\n"
+                + "}\n";
+            Assert.Throws<InvalidOperationException>(() =>
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles(malformedSmallSymbolDirective));
+
             const string cleanSource =
                 "public static class Sample {\n"
                 + "    public static void Run() { SafeSink.PublishSafe(); }\n"
@@ -111,6 +145,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 + "    private bool _legacyUnusedFlag;\n"
                 + "    private static bool LegacyUnusedHelper() => false;\n"
                 + "    public void Alloc() { var xs = new List<string>(); var ys = new System.Collections.Generic.List<int>(); }\n"
+                + "    public void TargetTypedAlloc() { List<string> b = new(); Dictionary<int, int> ok = new(); }\n"
+                + "    public void UnresolvedTargetTypedAlloc() { Consume(new()); }\n"
+                + "    public void CoalesceAssignOnly() {\n"
+                + "        string cached = \"existing\";\n"
+                + "        cached ??= RestoreManifest();\n"
+                + "        ClearState();\n"
+                + "        FinalizeExit();\n"
+                + "    }\n"
                 + "    public void Handle(int kind) {\n"
                 + "        switch (kind) {\n"
                 + "            case 1:\n"
@@ -182,6 +224,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 RoslynNegativeContractAssert.AssertNoObjectCreation(new[] { allocMethod }, "List"));
             RoslynNegativeContractAssert.AssertNoObjectCreation(new[] { allocMethod }, "List<double>");
 
+            var targetTypedMethod = RoslynNegativeContractAssert.FindMethodsByName(root, "TargetTypedAlloc").Single();
+            Assert.Throws<FailException>(() =>
+                RoslynNegativeContractAssert.AssertNoObjectCreation(new[] { targetTypedMethod }, "List<string>"));
+            RoslynNegativeContractAssert.AssertNoObjectCreation(new[] { targetTypedMethod }, "HashSet<string>");
+
+            var unresolvedTargetTyped = RoslynNegativeContractAssert.FindMethodsByName(root, "UnresolvedTargetTypedAlloc").Single();
+            Assert.Throws<FailException>(() =>
+                RoslynNegativeContractAssert.AssertNoObjectCreation(new[] { unresolvedTargetTyped }, "List<string>"));
+
             var cls = root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
             RoslynNegativeContractAssert.AssertFieldContract(
                 cls,
@@ -222,10 +273,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 RoslynNegativeContractAssert.AssertTopLevelCallOrder(
                     deferred.Body, "RestoreManifest", "ClearState", "FinalizeExit"));
 
+            var coalesceAssign = RoslynNegativeContractAssert.FindMethodsByName(root, "CoalesceAssignOnly").Single();
+            Assert.Throws<TrueException>(() =>
+                RoslynNegativeContractAssert.AssertTopLevelCallOrder(
+                    coalesceAssign.Body, "RestoreManifest", "ClearState", "FinalizeExit"));
+
             var duplicate = RoslynNegativeContractAssert.FindMethodsByName(root, "OutOfOrderDuplicate").Single();
             Assert.Throws<TrueException>(() =>
                 RoslynNegativeContractAssert.AssertTopLevelCallOrder(
                     duplicate.Body, "RestoreManifest", "ClearState"));
+
+            var missingDirRoot = Path.Combine(Path.GetTempPath(), "plan233b_missing_decomposed_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(missingDirRoot);
+            try
+            {
+                File.WriteAllText(
+                    Path.Combine(missingDirRoot, "SamplePartial.cs"),
+                    "/// <remarks>Phase192 source sections: MissingSection.cs</remarks>\npublic partial class SamplePartial {}\n");
+                Assert.Throws<DirectoryNotFoundException>(() =>
+                    RoslynNegativeContractAssert.ParseFileWithDecomposedAcrossProfiles(missingDirRoot, "SamplePartial.cs"));
+            }
+            finally
+            {
+                if (Directory.Exists(missingDirRoot))
+                    Directory.Delete(missingDirRoot, recursive: true);
+            }
 
             var decomposedTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
@@ -252,6 +324,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 "| `secret` | nope |",
                 "-->",
                 "Escaped \\[NotALink](Packages/dev.unity2foxglove.sdk/package.json) and \\`not-code\\` and \\# NotHeading.",
+                "",
+                "    ## Indented Code Heading",
+                "    [Indented Link](Packages/dev.unity2foxglove.sdk/package.json)",
+                "    `indented-code-token`",
+                "",
                 "Inline code `<!-- visible-code -->` stays visible.",
                 "Use `dotnet test` and check [SDK Manifest](Packages/dev.unity2foxglove.sdk/package.json#section).",
                 "",
@@ -274,9 +351,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Assert.False(doc.HasHeading("Hidden Heading"));
             Assert.False(doc.HasHeading("Multiline Hidden"));
             Assert.False(doc.HasHeading("NotHeading"));
+            Assert.False(doc.HasHeading("Indented Code Heading"));
             Assert.False(doc.HasInlineCodeToken("hidden-token"));
             Assert.False(doc.HasInlineCodeToken("secret"));
             Assert.False(doc.HasInlineCodeToken("not-code"));
+            Assert.False(doc.HasInlineCodeToken("indented-code-token"));
+            Assert.Contains(doc.CodeBlocks, b => b.Lines.Any(l => string.Equals(l, "## Indented Code Heading", StringComparison.Ordinal)));
             Assert.True(doc.HasInlineCodeToken("<!-- visible-code -->"));
             Assert.True(doc.HasInlineCodeToken("dotnet test"));
             Assert.True(doc.HasInlineCodeToken("--phase189"));
@@ -337,6 +417,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 "  x",
             }));
 
+            var yamlInlineCommentParent = StructuredYamlContract.ParseYamlMappingLines(new[]
+            {
+                "jobs: # workflow jobs",
+                "  test: # primary job",
+                "    runs-on: ubuntu-latest # linux runner",
+                "    steps: # job steps",
+                "      - run: dotnet test",
+            });
+            var commentedJobs = yamlInlineCommentParent.GetMapping("jobs");
+            Assert.NotNull(commentedJobs);
+            var commentedTest = commentedJobs.GetMapping("test");
+            Assert.NotNull(commentedTest);
+            Assert.Equal("ubuntu-latest", commentedTest.GetScalar("runs-on"));
+            var commentedSteps = commentedTest.GetSequence("steps");
+            Assert.NotNull(commentedSteps);
+            Assert.Single(commentedSteps.Items);
+
             var workflow = StructuredYamlContract.LoadGitHubWorkflow(".github/workflows/dotnet-tests.yml");
             Assert.True(workflow.Jobs.ContainsKey("linux-source-text-inventory"));
             Assert.True(workflow.Jobs["linux-source-text-inventory"].Steps.Count > 0);
@@ -382,6 +479,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 + "CONDITIONAL = 'v1'\n"
                 + "if True:\n"
                 + "    CONDITIONAL = 'v2'\n"
+                + "ALIASED = ['--phase189']\n"
+                + "alias_ref = ALIASED\n"
+                + "alias_ref.clear()\n"
+                + "REBOUND_IMPORT = 'old'\n"
+                + "from settings import REBOUND_IMPORT\n"
                 + "TOKEN_FLAG = '--device-token'\n");
             Assert.True(pyDynamic.TopLevelStringLists.ContainsKey("STATIC_OK"));
             Assert.False(pyDynamic.TopLevelStringLists.ContainsKey("OVERWRITTEN"));
@@ -390,6 +492,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Assert.Contains("MUTATED", pyDynamic.InvalidatedTopLevelNames);
             Assert.False(pyDynamic.TopLevelStringConstants.ContainsKey("CONDITIONAL"));
             Assert.Contains("CONDITIONAL", pyDynamic.InvalidatedTopLevelNames);
+            Assert.False(pyDynamic.TopLevelStringLists.ContainsKey("ALIASED"));
+            Assert.Contains("ALIASED", pyDynamic.InvalidatedTopLevelNames);
+            Assert.False(pyDynamic.TopLevelStringConstants.ContainsKey("REBOUND_IMPORT"));
+            Assert.Contains("REBOUND_IMPORT", pyDynamic.InvalidatedTopLevelNames);
             Assert.Contains("--device-token", pyDynamic.AllStringLiterals);
         }
 

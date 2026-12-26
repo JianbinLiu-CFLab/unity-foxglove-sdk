@@ -370,20 +370,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                     break;
 
                 if (!TrySplitMappingKeyValue(trimmed, out var key, out var valuePart))
-                {
-                    index++;
-                    continue;
-                }
+                    throw new FormatException("Malformed YAML mapping line: '" + trimmed + "'.");
 
                 index++;
+                var effectiveValue = StripUnquotedInlineComment(valuePart).Trim();
                 StructuredYamlNode valueNode;
-                if (TryParseBlockScalarHeader(valuePart, out var blockStyle, out var blockChomp, out var explicitIndent))
+                if (TryParseBlockScalarHeader(effectiveValue, out var blockStyle, out var blockChomp, out var explicitIndent))
                 {
                     valueNode = new StructuredYamlScalar(ReadBlockScalar(lines, ref index, indent, blockStyle, blockChomp, explicitIndent));
                 }
-                else if (valuePart.Length > 0)
+                else if (effectiveValue.Length > 0)
                 {
-                    valueNode = ParseInlineValue(valuePart);
+                    valueNode = ParseInlineValue(effectiveValue);
                 }
                 else
                 {
@@ -456,14 +454,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 if (TrySplitMappingKeyValue(afterDash, out var firstKey, out var firstValue))
                 {
                     var mapEntries = new List<KeyValuePair<string, StructuredYamlNode>>();
+                    var effectiveFirstValue = StripUnquotedInlineComment(firstValue).Trim();
                     StructuredYamlNode firstNode;
-                    if (TryParseBlockScalarHeader(firstValue, out var blockStyle, out var blockChomp, out var explicitIndent))
+                    if (TryParseBlockScalarHeader(effectiveFirstValue, out var blockStyle, out var blockChomp, out var explicitIndent))
                     {
                         firstNode = new StructuredYamlScalar(ReadBlockScalar(lines, ref index, itemIndent, blockStyle, blockChomp, explicitIndent));
                     }
-                    else if (firstValue.Length > 0)
+                    else if (effectiveFirstValue.Length > 0)
                     {
-                        firstNode = ParseInlineValue(firstValue);
+                        firstNode = ParseInlineValue(effectiveFirstValue);
                     }
                     else
                     {
