@@ -28,33 +28,13 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPhase98BoundaryAlignment()
         {
             // 99E-1 and 99E-2 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
-
-            var sampleReadme = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md");
-            var requiredTopics = new[]
-            {
-                "/tf",
-                "/scene",
-                "/camera",
-                "/camera_calibration",
-                "/laser_scan",
-                "/point_cloud"
-            };
-            Check(sampleReadme.Contains("## Ordinary Publisher Topics", StringComparison.Ordinal)
-                  && requiredTopics.All(topic => sampleReadme.Contains(topic, StringComparison.Ordinal))
-                  && sampleReadme.Contains("optional `/point_cloud_draco`", StringComparison.Ordinal),
-                "99E-3: sample README documents six required topics plus optional Draco");
+            // 99E-3 migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
 
         private static void VerifyCliWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("\"--phase99\"", StringComparison.Ordinal)
-                  && registry.Contains("Phase99Validation.Validate", StringComparison.Ordinal),
-                "99F-1: Program dispatches --phase99");
+            // 99F-1 and 99F-3 migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
             // 99F-2 and 99F-4 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
-            Check(registry.Contains("Phase99Validation.Validate", StringComparison.Ordinal),
-                "99F-3: full validation includes Phase99");
         }
 
         /// <summary>

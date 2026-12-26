@@ -21,38 +21,7 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyNeutralSerialization()
         {
-            var source =
-                PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                    ManagerProvidersPath);
-            var root = Parse(source);
-            var publishProperty = root.DescendantNodes()
-                .OfType<PropertyDeclarationSyntax>()
-                .Single(property =>
-                    property.Identifier.ValueText
-                    == "ConfiguredFoxRunPublishTransportIds")
-                .ToFullString();
-            var subscribeProperty = root.DescendantNodes()
-                .OfType<PropertyDeclarationSyntax>()
-                .Single(property =>
-                    property.Identifier.ValueText
-                    == "ConfiguredFoxRunSubscribeTransportId")
-                .ToFullString();
-            Check(!publishProperty.Contains(
-                      "FoxgloveWebSocketTransport.Id",
-                      StringComparison.Ordinal)
-                  && !subscribeProperty.Contains(
-                      "? FoxgloveWebSocketTransport.Id",
-                      StringComparison.Ordinal)
-                  && !source.Contains(
-                      "FormerlySerializedAs",
-                      StringComparison.Ordinal)
-                  && !source.Contains(
-                      "_ros2Native",
-                      StringComparison.Ordinal)
-                  && !source.Contains(
-                      "_ros2Bridge",
-                      StringComparison.Ordinal),
-                "180G-2: neutral publish/source IDs serialize directly and blank or unknown Source never falls back to WebSocket");
+            // 180G-2 migrated to CustomRos2InterfaceAndDataTransportContractsTests.
         }
 
         private static void VerifyDirectionalCoordinateRuntimePolicy()
