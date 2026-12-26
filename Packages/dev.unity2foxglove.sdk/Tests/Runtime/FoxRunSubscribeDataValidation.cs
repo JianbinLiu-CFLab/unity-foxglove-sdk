@@ -44,13 +44,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySubscriptionCatalogAndLifecycle()
         {
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
-
             Check(CatalogResponseHonorsEnvelopeAndDescriptorPolicy()
                   && CatalogProjectsUnambiguousWebSocketProvider(),
                 "176B-1: catalog returns a versioned disabled response, advertises neutral Provider IDs, and emits Protobuf descriptors only on demand");
-            Check(manager.Length > 0 && !manager.Contains("_sharedToken", StringComparison.Ordinal),
-                "176B-2: Manager catalog endpoint does not expose tokens");
+            // 176B-2 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         private static bool CatalogResponseHonorsEnvelopeAndDescriptorPolicy()
@@ -183,50 +180,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyInspectorWorkflow()
         {
-            var main = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
             var editorSources = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
-            var services = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.FoxServices.cs");
-            var inbound = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-
             var editorRoot = CSharpSyntaxTree.ParseText(editorSources).GetRoot();
             var editorTokens = new HashSet<string>(
                 editorRoot.DescendantTokens().Select(t => t.ValueText),
                 StringComparer.Ordinal);
 
-            Check(main.Length > 0
-                  && !main.Contains("DrawSection(\"Subscribe Data\"", StringComparison.Ordinal)
-                  && !main.Contains("DrawSection(\"FoxRun\"", StringComparison.Ordinal)
-                  && inbound.Length > 0
-                  && !inbound.Contains("[Header(\"FoxRun Subscription Control\")]", StringComparison.Ordinal)
-                  && !editorTokens.Any(s => string.Equals(s, "FoxRunEndpointEditorLabels", StringComparison.Ordinal))
+            // Retired DrawSection/Header and 176C-2 checks migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
+            Check(!editorTokens.Any(s => string.Equals(s, "FoxRunEndpointEditorLabels", StringComparison.Ordinal))
                   && !editorTokens.Any(s => string.Equals(s, "_ros2NativeEnabled", StringComparison.Ordinal))
                   && !editorTokens.Any(s => string.Equals(s, "_ros2BridgeEnabled", StringComparison.Ordinal)),
                 "176C-1: Inspector removes retired directional section and provider field labels");
-            Check(services.Length > 0
-                  && !services.Contains("Publish And Subscribe Topics", StringComparison.Ordinal),
-                "176C-2: FoxServices keeps publish and subscribe topic views separate");
         }
 
         private static void VerifyPublishPanelWireDiscipline()
         {
-            var panel = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
-            var panelLines = panel.Replace("\r\n", "\n").Split('\n');
-            var saveStateStart = Array.FindIndex(panelLines,
-                line => string.Equals(line.Trim(), "function saveState(): void {", StringComparison.Ordinal));
-            var saveStateEnd = saveStateStart >= 0
-                ? Array.FindIndex(panelLines, saveStateStart + 1,
-                    line => string.Equals(line.Trim(), "function selectedContract(): SubscriptionContract | undefined {", StringComparison.Ordinal))
-                : -1;
-            var saveState = saveStateStart >= 0 && saveStateEnd > saveStateStart
-                ? string.Join("\n", panelLines.Skip(saveStateStart).Take(saveStateEnd - saveStateStart))
-                : string.Empty;
-
-            // Positive wire discipline checks in 176D-1 (plus package.json name) migrated to CursorBridgeAndPublishPanelContractsTests.
-            Check(!panel.Contains("<textarea id=\"payload\"", StringComparison.Ordinal),
-                "176D-1: FoxRun Publish panel avoids raw JSON textarea authoring");
-            Check(saveState.Length > 0
-                  && !saveState.Contains("token:", StringComparison.Ordinal),
-                "176D-2: panel keeps tokens out of persisted state");
+            // 176D-1 and 176D-2 migrated to CursorBridgeAndPublishPanelContractsTests and CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         private static void VerifyRegistryEntry()

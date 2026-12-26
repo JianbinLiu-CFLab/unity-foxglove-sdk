@@ -177,14 +177,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var adapter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
 
-            // 115D-E1, E3, and positive E4/E5 checks migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.ReplayPoseOwnershipArbitrationAndForwardingHold.
-            Check(!adapter.Contains("ReplayHasTopic", StringComparison.Ordinal)
-                  && !adapter.Contains("ReplayPoseOwnershipPolicy", StringComparison.Ordinal)
-                  && !adapter.Contains("ShouldApplyScenePose", StringComparison.Ordinal),
-                "115D-E2: obsolete topic-based ownership symbols are absent from the adapter");
-
-            Check(!adapter.Contains("ReplayPoseTraceEnabled = true", StringComparison.Ordinal),
-                "115D-E4: pose trace hook is present but disabled by default");
+            // 115D-E1..E4 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests and CameraWirePolicyMsgPackAndManifestContractsTests.
 
             Check(!Regex.IsMatch(
                       adapter,

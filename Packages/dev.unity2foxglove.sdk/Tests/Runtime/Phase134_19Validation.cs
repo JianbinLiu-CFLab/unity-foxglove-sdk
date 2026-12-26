@@ -77,18 +77,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyOpenH264ProcessOutputIsDrainedBeforeWait()
         {
-            var installer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
-            Check(!installer.Contains("process.StandardOutput.ReadToEnd();", StringComparison.Ordinal),
-                "134-19-E1: OpenH264 installer uses shared redirected process runner instead of post-wait pipe reads");
-            Check(!installer.Contains("new WebClient()", StringComparison.Ordinal),
-                "134-19-E2: OpenH264 installer uses HttpClient instead of obsolete WebClient");
+            // 134-19-E1 and 134-19-E2 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void VerifyEditorCleanupFindings()
         {
-            var installer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
-            Check(!installer.Contains("\"2026\", \"2022\", \"2019\"", StringComparison.Ordinal),
-                "134-19-H1: OpenH264 installer removes dead VS year probe and cleans successful download cache");
+            // 134-19-H1 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

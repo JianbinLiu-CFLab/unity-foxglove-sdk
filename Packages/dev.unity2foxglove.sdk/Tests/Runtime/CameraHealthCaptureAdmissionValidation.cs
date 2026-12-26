@@ -30,21 +30,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPolicyShape()
         {
-            var policy = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/CameraPipelineHealthPolicy.cs");
-
-            Check(!policy.Contains("CadenceAllowed", StringComparison.Ordinal)
-                  && !policy.Contains("CadenceBudget", StringComparison.Ordinal)
-                  && !policy.Contains("TotalDroppedDataFrames", StringComparison.Ordinal)
-                  && !policy.Contains("CameraBackpressurePolicy", StringComparison.Ordinal),
-                "172-1: pure health policy exists, has distinct modes, and avoids cadence/transport-drop coupling");
+            // 172-1 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         private static void VerifyDiagnosticsAndInspectorSurface()
         {
-            var video = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs");
-
-            Check(!video.Contains("Debug.Log(message)", StringComparison.Ordinal),
-                "172-6: video diagnostics avoid stacktrace logging during subjective performance runs");
+            // 172-6 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         private static void VerifyVideoQueueContinuityBoundary()
