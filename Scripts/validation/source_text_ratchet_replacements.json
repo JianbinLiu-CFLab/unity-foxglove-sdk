@@ -13158,10 +13158,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SourceGeneratorDecompositionTests.cs",
       "validation_flag": "SourceGeneratorCoreResponsibilitiesAreSplit",
       "class": "READER",
-      "base_signature": "7f5e77d2b20a4c95a1d17b561f13a41316004eb4f6b8cfe8ac3ec8423dcdddc3",
-      "head_signature": "cbc83cb79b3db21fa2b6aaa80fecfc7b8339ee7deba84abdd63cdfc42c3e925e",
-      "reason": "Update SourceGeneratorCoreResponsibilitiesAreSplit helper signature after migrating 14 Class C checks to SchemaEvidenceAndGeneratorContractsTests in Plan 230-P34.",
-      "replacement": "SchemaEvidenceAndGeneratorContractsTests"
+      "base_signature": "cbc83cb79b3db21fa2b6aaa80fecfc7b8339ee7deba84abdd63cdfc42c3e925e",
+      "head_signature": "fc63e5e710a7a4fd98e9441cb93da2360b566d97dd9b092940a2339a07bd1f74",
+      "reason": "Update/remove tracked helper SourceGeneratorCoreResponsibilitiesAreSplit after migrating source-text assertions to structured contracts.",
+      "replacement": "UnitPublisherTimelineEvidenceAndClosureContractsTests.RegistryEvidenceAndSourceGeneratorDecompositionContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Manager/ClientEventDispatchStateTests.cs",
@@ -15933,7 +15933,7 @@
       "class": "READER",
       "base_signature": "76f269a4712ed64c9a68524ac03c85e16609c89c3c676aff632427252257152d",
       "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reason": "Remove unused source-text reader helper ReadRepoText after migrating assertions to structured contracts.",
+      "reason": "Update/remove tracked helper ReadRepoText after migrating source-text assertions to structured contracts.",
       "replacement": "UnitPublisherTimelineEvidenceAndClosureContractsTests.PointCloudPublisherAndPhase16317ContractsHold"
     },
     {
