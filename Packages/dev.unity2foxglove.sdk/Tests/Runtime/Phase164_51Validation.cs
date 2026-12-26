@@ -22,47 +22,27 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDataLoaderBuildsChannelIndexesInOnePass()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            var initialize = SourceMethod(source, "public McapDataLoaderInitialization Initialize()");
-
-            Check(!initialize.Contains("BuildChannelMap(_reader.Channels)", StringComparison.Ordinal)
-                  && !initialize.Contains("BuildQueryMaps(_reader.Channels", StringComparison.Ordinal),
-                "164-51A-1: DataLoader initialization avoids separate channel-map passes");
-            Check(!source.Contains("private static Dictionary<ushort, McapChannel> BuildChannelMap", StringComparison.Ordinal)
-                  && !source.Contains("private static void BuildQueryMaps", StringComparison.Ordinal),
-                "164-51A-2: DataLoader no longer keeps duplicate channel-map passes");
+            // 164-51A-1..2 migrated to RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyDataLoaderUsesNullFilterSentinels()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            var backfill = SourceMethod(source, "public IReadOnlyList<McapDataLoaderMessage> GetBackfill(");
-
-            Check(!backfill.Contains("query = query ?? new McapDataLoaderBackfillQuery", StringComparison.Ordinal),
-                "164-51B-1: DataLoader backfill avoids allocating a default query object");
+            // 164-51B-1 migrated to RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyDecodedIteratorUsesCachedRegistry()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            var decodedIterator = SourceMethod(source, "public IEnumerable<McapDecodedMessage> CreateDecodedIterator(");
-
-            Check(!decodedIterator.Contains("CreateDecodeRegistry(options)", StringComparison.Ordinal),
-                "164-51C-1: eager decoded iterator avoids creating a new decoder registry");
+            // 164-51C-1 migrated to RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyR2fuRuntimeSelectionCachesPackageScans()
         {
-            var source = Read("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
-
-            Check(!source.Contains("Regex.Matches", StringComparison.Ordinal),
-                "164-51D-2: manifest runtime package discovery avoids regex scanning");
+            // 164-51D-2 migrated to RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-51\"", StringComparison.Ordinal), "164-51E-1: validation registry exposes Phase164-51");
+            // 164-51E-1 migrated to RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static string SourceMethod(string source, string signature)

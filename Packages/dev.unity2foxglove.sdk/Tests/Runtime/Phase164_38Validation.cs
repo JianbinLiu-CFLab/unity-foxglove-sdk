@@ -21,36 +21,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCursorEndpointUsesPooledRequestBuffersAndCachedResponses()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-
-            Check(!source.Contains("private byte[] _readBodyBuffer", StringComparison.Ordinal),
-                "164-38A-1: cursor endpoint avoids sharing a mutable read body buffer field");
+            // 164-38A-1 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyCursorEndpointAvoidsCorsTrimAllocationsOnAllowCheck()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var cors = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsCorsOriginAllowed(");
-
-            Check(!cors.Contains("origin.Trim().TrimEnd", StringComparison.Ordinal),
-                "164-38B-1: CORS allow checks avoid allocating trimmed origin strings");
+            // 164-38B-1 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyExtensionAvoidsPerSendAndPerFollowAllocations()
         {
-            var source = Read("Tools/foxglove-extensions/unity-cursor-bridge/src/index.ts");
-            var sendCursor = SourceFunction(source, "async function sendCursor");
-            var buildFollowPayload = SourceFunction(source, "function buildFollowPayload");
-            var followPayloadObject = ExtractReturnedObjectLiteral(buildFollowPayload);
-            var renderTail = Slice(source, "context.onRender = (renderState, done) =>", "return () =>");
-
-            Check(!sendCursor.Contains("const headers: Record<string, string> = { \"Content-Type\": \"application/json\" };", StringComparison.Ordinal),
-                "164-38D-1: extension sendCursor avoids allocating default no-token headers");
-            Check(!followPayloadObject.Contains("...startTime", StringComparison.Ordinal)
-                  && !followPayloadObject.Contains("...endTime", StringComparison.Ordinal),
-                "164-38D-2: follow payload avoids timeline bound object spreads");
-            Check(!renderTail.Contains("const minIntervalMs = 1000 / state.maxHz", StringComparison.Ordinal),
-                "164-38D-3: extension avoids recomputing cursor interval inside render frames");
+            // 164-38D-1..3 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
             var sameLineProbe = Slice(
                 "context.onRender = (renderState, done) => { const minIntervalMs = 1000 / state.maxHz; }; return () => {};",
                 "context.onRender = (renderState, done) =>",
@@ -83,8 +64,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-38\"", StringComparison.Ordinal), "164-38E-1: validation registry exposes Phase164-38");
+            // 164-38E-1 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static string SourceFunction(string source, string signature)

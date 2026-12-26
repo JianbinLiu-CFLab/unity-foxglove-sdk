@@ -23,42 +23,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTransformPublisherResolvesPoseOncePerTick()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
-            var update = MethodBody(source, "protected override void Update()");
-
-            Check(!update.Contains("var message = CreateMessage(unixNs);", StringComparison.Ordinal),
-                "164-34A-2: transform publisher no longer creates FrameTransformMessage before knowing the output path");
-
-            var createMessage = MethodBody(source, "private FrameTransformMessage CreateMessage(ulong unixNs, UVector3 pos, UQuaternion rot)");
-            Check(!createMessage.Contains("ResolveTransform(", StringComparison.Ordinal),
-                "164-34A-4: transform payload builders do not resolve the transform a second time");
-            Check(!update.Contains("gameObject.name", StringComparison.Ordinal),
-                "173-077B: transform publisher hot path uses cached object name instead of gameObject.name");
+            // 164-34A-2, 164-34A-4, and 173-077B migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyRigidWorldToLocalUsesClosedFormInverse()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/CoordinateConverterFloat3.cs");
-            var method = MethodBody(source, "public static float4x4 RigidWorldToLocal(Vector3 position, Quaternion rotation)");
-
-            Check(!method.Contains("math.inverse", StringComparison.Ordinal),
-                "164-34B-2: rigid world-to-local avoids full matrix inversion");
+            // 164-34B-2 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyMazeBuilderReusesNeighbourList()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeBuilder.cs");
-            var build = MethodBody(source, "public static GameObject Build(int cellsX, int cellsZ, float cellSize,");
-
-            Check(!build.Contains("while (stack.Count > 0)\r\n            {\r\n                var (cx, cz) = stack.Peek();\r\n\r\n                // Collect unvisited neighbours\r\n                var neighbours = new List", StringComparison.Ordinal)
-                  && !build.Contains("while (stack.Count > 0)\n            {\n                var (cx, cz) = stack.Peek();\n\n                // Collect unvisited neighbours\n                var neighbours = new List", StringComparison.Ordinal),
-                "164-34D-2: maze DFS does not allocate the neighbour list inside the loop");
+            // 164-34D-2 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-34\"", StringComparison.Ordinal), "164-34E-1: validation registry exposes Phase164-34");
+            // 164-34E-1 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static string MethodBody(string source, string signature)

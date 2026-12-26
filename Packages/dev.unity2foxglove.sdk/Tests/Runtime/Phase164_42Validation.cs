@@ -19,9 +19,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-42\"", StringComparison.Ordinal), "164-42B-1: validation registry exposes Phase164-42");
-            // 164-42B-2 migrated to CursorBridgeAndPublishPanelContractsTests.
+            // 164-42B-1..2 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests and CursorBridgeAndPublishPanelContractsTests.
         }
 
         private static string Read(string relativePath)

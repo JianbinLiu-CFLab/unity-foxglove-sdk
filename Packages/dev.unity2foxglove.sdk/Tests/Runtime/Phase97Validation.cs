@@ -213,36 +213,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySidecarSourceExpectations()
         {
-            var sidecar = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
-            // Positive checks (97E-1..4) migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.
-            var lines = sidecar.Split('\n');
-            var healthStart = Array.FindIndex(lines, line => line.TrimStart().StartsWith("void handle_health_ping(", StringComparison.Ordinal));
-            var healthEnd = healthStart < 0
-                ? -1
-                : Array.FindIndex(lines, healthStart, line => line.TrimStart().StartsWith("PayloadView payload_for_publish(", StringComparison.Ordinal));
-            var healthMethod = healthStart >= 0 && healthEnd > healthStart
-                ? string.Join("\n", lines.Skip(healthStart).Take(healthEnd - healthStart))
-                : string.Empty;
-            Check(!string.IsNullOrEmpty(healthMethod)
-                  && !healthMethod.Contains("create_generic_publisher", StringComparison.Ordinal),
-                "97E-5: health ping does not create ROS2 publishers");
+            // 97E-1..5 migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
         }
 
         private static void VerifyInspectorSourceExpectations()
         {
-            // Positive checks (97F-1..4) migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.
-            var options = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthOptions.cs");
-            Check(!options.Contains("public Action<Ros2BridgeHealthProgress> Progress { get; set; }", StringComparison.Ordinal),
-                "97F-3b: health options keep progress callback immutable after construction");
+            // 97F-1..4 migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
         }
 
         private static void VerifyCliWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("\"--phase97\"", StringComparison.Ordinal)
-                  && registry.Contains("Phase97Validation.Validate", StringComparison.Ordinal),
-                "97G-1: Program dispatches --phase97");
+            // 97G-1 migrated to RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
         }
 
         private static Ros2BridgeHealthCheckResult Result(string id, Ros2BridgeHealthStatus status)

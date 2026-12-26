@@ -44,12 +44,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCommonServiceEncodingsAreCached()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs");
-            var response = PhaseValidationSourceHelpers.SourceMethod(source, "public static byte[] EncodeServerServiceCallResponse");
-            // 164-6B-1 and positive check in 164-6B-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!response.Contains("Encoding.UTF8.GetBytes(encoding ??", StringComparison.Ordinal),
-                "164-6B-2: service-call response encoding avoids UTF-8 allocation for common encodings");
-
+            // 164-6B-1..2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests and RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
             var jsonResponse = BinaryEncoding.EncodeServerServiceCallResponse(1, 2, "json", new byte[] { 3 });
             Check(BinaryEncoding.ReadU32LE(jsonResponse, 9) == 4u,
                 "164-6B-3: cached json encoding still writes the correct encoding length");
@@ -57,9 +52,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistry()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            // 164-6D-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(registry.Contains("\"--phase164-6\"", StringComparison.Ordinal), "164-6D-1: validation registry exposes Phase164-6");
+            // 164-6D-1..2 migrated to RuntimePhase16449To1648SchemaSessionAndTransportContractsTests and BinaryEncodingServicesReplayAndDescriptorContractsTests.
         }
 
         private static bool SameSlice(byte[] expected, byte[] actual, int offset, int length)

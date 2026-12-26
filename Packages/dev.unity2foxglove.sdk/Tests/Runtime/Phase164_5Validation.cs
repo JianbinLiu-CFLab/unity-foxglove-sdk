@@ -49,19 +49,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDataQueueClearUsesDataByteCounter()
         {
-            var queue = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
-            var clear = PhaseValidationSourceHelpers.SourceMethod(queue, "public int ClearDataFrames()");
-
-            Check(!clear.Contains("_dataFrames.Dequeue()", StringComparison.Ordinal),
-                "164-5C: clearing data frames subtracts a maintained byte total and clears the queue directly");
+            // 164-5C migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests and RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyStatsAndMonotonicHotPaths()
         {
             var backend = PhaseValidationSourceHelpers.ReadManagedWsBackendSources();
-            var connection = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs");
             var stats = PhaseValidationSourceHelpers.SourceMethod(backend, "public TransportStatsSnapshot GetStatsSnapshot()");
-            var monotonic = PhaseValidationSourceHelpers.SourceMethod(connection, "private static long MonotonicMilliseconds()");
 
             var statsNode = SyntaxFactory.ParseMemberDeclaration(stats) as MethodDeclarationSyntax;
             Check(statsNode != null
@@ -71,15 +65,12 @@ namespace Unity.FoxgloveSDK.Tests
                       .Any(loop => loop.Identifier.ValueText == "kv"
                           && SyntaxFactory.AreEquivalent(loop.Expression, SyntaxFactory.ParseExpression("_clients"))),
                 "164-5D-1: stats snapshot iterates connected clients without array snapshots");
-            Check(!monotonic.Contains("Stopwatch.Frequency", StringComparison.Ordinal)
-                  && !monotonic.Contains("%", StringComparison.Ordinal),
-                "164-5D-2: monotonic millisecond conversion uses cached frequency scaling");
+            // 164-5D-2 migrated to RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-5\"", StringComparison.Ordinal), "164-5E-1: validation registry exposes Phase164-5");
+            // 164-5E-1..2 migrated to RuntimePhase16449To1648SchemaSessionAndTransportContractsTests and FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.
         }
 
         private static string ReadRepoText(string relativePath)

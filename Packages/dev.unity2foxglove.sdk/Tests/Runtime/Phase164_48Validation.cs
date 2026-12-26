@@ -54,31 +54,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyHandshakeAllocationOptimizations()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
-            var select = SourceMethod(source, "SelectSubprotocol(IReadOnlyDictionary<string, string> headers)");
-            var accept = SourceMethod(source, "ComputeAcceptKey(string wsKey)");
-
-            // Positive 164-48B/C and 164-48D-2 checks migrated to HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.HandshakeAllocationAndSharedTokenCacheContractsHold.
-            Check(!accept.Contains("SHA1.Create()", StringComparison.Ordinal),
-                "164-48B-2: WebSocket accept-key hashing reuses a per-thread SHA1 instance");
-            Check(!select.Contains(".Split(", StringComparison.Ordinal)
-                  && !select.Contains(".Select(", StringComparison.Ordinal),
-                "164-48B-3: subprotocol negotiation scans without Split/LINQ allocations");
+            // 164-48B..D migrated to HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests and RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyTokenAndValidationWaitOptimizations()
         {
-            var phase50 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs");
-            var sendRawHandshake = SourceMethod(phase50, "SendRawHandshake(string request, int port)");
-
-            Check(!sendRawHandshake.Contains("Thread.Sleep(50)", StringComparison.Ordinal),
-                "164-48C-2: Phase50 raw handshake relies on connect retry instead of fixed pre-sleep");
+            // 164-48C-2 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-48\"", StringComparison.Ordinal), "164-48D-1: validation registry exposes Phase164-48");
+            // 164-48D-1 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static string SourceMethod(string source, string signature)

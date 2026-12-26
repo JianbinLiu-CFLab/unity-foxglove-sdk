@@ -60,9 +60,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-36\"", StringComparison.Ordinal), "164-36F-1: validation registry exposes Phase164-36");
-            // 164-36F-2 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36F-1..2 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests and FoxRunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static readonly string[] SmokeScenePaths =

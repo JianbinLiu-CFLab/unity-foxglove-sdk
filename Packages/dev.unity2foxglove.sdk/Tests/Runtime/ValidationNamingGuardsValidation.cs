@@ -30,31 +30,18 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistryRejectsNewPhaseOnlyNames()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("private static readonly Regex PhaseOnlyNamePattern", StringComparison.Ordinal)
-                  && registry.Contains("@\"^Phase \\d+[A-Za-z]*(?:-\\d+)?$\"", StringComparison.Ordinal),
-                "164-59A-1: registry defines phase-only validation name pattern");
-            Check(registry.Contains("private static readonly HashSet<string> LegacyPhaseOnlyNames", StringComparison.Ordinal)
-                  && registry.Contains("\"Phase 164-54\"", StringComparison.Ordinal)
-                  && !registry.Contains("\"Phase 164-59\"", StringComparison.Ordinal),
-                "164-59A-2: registry allowlists only known legacy phase-only names");
-            Check(registry.Contains("Validation name must be descriptive, not just a phase number", StringComparison.Ordinal)
-                  && registry.Contains("&& !LegacyPhaseOnlyNames.Contains(item.Name)", StringComparison.Ordinal),
-                "164-59A-3: registry static constructor rejects new phase-only names");
+            // 164-59A-1..3 migrated to RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
         }
 
         private static void VerifyRegistryAndProjectWiring()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 164-59D-2 migrated to RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
             var registered = PhaseValidationRegistry.Find(new[] { "--phase164-59" });
 
             Check(registered != null
                   && registered.Name == "Validation naming guardrails"
                   && registered.Evidence == ValidationEvidence.Structural,
                 "164-59D-1: validation registry exposes descriptive Phase164-59 guard");
-            Check(!project.Contains("Phase164_59Validation.cs", StringComparison.Ordinal),
-                "164-59D-2: runtime validation project compiles descriptive validation guard file");
         }
 
         private static string ReadRepoText(string relativePath)
