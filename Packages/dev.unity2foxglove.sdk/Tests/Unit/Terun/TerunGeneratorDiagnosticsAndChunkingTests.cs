@@ -406,6 +406,7 @@ namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System
         private const string GeneratedPublishCompileSurface = @"
 using System;
 using System.Collections.Generic;
+using Terun;
 namespace UnityEngine
 {
     public static class Debug
