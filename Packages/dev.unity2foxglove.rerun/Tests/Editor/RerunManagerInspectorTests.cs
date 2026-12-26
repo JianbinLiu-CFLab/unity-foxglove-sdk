@@ -330,14 +330,14 @@ namespace Unity.RerunSDK.Editor.Tests
         [Test]
         public void LiveOnlyRunsWithoutAnRrdRecording()
         {
-            if (RerunGrpcHttpHandler.MissingReason(RerunGrpcEndpoint.Default, null) != null)
-                Assert.Ignore("Live output needs YetAnotherHttpHandler.");
             StatusWith(settings =>
             {
                 SetMode(RerunOutputMode.LiveOnly);
                 settings.FindProperty("_autoLaunchViewer").boolValue = false;
+                // A connection with a certificate pin also works in projects without YetAnotherHttpHandler.
                 settings.FindProperty("_liveEndpoint").stringValue =
-                    $"rerun+http://127.0.0.1:{RerunGrpcViewerProbe.FindAvailableLoopbackPort(IPAddress.Loopback)}/proxy";
+                    $"rerun+https://127.0.0.1:{RerunGrpcViewerProbe.FindAvailableLoopbackPort(IPAddress.Loopback)}/proxy";
+                settings.FindProperty("_liveExpectedServerCertSha256").stringValue = new string('0', 64);
             });
             _inspected.StartRecording();
             Assert.IsTrue(_inspected.IsRecording);
