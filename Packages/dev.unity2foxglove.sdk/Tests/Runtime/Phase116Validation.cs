@@ -230,17 +230,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiringAndDocs()
         {
-            var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(validationRegistry.Contains("--phase116", StringComparison.Ordinal)
-                  && validationRegistry.Contains("Phase116Validation.Validate", StringComparison.Ordinal),
-                "116-G1: validation registry wires --phase116");
+            // 116-G1, 116-G3, and 116-G4 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests;
             // 116-G2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/08_MCAP_Recording_and_Replay.md")
-                    .Contains("McapDataLoader", StringComparison.Ordinal),
-                "116-G3: English MCAP docs describe local DataLoader v1");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/zh/08_MCAP录制回放.md")
-                    .Contains("McapDataLoader", StringComparison.Ordinal),
-                "116-G4: Chinese MCAP docs describe local DataLoader v1");
         }
 
         private static MemoryStream CreateFixture(string foxRunMetadataJson = null, bool includeFoxRunMetadata = true)
