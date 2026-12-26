@@ -6,7 +6,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -23,24 +22,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// Phase134 hardening boundaries and docs/ledgers, and Phase138L PointCloud2 native bridge boundaries.
     /// </summary>
     [Trait("Domain", "Harness")]
-    public sealed class RuntimePhase132To138R2fuLidarAndCameraContractsTests
+    public sealed class RuntimeR2fuLidarAndCameraContractsTests
     {
-        private static readonly string[][] B3R1Profiles = new[]
-        {
-            Array.Empty<string>(),
-            new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER" },
-            new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER" },
-            new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-            new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-        };
-
         /// <summary>
         /// Verifies Phase132 Python acceptance helper AST, sample README guidance, and registry wiring.
         /// </summary>
         [Fact]
         public void Phase132StandardMessagesScriptDocsAndRegistryContractsHold()
         {
-            var pyReport = B3R1RunPythonReport(
+            var pyReport = B3RunPythonReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "files = [root / 'Scripts/smoke/ros2/phase132_standard_messages_acceptance.py'] + sorted((root / 'Scripts/smoke/ros2/phase132_standard_messages_acceptance').rglob('*.py'))\n"
@@ -287,6 +277,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
             var p138l = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138l");
+            Assert.Equal("Ci", p138l.Kind);
             Assert.Equal("Phase138LValidation.Validate", p138l.TargetMethodExpression);
         }
 
@@ -322,10 +313,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var roots = new List<CompilationUnitSyntax>();
             foreach (var file in files)
-            {
-                foreach (var profile in B3R1Profiles)
-                    roots.Add(RoslynNegativeContractAssert.ParseRepositoryFile(file, profile));
-            }
+                roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file));
             return roots;
         }
 
@@ -397,13 +385,47 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return rows;
         }
 
-        private static string B3R1RunPythonReport(string script)
+        internal static string B3RunPythonReport(string script, int timeoutMs = 30000)
         {
             var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            var pythonExe = B3LocatePythonExecutable();
+            var psi = new ProcessStartInfo
+            {
+                FileName = pythonExe,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            psi.ArgumentList.Add("-I");
+            psi.ArgumentList.Add("-B");
+            psi.ArgumentList.Add("-c");
+            psi.ArgumentList.Add(script);
+            psi.ArgumentList.Add(repoRoot);
+            using (var proc = Process.Start(psi))
+            {
+                if (proc == null)
+                    throw new InvalidOperationException("Failed to start Python interpreter for probe.");
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                var stderrTask = proc.StandardError.ReadToEndAsync();
+                if (!proc.WaitForExit(timeoutMs))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python probe timed out after " + timeoutMs + " ms.");
+                }
+                var stdout = stdoutTask.GetAwaiter().GetResult();
+                var stderr = stderrTask.GetAwaiter().GetResult();
+                if (proc.ExitCode != 0)
+                    throw new InvalidOperationException("Python probe failed (exit " + proc.ExitCode + "): " + stderr + "\n" + stdout);
+                return stdout;
+            }
+        }
+
+        private static string B3LocatePythonExecutable()
+        {
             var candidates = OperatingSystem.IsWindows()
                 ? new[] { "python", "python3" }
                 : new[] { "python3", "python" };
-            string lastError = null;
             foreach (var exe in candidates)
             {
                 try
@@ -416,30 +438,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         RedirectStandardError = true,
                         CreateNoWindow = true,
                     };
-                    psi.ArgumentList.Add("-c");
-                    psi.ArgumentList.Add(script);
-                    psi.ArgumentList.Add(repoRoot);
+                    psi.ArgumentList.Add("--version");
                     using (var proc = Process.Start(psi))
                     {
-                        var stdout = proc.StandardOutput.ReadToEnd();
-                        var stderr = proc.StandardError.ReadToEnd();
-                        proc.WaitForExit();
-                        if (proc.ExitCode == 9009)
+                        if (proc == null)
+                            continue;
+                        var outTask = proc.StandardOutput.ReadToEndAsync();
+                        var errTask = proc.StandardError.ReadToEndAsync();
+                        if (!proc.WaitForExit(5000))
                         {
-                            lastError = stderr;
+                            try { proc.Kill(entireProcessTree: true); } catch { }
                             continue;
                         }
-                        if (proc.ExitCode != 0)
-                            throw new InvalidOperationException("Python probe failed: " + stderr + "\n" + stdout);
-                        return stdout;
+                        _ = outTask.GetAwaiter().GetResult();
+                        _ = errTask.GetAwaiter().GetResult();
+                        if (proc.ExitCode == 0)
+                            return exe;
                     }
                 }
-                catch (Win32Exception ex)
+                catch
                 {
-                    lastError = ex.Message;
                 }
             }
-            throw new InvalidOperationException("No usable python interpreter found: " + lastError);
+            throw new InvalidOperationException("No usable python interpreter found.");
         }
     }
 }

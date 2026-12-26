@@ -6,8 +6,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -24,17 +22,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// Phase54/56 Chinese documentation contracts, and Phase70 Manager Inspector workflow contracts.
     /// </summary>
     [Trait("Domain", "Harness")]
-    public sealed class RuntimePhase138MTo163AndPhase54To70ContractsTests
+    public sealed class RuntimeEditorMcapAndLegacyBaselineContractsTests
     {
-        private static readonly string[][] B3R2Profiles = new[]
-        {
-            Array.Empty<string>(),
-            new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER" },
-            new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER" },
-            new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-            new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-        };
-
         /// <summary>
         /// Verifies Phase138M camera/publisher ROS-free boundaries, Maze Demo code and README, and registry wiring.
         /// </summary>
@@ -109,6 +98,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
             var p138m = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138m");
+            Assert.Equal("Ci", p138m.Kind);
             Assert.Equal("Phase138MValidation.Validate", p138m.TargetMethodExpression);
         }
 
@@ -150,7 +140,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && string.Equals(r.Severity, "Error", StringComparison.Ordinal)
                 && string.Equals(r.Notes, "Retired; renumbered as FOXRUN203 and permanently reserved.", StringComparison.Ordinal));
 
-            var pyReport = B3R2RunPythonReport(
+            var pyReport = RuntimeR2fuLidarAndCameraContractsTests.B3RunPythonReport(
                 "import ast, importlib.util, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "pkg_dir = root / 'Scripts/smoke/ros2'\n"
@@ -209,6 +199,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
             var p16323 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase163-23");
+            Assert.Equal("Ci", p16323.Kind);
             Assert.Equal("Phase163_23Validation.Validate", p16323.TargetMethodExpression);
             Assert.True(p16323.IncludeInDefault);
 
@@ -358,10 +349,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static IReadOnlyList<CompilationUnitSyntax> B3R2ParseSingleAcrossProfiles(string relativePath)
         {
-            var roots = new List<CompilationUnitSyntax>(B3R2Profiles.Length);
-            foreach (var profile in B3R2Profiles)
-                roots.Add(RoslynNegativeContractAssert.ParseRepositoryFile(relativePath, profile));
-            return roots;
+            return RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(relativePath);
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> B3R2ParseWithPartials(string primaryRelativePath)
@@ -396,10 +384,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var roots = new List<CompilationUnitSyntax>();
             foreach (var file in files)
-            {
-                foreach (var profile in B3R2Profiles)
-                    roots.Add(RoslynNegativeContractAssert.ParseRepositoryFile(file, profile));
-            }
+                roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file));
             return roots;
         }
 
@@ -502,51 +487,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 rows.Add((ruleId, category, severity, notes));
             }
             return rows;
-        }
-
-        private static string B3R2RunPythonReport(string script)
-        {
-            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
-            var candidates = OperatingSystem.IsWindows()
-                ? new[] { "python", "python3" }
-                : new[] { "python3", "python" };
-            string lastError = null;
-            foreach (var exe in candidates)
-            {
-                try
-                {
-                    var psi = new ProcessStartInfo
-                    {
-                        FileName = exe,
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                    };
-                    psi.ArgumentList.Add("-c");
-                    psi.ArgumentList.Add(script);
-                    psi.ArgumentList.Add(repoRoot);
-                    using (var proc = Process.Start(psi))
-                    {
-                        var stdout = proc.StandardOutput.ReadToEnd();
-                        var stderr = proc.StandardError.ReadToEnd();
-                        proc.WaitForExit();
-                        if (proc.ExitCode == 9009)
-                        {
-                            lastError = stderr;
-                            continue;
-                        }
-                        if (proc.ExitCode != 0)
-                            throw new InvalidOperationException("Python probe failed: " + stderr + "\n" + stdout);
-                        return stdout;
-                    }
-                }
-                catch (Win32Exception ex)
-                {
-                    lastError = ex.Message;
-                }
-            }
-            throw new InvalidOperationException("No usable python interpreter found: " + lastError);
         }
     }
 }
