@@ -24,14 +24,19 @@ public class RrdOfficialFileTests
         Assert.Empty(reader.Warnings);
 
         var chunks = reader.Chunks.Select(reader.Read).ToList();
-        Assert.Equal(expected.RootElement.EnumerateArray().Select(ExpectedText), chunks.Select(FoundText));
+        // The official library joins small chunks when it loads a file, so only the rows can be compared.
+        Assert.Equal(expected.RootElement.EnumerateArray().SelectMany(ExpectedRows).Order(StringComparer.Ordinal),
+            chunks.SelectMany(FoundRows).Order(StringComparer.Ordinal));
         Assert.All(chunks, chunk => Assert.Equal(("official-sample-1", "official_sample"), (chunk.RecordingId, chunk.ApplicationId)));
         Assert.Equal(chunks.Select(TextOf), StreamedChunks(File.ReadAllBytes(SamplePath("official_recording.rrd"))).Select(TextOf));
     }
 
-    private static string ExpectedText(JsonElement chunk)
-        => chunk.GetProperty("path").GetString() + (chunk.GetProperty("static").GetBoolean() ? " static\n" : "\n") + string.Concat(
-            chunk.GetProperty("columns").EnumerateObject().Select(column => $"{column.Name} {JsonText(column.Value)}\n"));
+    private static IEnumerable<string> ExpectedRows(JsonElement chunk)
+    {
+        var columns = chunk.GetProperty("columns").EnumerateObject().ToList();
+        return Enumerable.Range(0, columns[0].Value.GetArrayLength()).Select(row => RowText(chunk.GetProperty("path").GetString()!,
+            chunk.GetProperty("static").GetBoolean(), columns.Select(column => (column.Name, JsonText(column.Value[row])))));
+    }
 
     private static string JsonText(JsonElement value) => value.ValueKind switch
     {
@@ -41,9 +46,13 @@ public class RrdOfficialFileTests
         _ => value.GetRawText()
     };
 
-    private static string FoundText(RrdChunk chunk)
-        => chunk.EntityPath + (chunk.IsStatic ? " static\n" : "\n")
-            + $"RowId [{string.Join(",", chunk.RowIds.Select(id => RerunTuidGenerator.ToHexString(id).ToLowerInvariant()))}]\n"
-            + string.Concat(chunk.Timelines.Select(time => $"{time.Name} [{string.Join(",", time.Values)}]\n"))
-            + string.Concat(chunk.Columns.Select(column => $"{column.Name} {TextOf(column.Values)}\n"));
+    private static IEnumerable<string> FoundRows(RrdChunk chunk)
+        => Enumerable.Range(0, chunk.RowCount).Select(row => RowText(chunk.EntityPath, chunk.IsStatic,
+            chunk.Timelines.Select(time => (time.Name, time.Values[row].ToString()))
+                .Concat(chunk.Columns.Select(column => (column.Name, ItemText(column.Values, row))))
+                .Append(("RowId", RerunTuidGenerator.ToHexString(chunk.RowIds[row]).ToLowerInvariant()))));
+
+    private static string RowText(string path, bool isStatic, IEnumerable<(string Name, string Value)> columns)
+        => $"{path}{(isStatic ? " static" : "")} "
+            + string.Join(" ", columns.OrderBy(column => column.Name, StringComparer.Ordinal).Select(column => $"{column.Name}={column.Value}"));
 }

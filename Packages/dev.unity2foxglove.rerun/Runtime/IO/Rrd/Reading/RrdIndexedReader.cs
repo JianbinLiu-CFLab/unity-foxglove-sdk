@@ -88,7 +88,7 @@ namespace Unity.RerunSDK.IO.Rrd
             var reader = new RrdStreamingReader(messages);
             var chunks = new List<RrdChunkEntry>();
             while (reader.TryRead(out var chunk, out var place))
-                chunks.Add(new RrdChunkEntry(chunk.EntityPath, chunk.ChunkId, chunk.IsStatic, chunk.RowCount, place.Offset, place.Size));
+                chunks.Add(RrdChunkEntry.Of(chunk, place.Offset, place.Size));
             warnings.AddRange(reader.Warnings);
             return chunks;
         }

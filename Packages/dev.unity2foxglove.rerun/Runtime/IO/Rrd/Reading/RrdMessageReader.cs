@@ -219,15 +219,17 @@ namespace Unity.RerunSDK.IO.Rrd
             return tuids;
         }
 
+        internal static RerunTimelineKind KindOf(string timeline, IArrowArray values) => values.Data.DataType switch
+        {
+            Int64Type _ => RerunTimelineKind.Sequence,
+            TimestampType type when type.Unit == TimeUnit.Nanosecond => RerunTimelineKind.TimestampNs,
+            DurationType type when type.Unit == TimeUnit.Nanosecond => RerunTimelineKind.DurationNs,
+            var type => throw new InvalidDataException($"Timeline {timeline} has the type {type.Name}.")
+        };
+
         private static RrdTimeColumn TimesOf(string name, IArrowArray values)
         {
-            var kind = values.Data.DataType switch
-            {
-                Int64Type _ => RerunTimelineKind.Sequence,
-                TimestampType type when type.Unit == TimeUnit.Nanosecond => RerunTimelineKind.TimestampNs,
-                DurationType type when type.Unit == TimeUnit.Nanosecond => RerunTimelineKind.DurationNs,
-                var type => throw new InvalidDataException($"Timeline {name} has the type {type.Name}.")
-            };
+            var kind = KindOf(name, values);
             if (values.NullCount != 0) throw new InvalidDataException($"Timeline {name} has rows without a time.");
             return new RrdTimeColumn(name, kind, ((PrimitiveArray<long>)values).Values.ToArray());
         }

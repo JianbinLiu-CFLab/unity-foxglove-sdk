@@ -76,6 +76,13 @@
     <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdArrowTable.cs" Link="IO/RrdArrowTable.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdFileIndex.cs" Link="IO/RrdFileIndex.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdIndexedReader.cs" Link="IO/RrdIndexedReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdChunkEntry.cs" Link="IO/RrdChunkEntry.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdDataLoader.cs" Link="IO/RrdDataLoader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdOverview.cs" Link="IO/RrdOverview.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdQuery.cs" Link="IO/RrdQuery.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdQueryValues.cs" Link="IO/RrdQueryValues.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdLatestSearch.cs" Link="IO/RrdLatestSearch.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdRangeSearch.cs" Link="IO/RrdRangeSearch.cs" />
     <Compile Include="../../../Runtime/Transport/RerunTransportStatsSnapshot.cs" Link="Transport/RerunTransportStatsSnapshot.cs" />
     <Compile Include="../../../Runtime/Transport/RerunViewerLauncher.cs" Link="Transport/RerunViewerLauncher.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcEndpoint.cs" Link="Transport/RerunGrpcEndpoint.cs" />
