@@ -32,7 +32,7 @@ namespace Unity.RerunSDK.IO.Rrd
         /// <summary>Chunks of the current entity, because its columns often are in the same chunk.</summary>
         private readonly Dictionary<long, RrdChunk> _chunks = new Dictionary<long, RrdChunk>();
         private long _chunkBytes;
-        private readonly Dictionary<(string Entity, bool OnlyRecursive), RrdValue?> _clears = new Dictionary<(string, bool), RrdValue?>();
+        private readonly Dictionary<(string Entity, bool OnlyRecursive), RrdRowAge?> _clears = new Dictionary<(string, bool), RrdRowAge?>();
         private RrdValue? _found;
 
         internal RrdLatestSearch(RrdDataLoader loader, long time, string timeline, IReadOnlyCollection<string>? columns)
@@ -48,7 +48,7 @@ namespace Unity.RerunSDK.IO.Rrd
             foreach (var entity in entities)
             {
                 ForgetChunks();
-                RrdValue? clear = null;
+                RrdRowAge? clear = null;
                 for (var path = entity; path != null; path = ParentOf(path))
                 {
                     var key = (path, path != entity);
@@ -56,16 +56,16 @@ namespace Unity.RerunSDK.IO.Rrd
                     {
                         foreach (var bytes in Find(path, ClearColumn, onlyRecursiveClears: path != entity))
                             yield return RrdQueryStep<RrdValue>.Read(bytes);
-                        _clears[key] = _found;
+                        // Only the age, because a value keeps its whole chunk in memory.
+                        _clears[key] = _found?.Age;
                     }
-                    var other = _clears[key];
-                    if (other != null && (clear == null || other.Age.CompareTo(clear.Age) > 0)) clear = other;
+                    if (_clears[key] is RrdRowAge other && (clear == null || other.CompareTo(clear.Value) > 0)) clear = other;
                 }
 
                 foreach (var name in _loader.ColumnNamesOf(entity).Where(name => _columns == null || _columns.Contains(name)))
                 {
                     foreach (var bytes in Find(entity, name)) yield return RrdQueryStep<RrdValue>.Read(bytes);
-                    if (_found != null && (name == ClearColumn || clear == null || _found.Age.CompareTo(clear.Age) > 0))
+                    if (_found != null && (name == ClearColumn || clear == null || _found.Age.CompareTo(clear.Value) > 0))
                         yield return RrdQueryStep<RrdValue>.Found(_found, RrdValues.BytesOf(_found.Column, _found.Row));
                 }
             }
