@@ -171,9 +171,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyAnalyzerReleaseSeverity()
         {
-            var shipped = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
-            Check(shipped.Contains("FOXRUN008 | FoxRun | Error |", StringComparison.Ordinal),
-                "134-18-D1: shipped analyzer release notes record FOXRUN008 as Error");
+            // 134-18-D1 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static void VerifySharedDiagnosticsMapStrictly()
@@ -183,9 +181,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySchemaInfoWriterIsAtomicAndEscapeAware()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
-            Check(!source.Contains("return \"0f\";", StringComparison.Ordinal),
-                "173-022B: schema info writer has no zero-literal fallback");
+            // 173-022B migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
 
             var escapedManifest = new FoxRunCanonicalManifest(
                 1,

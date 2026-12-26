@@ -201,8 +201,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var helper = PhaseValidationSourceHelpers.ReadSplitPythonSource(AcceptanceScriptPath);
 
-            Check(!helper.Contains("subprocess.run([\"ros2\"", StringComparison.Ordinal),
-                "132D-2: helper avoids bare subprocess.run ros2 invocation");
+            // 132D-2 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
             Check(AllTokens(helper, Topics) && AllTokens(helper, Types),
                 "132D-4: helper validates all six topics and types");
             Check(AllTokens(helper,
@@ -228,45 +227,15 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(AllTokens(readme, Topics) && AllTokens(readme, Types),
                 "132E-1: sample README lists all six default topics and ROS2 types");
-            Check(readme.Contains("python Scripts\\smoke\\ros2\\phase132_standard_messages_acceptance.py", StringComparison.Ordinal)
-                  && readme.Contains("--ros2-root ros2-windows\\ros2_jazzy", StringComparison.Ordinal)
-                  && readme.Contains("ros2-script.py", StringComparison.Ordinal)
-                  && readme.Contains("launches RViz2 by default", StringComparison.Ordinal)
-                  && readme.Contains("--no-launch-rviz", StringComparison.Ordinal)
-                  && readme.Contains("python Scripts\\smoke\\ros2\\launch_phase132_rviz2.py", StringComparison.Ordinal)
-                  && readme.Contains("Use bare ROS2 commands only after", StringComparison.Ordinal)
-                  && AllTokens(readme,
+            Check(AllTokens(readme,
                       "ros2 topic info /camera/camera_info",
                       "ros2 topic echo --once /camera/image_raw",
                       "ros2 topic echo --once /imu/data",
                       "ros2 topic echo --once /odom",
                       "ros2 topic echo --once /pose",
                       "ros2 topic echo --once /fix"),
-                "132E-2: README documents canonical Python helper and secondary bare ROS2 diagnostics");
-            Check(readme.Contains("R2FU default QoS", StringComparison.Ordinal)
-                  && readme.Contains("does not claim ROS2 `sensor_data` QoS profile parity", StringComparison.Ordinal)
-                  && readme.Contains("best-effort sensor subscribers", StringComparison.Ordinal)
-                  && readme.Contains("RViz2 Image displays", StringComparison.Ordinal),
-                "132E-3: README warns about default QoS and best-effort subscriber mismatch");
-            Check(readme.Contains("does not publish `/tf`", StringComparison.Ordinal)
-                  && readme.Contains("Fixed Frame to the message frame", StringComparison.Ordinal)
-                  && readme.Contains("external TF tree", StringComparison.Ordinal)
-                  && readme.Contains("No transform", StringComparison.Ordinal),
-                "132E-4: README documents TF policy and optional RViz2 limitations");
-            Check(readme.Contains("can collide with Nav2, real drivers, or other samples", StringComparison.Ordinal)
-                  && readme.Contains("Production projects should namespace", StringComparison.Ordinal)
-                  && readme.Contains("/unity/odom", StringComparison.Ordinal)
-                  && readme.Contains("/unity/camera/image_raw", StringComparison.Ordinal),
-                "132E-5: README warns about conventional topic collisions and namespacing");
-            Check(readme.Contains("synthetic constant WGS84", StringComparison.Ordinal)
-                  && readme.Contains("not real geolocation", StringComparison.Ordinal)
-                  && readme.Contains("does not convert Unity world coordinates", StringComparison.Ordinal),
-                "132E-6: README documents NavSatFix synthetic-constant boundary");
-            Check(readme.Contains("width = 32", StringComparison.Ordinal)
-                  && readme.Contains("height = 24", StringComparison.Ordinal)
-                  && readme.Contains("step = width * 3", StringComparison.Ordinal)
-                  && readme.Contains("data.Length = height * step", StringComparison.Ordinal),
-                "132E-7: README documents tiny rgb8 image dimensions for bounded echo");
+                "132E-2: README documents secondary bare ROS2 diagnostics");
+            // 132E-2 canonical helper clauses and 132E-3..132E-7 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
             Check(AllTokens(evidence,
                       "Unity version",
                       "ROS2 distro",
@@ -299,11 +268,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReleaseValidatorAndWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("Ci(\"--phase132\"", StringComparison.Ordinal)
-                  && registry.Contains("Phase132Validation.Validate", StringComparison.Ordinal),
-                "132F-2: validation registry wires --phase132");
+            // 132F-2 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
         private static void VerifyCoreAndOptionalRuntimeBoundaries()
         {

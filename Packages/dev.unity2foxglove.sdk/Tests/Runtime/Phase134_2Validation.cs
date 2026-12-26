@@ -209,27 +209,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySessionRegistryConcurrencyGuards()
         {
-            var assetRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
-            var serviceRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
-            var parameterStore = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/FoxgloveParameterStore.cs");
-
-            // Positive 134-2F-1, 134-2F-2, positive 134-2F-3, and 134-2G migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.AssetReadSessionConcurrencyAndBudgetPolicyContractsHold.
-            Check(!assetRegistry.Contains("return File.ReadAllBytes(path);", StringComparison.Ordinal),
-                "134-2F-1: fetchAsset uses bounded read-time enforcement instead of naked File.ReadAllBytes");
-            Check(!serviceRegistry.Contains("var id = Register(descriptor);", StringComparison.Ordinal),
-                "134-2F-3: service descriptor and handler registration share a single critical section");
+            // Positive 134-2F-1, 134-2F-2, positive 134-2F-3, and 134-2G migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests;
+            // negative 134-2F-1 and 134-2F-3 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests;
             // 134-2F-4 migrated to ManagerMcapCodecAndBoundaryContractsTests.
         }
 
         private static void VerifyAtomicBudgetRejectionIsDocumented()
         {
-            var architecture = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/10_Architecture.md");
-
-            Check(architecture.Contains("all-or-nothing", StringComparison.OrdinalIgnoreCase)
-                  && architecture.Contains("subscribe", StringComparison.OrdinalIgnoreCase)
-                  && architecture.Contains("client advertise", StringComparison.OrdinalIgnoreCase)
-                  && architecture.Contains("budget", StringComparison.OrdinalIgnoreCase),
-                "134-2H-1: architecture docs surface all-or-nothing subscribe and client advertise budget rejection");
+            // 134-2H-1 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static byte[] BuildClientMessageFrame(uint channelId, string payload)

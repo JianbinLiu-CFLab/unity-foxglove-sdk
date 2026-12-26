@@ -214,45 +214,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void R2fuProductBridgeConsumesPreparedNativeFrames()
         {
-            var publisher = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var bridge = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
-            var builder = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs");
-            var readme = Read("Packages/dev.unity2foxglove.ros2forunity/README.md");
-            var sampleReadme = Read("Packages/dev.unity2foxglove.ros2forunity/Samples~/Virtual LiDAR PointCloud2 Digital Twin/README.md");
-
-            Check(!bridge.Contains("Phase138VirtualLidarPointCloud2Smoke", StringComparison.Ordinal),
-                "138L-5D: R2FU bridge consumes prepared native frames with sensor-data QoS and without requiring the Phase138 smoke component");
-            Check(!publisher.Contains("tf2_msgs", StringComparison.Ordinal),
-                "138L-5Da: R2FU bridge publishes a dynamic product TF anchor while the core SDK stays ROS-free");
-            Check(!builder.Contains("Build(PointCloudFrame frame", StringComparison.Ordinal),
-                "138L-5E: product message builder maps PackedPointCloudFrame data without per-point packing");
-            Check(!publisher.Contains("EnsurePackedPointCloudTfAnchorInitialized", StringComparison.Ordinal),
-                "138L-5Ea: PointCloud2 Native Inspector exposes an opt-in TF anchor without stealing existing TF trees by default");
-            Check(readme.Contains("No extra smoke component is required", StringComparison.Ordinal)
-                  && readme.Contains("Publish PointCloud2 TF Anchor", StringComparison.Ordinal)
-                  && readme.Contains("Enable it only as an RViz fallback", StringComparison.Ordinal)
-                  && readme.Contains("/tf", StringComparison.Ordinal)
-                  && readme.Contains("ros2 topic info /points", StringComparison.Ordinal)
-                  && readme.Contains("ros2 topic hz /points", StringComparison.Ordinal)
-                  && readme.Contains("ros2 topic bw /points", StringComparison.Ordinal)
-                  && readme.Contains("ros2 topic echo /points --once", StringComparison.Ordinal),
-                "138L-5F: optional package README documents the product acceptance flow");
-            Check(sampleReadme.Contains("not required for the product path", StringComparison.Ordinal)
-                  && sampleReadme.Contains("FoxgloveManager", StringComparison.Ordinal)
-                  && sampleReadme.Contains("PointCloud2 Native", StringComparison.Ordinal)
-                  && sampleReadme.Contains("Publish PointCloud2 TF Anchor", StringComparison.Ordinal)
-                  && sampleReadme.Contains("Enable it only as an RViz fallback", StringComparison.Ordinal)
-                  && sampleReadme.Contains("/points", StringComparison.Ordinal),
-                "138L-5G: Virtual LiDAR sample README no longer teaches manual smoke mounting as the default path");
+            // 138L-5D..138L-5G migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static void ValidationRegistryWiresPhase138L()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase138l", StringComparison.Ordinal)
-                  && registry.Contains("Phase138LValidation.Validate", StringComparison.Ordinal),
-                "138L-3A: validation registry exposes --phase138l");
+            // 138L-3A migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static PointCloudFrame BuildFullStrideFrame()

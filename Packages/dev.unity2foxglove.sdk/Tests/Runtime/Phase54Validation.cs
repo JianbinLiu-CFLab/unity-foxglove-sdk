@@ -203,14 +203,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyChineseArchitectureDocsMatchCurrentCapabilities()
         {
-            var doc = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/zh/10_架构说明.md");
-
-            Check(!doc.Contains("Push broadcast deferred to Phase 7"),
-                "54D-1: zh architecture doc no longer says parameter push is deferred");
-            Check(!doc.Contains("No `time` capability declared"),
-                "54D-1b: zh architecture doc no longer denies time capability");
-            Check(doc.Contains("parametersSubscribe") && doc.Contains("connectionGraph") && doc.Contains("clientPublish"),
-                "54D-1c: zh architecture doc lists current runtime capabilities");
+            // 54D-1, 54D-1b, and 54D-1c migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static byte[] BuildServiceCallFrame(uint serviceId, uint callId, string jsonPayload)

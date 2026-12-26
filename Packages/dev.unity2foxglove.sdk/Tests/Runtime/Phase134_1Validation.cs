@@ -96,30 +96,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyFoxgloveManagerUsesBoundedClientEventQueue()
         {
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            Check(!manager.Contains("ConcurrentQueue<ClientEvent>", StringComparison.Ordinal),
-                "134-1B-2: FoxgloveManager no longer uses an unbounded ConcurrentQueue for client events");
+            // 134-1B-2 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static void VerifyProviderPublishFailureIsolation()
         {
-            var warningState = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/WarningDebounceState.cs");
-            Check(!warningState.Contains("Ros2Bridge", StringComparison.Ordinal)
-                  && !warningState.Contains("ROS2", StringComparison.Ordinal),
-                "134-1H-1: core manager warning state remains transport-provider neutral");
+            // 134-1H-1 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static void VerifyRecordingAndAssetBudgetHardening()
         {
-            var setup = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
-            var runtime = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-            var changelog = ReadRepoText("CHANGELOG.md");
-            Check(changelog.Contains("yyyyMMdd_HHmmss_fffffffZ", StringComparison.Ordinal)
-                  && changelog.Contains("yyyyMMdd_HHmmss.mcap", StringComparison.Ordinal)
-                  && changelog.Contains("[Foxglove][Warning]", StringComparison.Ordinal),
-                "134-1J-2: changelog documents recording timestamp and logger prefix behavior changes");
-            Check(!runtime.Contains("using System.Linq;", StringComparison.Ordinal),
-                "134-1J-4: FoxgloveRuntime no longer carries unused System.Linq import");
+            // 134-1J-2 and 134-1J-4 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static void VerifySerializedSecretsAreNotCommitted()
