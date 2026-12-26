@@ -854,19 +854,19 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BridgeAndSensorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.PointCloudLaserScanAndVirtualLidarNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "2b9516bf056c622861549942359f1550e6bb1a3cb08911478cfb34fa2483dab1"
+          "sha256": "4f383d44d17ca343ad3664bb940154dd7d08386969d232c2453c46d2587b3b14"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BridgeAndSensorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.Ros2CdrWriterGeneratorAndCameraCalibrationNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "2b9516bf056c622861549942359f1550e6bb1a3cb08911478cfb34fa2483dab1"
+          "sha256": "4f383d44d17ca343ad3664bb940154dd7d08386969d232c2453c46d2587b3b14"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BridgeAndSensorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.Ros2BridgePublisherTcpSidecarAndHealthDrawerNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "2b9516bf056c622861549942359f1550e6bb1a3cb08911478cfb34fa2483dab1"
+          "sha256": "4f383d44d17ca343ad3664bb940154dd7d08386969d232c2453c46d2587b3b14"
         }
       ]
     },
@@ -15918,7 +15918,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BridgeAndSensorNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.CameraInfoAndBridgeProviderNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "2b9516bf056c622861549942359f1550e6bb1a3cb08911478cfb34fa2483dab1"
+          "sha256": "4f383d44d17ca343ad3664bb940154dd7d08386969d232c2453c46d2587b3b14"
         }
       ]
     },
