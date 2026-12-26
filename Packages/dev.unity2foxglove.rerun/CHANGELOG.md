@@ -33,9 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - `RerunManager` opens files, Viewers and connections in the background. Play Mode
   no longer waits for the Viewer, and file and live output no longer stop each other.
-- New `RerunManager` components record to `Recordings` in the Unity project.
-  Components from older scenes keep their folder; `Output Path` is converted
-  automatically, and fixed file names now get the start time too.
+- `RerunManager` records to `Recordings` in the Unity project, unless `Recording Directory`
+  names another folder.
 - The automatically opened Viewer stays open after recording stops and is used again.
 - Disabling `RerunManager` stops recording. Enabling it again starts a new file when
   `Record On Start` is on.

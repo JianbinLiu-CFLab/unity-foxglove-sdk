@@ -15,7 +15,8 @@ _FOXGLOVE_SCENE = """        var host = new GameObject("FoxgloveIl2CppHost");
 
 _RERUN_SCENE = """        var host = new GameObject("RerunIl2CppHost");
         var manager = new SerializedObject(host.AddComponent<Unity.RerunSDK.Unity.RerunManager>());
-        manager.FindProperty("_outputPath").stringValue = Environment.GetEnvironmentVariable("RERUN_CAPTURE_PATH");
+        manager.FindProperty("_recordingDirectory").stringValue = Environment.GetEnvironmentVariable("RERUN_CAPTURE_FOLDER");
+        manager.FindProperty("_recordingPrefix").stringValue = "player";
         manager.FindProperty("_outputMode").intValue = (int)Unity.RerunSDK.Core.RerunOutputMode.FileOnly;
         manager.ApplyModifiedPropertiesWithoutUndo();
         host.AddComponent<CapturePlayer>();

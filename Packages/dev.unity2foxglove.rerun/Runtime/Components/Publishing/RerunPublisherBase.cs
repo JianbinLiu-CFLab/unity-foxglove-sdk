@@ -28,8 +28,8 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Entity path in the Rerun recording. Leave empty to derive from GameObject.")]
         protected string _entityPath;
 
-        // Scenes saved before this field existed keep their own rate. Unity calls Reset only for components added in
-        // the Editor, so only those follow the Manager from the start.
+        // A component that a script adds uses the rate that the script sets. Unity calls Reset only for components
+        // added in the Editor, so only those follow the Manager from the start.
         [SerializeField, Tooltip("Follow the Manager's default publish rate, or use the rate of this component.")]
         protected RerunPublishRateSource _publishRateSource = RerunPublishRateSource.OverrideLocal;
 

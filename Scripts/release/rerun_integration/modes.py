@@ -87,7 +87,7 @@ def _build_and_capture_player(
     capture_dir = None
     if mode == "rerun-only":
         capture_dir = Path(tempfile.mkdtemp(prefix=CAPTURE_PREFIX, dir=output))
-        environment["RERUN_CAPTURE_PATH"] = str(capture_dir / "player.rrd")
+        environment["RERUN_CAPTURE_FOLDER"] = str(capture_dir)
     il2cpp_code, _ = run_logged(
         unity_command(unity, project, il2cpp_log, "-executeMethod", "RerunIl2CppValidation.Build"),
         il2cpp_log,
