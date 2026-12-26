@@ -521,6 +521,15 @@
       "head_count": 6,
       "reason": "Migrate 2 coupled Class B check(s) from VerifyNoImplicitWebSocketInputFallback.cs to FoxRunArtifactsScenesAndUnityAssetsContractsTests in Plan 230-P47 to avoid unapprovable Class B semantic drift.",
       "replacement": "FoxRunArtifactsScenesAndUnityAssetsContractsTests (FoxRunMessagePackArtifactsAndCustomInterfaceContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_4Validation.cs",
+      "validation_flag": "--phase163-4",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_4Validation.cs to SessionReplayAndTransportSecurityContractsTests in Plan 230-P48 to avoid unapprovable Class B semantic drift.",
+      "replacement": "SessionReplayAndTransportSecurityContractsTests (TransportSecurityAndCoreRegistryContractsHold)"
     }
   ]
 }

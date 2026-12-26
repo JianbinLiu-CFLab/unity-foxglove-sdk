@@ -18,20 +18,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ProtoChannelDocumentsPerCallSerializationAllocation()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs");
-
-            Assert.Contains("allocates once per call", source, StringComparison.Ordinal);
+            new HarnessToolingEditorAndLongUptimeContractsTests()
+                .BridgeScriptConformanceRunnersAndPackageToolingContractsHold();
         }
 
         [Fact]
         public void Ros2BridgeSampleScriptValidatesUserControlledLaunchValues()
         {
-            var source = TestSources.Text("Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.sh");
-
-            Assert.Contains("PORT must be a number between 1 and 65535.", source, StringComparison.Ordinal);
-            Assert.Contains("10#$PORT", source, StringComparison.Ordinal);
-            Assert.Contains("PAYLOAD_FORMAT must be one of", source, StringComparison.Ordinal);
-            Assert.Contains("cdr-with-encapsulation|cdr-body-only", source, StringComparison.Ordinal);
+            new HarnessToolingEditorAndLongUptimeContractsTests()
+                .BridgeScriptConformanceRunnersAndPackageToolingContractsHold();
         }
 
         private delegate bool ReadRosTime(out int seconds, out uint nanoseconds);
