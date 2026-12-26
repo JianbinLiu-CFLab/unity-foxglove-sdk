@@ -135,6 +135,9 @@ function later() { dropMe(); }";
             const string source = @"
 const quote = /""/;
 context.onRender = () => {
+  if (enabled) /[}]/.test(text);
+  if ((a + b) / c > 0) /}/.test(text);
+  const interval = 1000 / state.maxHz;
   const escaped = text.replace(/}/g, """");
   panel.replaceChildren();
 };
@@ -236,8 +239,11 @@ function later() { dropMe(); }";
         private static System.Collections.Generic.List<(string Text, int Start, int End)> TokenizeTypeScript(string source)
         {
             var tokens = new System.Collections.Generic.List<(string Text, int Start, int End)>();
+            var parenIsCondition = new System.Collections.Generic.Stack<bool>();
             var i = 0;
             var prevCanPrecedeRegex = true;
+            var prevIsConditionKeyword = false;
+            var prevWasDot = false;
             while (i < source.Length)
             {
                 var ch = source[i];
@@ -292,6 +298,8 @@ function later() { dropMe(); }";
                     }
                     tokens.Add((source.Substring(start, i - start), start, i));
                     prevCanPrecedeRegex = false;
+                    prevIsConditionKeyword = false;
+                    prevWasDot = false;
                     continue;
                 }
                 if (ch == '"' || ch == '\'')
@@ -306,6 +314,8 @@ function later() { dropMe(); }";
                     }
                     tokens.Add((source.Substring(start, i - start), start, i));
                     prevCanPrecedeRegex = false;
+                    prevIsConditionKeyword = false;
+                    prevWasDot = false;
                     continue;
                 }
                 if (ch == '`')
@@ -324,6 +334,19 @@ function later() { dropMe(); }";
                         }
                         if (exprDepth > 0)
                         {
+                            if (source[i] == '/' && i + 1 < source.Length && source[i + 1] == '/')
+                            {
+                                i += 2;
+                                while (i < source.Length && source[i] != '\n') i++;
+                                continue;
+                            }
+                            if (source[i] == '/' && i + 1 < source.Length && source[i + 1] == '*')
+                            {
+                                i += 2;
+                                while (i + 1 < source.Length && !(source[i] == '*' && source[i + 1] == '/')) i++;
+                                i = Math.Min(i + 2, source.Length);
+                                continue;
+                            }
                             if (source[i] == '"' || source[i] == '\'')
                             {
                                 var q = source[i++];
@@ -342,6 +365,8 @@ function later() { dropMe(); }";
                     }
                     tokens.Add((source.Substring(start, i - start), start, i));
                     prevCanPrecedeRegex = false;
+                    prevIsConditionKeyword = false;
+                    prevWasDot = false;
                     continue;
                 }
                 if (char.IsLetterOrDigit(ch) || ch == '_' || ch == '$')
@@ -351,11 +376,22 @@ function later() { dropMe(); }";
                         i++;
                     var ident = source.Substring(start, i - start);
                     tokens.Add((ident, start, i));
-                    prevCanPrecedeRegex = ident == "return" || ident == "case" || ident == "throw"
-                        || ident == "typeof" || ident == "void" || ident == "delete"
-                        || ident == "in" || ident == "instanceof" || ident == "of"
-                        || ident == "new" || ident == "yield" || ident == "await"
-                        || ident == "else" || ident == "do";
+                    if (prevWasDot)
+                    {
+                        prevCanPrecedeRegex = false;
+                        prevIsConditionKeyword = false;
+                    }
+                    else
+                    {
+                        prevCanPrecedeRegex = ident == "return" || ident == "case" || ident == "throw"
+                            || ident == "typeof" || ident == "void" || ident == "delete"
+                            || ident == "in" || ident == "instanceof" || ident == "of"
+                            || ident == "new" || ident == "yield" || ident == "await"
+                            || ident == "else" || ident == "do" || ident == "export" || ident == "default";
+                        prevIsConditionKeyword = ident == "if" || ident == "while" || ident == "for" || ident == "with"
+                            || (ident == "await" && prevIsConditionKeyword);
+                    }
+                    prevWasDot = false;
                     continue;
                 }
                 if ((ch == '+' && next == '+') || (ch == '-' && next == '-'))
@@ -363,13 +399,29 @@ function later() { dropMe(); }";
                     tokens.Add((source.Substring(i, 2), i, i + 2));
                     i += 2;
                     prevCanPrecedeRegex = false;
+                    prevIsConditionKeyword = false;
+                    prevWasDot = false;
                     continue;
                 }
                 tokens.Add((ch.ToString(), i, i + 1));
-                prevCanPrecedeRegex = ch == '(' || ch == ',' || ch == '=' || ch == ':' || ch == '?'
-                    || ch == '!' || ch == '[' || ch == '{' || ch == ';' || ch == '&' || ch == '|'
-                    || ch == '^' || ch == '~' || ch == '+' || ch == '-' || ch == '*' || ch == '%'
-                    || ch == '<' || ch == '>';
+                if (ch == '(')
+                {
+                    parenIsCondition.Push(prevIsConditionKeyword);
+                    prevCanPrecedeRegex = true;
+                }
+                else if (ch == ')')
+                {
+                    prevCanPrecedeRegex = parenIsCondition.Count > 0 && parenIsCondition.Pop();
+                }
+                else
+                {
+                    prevCanPrecedeRegex = ch == ',' || ch == '=' || ch == ':' || ch == '?'
+                        || ch == '!' || ch == '[' || ch == '{' || ch == '}' || ch == ';'
+                        || ch == '&' || ch == '|' || ch == '^' || ch == '~' || ch == '+'
+                        || ch == '-' || ch == '*' || ch == '%' || ch == '<' || ch == '>';
+                }
+                prevIsConditionKeyword = false;
+                prevWasDot = ch == '.';
                 i++;
             }
             return tokens;
