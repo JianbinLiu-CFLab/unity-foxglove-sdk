@@ -155,11 +155,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(cameraJpeg.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "CameraJpegPublishOrderPolicy.ShouldPublish");
             var lateUpdate = P48CamFindMethod(cameraMain, "LateUpdate");
-            Assert.Contains(lateUpdate.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                oc => oc.Type.ToString() == "CameraCaptureIdentity"
-                      && oc.ArgumentList != null
-                      && oc.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "captureRenderTexture.width")
-                      && oc.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "captureRenderTexture.height"));
+            var identityCtor = lateUpdate.DescendantNodes()
+                .OfType<ObjectCreationExpressionSyntax>()
+                .Single(oc => oc.Type.ToString() == "CameraCaptureIdentity");
+            Assert.NotNull(identityCtor.ArgumentList);
+            var identityArgs = identityCtor.ArgumentList.Arguments;
+            Assert.Equal(4, identityArgs.Count);
+            Assert.Equal("captureRenderTexture.width", identityArgs[2].Expression.ToString());
+            Assert.Equal("captureRenderTexture.height", identityArgs[3].Expression.ToString());
             Assert.Contains(lateUpdate.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "OnReadbackComplete"
                        && inv.ArgumentList.Arguments.Count == 2
@@ -173,10 +176,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "_jpegPublishPipeline.TryQueueFrame"
                        && inv.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "identity"));
 
-            var workerPipeline = P48CamParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
+            var workerPipelineSource = File.ReadAllText(P48CamResolveFile(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs"));
+            var workerPipeline = CSharpSyntaxTree.ParseText(workerPipelineSource).GetCompilationUnitRoot();
             Assert.Contains(workerPipeline.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "EncodeJpegWorkerLoop");
+            Assert.Empty(P48CamFindForbiddenUnityApiReferences(workerPipelineSource));
+            Assert.NotEmpty(P48CamFindForbiddenUnityApiReferences(
+                "#if UNITY_5_3_OR_NEWER && !UNITY_EDITOR\nclass C { void EncodeJpegWorkerLoop() { var t = new Texture2D(1, 1); } }\n#endif"));
+            Assert.NotEmpty(P48CamFindForbiddenUnityApiReferences(
+                "#if UNITY_EDITOR\nclass C { void EncodeJpegWorkerLoop() { UnityEngine.ImageConversion.EncodeToJPG(null); } }\n#endif"));
 
             var rtCsproj = XDocument.Load(P48CamResolveFile(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
@@ -254,6 +263,166 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Where(v => !string.IsNullOrEmpty(v))
                 .ToHashSet(StringComparer.Ordinal);
             Assert.Contains("Phase163_36Validation.cs", compileIncludes);
+        }
+
+        private static readonly string[][] P48CamUnitySymbolProfiles =
+        {
+            Array.Empty<string>(),
+            new[] { "UNITY_5_3_OR_NEWER" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_LINUX" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_OSX" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_STANDALONE", "UNITY_STANDALONE_WIN" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_STANDALONE", "UNITY_STANDALONE_LINUX" },
+        };
+
+        private static List<string> P48CamFindForbiddenUnityApiReferences(string source)
+        {
+            var seenProfiles = new HashSet<string>(StringComparer.Ordinal);
+            var profiles = new List<string[]>();
+            foreach (var preset in P48CamUnitySymbolProfiles)
+            {
+                var key = string.Join("|", preset.OrderBy(s => s, StringComparer.Ordinal));
+                if (seenProfiles.Add(key))
+                    profiles.Add(preset);
+            }
+
+            foreach (var dynamicSet in P48CamEnumeratePreprocessorSymbolCombinations(source))
+            {
+                var key = string.Join("|", dynamicSet.OrderBy(s => s, StringComparer.Ordinal));
+                if (seenProfiles.Add(key))
+                    profiles.Add(dynamicSet);
+            }
+
+            var hits = new List<string>();
+            foreach (var symbols in profiles)
+            {
+                var options = symbols.Length == 0
+                    ? CSharpParseOptions.Default
+                    : CSharpParseOptions.Default.WithPreprocessorSymbols(symbols);
+                var root = CSharpSyntaxTree.ParseText(source, options).GetCompilationUnitRoot();
+                foreach (var id in root.DescendantNodes().OfType<IdentifierNameSyntax>())
+                {
+                    var name = id.Identifier.ValueText;
+                    if (name == "Texture2D" || name == "ImageConversion" || name == "UnityEngine")
+                        hits.Add(name);
+                }
+            }
+
+            return hits;
+        }
+
+        private static List<string[]> P48CamEnumeratePreprocessorSymbolCombinations(string source)
+        {
+            const int maxExactSymbols = 8;
+            const int maxComponentSymbols = 12;
+
+            var initialRoot = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var blocks = new List<HashSet<string>>();
+            HashSet<string> currentBlock = null;
+            var depth = 0;
+
+            static void CollectSymbols(ExpressionSyntax condition, HashSet<string> target)
+            {
+                if (condition == null)
+                    return;
+                foreach (var id in condition.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
+                {
+                    var name = id.Identifier.ValueText;
+                    if (!string.Equals(name, "true", StringComparison.Ordinal)
+                        && !string.Equals(name, "false", StringComparison.Ordinal))
+                        target.Add(name);
+                }
+            }
+
+            foreach (var trivia in initialRoot.DescendantTrivia(descendIntoTrivia: true))
+            {
+                var structure = trivia.GetStructure();
+                if (structure is IfDirectiveTriviaSyntax ifDir)
+                {
+                    if (depth == 0)
+                        currentBlock = new HashSet<string>(StringComparer.Ordinal);
+                    depth++;
+                    CollectSymbols(ifDir.Condition, currentBlock);
+                }
+                else if (structure is ElifDirectiveTriviaSyntax elifDir)
+                {
+                    currentBlock ??= new HashSet<string>(StringComparer.Ordinal);
+                    CollectSymbols(elifDir.Condition, currentBlock);
+                }
+                else if (structure is EndIfDirectiveTriviaSyntax)
+                {
+                    if (depth > 0)
+                        depth--;
+                    if (depth == 0 && currentBlock != null)
+                    {
+                        if (currentBlock.Count > 0)
+                            blocks.Add(currentBlock);
+                        currentBlock = null;
+                    }
+                }
+            }
+
+            if (currentBlock != null && currentBlock.Count > 0)
+                blocks.Add(currentBlock);
+
+            var allSymbols = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var block in blocks)
+                allSymbols.UnionWith(block);
+
+            if (allSymbols.Count == 0)
+                return new List<string[]> { Array.Empty<string>() };
+
+            var components = new List<string[]>();
+            if (allSymbols.Count <= maxExactSymbols)
+            {
+                components.Add(allSymbols.OrderBy(s => s, StringComparer.Ordinal).ToArray());
+            }
+            else
+            {
+                var merged = new List<HashSet<string>>();
+                foreach (var block in blocks)
+                {
+                    var combined = new HashSet<string>(block, StringComparer.Ordinal);
+                    for (var i = merged.Count - 1; i >= 0; i--)
+                    {
+                        if (merged[i].Overlaps(combined))
+                        {
+                            combined.UnionWith(merged[i]);
+                            merged.RemoveAt(i);
+                        }
+                    }
+                    merged.Add(combined);
+                }
+
+                foreach (var comp in merged)
+                {
+                    if (comp.Count > maxComponentSymbols)
+                        throw new InvalidOperationException("Preprocessor symbol count exceeds cap: " + comp.Count);
+                    components.Add(comp.OrderBy(s => s, StringComparer.Ordinal).ToArray());
+                }
+            }
+
+            var maxCombinations = components.Max(c => 1 << c.Length);
+            var result = new List<string[]>(maxCombinations);
+            var active = new List<string>();
+            for (var index = 0; index < maxCombinations; index++)
+            {
+                active.Clear();
+                foreach (var comp in components)
+                {
+                    var mask = index & ((1 << comp.Length) - 1);
+                    for (var bit = 0; bit < comp.Length; bit++)
+                    {
+                        if ((mask & (1 << bit)) != 0)
+                            active.Add(comp[bit]);
+                    }
+                }
+                result.Add(active.Count == 0 ? Array.Empty<string>() : active.ToArray());
+            }
+
+            return result;
         }
 
         private sealed class P48CamYamlDoc

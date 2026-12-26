@@ -8,9 +8,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -246,10 +251,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var sendQueue = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
             Assert.Contains(sendQueue.Usings, u => u.Name.ToString() == "System.Diagnostics");
             var waitUntilEmpty = P48SesFindMethod(new[] { sendQueue }, "WaitUntilEmpty");
-            Assert.Contains(waitUntilEmpty.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "Stopwatch.GetTimestamp");
+            Assert.True(
+                waitUntilEmpty.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Count(inv => inv.Expression.ToString() == "Stopwatch.GetTimestamp") >= 2);
+            Assert.Contains(waitUntilEmpty.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+                m => m.ToString() == "Stopwatch.Frequency");
+            Assert.DoesNotContain(waitUntilEmpty.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+                m => m.ToString() == "DateTime.UtcNow" || m.ToString() == "DateTime.Now");
 
             var certDist = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
+            var certConstFields = certDist.DescendantNodes().OfType<FieldDeclarationSyntax>()
+                .Where(f => f.Modifiers.Any(SyntaxKind.ConstKeyword))
+                .SelectMany(f => f.Declaration.Variables)
+                .ToDictionary(v => v.Identifier.ValueText, v => v.Initializer?.Value.ToString(), StringComparer.Ordinal);
+            Assert.Equal("4096", certConstFields["MaxRequestLineBytes"]);
+            Assert.Equal("1024 * 1024", certConstFields["MaxCertificateFileBytes"]);
             var handleClient = P48SesFindMethod(new[] { certDist }, "HandleClient");
             Assert.Contains(handleClient.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "ct.ThrowIfCancellationRequested");
@@ -279,6 +295,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.Left.ToString() == "_acceptLoopTask"
                      && a.Right is InvocationExpressionSyntax inv
                      && inv.Expression.ToString() == "Task.Run");
+            var startReadLimitCalls = start.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Where(inv => inv.Expression.ToString() == "ReadFileWithinLimit"
+                              && inv.ArgumentList.Arguments.Count == 2
+                              && inv.ArgumentList.Arguments[1].Expression.ToString() == "MaxCertificateFileBytes")
+                .ToList();
+            Assert.Contains(startReadLimitCalls, inv => inv.ArgumentList.Arguments[0].Expression.ToString() == "_rootCaPath");
+            Assert.Contains(startReadLimitCalls, inv => inv.ArgumentList.Arguments[0].Expression.ToString() == "_rootCaPemPath");
+            Assert.DoesNotContain(start.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "File.ReadAllBytes");
             var stop = P48SesFindMethod(new[] { certDist }, "Stop");
             Assert.Contains(stop.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "StopNoLock");
@@ -297,12 +322,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Single(m => m.Identifier.ValueText == "ReadLine");
             Assert.True(readLine.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Count(inv => inv.Expression.ToString() == "stream.ReadByte") >= 2);
+            Assert.Contains(readLine.DescendantNodes().OfType<ForStatementSyntax>(),
+                fs => fs.Condition is BinaryExpressionSyntax cond
+                      && cond.IsKind(SyntaxKind.LessThanExpression)
+                      && cond.Left.ToString() == "count"
+                      && cond.Right.ToString() == "maxBytes");
             Assert.Contains(readLine.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.LessThanExpression)
                      && b.Left.ToString() == "count + 1"
                      && b.Right.ToString() == "maxBytes");
             Assert.Contains(readLine.DescendantNodes().OfType<ThrowStatementSyntax>(),
                 th => th.Expression is ObjectCreationExpressionSyntax oc && oc.Type.ToString() == "InvalidDataException");
+
+            P48SesVerifyHttpLineAndCertificateSizeBehavior();
 
             var tlsOptions = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveTlsOptions.cs");
             Assert.Contains(tlsOptions.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
@@ -367,6 +399,85 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && inv.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax flagLit
                        && flagLit.Token.ValueText == "--phase163-4"
                        && inv.ArgumentList.Arguments[2].Expression.ToString() == "Phase163_4Validation.Validate");
+        }
+
+        private static void P48SesVerifyHttpLineAndCertificateSizeBehavior()
+        {
+            var exactMaxLine = new string('A', 4094);
+            using (var exactStream = new MemoryStream(Encoding.ASCII.GetBytes(exactMaxLine + "\r\n")))
+                Assert.Equal(exactMaxLine, HttpRequestSyntax.ReadLine(exactStream, 4096));
+
+            using (var crAtCapStream = new MemoryStream(Encoding.ASCII.GetBytes(new string('A', 4095) + "\r\n")))
+                Assert.Throws<InvalidDataException>(() => HttpRequestSyntax.ReadLine(crAtCapStream, 4096));
+
+            using (var overlongStream = new MemoryStream(Encoding.ASCII.GetBytes(new string('A', 4097) + "\r\n")))
+                Assert.Throws<InvalidDataException>(() => HttpRequestSyntax.ReadLine(overlongStream, 4096));
+
+            var certPath = Path.GetTempFileName();
+            var oversizedCertPath = Path.GetTempFileName();
+            try
+            {
+                File.WriteAllText(certPath, "p48-cert-ok", Encoding.ASCII);
+                File.WriteAllBytes(oversizedCertPath, new byte[(1024 * 1024) + 1]);
+
+                using (var oversizedDist = new FoxgloveCertificateDistributor(oversizedCertPath))
+                {
+                    Assert.Throws<InvalidOperationException>(() => oversizedDist.Start("127.0.0.1", 0));
+                    Assert.False(oversizedDist.IsRunning);
+                }
+
+                using var distributor = new FoxgloveCertificateDistributor(certPath, oversizedCertPath, clientIoTimeoutMs: 5000);
+                distributor.Start("127.0.0.1", 0);
+                var listenerField = typeof(FoxgloveCertificateDistributor).GetField("_listener", BindingFlags.Instance | BindingFlags.NonPublic);
+                var listener = Assert.IsType<TcpListener>(listenerField?.GetValue(distributor));
+                var endpoint = Assert.IsType<IPEndPoint>(listener.LocalEndpoint);
+
+                var validResp = P48SesSendRawHttp(endpoint, "GET /rootCA.crt HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
+                Assert.EndsWith("\r\n\r\np48-cert-ok", validResp, StringComparison.Ordinal);
+
+                var exactBoundaryHeader = "X-Pad: " + new string('b', 4094 - 7);
+                var boundaryResp = P48SesSendRawHttp(endpoint, "GET /rootCA.crt HTTP/1.1\r\nHost: localhost\r\n" + exactBoundaryHeader + "\r\nConnection: close\r\n\r\n");
+                Assert.EndsWith("\r\n\r\np48-cert-ok", boundaryResp, StringComparison.Ordinal);
+
+                var overlongRequestLine = "GET /" + new string('a', 4090) + " HTTP/1.1\r\nHost: localhost\r\n\r\n";
+                var overlongReqResp = P48SesSendRawHttp(endpoint, overlongRequestLine);
+                Assert.DoesNotContain("p48-cert-ok", overlongReqResp, StringComparison.Ordinal);
+
+                var overlongHeader = "X-Pad: " + new string('c', 4090);
+                var overlongHdrResp = P48SesSendRawHttp(endpoint, "GET /rootCA.crt HTTP/1.1\r\nHost: localhost\r\n" + overlongHeader + "\r\n\r\n");
+                Assert.DoesNotContain("p48-cert-ok", overlongHdrResp, StringComparison.Ordinal);
+
+                var oversizedPemResp = P48SesSendRawHttp(endpoint, "GET /rootCA.pem HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
+                Assert.DoesNotContain("HTTP/1.1 200", oversizedPemResp, StringComparison.Ordinal);
+            }
+            finally
+            {
+                if (File.Exists(certPath)) File.Delete(certPath);
+                if (File.Exists(oversizedCertPath)) File.Delete(oversizedCertPath);
+            }
+        }
+
+        private static string P48SesSendRawHttp(IPEndPoint endpoint, string rawRequest)
+        {
+            using var client = new TcpClient();
+            client.Connect(endpoint.Address, endpoint.Port);
+            using var stream = client.GetStream();
+            stream.ReadTimeout = 5000;
+            stream.WriteTimeout = 5000;
+            var payload = Encoding.ASCII.GetBytes(rawRequest);
+            stream.Write(payload, 0, payload.Length);
+            using var response = new MemoryStream();
+            var buffer = new byte[1024];
+            try
+            {
+                int read;
+                while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+                    response.Write(buffer, 0, read);
+            }
+            catch (IOException)
+            {
+            }
+            return Encoding.UTF8.GetString(response.ToArray());
         }
 
         private static MethodDeclarationSyntax P48SesFindMethod(
