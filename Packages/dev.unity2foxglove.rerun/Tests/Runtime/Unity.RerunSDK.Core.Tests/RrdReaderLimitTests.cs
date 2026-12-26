@@ -250,11 +250,17 @@ public class RrdReaderLimitTests
         var days = new ListArray.Builder(Date32Type.Default);
         days.Append();
         ((Date32Array.Builder)days.ValueBuilder).Append(new DateTime(2026, 1, 3)).Append(new DateTime(2026, 1, 4));
+        var names = new ListArray.Builder(StringType.Default);
+        names.Append();
+        ((StringArray.Builder)names.ValueBuilder).Append("left").Append("right");
         var file = FileWithColumns(
-            ("Custom:day", new Date32Array.Builder().Append(new DateTime(2026, 1, 2)).Build()), ("Custom:days", days.Build()));
+            ("Custom:day", new Date32Array.Builder().Append(new DateTime(2026, 1, 2)).Build()), ("Custom:days", days.Build()),
+            ("Custom:nothing", new NullArray(1)),
+            ("Custom:side", new DictionaryArray(new DictionaryType(Int32Type.Default, new ListType(StringType.Default), false),
+                new Int32Array.Builder().Append(0).Build(), names.Build())));
 
         var chunk = Assert.Single(StreamedChunks(file));
-        Assert.Equal(new[] { "Custom:day", "Custom:days" }, chunk.UnsupportedColumns);
+        Assert.Equal(new[] { "Custom:day", "Custom:days", "Custom:nothing", "Custom:side" }, chunk.UnsupportedColumns);
         Assert.Equal("[[1.5]]", TextOf(Assert.Single(chunk.Columns).Values));
         Assert.Equal(3, Assert.Single(chunk.Timelines).Values[0]);
     }
@@ -284,7 +290,7 @@ public class RrdReaderLimitTests
         Assert.Single(StreamedChunks(FileWithColumns(("x", DeepList(20)))));
     }
 
-    public static TheoryData<string> WrongTables => new() { "first offset", "order of offsets", "last offset", "buffer size", "null flags", "fixed lists", "row count", "depth" };
+    public static TheoryData<string> WrongTables => new() { "first offset", "order of offsets", "last offset", "buffer size", "null flags", "null count", "binary width", "fixed lists", "row count", "depth" };
 
     [Theory]
     [MemberData(nameof(WrongTables))]
@@ -297,6 +303,9 @@ public class RrdReaderLimitTests
             "last offset" => NumberList(new[] { 0, 3 }, 2),
             "buffer size" => NumberList(new[] { 0, 100 }, 100),
             "null flags" => NumberList(new[] { 0, 2 }, 2, nullCount: 1),
+            "null count" => ArrayOf(Int32Type.Default, 1, 1, new[] { BufferOf((byte)1), BufferOf(7) }),
+            // Eight times this width has more than 32 bits, and the lower ones look like a single byte.
+            "binary width" => ArrayOf(new FixedSizeBinaryType((1 << 29) + 1), 1, 0, new[] { ArrowBuffer.Empty, BufferOf(7, 8) }),
             "fixed lists" => ArrayOf(new FixedSizeListType(Int32Type.Default, 3), 1, 0, new[] { ArrowBuffer.Empty },
                 new ArrayData(Int32Type.Default, 2, 0, 0, new[] { ArrowBuffer.Empty, BufferOf(7, 8) })),
             "row count" => new Int32Array.Builder().Append(1).Append(2).Build(),

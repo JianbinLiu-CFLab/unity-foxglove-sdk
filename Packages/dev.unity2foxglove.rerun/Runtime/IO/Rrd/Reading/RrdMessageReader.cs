@@ -45,7 +45,6 @@ namespace Unity.RerunSDK.IO.Rrd
     {
         private const string ColumnsVersion = "0.1.3";
         private const ulong LastMessageKind = 3;
-        private const int MaximumFooterEntries = 64;
 
         private readonly Stream _file;
         private readonly RrdReadOptions _options;
@@ -56,8 +55,16 @@ namespace Unity.RerunSDK.IO.Rrd
         {
             _file = file;
             _options = options ?? new RrdReadOptions();
-            if (!StartsWithFileMark(0, out _)) throw new InvalidDataException("The file is not a Rerun recording.");
-            ReadFileHeader();
+            try
+            {
+                if (!StartsWithFileMark(0, out _)) throw new InvalidDataException("The file is not a Rerun recording.");
+                ReadFileHeader();
+            }
+            catch
+            {
+                file.Dispose();
+                throw;
+            }
         }
 
         internal RrdReadOptions Options => _options;
@@ -262,7 +269,7 @@ namespace Unity.RerunSDK.IO.Rrd
         /// <summary>Skips the entries that point to the index. They follow the end message without a message header.</summary>
         private void SkipFooter(bool hasIndex)
         {
-            for (var entries = 1; entries <= MaximumFooterEntries; entries++)
+            for (var entries = 1; entries <= RrdFileIndex.MaximumEntries; entries++)
             {
                 var tail = _position + entries * RrdFileIndex.EntrySize;
                 if (Length - tail < RrdConstants.StreamFooterStaticPartSize) break;
