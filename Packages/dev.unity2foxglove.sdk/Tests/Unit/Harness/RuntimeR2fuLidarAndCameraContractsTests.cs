@@ -1,0 +1,466 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/Harness
+// Purpose: Zero-row Roslyn AST, Python AST, Markdown, and registry contracts for Plan 233-B3 (Phases 132, 134-1/2/18/20/21, 138L).
+
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.UnitTests.Harness
+{
+    /// <summary>
+    /// Verifies Plan 233-B3 contracts covering Phase132 ROS2 standard message expansion,
+    /// Phase134 hardening boundaries and docs/ledgers, and Phase138L PointCloud2 native bridge boundaries.
+    /// </summary>
+    [Trait("Domain", "Harness")]
+    public sealed class RuntimeR2fuLidarAndCameraContractsTests
+    {
+        /// <summary>
+        /// Verifies Phase132 Python acceptance helper AST, sample README guidance, and registry wiring.
+        /// </summary>
+        [Fact]
+        public void Phase132StandardMessagesScriptDocsAndRegistryContractsHold()
+        {
+            var pyReport = B3RunPythonReport(
+                "import ast, json, pathlib, sys\n"
+                + "root = pathlib.Path(sys.argv[1])\n"
+                + "files = [root / 'Scripts/smoke/ros2/phase132_standard_messages_acceptance.py'] + sorted((root / 'Scripts/smoke/ros2/phase132_standard_messages_acceptance').rglob('*.py'))\n"
+                + "bad_calls = []\n"
+                + "for p in files:\n"
+                + "    tree = ast.parse(p.read_text(encoding='utf-8'), filename=str(p))\n"
+                + "    for node in ast.walk(tree):\n"
+                + "        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == 'run':\n"
+                + "            if isinstance(node.func.value, ast.Name) and node.func.value.id == 'subprocess' and node.args:\n"
+                + "                arg0 = node.args[0]\n"
+                + "                if isinstance(arg0, (ast.List, ast.Tuple)) and arg0.elts:\n"
+                + "                    first = arg0.elts[0]\n"
+                + "                    if isinstance(first, ast.Constant) and first.value == 'ros2':\n"
+                + "                        bad_calls.append(str(p))\n"
+                + "print(json.dumps({'files_checked': len(files), 'no_bare_subprocess_ros2': len(bad_calls) == 0}))\n");
+            Assert.Contains("\"no_bare_subprocess_ros2\": true", pyReport, StringComparison.Ordinal);
+
+            var readme = MarkdownContractDocument.LoadRepositoryFile(
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/README.md");
+            var readmeLines = B3R1AllDocLines(readme);
+            foreach (var expected in new[]
+            {
+                "python Scripts\\smoke\\ros2\\phase132_standard_messages_acceptance.py",
+                "--ros2-root ros2-windows\\ros2_jazzy",
+                "ros2-script.py",
+                "launches RViz2 by default",
+                "--no-launch-rviz",
+                "python Scripts\\smoke\\ros2\\launch_phase132_rviz2.py",
+                "Use bare ROS2 commands only after",
+                "R2FU default QoS",
+                "does not claim ROS2 `sensor_data` QoS profile parity",
+                "best-effort sensor subscribers",
+                "RViz2 Image displays",
+                "does not publish `/tf`",
+                "Fixed Frame to the message frame",
+                "external TF tree",
+                "No transform",
+                "can collide with Nav2, real drivers, or other samples",
+                "Production projects should namespace",
+                "/unity/odom",
+                "/unity/camera/image_raw",
+                "synthetic constant WGS84",
+                "not real geolocation",
+                "does not convert Unity world coordinates",
+                "width = 32",
+                "height = 24",
+                "step = width * 3",
+                "data.Length = height * step",
+            })
+            {
+                B3R1AssertContainsLine(readmeLines, expected, StringComparison.Ordinal);
+            }
+
+            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
+            var p132 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase132");
+            Assert.Equal("Ci", p132.Kind);
+            Assert.Equal("Phase132Validation.Validate", p132.TargetMethodExpression);
+        }
+
+        /// <summary>
+        /// Verifies Phase134-1, Phase134-2, Phase134-18, Phase134-20, and Phase134-21 code boundaries,
+        /// release ledgers, provenance hashes, and documentation contracts.
+        /// </summary>
+        [Fact]
+        public void Phase134HardeningBoundariesLedgerAndDocsContractsHold()
+        {
+            var shippedRows = B3R1LoadAnalyzerReleaseRows(
+                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
+            Assert.Contains(shippedRows, row =>
+                string.Equals(row.RuleId, "FOXRUN008", StringComparison.Ordinal)
+                && string.Equals(row.Category, "FoxRun", StringComparison.Ordinal)
+                && string.Equals(row.Severity, "Error", StringComparison.Ordinal));
+
+            var schemaInfoWriterRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
+            foreach (var root in schemaInfoWriterRoots)
+            {
+                var zeroLiteralReturns = root.DescendantNodes()
+                    .OfType<ReturnStatementSyntax>()
+                    .Where(r => r.Expression is LiteralExpressionSyntax lit
+                                && lit.IsKind(SyntaxKind.StringLiteralExpression)
+                                && string.Equals(lit.Token.ValueText, "0f", StringComparison.Ordinal))
+                    .ToArray();
+                Assert.Empty(zeroLiteralReturns);
+            }
+
+            var managerRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            foreach (var root in managerRoots)
+            {
+                var unboundedQueues = root.DescendantNodes()
+                    .OfType<GenericNameSyntax>()
+                    .Where(g => string.Equals(g.Identifier.ValueText, "ConcurrentQueue", StringComparison.Ordinal)
+                                && g.TypeArgumentList.Arguments.Count == 1
+                                && string.Equals(g.TypeArgumentList.Arguments[0].ToString(), "ClientEvent", StringComparison.Ordinal))
+                    .ToArray();
+                Assert.Empty(unboundedQueues);
+            }
+
+            var warningStateRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/WarningDebounceState.cs");
+            B3R1AssertNoSymbolOrLiteralContaining(warningStateRoots, "Ros2Bridge", StringComparison.Ordinal);
+            B3R1AssertNoSymbolOrLiteralContaining(warningStateRoots, "ROS2", StringComparison.Ordinal);
+
+            var runtimeRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
+            RoslynNegativeContractAssert.AssertNoUsingDirective(runtimeRoots, "System.Linq");
+
+            var changelog = MarkdownContractDocument.LoadRepositoryFile("CHANGELOG.md");
+            var changelogLines = B3R1AllDocLines(changelog);
+            B3R1AssertContainsLine(changelogLines, "yyyyMMdd_HHmmss_fffffffZ", StringComparison.Ordinal);
+            B3R1AssertContainsLine(changelogLines, "yyyyMMdd_HHmmss.mcap", StringComparison.Ordinal);
+            B3R1AssertContainsLine(changelogLines, "[Foxglove][Warning]", StringComparison.Ordinal);
+
+            var certGenRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
+            RoslynNegativeContractAssert.AssertNoInvocation(certGenRoots, "ReadToEnd",
+                call => call.Expression is MemberAccessExpressionSyntax ma
+                        && (ma.Expression.ToString().EndsWith("StandardOutput", StringComparison.Ordinal)
+                            || ma.Expression.ToString().EndsWith("StandardError", StringComparison.Ordinal)));
+
+            var openH264Readme = MarkdownContractDocument.LoadRepositoryFile("Scripts/native/openh264_probe/README.md");
+            var openH264ReadmeLines = B3R1AllDocLines(openH264Readme);
+            B3R1AssertContainsLine(openH264ReadmeLines,
+                @"Packages\dev.unity2foxglove.sdk\Editor\Native\OpenH264\v2.6.0\include\wels",
+                StringComparison.Ordinal);
+            B3R1AssertContainsLine(openH264ReadmeLines, "non-Windows", StringComparison.Ordinal);
+            B3R1AssertContainsLine(openH264ReadmeLines, "OpenH264 2.6.0", StringComparison.Ordinal);
+
+            var provenanceDoc = MarkdownContractDocument.LoadRepositoryFile(
+                "Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/v2.6.0/HEADER_PROVENANCE.md");
+            var provenanceLines = B3R1AllDocLines(provenanceDoc);
+            B3R1AssertContainsLine(provenanceLines,
+                "21f29b20c24f7c7946f2e243d0bc2532fb3542f6c28af338209477e70d9036c9",
+                StringComparison.Ordinal);
+            B3R1AssertContainsLine(provenanceLines,
+                "9a241e20b7c9221a5786cccd9eae3afed91afba3525b5b9b16c2101976516f94",
+                StringComparison.Ordinal);
+
+            var schemaSettingsRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
+            RoslynNegativeContractAssert.AssertNoInvocation(schemaSettingsRoots, "ApplyModifiedPropertiesWithoutUndo");
+
+            var r2fuReadme = MarkdownContractDocument.LoadRepositoryFile(
+                "Packages/dev.unity2foxglove.ros2forunity/README.md");
+            var r2fuReadmeLines = B3R1AllDocLines(r2fuReadme);
+            B3R1AssertContainsLine(r2fuReadmeLines, "manifest.json", StringComparison.Ordinal);
+            B3R1AssertContainsLine(r2fuReadmeLines, "Standalone build target", StringComparison.Ordinal);
+            B3R1AssertContainsLine(r2fuReadmeLines, "external source-only adapter samples", StringComparison.Ordinal);
+            B3R1AssertContainsLine(r2fuReadmeLines, "Per-distro runtime symbols are not compile gates", StringComparison.Ordinal);
+
+            var assetRegistryRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
+            RoslynNegativeContractAssert.AssertNoInvocation(assetRegistryRoots, "ReadAllBytes",
+                call => call.Expression is MemberAccessExpressionSyntax ma
+                        && string.Equals(ma.Expression.ToString(), "File", StringComparison.Ordinal));
+
+            var serviceRegistryRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
+            foreach (var root in serviceRegistryRoots)
+            {
+                var splitRegisterCalls = root.DescendantNodes()
+                    .OfType<VariableDeclaratorSyntax>()
+                    .Where(v => string.Equals(v.Identifier.ValueText, "id", StringComparison.Ordinal)
+                                && v.Initializer != null
+                                && v.Initializer.Value is InvocationExpressionSyntax inv
+                                && string.Equals(inv.Expression.ToString(), "Register", StringComparison.Ordinal)
+                                && inv.ArgumentList.Arguments.Count == 1
+                                && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "descriptor", StringComparison.Ordinal))
+                    .ToArray();
+                Assert.Empty(splitRegisterCalls);
+            }
+
+            var architectureDoc = MarkdownContractDocument.LoadRepositoryFile(
+                "Packages/dev.unity2foxglove.sdk/Documentation~/en/10_Architecture.md");
+            var architectureLines = B3R1AllDocLines(architectureDoc);
+            B3R1AssertContainsLine(architectureLines, "all-or-nothing", StringComparison.OrdinalIgnoreCase);
+            B3R1AssertContainsLine(architectureLines, "subscribe", StringComparison.OrdinalIgnoreCase);
+            B3R1AssertContainsLine(architectureLines, "client advertise", StringComparison.OrdinalIgnoreCase);
+            B3R1AssertContainsLine(architectureLines, "budget", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Verifies Phase138L PointCloud2 bridge/publisher AST boundaries, README documentation, and registry wiring.
+        /// </summary>
+        [Fact]
+        public void Phase138LPointCloudBridgeDocsAndRegistryContractsHold()
+        {
+            var bridgeRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
+            B3R1AssertNoSymbolOrLiteralContaining(bridgeRoots, "Phase138VirtualLidarPointCloud2Smoke", StringComparison.Ordinal);
+
+            var publisherRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            B3R1AssertNoSymbolOrLiteralContaining(publisherRoots, "tf2_msgs", StringComparison.Ordinal);
+            B3R1AssertNoSymbolOrLiteralContaining(publisherRoots, "EnsurePackedPointCloudTfAnchorInitialized", StringComparison.Ordinal);
+
+            var builderRoots = B3R1ParseWithPartials(
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs");
+            foreach (var root in builderRoots)
+            {
+                var frameBuildOverloads = root.DescendantNodes()
+                    .OfType<MethodDeclarationSyntax>()
+                    .Where(m => string.Equals(m.Identifier.ValueText, "Build", StringComparison.Ordinal)
+                                && m.ParameterList.Parameters.Count > 0
+                                && string.Equals(m.ParameterList.Parameters[0].Type?.ToString(), "PointCloudFrame", StringComparison.Ordinal))
+                    .ToArray();
+                Assert.Empty(frameBuildOverloads);
+            }
+
+            var r2fuReadme = MarkdownContractDocument.LoadRepositoryFile(
+                "Packages/dev.unity2foxglove.ros2forunity/README.md");
+            var r2fuLines = B3R1AllDocLines(r2fuReadme);
+            foreach (var token in new[]
+            {
+                "No extra smoke component is required",
+                "Publish PointCloud2 TF Anchor",
+                "Enable it only as an RViz fallback",
+                "/tf",
+                "ros2 topic info /points",
+                "ros2 topic hz /points",
+                "ros2 topic bw /points",
+                "ros2 topic echo /points --once",
+            })
+            {
+                B3R1AssertContainsLine(r2fuLines, token, StringComparison.Ordinal);
+            }
+
+            var sampleReadme = MarkdownContractDocument.LoadRepositoryFile(
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Virtual LiDAR PointCloud2 Digital Twin/README.md");
+            var sampleLines = B3R1AllDocLines(sampleReadme);
+            foreach (var token in new[]
+            {
+                "not required for the product path",
+                "FoxgloveManager",
+                "PointCloud2 Native",
+                "Publish PointCloud2 TF Anchor",
+                "Enable it only as an RViz fallback",
+                "/points",
+            })
+            {
+                B3R1AssertContainsLine(sampleLines, token, StringComparison.Ordinal);
+            }
+
+            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
+            var p138l = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138l");
+            Assert.Equal("Ci", p138l.Kind);
+            Assert.Equal("Phase138LValidation.Validate", p138l.TargetMethodExpression);
+        }
+
+        private static IReadOnlyList<CompilationUnitSyntax> B3R1ParseWithPartials(string primaryRelativePath)
+        {
+            var rootDir = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            var primaryFull = RoslynNegativeContractAssert.ResolveRepositoryFile(primaryRelativePath);
+            var files = new List<string> { primaryRelativePath };
+            var dir = Path.GetDirectoryName(primaryFull);
+            var stem = Path.GetFileNameWithoutExtension(primaryFull);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                foreach (var sibling in Directory.GetFiles(dir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                    .OrderBy(p => p, StringComparer.Ordinal))
+                {
+                    var rel = Path.GetRelativePath(rootDir, sibling).Replace('\\', '/');
+                    if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
+                        files.Add(rel);
+                }
+
+                var decomposedDir = Path.Combine(dir, "Decomposed", stem);
+                if (Directory.Exists(decomposedDir))
+                {
+                    foreach (var part in Directory.GetFiles(decomposedDir, "*.cs", SearchOption.AllDirectories)
+                        .OrderBy(p => p, StringComparer.Ordinal))
+                    {
+                        var rel = Path.GetRelativePath(rootDir, part).Replace('\\', '/');
+                        if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
+                            files.Add(rel);
+                    }
+                }
+            }
+
+            var roots = new List<CompilationUnitSyntax>();
+            foreach (var file in files)
+                roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file));
+            return roots;
+        }
+
+        private static void B3R1AssertNoSymbolOrLiteralContaining(
+            IReadOnlyList<CompilationUnitSyntax> roots,
+            string fragment,
+            StringComparison comparison)
+        {
+            foreach (var root in roots)
+            {
+                var identHit = root.DescendantTokens()
+                    .FirstOrDefault(t => t.IsKind(SyntaxKind.IdentifierToken)
+                                         && t.ValueText.IndexOf(fragment, comparison) >= 0);
+                Assert.True(identHit == default,
+                    "Forbidden identifier containing '" + fragment + "' found: " + identHit.ValueText);
+
+                var literalHit = root.DescendantNodes()
+                    .OfType<LiteralExpressionSyntax>()
+                    .FirstOrDefault(l => l.IsKind(SyntaxKind.StringLiteralExpression)
+                                         && l.Token.ValueText.IndexOf(fragment, comparison) >= 0);
+                Assert.Null(literalHit);
+
+                var interpHit = root.DescendantNodes()
+                    .OfType<InterpolatedStringTextSyntax>()
+                    .FirstOrDefault(t => t.TextToken.ValueText.IndexOf(fragment, comparison) >= 0);
+                Assert.Null(interpHit);
+            }
+        }
+
+        private static IReadOnlyList<string> B3R1AllDocLines(MarkdownContractDocument doc)
+        {
+            var all = new List<string>(doc.ProseLines.Count + doc.CodeBlocks.Sum(b => b.Lines.Count));
+            all.AddRange(doc.ProseLines);
+            foreach (var block in doc.CodeBlocks)
+                all.AddRange(block.Lines);
+            return all;
+        }
+
+        private static void B3R1AssertContainsLine(
+            IReadOnlyList<string> lines,
+            string expectedFragment,
+            StringComparison comparison)
+        {
+            Assert.Contains(lines, l => l.IndexOf(expectedFragment, comparison) >= 0);
+        }
+
+        private static IReadOnlyList<(string RuleId, string Category, string Severity, string Notes)> B3R1LoadAnalyzerReleaseRows(
+            string relativePath)
+        {
+            var doc = MarkdownContractDocument.LoadRepositoryFile(relativePath);
+            var rows = new List<(string RuleId, string Category, string Severity, string Notes)>();
+            foreach (var line in doc.ProseLines)
+            {
+                var parts = line.Split('|');
+                if (parts.Length < 4)
+                    continue;
+                var ruleId = parts[0].Trim();
+                var category = parts[1].Trim();
+                var severity = parts[2].Trim();
+                var notes = parts[3].Trim();
+                if (string.IsNullOrEmpty(ruleId)
+                    || string.Equals(ruleId, "Rule ID", StringComparison.OrdinalIgnoreCase)
+                    || ruleId.All(ch => ch == '-' || ch == ' '))
+                {
+                    continue;
+                }
+                rows.Add((ruleId, category, severity, notes));
+            }
+            return rows;
+        }
+
+        internal static string B3RunPythonReport(string script, int timeoutMs = 30000)
+        {
+            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            var pythonExe = B3LocatePythonExecutable();
+            var psi = new ProcessStartInfo
+            {
+                FileName = pythonExe,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            psi.ArgumentList.Add("-I");
+            psi.ArgumentList.Add("-B");
+            psi.ArgumentList.Add("-c");
+            psi.ArgumentList.Add(script);
+            psi.ArgumentList.Add(repoRoot);
+            using (var proc = Process.Start(psi))
+            {
+                if (proc == null)
+                    throw new InvalidOperationException("Failed to start Python interpreter for probe.");
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                var stderrTask = proc.StandardError.ReadToEndAsync();
+                if (!proc.WaitForExit(timeoutMs))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python probe timed out after " + timeoutMs + " ms.");
+                }
+                var stdout = stdoutTask.GetAwaiter().GetResult();
+                var stderr = stderrTask.GetAwaiter().GetResult();
+                if (proc.ExitCode != 0)
+                    throw new InvalidOperationException("Python probe failed (exit " + proc.ExitCode + "): " + stderr + "\n" + stdout);
+                return stdout;
+            }
+        }
+
+        private static string B3LocatePythonExecutable()
+        {
+            var candidates = OperatingSystem.IsWindows()
+                ? new[] { "python", "python3" }
+                : new[] { "python3", "python" };
+            foreach (var exe in candidates)
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = exe,
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        CreateNoWindow = true,
+                    };
+                    psi.ArgumentList.Add("--version");
+                    using (var proc = Process.Start(psi))
+                    {
+                        if (proc == null)
+                            continue;
+                        var outTask = proc.StandardOutput.ReadToEndAsync();
+                        var errTask = proc.StandardError.ReadToEndAsync();
+                        if (!proc.WaitForExit(5000))
+                        {
+                            try { proc.Kill(entireProcessTree: true); } catch { }
+                            continue;
+                        }
+                        _ = outTask.GetAwaiter().GetResult();
+                        _ = errTask.GetAwaiter().GetResult();
+                        if (proc.ExitCode == 0)
+                            return exe;
+                    }
+                }
+                catch
+                {
+                }
+            }
+            throw new InvalidOperationException("No usable python interpreter found.");
+        }
+    }
+}
