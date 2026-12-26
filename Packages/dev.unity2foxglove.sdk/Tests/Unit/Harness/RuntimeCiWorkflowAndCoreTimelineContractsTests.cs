@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     [Trait("Phase", "233-B1a")]
     [Trait("Domain", "Harness")]
-    public sealed class RuntimeCiWorkflowAndPhase100To118ContractsTests
+    public sealed class RuntimeCiWorkflowAndCoreTimelineContractsTests
     {
         private const string RunCiPublishPanelAstScript =
             "import ast, json, pathlib, sys\n"
@@ -148,9 +148,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var transformRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(transformRoots, "PublishRos2Transform");
-            foreach (var root in transformRoots)
-                Assert.Empty(RoslynNegativeContractAssert.FindMethodsByName(root, "PublishRos2Transform"));
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(transformRoots, "PublishRos2Transform");
 
             var programRoots = B1aCiParseDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
@@ -216,14 +214,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var sensorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(r2fuScripts + "/Sensor.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(sensorRoots, "clockSubscriber");
-            foreach (var root in sensorRoots)
-            {
-                Assert.False(
-                    root.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                        .Any(v => string.Equals(v.Identifier.ValueText, "clockSubscriber", StringComparison.Ordinal)),
-                    "Sensor.cs must not declare clockSubscriber.");
-            }
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(sensorRoots, "clockSubscriber");
         }
 
         /// <summary>
@@ -278,14 +269,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var perfRunnerRoots = B1aCiParseDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(perfRunnerRoots, "_activeThresholds");
-            foreach (var root in perfRunnerRoots)
-            {
-                Assert.False(
-                    root.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                        .Any(v => string.Equals(v.Identifier.ValueText, "_activeThresholds", StringComparison.Ordinal)),
-                    "PerformanceRunner must not store mutable static _activeThresholds state.");
-            }
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(perfRunnerRoots, "_activeThresholds");
         }
 
         private static int B1aCiIndexOfTarget(IReadOnlyList<PhaseRegistryEntry> entries, string targetExpr)
@@ -373,7 +357,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.NotNull(proc);
                 var stdout = proc.StandardOutput.ReadToEndAsync();
                 var stderr = proc.StandardError.ReadToEndAsync();
-                Assert.True(proc.WaitForExit(30000), "Python AST inspection timed out.");
+                if (!proc.WaitForExit(30000))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python AST inspection timed out.");
+                }
                 var outputText = stdout.GetAwaiter().GetResult();
                 var errorText = stderr.GetAwaiter().GetResult();
                 Assert.True(proc.ExitCode == 0, "Python AST inspection failed: " + errorText);

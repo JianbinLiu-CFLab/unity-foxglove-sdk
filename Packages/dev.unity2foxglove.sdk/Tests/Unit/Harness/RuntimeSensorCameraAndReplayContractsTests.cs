@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     [Trait("Phase", "233-B1a")]
     [Trait("Domain", "Harness")]
-    public sealed class RuntimePhase138And139SensorAndReplayContractsTests
+    public sealed class RuntimeSensorCameraAndReplayContractsTests
     {
         private const string Phase139SmokeAstScript =
             "import ast, json, pathlib, sys\n"
@@ -61,9 +61,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lit.IsKind(SyntaxKind.StringLiteralExpression)
                     && string.Equals(lit.Token.ValueText, "_logPerformanceDiagnostics", StringComparison.Ordinal)));
             B1aS138AssertNoNamespaceUsing(lidarRoots, "System.Diagnostics");
-            RoslynNegativeContractAssert.AssertNoTypeReference(lidarRoots, "ComputeProtectedScanPeriodSeconds");
-            RoslynNegativeContractAssert.AssertNoTypeReference(lidarRoots, "_protectMainThreadFrameRate");
-            RoslynNegativeContractAssert.AssertNoTypeReference(lidarRoots, "_protectedScanRateHz");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(lidarRoots, "ComputeProtectedScanPeriodSeconds");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(lidarRoots, "_protectMainThreadFrameRate");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(lidarRoots, "_protectedScanRateHz");
 
             var schedulerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(ma.Expression.ToString(), "_pointData", StringComparison.Ordinal)
                     && inv.ArgumentList.Arguments.Any(a =>
                         string.Equals(a.Expression.ToString(), "_pointDataManaged", StringComparison.Ordinal)));
-            RoslynNegativeContractAssert.AssertNoTypeReference(schedulerRoots, "_rayHits");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(schedulerRoots, "_rayHits");
             foreach (var root in schedulerRoots)
             {
                 Assert.False(
@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var buildJobRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(buildJobRoots, "VirtualLidarHitData");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(buildJobRoots, "VirtualLidarHitData");
 
             foreach (var diagPath in new[]
                      {
@@ -152,7 +152,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      })
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(demoScriptPath);
-                RoslynNegativeContractAssert.AssertNoTypeReference(roots, "_nativeDracoPublishRateHz");
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(roots, "_nativeDracoPublishRateHz");
                 foreach (var root in roots)
                 {
                     Assert.False(
@@ -221,7 +221,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Dequeue",
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
                     && string.Equals(ma.Expression.ToString(), "_queue", StringComparison.Ordinal));
-            RoslynNegativeContractAssert.AssertNoTypeReference(imuUpdates, "_publishImuNative");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(imuUpdates, "_publishImuNative");
             foreach (var update in imuUpdates)
             {
                 Assert.False(
@@ -250,18 +250,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var camEditorRoots = camEditorPaths
                 .SelectMany(p => RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(p))
                 .ToArray();
-            RoslynNegativeContractAssert.AssertNoTypeReference(camEditorRoots, "publishStandardRos2RawImage");
-            RoslynNegativeContractAssert.AssertNoTypeReference(camEditorRoots, "DrawRos2OutputsSection");
-            foreach (var root in camEditorRoots)
-            {
-                Assert.Empty(RoslynNegativeContractAssert.FindMethodsByName(root, "DrawRos2OutputsSection"));
-                Assert.False(
-                    root.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
-                        lit.IsKind(SyntaxKind.StringLiteralExpression)
-                        && (lit.Token.ValueText.IndexOf("ROS2", StringComparison.Ordinal) >= 0
-                            || lit.Token.ValueText.IndexOf("DDS", StringComparison.Ordinal) >= 0)),
-                    "FoxgloveCameraPublisherEditor must not expose ROS2 or DDS Inspector wording.");
-            }
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(camEditorRoots, "publishStandardRos2RawImage");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(camEditorRoots, "DrawRos2OutputsSection");
+            B1aS138AssertNoStringOrInterpolatedFragment(
+                camEditorRoots,
+                new[] { "ROS2", "DDS" },
+                "FoxgloveCameraPublisherEditor must not expose ROS2 or DDS Inspector wording.");
 
             using (var nativeAsmdef = StructuredConfigContract.LoadJsonDocument(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"))
@@ -275,8 +269,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var transformRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(transformRoots, "tf2_msgs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(transformRoots, "ROS2");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(transformRoots, "tf2_msgs");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(transformRoots, "ROS2");
         }
 
         /// <summary>
@@ -288,22 +282,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var mcapEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(mcapEditorRoots, "FindFoxgloveCliExecutable");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(mcapEditorRoots, "FindFoxgloveCliExecutable");
             var forbiddenMcapUi = new[]
             {
                 "Use Foxglove as Replay Timeline", "Open Local MCAP", "Copy Manifest URL",
             };
-            foreach (var root in mcapEditorRoots)
-            {
-                Assert.Empty(RoslynNegativeContractAssert.FindMethodsByName(root, "FindFoxgloveCliExecutable"));
-                Assert.False(
-                    root.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
-                        lit.IsKind(SyntaxKind.StringLiteralExpression)
-                        && forbiddenMcapUi.Any(f => lit.Token.ValueText.IndexOf(f, StringComparison.Ordinal) >= 0)),
-                    "FoxgloveManagerEditor.Mcap must not expose retired local-file, manifest, or timeline button labels.");
-            }
+            B1aS138AssertNoStringOrInterpolatedFragment(
+                mcapEditorRoots,
+                forbiddenMcapUi,
+                "FoxgloveManagerEditor.Mcap must not expose retired local-file, manifest, or timeline button labels.");
 
-            using (var smokeDoc = RuntimeCiWorkflowAndPhase100To118ContractsTests.B1aCiRunPythonReport(Phase139SmokeAstScript))
+            using (var smokeDoc = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiRunPythonReport(Phase139SmokeAstScript))
             {
                 Assert.False(smokeDoc.RootElement.GetProperty("has_legacy_topic").GetBoolean(),
                     "phase139_e2e_integration_smoke must not default to legacy /scan, /points, or /markers topics.");
@@ -315,19 +304,75 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("Phase138IValidation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138i").TargetMethodExpression);
             var entry138s = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138s");
+            Assert.Equal("Ci", entry138s.Kind);
             Assert.Equal("Phase138SValidation.Validate", entry138s.TargetMethodExpression);
             Assert.False(entry138s.IncludeInDefault);
             var entry138t = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138t");
+            Assert.Equal("Ci", entry138t.Kind);
             Assert.Equal("Phase138TValidation.Validate", entry138t.TargetMethodExpression);
             Assert.False(entry138t.IncludeInDefault);
-            Assert.Equal("Phase138UValidation.Validate",
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138u").TargetMethodExpression);
-            Assert.Equal("Phase139Validation.Validate",
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase139").TargetMethodExpression);
-            Assert.Equal("Phase139BValidation.Validate",
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase139b").TargetMethodExpression);
-            Assert.Equal("Phase139CValidation.Validate",
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase139c").TargetMethodExpression);
+            var entry138u = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138u");
+            Assert.Equal("Ci", entry138u.Kind);
+            Assert.Equal("Phase138UValidation.Validate", entry138u.TargetMethodExpression);
+            var entry139 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase139");
+            Assert.Equal("Ci", entry139.Kind);
+            Assert.Equal("Phase139Validation.Validate", entry139.TargetMethodExpression);
+            var entry139b = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase139b");
+            Assert.Equal("Ci", entry139b.Kind);
+            Assert.Equal("Phase139BValidation.Validate", entry139b.TargetMethodExpression);
+            var entry139c = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase139c");
+            Assert.Equal("Ci", entry139c.Kind);
+            Assert.Equal("Phase139CValidation.Validate", entry139c.TargetMethodExpression);
+        }
+
+        /// <summary>
+        /// Self-verifies that unreferenced field/method declarations and interpolated Inspector wording
+        /// are rejected by the structured contract helpers.
+        /// </summary>
+        [Fact]
+        public void DeclarationAndInterpolatedWordingGuardsDetectRegressions()
+        {
+            var fieldDecl = CSharpSyntaxTree.ParseText(
+                "class L { [SerializeField] private bool _protectMainThreadFrameRate; }")
+                .GetCompilationUnitRoot();
+            Assert.ThrowsAny<Exception>(() =>
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(new[] { fieldDecl }, "_protectMainThreadFrameRate"));
+
+            var methodDecl = CSharpSyntaxTree.ParseText(
+                "class L { private float ComputeProtectedScanPeriodSeconds() => 0f; }")
+                .GetCompilationUnitRoot();
+            Assert.ThrowsAny<Exception>(() =>
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(new[] { methodDecl }, "ComputeProtectedScanPeriodSeconds"));
+
+            var interpUi = CSharpSyntaxTree.ParseText(
+                "class E { void Draw() { EditorGUILayout.LabelField($\"ROS2 Output {1}\"); } }")
+                .GetCompilationUnitRoot();
+            Assert.ThrowsAny<Exception>(() =>
+                B1aS138AssertNoStringOrInterpolatedFragment(new[] { interpUi }, new[] { "ROS2", "DDS" }, "forbidden"));
+        }
+
+        private static void B1aS138AssertNoStringOrInterpolatedFragment(
+            IEnumerable<CompilationUnitSyntax> roots,
+            IReadOnlyList<string> forbiddenFragments,
+            string message)
+        {
+            foreach (var root in roots)
+            {
+                foreach (var lit in root.DescendantNodes().OfType<LiteralExpressionSyntax>())
+                {
+                    if (!lit.IsKind(SyntaxKind.StringLiteralExpression))
+                        continue;
+                    Assert.False(
+                        forbiddenFragments.Any(f => lit.Token.ValueText.IndexOf(f, StringComparison.Ordinal) >= 0),
+                        message);
+                }
+                foreach (var text in root.DescendantNodes().OfType<InterpolatedStringTextSyntax>())
+                {
+                    Assert.False(
+                        forbiddenFragments.Any(f => text.TextToken.ValueText.IndexOf(f, StringComparison.Ordinal) >= 0),
+                        message);
+                }
+            }
         }
 
         private static void B1aS138AssertNoNamespaceUsing(
