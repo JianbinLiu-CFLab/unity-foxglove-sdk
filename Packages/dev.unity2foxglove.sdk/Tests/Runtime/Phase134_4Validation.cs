@@ -50,21 +50,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublisherBaseRejectsInvalidTopics()
         {
-            var source = ReadRepoText(PublisherBasePath);
-            var validateTopic = PhaseValidationSourceHelpers.SourceMethod(
-                source,
-                "ValidateConfiguredTopic");
-            Check(!validateTopic.Contains("+ operation", StringComparison.Ordinal),
-                "134-4B-4: invalid topic warning key is not fragmented by operation name");
+            // 134-4B-4 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyManagerRejectsInvalidTopicsBeforeRegistration()
         {
-            var source = ReadRepoText(ManagerPublishingPath);
-            Check(!source.Contains("publish ROS2", StringComparison.Ordinal),
-                "134-4C-4: core direct publish APIs contain no ROS-specific paths");
-            Check(!source.Contains("GetOrRegisterRos2MsgSchemaChannel", StringComparison.Ordinal),
-                "134-4C-5: low-level WebSocket registration remains ROS-free");
+            // 134-4C-4 and 134-4C-5 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyParameterTypeDefaultsAndValidation()

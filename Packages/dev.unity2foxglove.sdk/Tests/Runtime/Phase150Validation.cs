@@ -30,28 +30,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyChannelFacadePublicApiShape()
         {
-            var raw = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/Channels/FoxgloveRawChannel.cs");
-
-            Check(!raw.Contains("ReadOnlyMemory", StringComparison.Ordinal),
-                "150-2: raw channel avoids ReadOnlyMemory");
+            // 150-2 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void VerifyRawChannelPublishesExactBytes()
         {
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Channels.cs");
-            var rawHelper = PhaseValidationSourceHelpers.SourceMethod(manager, "PublishRawChannel");
-
-            Check(!rawHelper.Contains("PublishJson", StringComparison.Ordinal)
-                  && !rawHelper.Contains("PublishProto", StringComparison.Ordinal),
-                "150-7: raw channel helper avoids JSON and Protobuf serialization");
+            // 150-7 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void VerifyProtoChannelUsesGenerationGuard()
         {
-            var proto = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs");
-
-            Check(!proto.Contains("_manager.PublishProto(Topic, SchemaName", StringComparison.Ordinal),
-                "150-8: protobuf channel Log avoids legacy topic publish");
+            // 150-8 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()
@@ -62,10 +51,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTestSurfaceCompilesProtoWrapperForBehaviorTests()
         {
-            var unitProject = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
-
-            Check(!unitProject.Contains("Runtime/Schemas/Proto/Channels/FoxgloveProtoChannel.cs", StringComparison.Ordinal),
-                "150-11: unit project does not directly compile FoxgloveProtoChannel outside the isolated harness");
+            // 150-11 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

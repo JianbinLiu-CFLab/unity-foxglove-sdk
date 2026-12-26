@@ -101,19 +101,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyNoCircularDependency()
         {
-            var factory = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/SessionFactory.cs");
-            var orchestrator = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayOrchestrator.cs");
-            var coordinator = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
-
-            Check(!factory.Contains("ReplayOrchestrator") && !factory.Contains("TickCoordinator"),
-                "137F-14: SessionFactory has no circular dependency");
-            Check(!orchestrator.Contains("TickCoordinator") && !orchestrator.Contains("SessionFactory"),
-                "137F-15: ReplayOrchestrator has no circular dependency");
-            Check(!coordinator.Contains("ReplayOrchestrator") && !coordinator.Contains("SessionFactory"),
-                "137F-16: TickCoordinator has no circular dependency");
+            // 137F-14..16 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         /// <summary>
