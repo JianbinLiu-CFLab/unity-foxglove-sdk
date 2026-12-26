@@ -118,7 +118,7 @@ namespace Unity.RerunSDK.IO.Rrd
         private static RrdChunkEntry WithPathOfChunk(RrdMessageReader file, RrdChunkEntry listed)
             => listed.EntityPath.Contains(@"\\u\{")
                 ? new RrdChunkEntry(file.DecodeChunk(file.ReadArrowMessage(listed.Offset, listed.Size), listed.Offset).EntityPath,
-                    listed.ChunkId, listed.IsStatic, listed.RowCount, listed.Offset, listed.Size)
+                    listed.ChunkId, listed.IsStatic, listed.RowCount, listed.Offset, listed.Size, listed.Columns)
                 : listed;
 
         private static void SkipOtherMessages(RrdMessageReader file, long position, long end)
