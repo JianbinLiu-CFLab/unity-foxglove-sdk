@@ -13885,7 +13885,7 @@
       "validation_flag": "--phase138j",
       "class": "A",
       "base_signature": "4d4c34e98390f37e16c05a5d402fb180a9450f1fb7df13d2c0de70cacf89a04a",
-      "head_signature": "ffc3c2f2a3571459724497c28578b45b2bc1e0d489e2d484f70651b923c89190",
+      "head_signature": "7f8e096df87398853d5437b96ad4ecd1fbba77b92bc08f834e548f926dd63996",
       "reason": "Update Class A signature for Phase138JValidation.cs after removing retired Class C clauses in Plan 230-P48; all 3 Class A checks remain.",
       "replacement": "Retained Class A checks in Phase138JValidation.cs and SensorCameraAndDemoSceneAssetContractsTests."
     },
@@ -13894,7 +13894,7 @@
       "validation_flag": "--phase138j",
       "class": "HARNESS",
       "base_signature": "5f960b21dfd5d5b4f34b71779d1ce9391e03340ad2064b315aa956a73099dde0",
-      "head_signature": "afa92bd38af81a5565a0dd9430b9adee173049c38197105959a98ffdf0a11ccc",
+      "head_signature": "82ba30eaa69189d6bcd01c4ccccf3316f589bfc17e5d0eaff70bf8f2ac5ed3fc",
       "reason": "Update harness signature for Phase138JValidation.cs after retiring 18 Class C checks in Plan 230-P48.",
       "replacement": "SensorCameraAndDemoSceneAssetContractsTests"
     },
