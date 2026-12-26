@@ -269,22 +269,58 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var path in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             {
-                var syntaxRoot = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree
-                    .ParseText(File.ReadAllText(path))
-                    .GetRoot();
-                foreach (var node in syntaxRoot.DescendantNodes())
+                var source = File.ReadAllText(path);
+                var symbols = new HashSet<string>(StringComparer.Ordinal);
+                foreach (System.Text.RegularExpressions.Match dir in System.Text.RegularExpressions.Regex.Matches(
+                    source,
+                    @"^[ \t]*#[ \t]*(?:if|elif)\b([^\r\n]*)",
+                    System.Text.RegularExpressions.RegexOptions.Multiline))
                 {
-                    if (node is Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax memberAccess)
+                    foreach (System.Text.RegularExpressions.Match id in System.Text.RegularExpressions.Regex.Matches(
+                        dir.Groups[1].Value,
+                        @"\b[A-Za-z_][A-Za-z0-9_]*\b"))
                     {
-                        var text = memberAccess.ToString();
-                        if (needles.Any(needle => string.Equals(text, needle, StringComparison.Ordinal)))
-                            return true;
+                        var token = id.Value;
+                        if (!string.Equals(token, "true", StringComparison.Ordinal)
+                            && !string.Equals(token, "false", StringComparison.Ordinal))
+                            symbols.Add(token);
                     }
-                    else if (node is Microsoft.CodeAnalysis.CSharp.Syntax.IdentifierNameSyntax identifier)
+                }
+
+                var symbolSets = new List<string[]> { Array.Empty<string>() };
+                if (symbols.Count > 0)
+                {
+                    var allSymbols = symbols.ToArray();
+                    symbolSets.Add(allSymbols);
+                    if (allSymbols.Length > 1)
                     {
-                        var text = identifier.Identifier.ValueText;
-                        if (needles.Any(needle => string.Equals(text, needle, StringComparison.Ordinal)))
-                            return true;
+                        foreach (var sym in allSymbols)
+                            symbolSets.Add(new[] { sym });
+                    }
+                }
+
+                foreach (var symbolSet in symbolSets)
+                {
+                    var options = symbolSet.Length == 0
+                        ? Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default
+                        : Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default.WithPreprocessorSymbols(symbolSet);
+                    var syntaxRoot = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree
+                        .ParseText(source, options)
+                        .GetRoot();
+                    foreach (var node in syntaxRoot.DescendantNodes())
+                    {
+                        if (node is Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax memberAccess)
+                        {
+                            var text = memberAccess.ToString();
+                            if (needles.Any(needle => string.Equals(text, needle, StringComparison.Ordinal)))
+                                return true;
+                        }
+                        else if (node is Microsoft.CodeAnalysis.CSharp.Syntax.IdentifierNameSyntax identifier)
+                        {
+                            var text = identifier.Identifier.ValueText;
+                            if (needles.Any(needle => string.Equals(text, needle, StringComparison.Ordinal)))
+                                return true;
+                        }
                     }
                 }
             }
