@@ -14,10 +14,13 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 {
     /// <summary>
-    /// Extracts preprocessor directive path conditions from C# source text (including in-file
-    /// <c>#define</c>/<c>#undef</c> overrides), computes symbol profiles covering every satisfiable
-    /// <c>#if</c>/<c>#elif</c>/<c>#else</c> branch, parses the syntax trees, and verifies via Roslyn's
-    /// own <see cref="BranchingDirectiveTriviaSyntax.BranchTaken"/> that every satisfiable branch was entered.
+    /// Fail-closed preprocessor directive path-condition solver for the supported C# subset:
+    /// top-level unconditional <c>#define</c>/<c>#undef</c> overrides, boolean <c>#if</c>/<c>#elif</c>/<c>#else</c>/<c>#endif</c>
+    /// expressions (<c>!</c>, <c>&amp;&amp;</c>, <c>||</c>, <c>==</c>, <c>!=</c>, parentheses, <c>true</c>/<c>false</c>),
+    /// bounded branch-path symbol solving (limit 14 free symbols per path), and Roslyn
+    /// <see cref="BranchingDirectiveTriviaSyntax.BranchTaken"/> verification.
+    /// Rejects conditional <c>#define</c>/<c>#undef</c>, malformed directives, unsupported expressions,
+    /// solver overflow, and unverified branch coverage with <see cref="InvalidOperationException"/>.
     /// </summary>
     internal static class RoslynPreprocessorBranchSolver
     {
@@ -60,7 +63,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 
             var root = baseTree.GetCompilationUnitRoot();
             var directives = CollectAllDirectives(root);
-            var inFileOverrides = CollectInFileSymbolOverrides(directives);
+            var inFileOverrides = CollectInFileSymbolOverrides(directives, logicalPath);
             var branchingDirectives = directives
                 .Where(d => d is IfDirectiveTriviaSyntax
                             || d is ElifDirectiveTriviaSyntax
@@ -248,15 +251,45 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             return result;
         }
 
-        private static Dictionary<string, bool> CollectInFileSymbolOverrides(IReadOnlyList<DirectiveTriviaSyntax> directives)
+        private static Dictionary<string, bool> CollectInFileSymbolOverrides(
+            IReadOnlyList<DirectiveTriviaSyntax> directives,
+            string logicalPath)
         {
             var overrides = new Dictionary<string, bool>(StringComparer.Ordinal);
+            var conditionalDepth = 0;
             foreach (var directive in directives)
             {
-                if (directive is DefineDirectiveTriviaSyntax def && !string.IsNullOrEmpty(def.Name.ValueText))
+                if (directive is IfDirectiveTriviaSyntax)
+                {
+                    conditionalDepth++;
+                }
+                else if (directive is EndIfDirectiveTriviaSyntax)
+                {
+                    if (conditionalDepth > 0)
+                        conditionalDepth--;
+                }
+                else if (directive is DefineDirectiveTriviaSyntax def && !string.IsNullOrEmpty(def.Name.ValueText))
+                {
+                    if (conditionalDepth > 0)
+                    {
+                        var line = def.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                        throw new InvalidOperationException(
+                            "Conditional #define directive at " + logicalPath + ":" + line
+                            + " is outside the supported preprocessor subset.");
+                    }
                     overrides[def.Name.ValueText] = true;
+                }
                 else if (directive is UndefDirectiveTriviaSyntax undef && !string.IsNullOrEmpty(undef.Name.ValueText))
+                {
+                    if (conditionalDepth > 0)
+                    {
+                        var line = undef.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
+                        throw new InvalidOperationException(
+                            "Conditional #undef directive at " + logicalPath + ":" + line
+                            + " is outside the supported preprocessor subset.");
+                    }
                     overrides[undef.Name.ValueText] = false;
+                }
             }
             return overrides;
         }
