@@ -43,6 +43,11 @@ ROS2_RULES = (
     (rb"\b59:(?=Unity\.FoxgloveSDK\.Tests\.Terun)", b"58:"),
     (rb"\b57:(?=Unity\.FoxgloveSDK\.Tests\.Terun)", b"56:"),
     (rb"\b53:(?=Unity\.FoxgloveSDK\.Tests\.Terun)", b"52:"),
+    # The digests that the tests of the interface generator expect.
+    (rb"518773aa5ba89143600cc1111d371b19bfa54d11bd4874ff3e154e4048de9bdd",
+     b"324223d1e43b92d10e92adbeb8fe572b445243b2aa2b3f2aa45dedd720fcd6e0"),
+    (rb"120864853239fae290b5199cd02dbf02f107299bccd8972b06d8cf59fc7594fd",
+     b"6368297351ba1f539e8953ad129237ceb9de4d23725346579693fed672fb11e1"),
     # The digests of the sample interface, its payload and its envelope.
     (rb"b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5",
      b"bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2"),
