@@ -64,6 +64,42 @@ public class EntityPathTests
         Assert.Equal("world/" + expected, RerunEntityPath.Child("world", name));
     }
 
+    // The expected values are the paths that rerun-sdk 0.31.4 records for these texts.
+    [Theory]
+    [InlineData("/world/Robot", "world/Robot")]
+    [InlineData("world/Robot/", "world/Robot")]
+    [InlineData("world//Robot", "world/Robot")]
+    [InlineData("//", "")]
+    [InlineData("a b", "a\\ b")]
+    [InlineData("a\\ b", "a\\ b")]
+    [InlineData("(1)", "\\(1\\)")]
+    [InlineData("\\(1\\)", "\\(1\\)")]
+    [InlineData("a\\/b/c", "a\\/b/c")]
+    [InlineData("a\\\\/b", "a\\\\/b")]
+    [InlineData("a\\b", "ab")]
+    [InlineData("a\\-b", "a-b")]
+    [InlineData("tab\tz", "tab\\tz")]
+    [InlineData("tab\\tz", "tab\\tz")]
+    [InlineData("x\\u{4F60}", "x\u4F60")]
+    [InlineData("x\\u{zz}", "x\\\\u\\{zz\\}")]
+    [InlineData("x\\u12", "x\\\\u12")]
+    [InlineData("x\\u{", "x\\\\u\\{")]
+    [InlineData("end\\", "end\\\\")]
+    public void SpellingsOfOneEntityHaveTheSameCanonicalPath(string path, string expected)
+    {
+        Assert.Equal(expected, RerunEntityPath.Canonical(path));
+        Assert.Equal(expected, RerunEntityPath.Canonical(expected));
+    }
+
+    [Theory]
+    [InlineData("a/b/c", "a/b")]
+    [InlineData("a", "")]
+    [InlineData("", "")]
+    [InlineData("a/b\\/c", "a")]
+    [InlineData("a/b\\\\/c", "a/b\\\\")]
+    public void SlashesInNamesDoNotEndTheParent(string path, string parent)
+        => Assert.Equal(parent, RerunEntityPath.ParentOf(path));
+
     [Fact]
     public void Double_underscore_prefix_rewritten()
     {

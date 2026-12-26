@@ -62,6 +62,13 @@ namespace Unity.RerunSDK.Core
             }
         }
 
+        /// <summary>Forgets all rows without writing them.</summary>
+        internal void Clear()
+        {
+            _open.Clear();
+            _oldestFirst.Clear();
+        }
+
         private void Write(Group group)
         {
             _open.Remove(group.Key);
@@ -73,11 +80,15 @@ namespace Unity.RerunSDK.Core
 
         private static string KeyOf(RerunRow row)
         {
-            var key = new StringBuilder(row.EntityPath);
-            foreach (var field in row.Columns.Schema.FieldsList) key.Append('\n').Append(field.Name);
-            foreach (var timeline in row.Timelines) key.Append('\n').Append((int)timeline.Kind);
+            var key = new StringBuilder();
+            AppendTo(key, row.EntityPath);
+            foreach (var timeline in row.Timelines) AppendTo(key.Append((int)timeline.Kind).Append(' '), timeline.Name);
+            foreach (var field in row.Columns.Schema.FieldsList) AppendTo(key, field.Name);
             return key.ToString();
         }
+
+        /// Names can contain every character, so the length tells where a name ends.
+        private static void AppendTo(StringBuilder key, string name) => key.Append(name.Length).Append(' ').Append(name);
 
         private sealed class Group
         {

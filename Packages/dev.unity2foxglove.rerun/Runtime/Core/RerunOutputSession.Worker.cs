@@ -131,6 +131,7 @@ namespace Unity.RerunSDK.Core
 
         private void DrainAbandonedQueueLocked()
         {
+            _merger.Clear();
             while (_queue.TryDequeue(out _)) Interlocked.Increment(ref _dropped);
             Interlocked.Add(ref _dropped, _mergingRows + _rowsInWrite);
             _queueBytes = 0;

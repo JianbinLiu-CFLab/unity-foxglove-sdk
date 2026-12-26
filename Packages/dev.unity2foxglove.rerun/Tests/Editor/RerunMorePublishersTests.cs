@@ -239,6 +239,55 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void ScanWithOneHitHasNoOutline()
+        {
+            var scan = PublisherAt<RerunLaserScanPublisher>(_part);
+            scan.EntityPath = "world/scan";
+            scan.PublishRanges(new[] { 1f, 2f, 3f });
+            scan.PublishRanges(new[] { 1f, float.NaN, float.NaN });
+            var rows = FinishMoreRows();
+
+            CollectionAssert.AreEqual(new[] { 3, 1 },
+                rows.Where(r => r.Path == "world/scan").Select(r => r.CountOf("Points3D:positions")));
+            Assert.IsTrue(rows.Last(r => r.Path == "world/scan_outline").HasColumn("Clear:is_recursive"));
+        }
+
+        [Test]
+        public void EmptyScanIsNotTheDemoScan([Values] bool isNull)
+        {
+            var scan = PublisherAt<RerunLaserScanPublisher>(_part);
+            scan.EntityPath = "world/scan";
+            scan.PublishRanges(new[] { 1f, 2f, 3f });
+            Assert.IsTrue(scan.PublishRanges(isNull ? null : new float[0]));
+            scan.PublishOnce();
+            scan.ClearRanges();
+            scan.PublishOnce();
+            var rows = FinishMoreRows();
+
+            CollectionAssert.AreEqual(new[] { 3, 0, 181 },
+                rows.Where(r => r.Path == "world/scan").Select(r => r.CountOf("Points3D:positions")));
+        }
+
+        [Test]
+        public void HiddenPartsOfAScanAreRemoved()
+        {
+            var scan = PublisherAt<RerunLaserScanPublisher>(_part);
+            scan.EntityPath = "world/scan";
+            scan.PublishRanges(new[] { 1f, 2f, 3f });
+            var settings = new SerializedObject(scan);
+            settings.FindProperty("_publishPoints").boolValue = false;
+            settings.FindProperty("_publishLineStrip").boolValue = false;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            scan.PublishOnce();
+            scan.PublishOnce();
+            var rows = FinishMoreRows();
+
+            CollectionAssert.AreEqual(new[] { 3, 0 },
+                rows.Where(r => r.Path == "world/scan").Select(r => r.CountOf("Points3D:positions")));
+            Assert.AreEqual(1, rows.Count(r => r.Path == "world/scan_outline" && r.HasColumn("Clear:is_recursive")));
+        }
+
+        [Test]
         public void SystemInfoWritesItsTextOncePerRecording()
         {
             var info = PublisherAt<RerunSystemInfoPublisher>(_vehicle);

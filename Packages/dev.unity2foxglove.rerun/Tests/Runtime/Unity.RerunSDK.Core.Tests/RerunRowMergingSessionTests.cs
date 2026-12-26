@@ -9,6 +9,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using Apache.Arrow;
 using Apache.Arrow.Ipc;
@@ -210,6 +211,47 @@ public sealed class RerunRowMergingSessionTests
         // Two images of about 22 kB wait already, so two more fit into 100 kB.
         Assert.Equal(2, Enumerable.Range(1, 10).Count(frame => WriteImage(frame)));
         release.Set();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LongMetadataCountsAgainstQueueByteLimit(bool isPath)
+    {
+        var chunks = new ChunkCollector();
+        using var entered = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        chunks.BeforeWrite = _ =>
+        {
+            entered.Set();
+            release.Wait(5000);
+        };
+        using var session = SessionWith(chunks, options => options.MaximumQueueBytes = 100_000);
+        Assert.True(session.WriteScalar("static", 1, new RerunTimelineSnapshot()));
+        Assert.True(entered.Wait(5000));
+
+        var name = new string('n', 20_000);
+        var timelines = new RerunTimelineSnapshot(new[]
+            { new RerunTimelineEntry(isPath ? "frame" : name, 1, RerunTimelineKind.Sequence) });
+        Assert.InRange(Enumerable.Range(1, 10).Count(_ => session.WriteScalar(isPath ? name : "a", 1, timelines)), 1, 4);
+        release.Set();
+    }
+
+    [Fact]
+    public async System.Threading.Tasks.Task FailedWriteReleasesPendingMergedRows()
+    {
+        var chunks = new ChunkCollector { BeforeWrite = _ => throw new IOException("disk full") };
+        using var session = SessionWith(chunks);
+        for (var frame = 1; frame <= 3; frame++) Assert.True(WriteFrame(session, "a", frame));
+        Assert.True(session.WriteScalar("static", 1, new RerunTimelineSnapshot()));
+        await session.WorkerTask.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal("disk full", session.Diagnostics.LastError);
+
+        chunks.BeforeWrite = null;
+        var merger = (RerunRowMerger)typeof(RerunOutputSession).GetField(
+            "_merger", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session)!;
+        merger.WriteAll();
+        Assert.Empty(chunks.Chunks);
     }
 
     [Fact]

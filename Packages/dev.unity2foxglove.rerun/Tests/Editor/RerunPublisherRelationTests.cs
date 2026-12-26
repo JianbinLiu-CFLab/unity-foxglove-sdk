@@ -39,13 +39,10 @@ namespace Unity.RerunSDK.Editor.Tests
                 .Select(message => message.Message));
 
         [Test]
-        public void WorldPoseBelowAPublishedObjectIsExplained()
+        public void WorldPoseBelowAPublishedObjectNeedsNoWarning()
         {
             _base.AddComponent<RerunTransformPublisher>();
-            var tool = _tool.AddComponent<RerunTransformPublisher>();
-
-            StringAssert.Contains("'Base' publishes its pose too", WarningsOf(tool));
-            Assert.AreEqual(string.Empty, WarningsOf(_base.GetComponent<RerunTransformPublisher>()));
+            Assert.AreEqual(string.Empty, WarningsOf(_tool.AddComponent<RerunTransformPublisher>()));
         }
 
         [Test]
@@ -82,9 +79,11 @@ namespace Unity.RerunSDK.Editor.Tests
             var other = new GameObject("Settings");
             try
             {
-                other.AddComponent<RerunTransformPublisher>().Target = _base.transform;
+                var poses = other.AddComponent<RerunTransformPublisher>();
+                poses.Target = _base.transform;
+                poses.IncludeChildren = true;
                 var tool = _tool.AddComponent<RerunTransformPublisher>();
-                StringAssert.Contains("'Base' publishes its pose too", WarningsOf(tool));
+                StringAssert.Contains("'Base' already publishes this object", WarningsOf(tool));
             }
             finally
             {
@@ -102,6 +101,36 @@ namespace Unity.RerunSDK.Editor.Tests
 
             _joint.AddComponent<RerunTransformPublisher>().UseLocalTransform = true;
             Assert.AreEqual(string.Empty, WarningsOf(tool));
+        }
+
+        [Test]
+        public void ABoxPublishesTheParentToo()
+        {
+            var tool = _tool.AddComponent<RerunTransformPublisher>();
+            tool.UseLocalTransform = true;
+            _joint.AddComponent<RerunBoxPublisher>().EntityPath = "/world/Base/Joint/";
+
+            Assert.AreEqual(string.Empty, WarningsOf(tool));
+        }
+
+        [Test]
+        public void PublishersOfAnotherManagerDoNotCount()
+        {
+            var managers = new[] { new GameObject("First"), new GameObject("Second") };
+            try
+            {
+                var root = _base.AddComponent<RerunTransformPublisher>();
+                root.IncludeChildren = true;
+                root.Manager = managers[0].AddComponent<RerunManager>();
+                var tool = _tool.AddComponent<RerunTransformPublisher>();
+                tool.Manager = managers[1].AddComponent<RerunManager>();
+
+                Assert.AreEqual(string.Empty, WarningsOf(tool));
+            }
+            finally
+            {
+                foreach (var manager in managers) Object.DestroyImmediate(manager);
+            }
         }
 
         [Test]
