@@ -46,13 +46,16 @@ Purpose:
 
 - Synchronize the Unity package version across `package.json`, runtime metadata validation, README badges, package README notes, changelog, and release-note stubs.
 - Support a dry run before editing files.
+- Release the Rerun package, which has its own versions and tags, with `--package rerun`. This changes its `package.json`, the version in `Scripts/package/validate_rerun_package.py`, and its changelog.
+- Change nothing when one of the files cannot be changed.
 - Avoid git commits, tags, GitHub releases, or DOI changes. Those remain manual release steps.
 
-Check the current version in `Packages/dev.unity2foxglove.sdk/package.json`, then preview the intended next release. The script accepts an earlier version if you supply one.
+Check the current version in `Packages/dev.unity2foxglove.sdk/package.json`, then preview the intended next release. The script accepts an earlier version if you supply one, except for the Rerun package.
 
 ```bash
 read -r -p 'Next release version (MAJOR.MINOR.PATCH): ' next_version
 python Scripts/release/bump_version.py "$next_version" --dry-run
+python Scripts/release/bump_version.py --package rerun "$next_version" --dry-run
 ```
 
 After reviewing the target version and the preview, omit `--dry-run` to apply that release bump.
