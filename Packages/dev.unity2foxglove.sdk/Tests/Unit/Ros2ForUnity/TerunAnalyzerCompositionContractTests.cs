@@ -200,7 +200,7 @@ namespace AnalyzerCompositionFixtures
                 generated[BridgeHint],
                 StringComparison.Ordinal);
             Assert.Contains(
-                "04c0e0d39b4c108bdb86e242f44215e394f5f56175e18a8ab60c682987e8b422",
+                "9179004722e5fae15e1f2fd2cc463eb47f3d5d4c4136e82803a0f12e8e926785",
                 generated[BridgeHint],
                 StringComparison.Ordinal);
             Assert.Contains(
