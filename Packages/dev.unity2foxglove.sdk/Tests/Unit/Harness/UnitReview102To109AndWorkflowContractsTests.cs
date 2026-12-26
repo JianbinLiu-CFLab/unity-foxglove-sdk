@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     [Trait("Phase", "233-U3")]
     [Trait("Domain", "Harness")]
-    public sealed class UnitPhase173102To109AndWorkflowContractsTests
+    public sealed class UnitReview102To109AndWorkflowContractsTests
     {
         private const string CliValidationAstScript =
             "import ast, json, pathlib, sys\n"
@@ -322,8 +322,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var nativeBackendRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Native/NativeFoxgloveBackend.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(nativeBackendRoots, "RequiresNativePlugin");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(nativeBackendRoots, "RequiresNativePlugin");
             RoslynNegativeContractAssert.AssertNoMemberAccess(nativeBackendRoots, "RequiresNativePlugin");
+        }
+
+        /// <summary>
+        /// Self-verifies that forbidden member declarations (property, field, method) on placeholder
+        /// types are caught even when never referenced elsewhere in the file.
+        /// </summary>
+        [Fact]
+        public void MemberDeclarationNegativeGuardRejectsUnreferencedDeclarations()
+        {
+            var propDecl = CSharpSyntaxTree.ParseText(
+                "internal class NativeFoxgloveBackend { public bool RequiresNativePlugin => true; }")
+                .GetCompilationUnitRoot();
+            Assert.ThrowsAny<Exception>(() =>
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(new[] { propDecl }, "RequiresNativePlugin"));
+
+            var methodDecl = CSharpSyntaxTree.ParseText(
+                "internal static class Policy { internal static bool CadenceAllowed() => true; }")
+                .GetCompilationUnitRoot();
+            Assert.ThrowsAny<Exception>(() =>
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(new[] { methodDecl }, "CadenceAllowed"));
         }
 
         private static bool U3WfHasRunLine(string runScript, string exactCommandLine)

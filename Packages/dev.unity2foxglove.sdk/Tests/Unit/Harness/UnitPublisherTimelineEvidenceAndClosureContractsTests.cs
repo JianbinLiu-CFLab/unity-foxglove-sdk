@@ -135,7 +135,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .SelectMany(root => RoslynNegativeContractAssert.FindMethodsByName(root, methodName))
                     .ToArray();
                 Assert.NotEmpty(methods);
-                RoslynNegativeContractAssert.AssertNoTypeReference(methods, "_replaySuppressed");
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(methods, "_replaySuppressed");
             }
 
             var validateTopicMethods = baseRoots
@@ -156,7 +156,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var configRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.Configuration.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(baseRoots.Concat(configRoots), "GetTopicWarningKey");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(baseRoots.Concat(configRoots), "GetTopicWarningKey");
 
             foreach (var path in new[]
                      {
@@ -278,7 +278,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var coordinatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityInteractiveSelectionCoordinator.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(coordinatorRoots, "rollbackManifest");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(coordinatorRoots, "rollbackManifest");
             foreach (var root in coordinatorRoots)
             {
                 Assert.False(
@@ -339,11 +339,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var phase138SmokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2forunity/Samples~/Virtual LiDAR PointCloud2 Digital Twin/Phase138VirtualLidarPointCloud2Smoke.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(phase138SmokeRoots, "TransformStamped");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(phase138SmokeRoots, "TransformStamped");
 
             var clientEventsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(clientEventsRoots, "InvokeIfLive");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(clientEventsRoots, "InvokeIfLive");
             foreach (var root in clientEventsRoots)
             {
                 Assert.False(
@@ -470,6 +470,48 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var prevCanPrecedeRegex = true;
             var prevIsConditionKeyword = false;
             var prevWasDot = false;
+            var braceDepth = 0;
+            var templateBraceDepths = new Stack<int>();
+
+            void ScanTemplateSegment()
+            {
+                var start = i;
+                while (i < source.Length)
+                {
+                    if (source[i] == '\\')
+                    {
+                        i = Math.Min(i + 2, source.Length);
+                        continue;
+                    }
+                    if (source[i] == '`')
+                    {
+                        i++;
+                        tokens.Add("`" + source.Substring(start, i - start));
+                        prevCanPrecedeRegex = false;
+                        prevIsConditionKeyword = false;
+                        prevWasDot = false;
+                        return;
+                    }
+                    if (source[i] == '$' && i + 1 < source.Length && source[i + 1] == '{')
+                    {
+                        tokens.Add("`" + source.Substring(start, i - start));
+                        i += 2;
+                        tokens.Add("${");
+                        templateBraceDepths.Push(braceDepth);
+                        braceDepth++;
+                        prevCanPrecedeRegex = true;
+                        prevIsConditionKeyword = false;
+                        prevWasDot = false;
+                        return;
+                    }
+                    i++;
+                }
+                tokens.Add("`" + source.Substring(start, i - start));
+                prevCanPrecedeRegex = false;
+                prevIsConditionKeyword = false;
+                prevWasDot = false;
+            }
+
             while (i < source.Length)
             {
                 var ch = source[i];
@@ -529,40 +571,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
                 if (ch == '`')
                 {
-                    var start = i++;
-                    var exprDepth = 0;
-                    while (i < source.Length)
-                    {
-                        if (source[i] == '\\') { i += 2; continue; }
-                        if (exprDepth == 0 && source[i] == '`') { i++; break; }
-                        if (exprDepth == 0 && source[i] == '$' && i + 1 < source.Length && source[i + 1] == '{')
-                        {
-                            exprDepth = 1;
-                            i += 2;
-                            continue;
-                        }
-                        if (exprDepth > 0)
-                        {
-                            if (source[i] == '"' || source[i] == '\'')
-                            {
-                                var q = source[i++];
-                                while (i < source.Length)
-                                {
-                                    if (source[i] == '\\') { i += 2; continue; }
-                                    if (source[i] == q) { i++; break; }
-                                    i++;
-                                }
-                                continue;
-                            }
-                            if (source[i] == '{') exprDepth++;
-                            else if (source[i] == '}') exprDepth--;
-                        }
-                        i++;
-                    }
-                    tokens.Add(source.Substring(start, i - start));
-                    prevCanPrecedeRegex = false;
-                    prevIsConditionKeyword = false;
-                    prevWasDot = false;
+                    i++;
+                    ScanTemplateSegment();
                     continue;
                 }
                 if (char.IsLetterOrDigit(ch) || ch == '_' || ch == '$')
@@ -599,6 +609,34 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     prevWasDot = false;
                     continue;
                 }
+                if (ch == '{')
+                {
+                    braceDepth++;
+                    tokens.Add("{");
+                    prevCanPrecedeRegex = true;
+                    prevIsConditionKeyword = false;
+                    prevWasDot = false;
+                    i++;
+                    continue;
+                }
+                if (ch == '}')
+                {
+                    braceDepth--;
+                    tokens.Add("}");
+                    i++;
+                    if (templateBraceDepths.Count > 0 && braceDepth == templateBraceDepths.Peek())
+                    {
+                        templateBraceDepths.Pop();
+                        ScanTemplateSegment();
+                    }
+                    else
+                    {
+                        prevCanPrecedeRegex = true;
+                        prevIsConditionKeyword = false;
+                        prevWasDot = false;
+                    }
+                    continue;
+                }
                 tokens.Add(ch.ToString());
                 if (ch == '(')
                 {
@@ -612,7 +650,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 else
                 {
                     prevCanPrecedeRegex = ch == ',' || ch == '=' || ch == ':' || ch == '?'
-                        || ch == '!' || ch == '[' || ch == '{' || ch == '}' || ch == ';'
+                        || ch == '!' || ch == '[' || ch == ';'
                         || ch == '&' || ch == '|' || ch == '^' || ch == '~' || ch == '+'
                         || ch == '-' || ch == '*' || ch == '%' || ch == '<' || ch == '>';
                 }
@@ -621,6 +659,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i++;
             }
             return tokens;
+        }
+
+        /// <summary>
+        /// Self-verifies that the TypeScript tokenizer extracts executable expressions inside
+        /// template literal interpolations (including nested templates) while ignoring plain strings.
+        /// </summary>
+        [Fact]
+        public void TypeScriptTokenizerInspectsTemplateLiteralExpressions()
+        {
+            var interpTokens = U3PtTokenizeTypeScript(
+                "export function formatReplayTimeUtc(iso: string) { return `${iso.replace(\"T\", \" \").replace(\"Z\", \"\")} UTC`; }");
+            Assert.True(U3PtContainsTokenSequence(interpTokens, new[] { ".", "replace", "(", "\"T\"" }));
+            Assert.True(U3PtContainsTokenSequence(interpTokens, new[] { ".", "replace", "(", "\"Z\"" }));
+
+            var rateTokens = U3PtTokenizeTypeScript(
+                "context.onRender = () => { label.textContent = `dt=${1000 / state.maxHz}`; };");
+            Assert.True(U3PtContainsTokenSequence(rateTokens, new[] { "1000", "/", "state", ".", "maxHz" }));
+
+            var nestedTokens = U3PtTokenizeTypeScript(
+                "const x = `${`inner ${({ v: iso }).v.replace(\"T\", \" \")}`}`;");
+            Assert.True(U3PtContainsTokenSequence(nestedTokens, new[] { ".", "replace", "(", "\"T\"" }));
+
+            var plainStringTokens = U3PtTokenizeTypeScript(
+                "const doc = \"iso.replace('T', ' ') and 1000 / state.maxHz\";");
+            Assert.False(U3PtContainsTokenSequence(plainStringTokens, new[] { ".", "replace", "(" }));
+            Assert.False(U3PtContainsTokenSequence(plainStringTokens, new[] { "1000", "/", "state", ".", "maxHz" }));
         }
 
         private static bool U3PtIsManagerNullCheck(ExpressionSyntax condition)
