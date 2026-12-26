@@ -15,8 +15,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Tests;
 using Xunit;
-
-
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class FoxgloveRuntimeSourceCompositionTests
@@ -39,7 +37,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
                 Assert.True(sourceLines.Any(line => line.TrimStart().StartsWith(signature, StringComparison.Ordinal)));
             }
-
             [Fact]
             public void RequiredRepoTextReadsPythonFacadesWithTheirSections()
             {
@@ -120,7 +117,6 @@ print('OK')
                 Assert.True(proc.ExitCode == 0 && stdout.Trim() == "OK",
                     $"Python AST verification failed (exit={proc.ExitCode}): stdout={stdout} stderr={stderr}");
             }
-
             [Fact]
             public void SchemaGeneratorFacadeDoesNotHideSectionMarkers()
             {
@@ -149,7 +145,6 @@ print('OK')
                 Assert.True(sensorLits.Any(v => string.Equals(v, "Scripts/schema/generate_ros2_cdr_serializers/serialization.py", StringComparison.Ordinal)));
                 Assert.DoesNotContain("Scripts/schema/generate_ros2_cdr_serializers.py\")", sensor, StringComparison.Ordinal);
             }
-
             [Fact]
             public void MessagePackInputDispatchEmitterCompositionPreservesDeclaredSections()
             {
@@ -176,7 +171,6 @@ print('OK')
                 Assert.True(sourceLits.Any(l => Regex.IsMatch(l, @"\bIFoxgloveTransactionalInputSource\b")));
                 Assert.True(sourceLits.Any(l => Regex.IsMatch(l, @"\bFoxgloveMsgPackReader\b")));
             }
-
             [Fact]
             public void RuntimePythonReadersUseTheSplitAwareSourceEntryPoint()
             {
@@ -228,7 +222,6 @@ print('OK')
 
                 Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
             }
-
             private static HashSet<string> FindSplitAwareReaderMethods(string source)
             {
                 var names = new HashSet<string>(StringComparer.Ordinal);
@@ -257,11 +250,9 @@ print('OK')
                     names.Add("ReadRepoText");
                 return names;
             }
-
             private static bool IsSplitAwareReader(string reader, HashSet<string> splitAwareReaders)
                 => reader is "ReadRequiredRepoText" or "ReadSplitPythonSource"
                     || splitAwareReaders.Contains(reader);
-
             private static string ResolvePythonPath(string source, string expression)
             {
                 var expressions = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -293,7 +284,6 @@ print('OK')
                     ? resolved
                     : string.Empty;
             }
-
             private static string EvaluateStringExpression(
                 string expression,
                 IReadOnlyDictionary<string, string> values)
@@ -325,7 +315,6 @@ print('OK')
                         .Replace("\\\\", "\\");
                 return values.TryGetValue(text, out var value) ? value : string.Empty;
             }
-
             private static List<string> SplitTopLevelExpression(string expression, char separator)
             {
                 var parts = new List<string>();
@@ -350,7 +339,6 @@ print('OK')
                 parts.Add(expression[start..].Trim());
                 return parts;
             }
-
             private static bool IsGeneratedSourcePath(string root, string path)
             {
                 var relative = Path.GetRelativePath(root, path);
@@ -359,7 +347,6 @@ print('OK')
                     .Any(segment => string.Equals(segment, "bin", StringComparison.OrdinalIgnoreCase)
                                     || string.Equals(segment, "obj", StringComparison.OrdinalIgnoreCase));
             }
-
             [Fact]
             public void GeneratedSourcePathFilterIsPlatformIndependent()
             {
@@ -369,7 +356,6 @@ print('OK')
                 Assert.True(IsGeneratedSourcePath(root, Path.Combine(root, "Nested", "obj", "Generated.cs")));
                 Assert.False(IsGeneratedSourcePath(root, Path.Combine(root, "Runtime", "Source.cs")));
             }
-
             [Fact]
             public void FoxgloveRuntimeCompositionFailsClosedAndPreservesTrailingGateOrder()
             {
@@ -407,7 +393,6 @@ print('OK')
                 var gateToken = runtimeTokens.First(t => t.IsKind(SyntaxKind.IdentifierToken) && t.ValueText == "ClientEventGenerationGate");
                 Assert.True(startPos >= 0 && gateToken.SpanStart > startPos, "ClientEventGenerationGate must remain after runtime methods.");
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionHubCompositionPreservesSplitMethods()
             {
@@ -431,7 +416,6 @@ print('OK')
                               && m.Identifier.ValueText == "ScanAndReconcile"
                               && m.ParameterList.Parameters.Count == 0));
             }
-
             private static HashSet<string> ExtractDeclaredPhase192Sections(string csharpSource)
             {
                 var root = CSharpSyntaxTree.ParseText(csharpSource).GetRoot();
@@ -450,7 +434,6 @@ print('OK')
                 }
                 return result;
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionHubCompositionFallsBackToMonolithicFacade()
             {
@@ -476,7 +459,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionHubCompositionRejectsMissingFragment()
             {
@@ -495,7 +477,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionHubCompositionRejectsUnexpectedFragment()
             {
@@ -527,7 +508,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionHubCompositionRejectsMalformedFragmentWrapper()
             {
@@ -558,7 +538,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionBindingReaderRejectsUnexpectedFragment()
             {
@@ -588,7 +567,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void SharedRos2ForUnitySubscriptionHubHelperReadsMonolithicFacade()
             {
@@ -615,7 +593,6 @@ print('OK')
                 Assert.True(symbols.Any(s => s == "UNITY2FOXGLOVE_ROS2_FOR_UNITY"));
                 Assert.True(symbols.Any(s => s == "UNITY_EDITOR_WIN"));
             }
-
             [Fact]
             public void Ros2CustomCdrEmitterCompositionIgnoresTrailingBlankLines()
             {
@@ -637,7 +614,6 @@ print('OK')
                 Assert.True(helperRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                     .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("SearchOption.AllDirectories"))));
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsUnregisteredRootSiblingPartial()
             {
@@ -669,7 +645,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsUnregisteredRootPartialWithDifferentFileName()
             {
@@ -702,7 +677,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsConditionalRootPartial()
             {
@@ -735,7 +709,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsConjunctiveConditionalRootPartial()
             {
@@ -768,7 +741,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsNegatedConjunctiveConditionalRootPartial()
             {
@@ -801,7 +773,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsMissingRegisteredFragment()
             {
@@ -835,7 +806,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2CustomCdrEmitterCompositionRejectsNestedDuplicateFragmentName()
             {
@@ -870,7 +840,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2CustomCdrEmitterCompositionWithTrailingBlanksParses()
             {
@@ -922,7 +891,6 @@ print('OK')
                     DeleteSourceFixture(root);
                 }
             }
-
             private static string CreateSourceFixture(string relativeRoot, params string[] relativeFiles)
             {
                 var repositoryRoot = PhaseValidationSourceHelpers.FindRequiredRepoRoot();
@@ -952,13 +920,11 @@ print('OK')
                 }
                 return fixtureRoot;
             }
-
             private static void DeleteSourceFixture(string fixtureRoot)
             {
                 if (Directory.Exists(fixtureRoot))
                     Directory.Delete(fixtureRoot, true);
             }
-
             [Fact]
             public void RestoredSdkTestIdSetRemainsExplicit()
             {
@@ -1020,7 +986,6 @@ print('OK')
                             && m.Identifier.ValueText == methodName));
                 }
             }
-
             private static int Count(string source, string value)
                 => source.Split(new[] { value }, StringSplitOptions.None).Length - 1;
         }

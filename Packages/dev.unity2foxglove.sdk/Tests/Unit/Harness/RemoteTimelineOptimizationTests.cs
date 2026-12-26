@@ -427,6 +427,14 @@ function later() { dropMe(); }";
             return tokens;
         }
 
+        private static bool IsEscaped(string source, int index)
+        {
+            var slashCount = 0;
+            for (var i = index - 1; i >= 0 && source[i] == '\\'; i--)
+                slashCount++;
+            return slashCount % 2 == 1;
+        }
+
         private static string CompactWhitespace(string source)
         {
             var compact = new StringBuilder(source.Length);
