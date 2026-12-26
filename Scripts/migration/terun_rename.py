@@ -97,6 +97,7 @@ KEEP_TEXT = re.compile(
     r"(^|/)CHANGELOG\.md$|^PAPER\.md$|^CITATION\.cff$|^docs/releases/|^docs/research-workstream-g-closure\.md$"
     r"|^Scripts/migration/|/OldNames/|/(TerunOldNames|TerunContractIdentity)\.cs$"
     r"|/Tools~/foxrun_to_terun\.py$|/Documentation~/[a-z]+/16_[^/]*FoxRun[^/]*\.md$"
+    r"|/pre_move_sdk_ros_inventory\.json$"
 )
 
 
