@@ -231,7 +231,7 @@ public sealed partial class FoxRunRos2SubscriptionHostTests
                 staticInterfacePackageId: "dev.terun.ros2.interfaces",
                 rosPackageName: "terun_interfaces_v1",
                 interfaceRevision: 1,
-                interfaceDigest: "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5",
+                interfaceDigest: "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2",
                 baseRuntimePackageId: "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
                 canonicalPayloadType: "terun_interfaces_v1/msg/Custom");
 

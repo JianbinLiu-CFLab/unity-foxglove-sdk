@@ -232,7 +232,7 @@ public sealed partial class FoxRunRos2CustomPublisherBindingTests
                 "dev.terun.ros2.interfaces",
                 "terun_interfaces_v1",
                 1,
-                "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5",
+                "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2",
                 "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
                 FoxRunFlow.Publish,
                 FoxRunQosProfile.Default,

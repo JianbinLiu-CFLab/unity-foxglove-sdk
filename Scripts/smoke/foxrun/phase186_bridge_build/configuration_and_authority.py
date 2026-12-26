@@ -45,7 +45,7 @@ INTERFACE_TYPE = (
     "Phase181State295C529AC988Envelope"
 )
 INTERFACE_DIGEST = (
-    "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5"
+    "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2"
 )
 ROS_PACKAGE_NAME = "terun_interfaces_v1"
 STANDARD_ROS_PACKAGE_NAME = "foxglove_msgs"

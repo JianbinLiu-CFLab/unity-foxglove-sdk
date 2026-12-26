@@ -15,7 +15,7 @@ namespace Unity2Foxglove.FoxRun.CustomRos2Typesupport
         public const string SourcePackageId = "dev.terun.ros2.interfaces";
         public const string RosPackageName = "terun_interfaces_v1";
         public const int InterfaceRevision = 1;
-        public const string InterfaceDigest = "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5";
+        public const string InterfaceDigest = "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2";
         public const string BaseRuntimePackageId = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
     }
 
@@ -32,7 +32,7 @@ namespace Unity2Foxglove.FoxRun.CustomRos2Typesupport
         public string SourcePackageId { get { return "dev.terun.ros2.interfaces"; } }
         public string RosPackageName { get { return "terun_interfaces_v1"; } }
         public int InterfaceRevision { get { return 1; } }
-        public string InterfaceDigest { get { return "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5"; } }
+        public string InterfaceDigest { get { return "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2"; } }
         public string BaseRuntimePackageId { get { return "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"; } }
         public string Platform { get { return "win64"; } }
         public IReadOnlyList<string> SupportedRmwImplementations { get { return s_rmws; } }

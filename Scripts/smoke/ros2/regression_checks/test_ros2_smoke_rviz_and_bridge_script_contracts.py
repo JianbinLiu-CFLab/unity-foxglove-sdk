@@ -265,7 +265,7 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
             all_cfg_strings,
         )
         self.assertIn(
-            "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5",
+            "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2",
             all_cfg_strings,
         )
         self.assertEqual(ast.literal_eval(_find_assign_value(cfg_mod, "STANDARD_SCHEMA_TYPE")), "foxglove_msgs/msg/Log")
