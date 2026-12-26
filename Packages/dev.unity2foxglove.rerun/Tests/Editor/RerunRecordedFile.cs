@@ -31,6 +31,7 @@ namespace Unity.RerunSDK.Editor.Tests
 
         internal bool IsStatic { get; }
         internal string Path => _batch.Schema.Metadata["rerun:entity_path"];
+        internal long Tick => ((Int64Array)_batch.Column("log_tick")).Values[0];
         internal long SourceTime => ((TimestampArray)_batch.Column("source_time")).Values[0];
 
         internal bool HasColumn(string name) => _batch.Schema.FieldsList.Any(field => field.Name == name);
@@ -44,7 +45,11 @@ namespace Unity.RerunSDK.Editor.Tests
         internal string TextOf(string column) => ((StringArray)((ListArray)_batch.Column(column)).Values).GetString(0);
 
         internal float[] VectorOf(string column)
-            => ((FloatArray)((FixedSizeListArray)((ListArray)_batch.Column(column)).Values).Values).Values.ToArray();
+        {
+            var values = _batch.Column(column);
+            while (values is ListArray list) values = list.Values;
+            return ((FloatArray)((FixedSizeListArray)values).Values).Values.ToArray();
+        }
 
         internal byte[] AxesOf(string column)
             => ((UInt8Array)((FixedSizeListArray)((ListArray)_batch.Column(column)).Values).Values).Values.ToArray();
