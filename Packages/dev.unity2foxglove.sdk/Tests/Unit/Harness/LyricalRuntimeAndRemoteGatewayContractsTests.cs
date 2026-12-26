@@ -22,17 +22,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// and Phase171 Remote Access Gateway package isolation and security boundaries.
     /// </summary>
     [Trait("Domain", "Harness")]
-    public sealed class RuntimePhase94To95LyricalAndRemoteGatewayContractsTests
+    public sealed class LyricalRuntimeAndRemoteGatewayContractsTests
     {
-        private static readonly string[][] B4B2Profiles = new[]
-        {
-            Array.Empty<string>(),
-            new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER" },
-            new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER" },
-            new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-            new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-        };
-
         /// <summary>
         /// Verifies Phase94 and Phase95 ROS2 Bridge Provider boundaries, package metadata, and protocol/README docs.
         /// </summary>
@@ -290,10 +281,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static IReadOnlyList<CompilationUnitSyntax> B4B2ParseSingleAcrossProfiles(string relativePath)
         {
-            var roots = new List<CompilationUnitSyntax>(B4B2Profiles.Length);
-            foreach (var profile in B4B2Profiles)
-                roots.Add(RoslynNegativeContractAssert.ParseRepositoryFile(relativePath, profile));
-            return roots;
+            return RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(relativePath);
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> B4B2ParseWithPartials(string primaryRelativePath)
@@ -328,10 +316,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var roots = new List<CompilationUnitSyntax>();
             foreach (var file in files)
-            {
-                foreach (var profile in B4B2Profiles)
-                    roots.Add(RoslynNegativeContractAssert.ParseRepositoryFile(file, profile));
-            }
+                roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file));
             return roots;
         }
 
