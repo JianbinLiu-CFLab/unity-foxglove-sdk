@@ -68,11 +68,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void GeneratorSupportsFuturePrimitivesAndGeometrySequences()
         {
-            var generator = ReadRepoText("Scripts/schema/generate_ros2_cdr_serializers.py");
-
-            // 163-19D-1..2, positive 163-19D-3, 163-19D-4, and 163-19D-5 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
-            Check(!generator.Contains("value?.W ?? 1.0", StringComparison.Ordinal),
-                "163-19D-3: generated Quaternion writer rejects null instead of silently writing identity");
+            // 163-19D-1..5 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests and R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
         }
 
         private static void GeneratedCdrFilesLiveOutsideProtoDirectory()
@@ -110,10 +106,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void PhaseWiringIsPresent()
         {
             // 163-19F-1 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-19", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_19Validation.Validate", StringComparison.Ordinal),
+            var entry = PhaseValidationRegistry.Find(new[] { "--phase163-19" });
+            Check(entry != null
+                  && entry.Run?.Method.DeclaringType == typeof(Phase163_19Validation)
+                  && string.Equals(entry.Run.Method.Name, nameof(Validate), StringComparison.Ordinal),
                 "163-19F-2: validation registry exposes --phase163-19");
         }
 

@@ -21,23 +21,16 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ReadmeDocumentsActiveRuntimeSelection()
         {
-            var source = ReadRepoText(ReadmePath);
-
-            Check(source.Contains("candidate runtime packages", StringComparison.Ordinal)
-                  && source.Contains("exactly one active runtime", StringComparison.Ordinal),
-                "146A-G1: README documents candidate runtimes versus the active manifest runtime");
-            Check(source.Contains("manifest.json", StringComparison.Ordinal)
-                  && source.Contains("ROS2 For Unity Runtime", StringComparison.Ordinal)
-                  && source.Contains("package reimport", StringComparison.Ordinal)
-                  && source.Contains("After an Editor session has loaded one ROS2 runtime", StringComparison.Ordinal),
-                "146A-G2: README documents manifest switching and conditional restart requirement");
+            // 146A-G1 and 146A-G2 migrated to R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
         }
 
         private static void ValidationRegistryWiresPhase146A()
         {
-            var registry = ReadRepoText(RegistryPath);
-
-            Check(registry.Contains("Ci(\"--phase146a\", \"Phase 146A: validation for the project-level R2FU active runtime selector\", R2fuActiveRuntimeSelectorValidation.Validate", StringComparison.Ordinal),
+            var entry = PhaseValidationRegistry.Find(new[] { "--phase146a" });
+            Check(entry != null
+                  && entry.Category == ValidationCategory.CiSafe
+                  && entry.Run?.Method.DeclaringType == typeof(R2fuActiveRuntimeSelectorValidation)
+                  && string.Equals(entry.Run.Method.Name, nameof(Validate), StringComparison.Ordinal),
                 "146A-H1: validation registry wires --phase146a to the runtime selector validation");
         }
 
