@@ -134,37 +134,23 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SourceRejectsZeroOpcodeInsideReplayChunks()
         {
-            var replaySource = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
             var recordReaderSource = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayChunkRecordReader.cs");
 
-            // Positive Tick/Snapshot/History McapReplayChunkRecordReader.ReadNext checks migrated to SessionReplayAndTransportSecurityContractsTests.
-            Check(Count(recordReaderSource, "MCAP opcode 0x00 is invalid inside chunk.") == 1
-                  && !replaySource.Contains("MCAP opcode 0x00 is invalid inside chunk.", StringComparison.Ordinal),
+            // Positive Tick/Snapshot/History McapReplayChunkRecordReader.ReadNext checks migrated to SessionReplayAndTransportSecurityContractsTests;
+            // negative McapReplayEngine check migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
+            Check(Count(recordReaderSource, "MCAP opcode 0x00 is invalid inside chunk.") == 1,
                 "163-10F: replay tick, snapshot, and history chunk loops reject opcode 0x00");
         }
 
         private static void SourceRemovesRedundantSeekAndSeekabilityChecks()
         {
-            var readerSource = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
-            var indexedReaderSource = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapIndexedReader.cs");
-
-            Check(!readerSource.Contains("_stream.CanSeek && _stream.Length < minFileBytes", StringComparison.Ordinal),
-                "163-10G-1: ReadSummary removes the dead seekability clause after the explicit seekable-stream guard");
-            var readLatestBeforeSequential = PhaseValidationSourceHelpers.SourceMethod(
-                indexedReaderSource,
-                "ReadLatestBeforeSequential");
-            Check(!string.IsNullOrEmpty(readLatestBeforeSequential)
-                  && !readLatestBeforeSequential.Contains("_stream.Seek(0, SeekOrigin.Begin);", StringComparison.Ordinal),
-                "163-10G-2: ReadLatestBeforeSequential avoids the redundant seek before VisitSequentialMessages");
+            // 163-10G-1..2 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests;
             // 163-10G-3 migrated to SessionReplayAndTransportSecurityContractsTests.
         }
 
         private static void PhaseRegistryWiresPhase163_10()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("Ci(\"--phase163-10\",", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_10Validation.Validate", StringComparison.Ordinal),
-                "163-10H: PhaseValidationRegistry wires --phase163-10");
+            // 163-10H migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static MemoryStream CreateSummarylessMessageFile()

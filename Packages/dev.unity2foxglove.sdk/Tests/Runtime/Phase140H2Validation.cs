@@ -36,9 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VirtualImuHasExplicitWebSocketVisualizationCap()
         {
-            var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            Check(!virtualImu.Contains("_maxWebSocketSamplesPerFrame = 1", StringComparison.Ordinal),
-                "140H2-1B: default WebSocket cap does not clamp IMU to render-frame cadence");
+            // 140H2-1B migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void VirtualImuKeepsNativeHandoffOutsideWebSocketCap()
@@ -51,31 +49,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VirtualImuDropDiagnosticsAreNonWarningAndThrottled()
         {
-            var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var dropLog = PhaseValidationSourceHelpers.SourceMethod(virtualImu, "private void LogDroppedSamplesIfNeeded()");
-            Check(!dropLog.Contains("Debug.Log(", StringComparison.Ordinal)
-                  && !dropLog.Contains("Debug.LogWarning(", StringComparison.Ordinal),
-                "140H2-3D: sustained IMU queue back-pressure avoids standard Log/LogWarning diagnostics");
+            // 140H2-3D migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void TransportAndBaseSchedulersRemainOutOfScope()
         {
-            var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var queue = Read("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
-            Check(!virtualImu.Contains("ShouldPublishNow()", StringComparison.Ordinal)
-                  && !virtualImu.Contains("ShouldPublishNowFixed()", StringComparison.Ordinal),
-                "140H2-4A: VirtualImu remains outside FoxglovePublisherBase scheduler helpers");
-            Check(!queue.Contains("public string Topic", StringComparison.Ordinal)
-                  && !queue.Contains("public uint ChannelId", StringComparison.Ordinal)
-                  && !queue.Contains("PublishCadence", StringComparison.Ordinal),
-                "140H2-4B: transport queue remains topic-agnostic and unpaced by this phase");
+            // 140H2-4A and 140H2-4B migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void PackedPointCloudDiagnosticsExposeRawDeskewAndR2fuTiming()
         {
-            var nativePublisher = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
-            Check(!nativePublisher.Contains("PointCloud2 native frame subscriber failed: \" + ex.Message", StringComparison.Ordinal),
-                "140H2-5Ib: PointCloud2 native subscriber failures keep stack traces");
+            // 140H2-5Ib migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void LidarAndPointCloudWorkerDiagnosticsExposeSubStageTiming()
@@ -86,16 +70,12 @@ namespace Unity.FoxgloveSDK.Tests
                 "140H2-5R: PointCloud2 native scan-boundary queueing leaves point time-range scans to the worker");
             Check(!PhaseValidationSourceHelpers.SourceMethodContains(encoders, "private static PackedPointCloudFrame BuildScanReferenceDeskewedPackedPointCloudFrame", "compensatedScratch"),
                 "140H2-5S: PointCloud2 native scan-reference deskew avoids a second point snapshot");
-            var backgroundPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs");
-            Check(!backgroundPipeline.Contains("_worker.MarkStoppedIfCurrentLocked(workerGeneration);\r\n                            return;", StringComparison.Ordinal),
-                "140H2-5V: point-cloud encode worker stays warm across idle LiDAR scan boundaries");
+            // 140H2-5V migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void ValidationRegistryExposesPhase140H2()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("Ci(\"--phase140h2\", \"Phase 140H2: IMU WebSocket visualization burst boundary validation\", Phase140H2Validation.Validate", StringComparison.Ordinal),
-                "140H2-6A: validation registry exposes --phase140h2");
+            // 140H2-6A migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static bool IsNestedInside(string method, string expectedInner, string enclosingStart)

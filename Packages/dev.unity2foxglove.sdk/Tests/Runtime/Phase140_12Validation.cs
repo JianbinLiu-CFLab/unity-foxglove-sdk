@@ -128,19 +128,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ManagedPointCloudLayoutAvoidsIntermediateList()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-            var layout = PhaseValidationSourceHelpers.SourceType(source, "PointCloudLayout");
-            Check(!layout.Contains("new List<PointCloudPackedField>", StringComparison.Ordinal)
-                  && !layout.Contains("fields.ToArray()", StringComparison.Ordinal),
-                "140-12H-2: managed point-cloud layout allocates only its final field array");
+            // 140-12H-2 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void SchemaRegistryNormalizesEncodingOnce()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Registry/ISchemaRegistry.cs");
-            var makeKey = PhaseValidationSourceHelpers.SourceMethod(source, "private static string MakeKey");
-            Check(!makeKey.Contains("NormalizeEncoding", StringComparison.Ordinal),
-                "140-12H-3: schema registry key construction does not normalize an already-normalized encoding");
+            // 140-12H-3 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void SchemaRegistryEncodingBehaviorIsPreserved()
@@ -166,12 +159,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            // 140-12G-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase140-12", StringComparison.Ordinal)
-                  && registry.Contains("Phase140_12Validation.Validate", StringComparison.Ordinal),
-                "140-12G-2: validation registry exposes --phase140-12");
+            // 140-12G-1 and 140-12G-2 migrated to McapReplayRemoteAndDecodeRegistryContractsTests and RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void CheckThrowsArgumentNull(Action action, string parameterName, string description)

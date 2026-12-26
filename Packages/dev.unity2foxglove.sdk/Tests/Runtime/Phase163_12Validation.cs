@@ -79,12 +79,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            // 163-12F-1 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-12", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_12Validation.Validate", StringComparison.Ordinal),
-                "163-12F-2: validation registry exposes --phase163-12");
+            // 163-12F-1 and 163-12F-2 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests and RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

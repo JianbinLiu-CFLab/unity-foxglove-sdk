@@ -99,12 +99,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            // 163-11F-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-11", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_11Validation.Validate", StringComparison.Ordinal),
-                "163-11F-2: validation registry exposes --phase163-11");
+            // 163-11F-1 and 163-11F-2 migrated to McapReplayRemoteAndDecodeRegistryContractsTests and RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static string CreateDirectFixture(string label)
