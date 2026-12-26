@@ -130,6 +130,20 @@ public class RrdForgedFileTests
     }
 
     [Fact]
+    public void PathsThatRerunEscapesTwiceInTheIndexAreReadFromTheChunk()
+    {
+        var file = WithLists(RecordingOf((encoder, write) =>
+        {
+            foreach (var path in new[] { "robot \U0001F600", @"a\\u\{1F600\}" }) write(encoder.EncodeScalarMessage("rec", "app", path, 1, AtFrameOne));
+        }), lists => new[] { Rewritten(lists[0], table => WithColumn(table, "chunk_entity_path",
+            new StringArray.Builder().Append(@"/robot\ \\u\{1F600\}").Append(@"/a\\u\{1F600\}").Build())) });
+        using var reader = RrdIndexedReader.Open(new MemoryStream(file));
+        Assert.True(reader.HasIndex);
+        Assert.Equal(new[] { @"/robot\ \u{1F600}", @"/a\\u\{1F600\}" }, reader.Chunks.Select(chunk => chunk.EntityPath));
+        Assert.Equal(reader.Chunks.Select(chunk => chunk.EntityPath), reader.Chunks.Select(chunk => reader.Read(chunk).EntityPath));
+    }
+
+    [Fact]
     public void AllListsTogetherAreLimited()
     {
         var size = 0L;
