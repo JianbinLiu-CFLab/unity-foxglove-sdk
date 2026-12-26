@@ -100,6 +100,7 @@ namespace Unity.RerunSDK.Unity
         private bool _fileProblemReported;
         private bool _fileDropReported;
         private bool _liveProblemReported;
+        private bool _timeProblemReported;
         private string _startError = "";
         private readonly Dictionary<IRerunGeneratedLogSource, float[]> _generatedLogTimers = new();
         private readonly List<IRerunGeneratedLogSource> _generatedLogSnapshot = new();

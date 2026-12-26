@@ -40,15 +40,43 @@ public sealed class RerunTimelineClockTests
     }
 
     [Fact]
-    public void ResetAllRestartsTheTick()
+    public void OnlyANewRecordingRestartsTheTick()
     {
         var clock = new RerunTimelineClock();
         clock.Set("frame", 7, RerunTimelineKind.Sequence);
         clock.Capture();
         clock.ResetAll();
-        var entries = clock.Capture().ToEntries();
-        Assert.Equal(1L, entries.Single(entry => entry.Name == "log_tick").Value);
-        Assert.DoesNotContain(entries, entry => entry.Name == "frame");
+        AssertTickWithoutFrame(2);
+        clock.Set("frame", 8, RerunTimelineKind.Sequence);
+        clock.Restart();
+        AssertTickWithoutFrame(1);
+
+        void AssertTickWithoutFrame(long tick)
+        {
+            var entries = clock.Capture().ToEntries();
+            Assert.Equal(tick, entries.Single(entry => entry.Name == "log_tick").Value);
+            Assert.DoesNotContain(entries, entry => entry.Name == "frame");
+        }
+    }
+
+    [Fact]
+    public void ATimelineThatGoesBackIsNoticedUntilTheNextRecording()
+    {
+        var clock = new RerunTimelineClock();
+        Assert.True(MoveTo("frame", 5));
+        Assert.True(MoveTo("frame", 5));
+        Assert.True(MoveTo("other", -3));
+        Assert.False(MoveTo("frame", 4));
+        Assert.Equal(4L, clock.Get("frame"));
+        Assert.True(MoveTo("frame", 6));
+        clock.Reset("frame");
+        Assert.False(MoveTo("frame", 0));
+        clock.ResetAll();
+        Assert.False(MoveTo("frame", 5));
+        clock.Restart();
+        Assert.True(MoveTo("frame", 0));
+
+        bool MoveTo(string name, long value) => clock.Set(name, value, RerunTimelineKind.Sequence);
     }
 
     [Fact]
