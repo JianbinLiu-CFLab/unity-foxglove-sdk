@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 from .common import FOXGLOVE_PACKAGE, REPO_ROOT, RERUN_CLI_VERSION, RERUN_PACKAGE
 
 # What `rerun rrd print` shows for each entity: a scalar logged by a script, a transform publisher,
-# a [RerunLog] field and a camera image publisher.
+# a camera image publisher and [Terun] on a string, a number, an object and the class.
 PLAYER_ROWS = {
     "/telemetry/player/value": (
         "2023-11-14T22:13:20.000000123",
@@ -27,6 +27,9 @@ PLAYER_ROWS = {
     ),
     "/world/Arm": ("[[1.0, 2.0, -3.0]]",),
     "/logs/player": ("generated in the player",),
+    "/metrics/player": ("[42.0]",),
+    "/world/terun_member": ("[[1.0, 2.0, -3.0]]",),
+    "/world/terun": ("[[4.0, 5.0, -6.0]]",),
     "/world/Camera": ("[[255, 216, 255, ", "[image/jpeg]"),
 }
 

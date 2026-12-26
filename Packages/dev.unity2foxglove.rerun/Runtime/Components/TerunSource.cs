@@ -2,53 +2,53 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Components
-// Purpose: Integrates managed Rerun logging with Unity runtime components.
+// Purpose: Defines what the code generated for [Terun] offers to the manager.
 
 using System.ComponentModel;
 
 namespace Unity.RerunSDK.Unity
 {
     /// <summary>
-    /// Enumerates supported Rerun Generated Log Kind values.
+    /// What a value with [Terun] is recorded as.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public enum RerunGeneratedLogKind
+    public enum TerunKind
     {
         TextLog,
         Scalar,
         Transform3D,
     }
     /// <summary>
-    /// Carries Rerun Generated Log Entry data across Unity2Rerun runtime boundaries.
+    /// One value with [Terun].
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public readonly struct RerunGeneratedLogEntry
+    public readonly struct TerunEntry
     {
-        public RerunGeneratedLogEntry(
+        public TerunEntry(
             string entityPath,
-            RerunGeneratedLogKind kind,
-            float rateHz,
+            TerunKind kind,
+            float hz,
             string level = "INFO")
         {
             EntityPath = entityPath;
             Kind = kind;
-            RateHz = rateHz;
+            Hz = hz;
             Level = string.IsNullOrEmpty(level) ? "INFO" : level;
         }
 
         public string EntityPath { get; }
-        public RerunGeneratedLogKind Kind { get; }
-        public float RateHz { get; }
+        public TerunKind Kind { get; }
+        public float Hz { get; }
         public string Level { get; }
     }
     /// <summary>
-    /// Defines the contract for IRerun Generated Log Source.
+    /// A script with [Terun]. The generated part of the script implements it.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public interface IRerunGeneratedLogSource
+    public interface ITerunSource
     {
-        int RerunLog_EntryCount { get; }
-        RerunGeneratedLogEntry RerunLog_GetEntry(int index);
-        void RerunLog_Publish(int index, RerunManager manager);
+        int Terun_EntryCount { get; }
+        TerunEntry Terun_GetEntry(int index);
+        void Terun_Publish(int index, RerunManager manager);
     }
 }

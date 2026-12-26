@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor
-// Purpose: Provides Unity Editor Inspector and build-time tooling for Unity2Rerun.
+// Purpose: Writes the generated part of scripts with [Terun] after each compilation.
 
 using System;
 using UnityEditor;
@@ -11,12 +11,12 @@ using UnityEngine;
 namespace Unity.RerunSDK.Editor
 {
     /// <summary>
-    /// Provides Unity Editor support for Rerun Log Editor Generation Bootstrap.
+    /// Writes the generated part of scripts with [Terun] after each compilation.
     /// </summary>
     [InitializeOnLoad]
-    internal static class RerunLogEditorGenerationBootstrap
+    internal static class TerunEditorGenerationBootstrap
     {
-        static RerunLogEditorGenerationBootstrap()
+        static TerunEditorGenerationBootstrap()
         {
             EditorApplication.delayCall += GenerateWhenEditorIsIdle;
         }
@@ -31,14 +31,14 @@ namespace Unity.RerunSDK.Editor
 
             try
             {
-                var byType = RerunLogCodeGenerator.CollectRerunLogTypes();
-                RerunLogCodeGenerator.GenerateSourceFiles(byType, out var wroteAnyFiles);
+                var byType = TerunCodeGenerator.CollectTerunTypes();
+                TerunCodeGenerator.GenerateSourceFiles(byType, out var wroteAnyFiles);
                 if (wroteAnyFiles)
                     AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[RerunLog] Editor source generation skipped: {ex.GetType().Name}: {ex.Message}");
+                Debug.LogWarning($"[Terun] Editor source generation skipped: {ex.GetType().Name}: {ex.Message}");
             }
         }
     }

@@ -31,8 +31,8 @@ namespace Unity.RerunSDK.Unity
         private void Update()
         {
             ReportOutputProblems();
-            DiscoverGeneratedLogSourcesIfDue();
-            DriveGeneratedLogSources();
+            DiscoverTerunSourcesIfDue();
+            DriveTerunSources();
         }
 
         private void OnDisable()

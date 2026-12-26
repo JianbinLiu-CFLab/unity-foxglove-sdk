@@ -67,7 +67,7 @@ The Inspector starts with the state of the recording. The settings follow in sec
 
 | Field | Meaning | Notes |
 | --- | --- | --- |
-| Default Publish Rate Hz | Rate for publishers whose Publish Rate Source is Use Manager Default. | `0` or negative means every frame. |
+| Default Publish Rate Hz | Rate for publishers whose Publish Rate Source is Use Manager Default, and for `[Terun]` values without `Hz`. | `0` or negative means every frame. |
 | Run In Background | Keeps Unity updating while another app has focus. | Recommended when using Rerun Viewer or the sidecar panel. |
 | Write View Coordinates | Writes the world coordinate convention at recording start. | Keep enabled unless you intentionally manage coordinates yourself. |
 

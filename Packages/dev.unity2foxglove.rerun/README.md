@@ -31,7 +31,7 @@ For live gRPC output, install Cysharp `YetAnotherHttpHandler` 1.11.5 as describe
 | Avoid writing code | Use [Publisher components](Documentation~/en/02_Publisher_Components.md). |
 | Stream to a running Viewer | Read [Output modes and live troubleshooting](Documentation~/en/03_Output_Modes_and_Live_Troubleshooting.md). |
 | Add image, camera, point-cloud, scan, or 3D geometry logging | Use [Interactive 3D control](Documentation~/en/07_Interactive_3D_Control.md) and the matching samples. |
-| Add attribute-driven field logging | Use [RerunLog source generator](Documentation~/en/06_RerunLog_Source_Generator.md). |
+| Record fields of your scripts | Use [the `[Terun]` attribute](Documentation~/en/06_Terun_Attribute.md). |
 | Build a standalone Player | Use [IL2CPP build guide](Documentation~/en/05_IL2CPP_Build_Guide.md). |
 | Record from your own threads or tools | Use `RerunOutputSession`, see [Recording without a scene](Documentation~/en/15_Recording_Without_a_Scene.md). |
 
@@ -53,7 +53,7 @@ For live gRPC output, install Cysharp `YetAnotherHttpHandler` 1.11.5 as describe
 - TextLog, Scalar, Transform3D, EncodedImage, Pinhole, Boxes3D, LineStrips3D, and Points3D publishing
 - Sensor-oriented publisher components for camera images, camera pinhole metadata, point clouds, and planar laser scans
 - Inspector-driven publishers and package samples
-- `[RerunLog]` attribute-driven source generation, not runtime reflection
+- `[Terun]` records fields of your scripts with generated code, not runtime reflection
 - Local loopback sidecar control sample with parameter-like state and action buttons for Unity-driven interactive demos
 - IL2CPP standalone build support
 - Unity-to-Rerun coordinate conversion
@@ -69,7 +69,7 @@ For live gRPC output, install Cysharp `YetAnotherHttpHandler` 1.11.5 as describe
 | `Runtime/Components` | `RerunManager`, publishers, attributes, and loopback control components. |
 | `Runtime/Utilities` | Shared runtime helpers. |
 | `Runtime/Plugins` | Apache Arrow, Google Protobuf, gRPC, and compression dependencies. |
-| `Editor/SourceGenerators` | RerunLog Roslyn analyzer layout. |
+| `Editor/SourceGenerators` | Source generator for `[Terun]`. |
 | `Editor/Shared` | Shared source emitter for Editor and Player fallback. |
 
 ## Samples
@@ -80,7 +80,7 @@ For live gRPC output, install Cysharp `YetAnotherHttpHandler` 1.11.5 as describe
 | Basic Rrd Recording | Minimal TextLog `.rrd` recording through `RerunManager`. |
 | Publisher Components | Inspector-driven Transform, Scalar, and TextLog publishing. |
 | Live Viewer | FileAndLive output with Rerun Viewer transport. |
-| Generated RerunLog | Attribute-driven TextLog, Scalar, and Transform3D publishing. |
+| Terun Attribute | Records a text, a number and poses of a script with `[Terun]`. |
 | Interactive 3D Control | EncodedImage, Pinhole, Boxes3D, Points3D, laser scan, trajectory, metrics, logs, and loopback sidecar control. |
 
 ## Type Coverage

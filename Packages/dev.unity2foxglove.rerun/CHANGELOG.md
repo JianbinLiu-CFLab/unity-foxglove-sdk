@@ -31,7 +31,9 @@ The first release of the package.
 - `RerunManager` methods for scripts: `LogScalar`, `LogText`, `LogTransform`, `LogPinhole`, `LogBoxes3D`, `LogLineStrips3D`,
   `LogPoints3D` and others. `isStatic` writes data that is valid at every time, for example a map. `LogClear` removes an
   entity, or everything below it.
-- `[RerunLog]`, `[RerunScalar]` and `[RerunTransform]` record fields and properties of a script, also in IL2CPP Players.
+- `[Terun]` records the fields and properties of a script and the pose of its object, also in IL2CPP Players. The type of the
+  value decides what is recorded. It is in the namespace `Terun`, and values without `Hz` follow the default publish rate of
+  the Manager.
 - Replay of `.rrd` files in Unity: `Enable Replay` on `RerunManager`, or `StartReplay()` from a script, moves the objects of
   the scene the way they were recorded, with play, pause, seek, speed and loop. Nothing is recorded or sent meanwhile, and
   stopping puts all objects back.

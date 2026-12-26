@@ -223,6 +223,9 @@ class RerunIntegrationValidationTests(unittest.TestCase):
                 "index_name: log_tick", "index_name: log_time", "index_name: source_time"),
             "/world/Arm": ("[[1.0, 2.0, -3.0]]",),
             "/logs/player": ("generated in the player",),
+            "/metrics/player": ("[42.0]",),
+            "/world/terun_member": ("[[1.0, 2.0, -3.0]]",),
+            "/world/terun": ("[[4.0, 5.0, -6.0]]",),
             "/world/Camera": ("[[255, 216, 255, ", "[image/jpeg]"),
         }
         self.assertEqual(printed, checks.PLAYER_ROWS)

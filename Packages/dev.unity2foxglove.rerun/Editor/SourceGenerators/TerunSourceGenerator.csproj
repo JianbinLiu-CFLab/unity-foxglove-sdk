@@ -18,7 +18,7 @@
 
   <ItemGroup>
     <Compile Include="src\**\*.cs" />
-    <Compile Include="..\Shared\RerunSourceEmitter.cs" Link="Shared\RerunSourceEmitter.cs" />
+    <Compile Include="..\Shared\TerunSourceEmitter.cs" Link="Shared\TerunSourceEmitter.cs" />
     <Compile Include="..\..\Runtime\Core\RerunEntityPath.cs" Link="Core\RerunEntityPath.cs" />
   </ItemGroup>
 

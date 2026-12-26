@@ -91,7 +91,7 @@ class ValidateRerunPackageTests(unittest.TestCase):
         """Unity loads the checked-in DLL, so it must equal a fresh build of its sources."""
         validator = load_validator()
         with tempfile.TemporaryDirectory() as temporary:
-            checked_in = Path(temporary) / "RerunLogSourceGenerator.dll"
+            checked_in = Path(temporary) / "TerunSourceGenerator.dll"
             checked_in.write_bytes(b"old")
 
             def build(command: list[str], **_options: object) -> None:

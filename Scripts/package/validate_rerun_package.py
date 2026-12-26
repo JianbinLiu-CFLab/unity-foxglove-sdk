@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.rerun"
 PACKAGE_VERSION = "0.4.0"
 FOXGLOVE_PACKAGE = "dev.unity2foxglove.sdk"
-GENERATOR_PROJECT = PACKAGE / "Editor/SourceGenerators/RerunLogSourceGenerator.csproj"
-GENERATOR = PACKAGE / "Editor/SourceGenerators/analyzers/dotnet/cs/RerunLogSourceGenerator.dll"
+GENERATOR_PROJECT = PACKAGE / "Editor/SourceGenerators/TerunSourceGenerator.csproj"
+GENERATOR = PACKAGE / "Editor/SourceGenerators/analyzers/dotnet/cs/TerunSourceGenerator.dll"
 GUID_RE = re.compile(r"(?m)^guid:\s*([0-9a-f]{32})\s*$")
 FILE_FORMAT_RE = re.compile(r"(?m)^fileFormatVersion:\s*2\s*$")
 FOLDER_ASSET_RE = re.compile(r"(?m)^folderAsset:\s*yes\s*$")
@@ -29,7 +29,7 @@ REQUIRED_FILES = tuple(name + suffix for name in (
     "package.json", "README.md", "CHANGELOG.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
     "Runtime/Unity.RerunSDK.asmdef", "Runtime/PackageExclusivity.cs", "Runtime/link.xml",
     "Runtime/Components/RerunManager.cs", "Editor/Unity.RerunSDK.Editor.asmdef",
-    "Editor/SourceGenerators/analyzers/dotnet/cs/RerunLogSourceGenerator.dll",
+    "Editor/SourceGenerators/analyzers/dotnet/cs/TerunSourceGenerator.dll",
 ) for suffix in ("", ".meta"))
 NOTICE_TOKENS = ("Rerun", "Apache Arrow", "Google.Protobuf", "grpc-dotnet", "K4os.Compression.LZ4")
 
@@ -210,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--generator", choices=("check", "update"),
-        help="build the RerunLog source generator and compare it with, or copy it over, the checked-in DLL")
+        help="build the [Terun] source generator and compare it with, or copy it over, the checked-in DLL")
     args = parser.parse_args(argv)
     if args.generator:
         return check_generator(args.generator == "update")

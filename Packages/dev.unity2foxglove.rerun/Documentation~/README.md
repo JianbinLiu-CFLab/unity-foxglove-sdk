@@ -14,7 +14,7 @@ English documentation is the canonical documentation for this package line. Chin
 ## Runtime Publishing
 
 - [Publisher components](en/02_Publisher_Components.md): use Inspector-driven TextLog, Scalar, Transform3D, camera, point, and scan publishers.
-- [RerunLog source generator](en/06_RerunLog_Source_Generator.md): publish fields with generated `[RerunLog]`, `[RerunScalar]`, and `[RerunTransform]` code.
+- [Terun attribute](en/06_Terun_Attribute.md): record fields of your scripts with `[Terun]`.
 - [Interactive 3D control](en/07_Interactive_3D_Control.md): verify image, pinhole, 3D geometry, point-cloud, laser-scan, metrics, logs, and loopback control workflows.
 
 ## Recording, Live Output, and Builds
@@ -29,7 +29,7 @@ English documentation is the canonical documentation for this package line. Chin
 
 - [Architecture](en/04_Architecture.md): understand runtime modules, data flow, and Rerun type coverage boundaries.
 - [Inspector reference](en/10_Inspector_Reference.md): field-by-field reference for `RerunManager`, publishers, and sidecar control.
-- [Troubleshooting](en/11_Troubleshooting.md): symptom-based fixes for file output, live output, images, generated logs, sidecar control, and builds.
+- [Troubleshooting](en/11_Troubleshooting.md): symptom-based fixes for file output, live output, images, `[Terun]`, sidecar control, and builds.
 
 ## Validation and Acceptance
 

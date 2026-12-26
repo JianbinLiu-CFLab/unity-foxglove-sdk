@@ -22,7 +22,7 @@ Generated `.rrd` recordings should stay outside the package, normally in the def
 | Basic Rrd Recording | Minimal TextLog, Scalar, and Transform3D file recording. | Rerun CLI/Viewer. | `.rrd` file with `logs/unity`, `metrics/fps`, and `world/cube`. | You want the smallest file-output smoke test. |
 | Publisher Components | Inspector-driven TextLog, Scalar, and Transform3D publishers. | Rerun CLI/Viewer. | `.rrd` file with `logs/unity`, `metrics/fps`, and `world/cube`. | You want no-code scene instrumentation. |
 | Live Viewer | FileAndLive output to Rerun Viewer. | Rerun Viewer plus Cysharp `YetAnotherHttpHandler` for Unity HTTP/2 gRPC. | Live Viewer updates and an optional `.rrd` file. | You want live streaming behavior. |
-| Generated RerunLog | Attribute-driven generated logging. | Source generator included in the package. | `logs/generated`, `metrics/generated_fps`, and `world/generated_cube`. | You want generated field logging without runtime reflection. |
+| Terun Attribute | Records values of a script with `[Terun]`. | None. | `logs/terun`, `metrics/terun_fps`, and `world/terun_cube`. | You want to record fields without calling `RerunManager`. |
 | Interactive 3D Control | Image, pinhole, 3D geometry, point cloud, laser scan, metrics, logs, and loopback control. | Rerun CLI/Viewer. Live mode also needs the live dependency. | 3D cube, trajectory, image, plots, text logs, and optional sidecar control. | You want the broadest manual acceptance pass. |
 
 ## Suggested Reading Order

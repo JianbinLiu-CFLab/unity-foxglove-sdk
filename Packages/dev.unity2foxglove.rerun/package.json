@@ -36,9 +36,9 @@
       "path": "Samples~/LiveViewer"
     },
     {
-      "displayName": "Generated RerunLog",
-      "description": "Attribute-driven TextLog, Scalar, and Transform3D publishing via source generation.",
-      "path": "Samples~/GeneratedRerunLog"
+      "displayName": "Terun Attribute",
+      "description": "Records a text, a number and poses of a script with one attribute, [Terun].",
+      "path": "Samples~/TerunAttribute"
     },
     {
       "displayName": "Interactive 3D Control",
