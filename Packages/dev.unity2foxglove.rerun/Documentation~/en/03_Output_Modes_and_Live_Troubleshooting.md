@@ -15,7 +15,7 @@
 3. Enable `Auto Launch Viewer` or start `rerun` manually.
 4. Enter Play Mode. `Live` in the Status Summary of the `RerunManager` Inspector changes to `Connected`. If it does not, the reason is shown there.
 
-Starting never waits for the file or the Viewer: both are opened in the background, and rows logged in the meantime are queued. Stopping waits until the file is complete, at most 3 seconds. With OpenGL and Metal it also waits until the graphics card has returned the last camera images, and that part has no limit.
+Starting never waits for the file or the Viewer: both are opened in the background, and rows logged in the meantime are queued. Stopping waits until the file is complete, at most 3 seconds. With OpenGL and Metal it also waits until the graphics card has returned the last camera images, and that part has no limit. The file is still complete within the 3 seconds; images that come later are missing, and the Console says so.
 
 ## The Local Viewer
 
