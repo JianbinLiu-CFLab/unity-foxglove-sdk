@@ -150,6 +150,22 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void AnEmptyFrameIsNotReplacedByObjects([Values] bool isNull)
+        {
+            AddChildrenAt(new[] { Vector3.one, Vector3.zero });
+            _cloudRecorder.StartRecording();
+            _cloud.SetFrame(new RerunPointCloudFrame(new[] { Vector3.one }));
+            _cloud.PublishOnce();
+            _cloud.SetFrame(isNull ? default : new RerunPointCloudFrame(new Vector3[0]));
+            _cloud.PublishOnce();
+            _cloud.PublishOnce();
+            FinishCloudFile();
+
+            Assert.AreEqual(new[] { 1, 0 }, RerunRecordedRow.RowsIn(_cloudRecorder.ResolvedOutputPath)
+                .Where(row => row.HasColumn("Points3D:positions")).Select(row => row.CountOf("Points3D:positions")));
+        }
+
+        [Test]
         public void AnEmptyCloudThatDoesNotFitIsSentAgain()
         {
             _cloudRecorder.StartRecording();
@@ -177,9 +193,9 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         /// The types of the stream are in a library that this assembly does not reference.
-        private static RerunGrpcClient ViewerThatNeverAnswers()
+        internal static RerunGrpcClient ViewerThatNeverAnswers(int room = 1)
         {
-            var viewer = new RerunGrpcClient(RerunGrpcEndpoint.Default, maxQueueMessages: 1);
+            var viewer = new RerunGrpcClient(RerunGrpcEndpoint.Default, maxQueueMessages: room);
             var factory = typeof(RerunGrpcClient).GetProperty("CustomStreamFactory", BindingFlags.Instance | BindingFlags.NonPublic);
             var types = factory.PropertyType.GetGenericArguments();
             var connect = typeof(RerunPointCloudTests).GetMethod(nameof(NeverConnects), BindingFlags.Static | BindingFlags.NonPublic)
@@ -220,6 +236,19 @@ namespace Unity.RerunSDK.Editor.Tests
                     output.SetValue(_cloudRecorder, recording);
                 }
             }
+        }
+
+        [Test]
+        public void AnEmptyFrameClearsPointsOfAScript()
+        {
+            _cloudRecorder.StartRecording();
+            _cloud.PublishPoints(new[] { Vector3.one });
+            _cloud.SetFrame(default);
+            _cloud.PublishOnce();
+            _cloud.PublishOnce();
+            FinishCloudFile();
+
+            Assert.AreEqual(2, _cloudRecorder.GetRecordingDiagnostics().Written);
         }
 
         [Test]

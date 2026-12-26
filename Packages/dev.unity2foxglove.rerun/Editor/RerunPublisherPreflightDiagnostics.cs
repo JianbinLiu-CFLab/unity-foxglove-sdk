@@ -155,7 +155,9 @@ namespace Unity.RerunSDK.Editor
         /// </summary>
         internal static bool TryReadPublishRate(SerializedObject serializedObject, out float publishRateHz)
         {
-            publishRateHz = RerunInspectorDiagnostics.FloatValue(serializedObject, "_publishRateHz");
+            var publisher = (RerunPublisherBase)serializedObject.targetObject;
+            publishRateHz = publisher.LimitPublishRate(
+                RerunInspectorDiagnostics.FloatValue(serializedObject, "_publishRateHz"));
             if (!FollowsManagerRate(serializedObject))
                 return true;
 
@@ -168,7 +170,7 @@ namespace Unity.RerunSDK.Editor
                 manager = managers[0];
             }
 
-            publishRateHz = manager.DefaultPublishRateHz;
+            publishRateHz = publisher.LimitPublishRate(manager.DefaultPublishRateHz);
             return true;
         }
 
@@ -217,14 +219,21 @@ namespace Unity.RerunSDK.Editor
                 case RerunScalarPublisher:
                     AddScalarDiagnostics(serializedObject, diagnostics);
                     break;
-                case RerunTransformPublisher:
+                case RerunBoxPublisher:
+                    AddTargetFallbackDiagnostic(serializedObject, "_target", "Box Target", diagnostics);
+                    break;
+                case RerunTransformPublisher poses:
                     AddTargetFallbackDiagnostic(serializedObject, "_target", "Transform Target", diagnostics);
+                    RerunPublisherRelationDiagnostics.AddPoseMessages(
+                        poses, publisher.ResolveEntityPath(), diagnostics);
                     break;
                 case RerunCameraImagePublisher:
                     AddCameraImageDiagnostics(serializedObject, diagnostics);
+                    RerunPublisherRelationDiagnostics.AddImageSizeMessage(publisher, diagnostics);
                     break;
                 case RerunPinholeCameraPublisher:
                     AddPinholeDiagnostics(serializedObject, diagnostics);
+                    RerunPublisherRelationDiagnostics.AddImageSizeMessage(publisher, diagnostics);
                     break;
                 case RerunPoints3DPublisher:
                     AddPoints3DDiagnostics(serializedObject, diagnostics);

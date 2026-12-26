@@ -6,7 +6,6 @@
 
 using Unity.RerunSDK.Unity;
 using UnityEditor;
-using UnityEngine;
 
 namespace Unity.RerunSDK.Editor
 {
@@ -14,41 +13,17 @@ namespace Unity.RerunSDK.Editor
     /// Provides Unity Editor support for Rerun Scalar Publisher Editor.
     /// </summary>
     [CustomEditor(typeof(RerunScalarPublisher))]
-    public class RerunScalarPublisherEditor : UnityEditor.Editor
+    public class RerunScalarPublisherEditor : RerunPublisherBaseEditor
     {
-        /// <summary>
-        /// Draws the custom Unity Inspector for the selected component.
-        /// </summary>
-        public override void OnInspectorGUI()
+        private protected override bool IsShown(string field)
         {
-            var publisher = (RerunScalarPublisher)target;
-
-            serializedObject.Update();
-
-            var sourceProp = serializedObject.FindProperty("_source");
-            EditorGUILayout.PropertyField(sourceProp);
-
-            var source = (RerunScalarSource)sourceProp.enumValueIndex;
-
-            // Conditionally show _constantValue
-            if (source == RerunScalarSource.Constant)
+            var source = (RerunScalarSource)serializedObject.FindProperty("_source").enumValueIndex;
+            return field switch
             {
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("_constantValue"));
-            }
-
-            // Conditionally show _target for transform-based sources
-            if (RerunScalarSourceEvaluator.IsTransformSource(source))
-            {
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("_target"));
-            }
-
-            // Shared fields from base
-            RerunInspectorGui.DrawPublisherFields(serializedObject,
-                "_source", "_constantValue", "_target");
-
-            RerunInspectorGui.DrawPublisherPreflight(serializedObject, publisher);
-
-            serializedObject.ApplyModifiedProperties();
+                "_constantValue" => source == RerunScalarSource.Constant,
+                "_target" => RerunScalarSourceEvaluator.IsTransformSource(source),
+                _ => true
+            };
         }
     }
 }

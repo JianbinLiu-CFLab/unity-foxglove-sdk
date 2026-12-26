@@ -51,10 +51,11 @@ namespace Unity.RerunSDK.Unity
 
             _session = null;
             _startError = string.Empty;
-            _fileProblemReported = _fileDropReported = _liveProblemReported = false;
+            _fileProblemReported = _fileDropReported = _liveProblemReported = _timeProblemReported = false;
             _mainThreadId = Thread.CurrentThread.ManagedThreadId;
             _playing = Application.isPlaying;
-            _timelines.ResetAll();
+            _timelines.Restart();
+            Poses.Clear();
             try
             {
                 _session = new RerunOutputSession(CreateSessionOptions());

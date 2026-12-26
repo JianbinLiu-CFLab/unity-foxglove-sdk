@@ -44,8 +44,18 @@ namespace Unity.RerunSDK.Unity
 
         private RerunPublishRateLimiter _rateLimiter = new();
         private bool _hasWarnedManagerMissing;
+        private int _publishedFrame = -1;
+        private RerunOutputSession _publishedRecording;
 
         protected bool IsPublishing { get; set; }
+
+        private long _attempts;
+
+        /// <summary>How often this component has published since it was loaded.</summary>
+        internal long PublishedCount => Math.Max(0, _attempts - SkippedCount);
+
+        /// <summary>What this component left out because earlier data was still being encoded.</summary>
+        internal virtual long SkippedCount => 0;
 
         public RerunManager Manager
         {
@@ -87,7 +97,7 @@ namespace Unity.RerunSDK.Unity
         }
 
         /// <summary>The rate in Hz this component publishes at. 0 or negative = every frame.</summary>
-        public float EffectivePublishRateHz => PublishRateFor(_manager != null ? _manager : CompatibilityFind());
+        public float EffectivePublishRateHz => PublishRateFor(_manager != null ? _manager : FindManager());
 
         public bool PublishOnEnable
         {
@@ -117,21 +127,48 @@ namespace Unity.RerunSDK.Unity
             IsPublishing = false;
         }
 
-        protected virtual void Update()
+        protected virtual void Update() => PublishIfDue(isNeeded: false);
+
+        /// <summary>
+        /// Publishes at this component's own rate, or right away if something else needs its data or if the recording is new.
+        /// Never publishes twice in one frame of a recording.
+        /// </summary>
+        internal void PublishIfDue(bool isNeeded)
         {
             if (!IsPublishing)
                 return;
 
             var manager = ResolveManager();
-            if (manager == null || !manager.IsRecording)
+            var recording = manager != null ? manager.RunningSession : null;
+            if (recording == null)
                 return;
 
-            if (!_rateLimiter.CanPublish(PublishRateFor(manager), Time.unscaledTimeAsDouble))
+            if (_publishedRecording != recording)
+            {
+                _publishedRecording = recording;
+                _publishedFrame = -1;
+                ResetRateLimiter();
+            }
+            if (Application.isPlaying && _publishedFrame == Time.frameCount)
                 return;
 
-            var path = ResolveEntityPath();
-            PublishNowCore(manager, path);
+            if (!_rateLimiter.CanPublish(PublishRateFor(manager), Time.unscaledTimeAsDouble) && !isNeeded)
+                return;
+
+            _publishedFrame = Time.frameCount;
+            PublishNow(manager, ResolveEntityPath());
         }
+
+        internal void PublishNow(RerunManager manager, string entityPath)
+        {
+            PublishNowCore(manager, entityPath);
+            CountAttempt();
+        }
+
+        internal void CountAttempt() => _attempts++;
+
+        /// <summary>For ticks without anything to publish, so that the Inspector does not show a rate for them.</summary>
+        internal void DoNotCountThisAttempt() => _attempts--;
 
         /// Override in derived publishers to perform the actual log call.
         protected abstract void PublishNowCore(RerunManager manager, string entityPath);
@@ -140,7 +177,7 @@ namespace Unity.RerunSDK.Unity
         public void PublishOnce()
         {
             if (TryGetRecording(out var manager, out var entityPath))
-                PublishNowCore(manager, entityPath);
+                PublishNow(manager, entityPath);
         }
 
         /// <summary>Finds the Manager and the entity path. Returns false while nothing is recorded.</summary>
@@ -154,17 +191,19 @@ namespace Unity.RerunSDK.Unity
 
         private float PublishRateFor(RerunManager manager)
         {
-            return _publishRateSource == RerunPublishRateSource.UseManagerDefault && manager != null
+            return LimitPublishRate(_publishRateSource == RerunPublishRateSource.UseManagerDefault && manager != null
                 ? manager.DefaultPublishRateHz
-                : _publishRateHz;
+                : _publishRateHz);
         }
+
+        internal virtual float LimitPublishRate(float hz) => hz;
 
         private RerunManager ResolveManager()
         {
             if (_manager != null)
                 return _manager;
 
-            var found = CompatibilityFind();
+            var found = FindManager();
             if (found == null && _warnIfManagerMissing && !_hasWarnedManagerMissing)
             {
                 Debug.LogWarning($"[Rerun] {GetType().Name}: No RerunManager found in scene. " +
@@ -174,7 +213,25 @@ namespace Unity.RerunSDK.Unity
             return found;
         }
 
-        private static RerunManager CompatibilityFind()
+        /// <summary>The object whose pose this component writes to its entity path, or null.</summary>
+        internal virtual Transform PosedObject => null;
+
+        internal bool PublishesAutomatically => IsPublishing;
+
+        /// <summary>Returns null if the object has a name that gives no path. Such a component cannot publish.</summary>
+        internal string CanonicalEntityPath()
+        {
+            try
+            {
+                return RerunEntityPath.Canonical(ResolveEntityPath());
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        internal static RerunManager FindManager()
         {
 #if UNITY_2023_1_OR_NEWER
             return FindFirstObjectByType<RerunManager>();

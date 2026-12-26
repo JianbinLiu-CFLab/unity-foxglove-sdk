@@ -5,6 +5,7 @@
 // Purpose: Defines core Rerun runtime concepts shared by encoding, transport, and Unity layers.
 
 using System;
+using System.Globalization;
 using System.Text;
 
 namespace Unity.RerunSDK.Core
@@ -52,6 +53,87 @@ namespace Unity.RerunSDK.Core
         }
 #endif
 
+        /// <summary>The path of an object below an entity, escaped like the paths of <see cref="FromString"/>.</summary>
+        internal static string Child(string parent, string name)
+        {
+            var path = new StringBuilder(parent.TrimEnd('/'));
+            var parts = name.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) path.Append("/_");
+            foreach (var part in parts) path.Append('/').Append(EscapePart(part));
+            return path.ToString();
+        }
+
+        /// <summary>
+        /// One text for all spellings that the Viewer shows as the same entity, such as "/a/b c/" and "a/b\ c". The root
+        /// is an empty text.
+        /// </summary>
+        internal static string Canonical(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return string.Empty;
+            if (IsCanonical(path)) return path;
+
+            var canonical = new StringBuilder(path.Length + 8);
+            var part = new StringBuilder();
+            for (var i = 0; i <= path.Length; i++)
+            {
+                if (i == path.Length || path[i] == '/')
+                {
+                    if (part.Length == 0) continue;
+                    if (canonical.Length > 0) canonical.Append('/');
+                    canonical.Append(EscapePart(part.ToString()));
+                    part.Clear();
+                }
+                else if (path[i] == '\\' && i + 1 < path.Length) AppendUnescaped(part, path, ref i);
+                else part.Append(path[i]);
+            }
+            return canonical.ToString();
+        }
+
+        /// <summary>The path above, or an empty text. Expects the result of <see cref="Canonical"/>.</summary>
+        internal static string ParentOf(string canonical)
+        {
+            for (var i = canonical.Length - 1; i > 0; i--)
+            {
+                if (canonical[i] != '/') continue;
+                var backslashes = 0;
+                while (backslashes < i && canonical[i - 1 - backslashes] == '\\') backslashes++;
+                if (backslashes % 2 == 0) return canonical.Substring(0, i);
+            }
+            return string.Empty;
+        }
+
+        private static bool IsCanonical(string path)
+        {
+            for (var i = 0; i < path.Length; i++)
+            {
+                var c = path[i];
+                if (c == '/' ? i == 0 || i == path.Length - 1 || path[i - 1] == '/'
+                    : !(char.IsLetterOrDigit(c) || c == '_' || c == '-' || c == '.')) return false;
+            }
+            return true;
+        }
+
+        /// Reads an escape sequence like the official library, which takes unknown ones as the letter itself. It writes more
+        /// than four digits for some characters without reading them again, so those count too.
+        private static void AppendUnescaped(StringBuilder part, string path, ref int i)
+        {
+            var c = path[++i];
+            var end = c == 'u' && i + 1 < path.Length && path[i + 1] == '{' ? path.IndexOf('}', i) : -1;
+            if (c == 'u')
+            {
+                var digits = end - i - 2;
+                if (digits is >= 4 and <= 6 && int.TryParse(path.Substring(i + 2, digits),
+                        NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var code)
+                    && code.ToString("X4").Length == digits && code <= 0x10FFFF && code is < 0xD800 or > 0xDFFF)
+                {
+                    part.Append(char.ConvertFromUtf32(code));
+                    i = end;
+                }
+                else part.Append("\\u");
+            }
+            else part.Append(c switch { 'n' => '\n', 'r' => '\r', 't' => '\t', _ => c });
+        }
+
         private static string Normalize(string raw)
         {
             raw = raw.Trim('/');
@@ -76,33 +158,34 @@ namespace Unity.RerunSDK.Core
             return sb.ToString();
         }
 
+        /// <summary>
+        /// Escapes a name like the official library: letters and digits of every language stay as they are.
+        /// </summary>
         private static string EscapePart(string part)
         {
-            // Characters that don't need escaping in Rerun entity paths
             var sb = new StringBuilder(part.Length);
-            foreach (char c in part)
+            for (var i = 0; i < part.Length; i++)
             {
-                if ((c >= 'a' && c <= 'z') ||
-                    (c >= 'A' && c <= 'Z') ||
-                    (c >= '0' && c <= '9') ||
-                    c == '_' || c == '-' || c == '.')
+                var c = part[i];
+                if (char.IsSurrogatePair(part, i))
                 {
-                    sb.Append(c);
+                    if (char.IsLetterOrDigit(part, i)) sb.Append(part, i, 2);
+                    else AppendCodePoint(sb, char.ConvertToUtf32(part, i));
+                    i++;
                 }
-                else if (c == '/')
-                {
-                    throw new ArgumentException(
-                        $"Entity path part contains '/' separator: '{part}'");
-                }
-                else
-                {
-                    // Non-ASCII or special -> escape
-                    sb.Append('\\');
-                    sb.Append((int)c);
-                }
+                else if (char.IsLetterOrDigit(c) || c == '_' || c == '-' || c == '.') sb.Append(c);
+                else if (c == '\n') sb.Append("\\n");
+                else if (c == '\r') sb.Append("\\r");
+                else if (c == '\t') sb.Append("\\t");
+                else if (c >= ' ' && c <= '~') sb.Append('\\').Append(c);
+                else AppendCodePoint(sb, char.IsSurrogate(c) ? 0xFFFD : c);
             }
             return sb.ToString();
         }
+
+        private static void AppendCodePoint(StringBuilder path, int codePoint)
+            => path.Append("\\u{").Append(codePoint.ToString("X4")).Append('}');
+
         /// <summary>
         /// Handles the Equals workflow for this component.
         /// </summary>

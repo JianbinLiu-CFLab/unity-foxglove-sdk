@@ -11,7 +11,7 @@ This sample is the broadest Unity2Rerun manual acceptance scene. It combines Uni
 3. Add `RerunInteractive3DPublisher` to the cube or a nearby driver object.
 4. Add `RerunInteractiveControlBridge` to the cube or a nearby driver object if sidecar control is needed.
 5. Add `RerunCameraImagePublisher` to a camera-facing object or the camera itself.
-6. Add `RerunPinholeCameraPublisher` to the same camera and set both camera publishers to the same entity path, such as `world/camera`, when camera metadata should align with images.
+6. Add `RerunPinholeCameraPublisher` to the same camera when the Viewer should draw the images into the camera frustum. Both publishers use the path of the camera by default. If you set an entity path on one of them, set the same path on the other one.
 7. Optionally add `RerunPointCloudPublisher` or `RerunLaserScanPublisher` for point-cloud or planar scan visualization.
 
 Keep `Run In Background` enabled on `RerunManager` when using the sidecar page. Sidecar commands are received on a loopback HTTP thread and applied from Unity `Update`.
@@ -39,7 +39,7 @@ Expected Rerun streams:
 Optional streams:
 
 - `world/points` if `RerunPoints3DPublisher` is added
-- `world/camera` if `RerunPinholeCameraPublisher` is aligned with the camera image entity path
+- `world/Main Camera`, or the path of your camera, if `RerunPinholeCameraPublisher` is added
 - `world/laser_scan`
 - `world/laser_scan_outline`
 
@@ -67,7 +67,7 @@ The sidecar exposes action buttons, writable `cube.color` and `cube.scale` state
 
 - Move the cube in the Unity Game view and confirm `world/cube` and `world/cube_trajectory` update.
 - Confirm `camera/main` displays the camera image when the camera publisher is enabled.
-- Confirm `world/camera` appears when pinhole metadata is enabled and entity paths are aligned.
+- Confirm that the camera frustum appears in the 3D view and contains the image when `RerunPinholeCameraPublisher` is added.
 - Confirm metrics update while Play Mode runs.
 - Open the sidecar URL, apply a color or scale command, and confirm `logs/rerun/control` and `metrics/interactive/command_count` update.
 - Stop Play Mode and verify the generated `.rrd` file.

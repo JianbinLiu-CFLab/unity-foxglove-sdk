@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-import datetime as _datetime
 import os
 from pathlib import Path
 import re
@@ -16,9 +15,20 @@ import xml.etree.ElementTree as ET
 
 from .common import FOXGLOVE_PACKAGE, REPO_ROOT, RERUN_CLI_VERSION, RERUN_PACKAGE
 
-PLAYER_ENTITY_PATH = "/telemetry/player/value"
-PLAYER_SOURCE_TIME_NS = 1_700_000_000_000_000_123
-PLAYER_TIMELINES = ("log_tick", "log_time", "source_time")
+# What `rerun rrd print` shows for each entity: a scalar logged by a script, a transform publisher,
+# a [RerunLog] field and a camera image publisher.
+PLAYER_ROWS = {
+    "/telemetry/player/value": (
+        "2023-11-14T22:13:20.000000123",
+        "[1.0]",
+        "index_name: log_tick",
+        "index_name: log_time",
+        "index_name: source_time",
+    ),
+    "/world/Arm": ("[[1.0, 2.0, -3.0]]",),
+    "/logs/player": ("generated in the player",),
+    "/world/Camera": ("[[255, 216, 255, ", "[image/jpeg]"),
+}
 
 
 def parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] = ()) -> dict[str, object]:
@@ -88,42 +98,27 @@ def resolve_rerun_cli() -> str:
 
 
 def verify_player_rrd(path: Path) -> dict[str, object]:
-    """Verify the Player recording format and the expected scalar timelines."""
+    """Verify the Player recording format and one expected row of every kind of publisher."""
     cli = resolve_rerun_cli()
     verify = _run_cli(cli, "rrd", "verify", str(path))
     if verify.returncode != 0:
         raise RuntimeError(
             "Rerun CLI rejected the IL2CPP Player recording: "
             + (verify.stdout + verify.stderr).strip())
-    printed = _run_cli(cli, "rrd", "print", "-vvv", "--entity", PLAYER_ENTITY_PATH, str(path))
-    if printed.returncode != 0:
-        raise RuntimeError(
-            "Rerun CLI could not decode the IL2CPP Player recording: "
-            + (printed.stdout + printed.stderr).strip())
-    text = (printed.stdout or "") + (printed.stderr or "")
-    seconds, nanos = divmod(PLAYER_SOURCE_TIME_NS, 1_000_000_000)
-    expected_time = (
-        _datetime.datetime.fromtimestamp(seconds, _datetime.timezone.utc)
-        .strftime("%Y-%m-%dT%H:%M:%S.")
-        + f"{nanos:09d}"
-    )
-    required = (
-        f"entity_path: {PLAYER_ENTITY_PATH}",
-        expected_time,
-        "[1.0]",
-        *(f"index_name: {name}" for name in PLAYER_TIMELINES),
-    )
-    missing = [marker for marker in required if marker not in text]
+    missing = []
+    for entity, values in PLAYER_ROWS.items():
+        printed = _run_cli(cli, "rrd", "print", "-vvv", "--entity", entity, str(path))
+        if printed.returncode != 0:
+            raise RuntimeError(
+                "Rerun CLI could not decode the IL2CPP Player recording: "
+                + (printed.stdout + printed.stderr).strip())
+        text = (printed.stdout or "") + (printed.stderr or "")
+        missing += [f"{entity}: {value}" for value in (f"entity_path: {entity}", *values) if value not in text]
     if missing:
-        raise RuntimeError(
-            "IL2CPP Player RRD did not contain the expected scalar/timeline data: "
-            + ", ".join(missing))
+        raise RuntimeError("IL2CPP Player RRD did not contain the expected data: " + ", ".join(missing))
     return {
         "format": "PASS",
-        "entity_path": PLAYER_ENTITY_PATH,
-        "source_time_ns": PLAYER_SOURCE_TIME_NS,
-        "timelines": list(PLAYER_TIMELINES),
-        "scalar": 1.0,
+        "entities": list(PLAYER_ROWS),
         "cli": cli,
         "cli_version": RERUN_CLI_VERSION,
     }

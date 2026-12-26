@@ -18,7 +18,7 @@ using Unity.RerunSDK.IO.Rrd;
 
 namespace Unity.RerunSDK.Core
 {
-    public sealed class RerunOutputSession : IDisposable
+    public sealed partial class RerunOutputSession : IDisposable
     {
         private readonly RerunOutputSessionOptions _options;
         private readonly object _queueGate = new object();
@@ -238,204 +238,6 @@ namespace Unity.RerunSDK.Core
             }
         }
 
-        public bool WriteScalar(
-            string entityPath,
-            double value,
-            RerunTimelineSnapshot snapshot)
-        {
-            if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null)
-                return Reject("Entity path and timeline snapshot are required.");
-            return Enqueue(
-                () => _encoder.EncodeScalarMessage(
-                    _recordingId,
-                    _options.ApplicationId,
-                    entityPath,
-                    value,
-                    snapshot.Clone().ToEntries()),
-                512);
-        }
-
-        public bool WriteTextLog(
-            string entityPath,
-            string text,
-            string level,
-            RerunTimelineSnapshot snapshot)
-        {
-            if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null)
-                return Reject("Entity path and timeline snapshot are required.");
-            return Enqueue(
-                () => _encoder.EncodeTextLogMessage(
-                    _recordingId,
-                    _options.ApplicationId,
-                    entityPath,
-                    text ?? string.Empty,
-                    level ?? string.Empty,
-                    snapshot.Clone().ToEntries()),
-                1024);
-        }
-
-        public bool WriteTransform3D(
-            string entityPath,
-            float tx,
-            float ty,
-            float tz,
-            float qx,
-            float qy,
-            float qz,
-            float qw,
-            RerunTimelineSnapshot snapshot)
-            => WriteTransform3D(entityPath, tx, ty, tz, qx, qy, qz, qw, snapshot, null);
-
-        public bool WriteTransform3D(
-            string entityPath,
-            float tx, float ty, float tz,
-            float qx, float qy, float qz, float qw,
-            RerunTimelineSnapshot snapshot, string parentFrame)
-        {
-            if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null)
-                return Reject("Entity path and timeline snapshot are required.");
-            if (parentFrame != null && string.IsNullOrWhiteSpace(parentFrame))
-                return Reject("An explicit parent frame cannot be empty.");
-            return Enqueue(
-                () => _encoder.EncodeTransform3DMessage(
-                    _recordingId,
-                    _options.ApplicationId,
-                    entityPath,
-                    tx,
-                    ty,
-                    tz,
-                    qx,
-                    qy,
-                    qz,
-                    qw,
-                    snapshot.Clone().ToEntries(),
-                    parentFrame),
-                Math.Max(1024L, (parentFrame?.Length ?? 0) * 3L));
-        }
-
-        public bool WriteEncodedImage(
-            string entityPath,
-            byte[] encodedBytes,
-            string mediaType,
-            RerunTimelineSnapshot snapshot)
-        {
-            if (string.IsNullOrWhiteSpace(entityPath)
-                || encodedBytes == null
-                || encodedBytes.Length == 0
-                || snapshot == null)
-                return Reject("Entity path, image bytes, and timeline snapshot are required.");
-            return Enqueue(
-                () =>
-                {
-                    var immutableBytes = (byte[])encodedBytes.Clone();
-                    return _encoder.EncodeEncodedImageMessage(
-                        _recordingId,
-                        _options.ApplicationId,
-                        entityPath,
-                        immutableBytes,
-                        mediaType ?? string.Empty,
-                        snapshot.Clone().ToEntries());
-                },
-                Math.Max(1024L, encodedBytes.LongLength));
-        }
-
-        public bool WritePoints3D(
-            string entityPath,
-            IReadOnlyList<RerunPoint3DValue> points,
-            RerunTimelineSnapshot snapshot)
-        {
-            if (string.IsNullOrWhiteSpace(entityPath)
-                || points == null
-                || snapshot == null)
-                return Reject("Entity path, points, and timeline snapshot are required.");
-            return Enqueue(
-                () =>
-                {
-                    var encodedPoints = new List<RerunPoint3D>(points.Count);
-                    for (var index = 0; index < points.Count; index++)
-                    {
-                        var point = points[index];
-                        encodedPoints.Add(new RerunPoint3D(
-                            new RerunVec3(point.X, point.Y, point.Z),
-                            point.ColorRgba,
-                            point.Radius));
-                    }
-                    return _encoder.EncodePoints3DMessage(
-                        _recordingId,
-                        _options.ApplicationId,
-                        entityPath,
-                        encodedPoints,
-                        snapshot.Clone().ToEntries());
-                },
-                Math.Max(1024L, (long)points.Count * 32L));
-        }
-
-        /// <summary>
-        /// Writes points that are already converted and returns the outputs that took them. The list is only read during
-        /// the call.
-        /// </summary>
-        internal RerunOutputs WritePointBatch(
-            string entityPath, IReadOnlyList<RerunPoint3D> points, RerunTimelineSnapshot snapshot,
-            RerunOutputs to = RerunOutputs.All)
-        {
-            if (string.IsNullOrWhiteSpace(entityPath) || points == null || snapshot == null)
-            {
-                Reject("Entity path, points, and timeline snapshot are required.", to);
-                return RerunOutputs.None;
-            }
-            return Enqueue(() => _encoder.EncodePoints3DMessage(
-                _recordingId, _options.ApplicationId, entityPath, points, snapshot.Clone().ToEntries()),
-                Math.Max(1024L, points.Count * 32L), to);
-        }
-
-        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
-
-        public bool WritePinhole(string entityPath, RerunPinhole pinhole, RerunTimelineSnapshot snapshot)
-        {
-            if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null
-                || pinhole.Width <= 0 || pinhole.Height <= 0
-                || pinhole.Fx <= 0 || !IsFinite(pinhole.Fx)
-                || pinhole.Fy <= 0 || !IsFinite(pinhole.Fy)
-                || !IsFinite(pinhole.Cx) || !IsFinite(pinhole.Cy)
-                || !IsFinite(pinhole.LineWidth) || !IsFinite(pinhole.ImagePlaneDistance))
-                return Reject("A path, timeline and valid camera intrinsics are required.");
-            return Enqueue(() => _encoder.EncodePinholeMessage(
-                _recordingId, _options.ApplicationId, entityPath, pinhole, snapshot.Clone().ToEntries()), 1024);
-        }
-
-        public bool WriteBoxes3D(
-            string entityPath, IReadOnlyList<RerunBox3D> boxes, RerunTimelineSnapshot snapshot)
-        {
-            if (string.IsNullOrWhiteSpace(entityPath) || boxes == null || snapshot == null)
-                return Reject("A path, boxes and timeline are required.");
-            return Enqueue(() => _encoder.EncodeBoxes3DMessage(
-                _recordingId, _options.ApplicationId, entityPath, boxes, snapshot.Clone().ToEntries()),
-                Math.Max(1024L, boxes.Count * 48L));
-        }
-
-        public bool WriteLineStrips3D(
-            string entityPath, IReadOnlyList<RerunLineStrip3D> strips, RerunTimelineSnapshot snapshot)
-        {
-            if (string.IsNullOrWhiteSpace(entityPath) || strips == null || snapshot == null)
-                return Reject("A path, line strips and timeline are required.");
-            var estimate = strips.Count * 32L;
-            if (!CanEnqueue(Math.Max(1024L, estimate), out _, out _))
-                return false;
-            for (var i = 0; i < strips.Count; i++)
-            {
-                var count = strips[i].Points?.Count ?? 0;
-                if (count < 2)
-                    return Reject("Each line strip needs at least two vertices.");
-                estimate += (count - 2L) * 12L;
-                if ((!HasFile || estimate > _options.MaximumQueueBytes)
-                    && (!HasLive || estimate > _options.MaximumLiveMessageBytes))
-                    return Reject("Line strips exceed the output queue capacity.");
-            }
-            return Enqueue(() => _encoder.EncodeLineStrips3DMessage(
-                _recordingId, _options.ApplicationId, entityPath, strips, snapshot.Clone().ToEntries()),
-                Math.Max(1024L, estimate));
-        }
-
         public void Flush()
         {
             lock (_queueGate)
@@ -505,9 +307,11 @@ namespace Unity.RerunSDK.Core
 
         public void Dispose() => Stop();
 
-        private bool FileFits(long bytes)
-            => HasFile && !_fileFailed && !_signalDisposed && _queue.Count < _options.MaximumQueueMessages
-                && bytes <= _options.MaximumQueueBytes - _queueBytes;
+        private bool FileTakesRows => HasFile && !_fileFailed && !_signalDisposed;
+
+        private bool FileFits(long rowBytes, int rows = 1)
+            => FileTakesRows && rows <= _options.MaximumQueueMessages - _queue.Count - _reservedRows
+                && rowBytes <= (_options.MaximumQueueBytes - _queueBytes - _reservedBytes) / rows;
 
         private bool CanEnqueue(long estimate, out bool file, out bool live, RerunOutputs to = RerunOutputs.All)
         {
@@ -524,9 +328,13 @@ namespace Unity.RerunSDK.Core
         private bool Enqueue(Func<EncodedRerunMessage> encode, long estimate)
             => Enqueue(encode, estimate, RerunOutputs.All) != RerunOutputs.None;
 
-        private RerunOutputs Enqueue(Func<EncodedRerunMessage> encode, long estimate, RerunOutputs to)
+        /// <param name="room">Room that was kept for this row. The limits apply all the same.</param>
+        private RerunOutputs Enqueue(
+            Func<EncodedRerunMessage> encode, long estimate, RerunOutputs to, ReservedRows room = null)
         {
-            if (!CanEnqueue(estimate, out var file, out var live, to)) return RerunOutputs.None;
+            var file = true;
+            var live = true;
+            if (room == null && !CanEnqueue(estimate, out file, out live, to)) return RerunOutputs.None;
             EncodedRerunMessage message;
             try
             {
@@ -535,22 +343,18 @@ namespace Unity.RerunSDK.Core
             catch (Exception exception)
             {
                 RecordEncodingFault(exception);
-                Reject(exception?.Message ?? "Unknown Rerun encoding fault.", to);
-                return RerunOutputs.None;
+                return Refuse(exception?.Message ?? "Unknown Rerun encoding fault.", to);
             }
 
             var bytes = message.RrdPayload?.LongLength ?? 0;
             lock (_queueGate)
             {
-                if (!_accepting)
-                {
-                    Reject("Rerun output session is unavailable.", to);
-                    return RerunOutputs.None;
-                }
+                if (!_accepting) return Refuse("Rerun output session is unavailable.", to);
+                room?.ReleaseRowLocked(to);
                 var accepted = RerunOutputs.None;
                 if (HasLive && (to & RerunOutputs.Live) != 0)
                 {
-                    if (!live) RejectLive();
+                    if (!live || _live == null) RejectLive();
                     else if (_live.TryWrite(message)) accepted = RerunOutputs.Live;
                 }
                 if (!HasFile || (to & RerunOutputs.File) == 0) return accepted;
@@ -577,57 +381,69 @@ namespace Unity.RerunSDK.Core
             else Interlocked.Increment(ref _liveUnavailable);
         }
 
+        /// <summary>
+        /// Writes the queue to the file until the session stops.
+        /// </summary>
+        /// <remarks>
+        /// The loop stays in its own method: when a loop is the first statement of a try block, IL2CPP runs the
+        /// finally block on every pass, and the file would be closed after one row.
+        /// </remarks>
         private void WorkerLoop()
         {
             try
             {
-                while (true)
-                {
-                    QueuedMessage item;
-                    lock (_queueGate)
-                    {
-                        if (_abortDrain)
-                        {
-                            DrainAbandonedQueueLocked();
-                            break;
-                        }
-
-                        if (_queue.TryDequeue(out item))
-                        {
-                            _queueBytes -= item.Bytes;
-                        }
-                        else if (!_accepting)
-                        {
-                            break;
-                        }
-                        else
-                        {
-                            _signal.Reset();
-                            item = default;
-                        }
-                    }
-
-                    if (item.Message.RrdPayload == null)
-                    {
-                        _signal.Wait(50);
-                        continue;
-                    }
-
-                    try
-                    {
-                        _backend.Write(item.Message);
-                        Interlocked.Increment(ref _written);
-                    }
-                    catch (Exception exception)
-                    {
-                        FailFile(exception);
-                        break;
-                    }
-                }
+                WriteQueuedMessages();
             }
             finally
             {
                 FinalizeOwnedResources();
+            }
+        }
+
+        private void WriteQueuedMessages()
+        {
+            while (true)
+            {
+                QueuedMessage item;
+                lock (_queueGate)
+                {
+                    if (_abortDrain)
+                    {
+                        DrainAbandonedQueueLocked();
+                        return;
+                    }
+
+                    if (_queue.TryDequeue(out item))
+                    {
+                        _queueBytes -= item.Bytes;
+                    }
+                    else if (!_accepting)
+                    {
+                        return;
+                    }
+                    else
+                    {
+                        _signal.Reset();
+                        item = default;
+                    }
+                }
+
+                if (item.Message.RrdPayload == null)
+                {
+                    _signal.Wait(50);
+                    continue;
+                }
+
+                try
+                {
+                    _backend.Write(item.Message);
+                    Interlocked.Increment(ref _written);
+                }
+                catch (Exception exception)
+                {
+                    FailFile(exception);
+                    return;
+                }
             }
         }
 
@@ -638,6 +454,12 @@ namespace Unity.RerunSDK.Core
                 _queueBytes -= dropped.Bytes;
                 Interlocked.Increment(ref _dropped);
             }
+        }
+
+        private RerunOutputs Refuse(string reason, RerunOutputs to)
+        {
+            Reject(reason, to);
+            return RerunOutputs.None;
         }
 
         private bool Reject(string reason, RerunOutputs to = RerunOutputs.All)

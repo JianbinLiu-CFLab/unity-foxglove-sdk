@@ -100,6 +100,7 @@ namespace Unity.RerunSDK.Unity
         private bool _fileProblemReported;
         private bool _fileDropReported;
         private bool _liveProblemReported;
+        private bool _timeProblemReported;
         private string _startError = "";
         private readonly Dictionary<IRerunGeneratedLogSource, float[]> _generatedLogTimers = new();
         private readonly List<IRerunGeneratedLogSource> _generatedLogSnapshot = new();
@@ -116,7 +117,7 @@ namespace Unity.RerunSDK.Unity
         public bool IsRecording => RunningSession != null;
 
         /// <summary>The session that accepts data, or null. Read it once per call: rows may be logged from any thread.</summary>
-        private RerunOutputSession RunningSession
+        internal RerunOutputSession RunningSession
         {
             get
             {
@@ -124,6 +125,11 @@ namespace Unity.RerunSDK.Unity
                 return session != null && session.IsRunning ? session : null;
             }
         }
+
+        private RerunPublishedPoses _poses;
+
+        /// <summary>Where the Viewer shows the entities of this recording.</summary>
+        internal RerunPublishedPoses Poses => _poses ??= new RerunPublishedPoses(this);
 
         public RerunLiveState LiveState => GetTransportStatsSnapshot().LiveState;
 

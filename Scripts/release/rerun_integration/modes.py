@@ -101,7 +101,7 @@ def _build_and_capture_player(
         return result
     player_log = output / "player.log"
     player_code, log_text = run_logged(
-        [str(il2cpp_output), "-batchmode", "-nographics", "-logFile", str(player_log)],
+        [str(il2cpp_output), "-batchmode", "-logFile", str(player_log)],
         player_log, environment, min(timeout, 120),
     )
     files = list(capture_dir.glob("*.rrd"))

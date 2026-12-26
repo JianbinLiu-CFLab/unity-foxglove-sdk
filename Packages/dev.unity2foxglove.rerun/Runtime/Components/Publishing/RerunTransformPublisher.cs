@@ -5,12 +5,15 @@
 // Purpose: Integrates managed Rerun logging with Unity runtime components.
 
 using System;
+using System.Collections.Generic;
+using Unity.RerunSDK.Core;
 using UnityEngine;
 
 namespace Unity.RerunSDK.Unity
 {
     /// <summary>
-    /// Provides Rerun Transform Publisher support for Unity2Rerun.
+    /// Publishes the pose of an object and, if wanted, of all objects below it. The object appears at its place in the
+    /// world, also below another published object.
     /// </summary>
     [AddComponentMenu("Rerun/Publishers/Rerun Transform Publisher")]
     public class RerunTransformPublisher : RerunPublisherBase
@@ -18,16 +21,115 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Transform to publish. Leave empty to use this GameObject's transform.")]
         private Transform _target;
 
+        [SerializeField, Tooltip("Write the pose relative to the parent object, which must publish its pose too. "
+            + "Off: the object appears at its place in the world, whatever is published above it.")]
+        private bool _useLocalTransform;
+
+        [SerializeField, Tooltip("Also publish all active objects below the target, each relative to its parent.")]
+        private bool _includeChildren;
+
+        private readonly RerunBackgroundRows _rows = new RerunBackgroundRows(Debug.LogException);
+        private int _lastPoseCount;
+
+        internal override long SkippedCount => _rows.Skipped;
+
         public Transform Target
         {
             get => _target;
             set => _target = value;
         }
 
+        internal override Transform PosedObject => _target != null ? _target : transform;
+
+        /// <summary>Writes the pose relative to the parent object, which must publish its pose too.</summary>
+        public bool UseLocalTransform
+        {
+            get => _useLocalTransform;
+            set => _useLocalTransform = value;
+        }
+
+        /// <summary>Also publishes all active objects below the target, each relative to its parent.</summary>
+        public bool IncludeChildren
+        {
+            get => _includeChildren;
+            set => _includeChildren = value;
+        }
+
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
-            var t = _target != null ? _target : transform;
-            manager.LogTransform(entityPath, t);
+            var t = PosedObject;
+            var poses = _useLocalTransform
+                ? new[] { (To: RerunOutputs.All, Pose: RerunPublishedPoses.RelativePose(t, t.parent)) }
+                : manager.Poses.PosesFor(entityPath, t);
+            if (!_includeChildren)
+            {
+                foreach (var (to, pose) in poses) manager.LogPose(entityPath, pose, to);
+                return;
+            }
+
+            // Encoding one pose takes a fraction of a millisecond, so a robot with many parts goes to the background.
+            if (!manager.TryBeginRow(_rows, out var row))
+                return;
+            var parts = new List<PartPose>(_lastPoseCount);
+            foreach (var (to, pose) in poses) parts.Add(new PartPose(entityPath, pose, to));
+            AddChildren(parts, entityPath, t);
+            _lastPoseCount = parts.Count;
+
+            // Other data may be placed below these poses before they are encoded, so the outputs have to decide now.
+            var room = ReserveRoom(row, parts);
+            _rows.Run(() =>
+            {
+                using (room)
+                    foreach (var part in parts)
+                        if ((part.To & room.Outputs) != 0) WritePose(row, part, room);
+            });
+            foreach (var part in parts) manager.Poses.Add(part.Path, part.Pose, part.To & room.Outputs);
+        }
+
+        private static RerunOutputSession.ReservedRows ReserveRoom(RerunRow row, List<PartPose> parts)
+        {
+            int inFile = 0, inViewer = 0, longestPath = 0;
+            foreach (var part in parts)
+            {
+                if ((part.To & RerunOutputs.File) != 0) inFile++;
+                if ((part.To & RerunOutputs.Live) != 0) inViewer++;
+                longestPath = Math.Max(longestPath, part.Path.Length);
+            }
+            return row.Session.Reserve(inFile, inViewer, row.Session.PoseBytes(longestPath, row.Timelines));
+        }
+
+        private static void AddChildren(List<PartPose> parts, string entityPath, Transform above)
+        {
+            foreach (Transform child in above)
+            {
+                if (!child.gameObject.activeSelf) continue;
+                var path = RerunEntityPath.Child(entityPath, child.name);
+                parts.Add(new PartPose(path, RerunPublishedPoses.RelativePose(child, above), RerunOutputs.All));
+                AddChildren(parts, path, child);
+            }
+        }
+
+        private static void WritePose(RerunRow row, PartPose part, RerunOutputSession.ReservedRows room)
+        {
+            var position = RerunCoordinateConverter.ToRerunPosition(part.Pose.position);
+            var rotation = RerunCoordinateConverter.ToRerunRotation(part.Pose.rotation);
+            row.Session.WritePose(part.Path, position.x, position.y, position.z,
+                rotation.x, rotation.y, rotation.z, rotation.w, row.Timelines,
+                to: part.To & room.Outputs, room: room);
+        }
+
+        private readonly struct PartPose
+        {
+            internal PartPose(string path, Pose pose, RerunOutputs to)
+            {
+                Path = path;
+                Pose = pose;
+                To = to;
+            }
+
+            internal string Path { get; }
+            internal Pose Pose { get; }
+            internal RerunOutputs To { get; }
         }
 
         protected override GameObject ResolveDefaultEntityPathGameObject()

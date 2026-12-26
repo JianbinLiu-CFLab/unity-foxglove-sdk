@@ -6,6 +6,7 @@
 
 - The containing type must be `partial`.
 - The containing type must inherit `UnityEngine.MonoBehaviour`, directly or through a base class.
+- The script must not belong to an assembly definition (`.asmdef`). Player builds generate their code in `Assembly-CSharp`.
 - The scene must contain a visible `RerunManager`.
 - User lifecycle methods such as `OnEnable`, `OnDisable`, and `OnDestroy` are allowed. `RerunManager` discovers active generated log sources while recording.
 

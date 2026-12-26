@@ -8,7 +8,7 @@ using Unity.RerunSDK.IO.Rrd;
 using Unity.RerunSDK.Transport.Grpc;
 using Xunit;
 
-public sealed class RerunDualOutputTests
+public sealed partial class RerunDualOutputTests
 {
     [Fact]
     public void ExplicitTimelinesKeepTheirTickAcrossCopies()

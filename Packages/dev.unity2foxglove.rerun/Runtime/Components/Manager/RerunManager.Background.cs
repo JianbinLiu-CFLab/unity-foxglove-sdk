@@ -96,7 +96,7 @@ namespace Unity.RerunSDK.Unity
                     (int)Math.Max(0L, BackgroundRowsTimeoutMilliseconds - clock.ElapsedMilliseconds));
             _backgroundRows.Clear();
             if (!finished)
-                UnityEngine.Debug.LogWarning("[Rerun] The last images or point clouds of this recording are missing: "
+                UnityEngine.Debug.LogWarning("[Rerun] The last images, point clouds or poses of this recording are missing: "
                     + $"they were not encoded within {BackgroundRowsTimeoutMilliseconds / 1000} seconds.");
             return (int)Math.Min(BackgroundRowsTimeoutMilliseconds, clock.ElapsedMilliseconds);
         }
