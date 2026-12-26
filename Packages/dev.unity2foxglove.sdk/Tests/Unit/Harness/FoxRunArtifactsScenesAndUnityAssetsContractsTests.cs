@@ -96,6 +96,15 @@ print('OK')
             var staticCmakeTokens = P47FxLexCmake("Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Ros2Package~/CMakeLists.txt");
             Assert.True(P47FxHasSeq(staticCmakeTokens, "project", "(", rosPkgName, ")"));
             Assert.True(P47FxHasSeq(staticCmakeTokens, "rosidl_generate_interfaces", "("));
+            Assert.False(P47FxHasSeq(
+                P47FxLexCmakeText("#[[\nrosidl_generate_interfaces(${PROJECT_NAME}\n  \"msg/Example.msg\"\n)\n]]"),
+                "rosidl_generate_interfaces", "("));
+            Assert.False(P47FxHasSeq(
+                P47FxLexCmakeText("#[==[\nrosidl_generate_interfaces(${PROJECT_NAME} \"msg/Example.msg\")\n]]\n]==]"),
+                "rosidl_generate_interfaces", "("));
+            Assert.True(P47FxHasSeq(
+                P47FxLexCmakeText("#[=[\nrosidl_generate_interfaces(ignored)\n]=]\nrosidl_generate_interfaces(${PROJECT_NAME})"),
+                "rosidl_generate_interfaces", "("));
 
             var (panelTokens, panelStrings) = P47FxLexTs("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
             Assert.True(panelStrings.Any(s => s.IndexOf("msgpack", StringComparison.OrdinalIgnoreCase) >= 0)
@@ -187,15 +196,53 @@ print('OK')
         }
 
         private static List<string> P47FxLexCmake(string relativePath)
+            => P47FxLexCmakeText(File.ReadAllText(P47FxResolveFile(relativePath)));
+
+        private static List<string> P47FxLexCmakeText(string text)
         {
-            var text = File.ReadAllText(P47FxResolveFile(relativePath));
             var tokens = new List<string>();
             var i = 0;
             while (i < text.Length)
             {
                 var ch = text[i];
                 if (char.IsWhiteSpace(ch)) { i++; continue; }
-                if (ch == '#') { while (i < text.Length && text[i] != '\n') i++; continue; }
+                if (ch == '#')
+                {
+                    if (i + 1 < text.Length && text[i + 1] == '[')
+                    {
+                        var eq = 0;
+                        while (i + 2 + eq < text.Length && text[i + 2 + eq] == '=')
+                            eq++;
+                        if (i + 2 + eq < text.Length && text[i + 2 + eq] == '[')
+                        {
+                            i += 3 + eq;
+                            while (i < text.Length)
+                            {
+                                if (text[i] == ']' && i + 1 + eq < text.Length && text[i + 1 + eq] == ']')
+                                {
+                                    var matched = true;
+                                    for (var k = 0; k < eq; k++)
+                                    {
+                                        if (text[i + 1 + k] != '=')
+                                        {
+                                            matched = false;
+                                            break;
+                                        }
+                                    }
+                                    if (matched)
+                                    {
+                                        i += 2 + eq;
+                                        break;
+                                    }
+                                }
+                                i++;
+                            }
+                            continue;
+                        }
+                    }
+                    while (i < text.Length && text[i] != '\n') i++;
+                    continue;
+                }
                 if (ch == '(' || ch == ')') { tokens.Add(ch.ToString()); i++; continue; }
                 if (ch == '"')
                 {

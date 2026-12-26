@@ -1343,7 +1343,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunArtifactsScenesAndUnityAssetsContractsTests.cs",
-          "sha256": "8bfa1bea269110118724f8a8b2d41e04bf7cddf49d78aef81ca5cfe10a4bd89c",
+          "sha256": "abd33b08073a79b00bf9128c066c7d7190e8c39d2924c17922b38b10180eb465",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunArtifactsScenesAndUnityAssetsContractsTests.FoxRunMessagePackArtifactsAndCustomInterfaceContractsHold",
           "lane": "sdk-xunit"
         }
@@ -1906,7 +1906,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunArtifactsScenesAndUnityAssetsContractsTests.cs",
-          "sha256": "8bfa1bea269110118724f8a8b2d41e04bf7cddf49d78aef81ca5cfe10a4bd89c",
+          "sha256": "abd33b08073a79b00bf9128c066c7d7190e8c39d2924c17922b38b10180eb465",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunArtifactsScenesAndUnityAssetsContractsTests.FoxRunMessagePackArtifactsAndCustomInterfaceContractsHold",
           "lane": "sdk-xunit"
         }
@@ -3921,7 +3921,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunArtifactsScenesAndUnityAssetsContractsTests.cs",
-          "sha256": "8bfa1bea269110118724f8a8b2d41e04bf7cddf49d78aef81ca5cfe10a4bd89c",
+          "sha256": "abd33b08073a79b00bf9128c066c7d7190e8c39d2924c17922b38b10180eb465",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunArtifactsScenesAndUnityAssetsContractsTests.UnityProjectSettingsAndSmokeSceneAssetContractsHold",
           "lane": "sdk-xunit"
         }
@@ -5692,7 +5692,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunArtifactsScenesAndUnityAssetsContractsTests.cs",
-          "sha256": "8bfa1bea269110118724f8a8b2d41e04bf7cddf49d78aef81ca5cfe10a4bd89c",
+          "sha256": "abd33b08073a79b00bf9128c066c7d7190e8c39d2924c17922b38b10180eb465",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunArtifactsScenesAndUnityAssetsContractsTests.FoxRunMessagePackArtifactsAndCustomInterfaceContractsHold",
           "lane": "sdk-xunit"
         }
@@ -9823,7 +9823,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunArtifactsScenesAndUnityAssetsContractsTests.cs",
-          "sha256": "8bfa1bea269110118724f8a8b2d41e04bf7cddf49d78aef81ca5cfe10a4bd89c",
+          "sha256": "abd33b08073a79b00bf9128c066c7d7190e8c39d2924c17922b38b10180eb465",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunArtifactsScenesAndUnityAssetsContractsTests.FoxRunMessagePackArtifactsAndCustomInterfaceContractsHold",
           "lane": "sdk-xunit"
         }
@@ -15199,7 +15199,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxRunArtifactsScenesAndUnityAssetsContractsTests.cs",
-          "sha256": "8bfa1bea269110118724f8a8b2d41e04bf7cddf49d78aef81ca5cfe10a4bd89c",
+          "sha256": "abd33b08073a79b00bf9128c066c7d7190e8c39d2924c17922b38b10180eb465",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.FoxRunArtifactsScenesAndUnityAssetsContractsTests.UnityProjectSettingsAndSmokeSceneAssetContractsHold",
           "lane": "sdk-xunit"
         }
