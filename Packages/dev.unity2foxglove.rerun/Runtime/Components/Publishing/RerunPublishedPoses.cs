@@ -5,6 +5,8 @@
 // Purpose: Finds and completes the poses that transform publishers write along an entity path.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Unity.RerunSDK.Core;
 using UnityEngine;
 
@@ -15,10 +17,21 @@ namespace Unity.RerunSDK.Unity
     /// </summary>
     internal static class RerunPublishedPoses
     {
-        /// <summary>Finds the enabled transform publisher on an object that publishes this object.</summary>
-        internal static bool TryGetPublisher(Transform part, out RerunTransformPublisher publisher)
-            => part.TryGetComponent(out publisher) && publisher.isActiveAndEnabled
-                && (publisher.Target == null || publisher.Target == part);
+        private static RerunTransformPublisher[] _publishers;
+        private static int _publishersFrame;
+
+        /// <summary>
+        /// All enabled transform publishers. They can be anywhere, because a publisher can have another object as target.
+        /// </summary>
+        internal static IEnumerable<RerunTransformPublisher> EnabledPublishers()
+        {
+            if (_publishers == null || !Application.isPlaying || _publishersFrame != Time.frameCount)
+            {
+                _publishers = UnityEngine.Object.FindObjectsByType<RerunTransformPublisher>(FindObjectsSortMode.None);
+                _publishersFrame = Time.frameCount;
+            }
+            return _publishers.Where(publisher => publisher != null && publisher.isActiveAndEnabled);
+        }
 
         /// <summary>
         /// The pose of an object relative to another one, or in the world. Entities have no scale, so the distance is
@@ -35,20 +48,32 @@ namespace Unity.RerunSDK.Unity
         internal static void WriteIfMissing(RerunManager manager, string entityPath, Transform part)
         {
             Transform closest = null;
-            for (var above = part; above != null && closest == null; above = above.parent)
+            var closestPath = string.Empty;
+            foreach (var publisher in EnabledPublishers())
             {
-                if (!TryGetPublisher(above, out var publisher)) continue;
-                var path = publisher.ResolveEntityPath();
-                if ((above == part || publisher.IncludeChildren) && PathBelow(path, above, part) == entityPath)
-                    return;
-                if (above != part && entityPath.StartsWith(path + "/", StringComparison.Ordinal))
-                    closest = above;
+                var published = publisher.PublishedObject;
+                if (!part.IsChildOf(published)) continue;
+                for (var path = publisher.ResolveEntityPath(); ; path = RerunEntityPath.Child(path, published.name))
+                {
+                    if (published == part && path == entityPath) return;
+                    if (path.Length > closestPath.Length && entityPath.StartsWith(path + "/", StringComparison.Ordinal))
+                    {
+                        closest = published;
+                        closestPath = path;
+                    }
+                    if (published == part || !publisher.IncludeChildren) break;
+                    published = ChildTowards(part, published);
+                    if (!published.gameObject.activeSelf) break;
+                }
             }
             var pose = RelativePose(part, closest);
             manager.LogTransform(entityPath, pose.position, pose.rotation);
         }
 
-        private static string PathBelow(string path, Transform above, Transform part)
-            => part == above ? path : RerunEntityPath.Child(PathBelow(path, above, part.parent), part.name);
+        private static Transform ChildTowards(Transform part, Transform above)
+        {
+            while (part.parent != above) part = part.parent;
+            return part;
+        }
     }
 }

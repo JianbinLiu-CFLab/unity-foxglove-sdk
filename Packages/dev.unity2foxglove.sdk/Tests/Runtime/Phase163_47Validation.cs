@@ -25,26 +25,9 @@ namespace Unity.FoxgloveSDK.Tests
 
             var phase50 = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs");
-            Check(phase50.Contains("BuildChunkRecordHeader(McapWriter.OpcodeSchema", StringComparison.Ordinal)
-                  && !phase50.Contains("source.Contains(\"len > int.MaxValue\")", StringComparison.Ordinal),
-                "163-47B-1: non-message oversized chunk length is covered behaviorally");
-
-            var phase55 = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs");
-            Check(phase55.Contains("latest 100-message window", StringComparison.Ordinal)
-                  && phase55.Contains("new ReplayController(new NoopLogger()", StringComparison.Ordinal)
-                  && phase55.Contains("cleanup failed", StringComparison.Ordinal)
-                  && phase55.Contains("catch (Exception cleanupException)", StringComparison.Ordinal),
-                "163-47C-1: Phase55 validation documents history policy and observes lifecycle cleanup failures");
-
-            var project = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var registry = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(project.Contains("Phase163_47Validation.cs", StringComparison.Ordinal)
-                  && registry.Contains("--phase163-47", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_47Validation.Validate", StringComparison.Ordinal),
-                "163-47D-1: validation registry exposes --phase163-47");
+            // Positive checks in 163-47B-1, 163-47C-1, and 163-47D-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
+            Check(!phase50.Contains("source.Contains(\"len > int.MaxValue\")", StringComparison.Ordinal),
+                "163-47B-1: non-message oversized chunk length avoids string-matching len > int.MaxValue");
 
             Console.WriteLine($"Phase 163-47: {_passed} MCAP/replay review checks passed.");
         }

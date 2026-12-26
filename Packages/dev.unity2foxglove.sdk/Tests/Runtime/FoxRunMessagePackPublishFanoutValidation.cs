@@ -67,13 +67,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "string.Empty"),
                 "185B-4: Manager keeps live and recording-only MessagePack channels schemaless");
 
-            var generated = Read("Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs");
-            Check(
-                generated.Contains("/phase185/messagepack/full-duplex", StringComparison.Ordinal)
-                && generated.Contains("__BuildFoxRunMessagePack_", StringComparison.Ordinal)
-                && generated.Contains("FoxRunEncoding.MessagePack", StringComparison.Ordinal),
-                "185B-5: controlled TestLog generated output contains the typed MessagePack contract");
-
+            // 185B-5 migrated to ManagerMcapCodecAndBoundaryContractsTests.
             var ros2Publish = Read("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/Ros2CustomPublishEmitter.cs");
             Check(
                 !ros2Publish.Contains("msgpack", StringComparison.OrdinalIgnoreCase),

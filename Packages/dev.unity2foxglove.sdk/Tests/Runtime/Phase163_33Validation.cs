@@ -63,15 +63,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void LyricalZenohConfigMirrorsAreDocumentedAndChecked()
         {
-            // Positive checks (163-33E) migrated to test_ros2_smoke_rviz_and_bridge_script_contracts.py.
-            // Keep builder.Contains("byte-identical") as an operand of compound Class B check 163-33F.
-            var readme = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/README.md");
-            var builder = ReadRepoText("Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package.py");
-
-            Check(readme.Contains("StreamingAssets/Ros2ForUnity/share", StringComparison.Ordinal)
-                  && readme.Contains("byte-identical", StringComparison.Ordinal)
-                  && builder.Contains("byte-identical", StringComparison.Ordinal),
-                "163-33F: Lyrical runtime docs and generator explain Zenoh config mirror ownership");
+            // 163-33E migrated to test_ros2_smoke_rviz_and_bridge_script_contracts.py;
+            // 163-33F (Lyrical README + builder byte-identical mirror contract) migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 
         private static void Ros2SampleReviewFalsePositivesRemainGuarded()
@@ -103,12 +96,31 @@ namespace Unity.FoxgloveSDK.Tests
         private static string ExtractPythonFunction(string source, string name)
         {
             var marker = "def " + name + "(";
-            var start = source.IndexOf(marker, StringComparison.Ordinal);
-            if (start < 0)
+            var lines = source.Replace("\r\n", "\n").Split('\n');
+            var startLine = -1;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Length >= marker.Length
+                    && string.Equals(lines[i].Substring(0, marker.Length), marker, StringComparison.Ordinal))
+                {
+                    startLine = i;
+                    break;
+                }
+            }
+            if (startLine < 0)
                 return string.Empty;
 
-            var next = source.IndexOf("\ndef ", start + marker.Length, StringComparison.Ordinal);
-            return next < 0 ? source.Substring(start) : source.Substring(start, next - start);
+            var endLine = lines.Length;
+            for (var i = startLine + 1; i < lines.Length; i++)
+            {
+                if (lines[i].Length >= 4
+                    && string.Equals(lines[i].Substring(0, 4), "def ", StringComparison.Ordinal))
+                {
+                    endLine = i;
+                    break;
+                }
+            }
+            return string.Join("\n", lines, startLine, endLine - startLine);
         }
 
         private static string ReadRepoText(string relativePath)

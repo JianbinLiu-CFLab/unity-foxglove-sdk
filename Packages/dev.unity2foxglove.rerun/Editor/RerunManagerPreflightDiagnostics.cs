@@ -44,7 +44,7 @@ namespace Unity.RerunSDK.Editor
 
             var autoLaunchViewer = RerunInspectorDiagnostics.BoolValue(serializedObject, "_autoLaunchViewer");
             var viewerExecutablePath = RerunInspectorDiagnostics.StringValue(serializedObject, "_viewerExecutablePath");
-            if (autoLaunchViewer &&
+            if (hasLiveOutput && autoLaunchViewer &&
                 !string.IsNullOrWhiteSpace(viewerExecutablePath) &&
                 !File.Exists(viewerExecutablePath))
             {
@@ -55,7 +55,8 @@ namespace Unity.RerunSDK.Editor
                     "Clear Viewer Path"));
             }
 
-            AddLiveNumericDiagnostics(serializedObject, diagnostics);
+            if (hasLiveOutput)
+                AddLiveNumericDiagnostics(serializedObject, diagnostics);
 
             if ((hasLiveOutput || HasSceneControlBridge()) &&
                 !RerunInspectorDiagnostics.BoolValue(serializedObject, "_runInBackground"))

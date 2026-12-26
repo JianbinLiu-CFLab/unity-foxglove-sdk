@@ -7,6 +7,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using NUnit.Framework;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Unity;
@@ -163,6 +164,19 @@ namespace Unity.RerunSDK.Editor.Tests
             FinishCloudFile();
 
             Assert.AreEqual(1, _cloudRecorder.GetRecordingDiagnostics().Written);
+        }
+
+        [Test]
+        public void CloudsThatDoNotFitIntoMemoryDoNotBlockLaterOnes()
+        {
+            _cloudRecorder.StartRecording();
+            var one = new[] { new Vector3(1, 2, 3) };
+            for (var i = 0; i < 4; i++)
+                Assert.Throws<OverflowException>(() => _cloud.PublishPoints(MemoryMarshal.CreateReadOnlySpan(ref one[0], int.MaxValue)));
+
+            Assert.AreEqual(4, _cloud.SkippedClouds);
+            Assert.IsTrue(_cloud.PublishPoints(one));
+            StringAssert.Contains(PositionsInFile(one), FinishCloudFile());
         }
 
         [Test]

@@ -209,29 +209,21 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublishPanelWireDiscipline()
         {
-            var package = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/package.json");
             var panel = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
-            var protocol = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/protocol.ts");
-            var protobuf = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/protobuf.ts");
-            var messagePack = ReadRepoText("Tools/foxglove-extensions/foxrun-publish-panel/src/msgpack.ts");
-            var probe = ReadRepoText("Scripts/smoke/websocket/phase176_foxrun_publish_panel_probe.py");
-            var saveState = Slice(panel, "function saveState()", "function selectedContract()");
+            var panelLines = panel.Replace("\r\n", "\n").Split('\n');
+            var saveStateStart = Array.FindIndex(panelLines,
+                line => string.Equals(line.Trim(), "function saveState(): void {", StringComparison.Ordinal));
+            var saveStateEnd = saveStateStart >= 0
+                ? Array.FindIndex(panelLines, saveStateStart + 1,
+                    line => string.Equals(line.Trim(), "function selectedContract(): SubscriptionContract | undefined {", StringComparison.Ordinal))
+                : -1;
+            var saveState = saveStateStart >= 0 && saveStateEnd > saveStateStart
+                ? string.Join("\n", panelLines.Skip(saveStateStart).Take(saveStateEnd - saveStateStart))
+                : string.Empty;
 
-            Check(package.Contains("\"name\": \"foxrun-publish-panel\"", StringComparison.Ordinal)
-                  && panel.Contains("context.callService(CATALOG_SERVICE, {})", StringComparison.Ordinal)
-                  && panel.Contains("if (contract.encoding === \"json\")", StringComparison.Ordinal)
-                  && panel.Contains("renderFieldForm", StringComparison.Ordinal)
-                  && panel.Contains("readFieldMessage", StringComparison.Ordinal)
-                  && !panel.Contains("<textarea id=\"payload\"", StringComparison.Ordinal)
-                  && panel.Contains("await directClient.publish", StringComparison.Ordinal)
-                  && protocol.Contains("DirectFoxRunEncoding", StringComparison.Ordinal)
-                  && protocol.Contains("encoding !== \"protobuf\" && encoding !== \"msgpack\"", StringComparison.Ordinal)
-                  && protocol.Contains("MESSAGE_DATA_OPCODE = 1", StringComparison.Ordinal)
-                  && protobuf.Contains("encodeProtobufMessage", StringComparison.Ordinal)
-                  && messagePack.Contains("encodeMessagePackMessage", StringComparison.Ordinal)
-                  && panel.Contains("encodeMessagePackMessage(contract.fields, message)", StringComparison.Ordinal)
-                  && probe.Contains("phase175_main", StringComparison.Ordinal),
-                "176D-1: FoxRun Publish loads Unity contracts and keeps JSON, Protobuf, and MessagePack wire paths explicit and separate");
+            // Positive wire discipline checks in 176D-1 (plus package.json name) migrated to CursorBridgeAndPublishPanelContractsTests.
+            Check(!panel.Contains("<textarea id=\"payload\"", StringComparison.Ordinal),
+                "176D-1: FoxRun Publish panel avoids raw JSON textarea authoring");
             Check(saveState.Length > 0
                   && !saveState.Contains("token:", StringComparison.Ordinal),
                 "176D-2: panel keeps tokens out of persisted state");
@@ -243,13 +235,6 @@ namespace Unity.FoxgloveSDK.Tests
                                                            && item.Name == "Phase 176: FoxRun Subscribe Data and Publish panel"
                                                            && item.Evidence == ValidationEvidence.Structural),
                 "176E-1: validation registry classifies the Subscribe Data and Publish panel source inspection as structural evidence");
-        }
-
-        private static string Slice(string source, string start, string end)
-        {
-            var startIndex = source.IndexOf(start, StringComparison.Ordinal);
-            var endIndex = startIndex < 0 ? -1 : source.IndexOf(end, startIndex, StringComparison.Ordinal);
-            return startIndex < 0 || endIndex < 0 ? string.Empty : source.Substring(startIndex, endIndex - startIndex);
         }
 
         private static string ReadRepoText(string relativePath)

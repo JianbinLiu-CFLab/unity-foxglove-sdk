@@ -104,7 +104,9 @@ internal static class Phase32Validation
         Check(serverInfoJson != null, "32C-2: ServerInfo was sent on connect");
         var serverInfo = JObject.Parse(serverInfoJson);
         var encodings = serverInfo["supportedEncodings"]?.ToObject<string[]>();
-        Check(encodings != null && encodings.Contains("json") && encodings.Contains("protobuf"),
+        Check(encodings != null
+              && encodings.Any(e => string.Equals(e, "json", StringComparison.Ordinal))
+              && encodings.Any(e => string.Equals(e, "protobuf", StringComparison.Ordinal)),
             "32C-2b: supportedEncodings includes both 'json' and 'protobuf'");
 
         // 32C-3: Register protobuf channel and verify advertise message
@@ -292,14 +294,7 @@ internal static class Phase32Validation
             "32G-5: Publisher with no supported encodings resolves to Unsupported");
 
 
-        var publisherBaseSource = TryReadRepoText(
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs",
-            "32G-7");
-        if (publisherBaseSource != null)
-        {
-            Check(publisherBaseSource.Contains("_manager != null ? _manager.DefaultPublisherEncoding : GlobalEncoding.Json"),
-                "32G-7: publisher base unresolved-manager fallback matches JSON-only base capability");
-        }
+        // 32G-7 migrated to ManagerMcapCodecAndBoundaryContractsTests.
 
         string TryReadRepoText(string relativePath, string label)
         {

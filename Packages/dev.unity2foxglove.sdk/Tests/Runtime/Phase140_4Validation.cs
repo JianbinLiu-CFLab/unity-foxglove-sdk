@@ -61,16 +61,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PublisherOnEnableResetsRateStateAndWarningKeys()
         {
-            var source = ReadRepoText(PublisherBasePath);
-            var onEnable = ExtractMethodBody(source, "OnEnable");
-
-            Check(onEnable.Contains("_publishRateState = default;", StringComparison.Ordinal),
-                "140-4B-1: publisher OnEnable resets fixed-rate scheduler state");
-            Check(onEnable.Contains("_lastEncodingFallbackWarningKey = 0;", StringComparison.Ordinal)
-                  && onEnable.Contains("_lastEncodingMismatchWarningKey = 0;", StringComparison.Ordinal)
-                  && onEnable.Contains("_lastPublishTopicWarningKey = null;", StringComparison.Ordinal)
-                  && onEnable.Contains("_lastOrdinaryTransportWarningKey = null;", StringComparison.Ordinal),
-                "140-4B-2: publisher OnEnable resets de-duplicated warning keys");
+            // 140-4B-1 and 140-4B-2 migrated to SensorLidarCameraAndImuBridgeContractsTests.
         }
 
         private static string ExtractMethodBody(string source, string methodName)

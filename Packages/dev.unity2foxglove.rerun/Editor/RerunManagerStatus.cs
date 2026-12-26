@@ -41,6 +41,9 @@ namespace Unity.RerunSDK.Editor
         /// <summary>The current or last recording, or an empty string.</summary>
         internal string File { get; }
 
+        /// <summary>Path.GetFileName fails for names that Windows does not allow, and these must be shown too.</summary>
+        internal string FileName => File.Substring(File.LastIndexOfAny(new[] { '/', '\\' }) + 1);
+
         /// <summary>An empty string when there is no problem.</summary>
         internal string Problem { get; }
 

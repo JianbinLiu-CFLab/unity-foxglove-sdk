@@ -22,13 +22,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!phase83.Contains("return string.Empty;", StringComparison.Ordinal)
                   && !phase84.Contains("return string.Empty;", StringComparison.Ordinal),
                 "163-49B-1: Phase83 and Phase84 do not silently return empty strings on missing markers");
-
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(project.Contains("Phase163_49Validation.cs", StringComparison.Ordinal)
-                  && registry.Contains("--phase163-49", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_49Validation.Validate", StringComparison.Ordinal),
-                "163-49F-1: validation registry exposes --phase163-49");
+            // 163-49F-1 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
 
             Console.WriteLine($"Phase 163-49: {_passed} FoxRun/schema validation checks passed.");
         }
