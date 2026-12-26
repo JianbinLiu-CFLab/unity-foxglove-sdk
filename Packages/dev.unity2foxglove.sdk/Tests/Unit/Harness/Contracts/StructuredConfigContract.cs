@@ -49,6 +49,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
         public IReadOnlyDictionary<string, string> TopLevelStringConstants { get; set; }
             = new Dictionary<string, string>(StringComparer.Ordinal);
+        public IReadOnlyList<string> InvalidatedTopLevelNames { get; set; } = Array.Empty<string>();
+        public IReadOnlyList<string> AllStringLiterals { get; set; } = Array.Empty<string>();
     }
 
     /// <summary>
@@ -81,6 +83,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
     {
         private const string PythonAstInspectorScript =
             "import ast, json, pathlib, sys\n"
+            + "MUTATING_METHODS = {'append', 'extend', 'insert', 'pop', 'remove', 'clear', 'sort', 'reverse', 'update', 'setdefault'}\n"
             + "def qname(node):\n"
             + "    if isinstance(node, ast.Name): return node.id\n"
             + "    if isinstance(node, ast.Attribute):\n"
@@ -92,24 +95,70 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             + "        vals = [e.value for e in node.elts if isinstance(e, ast.Constant) and isinstance(e.value, str)]\n"
             + "        if len(vals) == len(node.elts): return vals\n"
             + "    return None\n"
-            + "tree = ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'), filename=sys.argv[1])\n"
-            + "imports, funcs, calls, slists, sconsts = [], [], [], {}, {}\n"
+            + "def invalidate_name(name, sconsts, slists, invalidated):\n"
+            + "    sconsts.pop(name, None)\n"
+            + "    slists.pop(name, None)\n"
+            + "    invalidated.add(name)\n"
+            + "def invalidate_target(target, sconsts, slists, invalidated):\n"
+            + "    for node in ast.walk(target):\n"
+            + "        if isinstance(node, ast.Name):\n"
+            + "            invalidate_name(node.id, sconsts, slists, invalidated)\n"
+            + "def invalidate_branch(stmt, sconsts, slists, invalidated):\n"
+            + "    for node in ast.walk(stmt):\n"
+            + "        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):\n"
+            + "            invalidate_name(node.name, sconsts, slists, invalidated)\n"
+            + "        elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):\n"
+            + "            invalidate_name(node.id, sconsts, slists, invalidated)\n"
+            + "        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.attr in MUTATING_METHODS:\n"
+            + "            invalidate_name(node.func.value.id, sconsts, slists, invalidated)\n"
+            + "src = sys.stdin.read() if sys.argv[1] == '-' else pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')\n"
+            + "tree = ast.parse(src, filename='<stdin>' if sys.argv[1] == '-' else sys.argv[1])\n"
+            + "imports, funcs, calls, slists, sconsts, invalidated, all_lits = [], [], [], {}, {}, set(), []\n"
             + "for n in tree.body:\n"
             + "    if isinstance(n, ast.Assign):\n"
             + "        for t in n.targets:\n"
             + "            if isinstance(t, ast.Name):\n"
+            + "                sconsts.pop(t.id, None)\n"
+            + "                slists.pop(t.id, None)\n"
             + "                if isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):\n"
             + "                    sconsts[t.id] = n.value.value\n"
+            + "                    invalidated.discard(t.id)\n"
             + "                else:\n"
             + "                    sl = str_list(n.value)\n"
-            + "                    if sl is not None: slists[t.id] = sl\n"
-            + "    elif isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.value is not None:\n"
-            + "        if isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):\n"
-            + "            sconsts[n.target.id] = n.value.value\n"
-            + "        else:\n"
-            + "            sl = str_list(n.value)\n"
-            + "            if sl is not None: slists[n.target.id] = sl\n"
+            + "                    if sl is not None:\n"
+            + "                        slists[t.id] = sl\n"
+            + "                        invalidated.discard(t.id)\n"
+            + "                    else:\n"
+            + "                        invalidated.add(t.id)\n"
+            + "            else:\n"
+            + "                invalidate_target(t, sconsts, slists, invalidated)\n"
+            + "    elif isinstance(n, ast.AnnAssign):\n"
+            + "        if isinstance(n.target, ast.Name) and n.value is not None:\n"
+            + "            sconsts.pop(n.target.id, None)\n"
+            + "            slists.pop(n.target.id, None)\n"
+            + "            if isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):\n"
+            + "                sconsts[n.target.id] = n.value.value\n"
+            + "                invalidated.discard(n.target.id)\n"
+            + "            else:\n"
+            + "                sl = str_list(n.value)\n"
+            + "                if sl is not None:\n"
+            + "                    slists[n.target.id] = sl\n"
+            + "                    invalidated.discard(n.target.id)\n"
+            + "                else:\n"
+            + "                    invalidated.add(n.target.id)\n"
+            + "        elif n.value is not None:\n"
+            + "            invalidate_target(n.target, sconsts, slists, invalidated)\n"
+            + "    elif isinstance(n, ast.AugAssign):\n"
+            + "        invalidate_target(n.target, sconsts, slists, invalidated)\n"
+            + "    elif isinstance(n, ast.Delete):\n"
+            + "        for t in n.targets: invalidate_target(t, sconsts, slists, invalidated)\n"
+            + "    elif isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Attribute) and isinstance(n.value.func.value, ast.Name) and n.value.func.attr in MUTATING_METHODS:\n"
+            + "        invalidate_name(n.value.func.value.id, sconsts, slists, invalidated)\n"
+            + "    elif isinstance(n, (ast.If, ast.For, ast.AsyncFor, ast.While, ast.With, ast.AsyncWith, ast.Try)):\n"
+            + "        invalidate_branch(n, sconsts, slists, invalidated)\n"
             + "for n in ast.walk(tree):\n"
+            + "    if isinstance(n, ast.Constant) and isinstance(n.value, str):\n"
+            + "        all_lits.append(n.value)\n"
             + "    if isinstance(n, ast.Import):\n"
             + "        imports.extend(a.name for a in n.names)\n"
             + "    elif isinstance(n, ast.ImportFrom):\n"
@@ -125,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             + "            sargs = [a.value for a in n.args if isinstance(a, ast.Constant) and isinstance(a.value, str)]\n"
             + "            kargs = [kw.arg for kw in n.keywords if kw.arg]\n"
             + "            calls.append({'Callee': c, 'StringArgs': sargs, 'KeywordArgs': kargs, 'Line': n.lineno})\n"
-            + "print(json.dumps({'Imports': sorted(set(imports)), 'Functions': funcs, 'Calls': calls, 'TopLevelStringLists': slists, 'TopLevelStringConstants': sconsts}))\n";
+            + "print(json.dumps({'Imports': sorted(set(imports)), 'Functions': funcs, 'Calls': calls, 'TopLevelStringLists': slists, 'TopLevelStringConstants': sconsts, 'InvalidatedTopLevelNames': sorted(invalidated), 'AllStringLiterals': all_lits}))\n";
 
         /// <summary>
         /// Loads a JSON file from disk using <see cref="JsonDocument"/>.
@@ -192,11 +241,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         public static PythonModuleAstSummary InspectPythonModule(string relativeScriptPath)
         {
             var fullPath = RoslynNegativeContractAssert.ResolveRepositoryFile(relativeScriptPath);
+            return RunPythonAstInspector(fullPath, relativeScriptPath, stdinSource: null);
+        }
+
+        /// <summary>
+        /// Inspects raw Python source text via Python's <c>ast</c> module over standard input.
+        /// </summary>
+        public static PythonModuleAstSummary InspectPythonSource(string pythonSource, string logicalName = "<memory>")
+        {
+            if (pythonSource == null)
+                throw new ArgumentNullException(nameof(pythonSource));
+            return RunPythonAstInspector("-", logicalName, stdinSource: pythonSource);
+        }
+
+        private static PythonModuleAstSummary RunPythonAstInspector(string pathArgument, string label, string stdinSource)
+        {
             var pythonExecutable = LocatePythonExecutable();
             var startInfo = new ProcessStartInfo
             {
                 FileName = pythonExecutable,
                 UseShellExecute = false,
+                RedirectStandardInput = stdinSource != null,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 CreateNoWindow = true,
@@ -205,7 +270,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             startInfo.ArgumentList.Add("-B");
             startInfo.ArgumentList.Add("-c");
             startInfo.ArgumentList.Add(PythonAstInspectorScript);
-            startInfo.ArgumentList.Add(fullPath);
+            startInfo.ArgumentList.Add(pathArgument);
 
             using (var process = Process.Start(startInfo))
             {
@@ -214,10 +279,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 
                 var stdoutTask = process.StandardOutput.ReadToEndAsync();
                 var stderrTask = process.StandardError.ReadToEndAsync();
+                if (stdinSource != null)
+                {
+                    process.StandardInput.Write(stdinSource);
+                    process.StandardInput.Close();
+                }
+
                 if (!process.WaitForExit(30000))
                 {
                     try { process.Kill(entireProcessTree: true); } catch { }
-                    throw new TimeoutException("Python AST inspection timed out for " + relativeScriptPath);
+                    throw new TimeoutException("Python AST inspection timed out for " + label);
                 }
 
                 var stdout = stdoutTask.GetAwaiter().GetResult();
@@ -225,7 +296,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 if (process.ExitCode != 0)
                 {
                     throw new InvalidOperationException(
-                        "Python AST inspection failed for " + relativeScriptPath + " (exit " + process.ExitCode + "): " + stderr);
+                        "Python AST inspection failed for " + label + " (exit " + process.ExitCode + "): " + stderr);
                 }
 
                 return JsonSerializer.Deserialize<PythonModuleAstSummary>(stdout)

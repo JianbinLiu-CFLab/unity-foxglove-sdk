@@ -90,6 +90,10 @@ DELEGATE_REPLACEMENT_FLAG = re.compile(
 _DYNAMIC_ZERO_ROW_TEST_PATH = re.compile(
     r"Packages/[^/]+/Tests/(?:Runtime|Unit)/(?:[^/]+/)*[^/]+\.cs"
 )
+_RETIRE_RUNTIME_TEST_PATH = re.compile(
+    r"Packages/[^/]+/Tests/Runtime/(?:[^/]+/)*[^/]+\.cs"
+)
+_RETIRE_FLAG_PATTERN = re.compile(r"--[A-Za-z0-9-]+")
 _EMPTY_HARNESS_SIGNATURE = hashlib.sha256(b'{"harness":[]}').hexdigest()
 
 def _ratchet_path(value: object) -> str:
@@ -366,9 +370,11 @@ def _load_ratchet_catalog(
         key = (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), str(entry["class"]))
         entry_errors: list[str] = []
         if "behavior_tests" in entry and (
-            entry["class"] not in {"A", "B", "C"} or not _valid_behavior_tests(entry["behavior_tests"])
+            entry["class"] not in {"A", "B", "C", "RETIRE"} or not _valid_behavior_tests(entry["behavior_tests"])
         ):
             entry_errors.append(f"replacement {index} has invalid behavior_tests")
+        if entry["class"] == "RETIRE" and "behavior_tests" not in entry:
+            entry_errors.append(f"replacement {index} RETIRE requires behavior_tests")
         if "retained_assertions" in entry and (
             entry["class"] != "C"
             or "behavior_tests" in entry
@@ -378,7 +384,7 @@ def _load_ratchet_catalog(
         if key in seen:
             entry_errors.append(f"replacement {index} is duplicated")
         seen.add(key)
-        if entry["class"] not in {"A", "B", "C", "READER", "HARNESS", "HARNESS_BLOB", "DELEGATE", "HELPER"}:
+        if entry["class"] not in {"A", "B", "C", "READER", "HARNESS", "HARNESS_BLOB", "DELEGATE", "HELPER", "RETIRE"}:
             entry_errors.append(f"replacement {index} has invalid class")
         if entry["class"] == "DELEGATE" and (
             not isinstance(entry["validation_flag"], str)
@@ -386,6 +392,7 @@ def _load_ratchet_catalog(
         ):
             entry_errors.append(f"replacement {index} has invalid delegate validation_flag")
         blob_pair = entry["class"] == "HARNESS_BLOB"
+        retire_entry = entry["class"] == "RETIRE"
         if blob_pair:
             valid_static = isinstance(entry["file"], str) and entry["file"] in EMPTY_HARNESS_SOURCES
             valid_dynamic = (
@@ -395,7 +402,18 @@ def _load_ratchet_catalog(
             )
             if (not valid_static and not valid_dynamic) or entry["validation_flag"] != "":
                 entry_errors.append(f"replacement {index} is not a reviewed zero-row source")
-        signature_pattern = r"[0-9a-f]{40}" if blob_pair else r"[0-9a-f]{64}"
+        if retire_entry and (
+            not isinstance(entry["file"], str)
+            or _RETIRE_RUNTIME_TEST_PATH.fullmatch(entry["file"]) is None
+            or not isinstance(entry["validation_flag"], str)
+            or (
+                entry["validation_flag"] != ""
+                and _RETIRE_FLAG_PATTERN.fullmatch(entry["validation_flag"]) is None
+            )
+            or entry["head_signature"] != "0" * 40
+        ):
+            entry_errors.append(f"replacement {index} is not a valid runtime retirement approval")
+        signature_pattern = r"[0-9a-f]{40}" if (blob_pair or retire_entry) else r"[0-9a-f]{64}"
         for field in ("base_signature", "head_signature"):
             value = entry[field]
             if not isinstance(value, str) or re.fullmatch(signature_pattern, value) is None:
