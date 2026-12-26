@@ -94,7 +94,7 @@ The Inspector of every publisher has the same order: the settings of the compone
 | --- | --- | --- |
 | Manager | Target `RerunManager`. | Leave empty to auto-detect one in the scene. |
 | Entity Path | Rerun entity path. | Leave empty to derive from the GameObject hierarchy where supported. |
-| Publish Rate Source | Follows the Manager's Default Publish Rate Hz, or uses the rate of this component. | Components added in the Editor follow the Manager. Components from older scenes, and components a script adds at runtime, use their own rate. In a script, set `PublishRateSource` to `UseManagerDefault` to follow the Manager. |
+| Publish Rate Source | Follows the Manager's Default Publish Rate Hz, or uses the rate of this component. | Components added in the Editor follow the Manager. Components a script adds at runtime use their own rate. In a script, set `PublishRateSource` to `UseManagerDefault` to follow the Manager. |
 | Publish Rate Hz | Publish cadence. | `0` or negative means every frame. Setting it from code selects Override Local. |
 | Publish On Enable | Starts publishing when enabled. | Disable for manual `PublishOnce()` workflows. |
 | Warn If Manager Missing | Logs a warning if no manager is found. | Useful while setting up scenes. |
