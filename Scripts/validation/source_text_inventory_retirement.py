@@ -7,12 +7,24 @@ import posixpath
 import re
 import subprocess
 from collections import defaultdict
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 try:
-    from .source_text_inventory_ratchet_helpers import _ratchet_key, _ratchet_path
+    from . import source_text_inventory_behavior as _behavior
+    from .source_text_inventory_ratchet_helpers import (
+        _load_ratchet_catalog,
+        _matches_behavior_tests,
+        _ratchet_key,
+        _ratchet_path,
+    )
 except ImportError:
-    from source_text_inventory_ratchet_helpers import _ratchet_key, _ratchet_path
+    import source_text_inventory_behavior as _behavior
+    from source_text_inventory_ratchet_helpers import (
+        _load_ratchet_catalog,
+        _matches_behavior_tests,
+        _ratchet_key,
+        _ratchet_path,
+    )
 
 RETIREMENT_REGISTRY = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs"
 _RUNTIME_PROJECT = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"
@@ -39,20 +51,117 @@ _TOP_LEVEL_RUNTIME_FILE = re.compile(r"(Packages/[^/]+/Tests/Runtime)/([^/]+)\.c
 _DECOMPOSED_RUNTIME_FILE = re.compile(r"(Packages/[^/]+/Tests/Runtime)/Decomposed/([^/]+)/.+\.cs")
 
 
-def _deleted_runtime_validations(root: Path, revision: str) -> set[str]:
-    """Find committed runtime validation deletions and exclude Git-detected moves."""
-    deleted = subprocess.run(
-        ["git", "diff", "--no-renames", "--diff-filter=D", "--name-only", "-z", revision, "HEAD"],
-        cwd=root, capture_output=True, check=True,
-    ).stdout.split(b"\0")
-    paths = {path for path in map(os.fsdecode, deleted) if _RUNTIME_VALIDATION_PATH.fullmatch(path)}
-    if not paths:
-        return set()
+def _runtime_rename_map(root: Path, revision: str) -> dict[str, str]:
+    """Return committed Git rename mappings (old_path -> new_path) for runtime validation files."""
     renamed = subprocess.run(
         ["git", "diff", "--find-renames", "--diff-filter=R", "--name-status", "-z", revision, "HEAD"],
         cwd=root, capture_output=True, check=True,
     ).stdout.split(b"\0")
-    return paths - {os.fsdecode(path) for path in renamed[1::3]}
+    mapping: dict[str, str] = {}
+    for index in range(0, len(renamed) - 2, 3):
+        status = os.fsdecode(renamed[index])
+        if not status.startswith("R"):
+            continue
+        old_path = os.fsdecode(renamed[index + 1])
+        new_path = os.fsdecode(renamed[index + 2])
+        if _RUNTIME_VALIDATION_PATH.fullmatch(old_path):
+            mapping[old_path] = new_path
+    return mapping
+
+
+def _all_deleted_runtime_validations(root: Path, revision: str) -> set[str]:
+    """Find every committed deletion of a runtime validation path, including Git-detected renames."""
+    deleted = subprocess.run(
+        ["git", "diff", "--no-renames", "--diff-filter=D", "--name-only", "-z", revision, "HEAD"],
+        cwd=root, capture_output=True, check=True,
+    ).stdout.split(b"\0")
+    return {path for path in map(os.fsdecode, deleted) if _RUNTIME_VALIDATION_PATH.fullmatch(path)}
+
+
+def _deleted_runtime_validations(root: Path, revision: str) -> set[str]:
+    """Find committed runtime validation deletions and exclude Git-detected moves."""
+    paths = _all_deleted_runtime_validations(root, revision)
+    if not paths:
+        return set()
+    return paths - set(_runtime_rename_map(root, revision))
+
+
+def _path_exists_in_repo_or_rev(root: Path, revision: str, rel_path: str) -> bool:
+    """Return whether rel_path exists in revision, HEAD, or the checked-out working tree."""
+    if (root / rel_path).exists():
+        return True
+    for tip in (revision, "HEAD"):
+        if subprocess.run(
+            ["git", "cat-file", "-e", f"{tip}:{rel_path}"],
+            cwd=root, capture_output=True, check=False,
+        ).returncode == 0:
+            return True
+    return False
+
+
+def _is_compiled_in_project(project_bytes: bytes, path: str) -> bool:
+    """Return whether path is compiled by an explicit or wildcard Compile element in project_bytes."""
+    project_dir = posixpath.dirname(_RUNTIME_PROJECT)
+    if not path.startswith(project_dir + "/"):
+        return True
+    rel = posixpath.relpath(path, project_dir)
+    rel_posix = PurePosixPath(rel)
+    for match in _COMPILE_ELEMENT.finditer(project_bytes):
+        include = match["path"].replace(b"\\", b"/").decode("utf-8", errors="replace")
+        if include == rel:
+            return True
+        if ("*" in include or "?" in include) and rel_posix.match(include):
+            return True
+    return False
+
+
+def _is_preserving_runtime_rename(
+    root: Path,
+    revision: str,
+    old_path: str,
+    new_path: str,
+    registry_blobs: tuple[bytes, bytes] | None,
+    project_blobs: tuple[bytes, bytes] | None,
+    flags_by_path: dict[str, set[str]],
+    base_spans: list[tuple[int, int, bytes, bytes]],
+    head_spans: list[tuple[int, int, bytes, bytes]],
+) -> bool:
+    """Allow a Git rename to bypass retirement only when runtime scope, compilation, and registry remain intact."""
+    if not _RUNTIME_VALIDATION_PATH.fullmatch(new_path):
+        return False
+    target = root / new_path
+    if not target.is_file() or target.is_symlink():
+        return False
+    if _path_exists_in_repo_or_rev(root, revision, _RUNTIME_PROJECT):
+        if project_blobs is None:
+            return False
+        if not _is_compiled_in_project(project_blobs[1], new_path):
+            return False
+    if _path_exists_in_repo_or_rev(root, revision, RETIREMENT_REGISTRY):
+        if registry_blobs is None:
+            return False
+        old_flags = set(flags_by_path.get(_ratchet_path(old_path), set()))
+        old_top = _TOP_LEVEL_RUNTIME_FILE.fullmatch(old_path)
+        if old_top is not None:
+            stem_re = re.compile(rb"\b" + re.escape(old_top.group(2).encode("utf-8")) + rb"\.")
+            for _, _, flag, entry_bytes in base_spans:
+                if stem_re.search(entry_bytes) is not None:
+                    old_flags.add(flag.decode("ascii"))
+        head_by_flag = {flag.decode("ascii"): entry_bytes for _, _, flag, entry_bytes in head_spans}
+        if any(flag not in head_by_flag for flag in old_flags if flag):
+            return False
+        new_top = _TOP_LEVEL_RUNTIME_FILE.fullmatch(new_path)
+        if old_top is not None and new_top is not None and old_flags:
+            allowed_stems = re.compile(
+                rb"\b(?:"
+                + re.escape(old_top.group(2).encode("utf-8"))
+                + rb"|"
+                + re.escape(new_top.group(2).encode("utf-8"))
+                + rb")\."
+            )
+            if any(allowed_stems.search(head_by_flag[flag]) is None for flag in old_flags if flag):
+                return False
+    return True
 
 
 def _retirement_blobs(root: Path, revision: str, path: str) -> tuple[bytes, bytes] | None:
@@ -293,6 +402,19 @@ def _matches_retired_project_if_present(root: Path, revision: str, paths: set[st
     return _COMPILE_ELEMENT.sub(remove_include, base) == head and removed == expected_removed
 
 
+def _matches_deleted_runtime_blob(root: Path, revision: str, entry: dict[str, object]) -> bool:
+    """Match an exact regular-file deletion blob against the trusted revision and clean worktree."""
+    path = str(entry["file"])
+    expected = f":100644 000000 {entry['base_signature']} {'0' * 40} D\0{path}\0".encode()
+    diff = subprocess.run(
+        ["git", "diff", "--raw", "--no-abbrev", "--no-renames", "-z", revision, "HEAD", "--", path],
+        cwd=root, capture_output=True, check=True,
+    )
+    return diff.stdout == expected and subprocess.run(
+        ["git", "diff", "--quiet", "HEAD", "--", path], cwd=root, check=False,
+    ).returncode == 0
+
+
 def _approved_behavior_retirements(
     root: Path,
     revision: str,
@@ -300,15 +422,13 @@ def _approved_behavior_retirements(
     head_files: set[str],
     failures: list[str],
     behavior_migrated: set[tuple[str, str, str]] | None = None,
-) -> dict[str, set[str]]:
-    """Return deleted validations whose A/B/C decreases all cleared via trusted behavior_tests."""
-    candidates = _deleted_runtime_validations(root, revision)
-    if not candidates:
-        return {}
-    blobs = _retirement_blobs(root, revision, RETIREMENT_REGISTRY)
-    if blobs is None:
-        return {}
-    base, head = blobs
+    already_retired: dict[str, set[str]] | None = None,
+) -> tuple[dict[str, set[str]], list[str]]:
+    """Verify deleted/moved runtime validations and standalone helper deletions, failing closed on any drift."""
+    structural_retired = already_retired or {}
+    structural_paths = set(structural_retired)
+    structural_flags = {flag for selected in structural_retired.values() for flag in selected}
+
     flags_by_path: dict[str, set[str]] = defaultdict(set)
     keys_by_path: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
     files_by_flag: dict[str, set[str]] = defaultdict(set)
@@ -322,78 +442,162 @@ def _approved_behavior_retirements(
         if flag:
             files_by_flag[flag].add(path)
 
+    registry_present = _path_exists_in_repo_or_rev(root, revision, RETIREMENT_REGISTRY)
+    registry_blobs = _retirement_blobs(root, revision, RETIREMENT_REGISTRY) if registry_present else None
+    project_present = _path_exists_in_repo_or_rev(root, revision, _RUNTIME_PROJECT)
+    project_blobs = _retirement_blobs(root, revision, _RUNTIME_PROJECT) if project_present else None
+    base_spans = _registry_call_spans(registry_blobs[0]) if registry_blobs is not None else []
+    head_spans = _registry_call_spans(registry_blobs[1]) if registry_blobs is not None else []
+    base_reg_flags = {flag.decode("ascii") for _, _, flag, _ in base_spans}
+    head_reg_flags = {flag.decode("ascii") for _, _, flag, _ in head_spans}
+
+    all_deleted = _all_deleted_runtime_validations(root, revision) - structural_paths
+    rename_map = _runtime_rename_map(root, revision)
+    candidates: set[str] = set()
+    for path in all_deleted:
+        new_path = rename_map.get(path)
+        if new_path is not None and _is_preserving_runtime_rename(
+            root, revision, path, new_path, registry_blobs, project_blobs, flags_by_path, base_spans, head_spans
+        ):
+            continue
+        candidates.add(path)
+
+    unapproved_flag_removals = base_reg_flags - head_reg_flags - structural_flags
+    if not candidates:
+        if unapproved_flag_removals and not any("SOURCE_TEXT_RATCHET_CLASS_" in f for f in failures):
+            return {}, [
+                "SOURCE_TEXT_RATCHET_RETIREMENT_INVALID reason=unapproved_registry_flag_removal "
+                f"flags={','.join(sorted(unapproved_flag_removals))}"
+            ]
+        return {}, []
+
+    replacements, trusted_runs, catalog_errors = _load_ratchet_catalog(root, revision)
+    head_runs: set[tuple[str, str]] = set()
+    if trusted_runs or any(entry.get("behavior_tests") for entry in replacements):
+        try:
+            head_runs = _behavior.registered_runs(_behavior.approval_document(root))
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            head_runs = set()
+    retire_entries_by_path: dict[str, list[dict[str, object]]] = defaultdict(list)
+    for entry in replacements:
+        if entry.get("class") == "RETIRE":
+            retire_entries_by_path[_ratchet_path(entry["file"])].append(entry)
+
     retirements: dict[str, set[str]] = {}
-    for path in candidates:
+    helper_retirements: set[str] = set()
+    retirement_failures: list[str] = []
+    for path in sorted(candidates):
         key = _ratchet_path(path)
         flags = flags_by_path.get(key, set())
         file_keys = keys_by_path.get(key, set())
         checkout_path = root / path
-        migrated_ok = behavior_migrated is None or all(
-            item[2] in {"A", "B", "C"} and item in behavior_migrated for item in file_keys
-        )
-        if (
-            key not in head_files and spellings.get(key) == {path} and flags and "" not in flags
-            and migrated_ok and not any(f" file={key} " in failure for failure in failures)
-            and not checkout_path.exists() and not checkout_path.is_symlink()
-        ):
-            retirements[path] = set(flags)
-
-    base_spans = _registry_call_spans(base)
-    head_folded = head.lower()
-    for path in candidates - set(retirements):
-        key = _ratchet_path(path)
-        checkout_path = root / path
-        top_match = _TOP_LEVEL_RUNTIME_FILE.fullmatch(path)
-        if (
-            top_match is None or flags_by_path.get(key) or key in head_files
-            or checkout_path.exists() or checkout_path.is_symlink()
-        ):
+        if file_keys:
+            migrated_ok = behavior_migrated is None or all(
+                item[2] in {"A", "B", "C"} and item in behavior_migrated for item in file_keys
+            )
+            if (
+                key not in head_files and spellings.get(key) == {path} and flags and "" not in flags
+                and migrated_ok and not any(f" file={key} " in failure for failure in failures)
+                and not checkout_path.exists() and not checkout_path.is_symlink()
+            ):
+                retirements[path] = set(flags)
+            elif not any(f" file={key} " in failure for failure in failures):
+                retirement_failures.append(
+                    f"SOURCE_TEXT_RATCHET_RETIREMENT_INVALID file={path} reason=unapproved_runtime_deletion"
+                )
             continue
-        stem_pattern = re.compile(rb"\b" + re.escape(top_match.group(2).encode("utf-8")) + rb"\.")
-        zero_row_flags = {
-            flag.decode("ascii")
-            for _, _, flag, entry_bytes in base_spans
-            if flag.decode("ascii") not in files_by_flag
-            and b'"' + flag.lower() + b'"' not in head_folded
-            and stem_pattern.search(entry_bytes) is not None
-        }
-        if zero_row_flags:
-            retirements[path] = zero_row_flags
 
-    stem_flags: dict[tuple[str, str], set[str]] = defaultdict(set)
-    for path, selected in retirements.items():
-        stem = _runtime_validation_stem(path)
-        if stem is not None:
-            stem_flags[stem].update(selected)
-    for path in candidates - set(retirements):
-        stem = _runtime_validation_stem(path)
-        key = _ratchet_path(path)
-        checkout_path = root / path
+        matched_flags: set[str] = set()
+        matched_helper = False
+        top_match = _TOP_LEVEL_RUNTIME_FILE.fullmatch(path)
+        top_is_registered = False
+        if top_match is not None and base_spans:
+            stem_re = re.compile(rb"\b" + re.escape(top_match.group(2).encode("utf-8")) + rb"\.")
+            top_is_registered = any(stem_re.search(entry_bytes) is not None for _, _, _, entry_bytes in base_spans)
         if (
-            stem in stem_flags and not flags_by_path.get(key) and key not in head_files
-            and not checkout_path.exists() and not checkout_path.is_symlink()
+            not catalog_errors
+            and key not in head_files
+            and not checkout_path.exists()
+            and not checkout_path.is_symlink()
         ):
-            retirements[path] = set(stem_flags[stem])
+            for entry in retire_entries_by_path.get(key, ()):
+                tests = entry.get("behavior_tests")
+                if not (
+                    str(entry["file"]) == path
+                    and isinstance(tests, list)
+                    and bool(tests)
+                    and _matches_deleted_runtime_blob(root, revision, entry)
+                    and _matches_behavior_tests(root, tests)
+                    and {(test["lane"], test["test"]) for test in tests} <= head_runs
+                ):
+                    continue
+                flag_value = str(entry["validation_flag"]).strip()
+                if flag_value:
+                    matched_flags.add(flag_value)
+                elif not top_is_registered:
+                    matched_helper = True
+        if matched_flags:
+            retirements[path] = matched_flags
+        elif matched_helper:
+            helper_retirements.add(path)
+        else:
+            retirement_failures.append(
+                f"SOURCE_TEXT_RATCHET_RETIREMENT_INVALID file={path} reason=unapproved_zero_row_retirement"
+            )
 
-    if not retirements:
-        return {}
-    retired_key_set = {_ratchet_path(path) for path in retirements}
+    if not retirements and not helper_retirements:
+        return {}, retirement_failures
+
+    all_approved_paths = set(retirements) | helper_retirements
     retired_flag_names = {flag for selected in retirements.values() for flag in selected}
-    if not retired_flag_names:
-        return {}
-    if any(not files_by_flag.get(flag, set()) <= retired_key_set for flag in retired_flag_names):
-        return {}
+    if retirements:
+        if registry_blobs is None:
+            retirement_failures.append(
+                "SOURCE_TEXT_RATCHET_RETIREMENT_INVALID reason=registry_blobs_unavailable"
+            )
+            return {}, retirement_failures
+        base, head = registry_blobs
+        head_folded = head.lower()
+        retired_key_set = {_ratchet_path(path) for path in retirements}
+        if not retired_flag_names or any(
+            not files_by_flag.get(flag, set()) <= retired_key_set for flag in retired_flag_names
+        ):
+            retirement_failures.append(
+                "SOURCE_TEXT_RATCHET_RETIREMENT_INVALID reason=incomplete_flag_retirement"
+            )
+            return {}, retirement_failures
+        flags = {flag.encode("ascii") for flag in retired_flag_names}
+        projected, removed_flags = _project_registry_entries(base, flags)
+        if (
+            removed_flags != flags
+            or projected != head
+            or any(b'"' + flag.lower() + b'"' in head_folded for flag in flags)
+        ):
+            retirement_failures.append(
+                "SOURCE_TEXT_RATCHET_RETIREMENT_INVALID reason=registry_projection_mismatch"
+            )
+            return {}, retirement_failures
+    else:
+        if unapproved_flag_removals:
+            retirement_failures.append(
+                "SOURCE_TEXT_RATCHET_RETIREMENT_INVALID reason=unapproved_registry_flag_removal "
+                f"flags={','.join(sorted(unapproved_flag_removals))}"
+            )
+            return {}, retirement_failures
 
-    flags = {flag.encode("ascii") for flag in retired_flag_names}
-    projected, removed_flags = _project_registry_entries(base, flags)
-    if (
-        removed_flags != flags
-        or projected != head
-        or any(b'"' + flag.lower() + b'"' in head_folded for flag in flags)
-    ):
-        return {}
-    if not _matches_retired_project_if_present(root, revision, set(retirements)):
-        return {}
+    if not _matches_retired_project_if_present(root, revision, all_approved_paths):
+        retirement_failures.append(
+            "SOURCE_TEXT_RATCHET_RETIREMENT_INVALID reason=project_projection_mismatch"
+        )
+        return {}, retirement_failures
+    if retirement_failures:
+        return {}, retirement_failures
+
+    result: dict[str, set[str]] = {}
     for path, selected in sorted(retirements.items()):
         print(f"SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED file={path} flags={','.join(sorted(selected))}")
-    return retirements
+        result[path] = selected
+    for path in sorted(helper_retirements):
+        print(f"SOURCE_TEXT_RATCHET_HELPER_RETIREMENT_VERIFIED file={path}")
+        result[path] = set()
+    return result, []
