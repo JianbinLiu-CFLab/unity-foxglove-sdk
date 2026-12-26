@@ -9,6 +9,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -21,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// Verifies Plan 233-B1b Roslyn AST, Python AST, and reflection registry contracts
     /// migrated from Phase 163-10 through Phase 163-24 runtime validations.
     /// </summary>
-    public sealed class RuntimePhase16310To24McapVideoAndBuildContractsTests
+    public sealed class RuntimeMcapVideoAndBuildContractsTests
     {
         private const string McapReplayEnginePath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
         private const string McapReplayChunkReaderPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayChunkRecordReader.cs";
@@ -228,7 +230,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase16324SchemaToolingAndPlayModeRefreshContractsHold()
         {
-            var runCiReport = B1bMcapRunPythonAstReport(
+            var runCiReport = B1bRunPythonAstReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "files = [root / 'Scripts/release/run_ci.py'] + sorted((root / 'Scripts/release/run_ci').glob('*.py'))\n"
@@ -242,7 +244,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("\"has_script\": true", runCiReport, StringComparison.Ordinal);
             Assert.Contains("\"has_result_key\": true", runCiReport, StringComparison.Ordinal);
 
-            var sgReport = B1bMcapRunPythonAstReport(
+            var sgReport = B1bRunPythonAstReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "files = [root / 'Scripts/package/validate_source_generator_dll.py'] + sorted((root / 'Scripts/package/validate_source_generator_dll').glob('*.py'))\n"
@@ -303,6 +305,98 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var p22 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase163-22");
             Assert.True(p22.IncludeInDefault, "--phase163-22 must remain registered in the default validation lane.");
+
+            var compiledDefaultFlags = B1bMcapLoadCompiledDefaultValidationFlags(includeLocalEvidence: false);
+            Assert.Contains("--phase163-22", compiledDefaultFlags);
+        }
+
+        private static HashSet<string> B1bMcapLoadCompiledDefaultValidationFlags(bool includeLocalEvidence)
+        {
+            var astEntries = PhaseRegistryReflectionContract.LoadEntriesFromSourceAst();
+            var parseOptions = CSharpParseOptions.Default
+                .WithLanguageVersion(LanguageVersion.CSharp9);
+
+            var registryPath = RoslynNegativeContractAssert.ResolveRepositoryFile(
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
+            var defaultsPath = RoslynNegativeContractAssert.ResolveRepositoryFile(
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/PhaseValidationRegistry/DefaultValidations.cs");
+            var casePath = RoslynNegativeContractAssert.ResolveRepositoryFile(
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationCase.cs");
+            var categoryPath = RoslynNegativeContractAssert.ResolveRepositoryFile(
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationCategory.cs");
+            var evidencePath = RoslynNegativeContractAssert.ResolveRepositoryFile(
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationEvidence.cs");
+
+            var stubs = new StringBuilder();
+            stubs.AppendLine("namespace Unity.FoxgloveSDK.Tests {");
+            var methodsByType = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
+            foreach (var entry in astEntries)
+            {
+                var parts = entry.TargetMethodExpression.Split('.');
+                if (parts.Length != 2)
+                    continue;
+                if (!methodsByType.TryGetValue(parts[0], out var methods))
+                {
+                    methods = new HashSet<string>(StringComparer.Ordinal);
+                    methodsByType[parts[0]] = methods;
+                }
+                methods.Add(parts[1]);
+            }
+
+            foreach (var pair in methodsByType.OrderBy(p => p.Key, StringComparer.Ordinal))
+            {
+                stubs.Append("    internal static class ").Append(pair.Key).AppendLine(" {");
+                foreach (var method in pair.Value.OrderBy(m => m, StringComparer.Ordinal))
+                    stubs.Append("        public static void ").Append(method).AppendLine("() {}");
+                stubs.AppendLine("    }");
+            }
+            stubs.AppendLine("}");
+
+            var trees = new[]
+            {
+                CSharpSyntaxTree.ParseText(File.ReadAllText(registryPath), parseOptions, registryPath),
+                CSharpSyntaxTree.ParseText(File.ReadAllText(defaultsPath), parseOptions, defaultsPath),
+                CSharpSyntaxTree.ParseText(File.ReadAllText(casePath), parseOptions, casePath),
+                CSharpSyntaxTree.ParseText(File.ReadAllText(categoryPath), parseOptions, categoryPath),
+                CSharpSyntaxTree.ParseText(File.ReadAllText(evidencePath), parseOptions, evidencePath),
+                CSharpSyntaxTree.ParseText(stubs.ToString(), parseOptions, "<registry-stubs>"),
+            };
+
+            var tpa = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
+                .Split(Path.PathSeparator)
+                .Select(path => MetadataReference.CreateFromFile(path))
+                .ToArray();
+            var compilation = CSharpCompilation.Create(
+                "B1bRegistryDefaultCheck_" + Guid.NewGuid().ToString("N"),
+                trees,
+                tpa,
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+            using (var peStream = new MemoryStream())
+            {
+                var emit = compilation.Emit(peStream);
+                Assert.True(
+                    emit.Success,
+                    "Failed to compile PhaseValidationRegistry for DefaultValidations check: "
+                    + string.Join("\n", emit.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
+                var loaded = Assembly.Load(peStream.ToArray());
+                var registryType = loaded.GetType("Unity.FoxgloveSDK.Tests.PhaseValidationRegistry", throwOnError: true);
+                var defaultMethod = registryType.GetMethod(
+                    "DefaultValidations",
+                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                Assert.NotNull(defaultMethod);
+
+                var cases = (System.Collections.IEnumerable)defaultMethod.Invoke(null, new object[] { includeLocalEvidence });
+                Assert.NotNull(cases);
+                var flags = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var item in cases)
+                {
+                    var flag = item.GetType().GetProperty("Flag")?.GetValue(item) as string;
+                    if (!string.IsNullOrEmpty(flag))
+                        flags.Add(flag);
+                }
+                return flags;
+            }
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> B1bMcapParseAcrossProfiles(string relativePath)
@@ -343,9 +437,46 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
         }
 
-        private static string B1bMcapRunPythonAstReport(string script)
+        internal static string B1bRunPythonAstReport(string script)
         {
             var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            var pythonExe = B1bLocatePythonExecutable();
+            var psi = new ProcessStartInfo
+            {
+                FileName = pythonExe,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            psi.ArgumentList.Add("-I");
+            psi.ArgumentList.Add("-B");
+            psi.ArgumentList.Add("-c");
+            psi.ArgumentList.Add(script);
+            psi.ArgumentList.Add(repoRoot);
+
+            using (var proc = Process.Start(psi))
+            {
+                if (proc == null)
+                    throw new InvalidOperationException("Failed to start Python interpreter for AST probe.");
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                var stderrTask = proc.StandardError.ReadToEndAsync();
+                if (!proc.WaitForExit(30000))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python AST probe timed out after 30000 ms.");
+                }
+
+                var stdout = stdoutTask.GetAwaiter().GetResult();
+                var stderr = stderrTask.GetAwaiter().GetResult();
+                if (proc.ExitCode != 0)
+                    throw new InvalidOperationException("Python AST probe failed (exit " + proc.ExitCode + "): " + stderr);
+                return stdout.Trim();
+            }
+        }
+
+        private static string B1bLocatePythonExecutable()
+        {
             var candidates = OperatingSystem.IsWindows()
                 ? new[] { "python", "python3" }
                 : new[] { "python3", "python" };
@@ -361,24 +492,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         RedirectStandardError = true,
                         CreateNoWindow = true,
                     };
-                    psi.ArgumentList.Add("-c");
-                    psi.ArgumentList.Add(script);
-                    psi.ArgumentList.Add(repoRoot);
+                    psi.ArgumentList.Add("--version");
                     using (var proc = Process.Start(psi))
                     {
                         if (proc == null)
                             continue;
-                        var stdout = proc.StandardOutput.ReadToEnd();
-                        var stderr = proc.StandardError.ReadToEnd();
-                        proc.WaitForExit(30000);
-                        if (proc.ExitCode == 0)
-                            return stdout.Trim();
-                        if (proc.ExitCode == 9009)
+                        var outTask = proc.StandardOutput.ReadToEndAsync();
+                        var errTask = proc.StandardError.ReadToEndAsync();
+                        if (!proc.WaitForExit(5000))
+                        {
+                            try { proc.Kill(entireProcessTree: true); } catch { }
                             continue;
-                        throw new InvalidOperationException("Python AST probe failed: " + stderr);
+                        }
+                        _ = outTask.GetAwaiter().GetResult();
+                        _ = errTask.GetAwaiter().GetResult();
+                        if (proc.ExitCode == 0)
+                            return candidate;
                     }
                 }
-                catch (System.ComponentModel.Win32Exception)
+                catch
                 {
                 }
             }
