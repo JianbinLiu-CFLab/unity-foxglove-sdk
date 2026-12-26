@@ -14,7 +14,7 @@ Version 1.10.0 renames FoxRun to Terun (**te**lemetry **run**). Code of version 
 
    The file is in the `Tools~` folder of the package `dev.unity2foxglove.sdk`. If you install packages with a Git URL, download it from the repository: `Packages/dev.unity2foxglove.sdk/Tools~/foxrun_to_terun.py`.
 4. Run the same command with `--apply`. The old files are copied to `TerunMigrationBackup` in the project folder.
-5. Read the lines that start with `check:`. They name what you have to do yourself.
+5. Read the lines that start with `check:`. They name what you have to do or look at yourself. A text in your code that still has the old name is either your own, such as a label or a topic, or it names something of the packages, such as a ROS 2 type.
 6. Open Unity. It writes the generated files again under the new names.
 
 The tool renames only names that the packages declare. Your classes, namespaces, data types and topic names stay as they are, also when they contain `FoxRun`. You can run it again at any time. A second run changes nothing.

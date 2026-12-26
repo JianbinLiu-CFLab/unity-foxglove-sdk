@@ -235,6 +235,17 @@ def migrate_csharp(text):
     return add_import(changed) if changed != text else text
 
 
+def old_text_lines(text):
+    """Return the lines with a text that has the old name. The text can name something of the packages."""
+
+    line, lines = 1, []
+    for code, piece, _ in split(text):
+        if not code and not piece.startswith("/"):
+            lines += [line + piece.count("\n", 0, match.start()) for match in re.finditer(r"fox_?run|foxservice", piece, re.IGNORECASE)]
+        line += piece.count("\n")
+    return sorted(set(lines))
+
+
 def migrate_symbols(text):
     """Return a settings file with the new defines, diagnostic codes and assembly names."""
 
@@ -314,9 +325,9 @@ def plan(project, layouts):
             deleted.append(path)
         elif path.suffix == ".cs":
             text = change(path, migrate_csharp)
-            lines = [str(number) for number, line in enumerate(text.splitlines(), 1) if re.search(r"fox_?run|foxservice", line, re.IGNORECASE)]
+            lines = old_text_lines(text)
             if lines:
-                hints.append(f"{inside}: your own names and texts keep the old name in line {', '.join(lines)}")
+                hints.append(f"{inside}: a text still has the old name, line {', '.join(map(str, lines))}")
         elif path.suffix in (".asmdef", ".asmref", ".rsp", ".ruleset"):
             change(path, migrate_symbols)
 

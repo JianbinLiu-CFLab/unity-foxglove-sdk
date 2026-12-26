@@ -89,6 +89,7 @@ FILES = {
         "\ufeffusing Terun;\nusing Unity.FoxgloveSDK.Components;\nclass M\u00e4rz { TerunFlow Flow; }\n",
     ),
     "Assets/Scripts/Other.cs": ('class Other { string FoxRunText = "FoxRun"; }\n',) * 2,
+    "Assets/Scripts/Own.cs": ("class MyFoxRun { } // FoxRun\n",) * 2,
     "Assets/Scripts/My.asmdef": (
         '{"references":["Unity2Foxglove.FoxRun.CustomRos2Typesupport","My.FoxRun"]}',
         '{"references":["Terun.CustomRos2Typesupport","My.FoxRun"]}',
@@ -180,6 +181,18 @@ class FoxRunToTerunTests(unittest.TestCase):
         self.assertFalse((self.project / "Assets" / "Evidence" / "FoxRun").exists())
         self.assertEqual(LAYOUT_AFTER, self.layout.read_text(encoding="utf-8"))
         self.assertIn("replace this entry", output)
+
+    def test_only_texts_with_the_old_name_need_a_look(self) -> None:
+        """A text can name something of the packages. Own names and comments cannot."""
+
+        checks = [line for line in self.run_tool().splitlines() if line.startswith("check:") and ".cs" in line]
+        self.assertEqual(
+            [
+                "check:  Assets/Scripts/Demo.cs: a text still has the old name, line 14, 23, 24",
+                "check:  Assets/Scripts/Other.cs: a text still has the old name, line 1",
+            ],
+            checks,
+        )
 
     def test_backup_holds_the_old_files(self) -> None:
         """Every changed, deleted and moved file can be restored."""

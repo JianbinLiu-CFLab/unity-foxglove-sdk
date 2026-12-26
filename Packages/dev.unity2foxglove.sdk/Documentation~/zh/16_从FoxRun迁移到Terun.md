@@ -14,7 +14,7 @@
 
    文件在 `dev.unity2foxglove.sdk` 包的 `Tools~` 文件夹里。如果用 Git URL 安装，也可以从仓库下载：`Packages/dev.unity2foxglove.sdk/Tools~/foxrun_to_terun.py`。
 4. 加上 `--apply` 再运行一次。旧文件会先复制到项目下的 `TerunMigrationBackup`。
-5. 查看以 `check:` 开头的行，这些是需要你自己处理的内容。
+5. 查看以 `check:` 开头的行，这些是需要你自己处理或查看的内容。代码字符串里剩下的旧名，可能是你自己的标签或话题名，也可能指向包里的东西，例如 ROS 2 类型。
 6. 打开 Unity，它会用新名称重新生成那些生成文件。
 
 工具只改这些包自己声明的名称。你的类、命名空间、数据类型和话题名保持不变，即使里面含有 `FoxRun`。可以重复运行，第二次不会再有改动。
