@@ -160,7 +160,7 @@ namespace Unity.RerunSDK.IO.Rrd
         {
             var isCompressed = compression == Compression.Lz4;
             if (!isCompressed && compression != Compression.None) throw Damaged(offset);
-            var size = isCompressed ? uncompressedSize : (ulong)payload.Length;
+            var size = UncompressedSizeOf(payload, compression, uncompressedSize);
             if (size > (ulong)_options.MaximumUncompressedBytes)
                 throw TooLarge("table", size, offset, _options.MaximumUncompressedBytes);
             return Decode(offset, () =>
@@ -175,6 +175,9 @@ namespace Unity.RerunSDK.IO.Rrd
                 return RrdArrowTable.Decode(bytes, checkRowCount);
             });
         }
+
+        internal static ulong UncompressedSizeOf(ByteString payload, Compression compression, ulong uncompressedSize)
+            => compression == Compression.Lz4 ? uncompressedSize : (ulong)payload.Length;
 
         internal byte[] ReadContent(long offset, long size, long limit)
         {

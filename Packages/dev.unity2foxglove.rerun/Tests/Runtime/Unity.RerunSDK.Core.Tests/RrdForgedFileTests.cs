@@ -96,6 +96,75 @@ public class RrdForgedFileTests
             () => RrdIndexedReader.Open(new MemoryStream(file), new RrdReadOptions { Strict = true })).Message);
     }
 
+    [Fact]
+    public void AListCannotHideAChunkBehindAWrongSize()
+    {
+        var file = WithLists(ThreeScalars(), lists => new[] { Rewritten(lists[0], table =>
+        {
+            var offsets = (UInt64Array)table.Column("chunk_byte_offset");
+            var sizes = (UInt64Array)table.Column("chunk_byte_size");
+            var both = offsets.GetValue(1)!.Value + sizes.GetValue(1)!.Value - offsets.GetValue(0)!.Value;
+            return WithColumn(table, "chunk_byte_size", new UInt64Array.Builder().Append(both).Append(both).Append(sizes.GetValue(2)!.Value).Build());
+        }) });
+        // The first chunk seems to reach to the end of the second one, which is missing.
+        file = WithLists(file, lists => new[] { RowsOf(lists[0], 0, 1), RowsOf(lists[0], 2, 1) });
+        using var reader = RrdIndexedReader.Open(new MemoryStream(file));
+        Assert.False(reader.HasIndex);
+        Assert.Contains("damaged", Assert.Single(reader.Warnings));
+        Assert.Equal(new[] { "/a", "/b", "/c" }, reader.Chunks.Select(chunk => reader.Read(chunk).EntityPath));
+        Assert.Throws<InvalidDataException>(() => RrdIndexedReader.Open(new MemoryStream(file), new RrdReadOptions { Strict = true }));
+    }
+
+    [Fact]
+    public void ARecordingInTheListOfOneBlueprintIsFound()
+    {
+        var file = WithLists(ThreeScalars(), lists =>
+        {
+            lists[0].StoreId.Kind = StoreKind.Blueprint;
+            return lists;
+        });
+        using var reader = RrdIndexedReader.Open(new MemoryStream(file), new RrdReadOptions { Strict = true });
+        Assert.True(reader.HasIndex);
+        Assert.Empty(reader.Warnings);
+        Assert.Equal(new[] { "/a", "/b", "/c" }, reader.Chunks.Select(chunk => reader.Read(chunk).EntityPath));
+    }
+
+    [Fact]
+    public void AllListsTogetherAreLimited()
+    {
+        var size = 0L;
+        var file = WithLists(ThreeScalars(), lists =>
+        {
+            var parts = Enumerable.Range(0, 3).Select(i => RowsOf(lists[0], i, 1)).ToList();
+            size = parts.Sum(part => part.Data.Payload.Length);
+            return parts;
+        });
+        using (var reader = RrdIndexedReader.Open(new MemoryStream(file), new RrdReadOptions { MaximumUncompressedBytes = size }))
+            Assert.Equal(3, reader.Chunks.Count);
+        Assert.Contains("index", Assert.Throws<RrdLimitException>(
+            () => RrdIndexedReader.Open(new MemoryStream(file), new RrdReadOptions { MaximumUncompressedBytes = size - 1 })).Message);
+    }
+
+    [Fact]
+    public void ListsWithMoreChunksThanTheFileCanHoldAreNotUsed()
+    {
+        const int count = 100_000;
+        var file = WithLists(ThreeScalars(), lists => new[] { Rewritten(lists[0], table => new RecordBatch(table.Schema,
+            table.Arrays.Select(array => ArrowArrayConcatenator.Concatenate(Enumerable.Repeat(array, count).ToList())), count * table.Length)) });
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        using var reader = RrdIndexedReader.Open(new MemoryStream(file));
+        Assert.False(reader.HasIndex);
+        Assert.Contains("more chunks", Assert.Single(reader.Warnings));
+        Assert.Equal(3, reader.Chunks.Count);
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - before < 2L * file.Length + 10_000_000);
+    }
+
+    private static RecordBatch WithColumn(RecordBatch table, string column, IArrowArray values)
+    {
+        var place = table.Schema.GetFieldIndex(column);
+        return new RecordBatch(table.Schema, table.Arrays.Select((other, i) => i == place ? values : other), table.Length);
+    }
+
     public static TheoryData<string, IArrowArray> WrongDescriptions => new()
     {
         { "chunk_entity_path", new StringArray.Builder().Append("/a").Append("/c").Append("/c").Build() },
@@ -107,11 +176,7 @@ public class RrdForgedFileTests
     [MemberData(nameof(WrongDescriptions))]
     public void ListsMustDescribeTheChunkThatIsRead(string column, IArrowArray values)
     {
-        var file = WithLists(ThreeScalars(), lists => new[] { Rewritten(lists[0], table =>
-        {
-            var place = table.Schema.GetFieldIndex(column);
-            return new RecordBatch(table.Schema, table.Arrays.Select((other, i) => i == place ? values : other), table.Length);
-        }) });
+        var file = WithLists(ThreeScalars(), lists => new[] { Rewritten(lists[0], table => WithColumn(table, column, values)) });
         using var reader = RrdIndexedReader.Open(new MemoryStream(file));
         Assert.True(reader.HasIndex);
         Assert.Equal("/a", reader.Read(reader.Chunks[0]).EntityPath);
