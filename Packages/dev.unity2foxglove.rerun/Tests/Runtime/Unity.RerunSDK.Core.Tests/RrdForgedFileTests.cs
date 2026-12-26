@@ -11,10 +11,12 @@ using Apache.Arrow.Types;
 using Google.Protobuf;
 using Rerun.LogMsg.V1Alpha1;
 using Unity.RerunSDK.Core;
+using Unity.RerunSDK.Encoding;
 using Unity.RerunSDK.IO.Rrd;
 using Unity.RerunSDK.Util;
 using Xunit;
 using static RrdSampleFiles;
+using StoreId = Rerun.Common.V1Alpha1.StoreId;
 using StoreKind = Rerun.Common.V1Alpha1.StoreKind;
 
 public class RrdForgedFileTests
@@ -76,6 +78,35 @@ public class RrdForgedFileTests
         Assert.True(reader.HasIndex);
         Assert.Equal(new[] { "/a", "/c" }, reader.Chunks.Select(chunk => reader.Read(chunk).EntityPath));
         Assert.Contains("'other'", Assert.Single(reader.Warnings));
+    }
+
+    [Theory]
+    [InlineData(StoreKind.Blueprint, "rec", false)]
+    [InlineData(StoreKind.Blueprint, "rec", true)]
+    [InlineData(StoreKind.Recording, "other", false)]
+    [InlineData(StoreKind.Recording, "other", true)]
+    public void BothReadersJoinARecordingThatIsNamedTwice(StoreKind kind, string recording, bool isAtTheEnd)
+    {
+        var file = RecordingOf((encoder, write) =>
+        {
+            foreach (var path in new[] { "a", "b", "c" })
+            {
+                var message = encoder.EncodeScalarMessage("rec", "app", path, 1, AtFrameOne);
+                var content = message.RrdPayload;
+                if (path == "b")
+                {
+                    var first = new ArrowMsg { StoreId = ArrowMsg.Parser.ParseFrom(content).StoreId }.CalculateSize();
+                    var place = isAtTheEnd ? content.Length : first;
+                    var second = new ArrowMsg { StoreId = new StoreId { Kind = kind, RecordingId = recording } }.ToByteArray();
+                    content = content.Take(place).Concat(second).Concat(content.Skip(place)).ToArray();
+                }
+                write(new EncodedRerunMessage(message.RrdKind, content, System.Array.Empty<byte>(), false, false, message.ManifestChunkInfo));
+            }
+        });
+        Assert.Equal(new[] { "/a", "/c" }, StreamedChunks(file).Select(chunk => chunk.EntityPath));
+        using var reader = RrdIndexedReader.Open(new MemoryStream(file), new RrdReadOptions { Strict = true });
+        Assert.True(reader.HasIndex);
+        Assert.Equal(new[] { "/a", "/c" }, reader.Chunks.Select(chunk => reader.Read(chunk).EntityPath));
     }
 
     [Theory]
