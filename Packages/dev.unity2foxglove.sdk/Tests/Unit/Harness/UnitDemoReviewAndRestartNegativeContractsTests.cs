@@ -156,10 +156,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(ledger.HasHeading("Supporting historical checks", 2));
             Assert.True(ledger.HasHeading("Automated closure checks", 2));
             var registerHeading = ledger.Headings.Single(h => h.Level == 2 && string.Equals(h.Text, "Reconstructed finding register", StringComparison.Ordinal));
+            var supportingHeading = ledger.Headings.Single(h => h.Level == 2 && string.Equals(h.Text, "Supporting historical checks", StringComparison.Ordinal));
             var checksHeading = ledger.Headings.Single(h => h.Level == 2 && string.Equals(h.Text, "Automated closure checks", StringComparison.Ordinal));
-            Assert.True(registerHeading.LineNumber < checksHeading.LineNumber);
+            Assert.True(registerHeading.LineNumber < supportingHeading.LineNumber,
+                "Reconstructed finding register must precede Supporting historical checks.");
+            Assert.True(supportingHeading.LineNumber < checksHeading.LineNumber,
+                "Supporting historical checks must precede Automated closure checks.");
 
-            var dataRows = ledger.TableRows.Where(r => !r.IsHeader && r.Cells.Count >= 4).ToArray();
+            var dataRows = ledger.TableRows
+                .Where(r => !r.IsHeader
+                    && r.Cells.Count >= 4
+                    && r.LineNumber > registerHeading.LineNumber
+                    && r.LineNumber < supportingHeading.LineNumber)
+                .ToArray();
+            Assert.Equal(12, dataRows.Length);
             var expectedMappings = new[]
             {
                 ("Phase140-27/P2-1", "P2", "Closed", "140-27A-1"),
@@ -321,7 +331,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     l => string.Equals(l.Token.ValueText, "Scripts/schema/generate_ros2_cdr_serializers.py", StringComparison.Ordinal));
             }
 
-            var selectionRoots = U1DrrParseDecomposedAcrossProfiles(
+            var selectionRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
             var restartMethods = selectionRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "RestartEditorInCleanProcess"))
@@ -355,25 +365,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var path in relativePaths)
                 result.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(path));
             return result;
-        }
-
-        private static IReadOnlyList<CompilationUnitSyntax> U1DrrParseDecomposedAcrossProfiles(string facadeRelativePath)
-        {
-            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
-            var facadeFull = RoslynNegativeContractAssert.ResolveRepositoryFile(facadeRelativePath);
-            var files = new List<string> { facadeRelativePath };
-            var dir = Path.GetDirectoryName(facadeFull);
-            var stem = Path.GetFileNameWithoutExtension(facadeFull);
-            var decomposedDir = Path.Combine(dir, "Decomposed", stem);
-            if (Directory.Exists(decomposedDir))
-            {
-                foreach (var child in Directory.GetFiles(decomposedDir, "*.cs", SearchOption.AllDirectories)
-                             .OrderBy(p => p, StringComparer.Ordinal))
-                {
-                    files.Add(Path.GetRelativePath(repoRoot, child).Replace('\\', '/'));
-                }
-            }
-            return U1DrrParseAllAcrossProfiles(files);
         }
     }
 }

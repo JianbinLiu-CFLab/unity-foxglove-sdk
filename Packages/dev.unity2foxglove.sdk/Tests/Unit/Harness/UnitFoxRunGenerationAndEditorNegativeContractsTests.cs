@@ -43,15 +43,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         /// <summary>
         /// Enforces that the FoxRun Publish panel TypeScript extension does not reference legacy
-        /// contract.flowMode or contract.rateHz property accesses.
+        /// contract.flowMode or contract.rateHz property accesses, including inside template literal
+        /// <c>${...}</c> interpolations and optional chaining.
         /// </summary>
         internal static void EnforcePublishPanelNoLegacyContractFields()
         {
+            var probeTokens = U1FgeLexTypeScriptSource(
+                "option.textContent = `${contract.topic} (${contract.flowMode} / ${`${contract.rateHz}`})`;");
+            Assert.True(U1FgeHasLegacyContractFieldAccess(probeTokens, "flowMode"),
+                "TypeScript lexer must inspect template literal interpolations for contract.flowMode.");
+            Assert.True(U1FgeHasLegacyContractFieldAccess(probeTokens, "rateHz"),
+                "TypeScript lexer must inspect nested template literal interpolations for contract.rateHz.");
+
             var tokens = U1FgeLexTypeScript("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
             Assert.NotEmpty(tokens);
-            Assert.False(U1FgeHasTokenSequence(tokens, "contract", ".", "flowMode"),
+            Assert.False(U1FgeHasLegacyContractFieldAccess(tokens, "flowMode"),
                 "FoxRun publish panel must not access deprecated contract.flowMode.");
-            Assert.False(U1FgeHasTokenSequence(tokens, "contract", ".", "rateHz"),
+            Assert.False(U1FgeHasLegacyContractFieldAccess(tokens, "rateHz"),
                 "FoxRun publish panel must not access deprecated contract.rateHz.");
         }
 
@@ -87,11 +95,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             EnforceInputHubDispatchNoEnableFoxRunInbound();
 
-            var routerRoots = U1FgeParseAllAcrossProfiles(new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInputRouter.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxRunInputRouter/Dispatch.cs",
-            });
+            var routerRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInputRouter.cs");
             var dispatchMethods = routerRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "Dispatch"))
                 .Where(m => m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword)))
@@ -110,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void FoxRunGenerationHostNegativeContractsHold()
         {
-            var generatorRoots = U1FgeParseDecomposedAcrossProfiles(
+            var generatorRoots = U1FgeParseWithDecomposedDirectoryAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
             var candidateMethods = generatorRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "IsFoxRunCandidate"))
@@ -397,7 +402,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
             RoslynNegativeContractAssert.AssertNoTypeReference(installerRoots, "RuntimeCompileSymbols");
 
-            var selectionRoots = U1FgeParseDecomposedAcrossProfiles(
+            var selectionRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
             foreach (var root in selectionRoots)
             {
@@ -425,7 +430,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return result;
         }
 
-        private static IReadOnlyList<CompilationUnitSyntax> U1FgeParseDecomposedAcrossProfiles(string facadeRelativePath)
+        private static IReadOnlyList<CompilationUnitSyntax> U1FgeParseWithDecomposedDirectoryAcrossProfiles(string facadeRelativePath)
         {
             var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
             var facadeFull = RoslynNegativeContractAssert.ResolveRepositoryFile(facadeRelativePath);
@@ -433,13 +438,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = Path.GetDirectoryName(facadeFull);
             var stem = Path.GetFileNameWithoutExtension(facadeFull);
             var decomposedDir = Path.Combine(dir, "Decomposed", stem);
-            if (Directory.Exists(decomposedDir))
+            Assert.True(Directory.Exists(decomposedDir), "Expected decomposed directory: " + decomposedDir);
+            foreach (var child in Directory.GetFiles(decomposedDir, "*.cs", SearchOption.AllDirectories)
+                         .OrderBy(p => p, StringComparer.Ordinal))
             {
-                foreach (var child in Directory.GetFiles(decomposedDir, "*.cs", SearchOption.AllDirectories)
-                             .OrderBy(p => p, StringComparer.Ordinal))
-                {
-                    files.Add(Path.GetRelativePath(repoRoot, child).Replace('\\', '/'));
-                }
+                files.Add(Path.GetRelativePath(repoRoot, child).Replace('\\', '/'));
             }
             return U1FgeParseAllAcrossProfiles(files);
         }
@@ -447,8 +450,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static List<string> U1FgeLexTypeScript(string relativePath)
         {
             var text = File.ReadAllText(RoslynNegativeContractAssert.ResolveRepositoryFile(relativePath));
+            return U1FgeLexTypeScriptSource(text);
+        }
+
+        private static List<string> U1FgeLexTypeScriptSource(string text)
+        {
             var tokens = new List<string>();
-            var i = 0;
+            var index = 0;
+            U1FgeLexTypeScriptRange(text, ref index, tokens, stopAtClosingBrace: false);
+            return tokens;
+        }
+
+        private static void U1FgeLexTypeScriptRange(string text, ref int i, List<string> tokens, bool stopAtClosingBrace)
+        {
+            var braceDepth = 0;
             while (i < text.Length)
             {
                 var ch = text[i];
@@ -466,7 +481,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     i = Math.Min(text.Length, i + 2);
                     continue;
                 }
-                if (ch == '"' || ch == '\'' || ch == '`')
+                if (ch == '"' || ch == '\'')
                 {
                     var quote = ch;
                     var sb = new StringBuilder();
@@ -482,6 +497,56 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     tokens.Add(sb.ToString());
                     continue;
                 }
+                if (ch == '`')
+                {
+                    var sb = new StringBuilder();
+                    sb.Append('"');
+                    i++;
+                    while (i < text.Length && text[i] != '`')
+                    {
+                        if (text[i] == '\\' && i + 1 < text.Length) { sb.Append(text[i + 1]); i += 2; continue; }
+                        if (text[i] == '$' && i + 1 < text.Length && text[i + 1] == '{')
+                        {
+                            sb.Append('"');
+                            tokens.Add(sb.ToString());
+                            sb.Clear();
+                            sb.Append('"');
+                            tokens.Add("${");
+                            i += 2;
+                            U1FgeLexTypeScriptRange(text, ref i, tokens, stopAtClosingBrace: true);
+                            tokens.Add("}");
+                            continue;
+                        }
+                        sb.Append(text[i++]);
+                    }
+                    if (i < text.Length && text[i] == '`') i++;
+                    sb.Append('"');
+                    tokens.Add(sb.ToString());
+                    continue;
+                }
+                if (ch == '{')
+                {
+                    if (stopAtClosingBrace)
+                        braceDepth++;
+                    tokens.Add("{");
+                    i++;
+                    continue;
+                }
+                if (ch == '}')
+                {
+                    if (stopAtClosingBrace)
+                    {
+                        if (braceDepth == 0)
+                        {
+                            i++;
+                            return;
+                        }
+                        braceDepth--;
+                    }
+                    tokens.Add("}");
+                    i++;
+                    continue;
+                }
                 if (char.IsLetter(ch) || ch == '_' || ch == '$')
                 {
                     var start = i;
@@ -492,7 +557,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 tokens.Add(ch.ToString());
                 i++;
             }
-            return tokens;
+        }
+
+        private static bool U1FgeHasLegacyContractFieldAccess(IReadOnlyList<string> tokens, string fieldName)
+        {
+            return U1FgeHasTokenSequence(tokens, "contract", ".", fieldName)
+                || U1FgeHasTokenSequence(tokens, "contract", "?", ".", fieldName)
+                || U1FgeHasTokenSequence(tokens, "contract", "[", "\"" + fieldName + "\"", "]");
         }
 
         private static bool U1FgeHasTokenSequence(IReadOnlyList<string> tokens, params string[] expected)
