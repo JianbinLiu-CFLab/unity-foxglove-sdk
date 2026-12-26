@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// Verifies Plan 233-B1b Roslyn AST negative boundaries and reflection registry contracts
     /// migrated from Phase 140H2, 140H, 140J, and 140-11 through 140-17 runtime validations.
     /// </summary>
-    public sealed class RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests
+    public sealed class RuntimeCadenceMcapAndSensorContractsTests
     {
         private const string VirtualImuPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs";
         private const string VirtualLidarPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs";
@@ -31,6 +31,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string BackgroundEncodePipelinePath = "Packages/dev.unity2foxglove.sdk/Runtime/Utilities/BackgroundEncodePipeline.cs";
         private const string ManagerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs";
         private const string ManagerDiagnosticsPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs";
+        private const string ManagerPublishingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs";
+        private const string ManagerPublishingMessagePackPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs";
+        private const string ManagerFoxRunPublishingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs";
         private const string ManagerProvidersPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs";
         private const string RemoteMcapRangeWriterPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapRangeWriter.cs";
         private const string RemoteMcapHttpServerPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs";
@@ -176,6 +179,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 call => call.Expression is MemberAccessExpressionSyntax m
                         && string.Equals(m.Expression.ToString(), "Application", StringComparison.Ordinal));
 
+            var publishingRoots = B1bCadParseAcrossProfiles(ManagerPublishingPath)
+                .Concat(B1bCadParseAcrossProfiles(ManagerPublishingMessagePackPath))
+                .Concat(B1bCadParseAcrossProfiles(ManagerFoxRunPublishingPath))
+                .ToArray();
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(publishingRoots, "PublishRos2");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(publishingRoots, "PublishRos2BridgeCdr");
+
             var providerRoots = B1bCadParseAcrossProfiles(ManagerProvidersPath);
             RoslynNegativeContractAssert.AssertNoInvocation(providerRoots, "RecordPublishCadence");
 
@@ -204,21 +214,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && Math.Abs(secs - 2.0) < 1e-9);
 
             var decodeRoots = B1bCadParseAcrossProfiles(McapDecodeRegistryPath);
-            var decodeMethods = B1bCadFindMethods(decodeRoots, "Decode");
+            var decodeMethods = decodeRoots
+                .SelectMany(r => r.DescendantNodes().OfType<ClassDeclarationSyntax>())
+                .Where(c => string.Equals(c.Identifier.ValueText, "McapDecodeRegistry", StringComparison.Ordinal))
+                .SelectMany(c => c.Members.OfType<MethodDeclarationSyntax>())
+                .Where(m => string.Equals(m.Identifier.ValueText, "Decode", StringComparison.Ordinal))
+                .ToArray();
             Assert.NotEmpty(decodeMethods);
-            foreach (var method in decodeMethods)
-            {
-                var eagerRawAssignments = method.DescendantNodes()
-                    .OfType<AssignmentExpressionSyntax>()
-                    .Where(a => a.Left is IdentifierNameSyntax id
-                                && string.Equals(id.Identifier.ValueText, "Payload", StringComparison.Ordinal)
-                                && a.Right is InvocationExpressionSyntax inv
-                                && inv.Expression is MemberAccessExpressionSyntax ma
-                                && string.Equals(ma.Expression.ToString(), "McapDecodedPayload", StringComparison.Ordinal)
-                                && string.Equals(ma.Name.Identifier.ValueText, "Raw", StringComparison.Ordinal))
-                    .ToArray();
-                Assert.Empty(eagerRawAssignments);
-            }
+            B1bCadAssertNoEagerRawPayloadInDecode(decodeMethods);
 
             var routerRoots = B1bCadParseAcrossProfiles(RemoteMcapHttpRouterPath);
             var copyMethods = B1bCadFindMethods(routerRoots, "CopyAndCloseAsync");
@@ -434,6 +437,87 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B1bCadAssertRegistryEntry(entries, "--phase140-16", "Phase140_16Validation.Validate", null);
             B1bCadAssertRegistryEntry(entries, "--phase140-17", "Phase140_17Validation.Validate",
                 "Phase 140-17: regression coverage for virtual LiDAR and IMU sensor lifecycle fixes");
+        }
+
+        /// <summary>
+        /// Verifies that the eager raw-payload Decode guard rejects both member-access and initializer regressions.
+        /// </summary>
+        [Fact]
+        public void DecodeRawPayloadGuardRejectsMemberAccessAndInitializerRegressions()
+        {
+            var validTree = CSharpSyntaxTree.ParseText(
+                "class C { object Decode(object raw) { var d = new M { Raw = raw }; var dec = ResolveDecoder(raw); d.Payload = dec.Decode(raw) ?? McapDecodedPayload.Raw(raw.Data); return d; } }");
+            B1bCadAssertNoEagerRawPayloadInDecode(validTree.GetCompilationUnitRoot().DescendantNodes().OfType<MethodDeclarationSyntax>());
+
+            var memberAccessRegression = CSharpSyntaxTree.ParseText(
+                "class C { object Decode(object raw) { var d = new M { Raw = raw }; d.Payload = McapDecodedPayload.Raw(raw.Data); var dec = ResolveDecoder(raw); return d; } }");
+            Assert.ThrowsAny<Exception>(() =>
+                B1bCadAssertNoEagerRawPayloadInDecode(memberAccessRegression.GetCompilationUnitRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()));
+
+            var initializerRegression = CSharpSyntaxTree.ParseText(
+                "class C { object Decode(object raw) { var d = new M { Raw = raw, Payload = McapDecodedPayload.Raw(raw.Data) }; var dec = ResolveDecoder(raw); return d; } }");
+            Assert.ThrowsAny<Exception>(() =>
+                B1bCadAssertNoEagerRawPayloadInDecode(initializerRegression.GetCompilationUnitRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()));
+        }
+
+        private static void B1bCadAssertNoEagerRawPayloadInDecode(IEnumerable<MethodDeclarationSyntax> decodeMethods)
+        {
+            foreach (var method in decodeMethods)
+            {
+                var eagerRawAssignments = method.DescendantNodes()
+                    .OfType<AssignmentExpressionSyntax>()
+                    .Where(a => B1bCadIsPayloadTarget(a.Left) && B1bCadIsMcapRawInvocation(B1bCadUnwrapParens(a.Right)))
+                    .ToArray();
+                Assert.Empty(eagerRawAssignments);
+
+                var resolveCalls = method.DescendantNodes()
+                    .OfType<InvocationExpressionSyntax>()
+                    .Where(inv => B1bCadIsResolveDecoderInvocation(inv))
+                    .OrderBy(inv => inv.SpanStart)
+                    .ToArray();
+                Assert.NotEmpty(resolveCalls);
+
+                var firstResolveStart = resolveCalls[0].SpanStart;
+                var rawBeforeResolve = method.DescendantNodes()
+                    .OfType<InvocationExpressionSyntax>()
+                    .Where(inv => B1bCadIsMcapRawInvocation(inv) && inv.SpanStart < firstResolveStart)
+                    .ToArray();
+                Assert.Empty(rawBeforeResolve);
+            }
+        }
+
+        private static bool B1bCadIsPayloadTarget(ExpressionSyntax left)
+        {
+            var expr = B1bCadUnwrapParens(left);
+            if (expr is IdentifierNameSyntax id)
+                return string.Equals(id.Identifier.ValueText, "Payload", StringComparison.Ordinal);
+            if (expr is MemberAccessExpressionSyntax ma)
+                return string.Equals(ma.Name.Identifier.ValueText, "Payload", StringComparison.Ordinal);
+            return false;
+        }
+
+        private static bool B1bCadIsMcapRawInvocation(ExpressionSyntax expr)
+        {
+            return expr is InvocationExpressionSyntax inv
+                   && inv.Expression is MemberAccessExpressionSyntax ma
+                   && string.Equals(ma.Expression.ToString(), "McapDecodedPayload", StringComparison.Ordinal)
+                   && string.Equals(ma.Name.Identifier.ValueText, "Raw", StringComparison.Ordinal);
+        }
+
+        private static bool B1bCadIsResolveDecoderInvocation(InvocationExpressionSyntax inv)
+        {
+            if (inv.Expression is IdentifierNameSyntax id)
+                return string.Equals(id.Identifier.ValueText, "ResolveDecoder", StringComparison.Ordinal);
+            if (inv.Expression is MemberAccessExpressionSyntax ma)
+                return string.Equals(ma.Name.Identifier.ValueText, "ResolveDecoder", StringComparison.Ordinal);
+            return false;
+        }
+
+        private static ExpressionSyntax B1bCadUnwrapParens(ExpressionSyntax expr)
+        {
+            while (expr is ParenthesizedExpressionSyntax paren)
+                expr = paren.Expression;
+            return expr;
         }
 
         private static void B1bCadAssertWsSendQueueTopicAgnostic()
