@@ -186,12 +186,8 @@ public class TransportTests
     [Fact]
     public void Cysharp_http2_handler_is_used_when_loaded()
     {
-        var method = typeof(RerunGrpcClient).GetMethod("TryCreateCysharpHttp2Handler",
-            BindingFlags.Static | BindingFlags.NonPublic);
-        Assert.NotNull(method);
-
         using var handler = Assert.IsType<Cysharp.Net.Http.YetAnotherHttpHandler>(
-            method.Invoke(null, null));
+            RerunGrpcHttpHandler.Http2Handler());
         Assert.True(handler.Http2Only);
     }
 
@@ -236,53 +232,6 @@ public class TransportTests
         {
             listener.Stop();
         }
-    }
-
-    [Fact]
-    public void CompositeBackend_isolates_live_write_failure()
-    {
-        var file = new CountingBackend();
-        var live = new ThrowingBackend();
-        var composite = new CompositeRerunBackend(file, live);
-
-        composite.Write(new EncodedRerunMessage(2, new byte[] { 0 }, new byte[] { 0 },
-            isStoreInfo: false, isStatic: false));
-        Assert.Equal(1, file.WriteCount); // file always succeeds
-    }
-
-    [Fact]
-    public void CompositeBackend_file_error_is_not_swallowed()
-    {
-        var file = new ThrowingBackend();
-        var live = new CountingBackend();
-        var composite = new CompositeRerunBackend(file, live);
-
-        Assert.Throws<InvalidOperationException>(() =>
-            composite.Write(new EncodedRerunMessage(2, new byte[] { 0 }, new byte[] { 0 },
-                isStoreInfo: false, isStatic: false)));
-    }
-
-    // -- test doubles --
-    /// <summary>
-    /// Regression tests for Counting Backend.
-    /// </summary>
-    private class CountingBackend : IRerunBackend
-    {
-        public int WriteCount;
-        public void Initialize(RerunRuntime rt) { }
-        public void Write(EncodedRerunMessage m) { WriteCount++; }
-        public void Flush() { }
-        public void Shutdown() { }
-    }
-    /// <summary>
-    /// Regression tests for Throwing Backend.
-    /// </summary>
-    private class ThrowingBackend : IRerunBackend
-    {
-        public void Initialize(RerunRuntime rt) => throw new InvalidOperationException("boom");
-        public void Write(EncodedRerunMessage m) => throw new InvalidOperationException("boom");
-        public void Flush() => throw new InvalidOperationException("boom");
-        public void Shutdown() => throw new InvalidOperationException("boom");
     }
 
     private static EncodedRerunMessage DataMessage()

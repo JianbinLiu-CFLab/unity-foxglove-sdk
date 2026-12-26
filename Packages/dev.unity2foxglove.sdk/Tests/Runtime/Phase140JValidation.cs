@@ -28,8 +28,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             ReplayControllerRecordsRecordingConflictFailure();
             ReplayCursorStateExplainsUnavailableReasons();
-            SetupReplaySurfacesNonSchemaFailure();
-            ManagerWarnsOnceForReplayUnavailableCursor();
+            // 140J-3A..140J-3C, 140J-4A, and 140J-4C source checks migrated to ManagerReplayAndTransportSecurityContractsTests.
             ValidationRegistryExposesPhase140J();
 
             Console.WriteLine($"Phase 140J: {_passed} checks passed.");
@@ -120,84 +119,11 @@ namespace Unity.FoxgloveSDK.Tests
                 "140J-2F: cursor state maps playback status 3 to ended");
         }
 
-        private static void SetupReplaySurfacesNonSchemaFailure()
-        {
-            var setup = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
-            var setupReplay = ExtractMethod(setup, "private bool SetupReplay()");
-
-            Check(setup.Contains("ReplayStartFailureMessage", StringComparison.Ordinal)
-                  && setup.Contains("StatusTextBuilder.CreateReplayFallbackWarning", StringComparison.Ordinal),
-                "140J-3A: SetupReplay uses the fallback warning builder with the replay failure message");
-            Check(ContainsAfter(setupReplay, "Debug.LogWarning(CreateReplayFallbackWarning", "RestoreLivePublishers();"),
-                "140J-3B: SetupReplay logs the non-schema replay failure before restoring live publishers");
-            Check(setup.Contains("ReplayStartBlockedBySchemaMismatch", StringComparison.Ordinal)
-                  && setup.Contains("Debug.LogError(\"[Foxglove] Replay startup aborted", StringComparison.Ordinal),
-                "140J-3C: schema-block replay failure path remains distinct and fatal to startup");
-        }
-
-        private static void ManagerWarnsOnceForReplayUnavailableCursor()
-        {
-            var manager = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            var server = PhaseValidationSourceHelpers.ReadFoxgloveManagerServerSources();
-
-            Check(manager.Contains("_replayCursorEndpointLoggedUnavailable", StringComparison.Ordinal),
-                "140J-4A: manager tracks one-shot replay-unavailable cursor warnings");
-            Check(MethodContains(server, "private void StartReplayCursorEndpointIfNeeded()", "_replayCursorEndpointLoggedUnavailable = false;")
-                  && MethodContains(server, "private void StopReplayCursorEndpoint()", "_replayCursorEndpointLoggedUnavailable = false;"),
-                "140J-4C: replay-unavailable cursor warning resets when the endpoint starts or stops");
-        }
-
         private static void ValidationRegistryExposesPhase140J()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             Check(registry.Contains("Ci(\"--phase140j\", \"Phase 140J: replay enable-failure diagnostics and cursor gate validation\", Phase140JValidation.Validate", StringComparison.Ordinal),
                 "140J-5A: validation registry exposes --phase140j");
-        }
-
-        private static bool Ordered(string source, string first, string second)
-        {
-            var firstIndex = source.IndexOf(first, StringComparison.Ordinal);
-            var secondIndex = source.IndexOf(second, StringComparison.Ordinal);
-            return firstIndex >= 0 && secondIndex > firstIndex;
-        }
-
-        private static bool ContainsAfter(string source, string anchor, string expected)
-        {
-            var anchorIndex = source.IndexOf(anchor, StringComparison.Ordinal);
-            return anchorIndex >= 0
-                   && source.IndexOf(expected, anchorIndex + anchor.Length, StringComparison.Ordinal) > anchorIndex;
-        }
-
-        private static bool MethodContains(string source, string signature, string expected)
-        {
-            var method = ExtractMethod(source, signature);
-            return method.Contains(expected, StringComparison.Ordinal);
-        }
-
-        private static string ExtractMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                return string.Empty;
-
-            var brace = source.IndexOf('{', start);
-            if (brace < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            return source.Substring(start);
         }
 
         private static string Read(string path)

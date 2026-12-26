@@ -5,14 +5,15 @@
 ```
 Runtime/
   Core/         IRerunBackend, RerunRuntime, RerunEntityPath, RerunTimeline,
-                RerunOutputMode, RerunLiveState
+                RerunOutputMode, RerunLiveState, RerunOutputSession,
+                RerunTimelineClock, RerunRecordingPath
   Encoding/     ManagedRerunEncoder, RerunArrowIpcEncoder, RerunProtobufEncoding,
                 RerunTuidGenerator, EncodedRerunMessage
   IO/Rrd/       RrdWriter, RrdRerunBackend
-  Transport/    CompositeRerunBackend
+  Transport/    RerunViewerLauncher
   Transport/Grpc/  RerunGrpcClient, RerunGrpcEndpoint, RerunGrpcViewerProbe,
-                GrpcRerunBackend, Protos/
-  Components/   RerunManager, RerunCoordinateConverter, RerunViewerLauncher,
+                RerunGrpcHttpHandler, Protos/
+  Components/   RerunManager, RerunCoordinateConverter,
                 RerunPublisherBase, RerunTransformPublisher,
                 RerunScalarPublisher, RerunTextLogPublisher
   Utilities/    Utility helpers shared by runtime components
@@ -26,11 +27,10 @@ Editor/
 ```
 RerunManager (or Publisher)
   -> LogText/LogScalar/LogTransform
-ManagedRerunEncoder
-  -> EncodeXxxMessage() -> EncodedRerunMessage
-Backend
-  +-- RrdRerunBackend -> RrdWriter -> .rrd file
-  +-- GrpcRerunBackend -> RerunGrpcClient -> Rerun Viewer (gRPC)
+RerunOutputSession
+  -> ManagedRerunEncoder -> EncodedRerunMessage
+  +-- file queue -> background thread -> RrdRerunBackend -> RrdWriter -> .rrd file
+  +-- live queue -> RerunGrpcClient -> Rerun Viewer (gRPC)
 ```
 
 ## Key Design Decisions
@@ -38,7 +38,8 @@ Backend
 - **Pure C# encoding** - no native plugins or external bridge processes
 - **`.rrd` first** - file output is the primary and most reliable path
 - **Shared `EncodedRerunMessage`** - both file and live backends consume the same message type
-- **Live fault isolation** - gRPC failures never affect `.rrd` file output
+- **Independent outputs** - each output has its own queue and thread; a failure of one never stops the other
+- **No waiting on the main thread** - files, Viewers and connections are opened in the background
 - **Publisher components** - Inspector-driven, no-code recording on top of Manager API
 
 ## Rerun Type Coverage
