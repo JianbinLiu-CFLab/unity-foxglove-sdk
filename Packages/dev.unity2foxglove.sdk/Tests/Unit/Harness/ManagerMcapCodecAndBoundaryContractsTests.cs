@@ -132,27 +132,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && i.ArgumentList.Arguments[1].Expression.ToString() == "stats.TotalDroppedDataFrames");
 
             var mgrServerText = File.ReadAllText(P45McPath("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs"));
-            foreach (var symbols in new[]
-            {
-                Array.Empty<string>(),
-                new[] { "UNITY_EDITOR" },
-                new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
-                new[] { "UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-                new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-                new[] { "UNITY_STANDALONE" },
-            })
-            {
-                var parseOptions = symbols.Length == 0
-                    ? CSharpParseOptions.Default
-                    : CSharpParseOptions.Default.WithPreprocessorSymbols(symbols);
-                var mgrServer = CSharpSyntaxTree.ParseText(mgrServerText, parseOptions).GetCompilationUnitRoot();
-                var enableCalls = mgrServer.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                    .Where(i => i.Expression.ToString().EndsWith("EnableMessageEncoding", StringComparison.Ordinal))
-                    .ToList();
-                Assert.NotEmpty(enableCalls);
-                Assert.All(enableCalls, i =>
-                    Assert.True(i.ArgumentList.Arguments.Count == 1 && i.ArgumentList.Arguments[0].Expression.ToString() == "MsgPackEncoding"));
-            }
+            var mgrServerCheck = P45McCheckEnableMessageEncodingCalls(mgrServerText);
+            Assert.True(mgrServerCheck.MinCallsPerProfile > 0);
+            Assert.Empty(mgrServerCheck.DisallowedCalls);
+            Assert.NotEmpty(P45McCheckEnableMessageEncodingCalls(
+                "#if UNITY_5_3_OR_NEWER\nclass C { void M() { _runtime.EnableMessageEncoding(\"custom\"); } }\n#endif").DisallowedCalls);
+            Assert.NotEmpty(P45McCheckEnableMessageEncodingCalls(
+                "#if UNITY_5_3_OR_NEWER && UNITY_STANDALONE_WIN && !UNITY_EDITOR\nclass C { void M() { _runtime.EnableMessageEncoding(\"custom\"); } }\n#endif").DisallowedCalls);
 
             var bridgeCodecs = P45McParse(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs");
@@ -312,6 +298,186 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
             }
             return list;
+        }
+
+        private static readonly string[][] P45McUnitySymbolProfiles =
+        {
+            Array.Empty<string>(),
+            new[] { "UNITY_5_3_OR_NEWER" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_LINUX" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_OSX" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_LINUX", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_OSX", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_STANDALONE", "UNITY_STANDALONE_WIN" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_STANDALONE", "UNITY_STANDALONE_LINUX" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_STANDALONE", "UNITY_STANDALONE_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY_STANDALONE", "UNITY_STANDALONE_LINUX", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+            new[] { "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+            new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+        };
+
+        private static (int MinCallsPerProfile, List<string> DisallowedCalls) P45McCheckEnableMessageEncodingCalls(string source)
+        {
+            var seenProfiles = new HashSet<string>(StringComparer.Ordinal);
+            var profiles = new List<string[]>();
+            foreach (var preset in P45McUnitySymbolProfiles)
+            {
+                var key = string.Join("|", preset.OrderBy(s => s, StringComparer.Ordinal));
+                if (seenProfiles.Add(key))
+                    profiles.Add(preset);
+            }
+
+            foreach (var dynamicSet in P45McEnumeratePreprocessorSymbolCombinations(source))
+            {
+                var key = string.Join("|", dynamicSet.OrderBy(s => s, StringComparer.Ordinal));
+                if (seenProfiles.Add(key))
+                    profiles.Add(dynamicSet);
+            }
+
+            var minCalls = int.MaxValue;
+            var disallowed = new List<string>();
+            foreach (var symbols in profiles)
+            {
+                var parseOptions = symbols.Length == 0
+                    ? CSharpParseOptions.Default
+                    : CSharpParseOptions.Default.WithPreprocessorSymbols(symbols);
+                var treeRoot = CSharpSyntaxTree.ParseText(source, parseOptions).GetCompilationUnitRoot();
+                var enableCalls = treeRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Where(i => i.Expression.ToString().EndsWith("EnableMessageEncoding", StringComparison.Ordinal))
+                    .ToList();
+                if (enableCalls.Count < minCalls)
+                    minCalls = enableCalls.Count;
+                foreach (var call in enableCalls)
+                {
+                    if (call.ArgumentList.Arguments.Count != 1
+                        || call.ArgumentList.Arguments[0].Expression.ToString() != "MsgPackEncoding")
+                    {
+                        disallowed.Add(call.ToString());
+                    }
+                }
+            }
+
+            return (profiles.Count == 0 ? 0 : minCalls, disallowed);
+        }
+
+        private static List<string[]> P45McEnumeratePreprocessorSymbolCombinations(string source)
+        {
+            const int maxExactSymbols = 8;
+            const int maxComponentSymbols = 12;
+
+            var initialRoot = CSharpSyntaxTree.ParseText(source).GetRoot();
+            var blocks = new List<HashSet<string>>();
+            HashSet<string> currentBlock = null;
+            var depth = 0;
+
+            static void CollectSymbols(ExpressionSyntax condition, HashSet<string> target)
+            {
+                if (condition == null)
+                    return;
+                foreach (var id in condition.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
+                {
+                    var name = id.Identifier.ValueText;
+                    if (!string.Equals(name, "true", StringComparison.Ordinal)
+                        && !string.Equals(name, "false", StringComparison.Ordinal))
+                        target.Add(name);
+                }
+            }
+
+            foreach (var trivia in initialRoot.DescendantTrivia(descendIntoTrivia: true))
+            {
+                var structure = trivia.GetStructure();
+                if (structure is IfDirectiveTriviaSyntax ifDir)
+                {
+                    if (depth == 0)
+                        currentBlock = new HashSet<string>(StringComparer.Ordinal);
+                    depth++;
+                    CollectSymbols(ifDir.Condition, currentBlock);
+                }
+                else if (structure is ElifDirectiveTriviaSyntax elifDir)
+                {
+                    currentBlock ??= new HashSet<string>(StringComparer.Ordinal);
+                    CollectSymbols(elifDir.Condition, currentBlock);
+                }
+                else if (structure is EndIfDirectiveTriviaSyntax)
+                {
+                    if (depth > 0)
+                        depth--;
+                    if (depth == 0 && currentBlock != null)
+                    {
+                        if (currentBlock.Count > 0)
+                            blocks.Add(currentBlock);
+                        currentBlock = null;
+                    }
+                }
+            }
+
+            if (currentBlock != null && currentBlock.Count > 0)
+                blocks.Add(currentBlock);
+
+            var allSymbols = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var block in blocks)
+                allSymbols.UnionWith(block);
+
+            if (allSymbols.Count == 0)
+                return new List<string[]> { Array.Empty<string>() };
+
+            var components = new List<string[]>();
+            if (allSymbols.Count <= maxExactSymbols)
+            {
+                components.Add(allSymbols.OrderBy(s => s, StringComparer.Ordinal).ToArray());
+            }
+            else
+            {
+                var merged = new List<HashSet<string>>();
+                foreach (var block in blocks)
+                {
+                    var combined = new HashSet<string>(block, StringComparer.Ordinal);
+                    for (var i = merged.Count - 1; i >= 0; i--)
+                    {
+                        if (merged[i].Overlaps(combined))
+                        {
+                            combined.UnionWith(merged[i]);
+                            merged.RemoveAt(i);
+                        }
+                    }
+                    merged.Add(combined);
+                }
+
+                foreach (var comp in merged)
+                {
+                    if (comp.Count > maxComponentSymbols)
+                    {
+                        throw new InvalidOperationException(
+                            "Preprocessor directive block exceeds fail-closed symbol enumeration cap ("
+                            + comp.Count + " > " + maxComponentSymbols + ").");
+                    }
+                    components.Add(comp.OrderBy(s => s, StringComparer.Ordinal).ToArray());
+                }
+            }
+
+            var maxCombinations = components.Max(c => 1 << c.Length);
+            var result = new List<string[]>(maxCombinations);
+            var active = new List<string>();
+            for (var index = 0; index < maxCombinations; index++)
+            {
+                active.Clear();
+                foreach (var comp in components)
+                {
+                    var mask = index & ((1 << comp.Length) - 1);
+                    for (var bit = 0; bit < comp.Length; bit++)
+                    {
+                        if ((mask & (1 << bit)) != 0)
+                            active.Add(comp[bit]);
+                    }
+                }
+                result.Add(active.Count == 0 ? Array.Empty<string>() : active.ToArray());
+            }
+
+            return result;
         }
 
         private static string P45McFindRepoRoot()
