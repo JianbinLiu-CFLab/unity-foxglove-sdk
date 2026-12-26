@@ -287,27 +287,7 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(RepoFileExists(path), "114-F1: required source file exists: " + path);
             }
 
-            var metadataSource = ReadRepoText(MetadataRuntimePath);
-            foreach (var forbidden in new[] { "McapRecorder", "McapReplayEngine", "ReplayController", "RecordingController", "generatedAtUtc" })
-            {
-                Check(!metadataSource.Contains(forbidden, StringComparison.Ordinal),
-                    "114-F2: metadata helper remains pure runtime schema logic, avoids: " + forbidden);
-            }
-
-            // 114-F3, 114-F7, 114-F8, 114-F10, and 114-F11 positive source checks migrated to ManagerReplayAndTransportSecurityContractsTests.
-            // 114-F4 and 114-F5 are covered behaviorally by ReplayCallbackAndSessionContractTests.
-
-            var replayFileValidator = ReadRepoText(ReplayFileValidatorPath);
-            var validateBody = PhaseValidationSourceHelpers.SourceMethod(replayFileValidator, "internal static void ValidateReplayFileForLoad");
-            Check(!string.IsNullOrEmpty(validateBody)
-                  && !validateBody.Contains("FoxRun", StringComparison.Ordinal)
-                  && !validateBody.Contains(FoxRunSchemaMcapMetadata.MetadataName, StringComparison.Ordinal),
-                "114-F6: file-shape validation remains free of FoxRun schema metadata policy");
-
-            var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(validationRegistry.Contains("--phase114", StringComparison.Ordinal)
-                  && validationRegistry.Contains("Phase114Validation.Validate", StringComparison.Ordinal),
-                "114-F9: validation registry dispatches --phase114 and full validation includes Phase114");
+            // 114-F2..F11 migrated to ManagerReplayAndTransportSecurityContractsTests, ReplayCallbackAndSessionContractTests, and RuntimeCiWorkflowAndPhase100To118ContractsTests.
         }
 
         private static FoxRunCanonicalManifest FixtureManifest() => FixtureManifestCache.Value;

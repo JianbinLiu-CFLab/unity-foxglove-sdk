@@ -138,12 +138,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 141F-13 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase141f", StringComparison.Ordinal)
-                  && registry.Contains("FoxServiceDtoGraphWalkerConvergenceValidation.Validate", StringComparison.Ordinal),
-                "141F-14: validation registry wires --phase141f");
+            // 141F-13 and 141F-14 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests and RuntimeCiWorkflowAndPhase100To118ContractsTests.
         }
 
         private static GeneratorDriverRunResult RunGenerator(string source)

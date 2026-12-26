@@ -37,34 +37,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("Ci(\"--phase134-33\", \"Phase 134-33: regression coverage for early baseline validation hardening\", Phase134_33Validation.Validate", StringComparison.Ordinal),
-                "134-33A-2: Phase134_33Validation is wired into the validation registry");
+            // 134-33A-2 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
         }
 
         private static void VerifyProtocolAssertions()
         {
-            var phase13 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase13Validation.cs");
-
-            Check(!phase13.Contains("SentBinaryFrames(7)[0][14]", StringComparison.Ordinal),
-                "134-33E-3: Phase 13 decodes PlaybackState and asserts quaternion equivalence");
+            // 134-33E-3 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
         }
 
         private static void VerifySourceInspectionAnchoring()
         {
-            var phase13 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase13Validation.cs");
-
-            Check(!phase13.Contains("File.ReadAllText(\"Packages/dev.unity2foxglove.sdk", StringComparison.Ordinal),
-                "134-33F-1: Phase 13 source inspections are anchored through repository-root helpers");
+            // 134-33F-1 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
         }
 
         private static void VerifyPhase16Robustness()
         {
-            var phase16 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs");
-
-            Check(!phase16.Contains("git unavailable; skipping tracked private workspace boundary checks", StringComparison.Ordinal),
-                "134-33G-1: Phase 16 private-boundary git checks fail closed when git is unavailable");
+            // 134-33G-1 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
         }
 
         private static string ReadRepoText(string relativePath)

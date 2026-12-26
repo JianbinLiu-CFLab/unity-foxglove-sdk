@@ -41,31 +41,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyVendoredRuntimeLifecycle()
         {
-            var runtime = ReadRepoText(RuntimeScripts + "/ROS2ForUnity.cs");
-            // Positive lifecycle checks in 111F-E2 migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
-            Check(!runtime.Contains("~ROS2ForUnity", StringComparison.Ordinal),
-                "111F-E2: ROS2ForUnity has no finalizer shutdown");
-
-            var node = ReadRepoText(RuntimeScripts + "/ROS2Node.cs");
-            Check(!node.Contains("~ROS2Node", StringComparison.Ordinal),
-                "111F-E3: ROS2Node has no native finalizer cleanup");
-
-            var component = ReadRepoText(RuntimeScripts + "/ROS2UnityComponent.cs");
-            Check(!component.Contains("OnDisable()", StringComparison.Ordinal),
-                "111F-E4: ROS2UnityComponent does not define OnDisable");
-
-            var core = ReadRepoText(RuntimeScripts + "/ROS2UnityCore.cs");
-            Check(!core.Contains("private volatile bool cachedOk", StringComparison.Ordinal),
-                "173-055-D1: ROS2UnityCore keeps cachedOk non-volatile");
-
-            var timeUtils = ReadRepoText(RuntimeScripts + "/Time/TimeUtils.cs");
-            Check(!timeUtils.Contains("(uint)(nanosec %", StringComparison.Ordinal),
-                "111F-E7: TimeUtils avoids direct uint modulo conversion on nanosec");
-
-            var sensor = ReadRepoText(RuntimeScripts + "/Sensor.cs");
-            Check(!sensor.Contains("clockSubscriber", StringComparison.Ordinal),
-                "111F-E8: Sensor omits clockSubscriber");
-
+            // 111F-E2..E8 and 173-055-D1 migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests and RuntimeCiWorkflowAndPhase100To118ContractsTests.
             foreach (var example in new[]
             {
                 "ROS2TalkerExample.cs",
@@ -99,10 +75,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("--phase111f", StringComparison.Ordinal)
-                  && registry.Contains("Phase111FValidation.Validate", StringComparison.Ordinal),
-                "111F-I1: registry wires --phase111f");
+            // 111F-I1 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
         }
 
         private static string Normalize(string text)

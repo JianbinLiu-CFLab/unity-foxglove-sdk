@@ -34,25 +34,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReleaseValidatorRobustness()
         {
-            var optionalValidator = PhaseValidationSourceHelpers.ReadSplitPythonSource(
-                "Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py");
-            Check(!optionalValidator.Contains("(PACKAGE / \"Compliance\" / \"ros2-for-unity-adoption-manifest.json\").read_text", StringComparison.Ordinal),
-                "134-28C-3: optional package validator guards missing adoption manifest reads");
+            // 134-28C-3 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
         }
 
         private static void VerifyReleaseBuilderCompatibility()
         {
-            var builder = PhaseValidationSourceHelpers.ReadSplitPythonSource("Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package.py");
-            Check(!builder.Contains("source.write_text(text.replace(UPSTREAM_PATH_BLOCK, PACKAGE_PATH_BLOCK)", StringComparison.Ordinal),
-                "134-28D-3: ROS2ForUnity patch write path uses stable LF helper");
+            // 134-28D-3 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
         }
 
         private static void VerifyCiCoversR2fuValidators()
         {
-            var workflow = ReadRepoText(".github/workflows/package-check.yml");
-            Check(workflow.Contains("python3 Scripts/ros2forunity/windows/jazzy/validate_r2fu_runtime_package.py", StringComparison.Ordinal)
-                  && workflow.Contains("python3 Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py", StringComparison.Ordinal),
-                "134-28E-1: package CI runs R2FU runtime and adapter package validators");
+            // 134-28E-1 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
         }
 
         private static string ReadRepoText(string relativePath)

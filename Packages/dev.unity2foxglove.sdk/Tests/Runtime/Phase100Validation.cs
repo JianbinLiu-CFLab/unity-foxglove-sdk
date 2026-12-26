@@ -65,9 +65,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRos2BridgeFrameImmutabilityDecision()
         {
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
-            Check(!writer.Contains("stream.Write(frame.Payload"),
-                "100F-2: bridge writer serializes the owned payload snapshot without using the public clone");
+            // 100F-2 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold.
         }
 
         private static void VerifyPlaybackClockJumpCap()
@@ -93,17 +91,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTransformDeadCodeRemoved()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
-            Check(!source.Contains("PublishRos2Transform"),
-                "100H-1: unused transform ROS2 helper is removed");
+            // 100H-1 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold.
         }
 
         private static void VerifyPhase100ValidationIsWired()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("--phase100", StringComparison.Ordinal)
-                  && registry.Contains("Phase100Validation.Validate", StringComparison.Ordinal),
-                "100I-1: Phase100 validation is available as a standalone test target");
+            // 100I-1 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
         }
 
         private static bool MethodBodyContainsBefore(string source, string methodName, string first, string second)

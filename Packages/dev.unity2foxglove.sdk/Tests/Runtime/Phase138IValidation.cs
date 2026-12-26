@@ -101,98 +101,47 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyOptInDiagnostics()
         {
-            var lidar = ReadRepoText(VirtualLidarRelativePath);
-
-            Check(!lidar.Contains("SetField(lidar, \"_logPerformanceDiagnostics\", true", StringComparison.Ordinal),
-                "138I-14: diagnostics remain opt-in and are not auto-enabled by demo scaffolding");
+            // 138I-14 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyAsyncRaycastStateMachine()
         {
-            var lidarScheduler = ReadRepoText(VirtualLidarScanSchedulerRelativePath);
-
-            Check(!lidarScheduler.Contains("ScheduleBatch(_commands.GetSubArray(0, batchCount), _results.GetSubArray(0, batchCount), 64).Complete()", StringComparison.Ordinal),
-                "138I-17: VirtualLidar no longer completes the RaycastCommand batch synchronously in FixedUpdate");
-            Check(!lidarScheduler.Contains("_pointData.CopyTo(_pointDataManaged)", StringComparison.Ordinal),
-                "138I-18: hot consume path does not copy the full NativeArray point buffer into managed memory");
+            // 138I-17 and 138I-18 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyDracoDocumentationIsCurrent()
         {
-            var editor = ReadRepoText(PointCloudPublisherEditorRelativePath);
-            var readme = ReadRepoText(DemoReadmeRelativePath);
-            var combined = editor + "\n" + readme;
-
-            Check(!combined.Contains("synchronous on the main thread", StringComparison.OrdinalIgnoreCase)
-                  && !combined.Contains("native encode is synchronous", StringComparison.OrdinalIgnoreCase),
-                "138I-19: UI/docs no longer claim Draco native encode is synchronous on the main thread");
-            Check(combined.Contains("worker thread", StringComparison.OrdinalIgnoreCase)
-                  && combined.Contains("Packed Provider Frame", StringComparison.Ordinal)
-                  && combined.Contains("Optional ROS2", StringComparison.Ordinal),
-                "138I-20: UI/docs distinguish background Draco visualization from provider-neutral packed output and optional ROS2 validation");
+            // 138I-19 and 138I-20 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase138i", StringComparison.Ordinal)
-                  && registry.Contains("Phase138IValidation.Validate", StringComparison.Ordinal),
-                "138I-21: validation registry exposes --phase138i");
+            // 138I-21 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static void VerifyUnityDebugAliases()
         {
-            var lidar = ReadRepoText(VirtualLidarRelativePath);
-            var diagnostics = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/LidarScanDiagnostics.cs");
-            var pointCloudDiagnostics = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPublishDiagnostics.cs");
-            var encoders = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
-
-            // PointCloudPublisher partial checks for 138I-23 are covered by PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts.
-            Check(!lidar.Contains("using System.Diagnostics;", StringComparison.Ordinal)
-                  && !diagnostics.Contains("using System.Diagnostics;", StringComparison.Ordinal)
-                  && !pointCloudDiagnostics.Contains("using System.Diagnostics;", StringComparison.Ordinal)
-                  && !encoders.Contains("using System.Diagnostics;", StringComparison.Ordinal),
-                "138I-23: Stopwatch and Draco thread priority references avoid ambiguous UnityEngine names");
+            // 138I-23 migrated to PointCloudAndMazeDemoContractTests and RuntimePhase138And139SensorAndReplayContractsTests.
         }
 
         private static void VerifyVirtualLidarMainThreadIsolation()
         {
-            var lidarScheduler = ReadRepoText(VirtualLidarScanSchedulerRelativePath);
-            var buildJob = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarBuildPointsJob.cs");
-
-            Check(!buildJob.Contains("VirtualLidarHitData", StringComparison.Ordinal)
-                  && !lidarScheduler.Contains("hit.collider == null", StringComparison.Ordinal)
-                  && !lidarScheduler.Contains("_rayHits", StringComparison.Ordinal)
-                  && !lidarScheduler.Contains("job.Schedule(_pendingBatchCount, 64).Complete()", StringComparison.Ordinal),
-                "138I-24: VirtualLidar chains raycast-to-point build work off the main-thread consume path");
+            // 138I-24 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyTransformPublisherUsesSensorClock()
         {
-            var transform = ReadRepoText(TransformPublisherRelativePath);
-
-            Check(!transform.Contains("var unixNs = CurrentLogTimeNs;", StringComparison.Ordinal),
-                "138I-36: TF timestamps use the shared sensor clock so LiDAR point clouds and transforms stay on one timeline");
+            // 138I-36 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyVirtualLidarStableSourceRateCap()
         {
-            var lidar = ReadRepoText(VirtualLidarRelativePath);
-
-            Check(!lidar.Contains("ComputeProtectedScanPeriodSeconds", StringComparison.Ordinal)
-                  && !lidar.Contains("_protectMainThreadFrameRate", StringComparison.Ordinal)
-                  && !lidar.Contains("_protectedScanRateHz", StringComparison.Ordinal),
-                "138I-25: VirtualLidar caps per-FixedUpdate raycast work (budget) so full-fidelity scans lower their rate instead of stalling the main loop");
+            // 138I-25 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyVirtualLidarPointSnapshotAsmdefBoundary()
         {
-            var encoder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
-
-            // PointCloudPublisher partial check for 138I-27 is covered by PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts.
-            Check(!encoder.Contains("using Unity.FoxgloveSDK.Sensors.Lidar;", StringComparison.Ordinal),
-                "138I-27: VirtualLidar Draco snapshot DTO lives below Sensors so Proto asmdef has no reverse dependency");
+            // 138I-27 migrated to PointCloudAndMazeDemoContractTests and RuntimePhase138And139SensorAndReplayContractsTests.
         }
 
         private static void VerifyMetadataOnlyNativeDracoFrameCountsValidPoints()
@@ -213,19 +162,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyVirtualLidarNativeDracoPublishRateCap()
         {
-            var editor = ReadRepoText(DemoEditorRelativePath);
-            var bootstrap = ReadRepoText(DemoBootstrapRelativePath);
-            var importedEditor = ReadRepoText(ImportedDemoEditorRelativePath);
-            var importedBootstrap = ReadRepoText(ImportedDemoBootstrapRelativePath);
-            var smokeScene = ReadRepoText(SmokeSceneRelativePath);
-
-            // 138I-29 and 138I-31 are covered by PointCloudAndMazeDemoContractTests.PointCloudPublisherDracoSnapshotDiagnosticsAndFallbackContracts.
-            Check(!editor.Contains("_nativeDracoPublishRateHz", StringComparison.Ordinal)
-                  && !bootstrap.Contains("_nativeDracoPublishRateHz", StringComparison.Ordinal)
-                  && !importedEditor.Contains("_nativeDracoPublishRateHz", StringComparison.Ordinal)
-                  && !importedBootstrap.Contains("_nativeDracoPublishRateHz", StringComparison.Ordinal)
-                  && !smokeScene.Contains("_nativeDracoPublishRateHz", StringComparison.Ordinal),
-                "138I-30: maze demo and imported Unity project cap native Draco visualization cadence by default");
+            // 138I-29..31 migrated to PointCloudAndMazeDemoContractTests and RuntimePhase138And139SensorAndReplayContractsTests.
         }
 
         private static void VerifyManagedDracoRejectsMetadataOnlyFramesBeforePinning()

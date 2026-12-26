@@ -124,11 +124,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(validationRegistry.Contains("--phase117", StringComparison.Ordinal)
-                  && validationRegistry.Contains("Phase117Validation.Validate", StringComparison.Ordinal),
-                "117-G1: validation registry wires --phase117");
-            // 117-G2 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
+            // 117-G1 and 117-G2 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests and McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static MemoryStream CreateDirectMcap(bool includeSummary, bool includeDataEnd, bool includeUnknownRecords)

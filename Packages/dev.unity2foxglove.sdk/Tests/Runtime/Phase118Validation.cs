@@ -124,18 +124,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPerformanceHarnessCoverage()
         {
-            var runner = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs");
-            Check(!runner.Contains("_activeThresholds", StringComparison.Ordinal),
-                "118-C4: performance harness enforces configurable mode-aware regression thresholds without static threshold state");
+            // 118-C4 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase113To118NegativeBoundaryContractsHold.
         }
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("--phase118", StringComparison.Ordinal)
-                  && registry.Contains("Phase118Validation.Validate", StringComparison.Ordinal),
-                "118-D1: PhaseValidationRegistry wires --phase118");
+            // 118-D1 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
         }
 
         private static MemoryStream CreateIndexedFixture()

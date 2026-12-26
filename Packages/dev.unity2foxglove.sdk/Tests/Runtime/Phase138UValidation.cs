@@ -329,11 +329,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RegistryIncludesPhase138u()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("Ci(\"--phase138u\"", StringComparison.Ordinal),
-                "138U-6A: phase 138u is registered");
-            Check(registry.Contains("Phase138UValidation.Validate", StringComparison.Ordinal),
-                "138U-6B: phase 138u points at the right validation entrypoint");
+            // 138U-6A and 138U-6B migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static string Read(string relativePath) => File.ReadAllText(RepoPath(relativePath));
