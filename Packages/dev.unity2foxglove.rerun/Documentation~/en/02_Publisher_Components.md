@@ -34,6 +34,8 @@ Rerun combines the poses along an entity path: `world/Base/Arm` moves together w
 poses, boxes, cameras, point clouds and laser scans take this into account, so their objects and points appear at
 their place in the world wherever you put them. Data below a moving object can have its own rate, because it is placed
 by the last recorded pose of that object. Until it is published again, the Viewer moves it along with the object.
+For the same reason, your own timelines (`SetTimeSequence`, `SetTimeTimestampNs`, `SetTimeDurationNs`) must not go back
+within one recording. The Console warns once if they do. To begin again at zero, start a new recording.
 
 For a robot or another hierarchy, turn on **Include Children** on the topmost object. One component then publishes all
 poses, captured at the same moment and written in the background. Entities below the target are named after their
@@ -47,6 +49,8 @@ measured in the world, so objects below a scaled parent are still at the right p
 
 One pose is one row. In the Unity Editor about 2,700 poses per second can be encoded, for example 90 objects at 30 Hz.
 Larger hierarchies are published less often than requested, and the Inspector shows how many publishes were skipped.
+An output records all poses of a hierarchy or none, so it needs room for all of them: a file takes up to 8,192 objects,
+and the Viewer as many as `Max Live Queue Messages` allows (2,048 by default). Rows that wait to be written count too.
 
 ## RerunBoxPublisher
 

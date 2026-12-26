@@ -8,7 +8,7 @@ using Unity.RerunSDK.IO.Rrd;
 using Unity.RerunSDK.Transport.Grpc;
 using Xunit;
 
-public sealed class RerunDualOutputTests
+public sealed partial class RerunDualOutputTests
 {
     [Fact]
     public void ExplicitTimelinesKeepTheirTickAcrossCopies()
@@ -243,44 +243,6 @@ public sealed class RerunDualOutputTests
 
             RerunOutputs EmptyCloud(RerunOutputs to) => session.WritePointBatch(
                 "cloud", Array.Empty<RerunPoint3D>(), RerunTimelineSnapshot.Create(1, 2), to);
-        }
-        finally { File.Delete(path); }
-    }
-
-    [Fact]
-    public void PromisedPosesAreTakenEvenIfBothQueuesAreFullByThen()
-    {
-        var path = Path.GetTempFileName();
-        var viewer = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var stream = new RecordingStream { Gate = viewer.Task };
-        using var released = new ManualResetEventSlim();
-        var disk = new TestDisk { OnWrite = () => released.Wait(TimeSpan.FromSeconds(15)) };
-        var options = DualSettings(path);
-        options.MaximumQueueMessages = 2;
-        try
-        {
-            using var session = new RerunOutputSession(options, _ => disk, LocalSink(stream, 2));
-            Assert.True(SpinWait.SpinUntil(() => stream.Calls == 1, 5000));
-            Assert.Equal(RerunOutputs.All, session.PromisePoses(3));
-            var rows = 0;
-            while (session.WriteScalar("filler", rows, RerunTimelineSnapshot.Create(1, rows))) rows++;
-            Assert.Equal(RerunOutputs.None, Pose(isPromised: false));
-            for (var i = 0; i < 3; i++) Assert.Equal(RerunOutputs.All, Pose(isPromised: true));
-
-            var (missing, unsent) = (session.Diagnostics.Dropped, session.LiveDiagnostics.DroppedCount);
-            Assert.Equal(RerunOutputs.None, session.PromisePoses(5));
-            Assert.Equal(missing + 5, session.Diagnostics.Dropped);
-            Assert.Equal(unsent + 5, session.LiveDiagnostics.DroppedCount);
-
-            released.Set();
-            viewer.SetResult();
-            Assert.True(SpinWait.SpinUntil(() => session.LiveDiagnostics.SentDataCount == session.LiveAccepted, 5000));
-            session.Stop();
-            Assert.Equal(session.Diagnostics.Queued, session.Diagnostics.Written);
-            Assert.Equal(RerunOutputs.None, session.PromisePoses(1));
-
-            RerunOutputs Pose(bool isPromised) => session.WritePose("arm", 1, 2, 3, 0, 0, 0, 1,
-                RerunTimelineSnapshot.Create(2, 1), isPromised: isPromised);
         }
         finally { File.Delete(path); }
     }

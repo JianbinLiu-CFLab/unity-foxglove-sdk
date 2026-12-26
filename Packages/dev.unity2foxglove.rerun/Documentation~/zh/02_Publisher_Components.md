@@ -29,7 +29,7 @@ Publisher 组件让你通过 Unity Inspector 录制 Rerun 数据——无需编�
 | Publish Rate Source | 跟随 Manager 的频率（在编辑器里添加的组件默认如此），或使用本组件自己的频率（运行时由脚本添加的组件默认如此） |
 | Publish Rate Hz | 0 = 每帧，10 = 10 Hz。每次录制开始时也会先发布一次 |
 
-Rerun 会沿 Entity 路径叠加位姿：`world/Base/Arm` 跟着 `world/Base` 一起移动。位姿、方块、相机、点云和激光组件都会考虑这一点，放在哪条路径下，对象和点都显示在它们的世界位置。移动对象下面的数据可以用自己的频率：它按该对象最后一次录下的位姿计算位置，下次发布之前，Viewer 会让它跟着该对象一起移动。
+Rerun 会沿 Entity 路径叠加位姿：`world/Base/Arm` 跟着 `world/Base` 一起移动。位姿、方块、相机、点云和激光组件都会考虑这一点，放在哪条路径下，对象和点都显示在它们的世界位置。移动对象下面的数据可以用自己的频率：它按该对象最后一次录下的位姿计算位置，下次发布之前，Viewer 会让它跟着该对象一起移动。因此在同一次录制里，自己设置的时间轴（`SetTimeSequence`、`SetTimeTimestampNs`、`SetTimeDurationNs`）不能往回走，否则 Console 会提示一次。需要从零开始时，请重新开始录制。
 
 机器人这类层级，在最上层对象上打开 **Include Children** 即可。一个组件发布全部位姿，在同一时刻采集，在后台写入。目标下面的 Entity 用对象名命名，所以同一父对象下的对象不能重名。
 
@@ -37,7 +37,7 @@ Rerun 会沿 Entity 路径叠加位姿：`world/Base/Arm` 跟着 `world/Base` �
 
 同一层级里的发布组件配合不当时，Inspector 会给出提示。Entity 没有缩放；距离按世界坐标计算，所以父对象带缩放时，子对象的位置仍然正确。
 
-每个位姿占一行。在 Unity Editor 中每秒约能编码 2,700 个位姿，例如 90 个对象、30 Hz。更大的层级会低于设定的频率，Inspector 会显示跳过的次数。
+每个位姿占一行。在 Unity Editor 中每秒约能编码 2,700 个位姿，例如 90 个对象、30 Hz。更大的层级会低于设定的频率，Inspector 会显示跳过的次数。每个输出要么录下整个层级的位姿，要么一个也不录，所以队列要放得下全部位姿：文件最多 8,192 个对象，Viewer 由 `Max Live Queue Messages` 决定（默认 2,048）。排队等待写入的数据也占用这些位置。
 
 ## RerunBoxPublisher
 
