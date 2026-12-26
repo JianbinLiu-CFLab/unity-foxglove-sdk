@@ -7,8 +7,9 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
+using System.Threading;
 using Unity.RerunSDK.Core;
+using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace Unity.RerunSDK.Unity
@@ -32,6 +33,7 @@ namespace Unity.RerunSDK.Unity
         private const int BackgroundRowsTimeoutMilliseconds = 2000;
 
         private readonly HashSet<RerunBackgroundRows> _backgroundRows = new HashSet<RerunBackgroundRows>();
+        private readonly List<AsyncGPUReadbackRequest> _readbacks = new List<AsyncGPUReadbackRequest>();
 
         /// <summary>
         /// Opens a row at the current time. Returns false without a recording, or if too many rows are unfinished.
@@ -47,12 +49,41 @@ namespace Unity.RerunSDK.Unity
             return true;
         }
 
+        /// <summary>Remembers an image that the graphics card still has to return.</summary>
+        internal void TrackReadback(AsyncGPUReadbackRequest image)
+        {
+            _readbacks.RemoveAll(earlier => earlier.done);
+            _readbacks.Add(image);
+        }
+
+        /// <summary>
+        /// Waits for the images of this Manager only. OpenGL returns an image only when Unity waits for it without a time
+        /// limit. Metal was not tested, so it waits without a limit too.
+        /// </summary>
+        private void FinishReadbacks(Stopwatch clock)
+        {
+            var hasLimit = SystemInfo.graphicsDeviceType is GraphicsDeviceType.Direct3D11 or GraphicsDeviceType.Direct3D12
+                or GraphicsDeviceType.Vulkan;
+            foreach (var image in _readbacks)
+            {
+                if (!hasLimit && !image.done) image.WaitForCompletion();
+                while (!image.done && clock.ElapsedMilliseconds < BackgroundRowsTimeoutMilliseconds)
+                {
+                    // With a render thread, Vulkan gets further only after another flush.
+                    GL.Flush();
+                    image.Update();
+                    if (!image.done) Thread.Sleep(1);
+                }
+            }
+            _readbacks.Clear();
+        }
+
         /// <summary>Waits for the captured rows and returns the time used in milliseconds.</summary>
         private int FinishBackgroundRows()
         {
             var clock = Stopwatch.StartNew();
             var finished = true;
-            if (_backgroundRows.Any(rows => rows.Open > 0)) AsyncGPUReadback.WaitAllRequests();
+            FinishReadbacks(clock);
             foreach (var rows in _backgroundRows)
                 finished &= rows.WaitForAll(
                     (int)Math.Max(0L, BackgroundRowsTimeoutMilliseconds - clock.ElapsedMilliseconds));

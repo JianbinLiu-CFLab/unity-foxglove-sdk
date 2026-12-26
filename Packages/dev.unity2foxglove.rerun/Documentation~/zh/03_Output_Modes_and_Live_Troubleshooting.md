@@ -15,7 +15,7 @@
 3. 启用 `Auto Launch Viewer`，或手动启动 `rerun`。
 4. 进入 Play Mode，`RerunManager` Inspector 的 Status Summary 中，`Live` 变为 `Connected`。没有连上时，原因也显示在这里。
 
-开始录制时不会等待文件或 Viewer：两者都在后台打开，期间写入的数据先进入队列。停止时会等文件写完，最多 3 秒。
+开始录制时不会等待文件或 Viewer：两者都在后台打开，期间写入的数据先进入队列。停止时会等文件写完，最多 3 秒。使用 OpenGL 或 Metal 时，还要等显卡返回最后几张相机图像，这一步没有时限。
 
 ## 本机 Viewer
 
