@@ -17,6 +17,8 @@
 
 Starting never waits for the file or the Viewer: both are opened in the background, and rows logged in the meantime are queued. Stopping waits until the file is complete, at most 3 seconds. With OpenGL and Metal it also waits until the graphics card has returned the last camera images, and that part has no limit. The file is still complete within the 3 seconds; images that come later are missing, and the Console says so.
 
+Small rows wait up to 0.2 seconds, so that the file stores several rows of one entity together. This makes recordings of poses, scalars and logs much smaller. Live output does not wait. If Unity crashes, the rows of the last moment are missing from the file.
+
 ## The Local Viewer
 
 With `Auto Launch Viewer` on, the first start opens one Rerun Viewer on a free port of this computer. It stays open after recording stops, and the next start uses it again. Close its window when you no longer need it; the next start then opens a new one on the same port. Unity finds this Viewer only until Unity itself is closed: after a restart, the first start opens another one, and the old window stays open until you close it.

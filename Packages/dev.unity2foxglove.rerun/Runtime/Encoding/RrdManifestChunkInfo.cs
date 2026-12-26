@@ -6,6 +6,7 @@
 
 #nullable enable
 
+using System;
 using System.Collections.Generic;
 using Apache.Arrow;
 using Apache.Arrow.Types;
@@ -64,11 +65,15 @@ namespace Unity.RerunSDK.Encoding
             ulong rowCount,
             ulong uncompressedSize,
             Schema schema,
-            IReadOnlyList<RerunTimelineEntry> timelineEntries)
+            IEnumerable<RerunTimelineEntry> timelineEntries)
         {
-            var timelineValues = new Dictionary<string, RerunTimelineEntry>();
+            var ranges = new Dictionary<string, (long First, long Last, RerunTimelineKind Kind)>();
             foreach (var entry in timelineEntries)
-                timelineValues[entry.Name] = entry;
+            {
+                ranges[entry.Name] = ranges.TryGetValue(entry.Name, out var range)
+                    ? (Math.Min(range.First, entry.Value), Math.Max(range.Last, entry.Value), entry.Kind)
+                    : (entry.Value, entry.Value, entry.Kind);
+            }
 
             var timelines = new List<RrdManifestTimelineInfo>();
             var components = new List<RrdManifestComponentInfo>();
@@ -84,10 +89,10 @@ namespace Unity.RerunSDK.Encoding
                     var name = metadata.TryGetValue("rerun:index_name", out var indexName)
                         ? indexName
                         : field.Name;
-                    if (timelineValues.TryGetValue(name, out var entry))
+                    if (ranges.TryGetValue(name, out var range))
                     {
                         timelines.Add(new RrdManifestTimelineInfo(
-                            name, entry.Value, entry.Kind, field.DataType));
+                            name, range.First, range.Last, range.Kind, field.DataType));
                     }
                 }
                 else if (rerunKind == "data")
@@ -128,14 +133,16 @@ namespace Unity.RerunSDK.Encoding
     internal readonly struct RrdManifestTimelineInfo
     {
         public string Name { get; }
-        public long Value { get; }
+        public long First { get; }
+        public long Last { get; }
         public RerunTimelineKind Kind { get; }
         public IArrowType DataType { get; }
 
-        public RrdManifestTimelineInfo(string name, long value, RerunTimelineKind kind, IArrowType dataType)
+        public RrdManifestTimelineInfo(string name, long first, long last, RerunTimelineKind kind, IArrowType dataType)
         {
             Name = name;
-            Value = value;
+            First = first;
+            Last = last;
             Kind = kind;
             DataType = dataType;
         }

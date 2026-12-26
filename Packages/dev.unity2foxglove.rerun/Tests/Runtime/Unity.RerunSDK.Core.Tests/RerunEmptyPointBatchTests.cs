@@ -32,19 +32,20 @@ public sealed class RerunEmptyPointBatchTests
             input.BaseStream.Position = RrdConstants.StreamHeaderSize;
             Assert.Equal(RrdConstants.MsgKindSetStoreInfo, input.ReadUInt64());
             input.BaseStream.Seek(checked((long)input.ReadUInt64()), SeekOrigin.Current);
+            Assert.Equal(RrdConstants.MsgKindArrowMsg, input.ReadUInt64());
+            var arrow = Log.ArrowMsg.Parser.ParseFrom(input.ReadBytes(checked((int)input.ReadUInt64())));
+            using var reader = new ArrowStreamReader(new MemoryStream(arrow.Payload.ToByteArray()));
+            using var rows = reader.ReadNextRecordBatch();
+            Assert.Equal("scan", rows.Schema.Metadata["rerun:entity_path"]);
+            Assert.Equal(3, rows.Length);
             for (int i = 1; i <= 3; i++)
             {
-                Assert.Equal(RrdConstants.MsgKindArrowMsg, input.ReadUInt64());
-                var arrow = Log.ArrowMsg.Parser.ParseFrom(input.ReadBytes(checked((int)input.ReadUInt64())));
-                using var reader = new ArrowStreamReader(new MemoryStream(arrow.Payload.ToByteArray()));
-                using var row = reader.ReadNextRecordBatch();
-                Assert.Equal("scan", row.Schema.Metadata["rerun:entity_path"]);
-                Assert.Equal(100L + i, ((TimestampArray)row.Column("source_time")).Values[0]);
+                Assert.Equal(100L + i, ((TimestampArray)rows.Column("source_time")).Values[i - 1]);
                 foreach (var field in new[] { "positions", "colors", "radii" })
                 {
-                    var data = Assert.IsType<ListArray>(row.Column("Points3D:" + field));
-                    Assert.True(data.IsValid(0));
-                    Assert.Equal(i == 2 ? 0 : 1, data.GetValueLength(0));
+                    var data = Assert.IsType<ListArray>(rows.Column("Points3D:" + field));
+                    Assert.True(data.IsValid(i - 1));
+                    Assert.Equal(i == 2 ? 0 : 1, data.GetValueLength(i - 1));
                 }
             }
             Assert.Equal(RrdConstants.MsgKindEnd, input.ReadUInt64());

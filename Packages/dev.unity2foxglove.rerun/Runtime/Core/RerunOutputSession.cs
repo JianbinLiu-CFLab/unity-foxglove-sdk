@@ -70,7 +70,8 @@ namespace Unity.RerunSDK.Core
             _recordingId = Guid.NewGuid().ToString();
             var targets = HasFile ? RerunPayloadTargets.Rrd : RerunPayloadTargets.Grpc;
             if (HasLive) targets |= RerunPayloadTargets.Grpc;
-            _encoder = new ManagedRerunEncoder(_options.RecordingCompression, targets);
+            _encoder = new ManagedRerunEncoder(_options.RecordingCompression, targets, keepSmallRows: true);
+            _merger = new RerunRowMerger(WriteRows, _options.RowDelayMilliseconds);
             var opening = new List<EncodedRerunMessage>
             {
                 _encoder.EncodeSetStoreInfoMessage(_recordingId, _options.ApplicationId)
@@ -227,8 +228,8 @@ namespace Unity.RerunSDK.Core
                         Interlocked.Read(ref _written),
                         Interlocked.Read(ref _dropped),
                         Interlocked.Read(ref _faulted),
-                        _queue.Count,
-                        _queueBytes,
+                        _queue.Count + _mergingRows,
+                        _queueBytes + _mergingBytes,
                         _accepting && _fileReady && !_fileFailed,
                         _stopTimedOut,
                         _lastError,
@@ -238,23 +239,21 @@ namespace Unity.RerunSDK.Core
             }
         }
 
+        /// <summary>Waits until all rows are in the file, but not longer than the shutdown timeout.</summary>
         public void Flush()
         {
-            lock (_queueGate)
-            {
-                if (!_accepting || !HasFile || _signalDisposed)
-                    return;
-                _signal.Set();
-            }
-
             var deadline = DateTime.UtcNow.AddMilliseconds(
                 _options.ShutdownTimeoutMilliseconds);
             while (true)
             {
                 lock (_queueGate)
                 {
-                    if (_queue.IsEmpty || !_accepting)
+                    if (!_accepting || !HasFile || _signalDisposed)
                         return;
+                    if (_queue.IsEmpty && _mergingRows == 0 && _rowsInWrite == 0)
+                        return;
+                    _flushRequested = true;
+                    _signal.Set();
                 }
                 if (DateTime.UtcNow >= deadline)
                     return;
@@ -310,8 +309,8 @@ namespace Unity.RerunSDK.Core
         private bool FileTakesRows => HasFile && !_fileFailed && !_signalDisposed;
 
         private bool FileFits(long rowBytes, int rows = 1)
-            => FileTakesRows && rows <= _options.MaximumQueueMessages - _queue.Count - _reservedRows
-                && rowBytes <= (_options.MaximumQueueBytes - _queueBytes - _reservedBytes) / rows;
+            => FileTakesRows && rows <= _options.MaximumQueueMessages - _queue.Count - _mergingRows - _reservedRows
+                && rowBytes <= (_options.MaximumQueueBytes - _queueBytes - _mergingBytes - _reservedBytes) / rows;
 
         private bool CanEnqueue(long estimate, out bool file, out bool live, RerunOutputs to = RerunOutputs.All)
         {
@@ -346,7 +345,7 @@ namespace Unity.RerunSDK.Core
                 return Refuse(exception?.Message ?? "Unknown Rerun encoding fault.", to);
             }
 
-            var bytes = message.RrdPayload?.LongLength ?? 0;
+            var bytes = message.Row?.Bytes ?? message.RrdPayload?.LongLength ?? 0;
             lock (_queueGate)
             {
                 if (!_accepting) return Refuse("Rerun output session is unavailable.", to);
@@ -366,7 +365,7 @@ namespace Unity.RerunSDK.Core
                 }
 
                 var disk = new EncodedRerunMessage(message.RrdKind, message.RrdPayload, Array.Empty<byte>(),
-                    message.IsStoreInfo, message.IsStatic, message.ManifestChunkInfo);
+                    message.IsStoreInfo, message.IsStatic, message.ManifestChunkInfo, message.Row);
                 _queue.Enqueue(new QueuedMessage(disk, bytes));
                 _queueBytes += bytes;
                 Interlocked.Increment(ref _queued);
@@ -379,81 +378,6 @@ namespace Unity.RerunSDK.Core
         {
             if (_live != null) _live.RejectData();
             else Interlocked.Increment(ref _liveUnavailable);
-        }
-
-        /// <summary>
-        /// Writes the queue to the file until the session stops.
-        /// </summary>
-        /// <remarks>
-        /// The loop stays in its own method: when a loop is the first statement of a try block, IL2CPP runs the
-        /// finally block on every pass, and the file would be closed after one row.
-        /// </remarks>
-        private void WorkerLoop()
-        {
-            try
-            {
-                WriteQueuedMessages();
-            }
-            finally
-            {
-                FinalizeOwnedResources();
-            }
-        }
-
-        private void WriteQueuedMessages()
-        {
-            while (true)
-            {
-                QueuedMessage item;
-                lock (_queueGate)
-                {
-                    if (_abortDrain)
-                    {
-                        DrainAbandonedQueueLocked();
-                        return;
-                    }
-
-                    if (_queue.TryDequeue(out item))
-                    {
-                        _queueBytes -= item.Bytes;
-                    }
-                    else if (!_accepting)
-                    {
-                        return;
-                    }
-                    else
-                    {
-                        _signal.Reset();
-                        item = default;
-                    }
-                }
-
-                if (item.Message.RrdPayload == null)
-                {
-                    _signal.Wait(50);
-                    continue;
-                }
-
-                try
-                {
-                    _backend.Write(item.Message);
-                    Interlocked.Increment(ref _written);
-                }
-                catch (Exception exception)
-                {
-                    FailFile(exception);
-                    return;
-                }
-            }
-        }
-
-        private void DrainAbandonedQueueLocked()
-        {
-            while (_queue.TryDequeue(out var dropped))
-            {
-                _queueBytes -= dropped.Bytes;
-                Interlocked.Increment(ref _dropped);
-            }
         }
 
         private RerunOutputs Refuse(string reason, RerunOutputs to)
@@ -546,18 +470,6 @@ namespace Unity.RerunSDK.Core
 
                 _signal.Dispose();
             }
-        }
-
-        private readonly struct QueuedMessage
-        {
-            public QueuedMessage(EncodedRerunMessage message, long bytes)
-            {
-                Message = message;
-                Bytes = bytes;
-            }
-
-            public EncodedRerunMessage Message { get; }
-            public long Bytes { get; }
         }
     }
 }

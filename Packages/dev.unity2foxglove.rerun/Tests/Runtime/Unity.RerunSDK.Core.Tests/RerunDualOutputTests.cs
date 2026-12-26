@@ -211,7 +211,7 @@ public sealed partial class RerunDualOutputTests
             Assert.Equal(3, session.LiveDiagnostics.DroppedCount);
             Assert.Equal(0, session.LiveDiagnostics.QueuedBytes);
             Assert.Equal(0, session.Diagnostics.Dropped);
-            Assert.Equal(4, RrdInspector.InspectFile(path).ArrowMsgCount);
+            Assert.Equal(4, RrdInspector.InspectFile(path).RowCount);
         }
         finally { File.Delete(path); }
     }
