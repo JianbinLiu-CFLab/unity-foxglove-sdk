@@ -44,12 +44,7 @@ class Fixture
 
         private static void VerifyValidationWiring()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("Ci(\"--phase139d\"", StringComparison.Ordinal),
-                "139D-8A: registry wires --phase139d");
-            Check(registry.Contains("Phase139DValidation.Validate", StringComparison.Ordinal),
-                "139D-8B: registry points Phase139D at the validation entrypoint");
+            // 139D-8A and 139D-8B migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
             // 139D-8C migrated to CursorBridgeAndPublishPanelContractsTests.
         }
 

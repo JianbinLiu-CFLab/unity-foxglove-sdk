@@ -95,21 +95,13 @@ namespace Unity.FoxgloveSDK.Tests
                 "140-3C-1: ReplayCursorState JSON escapes control characters and parses back");
 
             // Positive named status constant checks migrated to SessionReplayAndTransportSecurityContractsTests.
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayCursorRequest.cs");
-            Check(!source.Contains("snapshot.Status == 0", StringComparison.Ordinal)
-                  && !source.Contains("snapshot.Status == 3", StringComparison.Ordinal),
-                "140-3C-2: ReplayCursorState status mapping uses named constants instead of magic numbers");
+            // 140-3C-2 migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
 
         private static void ReplayCursorEndpointRestrictsCorsAndEscapesJson()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-
             // Positive JsonEscape and TryGetOriginBounds checks migrated to SessionReplayAndTransportSecurityContractsTests.
-            Check(!source.Contains("Access-Control-Allow-Origin\"] = \"*\"", StringComparison.Ordinal),
-                "140-3D-1: replay cursor endpoint avoids the wildcard CORS response header");
-            Check(!source.Contains("private static string Escape(string value)\r\n            => (value ?? string.Empty).Replace", StringComparison.Ordinal),
-                "140-3D-4: replay cursor endpoint error JSON uses full JSON string escaping");
+            // 140-3D-1 and 140-3D-4 migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
 
         private static void ExternalCursorEnabledCheckIsSynchronized()

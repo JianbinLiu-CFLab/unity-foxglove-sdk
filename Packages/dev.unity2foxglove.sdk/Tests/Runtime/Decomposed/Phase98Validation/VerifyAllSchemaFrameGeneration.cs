@@ -78,14 +78,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCliWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("\"--phase98\"", StringComparison.Ordinal)
-                  && registry.Contains("Phase98Validation.Validate", StringComparison.Ordinal),
-                "98G-1: Program dispatches --phase98");
+            // 98G-1 and 98G-4 migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
             // 98G-2, 98G-3, 98G-5 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
-            Check(registry.Contains("Phase98Validation.Validate", StringComparison.Ordinal),
-                "98G-4: full validation includes Phase98");
         }
 
         private static List<Ros2BridgeFrame> BuildAllSchemaFrames()
