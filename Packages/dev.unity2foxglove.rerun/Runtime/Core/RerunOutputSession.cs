@@ -54,6 +54,7 @@ namespace Unity.RerunSDK.Core
         private readonly RerunGrpcClient _live;
         private readonly string _liveError = string.Empty;
         private long _liveUnavailable;
+        private volatile string _filePath;
         private bool _fileFailed;
         private bool _fileReady;
         private volatile bool _liveStopTimedOut;
@@ -65,11 +66,18 @@ namespace Unity.RerunSDK.Core
         {
             _options = options?.Snapshot() ?? throw new ArgumentNullException(nameof(options));
             _options.Validate();
+            _filePath = _options.RrdPath;
             _recordingId = Guid.NewGuid().ToString();
             var targets = HasFile ? RerunPayloadTargets.Rrd : RerunPayloadTargets.Grpc;
             if (HasLive) targets |= RerunPayloadTargets.Grpc;
             _encoder = new ManagedRerunEncoder(_options.RecordingCompression, targets);
-            var store = _encoder.EncodeSetStoreInfoMessage(_recordingId, _options.ApplicationId);
+            var opening = new List<EncodedRerunMessage>
+            {
+                _encoder.EncodeSetStoreInfoMessage(_recordingId, _options.ApplicationId)
+            };
+            if (_options.WriteViewCoordinates)
+                opening.Add(_encoder.EncodeViewCoordinatesMessage(
+                    _recordingId, _options.ApplicationId, "world", 3, 1, 6));
 
             if (HasLive)
             {
@@ -77,11 +85,19 @@ namespace Unity.RerunSDK.Core
                 {
                     var client = liveClient ?? new RerunGrpcClient(
                         RerunGrpcEndpoint.Parse(_options.GrpcEndpoint),
+                        connectTimeoutMs: _options.ConnectTimeoutMilliseconds,
+                        reconnectDelayMs: _options.ReconnectDelayMilliseconds,
+                        writeTimeoutMs: _options.WriteTimeoutMilliseconds,
+                        authToken: _options.AuthToken,
+                        expectedServerCertSha256: _options.ExpectedServerCertSha256,
+                        allowInsecureRemote: _options.AllowInsecureRemoteEndpoint,
+                        prepareEndpoint: _options.PrepareLiveEndpoint,
                         maxQueueMessages: _options.MaximumLiveQueueMessages,
                         maxQueueBytes: _options.MaximumLiveQueueBytes,
                         maxSingleMessageBytes: _options.MaximumLiveMessageBytes,
                         reconnect: _options.Reconnect);
-                    client.Write(store);
+                    client.Write(opening[0]);
+                    if (opening.Count > 1) client.SetOpeningMessage(opening[1]);
                     client.Start();
                     _live = client;
                 }
@@ -94,14 +110,9 @@ namespace Unity.RerunSDK.Core
             _accepting = HasFile || _live != null;
             if (!HasFile) return;
 
-            if (!HasLive && !OpenFile(backendFactory, store))
-            {
-                FinalizeOwnedResources();
-                return;
-            }
             _worker = Task.Factory.StartNew(() =>
             {
-                if (!HasLive || OpenFile(backendFactory, store))
+                if (OpenFile(backendFactory, opening))
                     WorkerLoop();
                 else
                     FinalizeOwnedResources();
@@ -112,14 +123,15 @@ namespace Unity.RerunSDK.Core
         private bool HasLive => _options.OutputMode != RerunOutputMode.FileOnly;
         private bool LiveRunning => _live != null && _live.GetStatsSnapshot().IsRunning;
 
-        private bool OpenFile(Func<FileStream, IRerunBackend> backendFactory, EncodedRerunMessage store)
+        private bool OpenFile(
+            Func<FileStream, IRerunBackend> backendFactory, IEnumerable<EncodedRerunMessage> opening)
         {
             try
             {
                 var directory = Path.GetDirectoryName(Path.GetFullPath(_options.RrdPath));
                 if (!string.IsNullOrEmpty(directory))
                     Directory.CreateDirectory(directory);
-                _fileStream = new FileStream(_options.RrdPath, FileMode.Create, FileAccess.Write, FileShare.Read);
+                _fileStream = OpenRecordingStream();
                 _backend = backendFactory != null
                     ? backendFactory(_fileStream)
                     : new RrdRerunBackend(new RrdWriter(_fileStream));
@@ -127,7 +139,8 @@ namespace Unity.RerunSDK.Core
                     throw new InvalidOperationException("Rerun output backend factory returned null.");
                 _runtime = new RerunRuntime(_options.ApplicationId, _backend, _recordingId);
                 _runtime.Start();
-                _backend.Write(store);
+                foreach (var message in opening)
+                    _backend.Write(message);
                 lock (_queueGate)
                     _fileReady = true;
                 return true;
@@ -136,6 +149,25 @@ namespace Unity.RerunSDK.Core
             {
                 FailFile(exception);
                 return false;
+            }
+        }
+
+        private FileStream OpenRecordingStream()
+        {
+            if (!_options.KeepExistingFiles)
+                return new FileStream(_filePath, FileMode.Create, FileAccess.Write, FileShare.Read);
+
+            for (var number = 2; ; number++)
+            {
+                try
+                {
+                    return new FileStream(_filePath, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+                }
+                catch (IOException) when (File.Exists(_filePath))
+                {
+                    _filePath = Path.ChangeExtension(_options.RrdPath, null) + "_" + number
+                        + Path.GetExtension(_options.RrdPath);
+                }
             }
         }
 
@@ -157,6 +189,9 @@ namespace Unity.RerunSDK.Core
                     return _accepting && ((HasFile && !_fileFailed) || LiveRunning);
             }
         }
+
+        /// <summary>The path of the recording. A number can be added until the file is open.</summary>
+        internal string FilePath => _filePath;
 
         public RerunOutputMode OutputMode => _options.OutputMode;
         public long LiveUnsent => _live?.UnsentCount ?? 0;
