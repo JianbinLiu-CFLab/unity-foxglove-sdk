@@ -141,7 +141,7 @@ namespace Unity.RerunSDK.Editor
 
         public static string OutputDirectory => OutputDir;
 
-        private static List<TerunSourceEmitter.LogEntry> ScanType(Type type)
+        internal static List<TerunSourceEmitter.LogEntry> ScanType(Type type)
         {
             var entries = new List<TerunSourceEmitter.LogEntry>();
             AddEntry(entries, type, TerunSourceEmitter.MemberKind.ThisTransform, "this", typeof(Transform));
@@ -149,7 +149,14 @@ namespace Unity.RerunSDK.Editor
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public |
                                        BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
             foreach (var field in type.GetFields(flags))
-                AddEntry(entries, field, TerunSourceEmitter.MemberKind.Field, field.Name, field.FieldType);
+            {
+                // The hidden field of the property Speed is <Speed>k__BackingField. Code can only read the property.
+                if (field.Name.StartsWith("<", StringComparison.Ordinal))
+                    AddEntry(entries, field, TerunSourceEmitter.MemberKind.Property,
+                        field.Name.Substring(1, field.Name.IndexOf('>') - 1), field.FieldType);
+                else
+                    AddEntry(entries, field, TerunSourceEmitter.MemberKind.Field, field.Name, field.FieldType);
+            }
             foreach (var property in type.GetProperties(flags))
                 if (property.GetMethod != null)
                     AddEntry(entries, property, TerunSourceEmitter.MemberKind.Property, property.Name, property.PropertyType);

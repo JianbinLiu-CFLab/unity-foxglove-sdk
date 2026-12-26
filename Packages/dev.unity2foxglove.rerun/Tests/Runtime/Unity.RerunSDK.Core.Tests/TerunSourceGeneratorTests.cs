@@ -85,6 +85,7 @@ public partial class Truck : Vehicle { [Terun(""load"")] public int Load = 9; }"
     [InlineData("TERUN004", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] string _a, _b; }")]
     [InlineData("TERUN006", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] bool _a; }")]
     [InlineData("TERUN006", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] System.DayOfWeek _a; }")]
+    [InlineData("TERUN006", "public partial class Bad : UnityEngine.MonoBehaviour { [field: Terun(\"a\")] bool A { get; } }")]
     [InlineData("TERUN007", "public partial class Bad<T> : UnityEngine.MonoBehaviour { [Terun(\"a\")] string _a; }")]
     [InlineData("TERUN007", "public partial class Outer { public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] string _a; } }")]
     [InlineData("TERUN007", "public partial class Outer<T> { [Terun(\"a\")] public partial class Bad : UnityEngine.MonoBehaviour {} }")]
@@ -95,6 +96,8 @@ public partial class Truck : Vehicle { [Terun(""load"")] public int Load = 9; }"
     [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] static string _a; }")]
     [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] const string A = \"\"; }")]
     [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] static string A => \"\"; }")]
+    [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [field: Terun(\"a\")] static string A { get; } }")]
+    [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [field: Terun(\"a\")] event System.Action A; }")]
     [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] string A { set {} } }")]
     [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] string this[int i] => \"\"; }")]
     [InlineData("TERUN014", "interface IA { int A { get; } } public partial class Bad : UnityEngine.MonoBehaviour, IA { [Terun(\"a\")] int IA.A => 1; }")]
@@ -156,6 +159,22 @@ using Record = Unity.RerunSDK.Unity.TerunAttribute;
 }", "Renamed");
 
         Assert.Equal(new[] { "field = 1", "property = 2", "transform pose = own" }, recorded.OrderBy(row => row, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void AttributeOnTheFieldOfAPropertyRecordsTheProperty()
+    {
+        var recorded = PublishEverything(@"
+using Unity.RerunSDK.Unity;
+public partial class Hidden : UnityEngine.MonoBehaviour
+{
+    [field: Terun(""speed"")] public float Speed { get; private set; } = 3;
+    [field: System.NonSerialized, Terun(""status"")] public string Status { get; } = ""ready"";
+    [Terun(""first"")] [field: Terun(""second"")] public int Both { get; set; } = 4;
+}", "Hidden");
+
+        Assert.Equal(new[] { "first = 4", "second = 4", "speed = 3", "text status = ready INFO" },
+            recorded.OrderBy(row => row, StringComparer.Ordinal));
     }
 
     [Fact]

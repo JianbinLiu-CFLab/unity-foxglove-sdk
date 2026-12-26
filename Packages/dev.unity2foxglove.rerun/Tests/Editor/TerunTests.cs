@@ -81,6 +81,25 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void PlayerCodeReadsThePropertyOfAHiddenField()
+        {
+            // The compiler makes the same from: [field: Terun("speed")] public float Speed { get; }
+            var script = NewScriptType("TerunHiddenField", typeof(MonoBehaviour));
+            var hidden = script.DefineField("<Speed>k__BackingField", typeof(float), FieldAttributes.Private);
+            hidden.SetCustomAttribute(new CustomAttributeBuilder(
+                typeof(TerunAttribute).GetConstructor(new[] { typeof(string) }), new object[] { "speed" }));
+            var getter = script.DefineMethod("get_Speed", MethodAttributes.Public | MethodAttributes.SpecialName, typeof(float), Type.EmptyTypes);
+            var code = getter.GetILGenerator();
+            code.Emit(OpCodes.Ldarg_0);
+            code.Emit(OpCodes.Ldfld, hidden);
+            code.Emit(OpCodes.Ret);
+            script.DefineProperty("Speed", PropertyAttributes.None, typeof(float), null).SetGetMethod(getter);
+
+            var entry = TerunCodeGenerator.ScanType(script.CreateType()).Single();
+            Assert.AreEqual(("speed", "Speed", TerunSourceEmitter.MemberKind.Property), (entry.EntityPath, entry.MemberName, entry.MemberKind));
+        }
+
+        [Test]
         public void ScriptsOfOtherAssembliesAreExplained()
         {
             var script = NewScriptType("Game.Robots", typeof(MonoBehaviour));

@@ -77,7 +77,7 @@ namespace Unity.RerunSDK.SourceGenerators
 
         private static bool IsCandidate(SyntaxNode node)
         {
-            if (node is FieldDeclarationSyntax field && field.AttributeLists.Count > 0)
+            if (node is BaseFieldDeclarationSyntax field && field.AttributeLists.Count > 0)
                 return true;
             if (node is BasePropertyDeclarationSyntax property && property.AttributeLists.Count > 0)
                 return true;
@@ -88,7 +88,7 @@ namespace Unity.RerunSDK.SourceGenerators
 
         private static CandidateResult Extract(GeneratorSyntaxContext context)
         {
-            if (context.Node is FieldDeclarationSyntax field)
+            if (context.Node is BaseFieldDeclarationSyntax field)
                 return ExtractField(context, field);
             if (context.Node is BasePropertyDeclarationSyntax property)
                 return ExtractProperty(context, property);
@@ -97,7 +97,7 @@ namespace Unity.RerunSDK.SourceGenerators
             return null;
         }
 
-        private static CandidateResult ExtractField(GeneratorSyntaxContext context, FieldDeclarationSyntax field)
+        private static CandidateResult ExtractField(GeneratorSyntaxContext context, BaseFieldDeclarationSyntax field)
         {
             if (!HasTerunAttribute(context.SemanticModel, field.AttributeLists))
                 return null;
@@ -116,11 +116,10 @@ namespace Unity.RerunSDK.SourceGenerators
             }
 
             var variable = field.Declaration.Variables[0];
-            var symbol = context.SemanticModel.GetDeclaredSymbol(variable) as IFieldSymbol;
-            if (symbol == null)
-                return result;
-
-            AddMemberEntries(result, symbol, symbol.Type, !symbol.IsStatic, field.GetLocation());
+            if (context.SemanticModel.GetDeclaredSymbol(variable) is IFieldSymbol symbol)
+                AddMemberEntries(result, symbol, symbol.GetAttributes(), symbol.Type, !symbol.IsStatic, field.GetLocation());
+            else
+                result.Diagnostics.Add(Diagnostic.Create(UnsupportedMember, field.GetLocation(), variable.Identifier.Text));
             return result;
         }
 
@@ -142,7 +141,11 @@ namespace Unity.RerunSDK.SourceGenerators
 
             // Only such a property can be read as this.Name.
             var isReadable = !symbol.IsStatic && !symbol.IsIndexer && symbol.GetMethod != null && symbol.ExplicitInterfaceImplementations.IsEmpty;
-            AddMemberEntries(result, symbol, symbol.Type, isReadable, property.GetLocation());
+            // [field: Terun] belongs to the hidden field of the property. A script cannot name that field, so the property is read.
+            var attributes = symbol.ContainingType.GetMembers().OfType<IFieldSymbol>()
+                .Where(field => SymbolEqualityComparer.Default.Equals(field.AssociatedSymbol, symbol))
+                .SelectMany(field => field.GetAttributes()).Concat(symbol.GetAttributes());
+            AddMemberEntries(result, symbol, attributes, symbol.Type, isReadable, property.GetLocation());
             return result;
         }
 
@@ -205,6 +208,7 @@ namespace Unity.RerunSDK.SourceGenerators
         private static void AddMemberEntries(
             CandidateResult result,
             ISymbol member,
+            IEnumerable<AttributeData> attributes,
             ITypeSymbol type,
             bool isReadable,
             Location location)
@@ -215,7 +219,7 @@ namespace Unity.RerunSDK.SourceGenerators
                 return;
             }
 
-            foreach (var attr in member.GetAttributes())
+            foreach (var attr in attributes)
             {
                 if (GetFullName(attr.AttributeClass) != TerunAttributeName)
                     continue;

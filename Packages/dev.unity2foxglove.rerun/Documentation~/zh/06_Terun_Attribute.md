@@ -42,7 +42,7 @@ public partial class PlayerDebug : MonoBehaviour
 ## 要求
 
 - 类是 `partial`，并且直接或间接继承 `MonoBehaviour`。它不能是泛型类，也不能写在另一个类里面。
-- 字段或属性不是 `static`，属性要有 `get`。
+- 字段或属性不是 `static`，属性要有 `get`。自动属性上的 `[field: Terun("…")]` 同样录制这个属性。
 - 脚本不属于 assembly definition（`.asmdef`）。打包时生成的代码在 `Assembly-CSharp` 中，如果脚本属于别的程序集，打包会停止并说明原因。Editor 脚本和测试脚本会被忽略。
 - 场景里有正在录制的 `RerunManager`。它每秒查找一次启用中的 `[Terun]` 脚本。
 - 子类和父类都用了 `[Terun]` 时，只录子类的值。

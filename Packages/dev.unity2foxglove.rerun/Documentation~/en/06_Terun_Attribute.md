@@ -42,7 +42,7 @@ public partial class PlayerDebug : MonoBehaviour
 ## Requirements
 
 - The class is `partial` and inherits `MonoBehaviour`, directly or through another class. It is not generic and not inside another class.
-- The field or property is not `static`. A property needs a `get`.
+- The field or property is not `static`. A property needs a `get`. `[field: Terun("…")]` on an auto-property records the property.
 - The script does not belong to an assembly definition (`.asmdef`). Player builds generate their code in `Assembly-CSharp`, and they stop with an explanation if a script belongs to another assembly. Scripts for the Editor and for tests are ignored.
 - A `RerunManager` in the scene is recording. It finds active scripts with `[Terun]` once per second.
 - If a class and its base class both use `[Terun]`, only the values of the derived class are recorded.
