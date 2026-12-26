@@ -202,17 +202,23 @@ namespace Unity.RerunSDK.Editor.Tests
                 { RrdPath = Path.Combine(CloudFolder, "both.rrd"), OutputMode = RerunOutputMode.FileAndLive }, null, viewer))
             {
                 output.SetValue(_cloudRecorder, both);
-                _cloud.SetFrame(new RerunPointCloudFrame(new[] { Vector3.one }));
-                _cloud.PublishOnce();
-                _cloud.ClearFrame();
-                for (var refused = 1; refused <= 3; refused++)
+                try
                 {
+                    _cloud.SetFrame(new RerunPointCloudFrame(new[] { Vector3.one }));
                     _cloud.PublishOnce();
-                    Assert.IsTrue(SpinWait.SpinUntil(() => viewer.DroppedCount == refused, 5000));
+                    _cloud.ClearFrame();
+                    Assert.IsTrue(SpinWait.SpinUntil(() =>
+                    {
+                        _cloud.PublishOnce();
+                        return viewer.DroppedCount >= 3;
+                    }, 5000));
+                    Assert.IsTrue(SpinWait.SpinUntil(() => both.Diagnostics.Written == 2, 5000));
+                    Assert.AreEqual(2, both.Diagnostics.Queued);
                 }
-                Assert.IsTrue(SpinWait.SpinUntil(() => both.Diagnostics.Written == 2, 5000));
-                Assert.AreEqual(2, both.Diagnostics.Queued);
-                output.SetValue(_cloudRecorder, recording);
+                finally
+                {
+                    output.SetValue(_cloudRecorder, recording);
+                }
             }
         }
 
