@@ -15,7 +15,7 @@ that the current package is already engine-, language-, or backend-agnostic.
 | Area | Current status | Remaining boundary |
 | --- | --- | --- |
 | Foxglove WebSocket protocol | Unity workflow baseline complete | Continue parity work only when it supports a concrete Unity workflow; this is not a claim of complete protocol or platform coverage. |
-| FoxRun generated bindings | Bidirectional development baseline complete | Broader complex-type depth, clearer diagnostics, and cross-target emitter reuse. |
+| Terun generated bindings | Bidirectional development baseline complete | Broader complex-type depth, clearer diagnostics, and cross-target emitter reuse. |
 | MCAP recording and replay | Recording, indexed reading, scene reproduction, and Foxglove-owned timeline development baseline implemented | Large-file latency, multi-file/search workflows, and explicit deterministic-simulation contracts. |
 | Unity data transport | Independent output/input configuration, coordinate modes, recording boundary, and Inspector workflows complete | More end-user onboarding and cross-platform evidence. |
 | Interoperability boundary | One validated Unity/C# vertical slice spans Foxglove WebSocket, independent MCAP recording/replay, and optional ROS2 Native/Bridge routes | Prove a portable managed-core boundary, language-neutral conformance artifacts, and a second real backend or non-Unity consumer before broader claims. |
@@ -35,21 +35,21 @@ that the current package is already engine-, language-, or backend-agnostic.
 - JSON and Protobuf are first-class wire formats. Typed schema catalogs and generated descriptors keep the runtime contract visible to Foxglove and MCAP.
 - Local development defaults remain simple: add `FoxgloveManager`, press Play, and connect Foxglove. WSS, token, certificate, and Origin controls are available when the deployment requires them.
 
-### 2.2 FoxRun: One Declaration, Two Directions
+### 2.2 Terun: One Declaration, Two Directions
 
-FoxRun is now a generated field/property binding rather than a publish-only shortcut:
+Terun is now a generated field/property binding rather than a publish-only shortcut:
 
 ```csharp
-using static Unity.FoxgloveSDK.Components.FoxRunFlow;
-using static Unity.FoxgloveSDK.Components.FoxRunPolicy;
+using static Terun.TerunFlow;
+using static Terun.TerunPolicy;
 
-[FoxRun("/robot/pose")]
+[Terun("/robot/pose")]
 private PoseState _pose;
 
-[FoxRun("/robot/state", Mode = Subscribe, Policy = Change, Hz = 30)]
+[Terun("/robot/state", Mode = Subscribe, Policy = Change, Hz = 30)]
 private RobotState _state;
 
-[FoxRun("/debug/state", Mode = PublishAndSubscribe, Policy = FixedRate, Hz = 10)]
+[Terun("/debug/state", Mode = PublishAndSubscribe, Policy = FixedRate, Hz = 10)]
 private DebugState _debugState;
 ```
 
@@ -100,13 +100,13 @@ This remains a one-repo, multi-package design. The ROS2 For Unity adapter/runtim
 
 | Package family | Role |
 | --- | --- |
-| `dev.unity2foxglove.sdk` | Foxglove WebSocket, MCAP, Replay, FoxRun, and normal Unity workflows. |
+| `dev.unity2foxglove.sdk` | Foxglove WebSocket, MCAP, Replay, Terun, and normal Unity workflows. |
 | `dev.unity2foxglove.ros2forunity` | ROS2 For Unity facade, lifecycle, generated binding integration, diagnostics, and samples. |
 | `runtime.humble.win64`, `runtime.jazzy.win64`, `runtime.lyrical.win64` | Mutually exclusive Windows x64 ROS2 runtime artifacts and capability metadata. |
-| `foxrun.ros2.interfaces` | Static generated custom FoxRun ROS2 interface package. |
-| distro-specific `foxrun.ros2.interfaces.typesupport.*.win64` | Matching custom-interface native/managed typesupport add-ons. |
+| `dev.terun.ros2.interfaces` | Static generated custom Terun ROS2 interface package. |
+| distro-specific `dev.terun.ros2.interfaces.typesupport.*.win64` | Matching custom-interface native/managed typesupport add-ons. |
 
-The implemented path supports existing ROS2 message types and generated custom FoxRun DTO interfaces. Runtime/RMW selection is capability-driven rather than hard-coded into the core SDK.
+The implemented path supports existing ROS2 message types and generated custom Terun DTO interfaces. Runtime/RMW selection is capability-driven rather than hard-coded into the core SDK.
 
 The Windows-local Unity Editor matrix has passed four real peer rows:
 
@@ -146,7 +146,7 @@ C# adapter.
 
 ## 3. Near-Term Priorities
 
-### 3.1 FoxRun and Source-Generation Platform
+### 3.1 Terun and Source-Generation Platform
 
 1. Converge reusable source-generator build plumbing across related Unity telemetry targets.
 2. Expand explicitly supported complex-type depth while retaining bounded generated copy/dispose behavior.
@@ -157,7 +157,7 @@ C# adapter.
 
 - Reduce first-success setup to a small, verifiable Unity workflow.
 - Keep Inspector terminology aligned with the user's data flow rather than internal transport classes.
-- Add screenshots and short walkthroughs for FoxRun input/output, Foxglove timeline replay, and optional ROS2 setup.
+- Add screenshots and short walkthroughs for Terun input/output, Foxglove timeline replay, and optional ROS2 setup.
 - Publish platform and package evidence with explicit scope instead of presenting raw test counts as support claims.
 
 ### 3.3 MCAP and Replay
@@ -239,7 +239,7 @@ Each candidate should start from a concrete user workflow, fixture, and acceptan
 - Treating Foxglove WebSocket and MCAP as one inseparable backend, or treating RViz as a direct Manager sink.
 - Treating `ReplayCursor` as proof of a complete world-state query service, independent per-agent replay sessions, or deterministic simulation.
 - Making the ROS2 optional package a dependency of the core SDK.
-- Supporting simultaneous subscription from multiple providers for one FoxRun member.
+- Supporting simultaneous subscription from multiple providers for one Terun member.
 - Claiming deterministic simulation from timestamped scene-state replay alone.
 - Adding ROS1, every ROS2 schema, or every Foxglove schema without a demonstrated Unity workflow.
 - Turning local WSS/token tooling into an unqualified production-security claim.

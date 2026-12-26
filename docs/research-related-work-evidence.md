@@ -21,7 +21,7 @@ The boundary is equally important:
 
 | Source | Link | Evidence Role | Boundary |
 | --- | --- | --- | --- |
-| Unity Manual: Scripting restrictions | https://docs.unity.cn/Manual/ScriptingRestrictions.html | Unity AOT platforms cannot implement `System.Reflection.Emit`; reflection-only usage can be affected by stripping; IL2CPP/AOT needs compile-time evidence. | Technical basis for FoxRun's generated publish-and-subscribe binding path; not a novelty source by itself. |
+| Unity Manual: Scripting restrictions | https://docs.unity.cn/Manual/ScriptingRestrictions.html | Unity AOT platforms cannot implement `System.Reflection.Emit`; reflection-only usage can be affected by stripping; IL2CPP/AOT needs compile-time evidence. | Technical basis for Terun's generated publish-and-subscribe binding path; not a novelty source by itself. |
 | Unity Manual: Roslyn analyzers and source generators | https://docs.unity.cn/Manual/roslyn-analyzers.html | Unity supports Roslyn analyzers/source generators as an additional script-compilation step, with Unity-specific packaging constraints. | Supports Editor-time generation feasibility; not the IL2CPP physical-file fallback by itself. |
 | System.Text.Json reflection versus source generation | https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/reflection-vs-source-generation | Microsoft documents reflection metadata collection, source generation, reduced memory/startup cost, trimming support, and Native AOT constraints. | General .NET source-generation precedent; serialization contracts, not bidirectional Unity telemetry bindings. |
 | MessagePack-CSharp AOT code generation | https://github.com/MessagePack-CSharp/MessagePack-CSharp | Shows Unity/Xamarin AOT support through source-generated formatters and explains that dynamic code generation is limited to Mono/.NET Framework targets. | Strong AOT-source-generation precedent, but focused on serialization rather than runtime telemetry binding and main-thread application. |
@@ -82,7 +82,7 @@ Core sources:
 
 Positioning:
 
-Rerun is the closest developer-experience neighbor: simple logging calls, multimodal data, temporal visualization, live/file workflows, and robotics/Physical AI positioning. Unity2Foxglove's distinction is Unity-specific: `[FoxRun]` field/property attributes, AOT-safe generated publish/subscribe bindings with main-thread input application, Foxglove protocol compatibility, and MCAP recording/replay inside a Unity package.
+Rerun is the closest developer-experience neighbor: simple logging calls, multimodal data, temporal visualization, live/file workflows, and robotics/Physical AI positioning. Unity2Foxglove's distinction is Unity-specific: `[Terun]` field/property attributes, AOT-safe generated publish/subscribe bindings with main-thread input application, Foxglove protocol compatibility, and MCAP recording/replay inside a Unity package.
 
 ### MCAP Ecosystem And Replay
 
@@ -126,14 +126,14 @@ AOT-safe source generation is a known and important pattern. Unity2Foxglove's na
 | Claim Area | Sources To Use | Notes |
 | --- | --- | --- |
 | IL2CPP/AOT makes reflection-heavy or runtime-codegen telemetry fragile | Unity scripting restrictions; Unity Roslyn source generators; System.Text.Json; MessagePack-CSharp | Unity provides the platform-specific constraint; .NET and MessagePack show source generation as an established AOT strategy. |
-| Unity supports source generators but package/player workflow has Unity-specific constraints | Unity Roslyn analyzers/source generators | Supports why FoxRun has both Editor generator and physical fallback instead of relying only on an analyzer DLL; current validation checks the checked-in Unity analyzer DLL against a freshly built Release DLL, not only the generator source. |
+| Unity supports source generators but package/player workflow has Unity-specific constraints | Unity Roslyn analyzers/source generators | Supports why Terun has both Editor generator and physical fallback instead of relying only on an analyzer DLL; current validation checks the checked-in Unity analyzer DLL against a freshly built Release DLL, not only the generator source. |
 | Unity data streaming exists, but not as a Foxglove/MCAP telemetry package | psiUnity; XREcho | Compare scope: XR/HoloLens/`\psi` and XR behavior recording versus Foxglove/MCAP/robotics visualization. |
 | Unity robotics pipelines commonly rely on ROS/ROS2 middleware | Unity ROS-TCP-Connector; Unity Robotics Hub; Unity Simulation Pro; SimNav-XR; Unity and ROS as Digital and Communication Layer | These support the "external middleware/bridge" contrast. |
 | Foxglove and ROS bridges already exist | Foxglove WebSocket Server guide; `foxglove_bridge`; `rosbridge_suite` | Positions Unity2Foxglove as an in-Unity bridge, not as a replacement for ROS bridges. |
 | MCAP and Foxglove are existing ecosystems | MCAP getting started; Foxglove WebSocket Server guide; public repository evidence | Unity2Foxglove integrates with these ecosystems from Unity. |
-| Rerun is the closest declarative logging comparison | Rerun docs/GitHub | Frames FoxRun as a Unity/Foxglove-specific declarative bidirectional telemetry layer, not as the first declarative visualization API. |
+| Rerun is the closest declarative logging comparison | Rerun docs/GitHub | Frames Terun as a Unity/Foxglove-specific declarative bidirectional telemetry layer, not as the first declarative visualization API. |
 | Unity capture/replay tools exist but target different artifacts | Unity Recorder; XREcho; psychomotor VR replay paper | Distinguishes media/XR replay from robotics telemetry replay and Foxglove playback. |
-| Unity2Foxglove contribution is a combined package, not isolated techniques | All verified sources + public repository evidence below | Tie the novelty claim to integration: in-process Foxglove server + AOT FoxRun + MCAP + backpressure. |
+| Unity2Foxglove contribution is a combined package, not isolated techniques | All verified sources + public repository evidence below | Tie the novelty claim to integration: in-process Foxglove server + AOT Terun + MCAP + backpressure. |
 
 ## Public Repository Evidence To Pair With Citations
 
@@ -141,11 +141,11 @@ The following tracked files provide project-side evidence for claims made in thi
 
 - `PAPER.md` - current research positioning and related-work boundary.
 - `README.md` - public positioning, feature list, validation summary, release/test commands, and limitations.
-- `docs/research-shared-emitter-architecture.md` - FoxRun shared-generation-model, bidirectional shared-emitter, and dual-host generation architecture.
+- `docs/research-shared-emitter-architecture.md` - Terun shared-generation-model, bidirectional shared-emitter, and dual-host generation architecture.
 - `docs/research-remote-timeline-scene-reproduction.md` - Foxglove-owned timeline and deterministic Unity scene-reproduction architecture.
 - `docs/research-related-work-evidence.md` - this citation map.
 - `Packages/dev.unity2foxglove.sdk/README.md` - package-level user-facing feature and setup summary.
-- `Packages/dev.unity2foxglove.sdk/Documentation~/en/10_Architecture.md` - runtime, protocol, MCAP, replay, FoxRun, transport, and security architecture.
+- `Packages/dev.unity2foxglove.sdk/Documentation~/en/10_Architecture.md` - runtime, protocol, MCAP, replay, Terun, transport, and security architecture.
 - `Packages/dev.unity2foxglove.sdk/Documentation~/en/13_Schema_Coverage.md` - public schema coverage and smoke MCAP explanation.
 - `Packages/dev.unity2foxglove.sdk/Documentation~/en/15_Secure_WSS.md` - local WSS/browser workflow and security boundary.
 - `Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs` - runtime validation entry point and phase coverage.
