@@ -17,7 +17,8 @@ namespace Unity.RerunSDK.IO.Rrd
 {
     /// <summary>
     /// Every column of an entity has its own latest value. Static values hide all others, and Clear hides the older values of
-    /// its entity and, if it is recursive, of the entities below.
+    /// its entity and, if it is recursive, of the entities below. They stay hidden if other Clears follow. The Viewer handles
+    /// poses like this, but its data queries only use the newest Clear of every entity.
     /// </summary>
     internal sealed class RrdLatestSearch
     {
@@ -31,7 +32,7 @@ namespace Unity.RerunSDK.IO.Rrd
         /// <summary>Chunks of the current entity, because its columns often are in the same chunk.</summary>
         private readonly Dictionary<long, RrdChunk> _chunks = new Dictionary<long, RrdChunk>();
         private long _chunkBytes;
-        private readonly Dictionary<string, RrdValue?> _clears = new Dictionary<string, RrdValue?>(StringComparer.Ordinal);
+        private readonly Dictionary<(string Entity, bool OnlyRecursive), RrdValue?> _clears = new Dictionary<(string, bool), RrdValue?>();
         private RrdValue? _found;
 
         internal RrdLatestSearch(RrdDataLoader loader, long time, string timeline, IReadOnlyCollection<string>? columns)
@@ -50,14 +51,15 @@ namespace Unity.RerunSDK.IO.Rrd
                 RrdValue? clear = null;
                 for (var path = entity; path != null; path = ParentOf(path))
                 {
-                    if (!_clears.ContainsKey(path))
+                    var key = (path, path != entity);
+                    if (!_clears.ContainsKey(key))
                     {
-                        foreach (var bytes in Find(path, ClearColumn)) yield return RrdQueryStep<RrdValue>.Read(bytes);
-                        _clears[path] = _found;
+                        foreach (var bytes in Find(path, ClearColumn, onlyRecursiveClears: path != entity))
+                            yield return RrdQueryStep<RrdValue>.Read(bytes);
+                        _clears[key] = _found;
                     }
-                    var other = _clears[path];
-                    if (other != null && (path == entity || IsRecursive(other)) && (clear == null || other.Age.CompareTo(clear.Age) > 0))
-                        clear = other;
+                    var other = _clears[key];
+                    if (other != null && (clear == null || other.Age.CompareTo(clear.Age) > 0)) clear = other;
                 }
 
                 foreach (var name in _loader.ColumnNamesOf(entity).Where(name => _columns == null || _columns.Contains(name)))
@@ -70,11 +72,11 @@ namespace Unity.RerunSDK.IO.Rrd
         }
 
         /// <summary>Sets _found. Announces the size of every chunk that it is about to read.</summary>
-        private IEnumerable<long> Find(string entity, string column)
+        private IEnumerable<long> Find(string entity, string column, bool onlyRecursiveClears = false)
         {
             _found = null;
             var isStatic = _loader.ChunksOf(entity, column).Any(pair => pair.Column.IsStatic);
-            foreach (var (entry, newest) in isStatic ? StaticChunks(entity, column) : TimedChunks(entity, column))
+            foreach (var (entry, newest) in isStatic ? StaticChunks(entity, column) : TimedChunks(entity, column, onlyRecursiveClears))
             {
                 if (!isStatic && _found != null && _found.Age.Time > newest) yield break;
                 if (!_chunks.TryGetValue(entry.Offset, out var chunk))
@@ -91,7 +93,7 @@ namespace Unity.RerunSDK.IO.Rrd
                     if (_columns != null) throw RrdDataLoader.UnsupportedColumn(chunk, column);
                     yield break;
                 }
-                KeepNewest(chunk, values);
+                KeepNewest(chunk, values, onlyRecursiveClears);
             }
         }
 
@@ -105,7 +107,7 @@ namespace Unity.RerunSDK.IO.Rrd
             => _loader.ChunksOf(entity, column).Where(pair => pair.Column.IsStatic).Select(pair => (pair.Chunk, 0L));
 
         /// <summary>Returns the chunks that may have the latest value, and the time that their values cannot exceed, newest first.</summary>
-        private IEnumerable<(RrdChunkEntry Chunk, long Newest)> TimedChunks(string entity, string column)
+        private IEnumerable<(RrdChunkEntry Chunk, long Newest)> TimedChunks(string entity, string column, bool onlyRecursiveClears)
         {
             var started = new List<(RrdChunkEntry Chunk, long Newest)>();
             var latestStart = long.MinValue;
@@ -115,19 +117,22 @@ namespace Unity.RerunSDK.IO.Rrd
                 latestStart = Math.Max(latestStart, times.First);
                 started.Add((chunk, Math.Min(times.Last, _time)));
             }
-            // A chunk has a value at its first time, so chunks that end before the latest start are out.
-            return started.Where(chunk => chunk.Newest >= latestStart)
+            // A chunk has a value at its first time, so chunks that end before the latest start are out. But that value can be
+            // a Clear that is not recursive.
+            return started.Where(chunk => onlyRecursiveClears || chunk.Newest >= latestStart)
                 .OrderByDescending(chunk => chunk.Newest).ThenByDescending(chunk => chunk.Chunk.Offset);
         }
 
-        private void KeepNewest(RrdChunk chunk, RrdDataColumn column)
+        private void KeepNewest(RrdChunk chunk, RrdDataColumn column, bool onlyRecursiveClears)
         {
             var times = chunk.IsStatic ? null : RrdDataLoader.TimesOf(chunk, _timeline);
             for (var row = 0; row < chunk.RowCount; row++)
             {
                 if ((times != null && times[row] > _time) || column.Values.IsNull(row)) continue;
                 var age = new RrdRowAge(chunk.IsStatic, times == null ? 0 : times[row], chunk.RowIds[row]);
-                if (_found == null || age.CompareTo(_found.Age) > 0) _found = new RrdValue(chunk.EntityPath, column, row, age);
+                if (_found != null && age.CompareTo(_found.Age) <= 0) continue;
+                var value = new RrdValue(chunk.EntityPath, column, row, age);
+                if (!onlyRecursiveClears || IsRecursive(value)) _found = value;
             }
         }
 

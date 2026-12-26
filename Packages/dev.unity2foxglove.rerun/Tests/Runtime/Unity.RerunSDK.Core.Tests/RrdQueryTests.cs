@@ -158,13 +158,16 @@ public class RrdQueryTests
         Assert.Equal(new[] { "/a 3 Clear:is_recursive [true]", "/a/b 3 X:x [7]" }, RangeIn(file, 3, 3));
     }
 
-    /// <summary>The official library compares only the newest Clear of every path, in re_query/src/latest_at.rs.</summary>
     [Fact]
-    public void OnlyTheNewestClearOfAPathCounts()
+    public void ClearedValuesStayHiddenAfterAnotherClear()
     {
-        var file = FileOf(Chunk("/a/b", 1, 1, "X:x", 1), ClearChunk("/a", 2, 2, recursive: true), ClearChunk("/a", 3, 3, recursive: false));
+        var file = FileOf(
+            ChunkOf("/a", new ulong[] { 2, 3, 5 }, Frames(2, 3, 5), (ClearColumn, Flags(true, false, false))), ClearChunk("/a", 6, 6, recursive: false),
+            Chunk("/a/b", 1, 1, "X:x", 1), Chunk("/a/b", 4, 4, "X:x", 4));
+        Assert.Equal(new[] { "/a/b X:x [1] 1" }, LatestIn(file, 1));
         Assert.Equal(new[] { $"/a {ClearColumn} [true] 2" }, LatestIn(file, 2));
-        Assert.Equal(new[] { $"/a {ClearColumn} [false] 3", "/a/b X:x [1] 1" }, LatestIn(file, 3));
+        Assert.Equal(new[] { $"/a {ClearColumn} [false] 3" }, LatestIn(file, 3));
+        Assert.Equal(new[] { $"/a {ClearColumn} [false] 6", "/a/b X:x [4] 4" }, LatestIn(file, 6));
     }
 
     [Fact]
@@ -456,11 +459,12 @@ public class RrdQueryTests
     /// <summary>The same rules, written in the simplest way: look at every value of the file.</summary>
     private static IEnumerable<string> LatestBySimpleSearch(List<Cell> cells, long time)
     {
-        Cell? Latest(string entity, string column)
+        Cell? Latest(string entity, string column, bool onlyRecursive = false)
         {
             var all = cells.Where(cell => cell.Entity == entity && cell.Column == column).ToList();
-            return all.Where(cell => cell.Time == null).DefaultIfEmpty().MaxBy(cell => cell?.RowId)
-                ?? all.Where(cell => cell.Time <= time).MaxBy(cell => (cell.Time, cell.RowId));
+            var isStatic = all.Any(cell => cell.Time == null);
+            return all.Where(cell => (isStatic ? cell.Time == null : cell.Time <= time) && (!onlyRecursive || cell.Items == "[true]"))
+                .MaxBy(cell => (cell.Time, cell.RowId));
         }
 
         foreach (var (entity, column) in cells.Select(cell => (cell.Entity, cell.Column)).Distinct()
@@ -470,8 +474,7 @@ public class RrdQueryTests
             if (latest == null) continue;
             var clears = new[] { "/a", "/a/b", "/a/b/c" }
                 .Where(other => entity == other || entity.StartsWith(other + "/"))
-                .Select(other => Latest(other, ClearColumn))
-                .Where(clear => clear != null && (clear.Entity == entity || clear.Items == "[true]"));
+                .Select(other => Latest(other, ClearColumn, onlyRecursive: other != entity)).Where(clear => clear != null);
             if (column == ClearColumn || clears.All(clear => latest.Age.CompareTo(clear!.Age) > 0))
                 yield return $"{entity} {column} {latest.Items} {latest.Time?.ToString() ?? "static"}";
         }
