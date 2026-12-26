@@ -23,6 +23,9 @@ namespace Unity.RerunSDK.IO.Rrd
 
         internal int MaximumRowsPerChunk { get; set; } = 1_000_000;
 
+        /// <summary>Chunks that a query over a time range needs at once, because their times overlap.</summary>
+        internal long MaximumOpenBytes { get; set; } = 1024L * 1024 * 1024;
+
         /// <summary>Throws where the readers otherwise continue with a warning: a cut file or a wrong index.</summary>
         internal bool Strict { get; set; }
     }

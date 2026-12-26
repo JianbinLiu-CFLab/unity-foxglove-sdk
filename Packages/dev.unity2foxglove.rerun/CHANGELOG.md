@@ -26,8 +26,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   their `source_time`.
 - `RerunPointCloudPublisher.PublishPoints(...)` publishes a cloud from a script right away.
   `Voxel Size Meters` and `Max Points` thin out large clouds. Both are off by default.
-- `Use Local Transform` and `Include Children` on `RerunTransformPublisher`. One component can
+- `Include Children` and `Use Local Transform` on `RerunTransformPublisher`. One component can
   publish a whole robot, with every pose captured at the same moment.
+- Objects and points appear at their place in the world, also below another object with a pose.
 - `RerunBoxPublisher` shows an object as a box. `RerunSystemInfoPublisher` records frame rate,
   memory use and a description of the device.
 - `RerunLaserScanPublisher.PublishRanges(...)` publishes a scan from a script right away.
@@ -37,7 +38,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Sample **Complete Scene**: a moving robot with a camera and range sensors, ready to record and
   replay. The quick start of the manual uses it.
 - The Inspector of every publisher has the same order and shows the measured publish rate in
-  Play Mode. It explains objects that are moved twice, objects that share an entity path, and
+  Play Mode. It explains objects that are published twice, objects that share an entity path, and
   images that do not fit their pinhole.
 - `SkippedFrames` and `SkippedClouds` count what a publisher left out because it could
   not encode fast enough.
@@ -47,9 +48,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - `RerunManager` opens files, Viewers and connections in the background. Play Mode
   no longer waits for the Viewer, and file and live output no longer stop each other.
-- New `RerunManager` components record to `Recordings` in the Unity project.
-  Components from older scenes keep their folder; `Output Path` is converted
-  automatically, and fixed file names now get the start time too.
+- `RerunManager` records to `Recordings` in the Unity project, unless `Recording Directory`
+  names another folder.
 - The automatically opened Viewer stays open after recording stops and is used again.
 - Disabling `RerunManager` stops recording. Enabling it again starts a new file when
   `Record On Start` is on.
@@ -60,7 +60,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   clouds are encoded in the background. Stopping a recording waits for the last ones.
   Camera images now need a graphics device with asynchronous readback.
 - A point cloud whose points disappear is cleared in the Viewer, and so is a laser scan without
-  valid ranges.
+  valid ranges. An empty array is an empty scan or cloud and no longer returns to the demo scan or
+  the child objects.
 - `RerunPinholeCameraPublisher` without an `Entity Path` uses the path of its camera, like
   `RerunCameraImagePublisher`, instead of `world/camera`. The Viewer then draws the image into the
   camera frustum. Set `Entity Path` to `world/camera` to keep the old path.

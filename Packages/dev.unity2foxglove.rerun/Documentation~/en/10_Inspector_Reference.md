@@ -26,7 +26,7 @@ The Inspector starts with the state of the recording. The settings follow in sec
 
 | Item | Meaning |
 | --- | --- |
-| Recording | `Off`, `Recording`, `Stopped` or `Failed`. |
+| RRD Recording | State of the `.rrd` file: `Off`, `Recording`, `Stopped` or `Failed`. It is `Off` when `Output Mode` is `LiveOnly`. |
 | Live | `Off`, or the state of the connection, for example `Launching Viewer` or `Connected`. |
 | Replay | `Opening`, `Paused`, `Playing` or `Failed`. Shown only while there is a replay. |
 | File | The current or last `.rrd` file. Point at it to see the full path. |
@@ -110,7 +110,7 @@ The Inspector of every publisher has the same order: the settings of the compone
 | --- | --- | --- |
 | Manager | Target `RerunManager`. | Leave empty to auto-detect one in the scene. |
 | Entity Path | Rerun entity path. | Leave empty to derive from the GameObject hierarchy where supported. |
-| Publish Rate Source | Follows the Manager's Default Publish Rate Hz, or uses the rate of this component. | Components added in the Editor follow the Manager. Components from older scenes, and components a script adds at runtime, use their own rate. In a script, set `PublishRateSource` to `UseManagerDefault` to follow the Manager. |
+| Publish Rate Source | Follows the Manager's Default Publish Rate Hz, or uses the rate of this component. | Components added in the Editor follow the Manager. Components a script adds at runtime use their own rate. In a script, set `PublishRateSource` to `UseManagerDefault` to follow the Manager. |
 | Publish Rate Hz | Publish cadence. | `0` or negative means every frame. Setting it from code selects Override Local. |
 | Publish On Enable | Starts publishing when enabled. | Disable for manual `PublishOnce()` workflows. |
 | Warn If Manager Missing | Logs a warning if no manager is found. | Useful while setting up scenes. |
@@ -125,7 +125,7 @@ Publisher Preflight shows manager resolution, entity path preview, publish caden
 | --- | --- | --- |
 | Rerun Text Log Publisher | Message, Level, Repeat, Append Frame Count | Publishes TextLog entries. If Repeat is false, it publishes once then stops. |
 | Rerun Scalar Publisher | Source, Constant Value, Target | Source includes FPS, delta times, frame count, transform position/rotation axes, and constant values. Target appears for transform-based sources. |
-| Rerun Transform Publisher | Target, Use Local Transform, Include Children | Publishes the target transform, or this GameObject's transform when empty. Preflight warns when publishers in one hierarchy move an object twice or when objects share an entity path. |
+| Rerun Transform Publisher | Target, Use Local Transform, Include Children | Publishes the target transform, or this GameObject's transform when empty. Preflight warns when two publishers write one object, when a local pose has no published parent, and when objects share an entity path. |
 | Rerun Box Publisher | Target, Size, Color | Publishes the object as a box together with its pose. |
 | Rerun System Info Publisher | None | Publishes frame rate and memory below `system`, at most five times per second. |
 | Rerun Camera Image Publisher | Camera, Width, Height, Format, JPEG Quality, Max Encoded Bytes | Captures a camera to JPEG or PNG and encodes in the background. Oversized frames can be dropped and logged. |

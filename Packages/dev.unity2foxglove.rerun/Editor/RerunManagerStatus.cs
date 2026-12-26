@@ -34,7 +34,7 @@ namespace Unity.RerunSDK.Editor
             CanOpenFolder = folder.Length > 0 && Directory.Exists(folder);
         }
 
-        /// <summary>Off, Recording, Stopped or Failed.</summary>
+        /// <summary>State of the .rrd file: Off, Recording, Stopped or Failed.</summary>
         internal string Recording { get; }
 
         /// <summary>Off, or the state of the live connection.</summary>

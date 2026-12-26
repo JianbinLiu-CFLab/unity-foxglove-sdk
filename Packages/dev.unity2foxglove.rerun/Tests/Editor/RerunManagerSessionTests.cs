@@ -52,18 +52,6 @@ namespace Unity.RerunSDK.Editor.Tests
             serialized => serialized.FindProperty("_recordingDirectory").stringValue = ScratchFolder);
 
         [Test]
-        public void OldOutputPathKeepsItsFolder()
-        {
-            var manager = CreateTestedManager(serialized =>
-                serialized.FindProperty("_outputPath").stringValue = "../build/RRD/robot_{TIMESTAMP}.rrd");
-
-            var migrated = new SerializedObject(manager);
-            Assert.AreEqual("../build/RRD", migrated.FindProperty("_recordingDirectory").stringValue);
-            Assert.AreEqual("robot", migrated.FindProperty("_recordingPrefix").stringValue);
-            Assert.AreEqual(string.Empty, migrated.FindProperty("_outputPath").stringValue);
-        }
-
-        [Test]
         public void NewManagerRecordsUnderTheProject()
         {
             var folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Recordings"));

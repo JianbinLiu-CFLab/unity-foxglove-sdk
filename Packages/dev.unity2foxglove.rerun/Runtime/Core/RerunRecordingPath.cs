@@ -7,12 +7,11 @@
 using System;
 using System.Globalization;
 using System.IO;
-using System.Linq;
 
 namespace Unity.RerunSDK.Core
 {
     /// <summary>
-    /// Names recordings the same way as Foxglove recordings and converts the single path of older scenes.
+    /// Names recordings the same way as Foxglove recordings.
     /// </summary>
     internal static class RerunRecordingPath
     {
@@ -20,8 +19,6 @@ namespace Unity.RerunSDK.Core
         internal const string DefaultPrefix = "unity_recording";
         internal const string PersistentToken = "{PERSISTENT}";
         internal const string TimestampToken = "{TIMESTAMP}";
-        private const string LegacyPersistentPath = PersistentToken + "/unity_recording.rrd";
-        private const string LegacyDefaultDirectory = "../build/RRD";
 
         /// <summary>
         /// Never throws for a wrong folder or prefix: opening the returned path fails and names the problem.
@@ -67,32 +64,5 @@ namespace Unity.RerunSDK.Core
         /// <summary>Opens a recording for reading. Other programs can still write to it or delete it.</summary>
         internal static FileStream OpenRead(string file)
             => new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-
-        /// <summary>
-        /// Splits an older output path into a folder and a prefix. Returns false when there is nothing to convert.
-        /// </summary>
-        internal static bool TryMigrate(string legacyPath, out string directory, out string prefix)
-        {
-            directory = prefix = string.Empty;
-            if (string.IsNullOrWhiteSpace(legacyPath))
-                return false;
-
-            var path = legacyPath.Trim().Replace('\\', '/');
-            var slash = path.LastIndexOf('/');
-            directory = slash < 0 ? "." : path.Substring(0, slash);
-            if (directory.Length == 0 || directory.EndsWith(":", StringComparison.Ordinal))
-                directory += "/";
-            if (path == LegacyPersistentPath)
-                directory = LegacyDefaultDirectory;
-
-            var name = path.Substring(slash + 1);
-            if (name.EndsWith(".rrd", StringComparison.OrdinalIgnoreCase))
-                name = name.Substring(0, name.Length - 4);
-            prefix = string.Join("_", name
-                .Split(new[] { TimestampToken }, StringSplitOptions.None)
-                .Select(part => part.Trim('_', '-', ' '))
-                .Where(part => part.Length > 0));
-            return true;
-        }
     }
 }

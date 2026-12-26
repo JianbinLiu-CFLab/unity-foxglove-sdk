@@ -158,13 +158,16 @@ public class RrdQueryTests
         Assert.Equal(new[] { "/a 3 Clear:is_recursive [true]", "/a/b 3 X:x [7]" }, RangeIn(file, 3, 3));
     }
 
-    /// <summary>The official library compares only the newest Clear of every path, in re_query/src/latest_at.rs.</summary>
     [Fact]
-    public void OnlyTheNewestClearOfAPathCounts()
+    public void ClearedValuesStayHiddenAfterAnotherClear()
     {
-        var file = FileOf(Chunk("/a/b", 1, 1, "X:x", 1), ClearChunk("/a", 2, 2, recursive: true), ClearChunk("/a", 3, 3, recursive: false));
+        var file = FileOf(
+            ChunkOf("/a", new ulong[] { 2, 3, 5 }, Frames(2, 3, 5), (ClearColumn, Flags(true, false, false))), ClearChunk("/a", 6, 6, recursive: false),
+            Chunk("/a/b", 1, 1, "X:x", 1), Chunk("/a/b", 4, 4, "X:x", 4));
+        Assert.Equal(new[] { "/a/b X:x [1] 1" }, LatestIn(file, 1));
         Assert.Equal(new[] { $"/a {ClearColumn} [true] 2" }, LatestIn(file, 2));
-        Assert.Equal(new[] { $"/a {ClearColumn} [false] 3", "/a/b X:x [1] 1" }, LatestIn(file, 3));
+        Assert.Equal(new[] { $"/a {ClearColumn} [false] 3" }, LatestIn(file, 3));
+        Assert.Equal(new[] { $"/a {ClearColumn} [false] 6", "/a/b X:x [4] 4" }, LatestIn(file, 6));
     }
 
     [Fact]
@@ -367,17 +370,49 @@ public class RrdQueryTests
         Assert.Equal(6, Assert.Single(EverythingOf(loader.ReadLatest(6, "frame"))).Time);
     }
 
-    [Fact]
-    public void ChunkWithoutItsListedTimelineIsDamaged()
+    [Theory]
+    [InlineData("frame")]
+    [InlineData("X:x")]
+    public void ChunkWithoutAListedColumnIsDamaged(string column)
     {
         var file = TenChunks();
         using var loader = LoaderOf(file);
         using (var reader = RrdIndexedReader.Open(new MemoryStream(file)))
         {
             var chunk = file.AsSpan((int)reader.Chunks[0].Offset, (int)reader.Chunks[0].Size);
-            for (var place = chunk.IndexOf("frame"u8); place >= 0; place = chunk.IndexOf("frame"u8)) chunk[place] = (byte)'g';
+            var name = System.Text.Encoding.UTF8.GetBytes(column);
+            for (var place = chunk.IndexOf(name); place >= 0; place = chunk.IndexOf(name)) chunk[place]++;
         }
-        Assert.Contains("frame", Assert.Throws<InvalidDataException>(() => loader.ReadRange(0, 99, "frame").Next()).Message);
+        Assert.Contains(column, Assert.Throws<InvalidDataException>(() => loader.ReadRange(0, 99, "frame").Next()).Message);
+        Assert.Contains(column, Assert.Throws<InvalidDataException>(() => loader.ReadLatest(1, "frame").Next()).Message);
+        Assert.Equal(5, Assert.Single(EverythingOf(loader.ReadLatest(5, "frame"))).Time);
+    }
+
+    /// <summary>Five chunks with about 8000 bytes each. All of them have a row at the end.</summary>
+    private static byte[] OverlappingChunks()
+        => FileOf(Enumerable.Range(1, 5).Select(i => ChunkOf("/a", new[] { (ulong)i, 100 + (ulong)i }, Frames(i, 99),
+            ($"X:{i}", Numbers(new double[1000], new double[] { i })))).ToArray());
+
+    [Fact]
+    public void ChunksThatOverlapAreLimited()
+    {
+        using var loader = RrdDataLoader.Open(new MemoryStream(OverlappingChunks()), new RrdReadOptions { MaximumOpenBytes = 30_000 });
+        var limits = new RrdQueryLimits { MaximumResults = 1 };
+        var query = loader.ReadRange(0, 99, "frame");
+        Assert.Equal(new long[] { 1, 2 }, new[] { query.Next(limits), query.Next(limits) }.Select(part => Assert.Single(part.Results).Time));
+        Assert.Contains("30000", Assert.Throws<RrdLimitException>(() => EverythingOf(query, limits)).Message);
+
+        // A shorter time or fewer columns need less.
+        Assert.Equal(new long[] { 1, 2 }, EverythingOf(loader.ReadRange(0, 2, "frame"), limits).Select(row => row.Time));
+        Assert.Equal(4, EverythingOf(loader.ReadRange(0, 99, "frame", columns: new[] { "X:1", "X:5" }), limits).Count);
+        Assert.Equal(5, EverythingOf(loader.ReadLatest(99, "frame"), limits).Count);
+    }
+
+    [Fact]
+    public void ChunksOneAfterTheOtherNeedNoMoreThanOne()
+    {
+        using var loader = RrdDataLoader.Open(new MemoryStream(TenChunks()), new RrdReadOptions { MaximumOpenBytes = 1 });
+        Assert.Equal(10, EverythingOf(loader.ReadRange(0, 99, "frame")).Count);
     }
 
     [Fact]
@@ -424,11 +459,12 @@ public class RrdQueryTests
     /// <summary>The same rules, written in the simplest way: look at every value of the file.</summary>
     private static IEnumerable<string> LatestBySimpleSearch(List<Cell> cells, long time)
     {
-        Cell? Latest(string entity, string column)
+        Cell? Latest(string entity, string column, bool onlyRecursive = false)
         {
             var all = cells.Where(cell => cell.Entity == entity && cell.Column == column).ToList();
-            return all.Where(cell => cell.Time == null).DefaultIfEmpty().MaxBy(cell => cell?.RowId)
-                ?? all.Where(cell => cell.Time <= time).MaxBy(cell => (cell.Time, cell.RowId));
+            var isStatic = all.Any(cell => cell.Time == null);
+            return all.Where(cell => (isStatic ? cell.Time == null : cell.Time <= time) && (!onlyRecursive || cell.Items == "[true]"))
+                .MaxBy(cell => (cell.Time, cell.RowId));
         }
 
         foreach (var (entity, column) in cells.Select(cell => (cell.Entity, cell.Column)).Distinct()
@@ -438,8 +474,7 @@ public class RrdQueryTests
             if (latest == null) continue;
             var clears = new[] { "/a", "/a/b", "/a/b/c" }
                 .Where(other => entity == other || entity.StartsWith(other + "/"))
-                .Select(other => Latest(other, ClearColumn))
-                .Where(clear => clear != null && (clear.Entity == entity || clear.Items == "[true]"));
+                .Select(other => Latest(other, ClearColumn, onlyRecursive: other != entity)).Where(clear => clear != null);
             if (column == ClearColumn || clears.All(clear => latest.Age.CompareTo(clear!.Age) > 0))
                 yield return $"{entity} {column} {latest.Items} {latest.Time?.ToString() ?? "static"}";
         }

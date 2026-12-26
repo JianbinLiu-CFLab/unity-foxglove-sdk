@@ -24,25 +24,33 @@ namespace Unity.RerunSDK.Unity
         private static readonly int ColorProperty = Shader.PropertyToID("_Color");
 
         private readonly List<Group> _groups;
+        private readonly Stack<MeshRenderer> _unused = new Stack<MeshRenderer>();
         private readonly MaterialPropertyBlock _look = new MaterialPropertyBlock();
         private GameObject _root;
         private Mesh _mesh;
         private Material _material;
-        private int _boxCount;
         private bool _hasWarned;
 
         internal RerunReplayBoxes(IEnumerable<int> entities) => _groups = entities.Select(entity => new Group(entity)).ToList();
 
         internal void Show(RrdReplayValues values, Pose[] poses)
         {
+            // The first entities get their boxes first. All groups give back boxes before the others take them.
+            var free = MaximumBoxes;
             foreach (var group in _groups)
             {
                 var shape = new Shape(values, group.Entity);
-                if (!shape.Equals(group.Shape))
-                {
-                    Build(group, shape);
-                    group.Shape = shape;
-                }
+                var count = Math.Min(shape.HalfSizes.Length / 3, free);
+                free -= count;
+                if (count < shape.HalfSizes.Length / 3) WarnOnce();
+                group.HasChanged = count != group.Count || !shape.Equals(group.Shape);
+                group.Shape = shape;
+                group.Count = count;
+                while (group.Boxes.Count > count) GiveBackLast(group.Boxes);
+            }
+            foreach (var group in _groups)
+            {
+                if (group.HasChanged) Build(group);
                 if (group.Parent != null) group.Parent.SetPositionAndRotation(poses[group.Entity].position, poses[group.Entity].rotation);
             }
         }
@@ -54,21 +62,30 @@ namespace Unity.RerunSDK.Unity
             Remove(_material);
         }
 
-        private void Build(Group group, Shape shape)
+        private void WarnOnce()
         {
-            var count = shape.HalfSizes.Length / 3;
-            while (group.Boxes.Count < count && _boxCount < MaximumBoxes) group.Boxes.Add(NewBox(group));
-            if (group.Boxes.Count < count && !_hasWarned)
-            {
-                _hasWarned = true;
-                Debug.LogWarning($"[Rerun] The replay shows only {MaximumBoxes} boxes. Open the recording in the Viewer to see all of them.");
-            }
+            if (_hasWarned) return;
+            _hasWarned = true;
+            Debug.LogWarning($"[Rerun] The replay shows only {MaximumBoxes} boxes. Open the recording in the Viewer to see all of them.");
+        }
+
+        private void GiveBackLast(List<MeshRenderer> boxes)
+        {
+            var box = boxes[boxes.Count - 1];
+            boxes.RemoveAt(boxes.Count - 1);
+            if (box == null) return;
+            box.gameObject.SetActive(false);
+            _unused.Push(box);
+        }
+
+        private void Build(Group group)
+        {
+            var shape = group.Shape;
+            while (group.Boxes.Count < group.Count) group.Boxes.Add(TakeBox(group));
             for (var i = 0; i < group.Boxes.Count; i++)
             {
                 var box = group.Boxes[i];
                 if (box == null) continue;
-                box.gameObject.SetActive(i < count);
-                if (i >= count) continue;
                 box.transform.localPosition = 3 * i + 3 > shape.Centers.Length ? Vector3.zero : RerunCoordinateConverter.ToUnityPosition(shape.Centers, i);
                 box.transform.localRotation = 4 * i + 4 > shape.Rotations.Length ? Quaternion.identity : RerunCoordinateConverter.ToUnityRotation(shape.Rotations, i);
                 box.transform.localScale = new Vector3(shape.HalfSizes[3 * i], shape.HalfSizes[3 * i + 1], shape.HalfSizes[3 * i + 2]);
@@ -78,7 +95,7 @@ namespace Unity.RerunSDK.Unity
             }
         }
 
-        private MeshRenderer NewBox(Group group)
+        private MeshRenderer TakeBox(Group group)
         {
             if (_root == null)
             {
@@ -92,7 +109,14 @@ namespace Unity.RerunSDK.Unity
                 group.Parent = new GameObject("Boxes").transform;
                 group.Parent.SetParent(_root.transform, false);
             }
-            _boxCount++;
+            while (_unused.Count > 0)
+            {
+                var unused = _unused.Pop();
+                if (unused == null) continue;
+                unused.transform.SetParent(group.Parent, false);
+                unused.gameObject.SetActive(true);
+                return unused;
+            }
             var box = new GameObject("Box", typeof(MeshFilter), typeof(MeshRenderer));
             box.transform.SetParent(group.Parent, false);
             box.GetComponent<MeshFilter>().sharedMesh = _mesh;
@@ -128,6 +152,10 @@ namespace Unity.RerunSDK.Unity
             internal List<MeshRenderer> Boxes { get; } = new List<MeshRenderer>();
             internal Transform Parent { get; set; }
             internal Shape Shape { get; set; }
+
+            /// <summary>The number of boxes that are shown.</summary>
+            internal int Count { get; set; }
+            internal bool HasChanged { get; set; }
         }
 
         /// <summary>The arrays change only when the recorded values change.</summary>

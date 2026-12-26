@@ -47,7 +47,7 @@ namespace Unity.RerunSDK.IO.Rrd
             var start = tail - (long)count * EntrySize;
             if (count > MaximumEntries || start < RrdConstants.StreamHeaderSize) throw new InvalidDataException("The index is damaged.");
 
-            var recordings = new List<(StoreId Store, List<RrdChunkEntry> Chunks)>();
+            var chunks = new List<(StoreId Store, RrdChunkEntry Chunk)>();
             var end = 0L;
             for (var position = start; position < tail; position += EntrySize)
             {
@@ -62,22 +62,59 @@ namespace Unity.RerunSDK.IO.Rrd
                     throw new InvalidDataException("The index has a wrong checksum.");
                 end = offset + size;
                 var footer = RrdMessageReader.Decode(offset, () => RrdFooter.Parser.ParseFrom(content));
-                recordings.AddRange(footer.Manifests.Where(manifest => manifest.StoreId?.Kind == StoreKind.Recording)
-                    .Select(manifest => (manifest.StoreId, ChunksOf(file, manifest, offset))));
+                foreach (var manifest in footer.Manifests)
+                {
+                    if (manifest.StoreId == null) throw RrdMessageReader.Damaged(offset);
+                    chunks.AddRange(ChunksOf(file, manifest, offset).Select(chunk => (manifest.StoreId, chunk)));
+                }
             }
             // In joined files, the last index only knows the chunks of the last file.
-            if (end != start) throw new InvalidDataException("The index does not describe the whole file.");
+            if (end != start) throw NotWhole();
+            chunks.Sort((one, other) => one.Chunk.Offset.CompareTo(other.Chunk.Offset));
+            CheckGaps(file, chunks.Select(item => item.Chunk), end);
 
-            recordings.RemoveAll(recording => recording.Chunks.Count == 0);
-            if (recordings.Count == 0) return new List<RrdChunkEntry>();
-            var first = recordings.OrderBy(recording => recording.Chunks[0].Offset).First();
-            foreach (var other in recordings.Where(recording => !recording.Store.Equals(first.Store)))
+            // Rerun 0.31.4 puts the chunks that follow a blueprint into the list of that blueprint, so the chunks are asked.
+            if (chunks.Any(item => !item.Store.Equals(chunks[0].Store)))
+                chunks = chunks.Select(item => (file.StoreOfChunk(item.Chunk.Offset, item.Chunk.Size), item.Chunk)).ToList();
+
+            var recordings = chunks.Where(item => item.Store.Kind == StoreKind.Recording).ToList();
+            foreach (var other in recordings.Where(item => !item.Store.Equals(recordings[0].Store)))
                 otherRecordings.Add(other.Store.RecordingId);
-            return recordings.Where(recording => recording.Store.Equals(first.Store)).SelectMany(recording => recording.Chunks)
-                .OrderBy(chunk => chunk.Offset).ToList();
+            return recordings.Where(item => item.Store.Equals(recordings[0].Store)).Select(item => item.Chunk).ToList();
         }
 
-        private static List<RrdChunkEntry> ChunksOf(RrdMessageReader file, RrdManifest manifest, long offset)
+        /// <summary>
+        /// Looks at the messages between the listed chunks, so a chunk that no list names is found without reading the
+        /// whole file.
+        /// </summary>
+        private static void CheckGaps(RrdMessageReader file, IEnumerable<RrdChunkEntry> chunks, long end)
+        {
+            var position = (long)RrdConstants.StreamHeaderSize;
+            foreach (var chunk in chunks)
+            {
+                if (chunk.Size > end - chunk.Offset) throw RrdMessageReader.Damaged(chunk.Offset);
+                SkipOtherMessages(file, position, chunk.Offset - RrdConstants.MessageHeaderSize);
+                position = chunk.Offset + chunk.Size;
+            }
+            SkipOtherMessages(file, position, end);
+        }
+
+        private static void SkipOtherMessages(RrdMessageReader file, long position, long end)
+        {
+            while (position < end)
+            {
+                var message = file.MessageAt(position);
+                if (message.Kind == RrdConstants.MsgKindArrowMsg) throw NotWhole();
+                if (message.Kind > RrdMessageReader.LastMessageKind || message.Size < 0 || message.Size > end - message.Offset)
+                    throw RrdMessageReader.Damaged(position);
+                position = message.Offset + message.Size;
+            }
+            if (position != end) throw RrdMessageReader.Damaged(position);
+        }
+
+        private static InvalidDataException NotWhole() => new InvalidDataException("The index does not describe the whole file.");
+
+        private static IEnumerable<RrdChunkEntry> ChunksOf(RrdMessageReader file, RrdManifest manifest, long offset)
         {
             if (manifest.Data == null) throw RrdMessageReader.Damaged(offset);
             var table = file.ReadTable(manifest.Data.Payload, manifest.Data.Compression, manifest.Data.UncompressedSize, offset, _ => { });
@@ -91,12 +128,11 @@ namespace Unity.RerunSDK.IO.Rrd
                 var sizes = table.Column<UInt64Array>("chunk_byte_size");
                 var components = IndexedComponent.AllOf(table);
                 return Enumerable.Range(0, table.RowCount).Select(i => new RrdChunkEntry(
-                    RrdMessageReader.PathWithSlash(paths.GetString(i)), ids[i],
+                    RrdMessageReader.PathOf(paths.GetString(i)), ids[i],
                     isStatic.GetValue(i)!.Value, checked((long)rows.GetValue(i)!.Value),
                     checked((long)offsets.GetValue(i)!.Value), checked((long)sizes.GetValue(i)!.Value),
                     components.Select(component => component.EntryAt(i, checked((long)rows.GetValue(i)!.Value)))
-                        .Where(entry => entry != null).Select(entry => entry!).ToArray()))
-                    .OrderBy(entry => entry.Offset).ToList();
+                        .Where(entry => entry != null).Select(entry => entry!).ToArray())).ToList();
             });
         }
 

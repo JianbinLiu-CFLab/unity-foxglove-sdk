@@ -155,6 +155,19 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void StopWaitsOnlyForItsOwnImages()
+        {
+            _recorder.StartRecording();
+            _images.PublishOnce();
+            var other = AsyncGPUReadback.Request(Track(new Texture2D(16, 16)));
+            var file = StopAndReadFile();
+
+            Assert.IsFalse(other.done);
+            other.WaitForCompletion();
+            Assert.AreEqual(1, PicturesIn(file, JpegStart, JpegEnd).Count);
+        }
+
+        [Test]
         public void ImageKeepsTheTimeOfItsCapture()
         {
             const long atCapture = 0x1122334455667788;

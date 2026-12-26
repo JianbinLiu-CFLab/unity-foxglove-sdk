@@ -26,11 +26,14 @@ namespace Unity.RerunSDK.IO.Rrd
     }
 
     /// <summary>
-    /// The latest value of every column. Apply changes in the order of their time.
+    /// The latest value of every column. Apply changes in the order of their time. Clears can come in any order.
     /// </summary>
     internal sealed class RrdReplayValues
     {
-        private const int ColumnCount = 7;
+        private const int ColumnCount = 8;
+
+        /// <summary>The latest Clear that also clears the entities below.</summary>
+        private const RrdReplayColumn RecursiveClear = RrdReplayColumn.Clear + 1;
 
         private readonly IReadOnlyList<RrdReplayEntity> _entities;
         private readonly RrdReplayChange[] _latest;
@@ -41,7 +44,15 @@ namespace Unity.RerunSDK.IO.Rrd
             _latest = new RrdReplayChange[entities.Count * ColumnCount];
         }
 
-        internal void Apply(in RrdReplayChange change) => _latest[change.Entity * ColumnCount + (int)change.Column] = change;
+        internal void Apply(in RrdReplayChange change)
+        {
+            if (change.Column != RrdReplayColumn.Clear) LatestOf(change.Entity, change.Column) = change;
+            else
+            {
+                KeepNewest(ref LatestOf(change.Entity, RrdReplayColumn.Clear), change);
+                if (change.Numbers[0] != 0) KeepNewest(ref LatestOf(change.Entity, RecursiveClear), change);
+            }
+        }
 
         internal void Reset() => Array.Clear(_latest, 0, _latest.Length);
 
@@ -55,13 +66,18 @@ namespace Unity.RerunSDK.IO.Rrd
             if (latest.Numbers == null) return Array.Empty<float>();
             for (var other = entity; other >= 0; other = _entities[other].Parent)
             {
-                var clear = LatestOf(other, RrdReplayColumn.Clear);
-                if (clear.Numbers != null && (other == entity || clear.Numbers[0] != 0) && clear.Age.CompareTo(latest.Age) >= 0)
+                var clear = LatestOf(other, other == entity ? RrdReplayColumn.Clear : RecursiveClear);
+                if (clear.Numbers != null && clear.Age.CompareTo(latest.Age) >= 0)
                     return Array.Empty<float>();
             }
             return latest.Numbers;
         }
 
-        private RrdReplayChange LatestOf(int entity, RrdReplayColumn column) => _latest[entity * ColumnCount + (int)column];
+        private static void KeepNewest(ref RrdReplayChange latest, in RrdReplayChange change)
+        {
+            if (latest.Numbers == null || change.Age.CompareTo(latest.Age) > 0) latest = change;
+        }
+
+        private ref RrdReplayChange LatestOf(int entity, RrdReplayColumn column) => ref _latest[entity * ColumnCount + (int)column];
     }
 }

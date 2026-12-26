@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Transport;
+using Unity.RerunSDK.Transport.Grpc;
 using Unity.RerunSDK.Unity;
 using UnityEditor;
 using UnityEngine;
@@ -24,7 +25,8 @@ namespace Unity.RerunSDK.Editor
     {
         // Shared by all Inspectors, so that selecting another object does not lose a running start.
         private static Task<string> _openingViewer;
-        private static UnityEngine.Object _openedFor;
+        private static RerunManager _openedFor;
+        private static (RerunGrpcEndpoint, string Path, bool Attach, string Certificate) _openedWith;
         private static readonly CancellationTokenSource BeforeReload = new CancellationTokenSource();
 
         static RerunManagerEditor()
@@ -37,7 +39,7 @@ namespace Unity.RerunSDK.Editor
         private string _note = string.Empty;
         private bool _openingShown;
 
-        private static bool IsOpeningViewer => _openingViewer != null && !_openingViewer.IsCompleted;
+        internal static bool IsOpeningViewer => _openingViewer != null && !_openingViewer.IsCompleted;
 
         /// <summary>
         /// Requests repainting while status values are changing.
@@ -59,9 +61,7 @@ namespace Unity.RerunSDK.Editor
             EditorGUILayout.Space();
             RerunInspectorGui.DrawManagerPreflight(serializedObject, manager);
             DrawSections(manager);
-            // The answer of the Viewer belongs to the settings that were used to open it.
-            if (serializedObject.ApplyModifiedProperties() && !IsOpeningViewer)
-                _openedFor = null;
+            serializedObject.ApplyModifiedProperties();
         }
 
         private void ReadStatus(RerunManager manager)
@@ -69,10 +69,7 @@ namespace Unity.RerunSDK.Editor
             _status = RerunManagerStatus.From(manager, serializedObject);
             _openingShown = IsOpeningViewer;
             ReadReplay(manager);
-            _note = !_status.CanOpenViewer ? _status.ViewerHint
-                : _openedFor == manager && _openingViewer.Status == TaskStatus.RanToCompletion
-                    ? _openingViewer.Result
-                    : string.Empty;
+            _note = _status.CanOpenViewer ? ViewerAnswer(manager) : _status.ViewerHint;
         }
 
         private void DrawStatus(RerunManager manager)
@@ -81,7 +78,7 @@ namespace Unity.RerunSDK.Editor
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 EditorGUILayout.LabelField("Status Summary", EditorStyles.boldLabel);
-                EditorGUILayout.LabelField("Recording", status.Recording);
+                EditorGUILayout.LabelField("RRD Recording", status.Recording);
                 EditorGUILayout.LabelField("Live", status.Live);
                 if (status.Replay != RerunReplayState.Off)
                     EditorGUILayout.LabelField("Replay", status.Replay.ToString());
@@ -96,7 +93,10 @@ namespace Unity.RerunSDK.Editor
                     using (new EditorGUI.DisabledScope(!status.CanOpenViewer || _openingShown))
                     {
                         if (GUILayout.Button(_openingShown ? "Opening Rerun Viewer..." : "Open Rerun Viewer"))
+                        {
+                            serializedObject.ApplyModifiedProperties();
                             OpenViewer(manager);
+                        }
                     }
                     using (new EditorGUI.DisabledScope(!status.CanOpenFolder))
                     {
@@ -119,12 +119,25 @@ namespace Unity.RerunSDK.Editor
                 EditorUtility.OpenWithDefaultApp(status.Folder);
         }
 
-        private void OpenViewer(RerunManager manager)
+        internal static void OpenViewer(RerunManager manager, RerunViewerLauncher launcher = null)
         {
-            serializedObject.ApplyModifiedProperties();
-            _openingViewer = OpenViewerAsync(manager.CreateViewerRequest(openedByUser: true), BeforeReload.Token);
+            var request = manager.CreateViewerRequest(openedByUser: true);
             _openedFor = manager;
+            _openedWith = SettingsOf(request);
+            _openingViewer = OpenViewerAsync(request, BeforeReload.Token, launcher);
         }
+
+        /// <summary>
+        /// Returns what the Viewer answered. The answer belongs to the Manager and the settings that were used to open it.
+        /// </summary>
+        internal static string ViewerAnswer(RerunManager manager)
+            => _openedFor == manager && _openingViewer.Status == TaskStatus.RanToCompletion
+                && _openedWith.Equals(SettingsOf(manager.CreateViewerRequest(openedByUser: true)))
+                    ? _openingViewer.Result
+                    : string.Empty;
+
+        private static (RerunGrpcEndpoint, string, bool, string) SettingsOf(RerunViewerRequest request)
+            => (request.Endpoint, request.ExecutablePath, request.AllowAttach, request.ExpectedServerCertSha256);
 
         /// <summary>
         /// Starts or finds the Viewer in the background and returns the text for the Inspector.

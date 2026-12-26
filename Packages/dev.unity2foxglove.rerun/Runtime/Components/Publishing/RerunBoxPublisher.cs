@@ -50,7 +50,7 @@ namespace Unity.RerunSDK.Unity.Publishers
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
             var target = PosedObject;
-            RerunPublishedPoses.WriteIfMissing(manager, entityPath, target);
+            manager.Poses.WriteIfMissing(entityPath, target);
             manager.LogBox3D(entityPath, Vector3.zero, Vector3.Scale(_size, target.lossyScale) * 0.5f,
                 Quaternion.identity, _color);
         }

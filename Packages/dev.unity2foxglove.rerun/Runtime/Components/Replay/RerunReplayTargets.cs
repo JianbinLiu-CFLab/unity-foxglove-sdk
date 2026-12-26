@@ -58,20 +58,11 @@ namespace Unity.RerunSDK.Unity
         }
 
         /// <summary>The path as the reader returns it.</summary>
-        internal static string PathOf(string entityPath) => RrdMessageReader.PathWithSlash(entityPath ?? "");
+        internal static string PathOf(string entityPath) => RrdMessageReader.PathOf(entityPath ?? "");
 
         /// <summary>Returns null if the object has a name that gives no path. Such a component cannot publish.</summary>
         internal static string PathOf(RerunPublisherBase publisher)
-        {
-            try
-            {
-                return PathOf(publisher.ResolveEntityPath());
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-        }
+            => publisher.CanonicalEntityPath() is string path ? "/" + path : null;
 
         private static T[] FindAll<T>() where T : Component
             => UnityEngine.Object.FindObjectsByType<T>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID);
