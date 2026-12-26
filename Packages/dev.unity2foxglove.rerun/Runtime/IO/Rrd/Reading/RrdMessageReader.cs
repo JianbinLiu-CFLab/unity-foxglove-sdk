@@ -198,7 +198,7 @@ namespace Unity.RerunSDK.IO.Rrd
                     case "index":
                         timelines.Add(TimesOf(column.MetadataOf("rerun:index_name") ?? column.Name, column.Values!));
                         break;
-                    case "data" when column.Values == null:
+                    case "data" when !(column.Values is ListArray):
                         unsupported.Add(column.Name);
                         break;
                     case "data":

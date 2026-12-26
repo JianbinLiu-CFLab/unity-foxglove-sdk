@@ -114,9 +114,10 @@ namespace Unity.RerunSDK.IO.Rrd
                 {
                     // The names end with :start, :end, :num_rows or :has_static_data.
                     var parts = timeline.ToDictionary(column => column.Name.Substring(column.Name.LastIndexOf(':') + 1));
+                    if (timeline.Key == null) throw new InvalidDataException("A column of the index has no timeline.");
                     if (timeline.Key == "rerun:static") _isStatic = (BooleanArray)parts["has_static_data"].Values!;
                     else
-                        _timelines.Add((timeline.Key!, RrdMessageReader.KindOf(timeline.Key!, parts["start"].Values!),
+                        _timelines.Add((timeline.Key, RrdMessageReader.KindOf(timeline.Key, parts["start"].Values!),
                             (PrimitiveArray<long>)parts["start"].Values!, (PrimitiveArray<long>)parts["end"].Values!,
                             (UInt64Array)parts["num_rows"].Values!));
                 }

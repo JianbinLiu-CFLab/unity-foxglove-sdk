@@ -46,26 +46,51 @@ public class RrdForgedFileTests
     [Fact]
     public void OneRecordingCanHaveSeveralLists()
     {
-        var file = ThreeScalars();
+        var newFile = WithIndex(ThreeScalars(), index =>
+        {
+            var whole = Assert.Single(index.Manifests);
+            index.Manifests.Clear();
+            index.Manifests.Add(RowsOf(whole, 1, 2));
+            index.Manifests.Add(RowsOf(whole, 0, 1));
+        });
+
+        using var reader = RrdIndexedReader.Open(new MemoryStream(newFile), new RrdReadOptions { Strict = true });
+        Assert.True(reader.HasIndex);
+        Assert.Equal(new[] { "/a", "/b", "/c" }, reader.Chunks.Select(chunk => reader.Read(chunk).EntityPath));
+    }
+
+    [Fact]
+    public void IndexColumnsNeedATimeline()
+    {
+        var newFile = WithIndex(ThreeScalars(), index =>
+        {
+            var table = index.Manifests[0].Data.Payload.ToByteArray();
+            for (var place = table.AsSpan().IndexOf("rerun:index\0"u8); place >= 0; place = table.AsSpan().IndexOf("rerun:index\0"u8))
+                table[place] = (byte)'R';
+            index.Manifests[0].Data.Payload = ByteString.CopyFrom(table);
+        });
+
+        using var reader = RrdIndexedReader.Open(new MemoryStream(newFile));
+        Assert.False(reader.HasIndex);
+        Assert.Contains("damaged", Assert.Single(reader.Warnings));
+        Assert.All(reader.Chunks, chunk => Assert.NotNull(Assert.Single(chunk.Columns).TimesOn("frame")));
+    }
+
+    /// <summary>Changes the index and corrects its size and checksum.</summary>
+    private static byte[] WithIndex(byte[] file, Action<RrdFooter> change)
+    {
         var entry = file.AsSpan(IndexEntryOf(file), RrdFileIndex.EntrySize);
         var (offset, size) = ((int)BinaryPrimitives.ReadInt64LittleEndian(entry), (int)BinaryPrimitives.ReadInt64LittleEndian(entry[8..]));
         var index = RrdFooter.Parser.ParseFrom(file, offset, size);
-        var whole = Assert.Single(index.Manifests);
-        index.Manifests.Clear();
-        index.Manifests.Add(RowsOf(whole, 1, 2));
-        index.Manifests.Add(RowsOf(whole, 0, 1));
+        change(index);
 
         var content = index.ToByteArray();
         var newEntry = new byte[RrdFileIndex.EntrySize];
         BinaryPrimitives.WriteInt64LittleEndian(newEntry, offset);
         BinaryPrimitives.WriteInt64LittleEndian(newEntry.AsSpan(8), content.Length);
         BinaryPrimitives.WriteUInt32LittleEndian(newEntry.AsSpan(16), XxHash32.Compute(content, RrdConstants.StreamFooterCrcSeed));
-        var newFile = file.Take(offset - 8).Concat(BitConverter.GetBytes((ulong)content.Length)).Concat(content).Concat(newEntry)
+        return file.Take(offset - 8).Concat(BitConverter.GetBytes((ulong)content.Length)).Concat(content).Concat(newEntry)
             .Concat(file.Skip(file.Length - RrdConstants.StreamFooterStaticPartSize)).ToArray();
-
-        using var reader = RrdIndexedReader.Open(new MemoryStream(newFile), new RrdReadOptions { Strict = true });
-        Assert.True(reader.HasIndex);
-        Assert.Equal(new[] { "/a", "/b", "/c" }, reader.Chunks.Select(chunk => reader.Read(chunk).EntityPath));
     }
 
     private static RrdManifest RowsOf(RrdManifest manifest, int first, int count)
