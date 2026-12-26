@@ -267,18 +267,18 @@ namespace Unity.FoxgloveSDK.Editor
             => "{\n"
                + "  \"name\": \"" + FoxRunRos2InterfaceIdentity.UnityPackageId + "\",\n"
                + "  \"version\": \"" + UnityPackageVersion + "\",\n"
-               + "  \"displayName\": \"Unity2Foxglove FoxRun ROS2 Interfaces\",\n"
+               + "  \"displayName\": \"Terun ROS2 Interfaces\",\n"
                + "  \"license\": \"Apache-2.0\",\n"
                + "  \"description\": \""
                + (sampleMetadata
-                   ? "Phase181 sample source-only ROS2 interface package generated from FoxRun custom DTO contracts; applications must generate their own interface package."
-                   : "Deterministic source-only ROS2 interface package generated from FoxRun custom DTO contracts.")
+                   ? "Phase181 sample source-only ROS2 interface package generated from Terun custom DTO contracts; applications must generate their own interface package."
+                   : "Deterministic source-only ROS2 interface package generated from Terun custom DTO contracts.")
                + "\",\n"
                + "  \"unity\": \"6000.0\"\n"
                + "}\n";
 
         private static string RenderReadme(string rosPackageName, bool sampleMetadata)
-            => "# Unity2Foxglove FoxRun ROS2 Interfaces\n\n"
+            => "# Terun ROS2 Interfaces\n\n"
                + (sampleMetadata
                    ? "This is the generated Phase181 sample source-only interface package for the checked-in sample and acceptance fixtures. Applications must generate their own interface package from their DTO contracts."
                    : "This is a source-only static interface package.")
@@ -300,7 +300,7 @@ namespace Unity.FoxgloveSDK.Editor
                + "<package format=\"3\">\n"
                + "  <name>" + rosPackageName + "</name>\n"
                + "  <version>" + RosPackageVersion + "</version>\n"
-               + "  <description>Static FoxRun custom DTO ROS2 interfaces.</description>\n"
+               + "  <description>Static Terun custom DTO ROS2 interfaces.</description>\n"
                + "  <maintainer email=\"opensource@unity2foxglove.dev\">Unity2Foxglove</maintainer>\n"
                + "  <license>Apache-2.0</license>\n"
                + "  <buildtool_depend>ament_cmake</buildtool_depend>\n"

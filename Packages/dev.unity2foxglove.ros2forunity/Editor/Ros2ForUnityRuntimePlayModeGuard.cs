@@ -207,7 +207,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             else
             {
                 Debug.LogError(
-                    "Unity2Foxglove FoxRun custom ROS2 typesupport was switched to "
+                    "Terun custom ROS2 typesupport was switched to "
                     + customTypesupportPackage
                     + " in this Unity Editor process. Restart Unity before entering Play Mode so stale custom native typesupport DLLs are unloaded.");
             }

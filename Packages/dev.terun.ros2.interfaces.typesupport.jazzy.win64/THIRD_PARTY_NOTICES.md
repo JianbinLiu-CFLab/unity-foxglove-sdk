@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This add-on redistributes generated ROSIDL C#/native custom-message support built from the locked Unity2Foxglove FoxRun interface package through ros2cs and ROS2 For Unity. The selected base runtime package owns the ROS2/RMW runtime closure and its full notices.
+This add-on redistributes generated ROSIDL C#/native custom-message support built from the locked Terun interface package through ros2cs and ROS2 For Unity. The selected base runtime package owns the ROS2/RMW runtime closure and its full notices.
 
 The repository-wide third-party notice is included below for license continuity.
 

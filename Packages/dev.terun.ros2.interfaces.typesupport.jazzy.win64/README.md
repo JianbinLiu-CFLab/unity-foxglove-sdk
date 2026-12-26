@@ -1,3 +1,3 @@
-# Unity2Foxglove FoxRun Custom ROS2 Typesupport - Jazzy Win64
+# Terun Custom ROS2 Typesupport - Jazzy Win64
 
 This generated Phase181 sample add-on carries the validated custom-message closure for the locked `dev.terun.ros2.interfaces` source package. It must be selected with its exact matching ROS2 For Unity runtime; applications must generate their own interface and typesupport packages.

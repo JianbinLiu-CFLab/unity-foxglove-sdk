@@ -75,7 +75,7 @@ def _write_candidate_texts(package_root: Path, repo_root: Path, distro: str) -> 
     _write_canonical_license(license_source, package_root / "LICENSE")
     _write_utf8_lf(
         package_root / "README.md",
-        "# Unity2Foxglove FoxRun Custom ROS2 Typesupport - " + distro.title() + " Win64\n\n"
+        "# Terun Custom ROS2 Typesupport - " + distro.title() + " Win64\n\n"
         "This generated Phase181 sample add-on carries the validated custom-message closure for the locked "
         "`dev.terun.ros2.interfaces` source package. It must be selected "
         "with its exact matching ROS2 For Unity runtime; applications must generate their own interface and typesupport packages.\n",
@@ -84,7 +84,7 @@ def _write_candidate_texts(package_root: Path, repo_root: Path, distro: str) -> 
         package_root / "THIRD_PARTY_NOTICES.md",
         "# Third-Party Notices\n\n"
         "This add-on redistributes generated ROSIDL C#/native custom-message support built "
-        "from the locked Unity2Foxglove FoxRun interface package through ros2cs and ROS2 For Unity. "
+        "from the locked Terun interface package through ros2cs and ROS2 For Unity. "
         "The selected base runtime package owns the ROS2/RMW runtime closure and its full notices.\n\n"
         "The repository-wide third-party notice is included below for license continuity.\n\n"
         + notice_source.read_text(encoding="utf-8"),
@@ -110,7 +110,7 @@ def _package_metadata(request: CandidateBuildRequest, package_root: Path) -> Non
     payload["description"] = (
         "Generated Phase181 sample "
         + request.distro.title()
-        + " Win64 custom ROS2 typesupport add-on for the locked Unity2Foxglove FoxRun interface package; applications must generate their own add-on."
+        + " Win64 custom ROS2 typesupport add-on for the locked Terun interface package; applications must generate their own add-on."
     )
     package_root.mkdir(parents=True, exist_ok=True)
     _write_utf8_lf(package_root / "package.json", json.dumps(payload, sort_keys=True, indent=2) + "\n")

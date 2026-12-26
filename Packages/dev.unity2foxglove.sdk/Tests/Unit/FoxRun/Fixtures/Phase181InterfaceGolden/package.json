@@ -1,8 +1,8 @@
 {
   "name": "dev.terun.ros2.interfaces",
   "version": "0.1.0-preview.1",
-  "displayName": "Unity2Foxglove FoxRun ROS2 Interfaces",
+  "displayName": "Terun ROS2 Interfaces",
   "license": "Apache-2.0",
-  "description": "Phase181 sample source-only ROS2 interface package generated from FoxRun custom DTO contracts; applications must generate their own interface package.",
+  "description": "Phase181 sample source-only ROS2 interface package generated from Terun custom DTO contracts; applications must generate their own interface package.",
   "unity": "6000.0"
 }
