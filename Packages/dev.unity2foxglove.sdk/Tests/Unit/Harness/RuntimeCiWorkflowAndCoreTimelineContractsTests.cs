@@ -161,7 +161,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.False(
                     root.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
                         lit.IsKind(SyntaxKind.StringLiteralExpression)
-                        && retiredFlags.Contains(lit.Token.ValueText)),
+                        && retiredFlags.Contains(lit.Token.ValueText))
+                    || root.DescendantNodes().OfType<InterpolatedStringTextSyntax>().Any(text =>
+                        retiredFlags.Any(flag => text.TextToken.ValueText.IndexOf(flag, StringComparison.Ordinal) >= 0)),
                     "Program.cs must remain detached from superseded --phase101..--phase104 flags.");
             }
 
@@ -289,13 +291,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var scope in scopes)
             {
-                foreach (var id in scope.DescendantNodesAndSelf().OfType<SimpleNameSyntax>())
+                foreach (var idToken in scope.DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken)))
                 {
                     foreach (var token in forbiddenTokens)
                     {
                         Assert.False(
-                            id.Identifier.ValueText.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0,
-                            contextName + " must not reference forbidden identifier token '" + token + "': " + id.Identifier.ValueText);
+                            idToken.ValueText.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0,
+                            contextName + " must not declare or reference forbidden identifier token '" + token + "': " + idToken.ValueText);
                     }
                 }
                 foreach (var lit in scope.DescendantNodesAndSelf().OfType<LiteralExpressionSyntax>())
@@ -307,6 +309,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         Assert.False(
                             lit.Token.ValueText.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0,
                             contextName + " must not embed forbidden string token '" + token + "'.");
+                    }
+                }
+                foreach (var text in scope.DescendantNodesAndSelf().OfType<InterpolatedStringTextSyntax>())
+                {
+                    foreach (var token in forbiddenTokens)
+                    {
+                        Assert.False(
+                            text.TextToken.ValueText.IndexOf(token, StringComparison.OrdinalIgnoreCase) >= 0,
+                            contextName + " must not embed forbidden interpolated string token '" + token + "'.");
                     }
                 }
             }
