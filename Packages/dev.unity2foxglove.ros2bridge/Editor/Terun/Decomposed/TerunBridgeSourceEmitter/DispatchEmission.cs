@@ -95,11 +95,11 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
                     sb.AppendLine(
                         $"{pad}                    new global::Unity.FoxgloveSDK.Components.TerunDeliveryPolicy(");
                     sb.AppendLine(
-                        $"{pad}                        global::Unity.FoxgloveSDK.Components.{ReliabilityLiteral(member.Reliability)},");
+                        $"{pad}                        global::Terun.{ReliabilityLiteral(member.Reliability)},");
                     sb.AppendLine(
-                        $"{pad}                        global::Unity.FoxgloveSDK.Components.{DurabilityLiteral(member.Durability)},");
+                        $"{pad}                        global::Terun.{DurabilityLiteral(member.Durability)},");
                     sb.AppendLine(
-                        $"{pad}                        global::Unity.FoxgloveSDK.Components.{HistoryLiteral(member.History)},");
+                        $"{pad}                        global::Terun.{HistoryLiteral(member.History)},");
                     sb.AppendLine(
                         $"{pad}                        {member.Depth}),");
                     sb.AppendLine($"{pad}                    \"cdr\",");
@@ -132,11 +132,11 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
                 sb.AppendLine(
                     $"{pad}                    new global::Unity.FoxgloveSDK.Components.TerunDeliveryPolicy(");
                 sb.AppendLine(
-                    $"{pad}                        global::Unity.FoxgloveSDK.Components.{ReliabilityLiteral(member.Reliability)},");
+                    $"{pad}                        global::Terun.{ReliabilityLiteral(member.Reliability)},");
                 sb.AppendLine(
-                    $"{pad}                        global::Unity.FoxgloveSDK.Components.{DurabilityLiteral(member.Durability)},");
+                    $"{pad}                        global::Terun.{DurabilityLiteral(member.Durability)},");
                 sb.AppendLine(
-                    $"{pad}                        global::Unity.FoxgloveSDK.Components.{HistoryLiteral(member.History)},");
+                    $"{pad}                        global::Terun.{HistoryLiteral(member.History)},");
                 sb.AppendLine(
                     $"{pad}                        {member.Depth}),");
                 sb.AppendLine($"{pad}                    \"cdr\",");
@@ -297,11 +297,11 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
                 sb.AppendLine(
                     $"{pad}                    new global::Unity.FoxgloveSDK.Components.TerunDeliveryPolicy(");
                 sb.AppendLine(
-                    $"{pad}                        global::Unity.FoxgloveSDK.Components.{ReliabilityLiteral(member.Reliability)},");
+                    $"{pad}                        global::Terun.{ReliabilityLiteral(member.Reliability)},");
                 sb.AppendLine(
-                    $"{pad}                        global::Unity.FoxgloveSDK.Components.{DurabilityLiteral(member.Durability)},");
+                    $"{pad}                        global::Terun.{DurabilityLiteral(member.Durability)},");
                 sb.AppendLine(
-                    $"{pad}                        global::Unity.FoxgloveSDK.Components.{HistoryLiteral(member.History)},");
+                    $"{pad}                        global::Terun.{HistoryLiteral(member.History)},");
                 sb.AppendLine(
                     $"{pad}                        {member.Depth}),");
                 sb.AppendLine(binding.IsStandard

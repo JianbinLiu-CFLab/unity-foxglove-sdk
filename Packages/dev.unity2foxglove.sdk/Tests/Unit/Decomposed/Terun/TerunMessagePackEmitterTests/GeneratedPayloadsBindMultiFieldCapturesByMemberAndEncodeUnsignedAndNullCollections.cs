@@ -279,6 +279,7 @@ namespace Phase190
         }
 
         private const string GeneratedPublishInterfaces = @"
+using Terun;
 namespace Unity.FoxgloveSDK.Components
 {
     public interface IFoxgloveLogSource

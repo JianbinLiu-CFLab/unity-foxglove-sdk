@@ -41,6 +41,8 @@ ROS2_RULES = (
     (rb"Unity\.FoxgloveSDK\.Tests\.FoxRun\.Fixtures", b"Unity.FoxgloveSDK.Tests.Terun.Fixtures"),
     (rb"Phase181State48D288ED82F1", b"Phase181State295C529AC988"),
     (rb"Phase181NestedState3281D0E21244", b"Phase181NestedState52A71D0FF7A2"),
+    (rb"04c0e0d39b4c108bdb86e242f44215e394f5f56175e18a8ab60c682987e8b422",
+     b"9179004722e5fae15e1f2fd2cc463eb47f3d5d4c4136e82803a0f12e8e926785"),
     (rb"state48_d288_ed82_f1", b"state295_c529_ac988"),
     (rb"state3281_d0_e21244", b"state52_a71_d0_ff7_a2"),
     # The identity of the sample type holds the length of every name.
@@ -92,8 +94,9 @@ IMPORT = re.compile(rb"^(.*?)(using )(?=Unity\.FoxgloveSDK\.Components;(\r?\n)?)
 # Published history keeps the old name, and so does the code that knows both names.
 # These files still move with their folder.
 KEEP_TEXT = re.compile(
-    r"(^|/)CHANGELOG\.md$|^PAPER\.md$|^CITATION\.cff$|^docs/releases/|^docs/research-|^ROADMAP\.md$"
+    r"(^|/)CHANGELOG\.md$|^PAPER\.md$|^CITATION\.cff$|^docs/releases/|^docs/research-workstream-g-closure\.md$"
     r"|^Scripts/migration/|/OldNames/|/(TerunOldNames|TerunContractIdentity)\.cs$"
+    r"|/Tools~/foxrun_to_terun\.py$|/Documentation~/[a-z]+/16_[^/]*FoxRun[^/]*\.md$"
 )
 
 

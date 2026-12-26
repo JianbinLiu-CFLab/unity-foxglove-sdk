@@ -192,7 +192,6 @@ namespace Unity.FoxgloveSDK.Tests
                 : new List<string>();
             var expectedTopLevelEditorFiles = new[]
             {
-                OptionalPackage + "/Editor/TerunRos2CustomTypesupportInspector.cs",
                 OptionalPackage + "/Editor/Phase181Ros2RuntimeBatchSelection.cs",
                 OptionalPackage + "/Editor/Ros2ForUnityCustomTypesupportDiscovery.cs",
                 OptionalPackage + "/Editor/Ros2ForUnityCustomTypesupportPreflight.cs",
@@ -209,6 +208,7 @@ namespace Unity.FoxgloveSDK.Tests
                 OptionalPackage + "/Editor/Ros2ForUnityRuntimeSelection.cs",
                 OptionalPackage + "/Editor/Ros2ForUnityRuntimeSelectorInspector.cs",
                 OptionalPackage + "/Editor/Ros2ForUnityZenohRouterSettings.cs",
+                OptionalPackage + "/Editor/TerunRos2CustomTypesupportInspector.cs",
                 OptionalPackage + "/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef"
             };
             var editorDirectory = OptionalPackage + "/Editor";
