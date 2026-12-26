@@ -34,7 +34,7 @@ try:
         _first_missing_live_assertion,
         _helper_signatures_at_head,
         _helper_signatures_at_revision,
-        _apply_ratchet_replacements,
+        _apply_ratchet_replacements, _dynamic_zero_row_failures,
         _load_ratchet_approvals,
         _ratchet_change_tokens,
         _ratchet_counts,
@@ -60,7 +60,7 @@ except ImportError:
         _first_missing_live_assertion,
         _helper_signatures_at_head,
         _helper_signatures_at_revision,
-        _apply_ratchet_replacements,
+        _apply_ratchet_replacements, _dynamic_zero_row_failures,
         _load_ratchet_approvals,
         _ratchet_change_tokens,
         _ratchet_counts,
@@ -753,7 +753,35 @@ def _verify_count_ratchet(
             f"SOURCE_TEXT_RATCHET_UNRESOLVED_INCREASE base={base_unresolved} head={head_unresolved}"
         )
 
-    approvals, approval_errors = _load_ratchet_approvals(root, revision)
+    for key in sorted(set(base_tokens) | set(head_tokens)):
+        if base_tokens.get(key, Counter()) != head_tokens.get(key, Counter()):
+            message = f"SOURCE_TEXT_RATCHET_CHANGED file={key[0]} flag={key[1]} class={key[2]}"
+            changed.append(message)
+            if key[2] in {"A", "B", "C"} and base_counts[key] > 0 and head_counts[key] > 0:
+                failures.append(
+                    f"SOURCE_TEXT_RATCHET_ASSERTION_CHANGED file={key[0]} "
+                    f"flag={key[1]} class={key[2]}"
+                )
+
+    for key in sorted(set(base_semantics) | set(head_semantics)):
+        if key[2] not in {"A", "B", "C"} or base_counts[key] != head_counts[key]:
+            continue
+        if base_semantics.get(key, Counter()) == head_semantics.get(key, Counter()):
+            continue
+        message = (
+            f"SOURCE_TEXT_RATCHET_ASSERTION_CHANGED file={key[0]} "
+            f"flag={key[1]} class={key[2]}"
+        )
+        if message not in failures:
+            failures.append(message)
+
+    behavior_migrated: set[tuple[str, str, str]] = set()
+    approval_errors = _apply_ratchet_replacements(
+        root, revision, failures, (base_tokens, base_semantics), (head_tokens, head_semantics),
+        base_rows, rows, behavior_migrated=behavior_migrated,
+    )
+    approvals, legacy_approval_errors = _load_ratchet_approvals(root, revision)
+    approval_errors.extend(legacy_approval_errors)
     approval_map = {
         (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), str(entry["class"]).strip()): entry
         for entry in approvals
@@ -775,39 +803,12 @@ def _verify_count_ratchet(
                 f"SOURCE_TEXT_RATCHET_APPROVED class={row_class} file={file_name} "
                 f"flag={validation_flag} base={base_count} head={head_count}"
             )
-
-    for key in sorted(set(base_tokens) | set(head_tokens)):
-        if base_tokens.get(key, Counter()) != head_tokens.get(key, Counter()):
-            message = f"SOURCE_TEXT_RATCHET_CHANGED file={key[0]} flag={key[1]} class={key[2]}"
-            changed.append(message)
-            if (
-                key[2] in {"A", "C"}
-                and base_counts[key] > 0
-                and head_counts[key] > 0
-            ):
-                failures.append(
-                    f"SOURCE_TEXT_RATCHET_ASSERTION_CHANGED file={key[0]} "
-                    f"flag={key[1]} class={key[2]}"
-                )
-
-    for key in sorted(set(base_semantics) | set(head_semantics)):
-        if key[2] not in {"A", "B", "C"} or base_counts[key] != head_counts[key]:
-            continue
-        if base_semantics.get(key, Counter()) == head_semantics.get(key, Counter()):
-            continue
-        message = (
-            f"SOURCE_TEXT_RATCHET_ASSERTION_CHANGED file={key[0]} "
-            f"flag={key[1]} class={key[2]}"
-        )
-        if message not in failures:
-            failures.append(message)
-
-    approval_errors.extend(
-        _apply_ratchet_replacements(
-            root, revision, failures, (base_tokens, base_semantics), (head_tokens, head_semantics), base_rows, rows
-        )
+    failures.extend(_dynamic_zero_row_failures(root, base_rows, head_files, behavior_migrated))
+    behavior_retirements, retirement_failures = _approved_behavior_retirements(
+        root, revision, base_rows, head_files, failures, behavior_migrated, retirements
     )
-    retired_paths |= set(_approved_behavior_retirements(root, revision, base_rows, head_files, failures))
+    retired_paths |= set(behavior_retirements)
+    failures.extend(retirement_failures)
 
     helper_files = {
         str(row.get("file", ""))
