@@ -107,6 +107,15 @@ def substitute(rules: tuple, data: bytes) -> bytes:
     return data
 
 
+def update_sorted_list(path: str, data: bytes) -> bytes:
+    """Keep the list of delegate targets, which the analyzer reads in ordinal order, valid."""
+
+    if path != "Scripts/validation/source_text_delegate_targets.tsv":
+        return data
+    data = re.sub(OLD_NAMESPACE + rb"(?=" + USER_TYPES + rb")", b"Terun.", data)
+    return b"".join(sorted(data.splitlines(keepends=True)))
+
+
 def import_user_types(path: str, data: bytes) -> bytes:
     """Write the user types with the namespace Terun."""
 
@@ -165,7 +174,7 @@ def plan(root: Path, stage: str) -> tuple[dict[str, bytes], dict[str, str]]:
             continue
         changed = substitute(rules, data)
         if stage == "all" and not path.startswith("Packages/dev.unity2foxglove.rerun/"):
-            changed = import_user_types(path, changed)
+            changed = update_sorted_list(path, import_user_types(path, changed))
         if changed != data:
             contents[path] = changed
     if len({moves.get(path, path).lower() for path in tracked}) != len(tracked):
