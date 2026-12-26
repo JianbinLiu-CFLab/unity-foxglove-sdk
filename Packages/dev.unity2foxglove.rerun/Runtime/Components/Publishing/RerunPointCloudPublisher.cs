@@ -78,8 +78,9 @@ namespace Unity.RerunSDK.Unity.Publishers
 
         /// <summary>
         /// Publishes points in world space right away, independent of the publish rate. They stay at their place in the
-        /// world if an entity above has a pose. The arrays can be changed as soon as this returns. Points without a color use the default color; no points clear the cloud.
-        /// Returns false without a recording, or if earlier clouds are still being encoded.
+        /// world if an entity above has a pose. The arrays can be changed as soon as this returns. Points without a color
+        /// use the default color; no points clear the cloud. Returns false without a recording, or if earlier clouds are
+        /// still being encoded.
         /// </summary>
         public bool PublishPoints(ReadOnlySpan<Vector3> positions, ReadOnlySpan<Color32> colors = default)
         {

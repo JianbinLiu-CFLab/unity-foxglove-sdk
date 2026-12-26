@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading;
 using NUnit.Framework;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Unity;
@@ -96,16 +97,86 @@ namespace Unity.RerunSDK.Editor.Tests
         {
             var parent = PlacePublisher<RerunBoxPublisher>(_cart);
             var child = PlacePublisher<RerunTransformPublisher>(_sensor);
+            parent.PublishRateHz = 0;
             LetPublishByItself(parent);
-            for (var step = 0; step < 2; step++)
-            {
-                child.PublishOnce();
-                parent.PublishOnce();
-                if (step == 0) MoveTheCart();
-            }
+            child.PublishOnce();
+            MoveTheCart();
+            child.PublishOnce();
             FinishPlaces(out var poses);
 
             RerunRecordedPoses.AssertEndsUpAt(poses, _cart);
+            RerunRecordedPoses.AssertEndsUpAt(poses, _sensor);
+        }
+
+        private RerunTransformPublisher PublishTheCartRarely(bool withChildren)
+        {
+            var parent = PlacePublisher<RerunTransformPublisher>(_cart);
+            parent.IncludeChildren = withChildren;
+            parent.PublishRateHz = 0.001f;
+            LetPublishByItself(parent);
+            return parent;
+        }
+
+        [Test]
+        public void DataBelowASlowerParentStaysAtItsPlace([Values] bool withChildren)
+        {
+            PublishTheCartRarely(withChildren);
+            var child = PlacePublisher<RerunTransformPublisher>(_sensor);
+            child.EntityPath = "world/Cart/Mast/other";
+            var cloud = PlacePublisher<RerunPointCloudPublisher>(_sensor);
+            cloud.EntityPath = "world/Cart/Mast/cloud";
+            var seen = new[] { new Vector3(1, 2, 3), new Vector3(-7, 0.5f, 20) };
+
+            child.PublishOnce();
+            var first = _cart.position;
+            MoveTheCart();
+            child.PublishOnce();
+            cloud.PublishPoints(seen);
+            var rows = FinishPlaces(out var poses);
+
+            Assert.Less(Vector3.Distance(RerunCoordinateConverter.ToRerunPosition(first), poses["world/Cart"].GetColumn(3)), 1e-4f);
+            RerunRecordedPoses.AssertEndsUpAt(poses, _sensor, child.EntityPath);
+            AssertPointsAt(seen, rows, poses, cloud.EntityPath, "Points3D:positions");
+        }
+
+        [Test]
+        public void ANewRecordingGetsThePosesAboveRightAway()
+        {
+            PublishTheCartRarely(false);
+            var child = PlacePublisher<RerunTransformPublisher>(_sensor);
+            child.PublishOnce();
+            _placeRecorder.StopRecording();
+            _placeRecorder.StartRecording();
+            child.PublishOnce();
+            FinishPlaces(out var poses);
+
+            RerunRecordedPoses.AssertEndsUpAt(poses, _cart);
+            RerunRecordedPoses.AssertEndsUpAt(poses, _sensor);
+        }
+
+        [Test]
+        public void PosesThatDoNotFitIntoTheQueueDoNotCount()
+        {
+            var parent = PlacePublisher<RerunTransformPublisher>(_cart);
+            parent.IncludeChildren = true;
+            parent.PublishOnce();
+            Assert.IsTrue(SpinWait.SpinUntil(() => _placeRecorder.GetRecordingDiagnostics().Written == 3, 5000));
+            var place = _cart.position;
+            MoveTheCart();
+            var output = typeof(RerunManager).GetField("_session", BindingFlags.Instance | BindingFlags.NonPublic);
+            var recording = output.GetValue(_placeRecorder);
+            using (var full = new RerunOutputSession(new RerunOutputSessionOptions
+                { RrdPath = Path.Combine(PlaceFolder, "full.rrd"), MaximumQueueBytes = 1 }))
+            {
+                output.SetValue(_placeRecorder, full);
+                parent.PublishOnce();
+                Assert.IsTrue(SpinWait.SpinUntil(() => full.Diagnostics.Dropped == 3, 5000));
+                output.SetValue(_placeRecorder, recording);
+            }
+            SpinWait.SpinUntil(() => _placeRecorder.Poses.PlaceOf("world/Cart").position == place, 1000);
+            PlacePublisher<RerunBoxPublisher>(_sensor).PublishOnce();
+            FinishPlaces(out var poses);
+
             RerunRecordedPoses.AssertEndsUpAt(poses, _sensor);
         }
 
