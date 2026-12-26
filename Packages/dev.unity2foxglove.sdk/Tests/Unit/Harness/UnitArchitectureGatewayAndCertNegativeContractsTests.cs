@@ -532,7 +532,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void U1AgcRunPythonAstProbe(string pyScript, string pythonSource, string failurePrefix)
         {
-            var python = OperatingSystem.IsWindows() ? "python" : "python3";
+            var python = U1AgcLocatePythonExecutable();
             var psi = new ProcessStartInfo(python)
             {
                 UseShellExecute = false,
@@ -548,13 +548,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             using (var proc = Process.Start(psi))
             {
                 Assert.NotNull(proc);
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                var stderrTask = proc.StandardError.ReadToEndAsync();
                 var utf8Bytes = System.Text.Encoding.UTF8.GetBytes(pythonSource);
                 proc.StandardInput.BaseStream.Write(utf8Bytes, 0, utf8Bytes.Length);
                 proc.StandardInput.BaseStream.Flush();
                 proc.StandardInput.Close();
-                var stdout = proc.StandardOutput.ReadToEnd();
-                var stderr = proc.StandardError.ReadToEnd();
-                Assert.True(proc.WaitForExit(30000), "Python AST probe timed out.");
+                if (!proc.WaitForExit(30000))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python AST probe timed out after 30000 ms.");
+                }
+                var stdout = stdoutTask.GetAwaiter().GetResult();
+                var stderr = stderrTask.GetAwaiter().GetResult();
                 Assert.True(proc.ExitCode == 0 && string.Equals(stdout.Trim(), "OK", StringComparison.Ordinal),
                     failurePrefix + ": " + stderr);
             }
