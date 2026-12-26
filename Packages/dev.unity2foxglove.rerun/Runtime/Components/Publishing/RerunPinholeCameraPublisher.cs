@@ -85,6 +85,9 @@ namespace Unity.RerunSDK.Unity.Publishers
                 return;
             }
 
+            if (_publishCameraPose)
+                manager.Poses.WriteIfMissing(entityPath, cam.transform);
+
             manager.LogPinhole(entityPath, RerunPinhole.FromUnityCamera(
                 cam,
                 Mathf.Max(1, _width),
@@ -92,9 +95,6 @@ namespace Unity.RerunSDK.Unity.Publishers
                 Mathf.Max(0f, _imagePlaneDistance),
                 ToRgba32(_frustumColor),
                 Mathf.Max(0f, _lineWidth)));
-
-            if (_publishCameraPose)
-                manager.Poses.WriteIfMissing(entityPath, cam.transform);
         }
 
         protected override GameObject ResolveDefaultEntityPathGameObject()

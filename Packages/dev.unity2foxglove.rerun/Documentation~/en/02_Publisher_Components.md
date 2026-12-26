@@ -28,7 +28,7 @@ Publishes a Transform's position and rotation to `world/<entity>`.
 | Include Children | Also publish every active object below the target |
 | Entity Path | Custom path. Empty = auto from GameObject |
 | Publish Rate Source | Follow the Manager's rate (default for components added in the Editor) or use this component's own rate (default for components added by a script at runtime) |
-| Publish Rate Hz | 0 = every frame, 10 = 10 Hz |
+| Publish Rate Hz | 0 = every frame, 10 = 10 Hz. Every recording also starts with one publish |
 
 Rerun combines the poses along an entity path: `world/Base/Arm` moves together with `world/Base`. The components for
 poses, boxes, cameras, point clouds and laser scans take this into account, so their objects and points appear at

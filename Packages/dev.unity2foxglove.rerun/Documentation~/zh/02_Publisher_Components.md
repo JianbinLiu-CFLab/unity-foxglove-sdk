@@ -27,7 +27,7 @@ Publisher 组件让你通过 Unity Inspector 录制 Rerun 数据——无需编�
 | Include Children | 同时发布目标下面所有激活的对象 |
 | Entity Path | 自定义路径。为空时自动从 GameObject 生成 |
 | Publish Rate Source | 跟随 Manager 的频率（在编辑器里添加的组件默认如此），或使用本组件自己的频率（运行时由脚本添加的组件默认如此） |
-| Publish Rate Hz | 0 = 每帧，10 = 10 Hz |
+| Publish Rate Hz | 0 = 每帧，10 = 10 Hz。每次录制开始时也会先发布一次 |
 
 Rerun 会沿 Entity 路径叠加位姿：`world/Base/Arm` 跟着 `world/Base` 一起移动。位姿、方块、相机、点云和激光组件都会考虑这一点，放在哪条路径下，对象和点都显示在它们的世界位置。移动对象下面的数据可以用自己的频率：它按该对象最后一次录下的位姿计算位置，下次发布之前，Viewer 会让它跟着该对象一起移动。
 
