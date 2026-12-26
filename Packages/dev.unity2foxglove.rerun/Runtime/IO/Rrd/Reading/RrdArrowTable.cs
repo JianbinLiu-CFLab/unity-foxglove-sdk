@@ -45,7 +45,8 @@ namespace Unity.RerunSDK.IO.Rrd
         private const int NullKind = 1, IntKind = 2, FloatKind = 3, BinaryKind = 4, TextKind = 5, BoolKind = 6, DecimalKind = 7,
             DateKind = 8, TimeKind = 9, TimestampKind = 10, IntervalKind = 11, ListKind = 12, StructKind = 13,
             UnionKind = 14, FixedBinaryKind = 15, FixedListKind = 16, MapKind = 17, DurationKind = 18, LargeBinaryKind = 19,
-            LargeTextKind = 20, LargeListKind = 21;
+            LargeTextKind = 20, LargeListKind = 21, RunsKind = 22, BinaryViewKind = 23, TextViewKind = 24, ListViewKind = 25,
+            LargeListViewKind = 26;
 
         private const int MaximumDepth = 32;
         private const int MaximumFields = 1_000_000;
@@ -121,6 +122,8 @@ namespace Unity.RerunSDK.IO.Rrd
             private readonly long _textLimit;
             private int _nextNode;
             private int _nextBuffer;
+            private int _nextBufferList;
+            private long _bufferBytes;
             private long _textBytes;
 
             internal Decoder(FlatBufferTable table, ReadOnlyMemory<byte> body, long textLimit)
@@ -185,10 +188,12 @@ namespace Unity.RerunSDK.IO.Rrd
                     return null;
                 }
 
-                var buffers = new ArrowBuffer[BufferCount(kind, type)];
-                for (var i = 0; i < buffers.Length; i++, _nextBuffer++)
-                    buffers[i] = new ArrowBuffer(_body.Slice(
-                        checked((int)_table.PairValue(2, _nextBuffer, 0)), checked((int)_table.PairValue(2, _nextBuffer, 1))));
+                var count = BufferCount(kind, type);
+                Require(count >= 0);
+                var isKnown = kind <= LargeListKind;
+                if (!isKnown) _nextBuffer = checked(_nextBuffer + count);
+                var buffers = new ArrowBuffer[isKnown ? count : 0];
+                for (var i = 0; i < buffers.Length; i++, _nextBuffer++) buffers[i] = NextBuffer();
 
                 var children = new List<ArrayData?>();
                 var childFields = new List<Field?>();
@@ -207,15 +212,28 @@ namespace Unity.RerunSDK.IO.Rrd
                 return data;
             }
 
-            private static int BufferCount(int kind, FlatBufferTable type) => kind switch
+            /// <summary>Every buffer has its own bytes, so the columns together cannot need more memory than the table.</summary>
+            private ArrowBuffer NextBuffer()
             {
-                NullKind => 0,
+                var bytes = _body.Slice(
+                    checked((int)_table.PairValue(2, _nextBuffer, 0)), checked((int)_table.PairValue(2, _nextBuffer, 1)));
+                _bufferBytes += bytes.Length;
+                Require(_bufferBytes <= _body.Length);
+                return new ArrowBuffer(bytes);
+            }
+
+            private int BufferCount(int kind, FlatBufferTable type) => kind switch
+            {
+                NullKind or RunsKind => 0,
                 BinaryKind or TextKind or LargeBinaryKind or LargeTextKind => 3,
                 IntKind or FloatKind or BoolKind or DecimalKind or DateKind or TimeKind or TimestampKind or IntervalKind
                     or FixedBinaryKind or DurationKind or ListKind or LargeListKind or MapKind => 2,
                 StructKind or FixedListKind => 1,
                 // Sparse unions have a list of types, dense unions also have offsets.
                 UnionKind => type.Int16(0) == 0 ? 1 : 2,
+                ListViewKind or LargeListViewKind => 3,
+                // The table has a list that tells how many buffers with values follow.
+                BinaryViewKind or TextViewKind => checked(2 + (int)_table.Int64At(4, _nextBufferList++)),
                 _ => throw new NotSupportedException($"The recording has a column of Arrow type {kind}, which this package cannot read.")
             };
 

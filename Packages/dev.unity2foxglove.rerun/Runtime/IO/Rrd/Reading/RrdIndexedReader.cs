@@ -61,8 +61,9 @@ namespace Unity.RerunSDK.IO.Rrd
         internal RrdChunk Read(RrdChunkEntry entry)
         {
             var chunk = _messages.DecodeChunk(_messages.ReadArrowMessage(entry.Offset, entry.Size), entry.Offset);
-            if (!chunk.ChunkId.Equals(entry.ChunkId))
-                throw new InvalidDataException($"The index names another chunk at byte {entry.Offset}.");
+            if (!chunk.ChunkId.Equals(entry.ChunkId) || chunk.EntityPath != entry.EntityPath
+                || chunk.IsStatic != entry.IsStatic || chunk.RowCount != entry.RowCount)
+                throw new InvalidDataException($"The index describes another chunk at byte {entry.Offset}.");
             return chunk;
         }
 

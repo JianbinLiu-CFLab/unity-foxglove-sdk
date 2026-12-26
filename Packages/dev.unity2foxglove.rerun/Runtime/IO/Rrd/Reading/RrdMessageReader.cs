@@ -44,7 +44,7 @@ namespace Unity.RerunSDK.IO.Rrd
     internal sealed class RrdMessageReader : IDisposable
     {
         private const string ColumnsVersion = "0.1.3";
-        private const ulong LastMessageKind = 3;
+        internal const ulong LastMessageKind = 3;
 
         private readonly Stream _file;
         private readonly RrdReadOptions _options;
@@ -88,22 +88,27 @@ namespace Unity.RerunSDK.IO.Rrd
                 }
 
                 if (Length - _position < RrdConstants.MessageHeaderSize) return StopAtCut();
-                ReadAt(_position, _small, RrdConstants.MessageHeaderSize);
-                var kind = BinaryPrimitives.ReadUInt64LittleEndian(_small);
-                var size = BinaryPrimitives.ReadUInt64LittleEndian(_small.AsSpan(8));
+                place = MessageAt(_position);
+                var (kind, size, offset) = (place.Kind, (ulong)place.Size, place.Offset);
                 if (kind > LastMessageKind)
                     throw new InvalidDataException($"The recording has an unknown message of kind {kind} at byte {_position}.");
                 if (kind != RrdConstants.MsgKindEnd && size > (ulong)_options.MaximumMessageBytes)
                     throw TooLarge("message", size, _position, _options.MaximumMessageBytes);
 
-                var offset = _position + RrdConstants.MessageHeaderSize;
                 if (size > (ulong)(Length - offset)) return StopAtCut();
-                place = new RrdMessagePlace(kind, offset, (long)size);
                 _position = offset + (long)size;
                 if (kind == RrdConstants.MsgKindEnd) SkipFooter(hasIndex: size > 0);
                 return true;
             }
             return false;
+        }
+
+        /// <summary>Reads the start of a message. Nothing is checked, and a size above 2^63 is negative.</summary>
+        internal RrdMessagePlace MessageAt(long position)
+        {
+            ReadAt(position, _small, RrdConstants.MessageHeaderSize);
+            return new RrdMessagePlace(BinaryPrimitives.ReadUInt64LittleEndian(_small), position + RrdConstants.MessageHeaderSize,
+                BinaryPrimitives.ReadInt64LittleEndian(_small.AsSpan(8)));
         }
 
         internal ArrowMsg ReadArrowMessage(long offset, long size)
@@ -112,6 +117,23 @@ namespace Unity.RerunSDK.IO.Rrd
             if (message.StoreId == null || message.ChunkId == null || !message.ChunkId.HasTimeNs || !message.ChunkId.HasInc)
                 throw Damaged(offset);
             return message;
+        }
+
+        /// <summary>Reads only the start of the message, where the writers put the recording.</summary>
+        internal StoreId StoreOfChunk(long offset, long size)
+        {
+            const int usualSize = 512;
+            const uint storeTag = ArrowMsg.StoreIdFieldNumber << 3 | (uint)WireFormat.WireType.LengthDelimited;
+            var start = ReadContent(offset, Math.Min(size, usualSize), usualSize);
+            var store = Decode(offset, () =>
+            {
+                var input = new CodedInputStream(start);
+                if (input.ReadTag() != storeTag) return null;
+                var length = input.ReadLength();
+                var place = (int)input.Position;
+                return length >= 0 && length <= start.Length - place ? StoreId.Parser.ParseFrom(start, place, length) : null;
+            });
+            return store ?? ReadArrowMessage(offset, size).StoreId;
         }
 
         internal RrdChunk DecodeChunk(ArrowMsg message, long offset)
@@ -208,12 +230,12 @@ namespace Unity.RerunSDK.IO.Rrd
                 }
             }
             return new RrdChunk(message.StoreId.RecordingId, message.StoreId.ApplicationId?.Id ?? string.Empty,
-                PathWithSlash(path), new RerunTuid(message.ChunkId.TimeNs, message.ChunkId.Inc), timelines.Count == 0,
+                PathOf(path), new RerunTuid(message.ChunkId.TimeNs, message.ChunkId.Inc), timelines.Count == 0,
                 rowIds ?? throw new InvalidDataException("The chunk has no row IDs."), timelines, columns, unsupported);
         }
 
-        /// <summary>The official library writes entity paths with a slash at the start, and this package writes the path as it was given.</summary>
-        internal static string PathWithSlash(string path) => path.StartsWith('/') ? path : "/" + path;
+        /// <summary>The spelling of the official library, because this package writes a path as it was given.</summary>
+        internal static string PathOf(string path) => "/" + RerunEntityPath.Canonical(path);
 
         internal static RerunTuid[] TuidsOf(FixedSizeBinaryArray values)
         {

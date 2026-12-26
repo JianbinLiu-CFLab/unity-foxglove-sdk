@@ -4,6 +4,7 @@
 // Module: Runtime/Components/Publishing
 // Purpose: Provides a Unity Inspector publisher component for Rerun visualization data.
 
+using System;
 using System.Collections.Generic;
 using Unity.RerunSDK.Encoding;
 using Unity.RerunSDK.Unity;
@@ -60,23 +61,20 @@ namespace Unity.RerunSDK.Unity.Publishers
         private readonly List<Vector3> _worldPoints = new();
         private readonly List<Color> _colors = new();
         private readonly List<float> _radii = new();
+        private readonly List<Vector3> _entityPoints = new();
         private bool _hasExternalRanges;
-        private bool _hasPublishedScan;
+        private bool _hasPublishedPoints;
+        private bool _hasPublishedOutline;
         /// <summary>
-        /// Sets runtime input used by subsequent publishing.
+        /// Stores measured ranges that this component publishes at its own rate until <see cref="ClearRanges"/>. A scan
+        /// without ranges removes the last scan from the Viewer.
         /// </summary>
         public void SetRanges(IReadOnlyList<float> ranges)
         {
             _ranges.Clear();
-            if (ranges == null || ranges.Count == 0)
-            {
-                _hasExternalRanges = false;
-                return;
-            }
-
-            for (var i = 0; i < ranges.Count; i++)
-                _ranges.Add(ranges[i]);
             _hasExternalRanges = true;
+            for (var i = 0; i < (ranges?.Count ?? 0); i++)
+                _ranges.Add(ranges[i]);
         }
         /// <summary>
         /// Sets measured ranges and publishes them right away, independent of the publish rate. Returns false without
@@ -85,13 +83,13 @@ namespace Unity.RerunSDK.Unity.Publishers
         public bool PublishRanges(IReadOnlyList<float> ranges)
         {
             SetRanges(ranges);
-            if (!_hasExternalRanges || !TryGetRecording(out var manager, out var entityPath))
+            if (!TryGetRecording(out var manager, out var entityPath))
                 return false;
             PublishNow(manager, entityPath);
             return true;
         }
         /// <summary>
-        /// Clears runtime input so the default publishing path is used again.
+        /// Shows the generated demo scan again.
         /// </summary>
         public void ClearRanges()
         {
@@ -112,23 +110,35 @@ namespace Unity.RerunSDK.Unity.Publishers
                 BuildSyntheticRanges();
 
             BuildWorldPoints();
-            if (_worldPoints.Count == 0)
+            var hasPoints = _publishPoints && _worldPoints.Count > 0;
+            var hasOutline = _publishLineStrip && _worldPoints.Count > 1;
+            if (!hasPoints && !hasOutline && !_hasPublishedPoints && !_hasPublishedOutline)
             {
-                if (!_hasPublishedScan) DoNotCountThisAttempt();
-                // Remove the last scan from the Viewer.
-                if (_hasPublishedScan && _publishPoints)
-                    manager.LogPoints3D(entityPath, _worldPoints, _colors, _radii);
-                if (_hasPublishedScan && _publishLineStrip)
-                    manager.LogClear(entityPath + "_outline");
-                _hasPublishedScan = false;
+                DoNotCountThisAttempt();
                 return;
             }
-            _hasPublishedScan = true;
 
-            if (_publishPoints)
-                manager.LogPoints3D(entityPath, _worldPoints, _colors, _radii);
-            if (_publishLineStrip && _worldPoints.Count > 1)
-                manager.LogLineStrips3D(entityPath + "_outline", _worldPoints, _lineColor);
+            // What is no longer part of the scan is removed from the Viewer. A row that the output did not take is sent
+            // again at the next tick.
+            var outlinePath = entityPath.TrimEnd('/') + "_outline";
+            if (hasPoints)
+                manager.LogPoints3D(entityPath, PointsIn(manager, entityPath), _colors, _radii);
+            else if (_hasPublishedPoints)
+                hasPoints = !manager.TryLogPoints3D(entityPath, Array.Empty<Vector3>(), null, null);
+            if (hasOutline)
+                manager.LogLineStrips3D(outlinePath, PointsIn(manager, outlinePath), _lineColor);
+            else if (_hasPublishedOutline)
+                hasOutline = !manager.TryLogClear(outlinePath);
+            _hasPublishedPoints = hasPoints;
+            _hasPublishedOutline = hasOutline;
+        }
+
+        private List<Vector3> PointsIn(RerunManager manager, string entityPath)
+        {
+            var place = manager.Poses.PlaceOf(entityPath);
+            _entityPoints.Clear();
+            foreach (var point in _worldPoints) _entityPoints.Add(RerunPublishedPoses.PointIn(place, point));
+            return _entityPoints;
         }
 
         private void BuildSyntheticRanges()

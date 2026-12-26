@@ -20,7 +20,7 @@ namespace Unity.RerunSDK.Encoding
         /// <summary>Larger rows are written on their own. Copying them would cost more than it saves.</summary>
         internal const long MaximumBytes = 64 * 1024;
 
-        /// <summary>About the size of the column descriptions that every chunk repeats.</summary>
+        /// <summary>About the size of the column descriptions that every chunk repeats, without long names.</summary>
         private const long DescriptionBytes = 2048;
 
         internal RerunRow(string recordingId, string applicationId, string entityPath, RerunTuid chunkId,
@@ -35,7 +35,8 @@ namespace Unity.RerunSDK.Encoding
             var rowId = ((FixedSizeBinaryArray)columns.Column(0)).GetBytes(0);
             RowId = new RerunTuid(
                 BinaryPrimitives.ReadUInt64BigEndian(rowId), BinaryPrimitives.ReadUInt64BigEndian(rowId.Slice(8)));
-            Bytes = DescriptionBytes;
+            Bytes = DescriptionBytes + 2L * entityPath.Length;
+            foreach (var timeline in timelines) Bytes += 2L * timeline.Name.Length;
             for (var i = 0; i < columns.ColumnCount; i++)
                 Bytes += SizeOf(columns.Column(i).Data);
         }

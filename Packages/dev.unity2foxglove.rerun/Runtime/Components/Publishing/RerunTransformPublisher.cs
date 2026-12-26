@@ -12,8 +12,8 @@ using UnityEngine;
 namespace Unity.RerunSDK.Unity
 {
     /// <summary>
-    /// Publishes the pose of an object and, if wanted, of all objects below it. Rerun combines the poses along an
-    /// entity path, so an object below another published object needs a pose relative to its parent.
+    /// Publishes the pose of an object and, if wanted, of all objects below it. The object appears at its place in the
+    /// world, also below another published object.
     /// </summary>
     [AddComponentMenu("Rerun/Publishers/Rerun Transform Publisher")]
     public class RerunTransformPublisher : RerunPublisherBase
@@ -21,8 +21,8 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Transform to publish. Leave empty to use this GameObject's transform.")]
         private Transform _target;
 
-        [SerializeField, Tooltip("Publish the pose relative to the parent object instead of the world. "
-            + "Use it when the parent object publishes its pose too.")]
+        [SerializeField, Tooltip("Write the pose relative to the parent object, which must publish its pose too. "
+            + "Off: the object appears at its place in the world, whatever is published above it.")]
         private bool _useLocalTransform;
 
         [SerializeField, Tooltip("Also publish all active objects below the target, each relative to its parent.")]
@@ -39,9 +39,9 @@ namespace Unity.RerunSDK.Unity
             set => _target = value;
         }
 
-        internal Transform PublishedObject => _target != null ? _target : transform;
+        internal override Transform PosedObject => _target != null ? _target : transform;
 
-        /// <summary>Publishes the pose relative to the parent object, which must publish its pose too.</summary>
+        /// <summary>Writes the pose relative to the parent object, which must publish its pose too.</summary>
         public bool UseLocalTransform
         {
             get => _useLocalTransform;
@@ -57,11 +57,11 @@ namespace Unity.RerunSDK.Unity
 
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
-            var t = PublishedObject;
-            var parent = _useLocalTransform ? t.parent : null;
+            var t = PosedObject;
+            var pose = _useLocalTransform
+                ? RerunPublishedPoses.RelativePose(t, t.parent) : manager.Poses.PoseFor(entityPath, t);
             if (!_includeChildren)
             {
-                var pose = RerunPublishedPoses.RelativePose(t, parent);
                 manager.LogTransform(entityPath, pose.position, pose.rotation);
                 return;
             }
@@ -69,19 +69,21 @@ namespace Unity.RerunSDK.Unity
             // Encoding one pose takes a fraction of a millisecond, so a robot with many parts goes to the background.
             if (!manager.TryBeginRow(_rows, out var row))
                 return;
-            var poses = new List<(string, Pose)>(_lastPoseCount);
-            AddPoses(poses, entityPath, t, parent);
+            var poses = new List<(string Path, Pose Pose)>(_lastPoseCount);
+            AddPoses(poses, entityPath, t, pose);
             _lastPoseCount = poses.Count;
+            foreach (var (path, written) in poses) manager.Poses.Add(path, written);
             _rows.Run(() => WritePoses(row, poses));
         }
 
         private static void AddPoses(
-            List<(string Path, Pose Pose)> poses, string entityPath, Transform part, Transform parent)
+            List<(string Path, Pose Pose)> poses, string entityPath, Transform part, Pose pose)
         {
-            poses.Add((entityPath, RerunPublishedPoses.RelativePose(part, parent)));
+            poses.Add((entityPath, pose));
             foreach (Transform child in part)
                 if (child.gameObject.activeSelf)
-                    AddPoses(poses, RerunEntityPath.Child(entityPath, child.name), child, part);
+                    AddPoses(poses, RerunEntityPath.Child(entityPath, child.name), child,
+                        RerunPublishedPoses.RelativePose(child, part));
         }
 
         private static void WritePoses(RerunRow row, List<(string Path, Pose Pose)> poses)

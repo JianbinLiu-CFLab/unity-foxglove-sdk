@@ -5,6 +5,7 @@
 // Purpose: Defines core Rerun runtime concepts shared by encoding, transport, and Unity layers.
 
 using System;
+using System.Globalization;
 using System.Text;
 
 namespace Unity.RerunSDK.Core
@@ -60,6 +61,74 @@ namespace Unity.RerunSDK.Core
             if (parts.Length == 0) path.Append("/_");
             foreach (var part in parts) path.Append('/').Append(EscapePart(part));
             return path.ToString();
+        }
+
+        /// <summary>
+        /// One text for all spellings that the Viewer shows as the same entity, such as "/a/b c/" and "a/b\ c". The root
+        /// is an empty text.
+        /// </summary>
+        internal static string Canonical(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return string.Empty;
+            if (IsCanonical(path)) return path;
+
+            var canonical = new StringBuilder(path.Length + 8);
+            var part = new StringBuilder();
+            for (var i = 0; i <= path.Length; i++)
+            {
+                if (i == path.Length || path[i] == '/')
+                {
+                    if (part.Length == 0) continue;
+                    if (canonical.Length > 0) canonical.Append('/');
+                    canonical.Append(EscapePart(part.ToString()));
+                    part.Clear();
+                }
+                else if (path[i] == '\\' && i + 1 < path.Length) AppendUnescaped(part, path, ref i);
+                else part.Append(path[i]);
+            }
+            return canonical.ToString();
+        }
+
+        /// <summary>The path above, or an empty text. Expects the result of <see cref="Canonical"/>.</summary>
+        internal static string ParentOf(string canonical)
+        {
+            for (var i = canonical.Length - 1; i > 0; i--)
+            {
+                if (canonical[i] != '/') continue;
+                var backslashes = 0;
+                while (canonical[i - 1 - backslashes] == '\\') backslashes++;
+                if (backslashes % 2 == 0) return canonical.Substring(0, i);
+            }
+            return string.Empty;
+        }
+
+        private static bool IsCanonical(string path)
+        {
+            for (var i = 0; i < path.Length; i++)
+            {
+                var c = path[i];
+                if (c == '/' ? i == 0 || i == path.Length - 1 || path[i - 1] == '/'
+                    : !(char.IsLetterOrDigit(c) || c == '_' || c == '-' || c == '.')) return false;
+            }
+            return true;
+        }
+
+        /// Reads an escape sequence like the official library, which takes unknown ones as the letter itself.
+        private static void AppendUnescaped(StringBuilder part, string path, ref int i)
+        {
+            var c = path[++i];
+            var end = c == 'u' && i + 1 < path.Length && path[i + 1] == '{' ? path.IndexOf('}', i) : -1;
+            if (c == 'u')
+            {
+                if (end - i - 2 is > 0 and <= 4 && ushort.TryParse(path.Substring(i + 2, end - i - 2),
+                    NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var code))
+                {
+                    part.Append((char)code);
+                    i = end;
+                }
+                else part.Append("\\u");
+            }
+            else part.Append(c switch { 'n' => '\n', 'r' => '\r', 't' => '\t', _ => c });
         }
 
         private static string Normalize(string raw)

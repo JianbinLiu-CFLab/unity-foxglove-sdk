@@ -55,6 +55,7 @@ namespace Unity.RerunSDK.Unity
             _mainThreadId = Thread.CurrentThread.ManagedThreadId;
             _playing = Application.isPlaying;
             _timelines.ResetAll();
+            Poses.Clear();
             try
             {
                 MigrateLegacyOutputPath();

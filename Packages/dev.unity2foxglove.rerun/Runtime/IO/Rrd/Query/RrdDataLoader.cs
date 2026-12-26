@@ -80,7 +80,7 @@ namespace Unity.RerunSDK.IO.Rrd
 
         private IEnumerable<string> PathsOf(IReadOnlyCollection<string>? entities)
             => entities == null ? Overview.Entities.Select(entity => entity.Path)
-                : entities.Select(RrdMessageReader.PathWithSlash).Distinct().OrderBy(path => path, StringComparer.Ordinal).ToList();
+                : entities.Select(RrdMessageReader.PathOf).Distinct().OrderBy(path => path, StringComparer.Ordinal).ToList();
 
         private string TimelineOf(string? timeline)
         {
