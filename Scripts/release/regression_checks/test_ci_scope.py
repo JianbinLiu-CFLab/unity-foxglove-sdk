@@ -683,8 +683,8 @@ class CiScopeTests(unittest.TestCase):
             self.assertFalse(decision.unity_required, path)
 
         for distro in ("humble", "jazzy", "lyrical"):
-            for family in ("ros2forunity.runtime", "foxrun.ros2.interfaces.typesupport"):
-                package = f"dev.unity2foxglove.{family}.{distro}.win64"
+            for family in ("unity2foxglove.ros2forunity.runtime", "terun.ros2.interfaces.typesupport"):
+                package = f"dev.{family}.{distro}.win64"
                 for path in (manifests[package], *(p for p in assemblies if p.parts[:2] == ("Packages", package))):
                     with self.subTest(package=package, path=path):
                         decision = scope(path)
