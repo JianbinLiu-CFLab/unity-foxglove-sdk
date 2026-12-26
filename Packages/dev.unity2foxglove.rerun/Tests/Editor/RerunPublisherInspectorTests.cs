@@ -58,6 +58,20 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void NewCameraPublishersUseTheCameraOfTheirObject()
+        {
+            _inspected = new GameObject("Eye", typeof(Camera));
+            var camera = _inspected.GetComponent<Camera>();
+            var image = _inspected.AddComponent<RerunCameraImagePublisher>();
+            var pinhole = _inspected.AddComponent<RerunPinholeCameraPublisher>();
+
+            Assert.AreSame(camera, image.TargetCamera);
+            Assert.AreSame(camera, pinhole.TargetCamera);
+            Assert.AreEqual(RerunPublishRateSource.UseManagerDefault, image.PublishRateSource);
+            Assert.AreEqual(RerunPublishRateSource.UseManagerDefault, pinhole.PublishRateSource);
+        }
+
+        [Test]
         public void RateIsMeasuredOverAtLeastOneSecond()
         {
             var meter = new RerunRateMeter();

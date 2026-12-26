@@ -39,6 +39,12 @@ namespace Unity.RerunSDK.Unity.Publishers
         [SerializeField, Tooltip("Publish the camera transform on the same entity path.")]
         private bool _publishCameraPose = true;
 
+        protected override void Reset()
+        {
+            base.Reset();
+            _camera = GetComponent<Camera>();
+        }
+
         public Camera TargetCamera
         {
             get => _camera;

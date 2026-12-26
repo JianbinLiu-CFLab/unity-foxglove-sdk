@@ -64,6 +64,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - `RerunPinholeCameraPublisher` without an `Entity Path` uses the path of its camera, like
   `RerunCameraImagePublisher`, instead of `world/camera`. The Viewer then draws the image into the
   camera frustum. Set `Entity Path` to `world/camera` to keep the old path.
+- Camera publishers that you add to an object with a camera now use that camera. Before, they used
+  the main camera until you assigned another one.
 - `RerunPinholeCameraPublisher` leaves the camera pose to a `RerunTransformPublisher` that already
   writes it.
 - The package is now `dev.unity2foxglove.rerun` and is developed in the Unity2Foxglove repository.
