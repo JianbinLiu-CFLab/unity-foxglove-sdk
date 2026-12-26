@@ -75,13 +75,15 @@ namespace Unity.RerunSDK.Editor
             DrawProperty("_outputMode");
             DrawProperty("_recordOnStart");
             DrawProperty("_runInBackground");
+            DrawProperty("_defaultPublishRateHz");
         }
 
         private void DrawRrdOutputSection()
         {
             EditorGUILayout.Space();
             EditorGUILayout.LabelField("RRD Output", EditorStyles.boldLabel);
-            DrawOutputPathPicker();
+            DrawProperty("_recordingPrefix");
+            DrawRecordingDirectoryPicker();
             DrawProperty("_recordingCompression", new GUIContent(
                 "Recording Compression",
                 "Compression for .rrd file recording only. Live gRPC output remains uncompressed."));
@@ -101,6 +103,7 @@ namespace Unity.RerunSDK.Editor
                 "Bearer auth tokens are runtime-only (RerunManager.SetLiveAuthToken or UNITY2RERUN_LIVE_AUTH_TOKEN) and are never serialized in scene assets.",
                 MessageType.None);
             DrawProperty("_connectTimeoutMs");
+            DrawProperty("_reconnect");
             DrawProperty("_reconnectDelayMs");
             DrawProperty("_liveWriteTimeoutMs");
             DrawProperty("_maxLiveQueueMessages");
@@ -165,25 +168,15 @@ namespace Unity.RerunSDK.Editor
             }
         }
 
-        private void DrawOutputPathPicker()
+        private void DrawRecordingDirectoryPicker()
         {
-            var pathProp = serializedObject.FindProperty("_outputPath");
-            if (pathProp == null)
-            {
-                DrawMissing("_outputPath");
-                return;
-            }
-
             EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.PropertyField(pathProp);
+            DrawProperty("_recordingDirectory");
             if (GUILayout.Button("...", GUILayout.Width(30)))
             {
-                var dir = EditorUtility.OpenFolderPanel("Select Output Directory",
-                    Application.dataPath + "/../build/RRD", "");
-                if (!string.IsNullOrEmpty(dir))
-                {
-                    pathProp.stringValue = BuildOutputPathForDirectory(dir);
-                }
+                var directory = EditorUtility.OpenFolderPanel("Select Recording Directory", ProjectRoot, "");
+                if (!string.IsNullOrEmpty(directory))
+                    serializedObject.FindProperty("_recordingDirectory").stringValue = RelativeToProject(directory);
             }
             EditorGUILayout.EndHorizontal();
         }
@@ -237,34 +230,17 @@ namespace Unity.RerunSDK.Editor
             EditorGUILayout.HelpBox($"Missing serialized property: {propertyName}", MessageType.Warning);
         }
 
-        private static string BuildOutputPathForDirectory(string dir)
+        private static string ProjectRoot => Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+
+        internal static string RelativeToProject(string directory)
         {
-            var selected = Path.GetFullPath(dir);
-            var projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-            var normalizedProjectRoot = EnsureTrailingSeparator(projectRoot);
-
-            string basePath;
-            if (selected.StartsWith(normalizedProjectRoot, StringComparison.OrdinalIgnoreCase))
-            {
-                basePath = selected.Substring(normalizedProjectRoot.Length);
-            }
-            else
-            {
-                basePath = selected;
-            }
-
-            return (basePath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
-                    "/unity_recording_{TIMESTAMP}.rrd")
-                .Replace('\\', '/');
-        }
-
-        private static string EnsureTrailingSeparator(string path)
-        {
-            if (path.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal) ||
-                path.EndsWith(Path.AltDirectorySeparatorChar.ToString(), StringComparison.Ordinal))
-                return path;
-
-            return path + Path.DirectorySeparatorChar;
+            var root = ProjectRoot.Replace('\\', '/').TrimEnd('/') + "/";
+            var selected = Path.GetFullPath(directory).Replace('\\', '/').TrimEnd('/') + "/";
+            if (selected.Equals(root, StringComparison.OrdinalIgnoreCase))
+                return ".";
+            return selected.StartsWith(root, StringComparison.OrdinalIgnoreCase)
+                ? selected.Substring(root.Length).TrimEnd('/')
+                : selected.Length > 3 ? selected.TrimEnd('/') : selected;
         }
 
         internal static string FormatByteCount(long bytes)

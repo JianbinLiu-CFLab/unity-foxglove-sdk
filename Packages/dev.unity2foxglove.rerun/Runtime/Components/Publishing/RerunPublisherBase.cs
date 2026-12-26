@@ -28,6 +28,11 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Entity path in the Rerun recording. Leave empty to derive from GameObject.")]
         protected string _entityPath;
 
+        // Scenes saved before this field existed keep their own rate. Unity calls Reset only for components added in
+        // the Editor, so only those follow the Manager from the start.
+        [SerializeField, Tooltip("Follow the Manager's default publish rate, or use the rate of this component.")]
+        protected RerunPublishRateSource _publishRateSource = RerunPublishRateSource.OverrideLocal;
+
         [SerializeField, Tooltip("Publish rate in Hz. 0 or negative = every frame.")]
         protected float _publishRateHz = 10f;
 
@@ -54,15 +59,35 @@ namespace Unity.RerunSDK.Unity
             set => _entityPath = value;
         }
 
+        /// <summary>This component's own rate in Hz. Setting it stops following the Manager.</summary>
         public float PublishRateHz
         {
             get => _publishRateHz;
             set
             {
                 _publishRateHz = value;
+                _publishRateSource = RerunPublishRateSource.OverrideLocal;
                 ResetRateLimiter();
             }
         }
+
+        /// <summary>
+        /// Selects the Manager's default rate or the rate of this component. Components added in the Editor follow
+        /// the Manager. Components added by a script at runtime use their own rate until this is set to
+        /// <see cref="RerunPublishRateSource.UseManagerDefault"/>.
+        /// </summary>
+        public RerunPublishRateSource PublishRateSource
+        {
+            get => _publishRateSource;
+            set
+            {
+                _publishRateSource = value;
+                ResetRateLimiter();
+            }
+        }
+
+        /// <summary>The rate in Hz this component publishes at. 0 or negative = every frame.</summary>
+        public float EffectivePublishRateHz => PublishRateFor(_manager != null ? _manager : CompatibilityFind());
 
         public bool PublishOnEnable
         {
@@ -74,6 +99,11 @@ namespace Unity.RerunSDK.Unity
         {
             get => _warnIfManagerMissing;
             set => _warnIfManagerMissing = value;
+        }
+
+        protected virtual void Reset()
+        {
+            _publishRateSource = RerunPublishRateSource.UseManagerDefault;
         }
 
         protected virtual void OnEnable()
@@ -96,7 +126,7 @@ namespace Unity.RerunSDK.Unity
             if (manager == null || !manager.IsRecording)
                 return;
 
-            if (!_rateLimiter.CanPublish(_publishRateHz, Time.unscaledTimeAsDouble))
+            if (!_rateLimiter.CanPublish(PublishRateFor(manager), Time.unscaledTimeAsDouble))
                 return;
 
             var path = ResolveEntityPath();
@@ -114,6 +144,13 @@ namespace Unity.RerunSDK.Unity
                 return;
 
             PublishNowCore(manager, ResolveEntityPath());
+        }
+
+        private float PublishRateFor(RerunManager manager)
+        {
+            return _publishRateSource == RerunPublishRateSource.UseManagerDefault && manager != null
+                ? manager.DefaultPublishRateHz
+                : _publishRateHz;
         }
 
         private RerunManager ResolveManager()

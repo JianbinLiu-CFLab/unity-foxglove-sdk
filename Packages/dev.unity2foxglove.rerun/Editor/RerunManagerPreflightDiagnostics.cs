@@ -17,6 +17,8 @@ namespace Unity.RerunSDK.Editor
 {
     internal static class RerunManagerPreflightDiagnostics
     {
+        private static readonly char[] InvalidPrefixCharacters = "/\\:*?\"<>|".ToCharArray();
+
         public static IReadOnlyList<RerunInspectorDiagnostic> Collect(
             SerializedObject serializedObject,
             RerunManager manager)
@@ -83,33 +85,24 @@ namespace Unity.RerunSDK.Editor
             if (!hasFileOutput)
                 return;
 
-            var outputPath = RerunInspectorDiagnostics.StringValue(serializedObject, "_outputPath");
-            if (string.IsNullOrWhiteSpace(outputPath))
+            var directory = RerunInspectorDiagnostics.StringValue(serializedObject, "_recordingDirectory");
+            if (PathLooksInsidePackage(directory))
             {
                 diagnostics.Add(new RerunInspectorDiagnostic(
                     RerunInspectorDiagnosticSeverity.Warning,
-                    "File output is enabled but Output Path is blank.",
-                    RerunInspectorRepairAction.ResetOutputPath,
-                    "Reset Output Path"));
-                return;
+                    "Recording Directory is inside the Unity2Rerun package. Recordings would be lost when the package is updated.",
+                    RerunInspectorRepairAction.ResetRecordingPath,
+                    "Use Recordings Folder"));
             }
 
-            if (PathLooksInsidePackage(outputPath))
+            var prefix = RerunInspectorDiagnostics.StringValue(serializedObject, "_recordingPrefix");
+            if (prefix.IndexOfAny(InvalidPrefixCharacters) >= 0)
             {
                 diagnostics.Add(new RerunInspectorDiagnostic(
                     RerunInspectorDiagnosticSeverity.Warning,
-                    "Output Path appears to point inside the Unity2Rerun package. Keep generated .rrd files under the project-level build/RRD folder instead.",
-                    RerunInspectorRepairAction.ResetOutputPath,
-                    "Reset Output Path"));
-            }
-
-            if (outputPath.IndexOf("{TIMESTAMP}", StringComparison.Ordinal) < 0)
-            {
-                diagnostics.Add(new RerunInspectorDiagnostic(
-                    RerunInspectorDiagnosticSeverity.Warning,
-                    "Output Path has no exact {TIMESTAMP} token (case-sensitive). Repeated Play Mode runs may overwrite the same .rrd file.",
-                    RerunInspectorRepairAction.ResetOutputPath,
-                    "Use Timestamped Path"));
+                    "Recording Prefix contains a character that cannot be used in a file name.",
+                    RerunInspectorRepairAction.ResetRecordingPath,
+                    "Use Default Name"));
             }
         }
 
@@ -248,29 +241,22 @@ namespace Unity.RerunSDK.Editor
 #endif
         }
 
-        private static bool PathLooksInsidePackage(string outputPath)
+        private static bool PathLooksInsidePackage(string directory)
         {
             try
             {
-                var fullPath = ResolveProjectRelativePath(outputPath)
+                var fullPath = RerunRecordingPath.Folder(
+                    directory, Path.Combine(Application.dataPath, ".."), Application.persistentDataPath, "time")
                     .Replace('\\', '/')
-                    .TrimEnd('/');
-                return fullPath.EndsWith("/Packages/dev.unity2foxglove.rerun", StringComparison.OrdinalIgnoreCase) ||
-                       fullPath.IndexOf("/Packages/dev.unity2foxglove.rerun/", StringComparison.OrdinalIgnoreCase) >= 0;
+                    .TrimEnd('/') + "/";
+                return fullPath.IndexOf(
+                    "/Packages/dev.unity2foxglove.rerun/", StringComparison.OrdinalIgnoreCase) >= 0;
             }
-            catch
+            catch (Exception error) when (error is ArgumentException || error is NotSupportedException
+                || error is PathTooLongException)
             {
                 return false;
             }
-        }
-
-        private static string ResolveProjectRelativePath(string path)
-        {
-            if (Path.IsPathRooted(path))
-                return Path.GetFullPath(path);
-
-            var projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-            return Path.GetFullPath(Path.Combine(projectRoot, path));
         }
     }
 }
