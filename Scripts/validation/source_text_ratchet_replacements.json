@@ -87,7 +87,7 @@
       "class": "C",
       "base_signature": "4159ef4928600bcaded4750f6682e4d960dc11eee0f1c50ce94de09878d3ec9b",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 36 Class C checks (36 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 36 Class C checks (36 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: OpenH264InstallerAndCameraEditorContracts.",
       "behavior_tests": [
         {
@@ -113,7 +113,7 @@
       "class": "C",
       "base_signature": "c7bbe731043d7e191b4db650ffee204a59221b358d23d20d92f686bdc137badf",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 61 Class C checks (61 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 61 Class C checks (61 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: SkipSentinelConsumesOnlySkippedTimestamp, MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys, FullOutputQueueConsumesDroppedTimestamp.",
       "behavior_tests": [
         {
@@ -157,7 +157,7 @@
       "class": "C",
       "base_signature": "d698c5cc9f2316ab10debe6c09e9c1a29f6655eab418040efe20c21cf0e3dbea",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P6: retire 62 Class C checks (62 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P6: retire 62 Class C checks (62 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase163_26EditorHelpersAndInstallersContracts.",
       "behavior_tests": [
         {
@@ -306,7 +306,7 @@
       "class": "C",
       "base_signature": "1f4023d949220d13789b3bc32fb11c921452f3d27d189b7db19a25c65d3665b0",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P4: retire 93 Class C checks (93 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P4: retire 93 Class C checks (93 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase128TfLaserScanAcceptanceKitContracts.",
       "behavior_tests": [
         {
@@ -332,7 +332,7 @@
       "class": "C",
       "base_signature": "b3d49ca3ae369047115ae775a1b2bfc343fa97bb6822ca490dd63c30cccb9cd1",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P9: retire 25 Class C checks (25 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P9: retire 25 Class C checks (25 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: JazzyBuilderSafetyAndValidatorContracts.",
       "behavior_tests": [
         {
@@ -358,7 +358,7 @@
       "class": "C",
       "base_signature": "6a0ef03c9ea5e89199c9e3b014d5f6ca7e960558a962a7f28e84b7ba972ad1ad",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P9: retire 26 Class C checks (26 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P9: retire 26 Class C checks (26 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: HumbleRuntimeLifecycleAndShutdownContracts.",
       "behavior_tests": [
         {
@@ -384,7 +384,7 @@
       "class": "C",
       "base_signature": "0c36afa8c7a649e9bd9b3d65000170e1b579ded593a36933ffadd612de41c896",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P6: retire 52 Class C checks (52 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P6: retire 52 Class C checks (52 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: ExplicitCommunicationModesTakePrecedenceAndKeepManifestLabels, LegacySingleRmwManifestProducesOneDeterministicDefaultMode, SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent, Phase163_31JazzyRuntimeRefreshContracts.",
       "behavior_tests": [
         {
@@ -603,13 +603,13 @@
       "base_signature": "b2cbbb81a96c3c9a55349108f847d2716db891c936361ca3b55c219944949032",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 233-U2: replace Phase173-085 VirtualImuEditor, SystemInfoPublisher, and CameraCalibrationPublisher source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitPhase173085To095ReviewNegativeContractsTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitReview085To095NegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b771e9e60651db2779f39226b9898eccacf7def25fcb6b164f55e92360ea2605"
+          "sha256": "fd2228f06ca0233ce1c02b3d3fcf53cfebf22851fc1d1aa71b23aa19487c2816"
         }
       ]
     },
@@ -829,7 +829,7 @@
       "base_signature": "779467f927167c198b325da857bdb8ccb868aa194d246e94fa932123b12854f1",
       "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
       "reason": "Plan 233-U2: replace Phase173-085 VirtualImuEditor, SystemInfoPublisher, and CameraCalibrationPublisher source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173090ReviewTests.cs",
@@ -838,7 +838,7 @@
       "base_signature": "0f1a90fa8b43d58bff2c2abd3dfee646db0649467c50ced0cfa31acfdeabb731",
       "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
       "reason": "Plan 233-U2: replace Phase173-090 RemoteMcapOfficialManifestSerializer timestamp guard source-text check with structured Roslyn AST contract.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173100ReviewTests.cs",
@@ -1245,7 +1245,7 @@
       "class": "C",
       "base_signature": "396a914aebad36beccd7f7610426f85f34fbe67a2456bb2b4342d54ce58801c7",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 77 Class C checks (77 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 77 Class C checks (77 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: InheritResolvesUsingTheDefaultForItsFlowDirection, LegacyJsonPolicyMigratesBothDirectionalDefaultsExactlyOnce.",
       "behavior_tests": [
         {
@@ -1563,7 +1563,7 @@
       "class": "C",
       "base_signature": "3dfad7c0188f5291e7b71fa92491a00a3c35a0d3b2c362fa251431eaa112c82e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 83 Class C checks (83 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 83 Class C checks (83 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): ZeroCooldownRecordsPressureWithoutSkippingCapture, JpegQueueAdmitsNewestFrameAndReportsReplacedFrame, AdditionalDropsExtendCameraCooldown, LiveOrphanedWorkerBlocksPipelineRestart, CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem, RetiredReadbackTrackerReleasesEachGenerationAfterItsOwnDrain, CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds.",
       "behavior_tests": [
         {
@@ -1772,7 +1772,7 @@
       "base_signature": "0bd8fcd573ad3908a75ddf1977a32deedb7e40fc32681d27614de7f4bef0c88c",
       "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
       "reason": "Plan 233-U2: replace Phase173-093 smoke source, manager diagnostics, replay catch, descriptor reader, and validation naming guard source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
@@ -1789,7 +1789,7 @@
       "class": "C",
       "base_signature": "1a837ac26f920e7c67475cd1415c4443ade6bd28878d0cda76a345b5215772e0",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3A: retire 25 Class C checks (25 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3A: retire 25 Class C checks (25 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: FixedRatePublishSchedulerPublishesOnFirstUseAndRespectsDueBoundary, PublisherRatePolicyResolvesManagerDefaultAndLocalOverride.",
       "behavior_tests": [
         {
@@ -2029,7 +2029,7 @@
       "class": "C",
       "base_signature": "601674268dec615ff8e1ce281329b5ae25649b020ac34a9b1515e1facf8ebfcd",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 30 Class C checks (30 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 30 Class C checks (30 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: LiveOrphanedWorkerBlocksPipelineRestart.",
       "behavior_tests": [
         {
@@ -2134,7 +2134,7 @@
       "class": "C",
       "base_signature": "d22b92d5e4dfd2f8a068c76f4ba6c8ce6fa601db70e6ece2ed4ab6124827c0d6",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: PublisherSectionPreservesMessagePackCapabilities, MsgPackChannelAndCompileSurfaceContracts.",
       "behavior_tests": [
         {
@@ -2166,7 +2166,7 @@
       "class": "C",
       "base_signature": "0767bfa496aeb6ebc924cce2c04edd0e0b70b61d4517c2fc216ce051d70ed178",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P5: retire 44 Class C checks (44 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P5: retire 44 Class C checks (44 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase110ExternalAdapterContracts.",
       "behavior_tests": [
         {
@@ -2250,7 +2250,7 @@
       "class": "C",
       "base_signature": "3e23cabb366d569027aa3886a45fff9d53d544aa01f112c9a58121cdd8fa541e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P4: retire 126 Class C checks (126 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P4: retire 126 Class C checks (126 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase129PointCloud2AcceptanceKitContracts.",
       "behavior_tests": [
         {
@@ -2276,7 +2276,7 @@
       "class": "C",
       "base_signature": "0ed539a82ff313e84bb411ab356e52a41fc51e3794068ce15d11d232e3289a3e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P4: retire 106 Class C checks (106 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P4: retire 106 Class C checks (106 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase130MarkerArrayAcceptanceKitContracts.",
       "behavior_tests": [
         {
@@ -2337,7 +2337,7 @@
       "class": "C",
       "base_signature": "93aed6ae94790bff61d3f3ad721160d6302c96f5a4a30136bcacc3cd6b732bf4",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 56 Class C checks (56 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 56 Class C checks (56 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: TopicNameNormalizerPreservesManagerPublishTopicValidity.",
       "behavior_tests": [
         {
@@ -2512,7 +2512,7 @@
       "class": "C",
       "base_signature": "22ed7f9b781137a6fbf3ebcefedf883f9da5918937387e22bde13117d4c0c610",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3C: retire 21 Class C checks (21 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3C: retire 21 Class C checks (21 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase140_16PointCloudLaserScanAndDracoContracts, SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion, DracoSidecarLengthReaderDecodesLittleEndianHeaders.",
       "behavior_tests": [
         {
@@ -2799,7 +2799,7 @@
       "class": "C",
       "base_signature": "0357c583c674d1dac5a1aa8678f574f8ac392d862fda16619ce68306297a80af",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3A: retire 22 Class C checks (22 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3A: retire 22 Class C checks (22 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: ParameterStoreTryNormalizeValueForTypeClonesScalarAndArrayTokens, ParameterStoreGetWireParametersByReadOnlyListReturnsMatchingEntries, ConnectionGraphRegistryCopySubscribersToClearsAndReusesCallerList, DrainCompletedToTransfersSnapshotsAndRemovesPending.",
       "behavior_tests": [
         {
@@ -2921,7 +2921,7 @@
       "class": "C",
       "base_signature": "1d3059971ef75a867cbce9e16cbf1f016f6e72282fa3c8a88f202706b799473c",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 79 Class C checks (79 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 79 Class C checks (79 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): DracoMsgPackFailureNeverPublishesProtobufFallback, CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
       "behavior_tests": [
         {
@@ -2997,7 +2997,7 @@
       "class": "C",
       "base_signature": "feec889a668ae768805c8da80a7caaf60c39a483dc68c1022144f7633111bf8f",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 44 Class C checks (44 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 44 Class C checks (44 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: GeneratedPublisherCarriesDefaultQosForV2Preparation.",
       "behavior_tests": [
         {
@@ -3064,7 +3064,7 @@
       "class": "C",
       "base_signature": "896ede16ab3dfa875556067446e4da613feb3f7cd2a5e70816785d6d4ec681b8",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P5: retire 63 Class C checks (63 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P5: retire 63 Class C checks (63 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: BridgeStartupAndColdInitializationAreGuardedBeforeUnityCalls, CameraBindingsAvoidSceneLookupsOnFramesAndPublisherAccess, BridgeFacingShutdownReadsOnlyCachedSceneState, SceneAndEditorEventsControlColdStartAndHotShutdown, Phase165NativeBridgeHotPathLifecycleContracts.",
       "behavior_tests": [
         {
@@ -3578,7 +3578,7 @@
       "class": "C",
       "base_signature": "a01b024a9e2a49f240b29ab9ddc8b8bcf5c231d4d93cab4f441fe1833f8f9146",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): RuntimeStopStartReusesTransport, RecordingControllerDetachClearsSessionAtomicallyAndIsIdempotent, McapReplayEngineHistoryCapRetainsLatestMessagesAndTickReusesCallerBuffer, McapWriterWritesBufferedRecordsReadableByIndexedReader, SubscriptionRegistryRemoveChannelRemovesAcrossClientsViaReverseIndex, ConnectionGraphRegistryGetSnapshotReturnsIsolatedTopologyCopy, GraphMutationDuringBroadcastRemainsDirtyForNextMetadataSnapshot, DisableRetiresAnAttachThatWasAlreadyInFlight.",
       "behavior_tests": [
         {
@@ -3695,7 +3695,7 @@
       "class": "C",
       "base_signature": "e8f5e4cc68bc4c0e9cfd4c8148e05a57ee9b8ee1adf653fcc88c784630d62623",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P5: retire 55 Class C checks (55 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P5: retire 55 Class C checks (55 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase131Rviz2V1KitContracts, RvizParserIgnoresTwoSpaceBlankLine.",
       "behavior_tests": [
         {
@@ -3736,7 +3736,7 @@
       "class": "C",
       "base_signature": "43b1b9379c67427f378497c74660bc746e1fa9acfe323c2c59d951b6288951b3",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P5: retire 66 Class C checks (66 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P5: retire 66 Class C checks (66 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase134_23SampleScriptBoundaryContracts.",
       "behavior_tests": [
         {
@@ -3762,7 +3762,7 @@
       "class": "C",
       "base_signature": "f57ad52df166455e46b5950284a0e66b0420c65221e9234906470542781a8f6e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 30 Class C checks (30 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 30 Class C checks (30 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: OpenH264ProbeAndBuildHelperContracts.",
       "behavior_tests": [
         {
@@ -3820,7 +3820,7 @@
       "class": "C",
       "base_signature": "faef682839c1e217120444c78e51cb9aa2e4a0d756a01c8b0dd17b46dc8e2be6",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P9: retire 26 Class C checks (26 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P9: retire 26 Class C checks (26 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: StandardMessageSampleAndMarkerArrayContracts.",
       "behavior_tests": [
         {
@@ -4011,7 +4011,7 @@
       "class": "C",
       "base_signature": "fb95762104f0ba2bf1d6bcf41c06245a614fd28f4781c81b047f3a5da058ec67",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 71 Class C checks (71 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 71 Class C checks (71 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: PackedPointCloudWorkerRecordsRawPayloadBuildTimingWhenEnabled.",
       "behavior_tests": [
         {
@@ -4258,7 +4258,7 @@
       "class": "C",
       "base_signature": "d159f574afb6daa1283944a161ea61b3c029d0756f41bc7b2050cca39cad697e",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 68 Class C checks (68 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 68 Class C checks (68 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: ConversionMatchesLegacyOutputForRepresentativeFrames, InvalidInputsReturnFalseWithError, OverflowingGeometryFailsBeforeEncoderLaunch.",
       "behavior_tests": [
         {
@@ -4648,7 +4648,7 @@
       "base_signature": "656bc2d723b320823971489350d4f4f1c9555a8e6587cc852ee31b838b971780",
       "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
       "reason": "Plan 233-U2: replace Phase173-088 review source-text checks with structured Roslyn AST and Python AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173100ReviewTests.cs",
@@ -6177,7 +6177,7 @@
       "class": "C",
       "base_signature": "c44449fbfac13eda25ac818d5b045a02d01d3c5bea0a970713117faad2ebdf30",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 38 Class C checks (38 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 38 Class C checks (38 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: ProtoChannelRejectsLogAfterSessionGenerationChanges, TryGetByClrTypeResolvesBundledFoxgloveMessage.",
       "behavior_tests": [
         {
@@ -6209,7 +6209,7 @@
       "class": "C",
       "base_signature": "8f10075d58cf87b77f9dfea66c55e0272e103070e9cadba58b84c90aae565ed7",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3B: retire 21 Class C checks (21 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3B: retire 21 Class C checks (21 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: StatusMessageShouldSerializeIdOnlyWhenNonEmpty, StatusMessagesUseOfficialWireFields, ResolveRejectsUnsupportedPathsAndFilesOverTheByteLimit.",
       "behavior_tests": [
         {
@@ -6629,7 +6629,7 @@
       "class": "C",
       "base_signature": "c1384dfa422c9a943ecf0c72c84e2c79d2ebe041aef2aa7f9372b6e570d4d932",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): WsFrameCodecRejectsUnmaskedClientFrames, WsFrameCodecRejectsNonZeroRsvBits, WsFrameCodecRejectsReservedOpcodes, WsFrameCodecRejectsFragmentedControlFrames, WsFrameCodecRejectsOversizedControlFrames, RuntimeStopDetachesRecorderExactlyOnceBeforeSessionDispose, DeclaredOversizedFrameIsRejectedBeforePayloadRead.",
       "behavior_tests": [
         {
@@ -6717,7 +6717,7 @@
       "class": "C",
       "base_signature": "3401d76c1dc83894c5a3dc07ac64d9842490456b11b674b1612bd4ffb5f74381",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P7: retire 40 Class C checks (40 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P7: retire 40 Class C checks (40 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: LaserScanJsonAndProtobuf, Phase134_12CameraAndTypedPublisherContracts.",
       "behavior_tests": [
         {
@@ -6854,7 +6854,7 @@
       "class": "C",
       "base_signature": "6a1ac941085d83c40c86995e707332fa900c15b8cb05113b6d2e0723f34d4666",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): VideoDrainUsesAStablePerTickBudget, CameraVideoSidecarOptionsFactoryCreatesH264OptionsWithClampedBounds.",
       "behavior_tests": [
         {
@@ -7167,7 +7167,7 @@
       "class": "C",
       "base_signature": "8179092e7b87e22a4a07b47bfbcfddd6ba4b0c110e0760b4ad286af0c3a6f9ed",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3D: retire 35 Class C checks (35 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3D: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase92ManagerBridgeProviderAndInspectorContracts, PublisherQueuesTheFirstFrameUnlessPreparationWasRejected.",
       "behavior_tests": [
         {
@@ -7516,7 +7516,7 @@
       "base_signature": "2b6911be81963b05704b42809c41a3148b2e2e8d200aef5bd7258364fef60ae2",
       "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
       "reason": "Plan 233-U2: replace Phase173-095 TransportStats.cs.meta, FoxgloveManager.Publishing, and R2fuGuardHelperOptimizationTests source-text checks with structured YAML and Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173106ReviewTests.cs",
@@ -7823,7 +7823,7 @@
       "class": "C",
       "base_signature": "7be9e08a5e33750f03656f1aa229aba4810c6e1e054cc55e06a2dfc71fc2c607",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3B: retire 35 Class C checks (35 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3B: retire 35 Class C checks (35 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: PublisherRatePolicyCoversAllModesAndNonPositivePassthrough, PublisherRatePolicyResolvesManagerDefaultAndLocalOverride.",
       "behavior_tests": [
         {
@@ -8086,7 +8086,7 @@
       "base_signature": "883da7a459a21dac1465d30162b5970de1fc13590c91aa58b650f6a5b28e94d5",
       "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
       "reason": "Plan 233-U2: replace Phase173-086 LidarScanDiagnostics and FoxgloveProtoSchemaCatalog source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173094ReviewTests.cs",
@@ -8118,7 +8118,7 @@
       "base_signature": "159f38550b0d7801b3e991ea419a2dae72ce8b9c53d6914730e64912a1dd9aa0",
       "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
       "reason": "Plan 233-U2: replace Phase173-094 PolicyEmitter, VirtualLidarScanLayout, Lyrical validator test, RemoteGatewayController, and EditorProcessRunner source-text checks with structured Roslyn AST and Python AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
@@ -8282,7 +8282,7 @@
       "class": "C",
       "base_signature": "ad40126834e1d16d2d97676269a3b71c5e35b80dea6ed75d8bf86c10d3913521",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3C: retire 21 Class C checks (21 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3C: retire 21 Class C checks (21 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase100RuntimeHardeningContracts, InitialAutoConnectDisabledFreezesEnabledIdleStateWithoutCreatingSink, PointCloudPublishStateCachesPreparedDemandAndResetsCleanly, AllVideoEncoderSidecarsImplementTimestampedContractAndExposeStderrCapOptions.",
       "behavior_tests": [
         {
@@ -8352,7 +8352,7 @@
       "class": "C",
       "base_signature": "8170cdaf19ea1bdb237b7bb4364c5c243862b69662a506ee904945be1a5a4818",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 30 Class C checks (30 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 30 Class C checks (30 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: PointCloudFanoutAndProbeScriptBindingContracts.",
       "behavior_tests": [
         {
@@ -9004,7 +9004,7 @@
       "base_signature": "5b7c6b7eca7615288b889c5389a6fb9fea9827339686a31f374d6cdd147fce1f",
       "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
       "reason": "Plan 233-U2: replace Phase173-091 CameraHealthCaptureAdmissionValidation source-text check with structured Roslyn AST contract.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173092ReviewTests.cs",
@@ -9013,7 +9013,7 @@
       "base_signature": "5346766dbd1bc449685c7a5882c5b3e6f907ac16543d08444bc7e422262aa1e8",
       "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
       "reason": "Plan 233-U2: replace Phase173-092 ROS2ScalableTimeSource, FoxglovePointCloudPublisher.Diagnostics, and TriggerEmitter source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173101ReviewTests.cs",
@@ -9254,7 +9254,7 @@
       "class": "C",
       "base_signature": "ca9ef54fa1eac309d8edbb07bea013ec5afb733519f72c6edc10e1db1c9181e6",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P6: retire 44 Class C checks (44 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P6: retire 44 Class C checks (44 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase163_20BridgeAndR2fuBoundaryContracts.",
       "behavior_tests": [
         {
@@ -9577,7 +9577,7 @@
       "class": "C",
       "base_signature": "838b8620091a7b41d258abd090304a541c9d97c78579ccff9882e2b28c2faaf6",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 56 Class C checks (56 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 56 Class C checks (56 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: SharedSensorClockResetReanchorsAndAdvancesGeneration.",
       "behavior_tests": [
         {
@@ -9751,7 +9751,7 @@
       "class": "C",
       "base_signature": "ecce5d3e5bcaa20534bcd7f98e48f39e85b2f77e15e7f50712691a234db9f8d1",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 30 Class C checks (30 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 30 Class C checks (30 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: OrdinaryBridgeCdrVectorsMatchPreMoveAuthority.",
       "behavior_tests": [
         {
@@ -10676,7 +10676,7 @@
       "class": "C",
       "base_signature": "98af6a66b9038151439370a3d41882c79138be6ebb7f4306ad73523f16990824",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 64 Class C checks (64 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 64 Class C checks (64 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: ExceptionPolicyKeepsRecoverableFailuresSeparateFromFatalRuntimeFailures, SchemaContractNormalizesInvalidRateWithoutChangingTolerance.",
       "behavior_tests": [
         {
@@ -10699,7 +10699,7 @@
       "class": "C",
       "base_signature": "40cea2e766abd765a0aad7690d5d3d658af5ae9f689a0586091cb8bd42ba1ee6",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P1: retire 40 Class C checks (40 to 0) under Plan 230 §2.5 with mutation-verified sdk-xunit behavior binding.",
+      "reason": "Plan 230-P1: retire 40 Class C checks (40 to 0) under Plan 230 \u00a72.5 with mutation-verified sdk-xunit behavior binding.",
       "replacement": "Mutation-verified sdk-xunit behavior coverage: TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe.",
       "behavior_tests": [
         {
@@ -10769,7 +10769,7 @@
       "class": "C",
       "base_signature": "e3ce8fc2a973ed45b85fb0da704afa2c43f9df7b0162be4b870ce55e78f8d158",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3A: retire 22 Class C checks (22 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3A: retire 22 Class C checks (22 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: FanoutDeliversToEverySinkInRegistrationOrder, EverySinkSharesOneSerializedPayloadBuffer, FailingSinkIsIsolatedAndReportedOnce, RemoveSinkUnregistersOwnedContractsBeforeDetaching, ProtobufLogicalContractRegistersAndPublishesOneJsonWireView, InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks, UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure, DisposeDisposesEverySinkAndClearsRouter.",
       "behavior_tests": [
         {
@@ -10988,7 +10988,7 @@
       "class": "C",
       "base_signature": "ed1a14c00109f070ccbdadcaa534fa45f97c70ac12951592d3fb3dcc5dbd9961",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P2: retire 31 Class C checks (31 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Per-contract mutation-verified behavior coverage (Plan 230-P2 Remediation): DracoMsgPackFailureNeverPublishesProtobufFallback, CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload, DracoHelperProtocolEncodesPointCountAndXyzFloat32Layout, DracoSidecarLengthReaderDecodesLittleEndianHeaders, DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength.",
       "behavior_tests": [
         {
@@ -11112,7 +11112,7 @@
       "class": "C",
       "base_signature": "1987a48599383016e6c7e02a4319d62e969a1663661d51848d678f7eff4f8b03",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3A: retire 25 Class C checks (25 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3A: retire 25 Class C checks (25 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: TopicMetadataEmitterSha256HexMatchesKnownVectorAndHandlesRepeatedCalls.",
       "behavior_tests": [
         {
@@ -11147,7 +11147,7 @@
       "class": "C",
       "base_signature": "026fc70dbc2451099e8190d60b6983f67eb7d09e8a2a63e8e2355733961b82a4",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3B: retire 25 Class C checks (25 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3B: retire 25 Class C checks (25 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: McapDataLoaderBackfillAcceptsNullQueryAndEmptyFiltersReturnLatest, ChannelAndTopicFiltersUseUnionSemantics, InitializeReturnsIndependentSnapshots.",
       "behavior_tests": [
         {
@@ -11203,7 +11203,7 @@
       "class": "C",
       "base_signature": "6ba97a93b5ff2fd919355d36e4156ca53da583b03d6e5e2473737561ee9f8631",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3C: retire 27 Class C checks (27 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3C: retire 27 Class C checks (27 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase134_16BridgeSchedulerAndSidecarContracts, OversizeAndTerminalFaultAreFailClosedAndExactlyCounted, SidecarParsesOpOnceInProcessClientInsteadOfParsePublishFrame.",
       "behavior_tests": [
         {
@@ -11241,7 +11241,7 @@
       "class": "C",
       "base_signature": "221835c8987da05c0052a689d312bddf50d907bdc354a55046cdd7a3c6d0fb02",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P3C: retire 20 Class C checks (20 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P3C: retire 20 Class C checks (20 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase82MediaFoundationSidecarContracts, ConversionMatchesLegacyMediaFoundationOutput, MediaFoundationRefreshesDuplicateTimestampsAndReusesRemovedKeys.",
       "behavior_tests": [
         {
@@ -11315,7 +11315,7 @@
       "class": "C",
       "base_signature": "2986cb3c1bac8ecaf66e167ccd9e00789e3f8fdd211cddcf0bd9e955716fb92d",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P5: retire 44 Class C checks (44 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P5: retire 44 Class C checks (44 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase132StandardMessagesKitContracts.",
       "behavior_tests": [
         {
@@ -11414,7 +11414,7 @@
       "class": "C",
       "base_signature": "0ef4bce0788b5b069de5d3d926dccb6b0dfc405c8a51a0ba0c5746143cbdff74",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P7: retire 42 Class C checks (42 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P7: retire 42 Class C checks (42 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase134_20SafeProcessHealthAndHygieneContracts.",
       "behavior_tests": [
         {
@@ -11467,7 +11467,7 @@
       "class": "C",
       "base_signature": "7b89c355452a5cc2711023f2aeedd3d1a70120a43c1a37de2730bce78f781543",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P7: retire 37 Class C checks (37 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P7: retire 37 Class C checks (37 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: Phase85PointCloudInspectorAndSmokeSourceContracts.",
       "behavior_tests": [
         {
@@ -11502,7 +11502,7 @@
       "class": "C",
       "base_signature": "7db963de90ee840ea4ff809b1153df4cd356ef18ed9bfa6e33ab870d92f831a1",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: DemoRuntimeScriptHardeningContracts.",
       "behavior_tests": [
         {
@@ -11537,7 +11537,7 @@
       "class": "C",
       "base_signature": "bd73a3a8784935450009ab6239f4c45735730bfa2775db429d860edca3dd12ec",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P8: retire 33 Class C checks (33 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: PointCloudFanoutAndProbeScriptBindingContracts.",
       "behavior_tests": [
         {
@@ -11599,7 +11599,7 @@
       "class": "C",
       "base_signature": "aea0905e6c8d9f2ee810fe583c67e45c01e5e4e4444ad06d47773e1c4b98d748",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P9: retire 28 Class C checks (28 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P9: retire 28 Class C checks (28 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: SchemaPathsAndPlayModePreprocessContracts, JazzyBuilderSafetyAndValidatorContracts.",
       "behavior_tests": [
         {
@@ -11640,7 +11640,7 @@
       "class": "C",
       "base_signature": "1182bbebf4ce64a12c6a49f45d61242b3dfdbf53e0affdc823913edc1f867ce6",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P9: retire 27 Class C checks (27 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P9: retire 27 Class C checks (27 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: ManualAdapterAndSmokeBoundaryContracts.",
       "behavior_tests": [
         {
@@ -11666,7 +11666,7 @@
       "class": "C",
       "base_signature": "89b52fa602d630def0b5dbf865f3a66a08f7894fb033e8c8f448f328fa3f4df1",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P9: retire 27 Class C checks (27 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P9: retire 27 Class C checks (27 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: ValidationSourceCacheAndEnumerationContracts.",
       "behavior_tests": [
         {
@@ -11710,7 +11710,7 @@
       "class": "C",
       "base_signature": "fa793fd3220420fd0b8894f0b7405d701d433d61b61a4c4d9ad6e5404f54f2a1",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
-      "reason": "Plan 230-P9: retire 26 Class C checks (26 to 0) under Plan 230 §2.5 with mutation-verified behavior binding.",
+      "reason": "Plan 230-P9: retire 26 Class C checks (26 to 0) under Plan 230 \u00a72.5 with mutation-verified behavior binding.",
       "replacement": "Mutation-verified behavior coverage: DataLoaderPerformanceHarnessContracts.",
       "behavior_tests": [
         {
@@ -13451,7 +13451,7 @@
       "base_signature": "16a9289f8569f9d62cd0528fef5231a1ded8f37872c5fd0cc8bbd5db9871a75f",
       "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
       "reason": "Plan 233-U2: replace Phase173-089 SkeletonValidation and FoxRunTriggerTelemetrySmoke source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/FoxRun/FoxRunRos2BridgeQosMapperTests.cs",
@@ -15906,7 +15906,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.PointCloudAndLidarHotPathNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a3dcfd4cb6ce5d2e6510111b9a3f1d7d63db4989abe7a3544f41a0ba9c6ba6ef"
+          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
         }
       ]
     },
@@ -15932,7 +15932,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.PointCloudAndLidarHotPathNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a3dcfd4cb6ce5d2e6510111b9a3f1d7d63db4989abe7a3544f41a0ba9c6ba6ef"
+          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
         }
       ]
     },
@@ -15958,7 +15958,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.CameraAndLidarRuntimeReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a3dcfd4cb6ce5d2e6510111b9a3f1d7d63db4989abe7a3544f41a0ba9c6ba6ef"
+          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
         }
       ]
     },
@@ -15984,7 +15984,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.CameraAndLidarRuntimeReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a3dcfd4cb6ce5d2e6510111b9a3f1d7d63db4989abe7a3544f41a0ba9c6ba6ef"
+          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
         }
       ]
     },
@@ -16010,7 +16010,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a3dcfd4cb6ce5d2e6510111b9a3f1d7d63db4989abe7a3544f41a0ba9c6ba6ef"
+          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
         }
       ]
     },
@@ -16036,7 +16036,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a3dcfd4cb6ce5d2e6510111b9a3f1d7d63db4989abe7a3544f41a0ba9c6ba6ef"
+          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
         }
       ]
     },
@@ -16071,7 +16071,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a3dcfd4cb6ce5d2e6510111b9a3f1d7d63db4989abe7a3544f41a0ba9c6ba6ef"
+          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
         }
       ]
     },
@@ -16097,7 +16097,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a3dcfd4cb6ce5d2e6510111b9a3f1d7d63db4989abe7a3544f41a0ba9c6ba6ef"
+          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
         }
       ]
     },
@@ -16123,7 +16123,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a3dcfd4cb6ce5d2e6510111b9a3f1d7d63db4989abe7a3544f41a0ba9c6ba6ef"
+          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
         }
       ]
     },
@@ -16132,7 +16132,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "76e2558a986d5716ae879c2754b2b9299edcbde2",
-      "head_signature": "cf9c490453703d141b92ef1c92b7ba533743aed3",
+      "head_signature": "a9b0ed8ef078c82ddc842274667cb27acc008a39",
       "reason": "Plan 233-U2: replace FoxrunCodeGenerator and FoxrunAssemblyScanner decomposition source-text checks with structured Roslyn AST contracts.",
       "replacement": "UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold"
     },
@@ -16149,7 +16149,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a3dcfd4cb6ce5d2e6510111b9a3f1d7d63db4989abe7a3544f41a0ba9c6ba6ef"
+          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
         }
       ]
     },
@@ -16158,7 +16158,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "72f9d1dd5019faa4b2cd2300bb18aa1967515378",
-      "head_signature": "ad11887b74ae792e11ae9dfe4ace44e34e7042b3",
+      "head_signature": "e68754a2322a9493303973df29015f73be94abed",
       "reason": "Plan 233-U2: replace FoxRunEncodingEditorLabels enumValueIndex source-text check with structured Roslyn AST contract.",
       "replacement": "UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold"
     },
@@ -16299,7 +16299,7 @@
       "base_signature": "8c23c6a201acf569ae9c952ed428d7df301a2d73",
       "head_signature": "d70f4dc4f150b9c62b9e68d9c7b69e7ef8552d95",
       "reason": "Plan 233-U2: replace Phase173-085 VirtualImuEditor, SystemInfoPublisher, and CameraCalibrationPublisher source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173086ReviewTests.cs",
@@ -16308,13 +16308,13 @@
       "base_signature": "7b4b9963f9fe11e35aabbef4a92652092b16d152a03312dfa9027a7fe37900f7",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 233-U2: replace Phase173-086 LidarScanDiagnostics and FoxgloveProtoSchemaCatalog source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitPhase173085To095ReviewNegativeContractsTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitReview085To095NegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b771e9e60651db2779f39226b9898eccacf7def25fcb6b164f55e92360ea2605"
+          "sha256": "fd2228f06ca0233ce1c02b3d3fcf53cfebf22851fc1d1aa71b23aa19487c2816"
         }
       ]
     },
@@ -16325,7 +16325,7 @@
       "base_signature": "36ece98b2cddf8ff919f1562f5203fba785fb7f2",
       "head_signature": "1de39d839035df6b237510551a5b68e5453d4816",
       "reason": "Plan 233-U2: replace Phase173-086 LidarScanDiagnostics and FoxgloveProtoSchemaCatalog source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173088ReviewTests.cs",
@@ -16334,13 +16334,13 @@
       "base_signature": "0bcd63a01966d3b6ecdd4e2092f80d4b8c5c18e44d4c736c725a0392190ab29b",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 233-U2: replace Phase173-088 review source-text checks with structured Roslyn AST and Python AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitPhase173085To095ReviewNegativeContractsTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitReview085To095NegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b771e9e60651db2779f39226b9898eccacf7def25fcb6b164f55e92360ea2605"
+          "sha256": "fd2228f06ca0233ce1c02b3d3fcf53cfebf22851fc1d1aa71b23aa19487c2816"
         }
       ]
     },
@@ -16351,7 +16351,7 @@
       "base_signature": "deff2d47fe4e39290c78baacae089e1a26ddf1d8",
       "head_signature": "5a74b970c2ffbce3210db8bbfd928d5c65c3e24d",
       "reason": "Plan 233-U2: replace Phase173-088 review source-text checks with structured Roslyn AST and Python AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173089ReviewTests.cs",
@@ -16360,13 +16360,13 @@
       "base_signature": "645a1f0b6e39954b2977b9fef9301c8a91f170f46c928c996692ec13a04e4a0b",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 233-U2: replace Phase173-089 SkeletonValidation and FoxRunTriggerTelemetrySmoke source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitPhase173085To095ReviewNegativeContractsTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitReview085To095NegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b771e9e60651db2779f39226b9898eccacf7def25fcb6b164f55e92360ea2605"
+          "sha256": "fd2228f06ca0233ce1c02b3d3fcf53cfebf22851fc1d1aa71b23aa19487c2816"
         }
       ]
     },
@@ -16377,7 +16377,7 @@
       "base_signature": "65abef275e4beca140998621648d466975beb920",
       "head_signature": "bdb1cadae36e7602517cd1944b4cce68d89f5e62",
       "reason": "Plan 233-U2: replace Phase173-089 SkeletonValidation and FoxRunTriggerTelemetrySmoke source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173090ReviewTests.cs",
@@ -16386,13 +16386,13 @@
       "base_signature": "12c376c248ff58145837371408a640bda4fa81f5de9e34ef7ccf0732ec88d546",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 233-U2: replace Phase173-090 RemoteMcapOfficialManifestSerializer timestamp guard source-text check with structured Roslyn AST contract.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitPhase173085To095ReviewNegativeContractsTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitReview085To095NegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b771e9e60651db2779f39226b9898eccacf7def25fcb6b164f55e92360ea2605"
+          "sha256": "fd2228f06ca0233ce1c02b3d3fcf53cfebf22851fc1d1aa71b23aa19487c2816"
         }
       ]
     },
@@ -16403,7 +16403,7 @@
       "base_signature": "94b9c8b30679907dbb88483438aeee711431730a",
       "head_signature": "c9bcb39eec6344276724a190722cc3e4e8a72ceb",
       "reason": "Plan 233-U2: replace Phase173-090 RemoteMcapOfficialManifestSerializer timestamp guard source-text check with structured Roslyn AST contract.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173091ReviewTests.cs",
@@ -16412,13 +16412,13 @@
       "base_signature": "e65cb49d1235fffa632b713376718742b1fef86b596b0aeb902be3bb7e761a29",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 233-U2: replace Phase173-091 CameraHealthCaptureAdmissionValidation source-text check with structured Roslyn AST contract.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitPhase173085To095ReviewNegativeContractsTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitReview085To095NegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b771e9e60651db2779f39226b9898eccacf7def25fcb6b164f55e92360ea2605"
+          "sha256": "fd2228f06ca0233ce1c02b3d3fcf53cfebf22851fc1d1aa71b23aa19487c2816"
         }
       ]
     },
@@ -16429,7 +16429,7 @@
       "base_signature": "2bf647e74a882c0a233f24bd4a66a7fa7eb70def",
       "head_signature": "f441a49117e4a8ff68c7f55d2fd3a40cfe978ab8",
       "reason": "Plan 233-U2: replace Phase173-091 CameraHealthCaptureAdmissionValidation source-text check with structured Roslyn AST contract.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173092ReviewTests.cs",
@@ -16438,13 +16438,13 @@
       "base_signature": "d2043a79a06f6b0cb02f9bf0bac35ae246a91e199bb5e2ed932f1f7a23e8f030",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 233-U2: replace Phase173-092 ROS2ScalableTimeSource, FoxglovePointCloudPublisher.Diagnostics, and TriggerEmitter source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitPhase173085To095ReviewNegativeContractsTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitReview085To095NegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b771e9e60651db2779f39226b9898eccacf7def25fcb6b164f55e92360ea2605"
+          "sha256": "fd2228f06ca0233ce1c02b3d3fcf53cfebf22851fc1d1aa71b23aa19487c2816"
         }
       ]
     },
@@ -16455,7 +16455,7 @@
       "base_signature": "06a711924b8675b1682e8e4eb6428dc8753f8f9b",
       "head_signature": "69fb8a261b7111e2f2ce300e534f2ae96fef001d",
       "reason": "Plan 233-U2: replace Phase173-092 ROS2ScalableTimeSource, FoxglovePointCloudPublisher.Diagnostics, and TriggerEmitter source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173093ReviewTests.cs",
@@ -16464,13 +16464,13 @@
       "base_signature": "a50cfff79711053830c97e08e038b99d2180b1261f44d22e82a8a8a58ae216da",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 233-U2: replace Phase173-093 smoke source, manager diagnostics, replay catch, descriptor reader, and validation naming guard source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitPhase173085To095ReviewNegativeContractsTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitReview085To095NegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b771e9e60651db2779f39226b9898eccacf7def25fcb6b164f55e92360ea2605"
+          "sha256": "fd2228f06ca0233ce1c02b3d3fcf53cfebf22851fc1d1aa71b23aa19487c2816"
         }
       ]
     },
@@ -16481,7 +16481,7 @@
       "base_signature": "9f84a1e97ec54d1f21e27e7a676787bda708802d",
       "head_signature": "d073e2e57a6d8a5751cf58c8b32bb20779e71b2a",
       "reason": "Plan 233-U2: replace Phase173-093 smoke source, manager diagnostics, replay catch, descriptor reader, and validation naming guard source-text checks with structured Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173094ReviewTests.cs",
@@ -16490,13 +16490,13 @@
       "base_signature": "33418473e723deec8b569c509a3a307affc64fb3ecd16f359d7884daefefd263",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 233-U2: replace Phase173-094 PolicyEmitter, VirtualLidarScanLayout, Lyrical validator test, RemoteGatewayController, and EditorProcessRunner source-text checks with structured Roslyn AST and Python AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitPhase173085To095ReviewNegativeContractsTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitReview085To095NegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b771e9e60651db2779f39226b9898eccacf7def25fcb6b164f55e92360ea2605"
+          "sha256": "fd2228f06ca0233ce1c02b3d3fcf53cfebf22851fc1d1aa71b23aa19487c2816"
         }
       ]
     },
@@ -16507,7 +16507,7 @@
       "base_signature": "8a1f839a9ebc2f85c67b3cb7121279d0d45b45ca",
       "head_signature": "4ca3d1699ea4d080c609336166c4d1fc45727633",
       "reason": "Plan 233-U2: replace Phase173-094 PolicyEmitter, VirtualLidarScanLayout, Lyrical validator test, RemoteGatewayController, and EditorProcessRunner source-text checks with structured Roslyn AST and Python AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173095ReviewTests.cs",
@@ -16516,13 +16516,13 @@
       "base_signature": "0f0d6ec7dec28442c610329c874a612fb579f612107dfdb2b15c7044df53b384",
       "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
       "reason": "Plan 233-U2: replace Phase173-095 TransportStats.cs.meta, FoxgloveManager.Publishing, and R2fuGuardHelperOptimizationTests source-text checks with structured YAML and Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitPhase173085To095ReviewNegativeContractsTests.cs",
-          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitReview085To095NegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b771e9e60651db2779f39226b9898eccacf7def25fcb6b164f55e92360ea2605"
+          "sha256": "fd2228f06ca0233ce1c02b3d3fcf53cfebf22851fc1d1aa71b23aa19487c2816"
         }
       ]
     },
@@ -16533,7 +16533,7 @@
       "base_signature": "3f9871ff2270985da14bd3e933c4341b273af9a3",
       "head_signature": "5a4a822220a8d04e57481d9261f39bf3aafe921a",
       "reason": "Plan 233-U2: replace Phase173-095 TransportStats.cs.meta, FoxgloveManager.Publishing, and R2fuGuardHelperOptimizationTests source-text checks with structured YAML and Roslyn AST contracts.",
-      "replacement": "UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "replacement": "UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     }
   ],
   "required_behavior_runs": {
@@ -17297,8 +17297,8 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitManagerDecompositionAndEmitterNegativeContractsTests.ManagerStateAndStructureDecompositionContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitManagerDecompositionAndEmitterNegativeContractsTests.SharedEmitterLegacyParityAndMcapReaderNegativeContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.UnitPhase173085To095ReviewNegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173085To089ReviewNegativeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitReview085To095NegativeContractsTests.Phase173090To095ReviewNegativeContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",

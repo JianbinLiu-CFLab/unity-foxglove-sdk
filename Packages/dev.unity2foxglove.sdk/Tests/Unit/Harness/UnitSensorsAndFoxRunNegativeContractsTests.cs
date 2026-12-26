@@ -192,7 +192,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var capResRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(capResRoots, "_sourceCameraResolved");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(capResRoots, "_sourceCameraResolved");
 
             var camInfoRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
@@ -210,7 +210,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var lidarRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(lidarRoots, "_activeConfiguration");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(lidarRoots, "_activeConfiguration");
             foreach (var root in lidarRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<InvocationExpressionSyntax>(), inv =>
@@ -262,14 +262,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var items = StructuredConfigContract.ExtractMsBuildCompileItems(
                     StructuredConfigContract.LoadXmlDocument(projPath));
                 Assert.NotEmpty(items);
-                Assert.DoesNotContain(items, item =>
-                    item.Include.Replace('\\', '/').EndsWith("FoxRunProtobufReflectionTypeShapeBuilder.cs", StringComparison.Ordinal));
+                Assert.DoesNotContain(
+                    items.SelectMany(item => U2SfrExpandMsBuildIncludePaths(item)),
+                    path => U2SfrMatchesFileName(path, "FoxRunProtobufReflectionTypeShapeBuilder.cs"));
             }
 
             var runtimeItems = StructuredConfigContract.ExtractMsBuildCompileItems(
                 StructuredConfigContract.LoadXmlDocument("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.DoesNotContain(runtimeItems, item =>
-                item.Include.Replace('\\', '/').EndsWith("Phase140_96Validation.cs", StringComparison.Ordinal));
+            Assert.DoesNotContain(
+                runtimeItems.SelectMany(item => U2SfrExpandMsBuildIncludePaths(item)),
+                path => U2SfrMatchesFileName(path, "Phase140_96Validation.cs"));
             var regEntries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
             Assert.NotEmpty(regEntries);
             Assert.DoesNotContain(regEntries, e => string.Equals(e.Flag, "--phase140-96", StringComparison.Ordinal));
@@ -286,6 +288,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("manifestVersion >= 2"))));
             }
 
+            EnforceFoxrunCodeGeneratorDecompositionContract();
+            EnforceFoxrunAssemblyScannerTraversalContract();
+            EnforceFoxRunEncodingEditorLabelsContract();
+        }
+
+        /// <summary>
+        /// Enforces that FoxrunCodeGenerator delegates scanning, validation, and MemberData cleanly.
+        /// </summary>
+        internal static void EnforceFoxrunCodeGeneratorDecompositionContract()
+        {
             var codegenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
             foreach (var root in codegenRoots)
@@ -297,7 +309,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     || string.Equals(m.Identifier.ValueText, "ScanServiceType", StringComparison.Ordinal)
                     || string.Equals(m.Identifier.ValueText, "ValidateServiceMethod", StringComparison.Ordinal));
             }
+        }
 
+        /// <summary>
+        /// Enforces that FoxrunAssemblyScanner shares loaded component traversal across scan variants.
+        /// </summary>
+        internal static void EnforceFoxrunAssemblyScannerTraversalContract()
+        {
             var scannerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
             var scanTargets = scannerRoots
@@ -306,7 +324,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
             Assert.NotEmpty(scanTargets);
             RoslynNegativeContractAssert.AssertNoInvocation(scanTargets, "GetAssemblies");
+        }
 
+        /// <summary>
+        /// Enforces that DrawFoxRunEncoding maps serialized enum values without using enumValueIndex.
+        /// </summary>
+        internal static void EnforceFoxRunEncodingEditorLabelsContract()
+        {
             var encodingLabelsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunEncodingEditorLabels.cs");
             var drawMethods = encodingLabelsRoots
@@ -314,7 +338,45 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
             Assert.NotEmpty(drawMethods);
             RoslynNegativeContractAssert.AssertNoMemberAccess(drawMethods, "enumValueIndex");
-            RoslynNegativeContractAssert.AssertNoTypeReference(drawMethods, "enumValueIndex");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(drawMethods, "enumValueIndex");
+        }
+
+        /// <summary>
+        /// Self-verifies semicolon-separated MSBuild Compile Include list expansion.
+        /// </summary>
+        [Fact]
+        public void MsBuildMultiFileIncludeExpansionDetectsForbiddenEntries()
+        {
+            var multiItem = new MsBuildCompileItem(
+                @"FoxRunProtobufReflectionTypeShapeBuilder.cs;Other\ValidFile.cs",
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty);
+            var expanded = U2SfrExpandMsBuildIncludePaths(multiItem).ToArray();
+            Assert.Equal(2, expanded.Length);
+            Assert.Contains(expanded, path => U2SfrMatchesFileName(path, "FoxRunProtobufReflectionTypeShapeBuilder.cs"));
+            Assert.DoesNotContain(expanded, path => U2SfrMatchesFileName(path, "Phase140_96Validation.cs"));
+        }
+
+        private static IEnumerable<string> U2SfrExpandMsBuildIncludePaths(MsBuildCompileItem item)
+        {
+            if (item == null || string.IsNullOrWhiteSpace(item.Include))
+                yield break;
+
+            foreach (var raw in item.Include.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var normalized = raw.Trim().Replace('\\', '/');
+                if (normalized.Length > 0)
+                    yield return normalized;
+            }
+        }
+
+        private static bool U2SfrMatchesFileName(string normalizedPath, string fileName)
+        {
+            return string.Equals(normalizedPath, fileName, StringComparison.Ordinal)
+                   || normalizedPath.EndsWith("/" + fileName, StringComparison.Ordinal);
         }
 
         private static void U2SfrVerifyPolicyMigrationCompilesCleanly(CompilationUnitSyntax inboundRoot)
