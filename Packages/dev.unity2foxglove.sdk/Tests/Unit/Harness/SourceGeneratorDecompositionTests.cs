@@ -34,17 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void SourceGeneratorCoreResponsibilitiesAreSplit()
-        {
-            var main = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
-
-            Assert.DoesNotContain("private sealed class ServiceMethodData", main, StringComparison.Ordinal);
-            Assert.DoesNotContain("private sealed class MemberData", main, StringComparison.Ordinal);
-            Assert.DoesNotContain("private static class Diags", main, StringComparison.Ordinal);
-            Assert.DoesNotContain("private static string DescriptorCarrierSource", main, StringComparison.Ordinal);
-            Assert.DoesNotContain("private static IEnumerable<ServiceDiagnostic> ValidateServiceDtoType", main, StringComparison.Ordinal);
-            Assert.DoesNotContain("private static FoxServiceSchemaModel BuildServiceSchema", main, StringComparison.Ordinal);
-
-        }
+            => new UnitPublisherTimelineEvidenceAndClosureContractsTests().RegistryEvidenceAndSourceGeneratorDecompositionContractsHold();
 
         [Fact]
         public void ProviderAnalyzerSharedSemanticsMatchCoreFallbacks()

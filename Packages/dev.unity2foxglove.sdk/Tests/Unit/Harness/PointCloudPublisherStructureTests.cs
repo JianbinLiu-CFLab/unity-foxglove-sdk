@@ -46,16 +46,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.True(headerLines.Any(l => l.Trim().StartsWith("// Purpose:", StringComparison.Ordinal)));
             }
 
-            Assert.DoesNotContain("private void LogPointCloudDiagnosticMessage", core, StringComparison.Ordinal);
+            UnitPublisherTimelineEvidenceAndClosureContractsTests.EnforcePointCloudDiagnosticsPartialBoundary();
         }
 
         [Fact]
         public void PointCloudSchemaNameComesFromNeutralOutputProfile()
-        {
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-
-            Assert.DoesNotContain("switch (_outputMode)", TestSources.Slice(publisher, "protected override string SchemaName", "public override bool SupportsJsonEncoding"), StringComparison.Ordinal);
-        }
+            => new UnitPublisherTimelineEvidenceAndClosureContractsTests().PointCloudPublisherAndPhase16317ContractsHold();
 
         private static string Text(string relativePath)
             => File.ReadAllText(PathOf(relativePath));

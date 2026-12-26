@@ -19,23 +19,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void FullDemoAndPointCloudSamplesKeepHotPathCaches()
-        {
-            var assetsSetup = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
-            var controller = TestSources.Text("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138LidarVehicleController.cs");
-            var autoWander = TestSources.Slice(controller, "private void ComputeAutoWander", "        /// <summary>True while");
-
-            Assert.DoesNotContain("new UTF8Encoding(false, true).GetString", assetsSetup, StringComparison.Ordinal);
-            Assert.DoesNotContain("_wanderDirection.normalized", autoWander, StringComparison.Ordinal);
-        }
+            => new UnitSampleToolingAndExtensionNegativeContractsTests().CSharpSampleAndProbeHotPathContractsHold();
 
         [Fact]
         public void Ros2BridgeProviderSampleStatusFormatsOnlyChange()
-        {
-            var controller = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSampleController.cs");
-            var update = TestSources.Slice(controller, "private void Update()", "    private void UpdateStatusIfChanged");
-
-            Assert.DoesNotContain("_status = $\"ROS2 Bridge Provider", update, StringComparison.Ordinal);
-        }
+            => new UnitSampleToolingAndExtensionNegativeContractsTests().CSharpSampleAndProbeHotPathContractsHold();
 
         [Fact]
         public void Phase14074MigratedConsolePhaseIsRemoved()
@@ -134,15 +122,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void ProbePublisherReusesReadbackBuffersAndCachesLayout()
-        {
-            var source = TestSources.Text("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbePublisher.cs");
-            var readback = TestSources.Slice(source, "private void OnReadbackComplete", "    private bool EnsureSidecarStarted");
-            var ensure = TestSources.Slice(source, "private void EnsureCaptureResources", "    private void SyncCaptureCameraIfDirty");
-
-            Assert.DoesNotContain(".ToArray()", readback, StringComparison.Ordinal);
-            Assert.DoesNotContain("new byte[i420Bytes]", readback, StringComparison.Ordinal);
-            Assert.DoesNotContain("_captureCamera.CopyFrom(_sourceCamera);", ensure, StringComparison.Ordinal);
-        }
+            => new UnitSampleToolingAndExtensionNegativeContractsTests().CSharpSampleAndProbeHotPathContractsHold();
 
         [Fact]
         public void SidecarKeepsDefensiveCopyOwnershipBoundary()
@@ -165,40 +145,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReleaseValidatorsAvoidUnboundedReadsAndRepeatedWalks()
         {
-            var inspect = TestSources.Text("Scripts/ros2forunity/windows/jazzy/inspect_r2fu_runtime_artifact.py");
-            var humbleInspect = TestSources.Text("Scripts/ros2forunity/windows/humble/inspect_r2fu_runtime_artifact.py");
-            var lyricalInspect = TestSources.Text("Scripts/ros2forunity/windows/lyrical/inspect_r2fu_runtime_artifact.py");
-            var summary = TestSources.Slice(inspect, "def summarize_components", "def inspect_zip");
             var build = TestSources.Text("Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package.py");
             var metas = TestSources.Slice(build, "def write_generated_metas", "def package_json");
-            var validate = TestSources.Text("Scripts/package/validate_unity_package.py");
-            var artifacts = TestSources.Slice(validate, "def check_package_build_artifacts", "def check_google_protobuf_collision");
-            var runCi = TestSources.Text("Scripts/release/run_ci.py");
-
-            Assert.DoesNotContain("archive.read(info.filename)", inspect, StringComparison.Ordinal);
-            Assert.DoesNotContain("sha256_bytes(data)", inspect, StringComparison.Ordinal);
-            Assert.DoesNotContain("name.lower() for pattern", summary, StringComparison.Ordinal);
-            Assert.DoesNotContain("(\"ros2forunity/\", \"ros2forunity/\")", humbleInspect, StringComparison.Ordinal);
-            Assert.DoesNotContain("(\"ros2forunity/\", \"ros2forunity/\")", inspect, StringComparison.Ordinal);
-            Assert.DoesNotContain("(\"ros2forunity/\", \"ros2forunity/\")", lyricalInspect, StringComparison.Ordinal);
-            Assert.DoesNotContain("\"rmw\": \"rmw_fastrtps_cpp\"", humbleInspect, StringComparison.Ordinal);
-            Assert.DoesNotContain("\"rmw\": \"rmw_fastrtps_cpp\"", inspect, StringComparison.Ordinal);
-            Assert.DoesNotContain("\"rmw\": \"rmw_fastrtps_cpp\"", lyricalInspect, StringComparison.Ordinal);
             Assert.Equal(1, TestSources.Count(metas, "package.rglob(\"*\")"));
-            Assert.DoesNotContain("if path.is_dir() and path.name in forbidden_dirs:", artifacts, StringComparison.Ordinal);
-            Assert.Contains("for name, ok in results.items():", runCi, StringComparison.Ordinal);
-            Assert.Contains("failed = [n for n, ok in results.items() if not ok]", runCi, StringComparison.Ordinal);
+            new UnitSampleToolingAndExtensionNegativeContractsTests().PythonToolingAstAndRootReadmeContractsHold();
         }
 
         [Fact]
         public void RootReadmeListsAllOptionalRuntimePackages()
-        {
-            var readme = TestSources.Text("README.md");
-
-            Assert.Contains("dev.unity2foxglove.ros2forunity.runtime.humble.win64", readme, StringComparison.Ordinal);
-            Assert.Contains("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", readme, StringComparison.Ordinal);
-            Assert.Contains("dev.unity2foxglove.ros2forunity.runtime.lyrical.win64", readme, StringComparison.Ordinal);
-        }
+            => new UnitSampleToolingAndExtensionNegativeContractsTests().PythonToolingAstAndRootReadmeContractsHold();
 
         [Fact]
         public void Phase14078MigratedConsolePhaseIsRemoved()
@@ -211,17 +166,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void CoreSmokeScriptsAvoidHotPathCopies()
-        {
-            var phase40 = TestSources.Text("Scripts/smoke/websocket/phase40_slow_camera_client.py");
-            var handshake = TestSources.Slice(phase40, "def read_handshake_response", "def subscribe_payload");
-            var phase139 = TestSources.Text("Scripts/smoke/replay/phase139_e2e_integration_smoke.py");
-            var collectMessages = TestSources.Slice(phase139, "async def collect_messages", "def inspect_mcap");
-            var collectAdvertisements = TestSources.Slice(phase139, "async def collect_advertisements", "async def collect_messages");
-
-            Assert.DoesNotContain("sock.recv(HANDSHAKE_READ_BYTES)", handshake, StringComparison.Ordinal);
-            Assert.DoesNotContain("data = bytes(frame)", collectMessages, StringComparison.Ordinal);
-            Assert.DoesNotContain("advertised_topics = {channel.get(\"topic\") for channel in channels.values()}", collectAdvertisements, StringComparison.Ordinal);
-        }
+            => new UnitSampleToolingAndExtensionNegativeContractsTests().PythonToolingAstAndRootReadmeContractsHold();
 
         [Fact]
         public void Phase14079MigratedConsolePhaseIsRemoved()
@@ -235,18 +180,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void BridgeAndRos2SmokeScriptsAvoidPayloadCopies()
         {
-            var bridge = TestSources.Text("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
-            var payload = TestSources.Slice(bridge, "PayloadView payload_for_publish", "class BridgeNode");
-            var env = TestSources.Text("Scripts/smoke/ros2/_ros2_windows_env.py");
-            var visibleWindows = TestSources.Slice(env, "def visible_windows_for_pid", "def launch_rviz");
-
-            Assert.DoesNotContain("return frame.payload;", payload, StringComparison.Ordinal);
-            Assert.DoesNotContain("std::vector<uint8_t>(frame.payload.begin() + 4", payload, StringComparison.Ordinal);
             VerifyProbe("Scripts/smoke/websocket/topic_rate_probe.py", removePayloadLengthSlice: true);
             VerifyProbe("Scripts/smoke/websocket/pointcloud_qos_probe.py", removePayloadLengthSlice: false);
             VerifyProbe("Scripts/smoke/websocket/compressed_pointcloud_draco_probe.py", removePayloadLengthSlice: false);
-            Assert.DoesNotContain("ctypes.WINFUNCTYPE", visibleWindows, StringComparison.Ordinal);
-            Assert.DoesNotContain("ctypes.windll.user32", visibleWindows, StringComparison.Ordinal);
+            new UnitSampleToolingAndExtensionNegativeContractsTests().NativeCppAndTypeScriptExtensionContractsHold();
+            new UnitSampleToolingAndExtensionNegativeContractsTests().PythonToolingAstAndRootReadmeContractsHold();
         }
 
         [Fact]
@@ -278,27 +216,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var catalog = TestSources.Text("Scripts/schema/generate_ros2_msg_schema_catalog.py");
             var generate = TestSources.Slice(catalog, "def generate(input_dir: Path, output: Path) -> str:", "    entries = ");
-            var sourceTreeSha = TestSources.Slice(catalog, "def source_tree_sha", "def try_source_commit");
             var openh264 = TestSources.Text("Scripts/native/openh264_probe/openh264_probe_encoder.cpp");
             var packageOpenh264 = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_probe_encoder.cpp");
-            var writeAccessUnit = TestSources.Slice(openh264, "bool WriteAccessUnit", "int main");
-            var openh264Main = TestSources.Slice(openh264, "int main(int argc, char** argv)", "    if (exitCode == 0)");
-            var draco = TestSources.Text("Scripts/native/draco_probe/draco_probe_encoder.cpp");
-            var processOneFrame = TestSources.Slice(draco, "ReadStatus ProcessOneFrame", "}  // namespace");
-            var dracoMain = TestSources.Slice(draco, "int main()", "  return 0;");
-            var coupling = TestSources.Text("Scripts/architecture/analyze_coupling.py");
-            var cycles = TestSources.Slice(coupling, "def find_asmdef_cycles", "def find_default_test_private_references");
 
-            Assert.DoesNotContain("path.read_text", generate, StringComparison.Ordinal);
             Assert.Equal(1, TestSources.Count(generate, "path.read_bytes()"));
             Assert.Equal(openh264, packageOpenh264);
             AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader(openh264);
             AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader(packageOpenh264);
-            Assert.DoesNotContain("std::vector<uint8_t> accessUnit;", writeAccessUnit, StringComparison.Ordinal);
-            Assert.DoesNotContain("std::vector<float> xyz(float_count);", processOneFrame, StringComparison.Ordinal);
-            Assert.DoesNotContain("def visit", cycles, StringComparison.Ordinal);
-            Assert.DoesNotContain("path + [current]", cycles, StringComparison.Ordinal);
-            Assert.DoesNotContain("stack + [node]", cycles, StringComparison.Ordinal);
+            new UnitSampleToolingAndExtensionNegativeContractsTests().PythonToolingAstAndRootReadmeContractsHold();
+            new UnitSampleToolingAndExtensionNegativeContractsTests().NativeCppAndTypeScriptExtensionContractsHold();
         }
 
         [Fact]
@@ -323,28 +249,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void CursorBridgeKeepsDomAndFormattingOffRenderHotPath()
-        {
-            var helperSource = TestSources.Text("Tools/foxglove-extensions/unity-cursor-bridge/src/helpers.ts");
-            var panelSource = TestSources.Text("Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts");
-            var domSource = TestSources.Text("Tools/foxglove-extensions/unity-cursor-bridge/src/panel_dom.ts");
-            var buildPanelDom = domSource;
-            var renderLoop = TestSources.Slice(panelSource, "context.onRender = (renderState, done) =>", "  return () =>");
-            var shouldSend = TestSources.Slice(helperSource, "export function shouldSendCursor", "export function buildFollowPayload");
-            var formatter = TestSources.Slice(helperSource, "export function formatReplayTimeUtc", "export async function sendCursor");
-
-            Assert.DoesNotContain("innerHTML", renderLoop, StringComparison.Ordinal);
-            Assert.DoesNotContain("querySelector", renderLoop, StringComparison.Ordinal);
-            Assert.DoesNotContain("addEventListener", renderLoop, StringComparison.Ordinal);
-            Assert.DoesNotContain("replaceChildren", renderLoop, StringComparison.Ordinal);
-            Assert.DoesNotContain("escapeHtml", renderLoop, StringComparison.Ordinal);
-            // Phase 140K Stage 1 promoted the cursor rate to a panel setting; Phase 164 caches the
-            // derived interval outside the render loop so render only reads the current value.
-            Assert.DoesNotContain("1000 / state.maxHz", renderLoop, StringComparison.Ordinal);
-            Assert.DoesNotContain("1000 / DEFAULT_MAX_HZ", renderLoop, StringComparison.Ordinal);
-            Assert.DoesNotContain("cursorKey", renderLoop, StringComparison.Ordinal);
-            Assert.DoesNotContain(".replace(\"T\"", formatter, StringComparison.Ordinal);
-            Assert.DoesNotContain(".replace(\"Z\"", formatter, StringComparison.Ordinal);
-        }
+            => new UnitSampleToolingAndExtensionNegativeContractsTests().NativeCppAndTypeScriptExtensionContractsHold();
 
         [Fact]
         public void Phase14082MigratedConsolePhaseIsRemoved()

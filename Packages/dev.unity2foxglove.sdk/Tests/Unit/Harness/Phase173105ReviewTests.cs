@@ -43,29 +43,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void Ros2CameraNodeCleanupLogsFailures()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraBindingBase.cs");
-
-            Assert.DoesNotContain("catch (Exception) { }", source, StringComparison.Ordinal);
-        }
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void ChineseSecureWssDocsListTokenLeakSurfaces()
-        {
-            var docs = TestSources.Text("Packages/dev.unity2foxglove.sdk/Documentation~/zh/15_Secure_WSS.md");
-
-            Assert.Contains("浏览器历史", docs, StringComparison.Ordinal);
-            Assert.Contains("代理日志", docs, StringComparison.Ordinal);
-            Assert.Contains("客户端诊断信息", docs, StringComparison.Ordinal);
-        }
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void ReplayObjectAdapterSourceShapeTestsUseSharedSourceHelper()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayObjectAdapterProtobufTests.cs");
-
-            Assert.DoesNotContain("DirectoryNotFoundException", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("AppContext.BaseDirectory", source, StringComparison.Ordinal);
-        }
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
     }
 }

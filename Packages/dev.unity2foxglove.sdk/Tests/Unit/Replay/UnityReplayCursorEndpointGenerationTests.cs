@@ -380,18 +380,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
 
         [Fact]
         public void WorkerLoopAndHandlersUseOnlyTheirCapturedGeneration()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var listenLoop = TestSources.ExtractMethod(source, "private void ListenLoop(WorkerGeneration generation)");
-            var handle = TestSources.ExtractMethod(
-                source,
-                "private void Handle(WorkerGeneration generation, HttpListenerContext context)");
-
-            Assert.DoesNotContain("_listener", listenLoop, StringComparison.Ordinal);
-            Assert.DoesNotContain("_options", handle, StringComparison.Ordinal);
-            Assert.DoesNotContain("_queue", handle, StringComparison.Ordinal);
-        }
+            => new UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
 
         private sealed class RecordingLogger : IFoxgloveLogger
         {

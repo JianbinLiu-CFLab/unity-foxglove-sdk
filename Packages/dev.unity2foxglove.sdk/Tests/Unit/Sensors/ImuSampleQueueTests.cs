@@ -173,24 +173,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         [Fact]
         public void VirtualImuUsesLocalRateOverrideAndBoundedTickPlanning()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var fixedUpdate = TestSources.Slice(source, "private void FixedUpdate()", "private void Update()");
-
-            Assert.DoesNotContain("Time.fixedDeltaTime =", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("while (ImuSubStep.TryGetSampleTime", fixedUpdate, StringComparison.Ordinal);
-        }
+            => new UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
 
         [Fact]
         public void VirtualImuUsesFailureIsolatedNativeFrameDispatch()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var update = TestSources.Slice(source, "private void Update()", "private void OnValidate()");
-
-            Assert.DoesNotContain("nativeFrameHandler.Invoke(nativeFrame)", update, StringComparison.Ordinal);
-        }
+            => new UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
 
         private static ImuSample Sample(ulong timestampNs)
             => new ImuSample(

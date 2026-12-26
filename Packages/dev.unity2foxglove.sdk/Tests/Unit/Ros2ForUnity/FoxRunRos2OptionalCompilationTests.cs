@@ -29,26 +29,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 
         [Fact]
         public void NativeLaneIsFocusedDefinedAndNonVacuous()
-        {
-            var unitProject = Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
-
-            Assert.DoesNotContain(
-                "<Compile Include=\"../NativeCompileStubs/**/*.cs\"",
-                unitProject,
-                StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
 
         [Fact]
         public void CompileOnlyR2fuStubsMatchAllPackagedSourceSignatures()
         {
             var expected = RelevantSignatures(Text(StubPath));
             Assert.NotEmpty(expected);
-            Assert.DoesNotContain(
-                expected,
+            Assert.Empty(expected.Where(
                 signature => string.Equals(
                     signature,
                     "ROS2Node.ctor[public]()",
-                    StringComparison.Ordinal));
+                    StringComparison.Ordinal)));
 
             foreach (var distro in new[] { "humble", "jazzy", "lyrical" })
             {
@@ -310,12 +302,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 
         [Fact]
         public void ZenohRouterConfigurationIsAnOptionalR2fuSessionSetting()
-        {
-            var zenohRouterSettings = Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityZenohRouterSettings.cs");
-
-            Assert.DoesNotContain("File.ReadAllText(templatePath)", zenohRouterSettings, StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
 
     }
 }

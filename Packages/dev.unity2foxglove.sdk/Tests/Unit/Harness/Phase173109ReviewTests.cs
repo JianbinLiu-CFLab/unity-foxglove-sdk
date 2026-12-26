@@ -18,13 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void RemoteGatewayNoticesCarryPreviewRedistributionBoundary()
-        {
-            var notice = TestSources.Text(
-                "Packages/dev.unity2foxglove.remotegateway.win64/THIRD_PARTY_NOTICES.md");
-
-            Assert.Contains("Preview redistribution boundary", notice);
-            Assert.DoesNotContain("Before publishing this package", notice);
-        }
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         [Fact]
         public void Ros2RuntimePackagesDeclareSiblingConflictMetadata()
@@ -167,9 +161,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(new ushort[] { 1 }, query.ChannelIds);
             Assert.Equal(new[] { "/phase173109/default" }, query.Topics);
 
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            Assert.DoesNotContain("query = query ?? new McapDataLoaderBackfillQuery()", source);
+            new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
         }
 
         [Fact]
@@ -190,15 +182,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void LoggerPrefixesAvoidInterpolationSyntax()
-        {
-            var unityLogger = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Logging/FoxgloveLogger.cs");
-            var coreLogger = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Abstractions/IFoxgloveLogger.cs");
-
-            Assert.DoesNotContain("$\"[Foxglove]", unityLogger);
-            Assert.DoesNotContain("$\"[Foxglove]", coreLogger);
-        }
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         [Fact]
         public void FoxServiceDtoSideRejectsUnknownFutureValues()
@@ -210,38 +194,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void ManagerSecretSourcePriorityIsDocumented()
-        {
-            var readme = TestSources.Text("Packages/dev.unity2foxglove.sdk/README.md");
-            var inspector = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md");
-
-            foreach (var text in new[] { readme, inspector })
-            {
-                Assert.Contains("environment variables take priority", text, StringComparison.OrdinalIgnoreCase);
-                Assert.Contains("FOXGLOVE_SHARED_TOKEN", text, StringComparison.Ordinal);
-                Assert.Contains("FOXGLOVE_CERTIFICATE_PASSWORD", text, StringComparison.Ordinal);
-                Assert.Contains("FOXGLOVE_REPLAY_CURSOR_TOKEN", text, StringComparison.Ordinal);
-                Assert.Contains("FOXGLOVE_REMOTE_MCAP_TOKEN", text, StringComparison.Ordinal);
-            }
-        }
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         [Fact]
         public void TrailerFieldsAndValidationCategoriesStayExplicit()
-        {
-            var trailer = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapTrailerInfo.cs");
-
-            Assert.DoesNotContain("public ulong FooterOffset", trailer);
-        }
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         [Fact]
         public void NativeBackendPlaceholderIsNotPartialImplementation()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Native/NativeFoxgloveBackend.cs");
-
-            Assert.DoesNotContain("RequiresNativePlugin", source);
-        }
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         private static bool HasPhraseOrdinal(string haystack, string needle)
         {
