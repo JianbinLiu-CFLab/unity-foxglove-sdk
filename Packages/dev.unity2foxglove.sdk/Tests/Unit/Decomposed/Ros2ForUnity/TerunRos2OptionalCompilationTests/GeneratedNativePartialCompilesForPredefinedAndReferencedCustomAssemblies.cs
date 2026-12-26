@@ -212,14 +212,14 @@ namespace Demo
 {
     public partial class Receiver
     {
-        [Unity.FoxgloveSDK.Components.Terun(""/native/string"",
+        [global::Terun.Terun(""/native/string"",
             Mode = global::Terun.TerunFlow.Subscribe,
             SubscribeTransportId = ""unity2foxglove.r2fu"",
             Reliability = global::Terun.TerunDeliveryReliability.BestEffort,
             SchemaName = ""std_msgs/msg/String"")]
         private std_msgs.msg.String _incoming;
 
-        [Unity.FoxgloveSDK.Components.Terun(""/native/sequence"",
+        [global::Terun.Terun(""/native/sequence"",
             Mode = global::Terun.TerunFlow.Subscribe,
             SubscribeTransportId = ""unity2foxglove.r2fu"",
             Reliability = global::Terun.TerunDeliveryReliability.BestEffort,
@@ -290,7 +290,7 @@ namespace Demo
 
     public partial class Publisher
     {
-        [Unity.FoxgloveSDK.Components.Terun(""/phase187/r2fu/publish-only"",
+        [global::Terun.Terun(""/phase187/r2fu/publish-only"",
             Mode = global::Terun.TerunFlow.Publish,
             PublishTransportIds = new[] { ""unity2foxglove.r2fu"" })]
         public State Outgoing { get; set; }
