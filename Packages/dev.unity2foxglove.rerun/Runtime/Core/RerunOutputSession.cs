@@ -309,9 +309,9 @@ namespace Unity.RerunSDK.Core
 
         private bool FileTakesRows => HasFile && !_fileFailed && !_signalDisposed;
 
-        private bool FileFits(long bytes)
-            => FileTakesRows && _queue.Count < _options.MaximumQueueMessages
-                && bytes <= _options.MaximumQueueBytes - _queueBytes;
+        private bool FileFits(long rowBytes, int rows = 1)
+            => FileTakesRows && rows <= _options.MaximumQueueMessages - _queue.Count - _reservedRows
+                && rowBytes <= (_options.MaximumQueueBytes - _queueBytes - _reservedBytes) / rows;
 
         private bool CanEnqueue(long estimate, out bool file, out bool live, RerunOutputs to = RerunOutputs.All)
         {
@@ -328,13 +328,13 @@ namespace Unity.RerunSDK.Core
         private bool Enqueue(Func<EncodedRerunMessage> encode, long estimate)
             => Enqueue(encode, estimate, RerunOutputs.All) != RerunOutputs.None;
 
-        /// <param name="isPromised">The outputs said yes to this row before, so their limits do not apply.</param>
+        /// <param name="room">Room that was kept for this row. The limits apply all the same.</param>
         private RerunOutputs Enqueue(
-            Func<EncodedRerunMessage> encode, long estimate, RerunOutputs to, bool isPromised = false)
+            Func<EncodedRerunMessage> encode, long estimate, RerunOutputs to, ReservedRows room = null)
         {
-            var file = isPromised;
-            var live = isPromised;
-            if (!isPromised && !CanEnqueue(estimate, out file, out live, to)) return RerunOutputs.None;
+            var file = true;
+            var live = true;
+            if (room == null && !CanEnqueue(estimate, out file, out live, to)) return RerunOutputs.None;
             EncodedRerunMessage message;
             try
             {
@@ -350,14 +350,15 @@ namespace Unity.RerunSDK.Core
             lock (_queueGate)
             {
                 if (!_accepting) return Refuse("Rerun output session is unavailable.", to);
+                room?.ReleaseRowLocked(to);
                 var accepted = RerunOutputs.None;
                 if (HasLive && (to & RerunOutputs.Live) != 0)
                 {
-                    if (!live) RejectLive();
-                    else if (_live.TryWrite(message, isPromised)) accepted = RerunOutputs.Live;
+                    if (!live || _live == null) RejectLive();
+                    else if (_live.TryWrite(message)) accepted = RerunOutputs.Live;
                 }
                 if (!HasFile || (to & RerunOutputs.File) == 0) return accepted;
-                if (!file || !(isPromised ? FileTakesRows : FileFits(bytes)))
+                if (!file || !FileFits(bytes))
                 {
                     Interlocked.Increment(ref _dropped);
                     if (!_fileFailed) _lastError = "Rerun output queue capacity was exceeded.";
