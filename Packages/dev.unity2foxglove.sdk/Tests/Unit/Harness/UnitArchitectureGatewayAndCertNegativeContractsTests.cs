@@ -230,11 +230,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var acceptAst = StructuredConfigContract.InspectPythonModule("Scripts/remotegateway/run_cloud_acceptance.py");
             Assert.NotEmpty(acceptAst.Functions);
+            Assert.NotEmpty(acceptAst.AllStringLiterals);
+            Assert.DoesNotContain(acceptAst.AllStringLiterals, s =>
+                Regex.IsMatch(s, "--device-token", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
+                || Regex.IsMatch(s, "DeviceToken", RegexOptions.CultureInvariant));
             foreach (var fn in acceptAst.Functions)
             {
                 Assert.DoesNotContain(fn.Args, a => Regex.IsMatch(a, "device.?token", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
                 Assert.DoesNotContain(fn.StringLiterals, s =>
                     Regex.IsMatch(s, "--device-token", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
+                    || Regex.IsMatch(s, "DeviceToken", RegexOptions.CultureInvariant));
+            }
+            var addArgumentCalls = acceptAst.Calls
+                .Where(c => string.Equals(c.Callee, "add_argument", StringComparison.Ordinal)
+                    || c.Callee.EndsWith(".add_argument", StringComparison.Ordinal))
+                .ToArray();
+            Assert.NotEmpty(addArgumentCalls);
+            foreach (var call in addArgumentCalls)
+            {
+                Assert.True(call.StringArgs.Count > 0,
+                    "Every argparse add_argument() call in run_cloud_acceptance.py must pass explicit literal flag strings (line " + call.Line + ").");
+                Assert.DoesNotContain(call.StringArgs, s =>
+                    Regex.IsMatch(s, "device.?token", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
                     || Regex.IsMatch(s, "DeviceToken", RegexOptions.CultureInvariant));
             }
             foreach (var call in acceptAst.Calls)
@@ -401,16 +418,42 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Scripts/package/validate_unity_package/asset_contracts.py");
             const string pyScript =
                 "import ast, pathlib, sys\n"
+                + "MUTATING = {'append', 'extend', 'insert', '__iadd__'}\n"
                 + "tree = ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'), filename=sys.argv[1])\n"
-                + "found = False\n"
-                + "for node in ast.walk(tree):\n"
-                + "    if isinstance(node, ast.Assign):\n"
-                + "        if any(isinstance(t, ast.Name) and t.id == 'required_full' for t in node.targets):\n"
-                + "            found = True\n"
-                + "            for sub in ast.walk(node.value):\n"
-                + "                if isinstance(sub, ast.Constant) and isinstance(sub.value, str) and 'InputSystem_Actions.inputactions' in sub.value:\n"
-                + "                    raise AssertionError('required_full must not reference InputSystem_Actions.inputactions')\n"
-                + "assert found, 'required_full assignment not found'\n"
+                + "fn = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'check_sample_boundaries'), None)\n"
+                + "assert fn is not None, 'check_sample_boundaries not found'\n"
+                + "aliases = {'required_full'}\n"
+                + "changed = True\n"
+                + "while changed:\n"
+                + "    changed = False\n"
+                + "    for node in ast.walk(fn):\n"
+                + "        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Name) and node.value.id in aliases:\n"
+                + "            for t in node.targets:\n"
+                + "                if isinstance(t, ast.Name) and t.id not in aliases:\n"
+                + "                    aliases.add(t.id); changed = True\n"
+                + "        elif isinstance(node, ast.AnnAssign) and isinstance(node.value, ast.Name) and node.value.id in aliases and isinstance(node.target, ast.Name) and node.target.id not in aliases:\n"
+                + "            aliases.add(node.target.id); changed = True\n"
+                + "found_req, found_forbid = False, False\n"
+                + "for node in ast.walk(fn):\n"
+                + "    if isinstance(node, (ast.Assign, ast.AnnAssign)):\n"
+                + "        targets = node.targets if isinstance(node, ast.Assign) else [node.target]\n"
+                + "        if any(isinstance(t, ast.Name) and t.id == 'required_full' for t in targets):\n"
+                + "            found_req = True\n"
+                + "            if node.value is not None:\n"
+                + "                for sub in ast.walk(node.value):\n"
+                + "                    if isinstance(sub, ast.Constant) and isinstance(sub.value, str) and 'InputSystem_Actions.inputactions' in sub.value:\n"
+                + "                        raise AssertionError('required_full must not reference InputSystem_Actions.inputactions')\n"
+                + "        if any(isinstance(t, ast.Subscript) and isinstance(t.value, ast.Name) and t.value.id in aliases for t in targets):\n"
+                + "            raise AssertionError('required_full must not be mutated via subscript assignment')\n"
+                + "        if any(isinstance(t, ast.Name) and t.id == 'forbidden_full' for t in targets) and node.value is not None:\n"
+                + "            if any(isinstance(sub, ast.Constant) and isinstance(sub.value, str) and 'InputSystem_Actions.inputactions' in sub.value for sub in ast.walk(node.value)):\n"
+                + "                found_forbid = True\n"
+                + "    elif isinstance(node, ast.AugAssign) and isinstance(node.target, ast.Name) and node.target.id in aliases:\n"
+                + "        raise AssertionError('required_full must not be mutated via augmented assignment')\n"
+                + "    elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id in aliases and node.func.attr in MUTATING:\n"
+                + "        raise AssertionError(f'required_full must not be mutated via .{node.func.attr}()')\n"
+                + "assert found_req, 'required_full assignment not found'\n"
+                + "assert found_forbid, 'forbidden_full InputSystem_Actions guard not found'\n"
                 + "print('OK')\n";
 
             var python = OperatingSystem.IsWindows() ? "python" : "python3";
