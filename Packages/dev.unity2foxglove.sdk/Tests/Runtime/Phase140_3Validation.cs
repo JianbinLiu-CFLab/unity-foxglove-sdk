@@ -94,10 +94,9 @@ namespace Unity.FoxgloveSDK.Tests
             Check((string)parsed["message"] == "line1\nline2\t\b\f\r\0",
                 "140-3C-1: ReplayCursorState JSON escapes control characters and parses back");
 
+            // Positive named status constant checks migrated to SessionReplayAndTransportSecurityContractsTests.
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayCursorRequest.cs");
-            Check(source.Contains("PlaybackStatusPlaying", StringComparison.Ordinal)
-                  && source.Contains("PlaybackStatusEnded", StringComparison.Ordinal)
-                  && !source.Contains("snapshot.Status == 0", StringComparison.Ordinal)
+            Check(!source.Contains("snapshot.Status == 0", StringComparison.Ordinal)
                   && !source.Contains("snapshot.Status == 3", StringComparison.Ordinal),
                 "140-3C-2: ReplayCursorState status mapping uses named constants instead of magic numbers");
         }
@@ -105,23 +104,17 @@ namespace Unity.FoxgloveSDK.Tests
         private static void ReplayCursorEndpointRestrictsCorsAndEscapesJson()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var isCorsOriginAllowed = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsCorsOriginAllowed(");
 
+            // Positive JsonEscape and TryGetOriginBounds checks migrated to SessionReplayAndTransportSecurityContractsTests.
             Check(!source.Contains("Access-Control-Allow-Origin\"] = \"*\"", StringComparison.Ordinal),
                 "140-3D-1: replay cursor endpoint avoids the wildcard CORS response header");
-            Check(source.Contains("JsonEscape", StringComparison.Ordinal)
-                  && !source.Contains("private static string Escape(string value)\r\n            => (value ?? string.Empty).Replace", StringComparison.Ordinal),
+            Check(!source.Contains("private static string Escape(string value)\r\n            => (value ?? string.Empty).Replace", StringComparison.Ordinal),
                 "140-3D-4: replay cursor endpoint error JSON uses full JSON string escaping");
-            Check(isCorsOriginAllowed.Contains("if (!TryGetOriginBounds(origin, out var start, out var length))", StringComparison.Ordinal),
-                "140-3D-5: replay cursor endpoint rejects malformed non-empty Origin headers");
         }
 
         private static void ExternalCursorEnabledCheckIsSynchronized()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ExternalReplayCursorController.cs");
-
-            Check(source.Contains("Volatile.Read(ref _enabled)", StringComparison.Ordinal),
-                "140-3E-1: external replay cursor Enabled gate is synchronized with enqueue");
+            // 140-3E-1 migrated to SessionReplayAndTransportSecurityContractsTests.
         }
 
         private static void SchemaSidecarSuccessResultClearsStagingDirectory()
@@ -154,11 +147,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SchemaSidecarPublishFailureReportsPreservedBackup()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs");
-
-            Check(source.Contains("Preserved existing sidecar backup", StringComparison.Ordinal)
-                  && source.Contains("backupDirectory", StringComparison.Ordinal),
-                "140-3G-1: sidecar publish failure warning reports the preserved backup directory");
+            // 140-3G-1 migrated to SessionReplayAndTransportSecurityContractsTests.
         }
 
         private static void CreateSchemaEvidence(string evidenceRoot)
@@ -361,11 +350,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(contexts.Count == 0,
                 "OPT-3: orchestrator detach stops forwarding context callbacks");
 
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayOrchestrator.cs");
-            Check(source.Contains("Volatile.Read(ref _replayMessageHandlers)", StringComparison.Ordinal)
-                  && source.Contains("Volatile.Read(ref _replayMessageContextHandlers)", StringComparison.Ordinal)
-                  && source.Contains("Volatile.Read(ref _replayBatchCompletedHandlers)", StringComparison.Ordinal),
-                "OPT-3: orchestrator reads cached handler arrays with thread-visible snapshots");
+            // Positive Volatile.Read handler snapshot checks migrated to SessionReplayAndTransportSecurityContractsTests.
         }
     }
 }
