@@ -52,11 +52,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyOpenSslToolingUsesSafeRunner()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
-            Check(source.Length > 0
-                  && !source.Contains("StandardOutput.ReadToEnd", StringComparison.Ordinal)
-                  && !source.Contains("StandardError.ReadToEnd", StringComparison.Ordinal),
-                "134-20-C2: OpenSSL certificate backend no longer reads redirected streams synchronously");
+            // 134-20-C2 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static void VerifyOpenH264HelperBoundary()
@@ -66,24 +62,12 @@ namespace Unity.FoxgloveSDK.Tests
             Check(Sha256Hex(ReadRepoBytes(packageSource)) == Sha256Hex(ReadRepoBytes(scriptSource)),
                 "134-20-F1: package and manual OpenH264 helper sources stay byte-identical");
 
-            var readme = ReadRepoText("Scripts/native/openh264_probe/README.md");
-            Check(readme.Contains(@"Packages\dev.unity2foxglove.sdk\Editor\Native\OpenH264\v2.6.0\include\wels", StringComparison.Ordinal)
-                  && readme.Contains("non-Windows", StringComparison.Ordinal)
-                  && readme.Contains("OpenH264 2.6.0", StringComparison.Ordinal),
-                "134-20-F4: OpenH264 manual build docs use pinned headers and document platform contract");
-
-            var provenance = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/v2.6.0/HEADER_PROVENANCE.md");
-            Check(provenance.Contains("21f29b20c24f7c7946f2e243d0bc2532fb3542f6c28af338209477e70d9036c9", StringComparison.Ordinal)
-                  && provenance.Contains("9a241e20b7c9221a5786cccd9eae3afed91afba3525b5b9b16c2101976516f94", StringComparison.Ordinal),
-                "134-20-F5: OpenH264 header provenance records upstream snapshot hashes");
+            // 134-20-F4 and 134-20-F5 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static void VerifyEditorSchemaAndPrefsHygiene()
         {
-            var settings = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
-            Check(settings.Length > 0
-                  && !settings.Contains("ApplyModifiedPropertiesWithoutUndo", StringComparison.Ordinal),
-                "134-20-G3: schema evidence sync avoids ApplyModifiedPropertiesWithoutUndo");
+            // 134-20-G3 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static ProcessStartInfo CreateStderrFloodStartInfo()

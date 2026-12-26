@@ -52,13 +52,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void Phase160RvizUsesSensorDataQosForPointCloud2()
         {
-            var script = ReadRepoText("Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance.py");
-            var display = ExtractPythonFunction(script, "pointcloud_display");
-
-            // Positive checks (163-33D) migrated to test_ros2_smoke_rviz_and_bridge_script_contracts.py.
-            Check(!string.IsNullOrEmpty(display)
-                  && !display.Contains("Reliability Policy: Reliable", StringComparison.Ordinal),
-                "163-33D: Phase160 RViz PointCloud2 display matches R2FU sensor-data QoS");
+            // Positive checks (163-33D) migrated to test_ros2_smoke_rviz_and_bridge_script_contracts.py;
+            // negative check migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static void LyricalZenohConfigMirrorsAreDocumentedAndChecked()
@@ -75,22 +70,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && File.Exists(Path.Combine(ros2BridgeSample, "Scripts", "Ros2BridgeSampleController.cs")),
                 "163-33G: Ros2BridgeSample is populated and not an empty package sample");
 
-            var phase132Readme = ReadRepoText(
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/ROS2 Standard Message Expansion/README.md");
-            Check(phase132Readme.Contains("This sample does not publish `/tf`", StringComparison.Ordinal)
-                  && phase132Readme.Contains("not the pass/fail gate", StringComparison.Ordinal)
-                  && phase132Readme.Contains("No transform", StringComparison.Ordinal),
-                "163-33H: Phase132 documents the no-TF RViz helper boundary");
-
+            // 163-33H migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests;
             // 163-33I migrated to test_ros2_smoke_rviz_and_bridge_script_contracts.py.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("Ci(\"--phase163-33\", \"Phase 163-33: validation for R2FU sample and RViz acceptance hardening\", Phase163_33Validation.Validate", StringComparison.Ordinal),
-                "163-33K: validation registry exposes --phase163-33");
+            // 163-33K migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static string ExtractPythonFunction(string source, string name)

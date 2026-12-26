@@ -83,14 +83,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyChineseFoxRunDocsDescribeCurrentPolicySurface()
         {
-            var doc = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_FoxRun自动发布.md");
-
-            Check(!doc.Contains("RateHz =") && doc.Contains("省略 `Hz`")
-                && doc.Contains("Default Subscribe Rate Hz"),
-                "56C-1: Chinese FoxRun docs use the short Hz declaration and explain directional defaults");
-            Check(doc.Contains("Policy") && doc.Contains("Trigger") && doc.Contains("Tolerance")
-                && doc.Contains("OnlyIf") && doc.Contains("FOXRUN005"),
-                "56C-2: Chinese FoxRun docs cover current publish policy and FOXRUN005 behavior");
+            // 56C-1 and 56C-2 migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static void VerifySourceGeneratorHasReleaseTracking()

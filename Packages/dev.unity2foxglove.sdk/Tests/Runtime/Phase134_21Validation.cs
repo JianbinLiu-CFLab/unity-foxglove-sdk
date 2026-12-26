@@ -37,14 +37,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyAsmdefAndDocsPolicy()
         {
-            var readme = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/README.md");
-
-            // 134-21-E1 migrated to ManagerMcapCodecAndBoundaryContractsTests.
-            Check(readme.Contains("manifest.json", StringComparison.Ordinal)
-                  && readme.Contains("Standalone build target", StringComparison.Ordinal)
-                  && readme.Contains("external source-only adapter samples", StringComparison.Ordinal)
-                  && readme.Contains("Per-distro runtime symbols are not compile gates", StringComparison.Ordinal),
-                "134-21-E2: README documents manifest-selected runtime and Standalone-only base symbol behavior");
+            // 134-21-E1 migrated to ManagerMcapCodecAndBoundaryContractsTests; 134-21-E2 migrated to RuntimePhase132To138R2fuLidarAndCameraContractsTests.
         }
 
         private static void VerifyFactoryReturnsUnavailableSingleton()

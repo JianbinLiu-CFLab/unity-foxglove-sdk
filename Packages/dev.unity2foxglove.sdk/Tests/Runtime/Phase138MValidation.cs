@@ -121,83 +121,29 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraPublisherHasSensorClockAndStandardImageMode()
         {
-            var resolver = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
-            var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-
-            // 138M-4A, 138M-4B, and FoxgloveCameraPublisher checks in 138M-4C are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
-            Check(!resolver.Contains("Ros2Cdr", StringComparison.Ordinal),
-                "138M-4C: camera publisher emits a schema-neutral compressed-image handoff frame");
-            Check(!editor.Contains("ROS2 Outputs", StringComparison.Ordinal)
-                  && !editor.Contains("Publish CompressedImage DDS", StringComparison.Ordinal),
-                "138M-4D: core camera Inspector presents only transport-neutral Provider payload controls");
+            // 138M-4A, 138M-4B, and FoxgloveCameraPublisher checks in 138M-4C are covered by CameraPublisherVideoAndSensorContractTests;
+            // 138M-4C resolver and 138M-4D checks migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static void CameraInfoPublisherUsesSensorClockAndStandardCameraInfo()
         {
-            var publisherBase = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
-
-            Check(!source.Contains("Ros2Cdr", StringComparison.Ordinal)
-                  && !source.Contains("Ros2PublisherSchemaNames", StringComparison.Ordinal),
-                "138M-5A: core CameraInfo publisher emits a schema-neutral Provider handoff frame");
-            Check(!publisherBase.Contains("PublisherEffectiveEncoding.Ros2", StringComparison.Ordinal),
-                "138M-5E: core encoding stays ROS-free while camera and packed-point-cloud payloads use Provider events");
+            // 138M-5A and 138M-5E migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static void OptionalR2fuCameraBridgeStaysInOptionalPackage()
         {
-            var outputPolicy = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2NativeOutputPolicy.cs");
-            var coreCameraResolver = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
-            var coreInfo = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
-
-            Check(!outputPolicy.Contains("_ros2NativeEnabled", StringComparison.Ordinal),
-                "138M-6B: R2FU camera bridge is automatic and gated by the optional R2FU Provider");
-            // FoxgloveCameraPublisher ROS-free check in 138M-6E is covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
-            Check(!coreCameraResolver.Contains("sensor_msgs", StringComparison.Ordinal)
-                  && !coreCameraResolver.Contains("tf2_msgs", StringComparison.Ordinal)
-                  && !coreInfo.Contains("sensor_msgs", StringComparison.Ordinal)
-                  && !coreInfo.Contains("tf2_msgs", StringComparison.Ordinal),
-                "138M-6E: core camera publishers remain ROS-type free");
+            // FoxgloveCameraPublisher ROS-free check in 138M-6E is covered by CameraPublisherVideoAndSensorContractTests;
+            // 138M-6B and 138M-6E migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static void MazeDemoUsesCartCameraProductPath()
         {
-            var bootstrap = Read("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs");
-            var builder = Read("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs");
-            var readme = Read("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/README.md");
-            var importedBootstrap = Read("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs");
-            var importedBuilder = Read("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs");
-
-            Check(!bootstrap.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
-                  && !bootstrap.Contains("_publishStandardRos2RawImage", StringComparison.Ordinal),
-                "138M-7A: runtime Maze Demo defaults to a core WebSocket camera/Draco scene without removed ROS fields");
-            Check(!builder.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
-                  && !builder.Contains("_publishStandardRos2RawImage", StringComparison.Ordinal),
-                "138M-7B: editor Maze Demo builder defaults to the same WebSocket-friendly scene state");
-            Check(!bootstrap.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
-                  && !builder.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
-                  && !builder.Contains("Phase138VirtualLidarPointCloud2Smoke", StringComparison.Ordinal),
-                "138M-7C: overview camera stays on the core path and diagnostic smoke component is absent");
-            Check(readme.Contains("/unity/sensor/camera/image/compressed", StringComparison.Ordinal)
-                  && readme.Contains("/unity/sensor/camera/camera_info", StringComparison.Ordinal)
-                  && readme.Contains("companion transport packages", StringComparison.Ordinal)
-                  && !readme.Contains("ROS2 Native (R2FU)", StringComparison.Ordinal)
-                  && !readme.Contains("PointCloud2 Native", StringComparison.Ordinal),
-                "138M-7D: Maze Demo README keeps core topics and routes optional transports to companion packages");
-            // 138M-7E positive sample checks and imported README topic check migrated to SensorImuPointCloudAndDemoContractsTests.
-            Check(!importedBootstrap.Contains("_publishStandardRos2", StringComparison.Ordinal)
-                  && !importedBuilder.Contains("_publishStandardRos2", StringComparison.Ordinal)
-                  && !importedBuilder.Contains("Phase138VirtualLidarPointCloud2Smoke", StringComparison.Ordinal),
-                "138M-7E: imported Unity sample copy matches the opt-in ROS2 camera path and default demo output");
+            // 138M-7A..138M-7E migrated to SensorImuPointCloudAndDemoContractsTests and RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static void ValidationRegistryWiresPhase138M()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase138m", StringComparison.Ordinal)
-                  && registry.Contains("Phase138MValidation.Validate", StringComparison.Ordinal),
-                "138M-8A: validation registry exposes --phase138m");
+            // 138M-8A migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static byte[] InvokeStaticByteArray(string typeName, string methodName, params object[] args)

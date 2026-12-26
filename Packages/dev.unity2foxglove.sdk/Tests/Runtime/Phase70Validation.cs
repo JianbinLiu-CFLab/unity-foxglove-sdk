@@ -45,9 +45,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyWorkflowSections()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            Check(!source.Contains("DrawSection(\"Publish Data\"")
-                  && !source.Contains("DrawSection(\"Subscribe Data\""),
-                "70A-2b: Publish Data and Subscribe Data remain nested under Data Transport");
+            // 70A-2b and 70A-5..70A-13 migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
             CheckOrdered(source,
                 "DrawSection(\"Connection & Security\"",
                 "DrawSection(\"Data Transport\"",
@@ -64,35 +62,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "DrawSection(\"FoxServices\"",
                 "DrawSection(\"Diagnostics\"",
                 "70A-4e: Diagnostics remains last after FoxServices");
-
-            Check(!source.Contains("DrawSection(\"Server\""),
-                "70A-5: Server is no longer a top-level section");
-            Check(!source.Contains("DrawSection(\"Publisher Encoding\""),
-                "70A-6: Publisher Encoding is no longer a top-level section");
-            Check(!source.Contains("DrawSection(\"ROS2 Bridge\""),
-                "70A-6b: ROS2 Bridge is no longer a top-level section");
-            Check(!source.Contains("DrawSection(\"Coordinate System\""),
-                "70A-7: Coordinate System is no longer a top-level section");
-            Check(!source.Contains("Subheader(\"Coordinates\""),
-                "70A-7b: Publish Data relies on the serialized Coordinate System header");
-            Check(!source.Contains("DrawSection(\"Assets\""),
-                "70A-8: Assets is no longer a top-level section");
-            Check(!source.Contains("DrawSection(\"Playback Control\""),
-                "70A-9: Playback Control is no longer a top-level section");
-            Check(!source.Contains("Subheader(\"Recording\""),
-                "70A-9b: MCAP section relies on the serialized MCAP Recording header");
-            Check(!source.Contains("Subheader(\"Replay\""),
-                "70A-9c: MCAP section relies on the serialized MCAP Replay header");
-            Check(!source.Contains("Subheader(\"Replay Preflight\""),
-                "70A-9d: MCAP preflight drawer owns its specific headings");
-            Check(!source.Contains("DrawSection(\"MCAP Recording\""),
-                "70A-10: MCAP Recording is no longer a top-level section");
-            Check(!source.Contains("DrawSection(\"MCAP Replay\""),
-                "70A-11: MCAP Replay is no longer a top-level section");
-            Check(!source.Contains("DrawSection(\"Security\""),
-                "70A-12: Security is no longer a top-level section");
-            Check(!source.Contains("DrawSection(\"Transport Health\""),
-                "70A-13: Transport Health is no longer a top-level section");
         }
 
         private static void VerifyPublishDataHeaders()
@@ -103,8 +72,7 @@ namespace Unity.FoxgloveSDK.Tests
                 editorSource,
                 "private void DrawPublishDataSection");
 
-            Check(!section.Contains("Subheader(\"Rate\")") && !section.Contains("Subheader(\"Encoding\")"),
-                "70A-16: Publish Data avoids ambiguous Rate and Encoding headings");
+            // 70A-16 migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
             Check(IndexOf(section, "Subheader(\"Publish Destinations\")") < IndexOf(section, "_foxRunPublishTransportIds")
                   && IndexOf(section, "_foxRunPublishTransportIds") < IndexOf(section, "_defaultPublishRateHz")
                   && IndexOf(section, "_defaultPublishRateHz") < IndexOf(section, "Subheader(\"Component Publishers\")")
@@ -179,15 +147,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyConnectionSecurityAdjacency()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
             var editorSources = PhaseValidationSourceHelpers.ReadFoxgloveManagerEditorSources();
-            var section = PhaseValidationSourceHelpers.SourceMethod(source, "private void DrawConnectionSecuritySection");
-            Check(!section.Contains("DisabledScope(true))\r\n                DrawProperty(\"_transportMode\")")
-                  && !section.Contains("DisabledScope(true))\n                DrawProperty(\"_transportMode\")"),
-                "70C-1b: transport mode remains editable when Foxglove WebSocket output is enabled");
-            var transportDrawer = PhaseValidationSourceHelpers.SourceMethod(source, "private void DrawTransportModeProperty");
-            Check(!transportDrawer.Contains("\"None\""),
-                "70C-1c: transport mode Inspector hides the internal None sentinel");
+            // 70C-1b and 70C-1c migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
             var secureFields = PhaseValidationSourceHelpers.SourceMethod(editorSources, "private void DrawSecureWebSocketFields");
             var secureFieldLiterals = new HashSet<string>(
                 SyntaxFactory.ParseMemberDeclaration(secureFields)
@@ -233,18 +194,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPlaybackControlBoundsGuards()
         {
-            var docsSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md");
-
-            Check(docsSource.Contains("Zero, negative, non-finite, or overflowing values disable playback control with a warning."),
-                "70D-14: Inspector docs describe invalid playback duration fallback behavior");
+            // 70D-14 migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static void VerifyPreflightModuleBoundary()
         {
-            var managerSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
-            Check(!managerSource.Contains("private void AnalyzeReplayMcap")
-                  && !managerSource.Contains("private static bool FindLatestReadableRecording"),
-                "70E-3: manager Inspector does not own MCAP preflight IO");
+            // 70E-3 migrated to RuntimePhase138MTo163AndPhase54To70ContractsTests.
         }
 
         private static int IndexOf(string text, string pattern)
