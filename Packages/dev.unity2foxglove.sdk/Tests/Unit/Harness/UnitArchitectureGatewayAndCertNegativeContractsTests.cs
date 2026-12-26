@@ -241,18 +241,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     Regex.IsMatch(s, "--device-token", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
                     || Regex.IsMatch(s, "DeviceToken", RegexOptions.CultureInvariant));
             }
-            var addArgumentCalls = acceptAst.Calls
-                .Where(c => string.Equals(c.Callee, "add_argument", StringComparison.Ordinal)
-                    || c.Callee.EndsWith(".add_argument", StringComparison.Ordinal))
-                .ToArray();
-            Assert.NotEmpty(addArgumentCalls);
-            foreach (var call in addArgumentCalls)
+            var acceptSource = File.ReadAllText(
+                RoslynNegativeContractAssert.ResolveRepositoryFile("Scripts/remotegateway/run_cloud_acceptance.py"));
+            U1AgcAssertArgparseCallsLiteralAndTokenFree(acceptSource);
+            foreach (var badArgparseSource in new[]
+                     {
+                         "TOKEN_CLI_FLAG = '--' + 'device-token'\nparser.add_argument('-t', TOKEN_CLI_FLAG)\n",
+                         "DeviceToken = '--device-' + 'token'\nparser.add_argument('-d', DeviceToken)\n",
+                         "parser.add_argument(*flags)\n",
+                         "parser.add_argument('--device-token')\n",
+                     })
             {
-                Assert.True(call.StringArgs.Count > 0,
-                    "Every argparse add_argument() call in run_cloud_acceptance.py must pass explicit literal flag strings (line " + call.Line + ").");
-                Assert.DoesNotContain(call.StringArgs, s =>
-                    Regex.IsMatch(s, "device.?token", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
-                    || Regex.IsMatch(s, "DeviceToken", RegexOptions.CultureInvariant));
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    U1AgcAssertArgparseCallsLiteralAndTokenFree(badArgparseSource));
             }
             foreach (var call in acceptAst.Calls)
             {
@@ -311,7 +312,29 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var kv in syncAst.TopLevelStringLists)
                 Assert.DoesNotContain(kv.Value, s => Regex.IsMatch(s, @"InputSystem_Actions\.inputactions", RegexOptions.CultureInvariant));
 
-            U1AgcAssertPythonRequiredFullExcludesInputActions();
+            var assetContractsSource = File.ReadAllText(
+                RoslynNegativeContractAssert.ResolveRepositoryFile("Scripts/package/validate_unity_package/asset_contracts.py"));
+            U1AgcAssertPythonRequiredFullExcludesInputActions(assetContractsSource);
+            foreach (var badFullDemoSource in new[]
+                     {
+                         "def check_sample_boundaries():\n"
+                         + "    required_full = [full / 'a']\n"
+                         + "    extra_required = [full / 'InputSystem_Actions.inputactions']\n"
+                         + "    required_full = required_full + extra_required\n"
+                         + "    forbidden_full = [full / 'InputSystem_Actions.inputactions']\n",
+                         "def check_sample_boundaries():\n"
+                         + "    extra = full / 'InputSystem_Actions.inputactions'\n"
+                         + "    required_full = [full / 'a', extra]\n"
+                         + "    forbidden_full = [full / 'InputSystem_Actions.inputactions']\n",
+                         "def check_sample_boundaries():\n"
+                         + "    required_full = [full / 'a']\n"
+                         + "    required_full.append(full / 'InputSystem_Actions.inputactions')\n"
+                         + "    forbidden_full = [full / 'InputSystem_Actions.inputactions']\n",
+                     })
+            {
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    U1AgcAssertPythonRequiredFullExcludesInputActions(badFullDemoSource));
+            }
 
             var sampleReadme = MarkdownContractDocument.LoadRepositoryFile(
                 "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/README.md");
@@ -412,14 +435,58 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        private static void U1AgcAssertPythonRequiredFullExcludesInputActions()
+        private static void U1AgcAssertArgparseCallsLiteralAndTokenFree(string pythonSource)
         {
-            var fullPath = RoslynNegativeContractAssert.ResolveRepositoryFile(
-                "Scripts/package/validate_unity_package/asset_contracts.py");
             const string pyScript =
-                "import ast, pathlib, sys\n"
+                "import ast, re, sys\n"
+                + "tree = ast.parse(sys.stdin.buffer.read().decode('utf-8'))\n"
+                + "found = 0\n"
+                + "for node in ast.walk(tree):\n"
+                + "    if not isinstance(node, ast.Call):\n"
+                + "        continue\n"
+                + "    is_add_arg = (\n"
+                + "        (isinstance(node.func, ast.Name) and node.func.id == 'add_argument')\n"
+                + "        or (isinstance(node.func, ast.Attribute) and node.func.attr == 'add_argument')\n"
+                + "    )\n"
+                + "    if not is_add_arg:\n"
+                + "        continue\n"
+                + "    found += 1\n"
+                + "    if not node.args:\n"
+                + "        raise AssertionError(f'add_argument at line {node.lineno} has no positional arguments')\n"
+                + "    for arg in node.args:\n"
+                + "        if not (isinstance(arg, ast.Constant) and isinstance(arg.value, str)):\n"
+                + "            raise AssertionError(f'add_argument at line {node.lineno} uses non-literal positional arg: {type(arg).__name__}')\n"
+                + "        if re.search(r'device.?token', arg.value, re.IGNORECASE) or 'DeviceToken' in arg.value:\n"
+                + "            raise AssertionError(f'add_argument at line {node.lineno} exposes forbidden token flag: {arg.value}')\n"
+                + "    for kw in node.keywords:\n"
+                + "        if kw.arg is None:\n"
+                + "            raise AssertionError(f'add_argument at line {node.lineno} uses **kwargs unpacking')\n"
+                + "        if re.search(r'device.?token', kw.arg, re.IGNORECASE) or 'DeviceToken' in kw.arg:\n"
+                + "            raise AssertionError(f'add_argument at line {node.lineno} has forbidden keyword: {kw.arg}')\n"
+                + "        for sub in ast.walk(kw.value):\n"
+                + "            if isinstance(sub, ast.Constant) and isinstance(sub.value, str):\n"
+                + "                if re.search(r'device.?token', sub.value, re.IGNORECASE) or 'DeviceToken' in sub.value:\n"
+                + "                    raise AssertionError(f'add_argument at line {node.lineno} has forbidden keyword value: {sub.value}')\n"
+                + "assert found > 0, 'no add_argument() calls found'\n"
+                + "print('OK')\n";
+
+            U1AgcRunPythonAstProbe(pyScript, pythonSource, "Python argparse AST check failed");
+        }
+
+        private static void U1AgcAssertPythonRequiredFullExcludesInputActions(string pythonSource)
+        {
+            const string pyScript =
+                "import ast, sys\n"
                 + "MUTATING = {'append', 'extend', 'insert', '__iadd__'}\n"
-                + "tree = ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'), filename=sys.argv[1])\n"
+                + "def is_static_full_path(expr):\n"
+                + "    if isinstance(expr, ast.Constant) and isinstance(expr.value, str):\n"
+                + "        return True\n"
+                + "    if isinstance(expr, ast.Name) and expr.id == 'full':\n"
+                + "        return True\n"
+                + "    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Div):\n"
+                + "        return is_static_full_path(expr.left) and is_static_full_path(expr.right)\n"
+                + "    return False\n"
+                + "tree = ast.parse(sys.stdin.buffer.read().decode('utf-8'))\n"
                 + "fn = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'check_sample_boundaries'), None)\n"
                 + "assert fn is not None, 'check_sample_boundaries not found'\n"
                 + "aliases = {'required_full'}\n"
@@ -433,14 +500,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "                    aliases.add(t.id); changed = True\n"
                 + "        elif isinstance(node, ast.AnnAssign) and isinstance(node.value, ast.Name) and node.value.id in aliases and isinstance(node.target, ast.Name) and node.target.id not in aliases:\n"
                 + "            aliases.add(node.target.id); changed = True\n"
-                + "found_req, found_forbid = False, False\n"
+                + "req_assign_count, found_forbid = 0, False\n"
                 + "for node in ast.walk(fn):\n"
                 + "    if isinstance(node, (ast.Assign, ast.AnnAssign)):\n"
                 + "        targets = node.targets if isinstance(node, ast.Assign) else [node.target]\n"
                 + "        if any(isinstance(t, ast.Name) and t.id == 'required_full' for t in targets):\n"
-                + "            found_req = True\n"
-                + "            if node.value is not None:\n"
-                + "                for sub in ast.walk(node.value):\n"
+                + "            req_assign_count += 1\n"
+                + "            if not isinstance(node.value, (ast.List, ast.Tuple)):\n"
+                + "                raise AssertionError('required_full must be initialized directly from a list or tuple literal')\n"
+                + "            for elt in node.value.elts:\n"
+                + "                if not is_static_full_path(elt):\n"
+                + "                    raise AssertionError(f'required_full contains non-static path element: {ast.dump(elt)}')\n"
+                + "                for sub in ast.walk(elt):\n"
                 + "                    if isinstance(sub, ast.Constant) and isinstance(sub.value, str) and 'InputSystem_Actions.inputactions' in sub.value:\n"
                 + "                        raise AssertionError('required_full must not reference InputSystem_Actions.inputactions')\n"
                 + "        if any(isinstance(t, ast.Subscript) and isinstance(t.value, ast.Name) and t.value.id in aliases for t in targets):\n"
@@ -452,14 +523,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "        raise AssertionError('required_full must not be mutated via augmented assignment')\n"
                 + "    elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name) and node.func.value.id in aliases and node.func.attr in MUTATING:\n"
                 + "        raise AssertionError(f'required_full must not be mutated via .{node.func.attr}()')\n"
-                + "assert found_req, 'required_full assignment not found'\n"
+                + "assert req_assign_count == 1, f'expected exactly one required_full assignment, found {req_assign_count}'\n"
                 + "assert found_forbid, 'forbidden_full InputSystem_Actions guard not found'\n"
                 + "print('OK')\n";
 
-            var python = U1AgcLocatePythonExecutable();
+            U1AgcRunPythonAstProbe(pyScript, pythonSource, "Python required_full AST check failed");
+        }
+
+        private static void U1AgcRunPythonAstProbe(string pyScript, string pythonSource, string failurePrefix)
+        {
+            var python = OperatingSystem.IsWindows() ? "python" : "python3";
             var psi = new ProcessStartInfo(python)
             {
                 UseShellExecute = false,
+                RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 CreateNoWindow = true,
@@ -468,21 +545,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             psi.ArgumentList.Add("-B");
             psi.ArgumentList.Add("-c");
             psi.ArgumentList.Add(pyScript);
-            psi.ArgumentList.Add(fullPath);
             using (var proc = Process.Start(psi))
             {
                 Assert.NotNull(proc);
-                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
-                var stderrTask = proc.StandardError.ReadToEndAsync();
-                if (!proc.WaitForExit(30000))
-                {
-                    try { proc.Kill(entireProcessTree: true); } catch { }
-                    throw new TimeoutException("Python AST probe timed out after 30000 ms.");
-                }
-                var stdout = stdoutTask.GetAwaiter().GetResult();
-                var stderr = stderrTask.GetAwaiter().GetResult();
+                var utf8Bytes = System.Text.Encoding.UTF8.GetBytes(pythonSource);
+                proc.StandardInput.BaseStream.Write(utf8Bytes, 0, utf8Bytes.Length);
+                proc.StandardInput.BaseStream.Flush();
+                proc.StandardInput.Close();
+                var stdout = proc.StandardOutput.ReadToEnd();
+                var stderr = proc.StandardError.ReadToEnd();
+                Assert.True(proc.WaitForExit(30000), "Python AST probe timed out.");
                 Assert.True(proc.ExitCode == 0 && string.Equals(stdout.Trim(), "OK", StringComparison.Ordinal),
-                    "Python required_full AST check failed: " + stderr);
+                    failurePrefix + ": " + stderr);
             }
         }
 
