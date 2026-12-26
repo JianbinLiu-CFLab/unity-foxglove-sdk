@@ -48,7 +48,7 @@ namespace Unity.RerunSDK.Unity.Publishers
         private readonly List<Color32> _colors = new();
         private readonly List<float> _radii = new();
         private bool _hasExplicitFrame;
-        private bool _hasPublishedPoints;
+        private volatile bool _hasPublishedPoints;
 
         private readonly RerunBackgroundRows _rows = new RerunBackgroundRows(Debug.LogException);
         private readonly ConcurrentBag<CloudBuffer> _freeBuffers = new ConcurrentBag<CloudBuffer>();
@@ -149,12 +149,17 @@ namespace Unity.RerunSDK.Unity.Publishers
             if (!TryBeginCloud(manager, _positions.Count, out var row, out var cloud))
                 return;
 
-            _hasPublishedPoints = _positions.Count > 0;
+            var isEmpty = _positions.Count == 0;
+            _hasPublishedPoints = !isEmpty;
             _positions.CopyTo(cloud.Positions);
             _colors.CopyTo(cloud.Colors);
             _radii.CopyTo(cloud.Radii);
             cloud.ColorCount = cloud.RadiusCount = _positions.Count;
-            _rows.Run(() => EncodeAndWrite(row, entityPath, cloud));
+            _rows.Run(() =>
+            {
+                // If the empty cloud did not fit into the queue, the next tick sends it again.
+                if (!EncodeAndWrite(row, entityPath, cloud) && isEmpty) _hasPublishedPoints = true;
+            });
         }
 
         private bool TryBeginCloud(RerunManager manager, int count, out RerunRow row, out CloudBuffer cloud)
@@ -175,13 +180,13 @@ namespace Unity.RerunSDK.Unity.Publishers
                 throw;
             }
             cloud.DefaultColor = _defaultColor;
-            cloud.DefaultRadius = Mathf.Max(0f, _defaultRadius);
+            cloud.DefaultRadius = _defaultRadius;
             cloud.VoxelSize = _voxelSizeMeters;
             cloud.MaxPoints = _maxPoints;
             return true;
         }
 
-        private void EncodeAndWrite(RerunRow row, string entityPath, CloudBuffer cloud)
+        private bool EncodeAndWrite(RerunRow row, string entityPath, CloudBuffer cloud)
         {
             // Runs in the background, one cloud after another.
             for (var i = 0; i < cloud.Count; i++)
@@ -191,13 +196,15 @@ namespace Unity.RerunSDK.Unity.Publishers
                 cloud.Points[i] = new RerunPoint3D(
                     new RerunVec3(position.x, position.y, position.z),
                     (uint)(color.r << 24 | color.g << 16 | color.b << 8 | color.a),
-                    i < cloud.RadiusCount ? cloud.Radii[i] : cloud.DefaultRadius);
+                    // Rerun draws negative radii in the size of the screen instead of in meters.
+                    Mathf.Max(i < cloud.RadiusCount ? cloud.Radii[i] : cloud.DefaultRadius, 0f));
             }
 
             var count = _reduction.Reduce(cloud.Points, cloud.Count, cloud.VoxelSize, cloud.MaxPoints);
-            row.Session.WritePointBatch(
+            var isAccepted = row.Session.WritePointBatch(
                 entityPath, new ArraySegment<RerunPoint3D>(cloud.Points, 0, count), row.Timelines);
             _freeBuffers.Add(cloud);
+            return isAccepted;
         }
 
         /// <summary>One captured cloud. The buffers are used again for later clouds.</summary>
@@ -257,7 +264,7 @@ namespace Unity.RerunSDK.Unity.Publishers
 
             _positions.Add(source.position);
             _colors.Add(_defaultColor);
-            _radii.Add(Mathf.Max(0f, _defaultRadius));
+            _radii.Add(_defaultRadius);
         }
     }
 }
