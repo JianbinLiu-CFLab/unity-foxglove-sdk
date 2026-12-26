@@ -211,7 +211,7 @@ def validate_bridge_only_manifest(path: pathlib.Path) -> dict[str, object]:
     if not isinstance(dependencies, dict):
         raise BridgeOnlyProjectFailure("Bridge-only dependencies are malformed")
     product = sorted(
-        key for key in dependencies if key.startswith("dev.unity2foxglove.")
+        key for key in dependencies if key.startswith(("dev.unity2foxglove.", "dev.terun."))
     )
     expected = [
         "dev.unity2foxglove.ros2bridge",

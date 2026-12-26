@@ -443,7 +443,7 @@ def validate_unity_project_composition(
         "productPackages": sorted(
             key
             for key in dependencies
-            if key.startswith("dev.unity2foxglove.")
+            if key.startswith(("dev.unity2foxglove.", "dev.terun."))
         ),
         "manifest": str((selected / "Packages" / "manifest.json").resolve()),
         "manifestSha256": sha256_file(selected / "Packages" / "manifest.json"),

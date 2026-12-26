@@ -39,7 +39,7 @@ class ComposeUnityManifestTests(unittest.TestCase):
                     selected = {
                         name
                         for name in manifest["dependencies"]
-                        if name.startswith("dev.unity2foxglove.")
+                        if name.startswith(("dev.unity2foxglove.", "dev.terun."))
                     }
                     self.assertTrue(selected)
                     package_data = {
@@ -50,7 +50,7 @@ class ComposeUnityManifestTests(unittest.TestCase):
                     }
                     for name, data in package_data.items():
                         for dependency, version in data.get("dependencies", {}).items():
-                            if dependency.startswith("dev.unity2foxglove."):
+                            if dependency.startswith(("dev.unity2foxglove.", "dev.terun.")):
                                 self.assertIn(dependency, selected)
                                 self.assertEqual(
                                     version,

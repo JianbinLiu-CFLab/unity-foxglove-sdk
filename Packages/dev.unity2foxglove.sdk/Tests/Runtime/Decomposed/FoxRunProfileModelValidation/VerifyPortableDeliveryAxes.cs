@@ -239,7 +239,7 @@ namespace Unity.FoxgloveSDK.Tests
             var violations = new List<string>();
             foreach (var package in Directory.EnumerateDirectories(
                          Path.Combine(repoRoot, "Packages"),
-                         "dev.unity2foxglove.*",
+                         "dev.*",
                          SearchOption.TopDirectoryOnly))
             {
                 foreach (var relative in new[]
