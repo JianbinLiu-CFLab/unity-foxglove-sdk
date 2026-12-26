@@ -45,6 +45,7 @@ namespace Unity.RerunSDK.Unity
         private RerunPublishRateLimiter _rateLimiter = new();
         private bool _hasWarnedManagerMissing;
         private int _publishedFrame = -1;
+        private RerunOutputSession _publishedRecording;
 
         protected bool IsPublishing { get; set; }
 
@@ -129,16 +130,26 @@ namespace Unity.RerunSDK.Unity
         protected virtual void Update() => PublishIfDue(isNeeded: false);
 
         /// <summary>
-        /// Publishes at this component's own rate, or right away if something else needs its data. Never publishes twice in
-        /// one frame.
+        /// Publishes at this component's own rate, or right away if something else needs its data or if the recording is new.
+        /// Never publishes twice in one frame of a recording.
         /// </summary>
         internal void PublishIfDue(bool isNeeded)
         {
-            if (!IsPublishing || Application.isPlaying && _publishedFrame == Time.frameCount)
+            if (!IsPublishing)
                 return;
 
             var manager = ResolveManager();
-            if (manager == null || !manager.IsRecording)
+            var recording = manager != null ? manager.RunningSession : null;
+            if (recording == null)
+                return;
+
+            if (_publishedRecording != recording)
+            {
+                _publishedRecording = recording;
+                _publishedFrame = -1;
+                ResetRateLimiter();
+            }
+            if (Application.isPlaying && _publishedFrame == Time.frameCount)
                 return;
 
             if (!_rateLimiter.CanPublish(PublishRateFor(manager), Time.unscaledTimeAsDouble) && !isNeeded)
