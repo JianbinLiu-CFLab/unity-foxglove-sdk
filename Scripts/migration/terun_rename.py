@@ -22,6 +22,10 @@ import sys
 # The first rule that matches wins, so the special names come before the general ones.
 ROS2_RULES = (
     (rb"dev\.unity2foxglove\.foxrun\.ros2\.interfaces", b"dev.terun.ros2.interfaces"),
+    # The same names inside regular expressions, alone and as one of two choices.
+    (rb"dev\\\.unity2foxglove\\\.foxrun\\\.ros2\\\.interfaces", rb"dev\\.terun\\.ros2\\.interfaces"),
+    (rb"dev\\\.unity2foxglove\\\.((?:\"\s+r\")?)(\((?:\?:)?)ros2forunity\\\.runtime\|foxrun\\\.ros2\\\.interfaces",
+     rb"dev\\.\1\2unity2foxglove\\.ros2forunity\\.runtime|terun\\.ros2\\.interfaces"),
     (rb"unity2foxglove_foxrun_", b"terun_"),
     (rb"unity2foxglove:foxrun-ros2-interface-digest", b"terun:ros2-interface-digest"),
     (rb"foxrun-ros2-(interface-lock|interface-settings|subscription)", rb"terun-ros2-\1"),
