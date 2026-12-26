@@ -27,7 +27,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var runtimeProjectDoc = XDocument.Parse(runtimeProject);
             Assert.True(runtimeProjectDoc.Descendants().Attributes()
                 .Any(a => a.Value.Replace('\\', '/').EndsWith("Editor/SourceGenerators/src/**/*.cs", StringComparison.Ordinal)));
-            Assert.Contains("Editor/SourceGenerators/src/**/*.cs", testSurface.Replace('\\', '/'), StringComparison.Ordinal);
+            var testSurfaceDoc = XDocument.Parse(testSurface);
+            Assert.True(testSurfaceDoc.Descendants().Attributes()
+                .Any(a => a.Value.Replace('\\', '/').EndsWith("Editor/SourceGenerators/src/**/*.cs", StringComparison.Ordinal)));
         }
 
         [Fact]
