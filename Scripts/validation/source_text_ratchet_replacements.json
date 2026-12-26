@@ -15945,7 +15945,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "63e33173dfc5e7aa1f812d8b4622bb3d10bc7b83",
-      "head_signature": "0c23e2bb4becd000c287c0aa6a1815575290ac8c",
+      "head_signature": "cf1e69f87c3a4084369e165ecc581a4cb70fe097",
       "reason": "Plan 233-U4: replace 22 Class A sensor, CDR, TCP, sidecar, and health-drawer source-text assertions with Roslyn AST, Python AST, and C++ token negative contracts.",
       "replacement": "BridgeAndSensorNegativeContractsTests"
     }
