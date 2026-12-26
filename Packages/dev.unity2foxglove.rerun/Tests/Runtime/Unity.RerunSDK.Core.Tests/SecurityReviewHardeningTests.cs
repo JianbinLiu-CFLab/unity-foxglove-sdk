@@ -385,84 +385,16 @@ public sealed class SecurityReviewHardeningTests
     }
 
     [Fact]
-    public void LiveBackendInit_FileAndLivePreservesRrdOnLiveInitError_AndLiveOnlyFailsClosed()
-    {
-        var cleanupCalls = 0;
-        var warnings = new List<string>();
-
-        // 1. FileAndLive with rejected plaintext remote endpoint must NOT kill RRD recording.
-        var fileAndLiveResult = RerunLiveBackendInit.Initialize(
-            RerunOutputMode.FileAndLive,
-            createLiveBackend: () =>
-            {
-                var remotePlain = RerunGrpcEndpoint.Parse("rerun+http://10.0.0.5:9876/proxy");
-                remotePlain.ValidateTransportSecurity(allowInsecureRemote: false);
-                return null;
-            },
-            cleanupFailedLive: () => cleanupCalls++,
-            logWarning: warnings.Add);
-
-        Assert.Null(fileAndLiveResult.LiveBackend);
-        Assert.Equal(RerunLiveState.Failed, fileAndLiveResult.LiveState);
-        Assert.Equal(RerunPayloadTargets.Rrd, fileAndLiveResult.PayloadTargets);
-        Assert.Equal(1, cleanupCalls);
-        Assert.Single(warnings);
-
-        // Verify the degraded Rrd-only encoder still writes a complete, inspectable RRD file.
-        var tempPath = Path.Combine(Path.GetTempPath(), $"rerun_f1_fallback_{Guid.NewGuid():N}.rrd");
-        try
-        {
-            var encoder = new ManagedRerunEncoder(RerunRecordingCompression.None, fileAndLiveResult.PayloadTargets);
-            using (var fs = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.Read))
-            using (var writer = new RrdWriter(fs))
-            {
-                var fileBackend = new RrdRerunBackend(writer);
-                using var runtime = new RerunRuntime("f1_test", fileBackend);
-                runtime.Start();
-                fileBackend.Write(encoder.EncodeSetStoreInfoMessage(runtime.RecordingId, "f1_test"));
-                fileBackend.Write(encoder.EncodeScalarMessage(
-                    runtime.RecordingId, "f1_test", "metrics/fallback", 3.5,
-                    runtime.CaptureTimelineSnapshot().ToEntries()));
-                runtime.Stop();
-            }
-
-            var inspection = RrdInspector.InspectBytes(File.ReadAllBytes(tempPath), tempPath);
-            Assert.True(inspection.SawStreamFooter);
-            Assert.Equal(1, inspection.ArrowMsgCount);
-        }
-        finally
-        {
-            if (File.Exists(tempPath))
-                File.Delete(tempPath);
-        }
-
-        // 2. LiveOnly with rejected plaintext remote endpoint must fail closed and run cleanup.
-        var liveOnlyCleanup = 0;
-        Assert.Throws<InvalidOperationException>(() =>
-            RerunLiveBackendInit.Initialize(
-                RerunOutputMode.LiveOnly,
-                createLiveBackend: () =>
-                {
-                    var remotePlain = RerunGrpcEndpoint.Parse("rerun+http://10.0.0.5:9876/proxy");
-                    remotePlain.ValidateTransportSecurity(allowInsecureRemote: false);
-                    return null;
-                },
-                cleanupFailedLive: () => liveOnlyCleanup++,
-                logWarning: _ => { }));
-        Assert.Equal(1, liveOnlyCleanup);
-    }
-
-    [Fact]
-    public void LiveBackendInit_ResolvesRuntimeAuthTokenFromMemoryOrEnv()
+    public void GrpcClient_ResolvesAuthTokenFromMemoryOrEnv()
     {
         Assert.Equal(
             "mem-token",
-            RerunLiveBackendInit.ResolveRuntimeAuthToken("  mem-token  ", _ => "env-token"));
+            RerunGrpcClient.ResolveAuthToken("  mem-token  ", _ => "env-token"));
         Assert.Equal(
             "env-token",
-            RerunLiveBackendInit.ResolveRuntimeAuthToken("  ", key => key == RerunLiveBackendInit.LiveAuthTokenEnvVar ? " env-token " : null));
+            RerunGrpcClient.ResolveAuthToken("  ", key => key == RerunGrpcClient.AuthTokenVariable ? " env-token " : null));
         Assert.Null(
-            RerunLiveBackendInit.ResolveRuntimeAuthToken("", _ => "   "));
+            RerunGrpcClient.ResolveAuthToken("", _ => "   "));
     }
 
     [Fact]
@@ -570,39 +502,6 @@ public sealed class SecurityReviewHardeningTests
 
         Assert.False(ready);
         Assert.True(sw.ElapsedMilliseconds < 900, $"Combined real-network startup wait overran: {sw.ElapsedMilliseconds}ms");
-    }
-
-    [Fact]
-    public void LiveBackendInit_RunsCleanupOnceAndIsolatesCleanupExceptions()
-    {
-        // 1. LiveOnly returning null must invoke cleanup exactly once (not twice).
-        var liveOnlyCleanup = 0;
-        Assert.Throws<InvalidOperationException>(() =>
-            RerunLiveBackendInit.Initialize(
-                RerunOutputMode.LiveOnly,
-                createLiveBackend: () => null,
-                cleanupFailedLive: () => liveOnlyCleanup++,
-                logWarning: _ => { }));
-        Assert.Equal(1, liveOnlyCleanup);
-
-        // 2. FileAndLive when both createLiveBackend and cleanupFailedLive throw must still degrade cleanly to Rrd-only.
-        var fallbackCleanup = 0;
-        var warnings = new List<string>();
-        var result = RerunLiveBackendInit.Initialize(
-            RerunOutputMode.FileAndLive,
-            createLiveBackend: () => throw new InvalidOperationException("bad endpoint"),
-            cleanupFailedLive: () =>
-            {
-                fallbackCleanup++;
-                throw new IOException("cleanup error");
-            },
-            logWarning: warnings.Add);
-
-        Assert.Null(result.LiveBackend);
-        Assert.Equal(RerunLiveState.Failed, result.LiveState);
-        Assert.Equal(RerunPayloadTargets.Rrd, result.PayloadTargets);
-        Assert.Equal(1, fallbackCleanup);
-        Assert.Equal(2, warnings.Count);
     }
 
     // ---- Helpers ----

@@ -87,11 +87,35 @@ namespace Unity.RerunSDK.Transport.Grpc
         }
 
         /// <summary>
-        /// Allocates a currently unused ephemeral loopback port for launching an owned Viewer instance.
+        /// Checks a port of this computer without the thread pool. An asynchronous connect ends there, so an
+        /// open port would look closed while the pool is busy.
         /// </summary>
-        internal static int FindAvailableLoopbackPort()
+        internal static bool IsLocalPortOpen(IPAddress address, int port, int timeoutMs)
         {
-            var listener = new TcpListener(IPAddress.Loopback, 0);
+            using var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { Blocking = false };
+            try
+            {
+                socket.Connect(new IPEndPoint(address, port));
+            }
+            catch (SocketException error) when (error.SocketErrorCode == SocketError.WouldBlock
+                || error.SocketErrorCode == SocketError.InProgress)
+            {
+                // The connection is being made; Poll waits for it.
+            }
+            catch (SocketException)
+            {
+                return false;
+            }
+            return socket.Poll(timeoutMs * 1000, SelectMode.SelectWrite)
+                && (int)socket.GetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Error) == 0;
+        }
+
+        /// <summary>
+        /// Allocates an ephemeral port that is currently unused on the loopback address a new Viewer will listen on.
+        /// </summary>
+        internal static int FindAvailableLoopbackPort(IPAddress address)
+        {
+            var listener = new TcpListener(address, 0);
             try
             {
                 listener.Start();
@@ -159,12 +183,12 @@ namespace Unity.RerunSDK.Transport.Grpc
 
             try
             {
-                using var client = new TcpClient();
+                using var client = CreateClient(uri);
                 var remaining = RemainingBudgetMs(stopwatch, budgetMs);
                 if (remaining <= 0)
                     return false;
 
-                var result = client.BeginConnect(uri.Host, port, null, null);
+                var result = client.BeginConnect(uri.DnsSafeHost, port, null, null);
                 if (!result.AsyncWaitHandle.WaitOne(TimeSpan.FromMilliseconds(remaining)))
                     return false;
 
@@ -276,8 +300,8 @@ namespace Unity.RerunSDK.Transport.Grpc
 
             try
             {
-                using var client = new TcpClient();
-                var result = client.BeginConnect(uri.Host, port, null, null);
+                using var client = CreateClient(uri);
+                var result = client.BeginConnect(uri.DnsSafeHost, port, null, null);
                 if (!result.AsyncWaitHandle.WaitOne(TimeSpan.FromMilliseconds(timeoutMs)))
                     return false;
 
@@ -289,6 +313,10 @@ namespace Unity.RerunSDK.Transport.Grpc
                 return false;
             }
         }
+
+        /// <summary>In Unity, a TcpClient that is not told the address family only connects over IPv4.</summary>
+        private static TcpClient CreateClient(Uri uri)
+            => IPAddress.TryParse(uri.DnsSafeHost, out var address) ? new TcpClient(address.AddressFamily) : new TcpClient();
 
         private static byte[] BuildPrefaceAndSettings()
         {

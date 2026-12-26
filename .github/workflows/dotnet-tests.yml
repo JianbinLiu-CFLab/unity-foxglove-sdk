@@ -781,7 +781,7 @@ jobs:
             --rosdistro jazzy \
             -r -y
 
-      - name: Build U2R2 C++ test target
+      - name: Build the sidecar and its gtest targets
         shell: bash
         run: |
           . /opt/ros/jazzy/setup.bash
@@ -792,7 +792,7 @@ jobs:
             --install-base build/u2r2-native/install \
             --cmake-args -DBUILD_TESTING=ON
 
-      - name: Run U2R2 protocol gtest target
+      - name: Run all sidecar gtest targets
         shell: bash
         run: |
           . /opt/ros/jazzy/setup.bash
@@ -801,8 +801,8 @@ jobs:
             --packages-select unity2foxglove_ros2_bridge \
             --build-base build/u2r2-native/build \
             --install-base build/u2r2-native/install \
-            --ctest-args -R '^test_u2r2_protocol$' --output-on-failure
-          colcon test-result --test-result-base build/u2r2-native/build
+            --ctest-args --output-on-failure
+          colcon test-result --verbose --test-result-base build/u2r2-native/build
 
   windows-parity:
     name: "Windows: runtime, xUnit, panel, and package parity"

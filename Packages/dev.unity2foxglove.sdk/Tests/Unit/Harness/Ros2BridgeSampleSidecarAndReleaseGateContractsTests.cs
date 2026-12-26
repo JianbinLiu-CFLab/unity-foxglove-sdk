@@ -27,28 +27,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class Ros2BridgeSampleSidecarAndReleaseGateContractsTests
     {
-        private static readonly string[] RequiredRos2Schemas =
-        {
-            "foxglove_msgs/msg/FrameTransform",
-            "foxglove_msgs/msg/SceneUpdate",
-            "foxglove_msgs/msg/CompressedImage",
-            "foxglove_msgs/msg/CameraCalibration",
-            "foxglove_msgs/msg/LaserScan",
-            "foxglove_msgs/msg/PointCloud",
-            "foxglove_msgs/msg/CompressedPointCloud",
-        };
-
-        private static readonly (string Topic, string Schema)[] ExpectedLayoutTopics =
-        {
-            ("/tf", "foxglove.FrameTransform"),
-            ("/scene", "foxglove.SceneUpdate"),
-            ("/camera", "foxglove.CompressedImage"),
-            ("/camera_calibration", "foxglove.CameraCalibration"),
-            ("/laser_scan", "foxglove.LaserScan"),
-            ("/point_cloud", "foxglove.PointCloud"),
-            ("/point_cloud_draco", "foxglove.CompressedPointCloud"),
-        };
-
         /// <summary>
         /// Verifies the ROS2 Bridge sample asmdef, Unity YAML scene, Foxglove layout JSON,
         /// sidecar CMake/package.xml/C++ source, bash/PowerShell preflight scripts, and bridge provider AST.
@@ -56,6 +34,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Ros2BridgeSampleSceneLayoutAndLaunchKitContractsHold()
         {
+            var phase98Root = P46BrParseSingle("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs");
+            var namespacePrefix = P46BrExtractStringField(phase98Root, "NamespacePrefix");
+            var requiredProductTopics = P46BrExtractProductTopicList(phase98Root, "RequiredProductTopics");
+            var optionalDracoTopic = Assert.Single(P46BrExtractProductTopicList(phase98Root, "OptionalDracoTopic"));
+            var layoutTopics = P46BrExtractProductTopicList(phase98Root, "LayoutTopics");
+            Assert.NotEmpty(requiredProductTopics);
+            Assert.NotEmpty(layoutTopics);
+            var allProductTopics = requiredProductTopics.Concat(new[] { optionalDracoTopic }).ToList();
+            var requiredRos2Schemas = allProductTopics.Select(item => item.Schema).Distinct(StringComparer.Ordinal).ToList();
+            Assert.Equal(allProductTopics.Count, layoutTopics.Count);
+            foreach (var product in allProductTopics)
+                Assert.True(product.Topic.StartsWith(namespacePrefix + "/", StringComparison.Ordinal), product.Topic);
+
             var asmdef = JObject.Parse(File.ReadAllText(P46BrResolveFile(
                 "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts/Unity2Foxglove.Ros2Bridge.Sample.asmdef")));
             var refs = ((JArray)asmdef["references"]).Values<string>().ToArray();
@@ -79,7 +70,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Where(b => b.Fields.ContainsKey("_topic"))
                 .Select(b => b.Fields["_topic"])
                 .ToHashSet(StringComparer.Ordinal);
-            foreach (var (topic, _) in ExpectedLayoutTopics)
+            foreach (var product in allProductTopics)
+            {
+                var relativeTopic = product.Topic.Substring(namespacePrefix.Length);
+                Assert.Contains(relativeTopic, sceneTopics);
+            }
+            foreach (var (topic, _) in layoutTopics)
                 Assert.Contains(topic, sceneTopics);
             Assert.Contains(sceneBlocks, b =>
                 b.Fields.TryGetValue("_frameId", out var fid) && string.Equals(fid, "Moving Cube", StringComparison.Ordinal));
@@ -99,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .OfType<JObject>()
                 .Select(o => (o["topic"]?.Value<string>(), o["schemaName"]?.Value<string>()))
                 .ToHashSet();
-            foreach (var pair in ExpectedLayoutTopics)
+            foreach (var pair in layoutTopics)
                 Assert.Contains(pair, layoutTopicPairs);
 
             var cmakeTokens = P46BrLexHashCommentTokens("Tools/ros2_bridge/unity2foxglove_ros2_bridge/CMakeLists.txt");
@@ -124,13 +120,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(cppStrings, s => s == "cdr-body-only" || P46BrHasSubstring(s, "cdr-body-only"));
 
             var bashTokens = P46BrLexBashWords("Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.sh");
-            Assert.True(P46BrHasSeq(bashTokens, "ros2", "interface", "package", "foxglove_msgs"));
-            foreach (var schema in RequiredRos2Schemas)
+            Assert.True(P46BrHasSeq(bashTokens, "$(", "ros2", "interface", "package", "foxglove_msgs", ")"));
+            Assert.False(P46BrHasSeq(
+                P46BrLexBashWordsText("interfaces=\"$(ros2 interface package\nfoxglove_msgs)\""),
+                "ros2", "interface", "package", "foxglove_msgs"));
+            Assert.False(P46BrHasSeq(
+                P46BrLexBashWordsText("ros2 interface package; foxglove_msgs"),
+                "ros2", "interface", "package", "foxglove_msgs"));
+            foreach (var schema in requiredRos2Schemas)
                 Assert.True(P46BrHasSeq(bashTokens, schema), schema);
 
             var (ps1Tokens, ps1Strings) = P46BrLexPs1("Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.ps1");
             Assert.True(P46BrHasSeq(ps1Tokens, "\"interface\"", ",", "\"package\"", ",", "\"foxglove_msgs\""));
-            foreach (var schema in RequiredRos2Schemas)
+            foreach (var schema in requiredRos2Schemas)
                 Assert.Contains(schema, ps1Strings);
 
             var providerRoots = P46BrParseWithPartials(
@@ -343,22 +345,65 @@ print('OK')
             return docs;
         }
 
-        private static List<string> P46BrLexBashWords(string relativePath)
+        private static string P46BrExtractStringField(CompilationUnitSyntax root, string fieldName)
         {
-            var text = File.ReadAllText(P46BrResolveFile(relativePath));
+            var variable = root.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Single(v => v.Identifier.ValueText == fieldName);
+            var literal = Assert.IsType<LiteralExpressionSyntax>(variable.Initializer?.Value);
+            Assert.True(literal.IsKind(SyntaxKind.StringLiteralExpression));
+            return literal.Token.ValueText;
+        }
+
+        private static List<(string Topic, string Schema)> P46BrExtractProductTopicList(CompilationUnitSyntax root, string fieldName)
+        {
+            var variable = root.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Single(v => v.Identifier.ValueText == fieldName);
+            var list = new List<(string Topic, string Schema)>();
+            foreach (var creation in variable.DescendantNodes().OfType<ObjectCreationExpressionSyntax>())
+            {
+                if (creation.Type.ToString() != "ProductTopic" || creation.ArgumentList == null || creation.ArgumentList.Arguments.Count != 2)
+                    continue;
+                var topicLit = Assert.IsType<LiteralExpressionSyntax>(creation.ArgumentList.Arguments[0].Expression);
+                var schemaLit = Assert.IsType<LiteralExpressionSyntax>(creation.ArgumentList.Arguments[1].Expression);
+                list.Add((topicLit.Token.ValueText, schemaLit.Token.ValueText));
+            }
+            return list;
+        }
+
+        private static List<string> P46BrLexBashWords(string relativePath)
+            => P46BrLexBashWordsText(File.ReadAllText(P46BrResolveFile(relativePath)));
+
+        private static List<string> P46BrLexBashWordsText(string text)
+        {
+            var normalized = text.Replace("\r\n", "\n").Replace("\\\n", " ");
             var tokens = new List<string>();
-            foreach (var rawLine in text.Replace("\r\n", "\n").Split('\n'))
+            foreach (var rawLine in normalized.Split('\n'))
             {
                 var line = rawLine.Trim();
                 if (line.Length == 0 || line[0] == '#')
+                {
+                    tokens.Add("\n");
                     continue;
+                }
                 var i = 0;
                 while (i < line.Length)
                 {
                     var ch = line[i];
                     if (ch == '#' && (i == 0 || char.IsWhiteSpace(line[i - 1])))
                         break;
-                    if (char.IsWhiteSpace(ch) || ch == '"' || ch == '\'' || ch == '(' || ch == ')' || ch == '$' || ch == '=' || ch == ';')
+                    if (ch == '$' && i + 1 < line.Length && line[i + 1] == '(')
+                    {
+                        tokens.Add("$(");
+                        i += 2;
+                        continue;
+                    }
+                    if (ch == ')' || ch == ';')
+                    {
+                        tokens.Add(ch.ToString());
+                        i++;
+                        continue;
+                    }
+                    if (char.IsWhiteSpace(ch) || ch == '"' || ch == '\'' || ch == '(' || ch == '$' || ch == '=')
                     {
                         i++;
                         continue;
@@ -372,6 +417,7 @@ print('OK')
                     }
                     tokens.Add(line.Substring(start, i - start));
                 }
+                tokens.Add("\n");
             }
             return tokens;
         }

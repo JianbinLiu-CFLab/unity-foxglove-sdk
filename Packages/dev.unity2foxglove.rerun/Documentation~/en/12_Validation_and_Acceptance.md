@@ -38,8 +38,8 @@ Expected pass signals:
 ### Inspector Preflight
 
 1. Select a default `RerunManager` and confirm the Preflight section shows no blocking setup errors.
-2. Set Output Path under `Packages/dev.unity2foxglove.rerun` and confirm the package-local output warning appears.
-3. Click the reset output button and confirm the path returns to `../build/RRD/unity_recording_{TIMESTAMP}.rrd`.
+2. Set Recording Directory to a folder under `Packages/dev.unity2foxglove.rerun` and confirm the warning about the package folder appears.
+3. Click the reset button and confirm Recording Directory is empty and Recording Prefix is `unity_recording`.
 4. Set Output Mode to `FileAndLive`, enter an invalid Live Endpoint or a non-loopback plaintext `rerun+http://` endpoint, and confirm an endpoint warning appears.
 5. Enter an invalid TLS certificate pin or a pin on a `rerun+http://` endpoint and confirm a certificate-pin warning appears.
 6. Set Viewer Executable Path to a missing file and confirm the clear button removes it.

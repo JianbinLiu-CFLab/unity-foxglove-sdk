@@ -34,5 +34,5 @@ Live Viewer and the saved `.rrd` should show:
 ## Troubleshooting Notes
 
 - If the Console reports an HTTP/1.1 downgrade, install or repair `YetAnotherHttpHandler`.
-- If port `9876` is already used, stop the existing Rerun process or change the live endpoint.
+- If you start Rerun Viewer yourself, turn on Allow Attach To Existing Viewer, or turn off Auto Launch Viewer.
 - If live output is not required, switch to `FileOnly` and verify the file path first.
