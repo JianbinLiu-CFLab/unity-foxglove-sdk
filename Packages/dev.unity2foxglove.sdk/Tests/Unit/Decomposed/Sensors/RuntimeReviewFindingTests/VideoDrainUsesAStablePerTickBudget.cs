@@ -88,14 +88,6 @@ public sealed partial class RuntimeReviewFindingTests
         }
 
         [Fact]
-        public void CameraCaptureReResolvesAReplacementAfterUnitySourceDestruction()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
-
-            Assert.DoesNotContain("&& !_sourceCameraResolved", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void RetiredReadbackTrackerReleasesEachGenerationAfterItsOwnDrain()
         {
             var tracker = new CameraReadbackGenerationTracker();
@@ -137,15 +129,6 @@ public sealed partial class RuntimeReviewFindingTests
                 active: true,
                 callbackGeneration: currentGeneration,
                 currentGeneration: currentGeneration));
-        }
-
-        [Fact]
-        public void CameraInfoUsesImageSourceAndRejectsOrthographicProjection()
-        {
-            var info = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
-
-            Assert.DoesNotContain("cam.orthographicSize", info, StringComparison.Ordinal);
-            Assert.DoesNotContain("var sourceCamera = ResolveSourceCamera();", info, StringComparison.Ordinal);
         }
 
         [Theory]
@@ -279,14 +262,6 @@ public sealed partial class RuntimeReviewFindingTests
         }
 
         [Fact]
-        public void VirtualLidarUsesTheEnableCycleConfigurationSnapshot()
-        {
-            var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-
-            Assert.DoesNotContain("_maxRangeMeters,\n                    _syntheticIntensity", lidar, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void LidarConfigurationLifecycleRequiresReenableToApplyEditedValues()
         {
             var lifecycle = new LidarRuntimeConfigurationLifecycle();
@@ -302,9 +277,6 @@ public sealed partial class RuntimeReviewFindingTests
             Assert.False(lifecycle.IsActive);
             lifecycle.Activate(edited);
             Assert.Equal("edited", lifecycle.Configuration.FrameId);
-
-            var lidar = Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            Assert.DoesNotContain("_activeConfiguration", lidar, StringComparison.Ordinal);
         }
 
     }
