@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void BuildPreprocessRefreshesGeneratedAssets()
         {
-            var playMode = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs");
+            var playMode = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
 
             var playModeCallback = PhaseValidationSourceHelpers.SourceMethod(
                 playMode,

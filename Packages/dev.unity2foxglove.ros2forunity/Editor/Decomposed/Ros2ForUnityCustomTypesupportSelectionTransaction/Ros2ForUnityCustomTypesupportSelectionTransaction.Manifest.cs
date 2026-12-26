@@ -149,7 +149,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
         internal static bool HasMatchingRosPackageRevision(string value, int interfaceRevision)
         {
-            return FoxRunRos2InterfaceIdentity.TryParseRosPackageRevision(value, out var parsedRevision)
+            return TerunRos2InterfaceIdentity.TryParseRosPackageRevision(value, out var parsedRevision)
                    && parsedRevision == interfaceRevision;
         }
 

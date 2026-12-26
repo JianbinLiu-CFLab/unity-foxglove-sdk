@@ -237,7 +237,7 @@ def _ledger_ids(project: Path) -> set[str]:
     for ledger in project.parent.glob("AnalyzerReleases.*.md"):
         result.update(
             re.findall(
-                r"\b(?:FOXRUN|FOXR2F|FOXBRG)\d{3}\b",
+                r"\b(?:TERUN|FOXR2F|FOXBRG)\d{3}\b",
                 ledger.read_text(encoding="utf-8"),
             )
         )
@@ -247,9 +247,9 @@ def _ledger_ids(project: Path) -> set[str]:
 def _provider_descriptor_ids(sources: list[Path], prefix: str) -> set[str]:
     """Return Provider-owned diagnostic IDs referenced by compiled sources."""
     ids: set[str] = set()
-    pattern = re.compile(r"\b((?:FOXRUN|FOXR2F|FOXBRG)\d{3})\b")
+    pattern = re.compile(r"\b((?:TERUN|FOXR2F|FOXBRG)\d{3})\b")
     constructed_pattern = re.compile(
-        r"[\"']((?:FOXRUN|FOXR2F|FOXBRG))[\"']\s*\+\s*[\"'](\d{3})[\"']"
+        r"[\"']((?:TERUN|FOXR2F|FOXBRG))[\"']\s*\+\s*[\"'](\d{3})[\"']"
     )
     for source in sources:
         if not source.exists():

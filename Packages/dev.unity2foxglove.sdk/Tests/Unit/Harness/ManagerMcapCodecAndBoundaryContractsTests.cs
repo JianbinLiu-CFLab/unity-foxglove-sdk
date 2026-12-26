@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 clientEvts.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "evt.Encoding");
 
-            var inputHub = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
+            var inputHub = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveInputHub.cs");
             var onClientMsg = inputHub.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "OnClientMessage");
             var onClientParams = onClientMsg.ParameterList.Parameters;
@@ -41,16 +41,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 onClientMsg.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.Expression.ToString() == "encoding");
 
-            var testLogGen = P45McParse("Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs");
+            var testLogGen = P45McParse("Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs");
             Assert.Contains(
                 testLogGen.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "/phase185/messagepack/full-duplex");
             Assert.Contains(
                 testLogGen.DescendantNodes().OfType<MethodDeclarationSyntax>(),
-                m => m.Identifier.ValueText.StartsWith("__BuildFoxRunMessagePack_", StringComparison.Ordinal));
+                m => m.Identifier.ValueText.StartsWith("__BuildTerunMessagePack_", StringComparison.Ordinal));
             Assert.Contains(
                 testLogGen.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "FoxRunEncoding.MessagePack");
+                m => m.ToString() == "TerunEncoding.MessagePack");
 
             var paramStore = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/FoxgloveParameterStore.cs");
             var getWireEnum = paramStore.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -149,7 +149,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "MessageEncoding");
 
             var mgrProviders = P45McParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var demandProp = mgrProviders.DescendantNodes().OfType<PropertyDeclarationSyntax>()
                 .Single(p => p.Identifier.ValueText == "HasOrdinaryTransportDemand");
             Assert.DoesNotContain(
@@ -233,7 +233,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Count(i => i.Expression.ToString() == "serializedObject.FindProperty");
             Assert.True(allFindProps > 0 && allFindProps == onEnableFindProps);
 
-            var overlay = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveDebugOverlay.cs");
+            var overlay = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveDebugOverlay.cs");
             Assert.Contains(
                 overlay.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString().EndsWith("PublishJson", StringComparison.Ordinal)
@@ -257,7 +257,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 batchRunner.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "EnsureExecutorStarted");
 
-            var codeGen = P45McParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+            var codeGen = P45McParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(
                 codeGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "FoxgloveSourceEmitter.GeneratedSourceName"

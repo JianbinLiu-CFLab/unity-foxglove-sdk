@@ -60,7 +60,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static string CapturedValueExpr(int topicIndex, int fieldIndex, string type)
         {
-            var access = $"__foxRunCapture_{topicIndex}_{fieldIndex}";
+            var access = $"__terunCapture_{topicIndex}_{fieldIndex}";
             var normalized = type != null && type.StartsWith("UnityEngine.", System.StringComparison.Ordinal)
                 ? type.Substring("UnityEngine.".Length)
                 : type;
@@ -81,7 +81,7 @@ namespace Unity.FoxgloveSDK.Editor
         private static bool SupportsDirectOriginSnapshot(
             FoxgloveSourceEmitter.TopicMember field)
         {
-            if (field?.TypeShape?.Kind == FoxRunTypeShapeKind.Enum)
+            if (field?.TypeShape?.Kind == TerunTypeShapeKind.Enum)
                 return true;
             var type = NormalizeType((field?.TypeName ?? string.Empty).Trim());
             if (type.EndsWith("?", System.StringComparison.Ordinal))
@@ -156,18 +156,18 @@ namespace Unity.FoxgloveSDK.Editor
                 {
                     EnsurePureAggregateTopic(fields, topics[i]);
                     sb.AppendLine();
-                    sb.AppendLine($"{pad}    private byte[] __foxRunLastJson_{i};");
+                    sb.AppendLine($"{pad}    private byte[] __terunLastJson_{i};");
                 }
 
                 sb.AppendLine();
-                sb.AppendLine($"{pad}    private byte[] __BuildFoxRunJson_{i}()");
+                sb.AppendLine($"{pad}    private byte[] __BuildTerunJson_{i}()");
                 sb.AppendLine($"{pad}    {{");
                 sb.AppendLine($"{pad}        var __json = new global::System.Text.StringBuilder(128);");
-                sb.AppendLine($"{pad}        __WriteFoxRunJson_{i}(__json);");
+                sb.AppendLine($"{pad}        __WriteTerunJson_{i}(__json);");
                 sb.AppendLine($"{pad}        return global::System.Text.Encoding.UTF8.GetBytes(__json.ToString());");
                 sb.AppendLine($"{pad}    }}");
                 sb.AppendLine();
-                sb.AppendLine($"{pad}    private void __WriteFoxRunJson_{i}(global::System.Text.StringBuilder __json)");
+                sb.AppendLine($"{pad}    private void __WriteTerunJson_{i}(global::System.Text.StringBuilder __json)");
                 sb.AppendLine($"{pad}    {{");
                 sb.AppendLine($"{pad}        __json.Append('{{');");
                 for (int j = 0; j < fields.Count; j++)
@@ -184,7 +184,7 @@ namespace Unity.FoxgloveSDK.Editor
                 return;
 
             sb.AppendLine();
-            sb.AppendLine($"{pad}    private static void __AppendFoxRunJsonString(global::System.Text.StringBuilder __json, string value)");
+            sb.AppendLine($"{pad}    private static void __AppendTerunJsonString(global::System.Text.StringBuilder __json, string value)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        if (value == null)");
             sb.AppendLine($"{pad}        {{");

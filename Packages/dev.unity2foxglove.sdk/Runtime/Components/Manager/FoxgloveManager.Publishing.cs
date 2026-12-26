@@ -224,14 +224,14 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         /// <summary>
-        /// Publishes a source-generated FoxRun JSON payload that has already
+        /// Publishes a source-generated Terun JSON payload that has already
         /// been serialized without runtime reflection.
         /// </summary>
         /// <param name="topic">Topic to publish to.</param>
         /// <param name="schemaName">Schema name, or null/empty for schemaless JSON.</param>
         /// <param name="payload">UTF-8 JSON payload bytes.</param>
         /// <param name="logTimeNs">Nanosecond log timestamp.</param>
-        public void PublishFoxRunJsonBytes(string topic, string schemaName, byte[] payload, ulong logTimeNs)
+        public void PublishTerunJsonBytes(string topic, string schemaName, byte[] payload, ulong logTimeNs)
         {
 #if UNITY_2020_3_OR_NEWER
             PublishJsonMarker.Begin();
@@ -247,19 +247,19 @@ namespace Unity.FoxgloveSDK.Components
             {
                 if (_foxgloveOutputEnabled && !_warningDebounceState.WarnedNotRunning)
                 {
-                    Debug.LogWarning("[Foxglove] PublishFoxRunJsonBytes called but server is not running.");
+                    Debug.LogWarning("[Foxglove] PublishTerunJsonBytes called but server is not running.");
                     _warningDebounceState.WarnedNotRunning = true;
                 }
 
                 return;
             }
 
-            if (!TryValidatePublishTopic(topic, "publish FoxRun JSON"))
+            if (!TryValidatePublishTopic(topic, "publish Terun JSON"))
                 return;
 
             var channelId = string.IsNullOrEmpty(schemaName)
-                ? GetOrRegisterChannel(topic, JsonEncoding, null, null, "FoxRun")
-                : GetOrRegisterSchemaChannelCore(topic, schemaName, JsonEncoding, "FoxRun");
+                ? GetOrRegisterChannel(topic, JsonEncoding, null, null, "Terun")
+                : GetOrRegisterSchemaChannelCore(topic, schemaName, JsonEncoding, "Terun");
             _runtime.Publish(channelId, payload ?? System.Array.Empty<byte>(), logTimeNs);
             RecordPublishCadence(topic, JsonEncoding);
 #if UNITY_2020_3_OR_NEWER
@@ -285,9 +285,9 @@ namespace Unity.FoxgloveSDK.Components
             string topic, string schemaName, byte[] payload, ulong logTimeNs)
             => PublishProtoCore(topic, schemaName, payload, logTimeNs, "VirtualImu");
 
-        internal void PublishProtoFromFoxRun(
+        internal void PublishProtoFromTerun(
             string topic, string schemaName, byte[] payload, ulong logTimeNs)
-            => PublishProtoCore(topic, schemaName, payload, logTimeNs, "FoxRun");
+            => PublishProtoCore(topic, schemaName, payload, logTimeNs, "Terun");
 
         private void PublishProtoCore(
             string topic, string schemaName, byte[] payload, ulong logTimeNs, string ownerKind)

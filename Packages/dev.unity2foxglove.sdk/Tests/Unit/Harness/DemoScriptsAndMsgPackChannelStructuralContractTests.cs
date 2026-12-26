@@ -134,7 +134,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Single(resetPose.ParameterList.Parameters);
             Assert.Equal("ResetPoseRequest", resetPose.ParameterList.Parameters[0].Type?.ToString());
             Assert.Contains(resetPose.AttributeLists.SelectMany(al => al.Attributes),
-                a => a.Name.ToString() == "FoxService");
+                a => a.Name.ToString() == "TerunService");
 
             Assert.Contains(demo.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "FormatPayloadPreview"

@@ -16,7 +16,7 @@ using Unity2Foxglove.Ros2Bridge.Protocol;
 namespace Unity2Foxglove.Ros2Bridge
 {
     internal sealed partial class Ros2BridgeWorkerLease :
-        Components.IFoxRunDetachedRetirementLease
+        Components.ITerunDetachedRetirementLease
     {
         private bool TryAwaitScheduledPreparation(
             Ros2BridgeOutboundWriteLease outboundLease,

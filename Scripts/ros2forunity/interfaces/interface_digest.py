@@ -1,7 +1,7 @@
 """Deterministic Phase181 static-interface digest framing.
 
 This module intentionally has no ROS, Unity, local-path, or build-tool
-dependency. It mirrors ``FoxRunRos2InterfaceDigest`` byte-for-byte so an
+dependency. It mirrors ``TerunRos2InterfaceDigest`` byte-for-byte so an
 operator can verify a source package before a Linux colcon build.
 """
 
@@ -144,9 +144,9 @@ def verify_package(package_root: Union[str, Path]) -> str:
     # allowing a lock to omit ``.srv``/``.idl`` (or other generated sources)
     # and disagreeing on line-ending canonicalization with the validator.
     try:
-        from .foxrun_custom_typesupport_common import compute_static_interface_digest
+        from .terun_custom_typesupport_common import compute_static_interface_digest
     except ImportError:  # pragma: no cover - direct script entry point
-        from foxrun_custom_typesupport_common import compute_static_interface_digest
+        from terun_custom_typesupport_common import compute_static_interface_digest
 
     for relative_path in sorted(relative_paths):
         if not (root / Path(relative_path)).is_file():
@@ -167,7 +167,7 @@ def _default_package_root() -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     """Run the command-line entry point."""
-    parser = argparse.ArgumentParser(description="Verify a locked FoxRun ROS2 interface source package.")
+    parser = argparse.ArgumentParser(description="Verify a locked Terun ROS2 interface source package.")
     parser.add_argument(
         "--package-root",
         type=Path,

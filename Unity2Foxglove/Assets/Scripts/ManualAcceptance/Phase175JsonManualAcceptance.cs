@@ -2,27 +2,28 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: ManualAcceptance/Phase175
-// Purpose: Unity-side explicit-JSON legacy FoxRun smoke.
+// Purpose: Unity-side explicit-JSON legacy Terun smoke.
 
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
 /// <summary>
-/// Manual acceptance probe for an explicit JSON FoxRun input contract.
+/// Manual acceptance probe for an explicit JSON Terun input contract.
 /// </summary>
 /// <remarks>
 /// Add this component beside a running <see cref="FoxgloveManager"/> with
-/// FoxRun inbound enabled. Leave the Manager default at Protobuf, then publish
+/// Terun inbound enabled. Leave the Manager default at Protobuf, then publish
 /// JSON with <c>requestedLegacyJsonState</c> to verify source-owned JSON precedence.
 /// </remarks>
 [DisallowMultipleComponent]
-[AddComponentMenu("Foxglove/Manual Acceptance/Phase175 FoxRun JSON Legacy Smoke")]
+[AddComponentMenu("Foxglove/Manual Acceptance/Phase175 Terun JSON Legacy Smoke")]
 public sealed partial class Phase175JsonManualAcceptance : MonoBehaviour
 {
     private const string LegacyJsonTopic = "/phase175/json/legacy-state";
 
     [Header("Explicit JSON Legacy")]
-    [FoxRun(LegacyJsonTopic, Mode = FoxRunFlow.Subscribe, Encoding = FoxRunEncoding.JSON)]
+    [Terun(LegacyJsonTopic, Mode = TerunFlow.Subscribe, Encoding = TerunEncoding.JSON)]
     [SerializeField] private float requestedLegacyJsonState;
 
     [Header("Observed State")]

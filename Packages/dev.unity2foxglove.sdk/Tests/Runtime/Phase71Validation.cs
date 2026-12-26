@@ -12,7 +12,7 @@ namespace Unity.FoxgloveSDK.Tests
 {
     /// <summary>
     /// Validates the Manager-level default publish rate policy for ordinary
-    /// publishers while guarding FoxRun direction-specific rate resolution.
+    /// publishers while guarding Terun direction-specific rate resolution.
     /// </summary>
     public static class Phase71Validation
     {

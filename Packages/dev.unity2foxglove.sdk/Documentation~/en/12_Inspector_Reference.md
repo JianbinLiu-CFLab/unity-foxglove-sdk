@@ -45,7 +45,7 @@ is loaded. They set the timestamps, and publish rates follow real time as in `Sy
 While `Time.timeScale` is `0` in `Simulation` mode:
 
 - Publishers with a fixed rate stop. They continue without a burst when game time continues.
-- FoxRun topics with the `Change` policy still publish when a value changes. The timestamp stays the same.
+- Terun topics with the `Change` policy still publish when a value changes. The timestamp stays the same.
 - Publishers with a rate of `0` or less still publish every frame with the same timestamp. ROS 2 `tf2`
   reports this as repeated data.
 
@@ -70,17 +70,17 @@ You can change Time Source only while Unity is not in Play Mode.
 | Playback Start Offset Seconds | `0` | Start time offset for playback control. | Tune when simulating a time range. | Using negative or confusing offsets without checking timeline. |
 | Playback Duration Seconds | `60` | Playback control time window. | Increase for longer manual replay sessions. | Zero, negative, non-finite, or overflowing values disable playback control with a warning. |
 
-### 3.3.1 FoxRun
+### 3.3.1 Terun
 
 | Field | Default | What it does | When to change it | Common mistakes |
 |---|---:|---|---|---|
-| Publish Profile > Foxglove Encoding | `Protobuf` | Resolves generated publish directions that leave `Encoding` omitted. Options are `Protobuf`, `JSON`, and `MessagePack`. | Select `MessagePack` for a generated schemaless custom-panel contract; select `JSON` for deliberate legacy-client compatibility. | Expecting the popup to override an explicit `[FoxRun(Encoding = ...)]` declaration. |
-| Subscribe Profile > Foxglove Encoding | `Protobuf` | Resolves generated subscribe directions that leave `Encoding` omitted. Options are `Protobuf`, `JSON`, and `MessagePack`. | Select `MessagePack` only when the client uses the bounded generated contract and maintained FoxRun Publish extension. | Assuming Foxglove built-in panels author typed MessagePack. |
-| Enable FoxRun Inbound | Disabled | Enables generated `Subscribe` and `PublishAndSubscribe` inputs. | Enable only for an intentional remote-control surface. | Enabling it on a non-loopback endpoint without the explicit shared-token policy. |
+| Publish Profile > Foxglove Encoding | `Protobuf` | Resolves generated publish directions that leave `Encoding` omitted. Options are `Protobuf`, `JSON`, and `MessagePack`. | Select `MessagePack` for a generated schemaless custom-panel contract; select `JSON` for deliberate legacy-client compatibility. | Expecting the popup to override an explicit `[Terun(Encoding = ...)]` declaration. |
+| Subscribe Profile > Foxglove Encoding | `Protobuf` | Resolves generated subscribe directions that leave `Encoding` omitted. Options are `Protobuf`, `JSON`, and `MessagePack`. | Select `MessagePack` only when the client uses the bounded generated contract and maintained Terun Publish extension. | Assuming Foxglove built-in panels author typed MessagePack. |
+| Enable Terun Inbound | Disabled | Enables generated `Subscribe` and `PublishAndSubscribe` inputs. | Enable only for an intentional remote-control surface. | Enabling it on a non-loopback endpoint without the explicit shared-token policy. |
 | Inbound Max Payload | `65536` | Maximum accepted client message size in bytes. | Lower it for small command messages. | Treating it as an outbound publish limit. |
 | Inbound Max Rate | `60` | Per-topic cap on incoming client messages per second. | Lower it to bound external-control traffic. | Treating it as a Unity publish scheduler frequency. |
 
-FoxRun policy is captured when the server starts. Changing either directional Foxglove encoding popup while Play Mode is running is visible in the Inspector but applies after server restart or re-enable. Explicit declarations still take precedence. The runtime topic summary distinguishes omitted/inherited values, explicit JSON/Protobuf/MessagePack declarations, and the active effective contract. MessagePack rows are schemaless on the wire and require the maintained custom FoxRun Publish extension for typed editing. Optional transport Providers expose their own settings and diagnostics.
+Terun policy is captured when the server starts. Changing either directional Foxglove encoding popup while Play Mode is running is visible in the Inspector but applies after server restart or re-enable. Explicit declarations still take precedence. The runtime topic summary distinguishes omitted/inherited values, explicit JSON/Protobuf/MessagePack declarations, and the active effective contract. MessagePack rows are schemaless on the wire and require the maintained custom Terun Publish extension for typed editing. Optional transport Providers expose their own settings and diagnostics.
 
 ### 3.4 MCAP Recording
 
@@ -103,7 +103,7 @@ FoxRun policy is captured when the server starts. Changing either directional Fo
 | Foxglove as Replay Timeline | Disabled | Serves the replay MCAP through a local Remote Data Loader URL so Foxglove owns replay time. | Use when Foxglove should drive timeline seek/play/pause and Unity should follow. | Enabling it without a replay file or leaving the bearer token empty on an untrusted machine. |
 | Remote MCAP Bearer Token | Empty | Optional bearer token required by the local Remote MCAP HTTP endpoint. | Set for manual Remote File workflows where a browser origin can reach the loopback endpoint. | Treating the serialized token as a production secret store. |
 
-The **Replay Preflight** tools help prepare this path before Play Mode. **Use Latest Recording** selects the newest `.mcap` from the recording directory and writes the project-relative path into **Replay File Path**. **Compare With Current** reads the recording sidecar, compares the recorded FoxRun hash with the current generated FoxRun hash, and reports `Match`, `Mismatch`, or `Missing Evidence`. **Open Recording Evidence** reveals the paired `.schema` folder, and **Copy Identity Summary** copies the comparison for review notes.
+The **Replay Preflight** tools help prepare this path before Play Mode. **Use Latest Recording** selects the newest `.mcap` from the recording directory and writes the project-relative path into **Replay File Path**. **Compare With Current** reads the recording sidecar, compares the recorded Terun hash with the current generated Terun hash, and reports `Match`, `Mismatch`, or `Missing Evidence`. **Open Recording Evidence** reveals the paired `.schema` folder, and **Copy Identity Summary** copies the comparison for review notes.
 
 Remote MCAP bearer tokens, replay cursor bearer tokens, WSS certificate
 passwords, and shared WebSocket tokens are Inspector fields serialized with the
@@ -138,9 +138,9 @@ for manager secrets:
 
 When another person or device imports the CA, require a manual verification step: compare the `Root CA SHA-256` value shown in Unity with the fingerprint shown on the distributor root page before trusting the certificate. Keep the shared token out of approval records and deliver it through a separate trusted channel. The local generator fills project fields only; it does not import the CA into any OS trust store. The default built-in generator uses Unity's bundled Mono certificate APIs; OpenSSL is optional and used only when the OpenSSL generator is selected.
 
-### 3.7 FoxServices
+### 3.7 TerunServices
 
-The **FoxServices** section is available on the Manager Inspector. In Edit Mode it explains that service registration is runtime-only. In Play Mode it shows the generated and registered service names, schema names, service IDs, and source component/type. **Copy Service List** copies a compact text summary for acceptance notes or bug reports.
+The **TerunServices** section is available on the Manager Inspector. In Edit Mode it explains that service registration is runtime-only. In Play Mode it shows the generated and registered service names, schema names, service IDs, and source component/type. **Copy Service List** copies a compact text summary for acceptance notes or bug reports.
 
 ## 4. FoxglovePublisherBase Fields
 

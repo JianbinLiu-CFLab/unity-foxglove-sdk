@@ -36,12 +36,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
             Assert.Equal(SampleTimeNs, fixture.Value<ulong>("sampleTimeNs"));
 
             var expectedQos = Assert.IsType<JObject>(fixture["resolvedDeliveryPolicy"]);
-            Assert.Equal(nameof(FoxRunQosProfile.Default), expectedQos.Value<string>("profile"));
-            Assert.Equal(nameof(FoxRunQosReliability.Reliable), expectedQos.Value<string>("reliability"));
-            Assert.Equal(nameof(FoxRunQosDurability.Volatile), expectedQos.Value<string>("durability"));
-            Assert.Equal(nameof(FoxRunQosHistory.KeepLast), expectedQos.Value<string>("history"));
+            Assert.Equal(nameof(TerunQosProfile.Default), expectedQos.Value<string>("profile"));
+            Assert.Equal(nameof(TerunQosReliability.Reliable), expectedQos.Value<string>("reliability"));
+            Assert.Equal(nameof(TerunQosDurability.Volatile), expectedQos.Value<string>("durability"));
+            Assert.Equal(nameof(TerunQosHistory.KeepLast), expectedQos.Value<string>("history"));
             Assert.Equal(10, expectedQos.Value<int>("depth"));
-            Assert.Equal(FoxRunResolvedQos.Default, ReadQos(expectedQos));
+            Assert.Equal(TerunResolvedQos.Default, ReadQos(expectedQos));
 
             Assert.Equal(
                 new[] { "demand_gate", "serialize_cdr", "validate", "create_frame", "enqueue" },
@@ -87,8 +87,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
                     SampleTimeNs,
                     (ulong)i,
                     sample.Payload,
-                    FoxRunResolvedQos.Default);
-                Assert.Equal(FoxRunResolvedQos.Default, frame.Qos);
+                    TerunResolvedQos.Default);
+                Assert.Equal(TerunResolvedQos.Default, frame.Qos);
                 Assert.Equal(sample.Payload, frame.PayloadMemory.ToArray());
 
                 var invalid = Assert.IsType<JObject>(vector["invalidInput"]);
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
                         SampleTimeNs,
                         (ulong)i,
                         Array.Empty<byte>(),
-                        FoxRunResolvedQos.Default));
+                        TerunResolvedQos.Default));
                 Assert.Equal(invalid.Value<string>("exceptionType"), exception.GetType().Name);
                 Assert.Equal(invalid.Value<string>("parameter"), exception.ParamName);
             }

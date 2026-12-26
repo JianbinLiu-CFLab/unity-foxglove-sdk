@@ -38,7 +38,7 @@ import phase181_custom_ros2_peer_protocol as protocol
 STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
 ROS_PACKAGE_NAME = "terun_interfaces_v1"
 LOCK_RELATIVE_PATH = pathlib.PurePosixPath("RuntimeSupport/terun-ros2-interface-lock.json")
-DEFAULT_TOPIC_PREFIX = "/foxrun/phase181/custom"
+DEFAULT_TOPIC_PREFIX = "/terun/phase181/custom"
 DEFAULT_TOPICS = {
     "publish": DEFAULT_TOPIC_PREFIX + "/publish",
     "subscribe": DEFAULT_TOPIC_PREFIX + "/subscribe",
@@ -242,7 +242,7 @@ def build_addon_validator_command(repository: pathlib.Path, distro: str, rmw: st
 
     if distro not in {"humble", "jazzy", "lyrical"} or not rmw.startswith("rmw_"):
         raise PeerFailure("FAIL_TYPESUPPORT_PREFLIGHT", "The custom typesupport profile is not valid.")
-    validator = pathlib.Path(repository) / "Scripts" / "ros2forunity" / "interfaces" / "validate_foxrun_custom_typesupport_addon.py"
+    validator = pathlib.Path(repository) / "Scripts" / "ros2forunity" / "interfaces" / "validate_terun_custom_typesupport_addon.py"
     if not validator.is_file():
         raise PeerFailure("FAIL_TYPESUPPORT_PREFLIGHT", "The custom typesupport validator is unavailable.")
     return [sys.executable, str(validator), "--distro", distro, "--require-rmw", rmw]
@@ -251,7 +251,7 @@ def build_addon_license_repair_command(repository: pathlib.Path, distro: str) ->
 
     if distro not in {"humble", "jazzy", "lyrical"}:
         raise PeerFailure("FAIL_TYPESUPPORT_PREFLIGHT", "The custom typesupport distribution is not valid.")
-    builder = pathlib.Path(repository) / "Scripts" / "ros2forunity" / "interfaces" / "build_foxrun_custom_typesupport_addon.py"
+    builder = pathlib.Path(repository) / "Scripts" / "ros2forunity" / "interfaces" / "build_terun_custom_typesupport_addon.py"
     if not builder.is_file():
         raise PeerFailure("FAIL_TYPESUPPORT_PREFLIGHT", "The custom typesupport repair helper is unavailable.")
     return [sys.executable, str(builder), "--distro", distro, "--repair-tracked-license-eol"]

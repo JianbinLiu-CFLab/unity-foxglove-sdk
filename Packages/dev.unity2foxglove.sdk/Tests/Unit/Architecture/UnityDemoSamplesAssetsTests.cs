@@ -46,9 +46,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         };
 
         [Fact]
-        public void FoxRunLinkXmlEmitterGroupsTypesBeforeWritingAssemblies()
+        public void TerunLinkXmlEmitterGroupsTypesBeforeWritingAssemblies()
         {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+            var source = Text("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
 
             Assert.DoesNotContain("foreach (var (asm, ns, cn) in types)", source, StringComparison.Ordinal);
         }

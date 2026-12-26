@@ -70,7 +70,7 @@ namespace Unity2Foxglove.ManualAcceptance
             }
 
             var type = Type.GetType(
-                "Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2TransportProvider, "
+                "Unity2Foxglove.Ros2ForUnity.Native.TerunRos2TransportProvider, "
                 + "Unity2Foxglove.Ros2ForUnity.Native",
                 throwOnError: false);
             var component = type == null || _manager == null
@@ -281,7 +281,7 @@ namespace Unity2Foxglove.ManualAcceptance
                 _lastDiagnostic = Phase186Bound(stats.LastError);
             }
 
-            var statuses = _manager?.CaptureFoxRunTransportStatuses();
+            var statuses = _manager?.CaptureTerunTransportStatuses();
             if (statuses == null)
                 return;
             for (var i = 0; i < statuses.Count; i++)
@@ -294,7 +294,7 @@ namespace Unity2Foxglove.ManualAcceptance
                 {
                     _fanoutFailureObservation.Observe(
                         _fanoutFailureInjected,
-                        status.Publish.State == FoxRunTransportObservedState.Ready);
+                        status.Publish.State == TerunTransportObservedState.Ready);
                     continue;
                 }
                 if (!string.Equals(

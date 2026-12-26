@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDescriptorReaderParity()
         {
-            var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunGenerationDescriptorJsonReader.cs");
+            var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunGenerationDescriptorJsonReader.cs");
 
             // 134-32F-1 and positive 134-32F-2 operand migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.RuntimeHarnessIsolationAndOwnershipContractsHold.
             Check(!reader.Contains("case \"Change\": return 1;", StringComparison.Ordinal),

@@ -294,7 +294,7 @@ def run_analyzer_composition_tests(msbuild_props: list[str]) -> bool:
         "-p:IncludeRos2Bridge=true",
         *msbuild_props,
         "--filter",
-        "FullyQualifiedName~FoxRunAnalyzerCompositionContractTests",
+        "FullyQualifiedName~TerunAnalyzerCompositionContractTests",
         "--verbosity",
         "minimal",
     ]

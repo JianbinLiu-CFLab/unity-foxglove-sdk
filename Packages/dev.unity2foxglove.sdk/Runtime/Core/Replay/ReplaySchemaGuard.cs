@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Core/Replay
-// Purpose: Evaluates FoxRun schema identity metadata embedded in an MCAP file
+// Purpose: Evaluates Terun schema identity metadata embedded in an MCAP file
 // against the current runtime's schema identity to detect potential mismatch.
 
 using Unity.FoxgloveSDK.Components;
@@ -18,7 +18,7 @@ using System.Text;
 namespace Unity.FoxgloveSDK.Core
 {
     /// <summary>
-    /// Evaluates FoxRun schema identity metadata embedded in an MCAP file
+    /// Evaluates Terun schema identity metadata embedded in an MCAP file
     /// against the current runtime's schema identity to detect potential
     /// mismatch.
     /// </summary>
@@ -26,65 +26,65 @@ namespace Unity.FoxgloveSDK.Core
     {
         /// <summary>
         /// Reads the schema-identity metadata record from the given replay engine
-        /// and returns a <see cref="FoxRunReplaySchemaGuardResult"/> describing
+        /// and returns a <see cref="TerunReplaySchemaGuardResult"/> describing
         /// whether the recorded schema matches the current runtime.
         /// </summary>
-        internal static FoxRunReplaySchemaGuardResult Evaluate(McapReplayEngine replayEngine)
+        internal static TerunReplaySchemaGuardResult Evaluate(McapReplayEngine replayEngine)
             => EvaluateWithMode(replayEngine, SchemaIdentityMode.Strict);
 
-        internal static FoxRunReplaySchemaGuardResult EvaluateWithMode(
+        internal static TerunReplaySchemaGuardResult EvaluateWithMode(
             McapReplayEngine replayEngine,
             SchemaIdentityMode identityMode)
             => EvaluateWithMode(replayEngine, identityMode, null);
 
-        internal static FoxRunReplaySchemaGuardResult EvaluateWithMode(
+        internal static TerunReplaySchemaGuardResult EvaluateWithMode(
             McapReplayEngine replayEngine,
             SchemaIdentityMode identityMode,
             ISchemaRegistry schemaRegistry)
         {
             if (identityMode == SchemaIdentityMode.Off)
-                return FoxRunSchemaMcapMetadata.CreateSkippedResult();
+                return TerunSchemaMcapMetadata.CreateSkippedResult();
 
-            var foxRunResult = EvaluateFoxRun(replayEngine, identityMode);
+            var terunResult = EvaluateTerun(replayEngine, identityMode);
             var sdkResult = EvaluateSdkWireSchema(replayEngine, identityMode, schemaRegistry);
             if (sdkResult == null)
-                return foxRunResult;
-            if (foxRunResult == null
-                || foxRunResult.State == FoxRunReplaySchemaGuardState.MissingRecorded)
+                return terunResult;
+            if (terunResult == null
+                || terunResult.State == TerunReplaySchemaGuardState.MissingRecorded)
                 return sdkResult;
-            if (sdkResult.State == FoxRunReplaySchemaGuardState.Match)
-                return foxRunResult;
-            if (foxRunResult.State == FoxRunReplaySchemaGuardState.Match)
+            if (sdkResult.State == TerunReplaySchemaGuardState.Match)
+                return terunResult;
+            if (terunResult.State == TerunReplaySchemaGuardState.Match)
                 return sdkResult;
 
-            var isBlocking = foxRunResult.IsBlocking || sdkResult.IsBlocking;
-            return new FoxRunReplaySchemaGuardResult(
-                FoxRunReplaySchemaGuardState.Mismatch,
+            var isBlocking = terunResult.IsBlocking || sdkResult.IsBlocking;
+            return new TerunReplaySchemaGuardResult(
+                TerunReplaySchemaGuardState.Mismatch,
                 isBlocking,
-                foxRunResult.Message + "\n" + sdkResult.Message,
-                foxRunResult.RecordedGlobalManifestHash,
-                foxRunResult.CurrentGlobalManifestHash);
+                terunResult.Message + "\n" + sdkResult.Message,
+                terunResult.RecordedGlobalManifestHash,
+                terunResult.CurrentGlobalManifestHash);
         }
 
-        private static FoxRunReplaySchemaGuardResult EvaluateFoxRun(
+        private static TerunReplaySchemaGuardResult EvaluateTerun(
             McapReplayEngine replayEngine,
             SchemaIdentityMode identityMode)
         {
-            var metadata = replayEngine?.FindMetadata(FoxRunSchemaMcapMetadata.MetadataName)
+            var metadata = replayEngine?.FindMetadata(TerunSchemaMcapMetadata.MetadataName)
                 ?? replayEngine?.FindMetadata(TerunOldNames.SchemaMetadata);
             if (metadata == null)
-                return FoxRunSchemaMcapMetadata.CreateMissingRecordedResult();
+                return TerunSchemaMcapMetadata.CreateMissingRecordedResult();
 
             if (metadata.Metadata == null || !metadata.Metadata.TryGetValue("value", out var value))
-                return FoxRunSchemaMcapMetadata.CreateMalformedRecordedResult(
+                return TerunSchemaMcapMetadata.CreateMalformedRecordedResult(
                     "Metadata record is missing the value entry.",
                     identityMode);
 
-            return FoxRunSchemaMcapMetadata.EvaluateRecordedJson(
-                value, FoxRunSchemaInfoRegistry.Current, identityMode);
+            return TerunSchemaMcapMetadata.EvaluateRecordedJson(
+                value, TerunSchemaInfoRegistry.Current, identityMode);
         }
 
-        private static FoxRunReplaySchemaGuardResult EvaluateSdkWireSchema(
+        private static TerunReplaySchemaGuardResult EvaluateSdkWireSchema(
             McapReplayEngine replayEngine,
             SchemaIdentityMode identityMode,
             ISchemaRegistry schemaRegistry)
@@ -94,40 +94,40 @@ namespace Unity.FoxgloveSDK.Core
             var metadata = replayEngine?.FindMetadata(SdkWireSchemaMcapMetadata.MetadataName);
             if (metadata == null)
             {
-                var foxRunMetadata = replayEngine?.FindMetadata(FoxRunSchemaMcapMetadata.MetadataName) ?? oldMetadata;
-                if (foxRunMetadata?.Metadata == null
-                    || !foxRunMetadata.Metadata.TryGetValue("value", out var foxRunValue)
-                    || !FoxRunSchemaMcapMetadata.TryParseJson(foxRunValue, out var foxRunRecord, out _)
-                    || string.IsNullOrWhiteSpace(foxRunRecord.SdkWireSchemaHash))
+                var terunMetadata = replayEngine?.FindMetadata(TerunSchemaMcapMetadata.MetadataName) ?? oldMetadata;
+                if (terunMetadata?.Metadata == null
+                    || !terunMetadata.Metadata.TryGetValue("value", out var terunValue)
+                    || !TerunSchemaMcapMetadata.TryParseJson(terunValue, out var terunRecord, out _)
+                    || string.IsNullOrWhiteSpace(terunRecord.SdkWireSchemaHash))
                     return null;
                 if (!SdkWireSchemaIdentity.TryCompute(schemaRegistry, out var fallbackCurrentHash))
                     return CreateSdkResult(
-                        FoxRunReplaySchemaGuardState.MissingCurrent,
+                        TerunReplaySchemaGuardState.MissingCurrent,
                         identityMode,
-                        "Current runtime does not expose an SDK-wide wire-schema identity for the FoxRun metadata hash.",
-                        foxRunRecord.SdkWireSchemaHash,
+                        "Current runtime does not expose an SDK-wide wire-schema identity for the Terun metadata hash.",
+                        terunRecord.SdkWireSchemaHash,
                         string.Empty);
-                if (string.Equals(foxRunRecord.SdkWireSchemaHash, fallbackCurrentHash, StringComparison.Ordinal))
-                    return new FoxRunReplaySchemaGuardResult(
-                        FoxRunReplaySchemaGuardState.Match,
+                if (string.Equals(terunRecord.SdkWireSchemaHash, fallbackCurrentHash, StringComparison.Ordinal))
+                    return new TerunReplaySchemaGuardResult(
+                        TerunReplaySchemaGuardState.Match,
                         false,
-                        "Recorded FoxRun SDK wire-schema hash matches the current runtime.",
-                        foxRunRecord.SdkWireSchemaHash,
+                        "Recorded Terun SDK wire-schema hash matches the current runtime.",
+                        terunRecord.SdkWireSchemaHash,
                         fallbackCurrentHash);
                 return CreateSdkResult(
-                    FoxRunReplaySchemaGuardState.Mismatch,
+                    TerunReplaySchemaGuardState.Mismatch,
                     identityMode,
-                    "FoxRun SDK wire-schema hash mismatch. Recorded: "
-                    + ShortHash(foxRunRecord.SdkWireSchemaHash)
+                    "Terun SDK wire-schema hash mismatch. Recorded: "
+                    + ShortHash(terunRecord.SdkWireSchemaHash)
                     + "; Current: "
                     + ShortHash(fallbackCurrentHash),
-                    foxRunRecord.SdkWireSchemaHash,
+                    terunRecord.SdkWireSchemaHash,
                     fallbackCurrentHash);
             }
 
             if (metadata.Metadata == null || !metadata.Metadata.TryGetValue("value", out var value))
                 return CreateSdkResult(
-                    FoxRunReplaySchemaGuardState.MalformedRecorded,
+                    TerunReplaySchemaGuardState.MalformedRecorded,
                     identityMode,
                     "SDK-wide wire-schema metadata is missing the value entry.",
                     string.Empty,
@@ -140,7 +140,7 @@ namespace Unity.FoxgloveSDK.Core
                     out var recordedComponents,
                     out var error))
                 return CreateSdkResult(
-                    FoxRunReplaySchemaGuardState.MalformedRecorded,
+                    TerunReplaySchemaGuardState.MalformedRecorded,
                     identityMode,
                     "SDK-wide wire-schema metadata is malformed. " + error,
                     string.Empty,
@@ -178,22 +178,22 @@ namespace Unity.FoxgloveSDK.Core
             }
             if (!currentIdentityAvailable)
                 return CreateSdkResult(
-                    FoxRunReplaySchemaGuardState.MissingCurrent,
+                    TerunReplaySchemaGuardState.MissingCurrent,
                     identityMode,
                     "Current runtime does not expose the recorded output contracts. " + identityFailure,
                     recordedHash,
                     string.Empty);
 
             if (string.Equals(recordedHash, currentHash, StringComparison.Ordinal))
-                return new FoxRunReplaySchemaGuardResult(
-                    FoxRunReplaySchemaGuardState.Match,
+                return new TerunReplaySchemaGuardResult(
+                    TerunReplaySchemaGuardState.Match,
                     false,
                     "Recorded SDK-wide wire-schema identity matches the current runtime.",
                     recordedHash,
                     currentHash);
 
             return CreateSdkResult(
-                FoxRunReplaySchemaGuardState.Mismatch,
+                TerunReplaySchemaGuardState.Mismatch,
                 identityMode,
                 "SDK-wide wire-schema identity mismatch. Recorded: "
                 + ShortHash(recordedHash)
@@ -223,15 +223,15 @@ namespace Unity.FoxgloveSDK.Core
                     .Select(channel => channel.SchemaId));
             return summary.Schemas.Where(schema => outputSchemaIds.Contains(schema.Id)).ToList();
         }
-        private static FoxRunReplaySchemaGuardResult CreateSdkResult(
-            FoxRunReplaySchemaGuardState state,
+        private static TerunReplaySchemaGuardResult CreateSdkResult(
+            TerunReplaySchemaGuardState state,
             SchemaIdentityMode identityMode,
             string message,
             string recordedHash,
             string currentHash)
         {
             var isBlocking = identityMode == SchemaIdentityMode.Strict;
-            return new FoxRunReplaySchemaGuardResult(
+            return new TerunReplaySchemaGuardResult(
                 state,
                 isBlocking,
                 message + (isBlocking ? " Replay blocked." : " Replay will continue."),

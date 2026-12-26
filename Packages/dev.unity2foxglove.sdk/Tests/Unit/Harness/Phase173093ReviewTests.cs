@@ -60,9 +60,9 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public void FoxRunDescriptorReaderReportsMalformedJsonShapes()
+        public void TerunDescriptorReaderReportsMalformedJsonShapes()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunGenerationDescriptorJsonReader.cs");
+            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunGenerationDescriptorJsonReader.cs");
 
             Assert.DoesNotContain("(JObject)typeToken", source, StringComparison.Ordinal);
         }

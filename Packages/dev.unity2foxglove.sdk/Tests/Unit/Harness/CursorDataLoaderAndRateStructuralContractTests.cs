@@ -307,17 +307,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("Publish Rate Hz", edLabels);
             Assert.Contains("Effective Publish Rate Hz", edLabels);
 
-            var attrRoot = ParseCursorWaveCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs");
+            var attrRoot = ParseCursorWaveCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunAttribute.cs");
             var hzProp = Assert.Single(attrRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "Hz");
             Assert.True(hzProp.Modifiers.Any(SyntaxKind.PublicKeyword));
             Assert.Equal("float", hzProp.Type.ToString());
             Assert.Equal("-1f", hzProp.Initializer?.Value.ToString());
 
-            var hubPubRoot = ParseCursorWaveCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
+            var hubPubRoot = ParseCursorWaveCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
             var tryScheduled = Assert.Single(hubPubRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryPublishScheduled");
             Assert.Contains(tryScheduled.DescendantNodes().OfType<MemberAccessExpressionSyntax>(), ma => ma.ToString() == "info.HasExplicitHz");
             Assert.Contains(tryScheduled.DescendantNodes().OfType<MemberAccessExpressionSyntax>(), ma => ma.ToString() == "info.Hz");
-            Assert.Contains(tryScheduled.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "ActiveFoxRunDefaultPublishRateHz");
+            Assert.Contains(tryScheduled.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "ActiveTerunDefaultPublishRateHz");
             Assert.Contains(tryScheduled.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression is MemberAccessExpressionSyntax ma
                      && ma.Expression.ToString() == "FixedRatePublishScheduler"

@@ -300,7 +300,7 @@ class VersionBump:
             self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138HValidation.cs",
             self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
             self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
-            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackArtifactAcceptanceValidation.cs",
+            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunMessagePackArtifactAcceptanceValidation.cs",
             self.root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
             self.root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
             self.root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamFClosureTests.cs",

@@ -135,7 +135,7 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         [Fact]
         public void RejectedProviderPayloadWarnsOncePerSchema()
         {
-            _manager.OrdinaryTransportResultForTest = new FoxRunOrdinaryTransportFanoutResult(1, 0, 1, 0, 0);
+            _manager.OrdinaryTransportResultForTest = new TerunOrdinaryTransportFanoutResult(1, 0, 1, 0, 0);
 
             _publisher.PublishOrdinaryForTest("schema.one");
             _publisher.PublishOrdinaryForTest("schema.one");

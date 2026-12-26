@@ -23,7 +23,7 @@ Then import this kit if you want the combined RViz2 config and final checklist.
 
 The v1 workflow is sample-driven. It covers `tf2_msgs/msg/TFMessage`, `sensor_msgs/msg/LaserScan`, generic unorganized `sensor_msgs/msg/PointCloud2`, and cube-only `visualization_msgs/msg/MarkerArray`.
 
-It does not add CameraInfo, raw Image, CompressedImage, IMU, Odometry, PoseStamped, NavSatFix, services, actions, MCAP replay fanout, rosbag2 interop, or a global Inspector mapping UI. Normal Foxglove WebSocket, MCAP, Replay, FoxRun, and `foxglove_msgs` ROS2 bridge workflows remain separate from this optional ROS2 For Unity path. The core Unity2Foxglove SDK remains ROS-free.
+It does not add CameraInfo, raw Image, CompressedImage, IMU, Odometry, PoseStamped, NavSatFix, services, actions, MCAP replay fanout, rosbag2 interop, or a global Inspector mapping UI. Normal Foxglove WebSocket, MCAP, Replay, Terun, and `foxglove_msgs` ROS2 bridge workflows remain separate from this optional ROS2 For Unity path. The core Unity2Foxglove SDK remains ROS-free.
 
 ## Requirements
 

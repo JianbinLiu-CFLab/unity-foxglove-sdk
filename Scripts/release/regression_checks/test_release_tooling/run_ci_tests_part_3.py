@@ -317,7 +317,7 @@ class _RunCiTestsPart3:
                 "xunit-manager-boundary",
                 "ros2bridge-xunit",
                 "performance-regression",
-                "foxrun-publish-panel",
+                "terun-publish-panel",
                 "phase179-ros2-regression",
                 "phase181-ros2-regression",
                 "phase184-acceptance-tooling",
@@ -355,11 +355,11 @@ class _RunCiTestsPart3:
     def test_maintained_ci_dispatches_phase185_and_phase186_manual_regressions(self) -> None:
         """Maintained CI must execute the standalone Phase185 and Phase186-H suites."""
         self.assertIn(
-            "Scripts.smoke.foxrun.regression_checks.test_phase185_foxrun_messagepack_probe",
+            "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
             self.run_ci.PACKAGE_LANE_REGRESSION_MODULES,
         )
         self.assertIn(
-            "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_manual",
+            "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",
             self.run_ci.PACKAGE_LANE_REGRESSION_MODULES,
         )
 
@@ -384,16 +384,16 @@ class _RunCiTestsPart3:
     def test_mcap_preflight_rejects_malformed_manifest_hash_identity(self) -> None:
         """Replay identity must not classify arbitrary text as a manifest hash."""
         source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Manager" / "McapReplayPreflightDrawer.cs").read_text(encoding="utf-8")
-        self.assertIn("IsValidFoxRunHash", source)
-        self.assertIn("if (!IsValidFoxRunHash(hash))", source)
+        self.assertIn("IsValidTerunHash", source)
+        self.assertIn("if (!IsValidTerunHash(hash))", source)
         self.assertIn("return string.Empty;", source)
 
     def test_encoding_inspectors_preserve_unsupported_serialized_values(self) -> None:
         """Enum inspectors must not rewrite forward-compatible raw values on repaint."""
-        foxrun = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Shared" / "FoxRunEncodingEditorLabels.cs").read_text(encoding="utf-8")
+        terun = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Shared" / "TerunEncodingEditorLabels.cs").read_text(encoding="utf-8")
         publisher = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Shared" / "PublisherEncodingEditorLabels.cs").read_text(encoding="utf-8")
-        self.assertIn("EditorGUI.BeginChangeCheck", foxrun)
-        self.assertIn("EditorGUI.EndChangeCheck", foxrun)
+        self.assertIn("EditorGUI.BeginChangeCheck", terun)
+        self.assertIn("EditorGUI.EndChangeCheck", terun)
         self.assertIn("EditorGUI.BeginChangeCheck", publisher)
 
     def test_phase134_read_repo_text_rejects_missing_source(self) -> None:
@@ -484,15 +484,15 @@ class _RunCiTestsPart3:
         )
         self.assertTrue(
             all(
-                module.startswith("Scripts.smoke.foxrun.regression_checks.test_")
+                module.startswith("Scripts.smoke.terun.regression_checks.test_")
                 for module in phase184_modules
             )
         )
         self.assertTrue(
             {
-                "Scripts.smoke.foxrun.phase184_profile_acceptance",
-                "Scripts.smoke.foxrun.phase184_foxglove_cli_install",
-                "Scripts.smoke.foxrun.phase184_foxglove_desktop_live_acceptance",
+                "Scripts.smoke.terun.phase184_profile_acceptance",
+                "Scripts.smoke.terun.phase184_foxglove_cli_install",
+                "Scripts.smoke.terun.phase184_foxglove_desktop_live_acceptance",
             }.isdisjoint(phase184_modules)
         )
 

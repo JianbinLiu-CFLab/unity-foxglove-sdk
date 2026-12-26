@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.Tests
         private const string ManagerServicesPath =
             "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Services.cs";
         private const string TransportContributionsPath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/FoxRunTransportContributions.cs";
+            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/TerunTransportContributions.cs";
         private const string PublisherEditorPath =
             "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxglovePublisherBaseEditor.cs";
 

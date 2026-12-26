@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.Tests
                 .Where(loop =>
                     loop.Identifier.ValueText == "drawer"
                     && loop.Expression.ToFullString().Contains(
-                        "FoxRunTransportProviderDrawerRegistry.Capture",
+                        "TerunTransportProviderDrawerRegistry.Capture",
                         StringComparison.Ordinal))
                 .ToArray();
             var loop = loops.Length == 1 ? loops[0] : null;
@@ -128,20 +128,20 @@ namespace Unity.FoxgloveSDK.Tests
                   && ensureGuard != null
                   && guardCallsHelper
                   && extensionText.Contains(
-                      "_foxRunPublishTransportIds",
+                      "_terunPublishTransportIds",
                       StringComparison.Ordinal)
                   && extensionText.Contains(
-                      "_foxRunSubscribeTransportId",
+                      "_terunSubscribeTransportId",
                       StringComparison.Ordinal)
                   && selectionReturn != null
                   && selectionContext.Contains(
                       "drawer.TransportId",
                       StringComparison.Ordinal)
                   && selectionContext.Contains(
-                      "FoxRunTransportCapabilities.Publish",
+                      "TerunTransportCapabilities.Publish",
                       StringComparison.Ordinal)
                   && selectionContext.Contains(
-                      "FoxRunTransportCapabilities.Subscribe",
+                      "TerunTransportCapabilities.Subscribe",
                       StringComparison.Ordinal)
                   && selectionContext.Contains(
                       "publishTransportIds",

@@ -49,7 +49,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 var secondManager = managerWithProvider.AddComponent<FoxgloveManager>();
                 ConfigureManagerStartup(secondManager);
                 secondManager.enabled = false;
-                managerWithProvider.AddComponent<FoxRunRos2TransportProvider>();
+                managerWithProvider.AddComponent<TerunRos2TransportProvider>();
                 managerWithProvider.SetActive(true);
 
                 Assert.That(Ros2NativeOutputPolicy.Enabled, Is.False);
@@ -135,7 +135,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     existingManager.gameObject.SetActive(false);
                 }
 
-                host.AddComponent<FoxRunRos2TransportProvider>();
+                host.AddComponent<TerunRos2TransportProvider>();
                 var manager = host.AddComponent<FoxgloveManager>();
                 ConfigureManagerStartup(manager);
                 Assert.That(Ros2NativeOutputPolicy.Enabled, Is.False);

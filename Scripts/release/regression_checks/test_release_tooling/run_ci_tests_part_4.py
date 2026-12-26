@@ -66,7 +66,7 @@ class _RunCiTestsPart4:
             ]
             + [
                 [sys.executable, "Scripts/package/validate_phase186_package_matrix.py"],
-                [sys.executable, "-m", "Scripts.smoke.foxrun.phase186_provenance"],
+                [sys.executable, "-m", "Scripts.smoke.terun.phase186_provenance"],
             ],
             commands,
         )
@@ -75,7 +75,7 @@ class _RunCiTestsPart4:
             [
                 sys.executable,
                 "-m",
-                "Scripts.smoke.foxrun.phase186_bridge_certification",
+                "Scripts.smoke.terun.phase186_bridge_certification",
             ],
             commands,
         )
@@ -84,12 +84,12 @@ class _RunCiTestsPart4:
         provenance_call = next(
             call
             for call in run.call_args_list
-            if call.args[0][-1] == "Scripts.smoke.foxrun.regression_checks.test_phase186_provenance"
+            if call.args[0][-1] == "Scripts.smoke.terun.regression_checks.test_phase186_provenance"
         )
         self.assertEqual(self.run_ci.job_timeout_seconds(), provenance_call.kwargs["timeout_seconds"])
         for call in run.call_args_list:
             command = call.args[0]
-            if command[-1] not in self.PHASE186_BRIDGE_TOOLING_SUITES or command[-1] == "Scripts.smoke.foxrun.regression_checks.test_phase186_provenance":
+            if command[-1] not in self.PHASE186_BRIDGE_TOOLING_SUITES or command[-1] == "Scripts.smoke.terun.regression_checks.test_phase186_provenance":
                 continue
             self.assertIsNot(True, call.kwargs.get("disable_timeout", False))
 
@@ -112,7 +112,7 @@ class _RunCiTestsPart4:
             [
                 sys.executable,
                 "-m",
-                "Scripts.smoke.foxrun.phase186_bridge_certification",
+                "Scripts.smoke.terun.phase186_bridge_certification",
                 "--expected-head",
                 head,
                 "--output-root",
@@ -214,21 +214,21 @@ class _RunCiTestsPart4:
         self.assertEqual(2, context.exception.code)
         self.assertIn("--skip-analyzer cannot be combined with --only analyzer", stderr.getvalue())
 
-    def test_foxrun_command_rejects_duplicate_next_revision_options(self) -> None:
-        """The FoxRun command must reject every duplicate --next-revision occurrence."""
+    def test_terun_command_rejects_duplicate_next_revision_options(self) -> None:
+        """The Terun command must reject every duplicate --next-revision occurrence."""
         source = (
             ROOT
             / "Packages"
             / "dev.unity2foxglove.ros2forunity"
             / "Editor"
             / "Native"
-            / "FoxRun"
-            / "FoxRunRos2InterfacePackageCommand.cs"
+            / "Terun"
+            / "TerunRos2InterfacePackageCommand.cs"
         ).read_text(encoding="utf-8")
         self.assertIn("nextRevisionOptionCount", source)
         self.assertIn("nextRevisionOptionCount > 1", source)
 
-    def test_foxrun_command_has_no_exit_code_local_shadowing(self) -> None:
+    def test_terun_command_has_no_exit_code_local_shadowing(self) -> None:
         """The batch argument error path must compile without local-name shadowing."""
         source = (
             ROOT
@@ -236,8 +236,8 @@ class _RunCiTestsPart4:
             / "dev.unity2foxglove.ros2forunity"
             / "Editor"
             / "Native"
-            / "FoxRun"
-            / "FoxRunRos2InterfacePackageCommand.cs"
+            / "Terun"
+            / "TerunRos2InterfacePackageCommand.cs"
         ).read_text(encoding="utf-8")
         self.assertIn("var argumentErrorCode = ReportArgumentError", source)
         self.assertNotIn("var exitCode = ReportArgumentError", source)
@@ -297,7 +297,7 @@ class _RunCiTestsPart4:
                 "xunit-manager-boundary": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
                 "ros2bridge-xunit": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
                 "performance-regression": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "foxrun-publish-panel": None,
+                "terun-publish-panel": None,
                 "phase179-ros2-regression": None,
                 "phase181-ros2-regression": None,
                  "phase184-acceptance-tooling": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,

@@ -1,3 +1,4 @@
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
@@ -14,8 +15,8 @@ namespace Unity2Foxglove.Tests.PlayMode
         public int FoxgloveLog_TopicCount => 1;
 
         public FoxgloveLogTopicInfo FoxgloveLog_GetTopic(int index)
-            => new("/tests/ordinary-demand/explicit", 0f, FoxRunPolicy.Trigger, 0f, FoxRunFlow.Publish,
-                new[] { TransportId }, null, FoxRunEncoding.JSON, true, FoxRunDeliveryPolicy.ProviderDefault, false);
+            => new("/tests/ordinary-demand/explicit", 0f, TerunPolicy.Trigger, 0f, TerunFlow.Publish,
+                new[] { TransportId }, null, TerunEncoding.JSON, true, TerunDeliveryPolicy.ProviderDefault, false);
 
         public void FoxgloveLog_Publish(int index, FoxgloveManager manager, ulong nowNs)
         {

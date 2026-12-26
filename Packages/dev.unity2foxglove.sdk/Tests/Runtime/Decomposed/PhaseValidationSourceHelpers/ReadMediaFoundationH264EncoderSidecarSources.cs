@@ -85,7 +85,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "dev.unity2foxglove.sdk",
                 "Runtime",
                 "Components",
-                "FoxService");
+                "TerunService");
             if (!Directory.Exists(dir))
                 throw new DirectoryNotFoundException("FoxgloveServiceHub directory was not found.");
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/SourceGenerators
-// Purpose: Provider-neutral FoxRun and FoxService source generation.
+// Purpose: Provider-neutral Terun and TerunService source generation.
 
 using System;
 using System.Collections.Generic;
@@ -19,23 +19,23 @@ namespace Unity.FoxgloveSDK.SourceGenerators
     public sealed partial class FoxgloveLogSourceGenerator : IIncrementalGenerator
     {
         private const string AttrFullName =
-            "Unity.FoxgloveSDK.Components.FoxRunAttribute";
+            "Terun.TerunAttribute";
         private const string MessageAttrFullName =
-            "Unity.FoxgloveSDK.Components.FoxRunMessageAttribute";
+            "Terun.TerunMessageAttribute";
         private const string FieldAttrFullName =
-            "Unity.FoxgloveSDK.Components.FoxRunFieldAttribute";
+            "Terun.TerunFieldAttribute";
         private const string ServiceAttrFullName =
-            "Unity.FoxgloveSDK.Components.FoxServiceAttribute";
+            "Terun.TerunServiceAttribute";
 
         public void Initialize(
             IncrementalGeneratorInitializationContext context)
         {
             var members = context.SyntaxProvider.CreateSyntaxProvider(
-                    static (node, _) => IsFoxRunCandidate(node),
+                    static (node, _) => IsTerunCandidate(node),
                     static (ctx, token) => ExtractMember(ctx, token))
                 .Where(static member => member != null);
-#if FOXRUN_PROVIDER_ANALYZER
-            FoxRunProviderAnalyzer.Register(context, members);
+#if TERUN_PROVIDER_ANALYZER
+            TerunProviderAnalyzer.Register(context, members);
 #else
             context.RegisterSourceOutput(
                 members.Collect(),

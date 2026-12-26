@@ -318,10 +318,10 @@ namespace Unity.FoxgloveSDK.Editor
                 }
             }
 
-            var recordedHash = ReadRecordedFoxRunHash(_selectedSidecarDirectory, warnings);
+            var recordedHash = ReadRecordedTerunHash(_selectedSidecarDirectory, warnings);
             var currentHash = refreshFailed
                 ? string.Empty
-                : ReadCurrentFoxRunHash(warnings);
+                : ReadCurrentTerunHash(warnings);
             var status = IdentityStatus(recordedHash, currentHash);
             var messageType = status == "Match" ? MessageType.Info : MessageType.Warning;
 
@@ -329,8 +329,8 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 "Replay: " + MakeRelative(path),
                 "Recording Evidence: " + MakeRelative(_selectedSidecarDirectory),
-                "Recorded FoxRun Hash: " + FormatHash(recordedHash),
-                "Current FoxRun Hash: " + FormatHash(currentHash),
+                "Recorded Terun Hash: " + FormatHash(recordedHash),
+                "Current Terun Hash: " + FormatHash(currentHash),
                 "Status: " + status
             };
 
@@ -368,7 +368,7 @@ namespace Unity.FoxgloveSDK.Editor
             InternalEditorUtility.RepaintAllViews();
         }
 
-        private static string ReadRecordedFoxRunHash(string sidecarDirectory, List<string> warnings)
+        private static string ReadRecordedTerunHash(string sidecarDirectory, List<string> warnings)
         {
             if (string.IsNullOrEmpty(sidecarDirectory) || !Directory.Exists(sidecarDirectory))
             {
@@ -388,11 +388,11 @@ namespace Unity.FoxgloveSDK.Editor
                 var index = JObject.Parse(File.ReadAllText(indexPath));
                 var hash = (index["terun"] ?? index[TerunContractIdentity.OldSidecarSection])?["globalManifestHash"]?.ToString() ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(hash))
-                    warnings.Add("Recorded FoxRun hash is missing from schema-evidence.json.");
+                    warnings.Add("Recorded Terun hash is missing from schema-evidence.json.");
                 hash = hash.Trim();
-                if (!IsValidFoxRunHash(hash))
+                if (!IsValidTerunHash(hash))
                 {
-                    warnings.Add("Recorded FoxRun hash is malformed; expected 64 hexadecimal characters.");
+                    warnings.Add("Recorded Terun hash is malformed; expected 64 hexadecimal characters.");
                     return string.Empty;
                 }
 
@@ -405,28 +405,28 @@ namespace Unity.FoxgloveSDK.Editor
             }
         }
 
-        private static string ReadCurrentFoxRunHash(List<string> warnings)
+        private static string ReadCurrentTerunHash(List<string> warnings)
         {
             var hashPath = Path.Combine(
-                Unity2FoxgloveSchemaEvidencePaths.ResolveFoxRunOutputDirectory(),
-                "foxrun.manifest.hash");
+                Unity2FoxgloveSchemaEvidencePaths.ResolveTerunOutputDirectory(),
+                "terun.manifest.hash");
             if (!File.Exists(hashPath))
             {
-                warnings.Add("Current FoxRun hash is missing. Refresh current evidence first.");
+                warnings.Add("Current Terun hash is missing. Refresh current evidence first.");
                 return string.Empty;
             }
 
             var hash = File.ReadAllText(hashPath).Trim();
-            if (!IsValidFoxRunHash(hash))
+            if (!IsValidTerunHash(hash))
             {
-                warnings.Add("Current FoxRun hash is malformed; expected 64 hexadecimal characters.");
+                warnings.Add("Current Terun hash is malformed; expected 64 hexadecimal characters.");
                 return string.Empty;
             }
 
             return hash;
         }
 
-        private static bool IsValidFoxRunHash(string hash)
+        private static bool IsValidTerunHash(string hash)
         {
             if (string.IsNullOrWhiteSpace(hash))
                 return false;

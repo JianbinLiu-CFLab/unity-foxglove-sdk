@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness
-// Purpose: Roslyn AST, JSON, XML, and comment-trivia structural contracts for R2FU smoke/typed-binding safety, sensor validation hardening, performance metadata scoping, combined FoxRun reflection scans, and cursor CORS caching.
+// Purpose: Roslyn AST, JSON, XML, and comment-trivia structural contracts for R2FU smoke/typed-binding safety, sensor validation hardening, performance metadata scoping, combined Terun reflection scans, and cursor CORS caching.
 
 using System;
 using System.Collections.Generic;
@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
     /// Verifies structural contracts for R2FU real-project smoke and typed publisher bindings,
-    /// sensor validation robustness, performance threshold scoping, combined FoxRun reflection
+    /// sensor validation robustness, performance threshold scoping, combined Terun reflection
     /// scans, and cursor endpoint CORS/response optimizations.
     /// </summary>
     public sealed class SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var binding = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs",
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs",
                 "UNITY_5_3_OR_NEWER",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var bindingComments = GatherCommentTrivia(binding);
@@ -174,13 +174,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies combined FoxRun/FoxService reflection scanning, zero-list payload expression
+        /// Verifies combined Terun/TerunService reflection scanning, zero-list payload expression
         /// emission, and hash-based source generator DLL freshness checks.
         /// </summary>
         [Fact]
         public void CombinedReflectionScanAndGeneratorFreshnessContractsHold()
         {
-            var codeGen = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+            var codeGen = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             var generate = codeGen.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "GenerateSourceFiles"
                     && m.Body != null
@@ -188,22 +188,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(generate.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "editorScan"
                     && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "ScanFoxRunMembersAndServices(ignoreReflectionTypeLoadExceptions: false)");
+                    && v.Initializer.Value.ToString() == "ScanTerunMembersAndServices(ignoreReflectionTypeLoadExceptions: false)");
             Assert.Contains(generate.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "scan"
                     && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "editorScan.FoxRun");
+                    && v.Initializer.Value.ToString() == "editorScan.Terun");
             Assert.Contains(generate.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "serviceScan"
                     && v.Initializer != null
                     && v.Initializer.Value.ToString() == "editorScan.Services");
             Assert.Contains(generate.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.Left.ToString() == "foxRunTypes" && a.Right.ToString() == "editorScan.FoxRunTypes");
+                a => a.Left.ToString() == "terunTypes" && a.Right.ToString() == "editorScan.TerunTypes");
 
-            var scanner = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
-            var combined = FindMethod(scanner, "ScanFoxRunMembersAndServices");
+            var scanner = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
+            var combined = FindMethod(scanner, "ScanTerunMembersAndServices");
             Assert.Contains(combined.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "VisitLoadedFoxRunComponentTypes"
+                i => i.Expression.ToString() == "VisitLoadedTerunComponentTypes"
                     && i.ArgumentList.Arguments.Count >= 1
                     && i.ArgumentList.Arguments[0].ToString() == "ignoreReflectionTypeLoadExceptions");
             Assert.Contains(combined.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -214,8 +214,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 v => v.Identifier.ValueText == "methods"
                     && v.Initializer != null
                     && v.Initializer.Value.ToString() == "ScanServiceType(type)");
-            Assert.True(HasCall(combined, "BuildFoxServiceScanResult", "serviceEntries"));
-            var sharedVisit = FindMethod(scanner, "VisitLoadedFoxRunComponentTypes");
+            Assert.True(HasCall(combined, "BuildTerunServiceScanResult", "serviceEntries"));
+            var sharedVisit = FindMethod(scanner, "VisitLoadedTerunComponentTypes");
             Assert.Single(sharedVisit.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression is MemberAccessExpressionSyntax access
                     && access.Name.Identifier.ValueText == "GetAssemblies");

@@ -22,7 +22,7 @@ It does not focus on:
 
 - Parameters
 - Services
-- FoxRun
+- Terun
 - MCAP recording/replay
 - IL2CPP acceptance
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Schemas/Ros2Msg/Generated
-// Purpose: Manager-local FoxRun transport Provider for the ROS 2 sidecar.
+// Purpose: Manager-local Terun transport Provider for the ROS 2 sidecar.
 
 using System;
 using System.Collections.Generic;
@@ -26,16 +26,16 @@ namespace Unity2Foxglove.Ros2Bridge
         private sealed class GeneratedSourceRegistration :
             IDisposable
         {
-            private IFoxRunBridgeGeneratedSubscribeSource _source;
+            private ITerunBridgeGeneratedSubscribeSource _source;
             private readonly ulong _generation;
             private readonly List<
-                IFoxRunTransportSubscriptionLease> _leases;
+                ITerunTransportSubscriptionLease> _leases;
             private readonly List<int> _publishTopicIndexes;
 
             private GeneratedSourceRegistration(
-                IFoxRunBridgeGeneratedSubscribeSource source,
+                ITerunBridgeGeneratedSubscribeSource source,
                 ulong generation,
-                List<IFoxRunTransportSubscriptionLease> leases,
+                List<ITerunTransportSubscriptionLease> leases,
                 List<int> publishTopicIndexes)
             {
                 _source = source;
@@ -46,7 +46,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
             internal static bool TryCreate(
                 Session session,
-                IFoxRunBridgeGeneratedSubscribeSource source,
+                ITerunBridgeGeneratedSubscribeSource source,
                 out GeneratedSourceRegistration registration,
                 out string reason)
             {
@@ -58,12 +58,12 @@ namespace Unity2Foxglove.Ros2Bridge
                     return false;
                 }
                 var leases = new List<
-                    IFoxRunTransportSubscriptionLease>();
+                    ITerunTransportSubscriptionLease>();
                 var publishTopicIndexes = new List<int>();
                 try
                 {
                     var bindingCount =
-                        source.FoxRunBridge_SubscribeBindingCount;
+                        source.TerunBridge_SubscribeBindingCount;
                     if (bindingCount <= 0)
                     {
                         reason =
@@ -82,7 +82,7 @@ namespace Unity2Foxglove.Ros2Bridge
                          < bindingCount;
                          bindingIndex++)
                     {
-                        if (!source.FoxRunBridge_TryGetSubscribeBinding(
+                        if (!source.TerunBridge_TryGetSubscribeBinding(
                                 bindingIndex,
                                 out var binding,
                                 out reason))
@@ -92,7 +92,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         if (!IsValidBinding(binding, out reason))
                             return false;
                         var capturedBindingIndex = binding.BindingIndex;
-                        var route = new FoxRunTransportSubscribeRoute(
+                        var route = new TerunTransportSubscribeRoute(
                             binding.StableMemberId,
                             binding.Topic,
                             binding.CanonicalRosType,
@@ -100,7 +100,7 @@ namespace Unity2Foxglove.Ros2Bridge
                             binding.DeliveryPolicy,
                             (payload, receiveTimeNs, sequence) =>
                             {
-                                if (!source.FoxRunBridge_TryDecodeAndApply(
+                                if (!source.TerunBridge_TryDecodeAndApply(
                                         capturedBindingIndex,
                                         payload,
                                         ProviderId,
@@ -115,7 +115,7 @@ namespace Unity2Foxglove.Ros2Bridge
                             binding.MessageEncoding);
                         var result = session.Subscribe(in route);
                         if (result.State
-                            != FoxRunTransportRouteResultState.Accepted
+                            != TerunTransportRouteResultState.Accepted
                             || result.Lease == null)
                         {
                             reason = result.Reason;
@@ -165,7 +165,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 {
                     var ownershipError = Ros2BridgeCleanup.RunAll(
                         _publishTopicIndexes.Count,
-                        index => source.FoxRunBridge_ReleaseRemoteOwnership(
+                        index => source.TerunBridge_ReleaseRemoteOwnership(
                             _publishTopicIndexes[index],
                             ProviderId,
                             _generation));
@@ -177,7 +177,7 @@ namespace Unity2Foxglove.Ros2Bridge
             }
 
             private static bool IsValidBinding(
-                FoxRunBridgeGeneratedSubscribeBinding binding,
+                TerunBridgeGeneratedSubscribeBinding binding,
                 out string reason)
             {
                 if (binding.BindingIndex < 0

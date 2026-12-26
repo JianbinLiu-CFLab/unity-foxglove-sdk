@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 163-49 review closure for FoxRun/schema validation hardening.
+// Purpose: Phase 163-49 review closure for Terun/schema validation hardening.
 
 using System;
 using System.IO;
@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-49B-1: Phase83 and Phase84 do not silently return empty strings on missing markers");
             // 163-49F-1 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
 
-            Console.WriteLine($"Phase 163-49: {_passed} FoxRun/schema validation checks passed.");
+            Console.WriteLine($"Phase 163-49: {_passed} Terun/schema validation checks passed.");
         }
 
         private static string Read(string relativePath)

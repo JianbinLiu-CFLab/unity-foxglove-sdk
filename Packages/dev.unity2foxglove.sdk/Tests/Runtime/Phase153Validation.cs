@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 153 validation for FoxRun topic contracts and local bus boundaries.
+// Purpose: Phase 153 validation for Terun topic contracts and local bus boundaries.
 
 using System;
 using System.IO;
@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTypedBusBehaviorShape()
         {
-            var bus = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxTopicBus.cs");
+            var bus = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxTopicBus.cs");
 
             Check(!bus.Contains("(object)envelope.Payload", StringComparison.Ordinal),
                 "FoxTopicBus contains no payload boxing cast");
@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedSourceSurface()
         {
-            var golden = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/FoxRunGenerationModelFixture_FoxRun.golden.cs");
+            var golden = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs");
 
             Check(!golden.Contains("topic=/debug/value\\nencoding=json\\nschema=", StringComparison.Ordinal),
                 "Roslyn golden baseline omits retired non-injective v1 identity");

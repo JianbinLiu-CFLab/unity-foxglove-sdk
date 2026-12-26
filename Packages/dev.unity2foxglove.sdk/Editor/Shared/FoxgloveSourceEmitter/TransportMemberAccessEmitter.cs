@@ -13,16 +13,16 @@ namespace Unity.FoxgloveSDK.Editor
 {
     internal static class TransportMemberAccessEmitter
     {
-        internal static IReadOnlyList<FoxRunGenerationMember>
-            EligibleMembers(FoxRunGenerationType type)
+        internal static IReadOnlyList<TerunGenerationMember>
+            EligibleMembers(TerunGenerationType type)
             => (type?.Members
-                ?? Array.Empty<FoxRunGenerationMember>())
+                ?? Array.Empty<TerunGenerationMember>())
                 .Where(member => member != null && !member.IsStream)
                 .ToArray();
 
         internal static void Emit(
             StringBuilder sb,
-            FoxRunGenerationType type,
+            TerunGenerationType type,
             string pad)
         {
             var members = EligibleMembers(type);
@@ -58,13 +58,13 @@ namespace Unity.FoxgloveSDK.Editor
                         publishTopics[topicIndex],
                         member);
                     sb.AppendLine(
-                        $"{pad}    private {IdentifierUtils.EscapeTypeName(member.EmissionTypeName)} __FoxRunRead_{suffix}() => __foxRunCapture_{topicIndex}_{fieldIndex};");
+                        $"{pad}    private {IdentifierUtils.EscapeTypeName(member.EmissionTypeName)} __TerunRead_{suffix}() => __terunCapture_{topicIndex}_{fieldIndex};");
                 }
 
                 if (canWrite)
                 {
                     sb.AppendLine(
-                        $"{pad}    private void __FoxRunWrite_{suffix}({IdentifierUtils.EscapeTypeName(member.EmissionTypeName)} value) => {access} = value;");
+                        $"{pad}    private void __TerunWrite_{suffix}({IdentifierUtils.EscapeTypeName(member.EmissionTypeName)} value) => {access} = value;");
                 }
 
                 sb.AppendLine();
@@ -80,22 +80,22 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static void EmitAccessSurface(
             StringBuilder sb,
-            FoxRunGenerationType type,
-            IReadOnlyList<FoxRunGenerationMember> members,
-            IReadOnlyList<FoxRunGenerationMember[]> publishTopics,
+            TerunGenerationType type,
+            IReadOnlyList<TerunGenerationMember> members,
+            IReadOnlyList<TerunGenerationMember[]> publishTopics,
             string pad)
         {
             for (var index = 0; index < members.Count; index++)
             {
                 sb.AppendLine(
-                    $"{pad}    private IFoxRunGeneratedMemberAccess __foxRunTransportMember_{index};");
+                    $"{pad}    private ITerunGeneratedMemberAccess __terunTransportMember_{index};");
             }
             sb.AppendLine();
             sb.AppendLine(
-                $"{pad}    int IFoxRunGeneratedTransportSource.FoxRunTransport_MemberCount => {members.Count};");
+                $"{pad}    int ITerunGeneratedTransportSource.TerunTransport_MemberCount => {members.Count};");
             sb.AppendLine();
             sb.AppendLine(
-                $"{pad}    IFoxRunGeneratedMemberAccess IFoxRunGeneratedTransportSource.FoxRunTransport_GetMember(int index)");
+                $"{pad}    ITerunGeneratedMemberAccess ITerunGeneratedTransportSource.TerunTransport_GetMember(int index)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        switch (index)");
             sb.AppendLine($"{pad}        {{");
@@ -108,18 +108,18 @@ namespace Unity.FoxgloveSDK.Editor
                 var topic = StringLiteralEmitter.CSharpStringLiteral(
                     member.Topic);
                 var schema = StringLiteralEmitter.CSharpStringLiteral(
-                    FoxRunLogicalSchemaNameResolver.ResolveMember(
+                    TerunLogicalSchemaNameResolver.ResolveMember(
                         member.SchemaName,
                         member.TypeShape));
                 var read = member.Mode == 1 || member.Mode == 3
-                    ? $"__FoxRunRead_{suffix}"
+                    ? $"__TerunRead_{suffix}"
                     : "null";
                 var write = member.Mode == 2 || member.Mode == 3
-                    ? $"__FoxRunWrite_{suffix}"
+                    ? $"__TerunWrite_{suffix}"
                     : "null";
                 sb.AppendLine($"{pad}            case {index}:");
                 sb.AppendLine(
-                    $"{pad}                return __foxRunTransportMember_{index} ??= new FoxRunGeneratedMemberAccess<{IdentifierUtils.EscapeTypeName(member.EmissionTypeName)}>(");
+                    $"{pad}                return __terunTransportMember_{index} ??= new TerunGeneratedMemberAccess<{IdentifierUtils.EscapeTypeName(member.EmissionTypeName)}>(");
                 sb.AppendLine(
                     $"{pad}                    \"{stableId}\",");
                 sb.AppendLine(
@@ -127,7 +127,7 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.AppendLine(
                     $"{pad}                    \"{schema}\",");
                 sb.AppendLine(
-                    $"{pad}                    (FoxRunFlow){member.Mode},");
+                    $"{pad}                    (TerunFlow){member.Mode},");
                 sb.AppendLine(
                     $"{pad}                    {TopicMetadataEmitter.TransportIdsLiteral(member.PublishTransportIds)},");
                 sb.AppendLine(
@@ -135,7 +135,7 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.AppendLine(
                     $"{pad}                    {TopicMetadataEmitter.EncodingLiteral(member.Encoding)},");
                 sb.AppendLine(
-                    $"{pad}                    new FoxRunDeliveryPolicy(");
+                    $"{pad}                    new TerunDeliveryPolicy(");
                 sb.AppendLine(
                     $"{pad}                        {TopicMetadataEmitter.ReliabilityLiteral(member.Reliability)},");
                 sb.AppendLine(
@@ -156,7 +156,7 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine();
 
             sb.AppendLine(
-                $"{pad}    ulong IFoxRunGeneratedTransportSource.FoxRunTransport_GetCaptureSequence(int topicIndex)");
+                $"{pad}    ulong ITerunGeneratedTransportSource.TerunTransport_GetCaptureSequence(int topicIndex)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        switch (topicIndex)");
             sb.AppendLine($"{pad}        {{");
@@ -167,9 +167,9 @@ namespace Unity.FoxgloveSDK.Editor
                 var fields = publishTopics[topicIndex];
                 var sequence = fields.Length == 1
                                && fields[0]?.TypeShape?.Kind
-                               == FoxRunTypeShapeKind.Object
+                               == TerunTypeShapeKind.Object
                                && fields[0].TypeShape.CanConstruct
-                    ? $"__foxRunCaptureSequence_{topicIndex}"
+                    ? $"__terunCaptureSequence_{topicIndex}"
                     : "0UL";
                 sb.AppendLine(
                     $"{pad}            case {topicIndex}: return {sequence};");
@@ -182,9 +182,9 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         internal static string StableId(
-            FoxRunGenerationType type,
-            FoxRunGenerationMember member)
-            => FoxRunGeneratedMemberIdentity.Build(
+            TerunGenerationType type,
+            TerunGenerationMember member)
+            => TerunGeneratedMemberIdentity.Build(
                 type.DeclaringType,
                 member.MemberKind,
                 member.MemberName,
@@ -193,12 +193,12 @@ namespace Unity.FoxgloveSDK.Editor
                 member.JsonFieldName);
 
         internal static string MethodSuffix(
-            FoxRunGenerationType type,
-            FoxRunGenerationMember member)
+            TerunGenerationType type,
+            TerunGenerationMember member)
             => IdentifierUtils.SanitizeIdentifier(
                    member.MemberName.TrimStart('_'))
                + "_"
-               + FoxRunGeneratedMemberIdentity.Fingerprint(
+               + TerunGeneratedMemberIdentity.Fingerprint(
                    StableId(type, member));
     }
 }

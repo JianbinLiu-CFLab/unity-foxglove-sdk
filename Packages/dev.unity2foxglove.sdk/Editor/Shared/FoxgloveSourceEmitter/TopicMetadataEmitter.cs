@@ -14,7 +14,7 @@ namespace Unity.FoxgloveSDK.Editor
 {
     /// <summary>
     /// Emits the <c>FoxgloveLog_GetTopic</c> switch method and provides
-    /// publish-mode literal translation for generated FoxRun partial classes.
+    /// publish-mode literal translation for generated Terun partial classes.
     /// </summary>
     public static class TopicMetadataEmitter
     {
@@ -53,18 +53,18 @@ namespace Unity.FoxgloveSDK.Editor
                 var hasExplicitDelivery = fields.Any(
                     field => HasExplicit(
                                  field,
-                                 FoxRunNamedArgumentPresence.Reliability)
+                                 TerunNamedArgumentPresence.Reliability)
                              || HasExplicit(
                                  field,
-                                 FoxRunNamedArgumentPresence.Durability)
+                                 TerunNamedArgumentPresence.Durability)
                              || HasExplicit(
                                  field,
-                                 FoxRunNamedArgumentPresence.History)
+                                 TerunNamedArgumentPresence.History)
                              || HasExplicit(
                                  field,
-                                 FoxRunNamedArgumentPresence.Depth));
+                                 TerunNamedArgumentPresence.Depth));
                 sb.AppendLine(string.Format(CultureInfo.InvariantCulture,
-                    "{0}            case {1}: return new FoxgloveLogTopicInfo(\"{2}\", {3}f, {4}, {5}f, (FoxRunFlow){6}, publishTransportIds: {7}, subscribeTransportId: {8}, declaredEncoding: {9}, hasExplicitEncoding: {10}, deliveryPolicy: new FoxRunDeliveryPolicy({11}, {12}, {13}, {14}), hasExplicitDeliveryPolicy: {15}, hasExplicitHz: {16});",
+                    "{0}            case {1}: return new FoxgloveLogTopicInfo(\"{2}\", {3}f, {4}, {5}f, (TerunFlow){6}, publishTransportIds: {7}, subscribeTransportId: {8}, declaredEncoding: {9}, hasExplicitEncoding: {10}, deliveryPolicy: new TerunDeliveryPolicy({11}, {12}, {13}, {14}), hasExplicitDeliveryPolicy: {15}, hasExplicitHz: {16});",
                     pad,
                     i,
                     topic,
@@ -81,7 +81,7 @@ namespace Unity.FoxgloveSDK.Editor
                         fields.Any(
                             field => HasExplicit(
                                 field,
-                                FoxRunNamedArgumentPresence.Encoding))),
+                                TerunNamedArgumentPresence.Encoding))),
                     ReliabilityLiteral(declaration.Reliability),
                     DurabilityLiteral(declaration.Durability),
                     HistoryLiteral(declaration.History),
@@ -120,7 +120,7 @@ namespace Unity.FoxgloveSDK.Editor
                     fields);
                 var fingerprint = Sha256Hex(canonical);
                 var protobufSchema = UsesProtobuf(fields)
-                    ? FoxRunProtobufContractBuilder.ResolveMessageFullName(
+                    ? TerunProtobufContractBuilder.ResolveMessageFullName(
                         schema,
                         string.IsNullOrEmpty(ns) ? className : ns + "." + className,
                         topic)
@@ -129,10 +129,10 @@ namespace Unity.FoxgloveSDK.Editor
                     ? ", \"" + StringLiteralEmitter.CSharpStringLiteral(protobufSchema) + "\""
                     : string.Empty;
                 sb.AppendLine(
-                    $"{pad}    private static readonly FoxTopicContract __foxRunContract_{i} = new FoxTopicContract(\"{StringLiteralEmitter.CSharpStringLiteral(topic)}\", \"{StringLiteralEmitter.CSharpStringLiteral(schema)}\", \"{encoding}\", \"{StringLiteralEmitter.CSharpStringLiteral(canonical)}\", \"{fingerprint}\", FoxTopicVisibility.Exported, FoxTopicWriterPolicy.SingleWriter{protobufSchemaArgument});");
+                    $"{pad}    private static readonly FoxTopicContract __terunContract_{i} = new FoxTopicContract(\"{StringLiteralEmitter.CSharpStringLiteral(topic)}\", \"{StringLiteralEmitter.CSharpStringLiteral(schema)}\", \"{encoding}\", \"{StringLiteralEmitter.CSharpStringLiteral(canonical)}\", \"{fingerprint}\", FoxTopicVisibility.Exported, FoxTopicWriterPolicy.SingleWriter{protobufSchemaArgument});");
             }
             sb.AppendLine();
-            sb.AppendLine($"{pad}    string IFoxgloveTopicContractSource.FoxgloveLog_Origin => __foxRunOrigin;");
+            sb.AppendLine($"{pad}    string IFoxgloveTopicContractSource.FoxgloveLog_Origin => __terunOrigin;");
             sb.AppendLine();
             sb.AppendLine($"{pad}    FoxTopicContract IFoxgloveTopicContractSource.FoxgloveLog_GetContract(int index)");
             sb.AppendLine($"{pad}    {{");
@@ -141,7 +141,7 @@ namespace Unity.FoxgloveSDK.Editor
             for (int i = 0; i < topics.Count; i++)
             {
                 sb.AppendLine(
-                    $"{pad}            case {i}: return __foxRunContract_{i};");
+                    $"{pad}            case {i}: return __terunContract_{i};");
             }
             sb.AppendLine($"{pad}            default: return null;");
             sb.AppendLine($"{pad}        }}");
@@ -150,59 +150,59 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         /// <summary>
-        /// Returns the <c>FoxRunPolicy</c> enum literal for the given
+        /// Returns the <c>TerunPolicy</c> enum literal for the given
         /// numeric policy value (1=FixedRate, 2=Change, 4=Trigger).
         /// </summary>
         internal static string PolicyLiteral(int policy)
         {
             switch (policy)
             {
-                case 1: return "FoxRunPolicy.FixedRate";
-                case 2: return "FoxRunPolicy.Change";
-                case 4: return "FoxRunPolicy.Trigger";
-                default: return FormattableString.Invariant($"(FoxRunPolicy){policy}");
+                case 1: return "TerunPolicy.FixedRate";
+                case 2: return "TerunPolicy.Change";
+                case 4: return "TerunPolicy.Trigger";
+                default: return FormattableString.Invariant($"(TerunPolicy){policy}");
             }
         }
 
         internal static string EffectiveEncoding(IReadOnlyList<FoxgloveSourceEmitter.TopicMember> fields)
         {
             var declared = fields.Count == 0
-                ? FoxRunGenerationDescriptorConstants.JsonEncoding
+                ? TerunGenerationDescriptorConstants.JsonEncoding
                 : fields[0].Encoding;
             for (var i = 1; i < fields.Count; i++)
             {
                 if (!string.Equals(declared, fields[i].Encoding, StringComparison.Ordinal))
-                    throw new InvalidOperationException("FoxRun topic members must share one declared wire encoding.");
+                    throw new InvalidOperationException("Terun topic members must share one declared wire encoding.");
             }
 
             if (string.Equals(
                     declared,
-                    FoxRunGenerationDescriptorConstants.ProtobufEncoding,
+                    TerunGenerationDescriptorConstants.ProtobufEncoding,
                     StringComparison.Ordinal))
             {
-                return FoxRunGenerationDescriptorConstants.ProtobufEncoding;
+                return TerunGenerationDescriptorConstants.ProtobufEncoding;
             }
             if (string.Equals(
                     declared,
-                    FoxRunGenerationDescriptorConstants.MessagePackEncoding,
+                    TerunGenerationDescriptorConstants.MessagePackEncoding,
                     StringComparison.Ordinal))
             {
-                return FoxRunGenerationDescriptorConstants.MessagePackEncoding;
+                return TerunGenerationDescriptorConstants.MessagePackEncoding;
             }
             if (string.Equals(
                     declared,
-                    FoxRunGenerationDescriptorConstants.JsonEncoding,
+                    TerunGenerationDescriptorConstants.JsonEncoding,
                     StringComparison.Ordinal)
                 || string.Equals(
                     declared,
-                    FoxRunGenerationDescriptorConstants.InheritEncoding,
+                    TerunGenerationDescriptorConstants.InheritEncoding,
                     StringComparison.Ordinal))
             {
-                return FoxRunGenerationDescriptorConstants.JsonEncoding;
+                return TerunGenerationDescriptorConstants.JsonEncoding;
             }
 
             throw new InvalidOperationException(
-                "FoxRun topic declares unsupported wire encoding '"
+                "Terun topic declares unsupported wire encoding '"
                 + (declared ?? string.Empty)
                 + "'.");
         }
@@ -213,17 +213,17 @@ namespace Unity.FoxgloveSDK.Editor
                    && fields.Count > 0
                    && string.Equals(
                        fields[0].Encoding,
-                       FoxRunGenerationDescriptorConstants.InheritEncoding,
+                       TerunGenerationDescriptorConstants.InheritEncoding,
                        StringComparison.Ordinal);
         }
 
         internal static bool UsesProtobuf(IReadOnlyList<FoxgloveSourceEmitter.TopicMember> fields)
-            => string.Equals(EffectiveEncoding(fields), FoxRunGenerationDescriptorConstants.ProtobufEncoding, StringComparison.Ordinal)
+            => string.Equals(EffectiveEncoding(fields), TerunGenerationDescriptorConstants.ProtobufEncoding, StringComparison.Ordinal)
                || IsInherited(fields);
 
         private static bool HasExplicit(
             FoxgloveSourceEmitter.TopicMember member,
-            FoxRunNamedArgumentPresence presence)
+            TerunNamedArgumentPresence presence)
             => (member.NamedArgumentPresence & presence) == presence;
 
         private static FoxgloveSourceEmitter.TopicMember CanonicalDeclaration(
@@ -231,7 +231,7 @@ namespace Unity.FoxgloveSDK.Editor
         {
             if (fields == null || fields.Count == 0)
                 throw new InvalidOperationException(
-                    "FoxRun topics must contain at least one member.");
+                    "Terun topics must contain at least one member.");
 
             var first = fields.First();
             if (fields.Skip(1).Any(
@@ -258,7 +258,7 @@ namespace Unity.FoxgloveSDK.Editor
                               || first.Depth != field.Depth))
             {
                 throw new InvalidOperationException(
-                    "FoxRun topic members must share one schema, encoding, and delivery policy.");
+                    "Terun topic members must share one schema, encoding, and delivery policy.");
             }
 
             var publishing = fields.Where(IsPublishing).ToList();
@@ -268,7 +268,7 @@ namespace Unity.FoxgloveSDK.Editor
                         field.PublishTransportIds)))
             {
                 throw new InvalidOperationException(
-                    "FoxRun topic members must share one publish Provider selection.");
+                    "Terun topic members must share one publish Provider selection.");
             }
 
             var subscribing = fields.Where(IsSubscribing).ToList();
@@ -279,7 +279,7 @@ namespace Unity.FoxgloveSDK.Editor
                         StringComparison.Ordinal)))
             {
                 throw new InvalidOperationException(
-                    "FoxRun topic members must share one subscribe Provider selection.");
+                    "Terun topic members must share one subscribe Provider selection.");
             }
 
             return first;
@@ -306,46 +306,46 @@ namespace Unity.FoxgloveSDK.Editor
 
         internal static string EncodingLiteral(string value)
         {
-            if (string.Equals(value, FoxRunGenerationDescriptorConstants.ProtobufEncoding, StringComparison.Ordinal))
-                return "FoxRunEncoding.Protobuf";
-            if (string.Equals(value, FoxRunGenerationDescriptorConstants.JsonEncoding, StringComparison.Ordinal))
-                return "FoxRunEncoding.JSON";
-            if (string.Equals(value, FoxRunGenerationDescriptorConstants.MessagePackEncoding, StringComparison.Ordinal))
-                return "FoxRunEncoding.MessagePack";
-            return "(FoxRunEncoding)0";
+            if (string.Equals(value, TerunGenerationDescriptorConstants.ProtobufEncoding, StringComparison.Ordinal))
+                return "TerunEncoding.Protobuf";
+            if (string.Equals(value, TerunGenerationDescriptorConstants.JsonEncoding, StringComparison.Ordinal))
+                return "TerunEncoding.JSON";
+            if (string.Equals(value, TerunGenerationDescriptorConstants.MessagePackEncoding, StringComparison.Ordinal))
+                return "TerunEncoding.MessagePack";
+            return "(TerunEncoding)0";
         }
 
         internal static string ReliabilityLiteral(string value)
         {
             if (string.Equals(value, "reliable", StringComparison.Ordinal))
-                return "FoxRunDeliveryReliability.Reliable";
+                return "TerunDeliveryReliability.Reliable";
             if (string.Equals(value, "best-effort", StringComparison.Ordinal))
-                return "FoxRunDeliveryReliability.BestEffort";
+                return "TerunDeliveryReliability.BestEffort";
             if (string.Equals(value, "system-default", StringComparison.Ordinal))
-                return "FoxRunDeliveryReliability.SystemDefault";
-            return "FoxRunDeliveryReliability.ProviderDefault";
+                return "TerunDeliveryReliability.SystemDefault";
+            return "TerunDeliveryReliability.ProviderDefault";
         }
 
         internal static string DurabilityLiteral(string value)
         {
             if (string.Equals(value, "volatile", StringComparison.Ordinal))
-                return "FoxRunDeliveryDurability.Volatile";
+                return "TerunDeliveryDurability.Volatile";
             if (string.Equals(value, "transient-local", StringComparison.Ordinal))
-                return "FoxRunDeliveryDurability.TransientLocal";
+                return "TerunDeliveryDurability.TransientLocal";
             if (string.Equals(value, "system-default", StringComparison.Ordinal))
-                return "FoxRunDeliveryDurability.SystemDefault";
-            return "FoxRunDeliveryDurability.ProviderDefault";
+                return "TerunDeliveryDurability.SystemDefault";
+            return "TerunDeliveryDurability.ProviderDefault";
         }
 
         internal static string HistoryLiteral(string value)
         {
             if (string.Equals(value, "keep-last", StringComparison.Ordinal))
-                return "FoxRunDeliveryHistory.KeepLast";
+                return "TerunDeliveryHistory.KeepLast";
             if (string.Equals(value, "keep-all", StringComparison.Ordinal))
-                return "FoxRunDeliveryHistory.KeepAll";
+                return "TerunDeliveryHistory.KeepAll";
             if (string.Equals(value, "system-default", StringComparison.Ordinal))
-                return "FoxRunDeliveryHistory.SystemDefault";
-            return "FoxRunDeliveryHistory.ProviderDefault";
+                return "TerunDeliveryHistory.SystemDefault";
+            return "TerunDeliveryHistory.ProviderDefault";
         }
 
         internal static string TransportIdsLiteral(
@@ -376,15 +376,15 @@ namespace Unity.FoxgloveSDK.Editor
         {
             var sb = new StringBuilder();
             sb.Append("v2|topic=");
-            FoxRunTypeShapeIdentityFormatter.AppendLengthPrefixed(
+            TerunTypeShapeIdentityFormatter.AppendLengthPrefixed(
                 sb,
                 topic);
             sb.Append("|encoding=");
-            FoxRunTypeShapeIdentityFormatter.AppendLengthPrefixed(
+            TerunTypeShapeIdentityFormatter.AppendLengthPrefixed(
                 sb,
                 encoding);
             sb.Append("|schema=");
-            FoxRunTypeShapeIdentityFormatter.AppendLengthPrefixed(
+            TerunTypeShapeIdentityFormatter.AppendLengthPrefixed(
                 sb,
                 schema);
             var orderedFields = fields
@@ -402,23 +402,23 @@ namespace Unity.FoxgloveSDK.Editor
             foreach (var field in orderedFields)
             {
                 sb.Append("|field|json=");
-                FoxRunTypeShapeIdentityFormatter.AppendLengthPrefixed(
+                TerunTypeShapeIdentityFormatter.AppendLengthPrefixed(
                     sb,
                     field.JsonFieldName);
                 sb.Append("|member=");
-                FoxRunTypeShapeIdentityFormatter.AppendLengthPrefixed(
+                TerunTypeShapeIdentityFormatter.AppendLengthPrefixed(
                     sb,
                     field.MemberName);
                 sb.Append("|canonical=");
-                FoxRunTypeShapeIdentityFormatter.AppendLengthPrefixed(
+                TerunTypeShapeIdentityFormatter.AppendLengthPrefixed(
                     sb,
                     field.CanonicalType);
                 sb.Append("|shape=");
-                var identity = FoxRunTypeShapeIdentityFormatter.Build(
+                var identity = TerunTypeShapeIdentityFormatter.Build(
                     field.TypeShape
-                    ?? FoxRunTypeShape.Canonical(field.CanonicalType),
+                    ?? TerunTypeShape.Canonical(field.CanonicalType),
                     includeUsageTraits: true);
-                FoxRunTypeShapeIdentityFormatter.AppendLengthPrefixed(
+                TerunTypeShapeIdentityFormatter.AppendLengthPrefixed(
                     sb,
                     identity);
             }

@@ -21,9 +21,9 @@ def _sarif(results: list[dict]) -> str:
 
 
 def _entry(variant: str, target: str = "M:Fixture.FixtureValidation.Used") -> dict:
-    """Return one FOXDT900 SARIF result for a manifest line."""
+    """Return one TERUNDT900 SARIF result for a manifest line."""
     line = f"{variant}\t{FILE}\tM:Fixture.FixtureValidation.Validate\t{target}\t1"
-    return {"ruleId": "FOXDT900", "level": "note", "message": {"text": line}}
+    return {"ruleId": "TERUNDT900", "level": "note", "message": {"text": line}}
 
 
 class _FakeBuilds:
@@ -93,7 +93,7 @@ class DelegateTargetsGeneratorTests(unittest.TestCase):
             self.assertIn("manifest missing", output)
 
     def test_builds_with_other_errors_abort(self):
-        """Any non-FOXDT900 error, a missing log, or a failed build aborts the run."""
+        """Any non-TERUNDT900 error, a missing log, or a failed build aborts the run."""
         error = {"ruleId": "CS0103", "level": "error", "message": {"text": "The name 'x' does not exist"}}
         cases = {
             "compiler error": (_FakeBuilds({"unit": _sarif([_entry("unit"), error])}), "CS0103"),

@@ -349,103 +349,103 @@
       "influence": "Original immutable Git-tree inventory of the pre-extraction SDK ROS ownership surface."
     },
     {
-      "path": "Scripts/smoke/foxrun/phase186_provenance.py",
+      "path": "Scripts/smoke/terun/phase186_provenance.py",
       "sha256": "d0d4b6f6eb4b58546290c818828b95db487919cdb0c9e34d863be65da240a67e",
       "classification": "original",
       "influence": "Original fail-closed Git-object, provenance, overlap, path, and inventory validator."
     },
     {
-      "path": "Scripts/smoke/foxrun/phase186_provenance/__init__.py",
+      "path": "Scripts/smoke/terun/phase186_provenance/__init__.py",
       "sha256": "67b9977477988a8a1eb7455ce1ac90c2de2df03c942ffc6f9861969f3f732eea",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
     {
-      "path": "Scripts/smoke/foxrun/phase186_provenance/__main__.py",
+      "path": "Scripts/smoke/terun/phase186_provenance/__main__.py",
       "sha256": "4510e4037345a9d67e726e707abbd918516ae2da55c68436da5a5369e5d62caf",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
     {
-      "path": "Scripts/smoke/foxrun/phase186_provenance/discover_protocol_sources_and_phase186b_introduced_sources.py",
+      "path": "Scripts/smoke/terun/phase186_provenance/discover_protocol_sources_and_phase186b_introduced_sources.py",
       "sha256": "eec3f9c6fc5f39df4ec111fa0b708f70f00b6f6c2a8218f112a0d893d1b0f5e8",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
     {
-      "path": "Scripts/smoke/foxrun/phase186_provenance/foundation.py",
+      "path": "Scripts/smoke/terun/phase186_provenance/foundation.py",
       "sha256": "ae3ed86668b7bca695f74035d473ff7dad712a174442abe6843140430e342cab",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
     {
-      "path": "Scripts/smoke/foxrun/phase186_provenance/reject_json_constant_and_strict_json_loads.py",
+      "path": "Scripts/smoke/terun/phase186_provenance/reject_json_constant_and_strict_json_loads.py",
       "sha256": "9426fdc5728e331cf63872724123838cc96cf0bce36e20dce9581c6f77fa72d9",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
     {
-      "path": "Scripts/smoke/foxrun/phase186_provenance/validate_ledger_payload_and_read_json.py",
+      "path": "Scripts/smoke/terun/phase186_provenance/validate_ledger_payload_and_read_json.py",
       "sha256": "ecb5aff5850c1ea200d3b9bc87fd2043204de668afa9288f2689879085b643d9",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
     {
-      "path": "Scripts/smoke/foxrun/phase186_provenance/validate_pre_move_inventory_and_default_paths.py",
+      "path": "Scripts/smoke/terun/phase186_provenance/validate_pre_move_inventory_and_default_paths.py",
       "sha256": "410aa6ef5485cc0e30e3afce77a861ecd5658d0cdcb3324163ca9259e72bae29",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
     {
-      "path": "Scripts/smoke/foxrun/phase186_provenance/validate_repository_provenance_and_git_tree_paths.py",
+      "path": "Scripts/smoke/terun/phase186_provenance/validate_repository_provenance_and_git_tree_paths.py",
       "sha256": "9a052142795dab16d707d3fa8c872f05e77365697bb7395f2f1db4e8f38c2366",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
     {
-      "path": "Scripts/smoke/foxrun/regression_checks/test_phase186_provenance.py",
+      "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance.py",
       "sha256": "038892179f51f621bdff24cb138826f7f77bc29a331def595869e07b787d15b7",
       "classification": "original",
       "influence": "Original negative and repository integration tests for the provenance gate."
     },
     {
-      "path": "Scripts/smoke/foxrun/regression_checks/test_phase186_provenance/__init__.py",
+      "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/__init__.py",
       "sha256": "e3140e5a6f539642db8bf8ed0c2108f8d665d055e9df003353c387f200875946",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
-      "path": "Scripts/smoke/foxrun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_cleanup_and_phase186_provenance_tests_public.py",
+      "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_cleanup_and_phase186_provenance_tests_public.py",
       "sha256": "17b09c8b99142c846c73e4e8a644c5d4ffbc88fc655d719373ab34ff5af68fea",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
-      "path": "Scripts/smoke/foxrun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_fixtures.py",
+      "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_fixtures.py",
       "sha256": "f89272c11da450a9ba863023e8bf707c7c72c8e277c1551b83dc35653ddf8b39",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
-      "path": "Scripts/smoke/foxrun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_runtime.py",
+      "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_runtime.py",
       "sha256": "2736c680687e7bc6c3bc8a7f6d732fed1305bf77acece778b377123677108ccf",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
-      "path": "Scripts/smoke/foxrun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_support.py",
+      "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_support.py",
       "sha256": "bc0e40290d844027a2f74c468027245b5c240db5b53ee8cf9472d2b92db775de",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
-      "path": "Scripts/smoke/foxrun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_validation.py",
+      "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_validation.py",
       "sha256": "2cae4add06de11c371de5464a7c51c521152da282b9fbf4ae280190974a4ce3d",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
-      "path": "Scripts/smoke/foxrun/regression_checks/test_phase186_provenance/foundation.py",
+      "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/foundation.py",
       "sha256": "db77366428fef831a6871f0be42c2fefbc2a30a4000c46f03b1057c45939b632",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."

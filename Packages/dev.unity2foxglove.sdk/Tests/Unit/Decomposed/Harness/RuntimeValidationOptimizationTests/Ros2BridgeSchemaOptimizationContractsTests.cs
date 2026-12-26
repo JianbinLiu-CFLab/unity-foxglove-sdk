@@ -119,11 +119,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var files = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/DeferredSourceChanges.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/TransportSelection.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/ScanningAndDiagnostics.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/DeferredSourceChanges.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/TransportSelection.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/ScanningAndDiagnostics.cs",
             };
 
             foreach (var file in files)
@@ -275,14 +275,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Scripts",
                 "ManualAcceptance",
                 "Decomposed",
-                "Phase184FoxRunProfileAcceptance");
+                "Phase184TerunProfileAcceptance");
             var expectedSources = new[]
             {
                 "Phase184AcceptanceRoute.cs",
                 "Phase184AcceptanceText.cs",
                 "Phase184DegradedTargetRoute.Implementation.cs",
-                "Phase184FoxRunProfileAcceptance.Context.cs",
-                "Phase184FoxRunProfileAcceptance.Lifecycle.cs",
+                "Phase184TerunProfileAcceptance.Context.cs",
+                "Phase184TerunProfileAcceptance.Lifecycle.cs",
                 "Phase184FoxgloveProfileRoute.Implementation.cs",
                 "Phase184MultiTargetRoute.Implementation.cs",
                 "Phase184QosContractRoute.Implementation.cs",
@@ -301,7 +301,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Assets",
                 "Scenes",
                 "ManualAcceptance",
-                "Phase184FoxRunProfileAcceptance.unity"));
+                "Phase184TerunProfileAcceptance.unity"));
             var expectedOwnership = new Dictionary<string, (string Stub, string Component)>(StringComparer.Ordinal)
             {
                 ["983acb559504477ebd0c4d69a7d1edbe"] = ("Phase184FoxgloveProfileRoute.cs", "Unity2Foxglove.ManualAcceptance.Phase184FoxgloveProfileRoute"),

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Validates review-fix hardening after replay pose and FoxRun generation-model reviews.
+// Purpose: Validates review-fix hardening after replay pose and Terun generation-model reviews.
 
 using System;
 using System.IO;
@@ -10,6 +10,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Editor;
@@ -36,7 +37,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyReplayBatchBoundaryContract();
             VerifySchemaLessTopicFallbackContract();
-            VerifyFoxRunTypeAndPolicyHardening();
+            VerifyTerunTypeAndPolicyHardening();
             VerifyNestedObjectClassification();
             VerifyAnalyzerDllRefreshEvidence();
 
@@ -102,17 +103,17 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static void VerifyFoxRunTypeAndPolicyHardening()
+        private static void VerifyTerunTypeAndPolicyHardening()
         {
-            var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
+            var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
 
             Check(!model.Contains("var sourceType = IsArray", StringComparison.Ordinal)
                   && !model.Contains(": RawObservedTypeName;", StringComparison.Ordinal),
                 "115G-E1: CanonicalType no longer falls back to raw observed host type text");
 
-            // 115G-E2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
+            // 115G-E2 is covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests.
 
-            var epsilonModel = GenerateDescriptorModel(EpsilonPolicyFixtureSource(), "FoxRunEpsilonPolicy115G", out var epsilonDiagnostics);
+            var epsilonModel = GenerateDescriptorModel(EpsilonPolicyFixtureSource(), "TerunEpsilonPolicy115G", out var epsilonDiagnostics);
             Check(!epsilonDiagnostics.Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error),
                 "115G-E3: epsilon policy fixture compiles without generator errors",
                 string.Join(Environment.NewLine, epsilonDiagnostics.Select(diagnostic => diagnostic.ToString())));
@@ -123,11 +124,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyNestedObjectClassification()
         {
-            var nestedModel = new FoxRunGenerationModel(new[]
+            var nestedModel = new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType("Demo", "NestedProbe", new[]
+                new TerunGenerationType("Demo", "NestedProbe", new[]
                 {
-                    new FoxRunGenerationMember(
+                    new TerunGenerationMember(
                         "Demo",
                         "NestedProbe",
                         "nestedPayload",
@@ -147,13 +148,13 @@ namespace Unity.FoxgloveSDK.Tests
                         string.Empty)
                 })
             });
-            var nestedDiagnostics = FoxRunGenerationModelValidator.Validate(nestedModel);
-            Check(nestedDiagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN006" && diagnostic.Severity == "Error"),
-                "115G-F3: shared validator reports FOXRUN006 for a nested member without a neutral type shape");
+            var nestedDiagnostics = TerunGenerationModelValidator.Validate(nestedModel);
+            Check(nestedDiagnostics.Any(diagnostic => diagnostic.Id == "TERUN006" && diagnostic.Severity == "Error"),
+                "115G-F3: shared validator reports TERUN006 for a nested member without a neutral type shape");
 
-            var generated = RunGenerator(NestedObjectFixtureSource(), "FoxRunNestedObject115G", out var roslynDiagnostics);
+            var generated = RunGenerator(NestedObjectFixtureSource(), "TerunNestedObject115G", out var roslynDiagnostics);
             var descriptor = generated.FirstOrDefault(sourceResult =>
-                sourceResult.HintName == "FoxRunGeneratedDescriptorInfo.g.cs");
+                sourceResult.HintName == "TerunGeneratedDescriptorInfo.g.cs");
             var descriptorMatch = descriptor.HintName == null
                 ? Match.Empty
                 : Regex.Match(descriptor.SourceText.ToString(), "DescriptorJson = \"(?<json>.*)\";");
@@ -164,7 +165,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && descriptorJson.Contains("\"typeShape\":{\"kind\":\"Object\"", StringComparison.Ordinal)
                   && descriptorJson.Contains("\"memberName\":\"count\"", StringComparison.Ordinal)
                   && descriptorJson.Contains("\"canonicalType\":\"int32\"", StringComparison.Ordinal),
-                "115G-F4: Roslyn generator lowers a supported nested object to the neutral type-shape graph instead of FOXRUN006");
+                "115G-F4: Roslyn generator lowers a supported nested object to the neutral type-shape graph instead of TERUN006");
         }
 
         private static void VerifyAnalyzerDllRefreshEvidence()
@@ -172,8 +173,8 @@ namespace Unity.FoxgloveSDK.Tests
             var releaseNotes = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
             var dllPath = RepoPath("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll");
 
-            Check(releaseNotes.Contains("FOXRUN006 | FoxRun | Error", StringComparison.Ordinal),
-                "115G-G1: shipped analyzer release notes record FOXRUN006 severity as Error");
+            Check(releaseNotes.Contains("TERUN006 | Terun | Error", StringComparison.Ordinal),
+                "115G-G1: shipped analyzer release notes record TERUN006 severity as Error");
             Check(File.Exists(dllPath) && new FileInfo(dllPath).Length > 0,
                 "115G-G2: checked-in Unity analyzer DLL exists after source-generator changes");
         }
@@ -196,7 +197,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static string ReadRepoText(string relativePath)
             => PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
 
-        private static bool ContainsTopicWithTolerance(FoxRunGenerationModel model, string topic, float expected)
+        private static bool ContainsTopicWithTolerance(TerunGenerationModel model, string topic, float expected)
         {
             return model.Types
                 .SelectMany(type => type.Members)
@@ -204,22 +205,22 @@ namespace Unity.FoxgloveSDK.Tests
                                && Math.Abs(member.Tolerance - expected) < 0.000001f);
         }
 
-        private static FoxRunGenerationModel GenerateDescriptorModel(
+        private static TerunGenerationModel GenerateDescriptorModel(
             string source,
             string assemblyName,
             out Diagnostic[] diagnostics)
         {
             var generated = RunGenerator(source, assemblyName, out diagnostics);
             var descriptor = generated.FirstOrDefault(sourceResult =>
-                sourceResult.HintName == "FoxRunGeneratedDescriptorInfo.g.cs");
+                sourceResult.HintName == "TerunGeneratedDescriptorInfo.g.cs");
             if (descriptor.HintName == null)
-                return new FoxRunGenerationModel(Array.Empty<FoxRunGenerationType>());
+                return new TerunGenerationModel(Array.Empty<TerunGenerationType>());
 
             var match = Regex.Match(descriptor.SourceText.ToString(), "DescriptorJson = \"(?<json>.*)\";");
             if (!match.Success)
-                throw new InvalidOperationException("Could not extract generated FoxRun descriptor JSON.");
+                throw new InvalidOperationException("Could not extract generated Terun descriptor JSON.");
 
-            return FoxRunGenerationDescriptorJsonReader.Read(Regex.Unescape(match.Groups["json"].Value));
+            return TerunGenerationDescriptorJsonReader.Read(Regex.Unescape(match.Groups["json"].Value));
         }
 
         private static GeneratedSourceResult[] RunGenerator(
@@ -254,13 +255,14 @@ namespace Unity.FoxgloveSDK.Tests
             return trustedPlatformAssemblies
                 .Split(Path.PathSeparator)
                 .Select(path => MetadataReference.CreateFromFile(path))
-                .Concat(new[] { MetadataReference.CreateFromFile(typeof(FoxRunAttribute).Assembly.Location) })
+                .Concat(new[] { MetadataReference.CreateFromFile(typeof(TerunAttribute).Assembly.Location) })
                 .ToArray();
         }
 
         private static string EpsilonPolicyFixtureSource()
         {
             return @"
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 /// <summary>
@@ -268,10 +270,10 @@ using Unity.FoxgloveSDK.Components;
 /// </summary>
 public partial class EpsilonPolicyProbe
 {
-    [FoxRun(""/debug/epsilon/integer"", Policy = FoxRunPolicy.Change, Tolerance = 1)]
+    [Terun(""/debug/epsilon/integer"", Policy = TerunPolicy.Change, Tolerance = 1)]
     public float integerLiteral;
 
-    [FoxRun(""/debug/epsilon/float"", Policy = FoxRunPolicy.Change, Tolerance = 1f)]
+    [Terun(""/debug/epsilon/float"", Policy = TerunPolicy.Change, Tolerance = 1f)]
     public float floatLiteral;
 }
 ";
@@ -280,6 +282,7 @@ public partial class EpsilonPolicyProbe
         private static string NestedObjectFixtureSource()
         {
             return @"
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 /// <summary>
@@ -295,7 +298,7 @@ public partial class NestedObjectProbe
         public int count;
     }
 
-    [FoxRun(""/debug/nested/object"")]
+    [Terun(""/debug/nested/object"")]
     public NestedPayload nestedPayload;
 }
 ";

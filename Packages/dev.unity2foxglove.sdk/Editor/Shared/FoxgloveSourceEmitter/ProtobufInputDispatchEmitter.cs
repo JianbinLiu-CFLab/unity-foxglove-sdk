@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Shared/FoxgloveSourceEmitter
-// Purpose: Emits direct generated FoxRun Protobuf inbound reader calls.
+// Purpose: Emits direct generated Terun Protobuf inbound reader calls.
 
 using System;
 using System.Collections.Generic;
@@ -13,17 +13,17 @@ namespace Unity.FoxgloveSDK.Editor
 {
     internal static class ProtobufInputDispatchEmitter
     {
-        internal static string ReaderCall(int fieldNumber, string typeName, FoxRunTypeShape shape, int topicIndex)
+        internal static string ReaderCall(int fieldNumber, string typeName, TerunTypeShape shape, int topicIndex)
         {
             if (IsCollectionTypeName(typeName))
-                return "__TryReadFoxRunProtobufCollection_" + topicIndex + "(payload, out " + GlobalTypeName(typeName) + " __value, out error)";
+                return "__TryReadTerunProtobufCollection_" + topicIndex + "(payload, out " + GlobalTypeName(typeName) + " __value, out error)";
 
-            shape = FoxRunProtobufTypeShapeProjection.ProjectValue(shape);
-            if (shape != null && shape.Kind == FoxRunTypeShapeKind.Object)
-                return "__TryReadFoxRunProtobufObject_" + topicIndex + "_0(payload, out " + GlobalTypeName(typeName) + " __value, out error)";
-            if (shape != null && shape.Kind == FoxRunTypeShapeKind.Enum)
-                return "__TryReadFoxRunProtobufEnum_" + topicIndex + "(payload, out " + GlobalTypeName(typeName) + " __value, out error)";
-            return "FoxRunInboundProtobuf.TryRead(payload, " + fieldNumber + ", out " + GlobalTypeName(typeName) + " __value, out error)";
+            shape = TerunProtobufTypeShapeProjection.ProjectValue(shape);
+            if (shape != null && shape.Kind == TerunTypeShapeKind.Object)
+                return "__TryReadTerunProtobufObject_" + topicIndex + "_0(payload, out " + GlobalTypeName(typeName) + " __value, out error)";
+            if (shape != null && shape.Kind == TerunTypeShapeKind.Enum)
+                return "__TryReadTerunProtobufEnum_" + topicIndex + "(payload, out " + GlobalTypeName(typeName) + " __value, out error)";
+            return "TerunInboundProtobuf.TryRead(payload, " + fieldNumber + ", out " + GlobalTypeName(typeName) + " __value, out error)";
         }
 
         internal static void EmitReaders(
@@ -38,7 +38,7 @@ namespace Unity.FoxgloveSDK.Editor
                 if (!UsesProtobuf(member.Encoding)
                     || member.TypeShape == null)
                     continue;
-                var shapes = new List<FoxRunTypeShape>();
+                var shapes = new List<TerunTypeShape>();
                 CollectObjects(member.TypeShape, shapes);
                 for (var shapeIndex = 0; shapeIndex < shapes.Count; shapeIndex++)
                     EmitObjectReader(
@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.Editor
                         shapes);
                 if (IsCollectionTypeName(member.TypeName))
                     EmitCollectionReader(sb, declaringType, member, index, pad, shapes);
-                else if (member.TypeShape.Kind == FoxRunTypeShapeKind.Enum)
+                else if (member.TypeShape.Kind == TerunTypeShapeKind.Enum)
                     EmitEnumReader(sb, declaringType, member, index, pad);
             }
         }
@@ -63,8 +63,8 @@ namespace Unity.FoxgloveSDK.Editor
             int index,
             string pad)
         {
-            var number = FoxRunProtobufFieldNumber.Resolve(
-                FoxRunProtobufContractBuilder.BuildFieldIdentity(
+            var number = TerunProtobufFieldNumber.Resolve(
+                TerunProtobufContractBuilder.BuildFieldIdentity(
                     declaringType,
                     member.Topic,
                     member.SchemaName,
@@ -72,29 +72,29 @@ namespace Unity.FoxgloveSDK.Editor
                 member.ProtobufFieldNumber);
             var type = GlobalTypeName(member.TypeName);
             sb.AppendLine();
-            sb.AppendLine($"{pad}    private static bool __TryReadFoxRunProtobufEnum_{index}(byte[] payload, out {type} value, out string error)");
+            sb.AppendLine($"{pad}    private static bool __TryReadTerunProtobufEnum_{index}(byte[] payload, out {type} value, out string error)");
             sb.AppendLine($"{pad}    {{");
-            sb.AppendLine($"{pad}        if (!FoxRunInboundProtobuf.TryRead(payload, {number}, out int __raw, out error)) {{ value = default; return false; }}");
+            sb.AppendLine($"{pad}        if (!TerunInboundProtobuf.TryRead(payload, {number}, out int __raw, out error)) {{ value = default; return false; }}");
             sb.AppendLine($"{pad}        value = ({type})__raw; error = string.Empty; return true;");
             sb.AppendLine($"{pad}    }}");
         }
 
         private static void EmitObjectReader(
             StringBuilder sb,
-            FoxRunTypeShape shape,
-            FoxRunProtobufTypeMetadata rootMetadata,
+            TerunTypeShape shape,
+            TerunProtobufTypeMetadata rootMetadata,
             int rootIndex,
             int shapeIndex,
             string pad,
-            IReadOnlyList<FoxRunTypeShape> shapes)
+            IReadOnlyList<TerunTypeShape> shapes)
         {
             var typeMetadata = FindTypeMetadata(rootMetadata, shape.TypeName);
             sb.AppendLine();
             var objectType = GlobalTypeName(shape.TypeName);
-            sb.AppendLine($"{pad}    private static bool __TryReadFoxRunProtobufObject_{rootIndex}_{shapeIndex}(byte[] payload, out {objectType} value, out string error)");
+            sb.AppendLine($"{pad}    private static bool __TryReadTerunProtobufObject_{rootIndex}_{shapeIndex}(byte[] payload, out {objectType} value, out string error)");
             sb.AppendLine($"{pad}    {{");
-            sb.AppendLine($"{pad}        var __fields = new global::System.Collections.Generic.List<FoxRunProtobufField>();");
-            sb.AppendLine($"{pad}        if (!FoxRunInboundProtobuf.TryReadFields(payload, __fields, out error)) {{ value = default; return false; }}");
+            sb.AppendLine($"{pad}        var __fields = new global::System.Collections.Generic.List<TerunProtobufField>();");
+            sb.AppendLine($"{pad}        if (!TerunInboundProtobuf.TryReadFields(payload, __fields, out error)) {{ value = default; return false; }}");
             sb.AppendLine($"{pad}        var __value = new {objectType}();");
             foreach (var field in shape.Fields.Where(candidate => candidate.Repeated).OrderBy(candidate => candidate.MemberName, StringComparer.Ordinal))
                 sb.AppendLine($"{pad}        var __{field.MemberName}Values = new global::System.Collections.Generic.List<{RepeatedStorageType(CollectionElementOrSelf(field.TypeShape))}>();");
@@ -104,7 +104,7 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine($"{pad}            {{");
             foreach (var field in shape.Fields.OrderBy(candidate => candidate.MemberName, StringComparer.Ordinal))
             {
-                var number = FoxRunProtobufFieldNumber.Resolve(
+                var number = TerunProtobufFieldNumber.Resolve(
                     shape.TypeName + "|" + field.MemberName,
                     typeMetadata?.Find(field.MemberName, field.JsonName)?.FieldNumber ?? 0);
                 sb.AppendLine($"{pad}                case {number}:");
@@ -119,7 +119,7 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 var values = "__" + field.MemberName + "Values";
                 var valueShape = CollectionElementOrSelf(field.TypeShape);
-                if (valueShape.Kind == FoxRunTypeShapeKind.Enum)
+                if (valueShape.Kind == TerunTypeShapeKind.Enum)
                 {
                     var typedValues = values + "Typed";
                     var enumType = CSharpType(valueShape);
@@ -127,7 +127,7 @@ namespace Unity.FoxgloveSDK.Editor
                     sb.AppendLine($"{pad}        foreach (var __raw in {values}) {typedValues}.Add(({enumType})__raw);");
                     values = typedValues;
                 }
-                var assignment = field.RepeatedCollectionKind == FoxRunCollectionKind.Array
+                var assignment = field.RepeatedCollectionKind == TerunCollectionKind.Array
                     ? values + ".ToArray()"
                     : values;
                 sb.AppendLine($"{pad}        __value.{field.MemberName} = {assignment};");
@@ -142,10 +142,10 @@ namespace Unity.FoxgloveSDK.Editor
             FoxgloveSourceEmitter.TopicMember member,
             int rootIndex,
             string pad,
-            IReadOnlyList<FoxRunTypeShape> shapes)
+            IReadOnlyList<TerunTypeShape> shapes)
         {
-            var fieldNumber = FoxRunProtobufFieldNumber.Resolve(
-                FoxRunProtobufContractBuilder.BuildFieldIdentity(
+            var fieldNumber = TerunProtobufFieldNumber.Resolve(
+                TerunProtobufContractBuilder.BuildFieldIdentity(
                     declaringType,
                     member.Topic,
                     member.SchemaName,
@@ -157,17 +157,17 @@ namespace Unity.FoxgloveSDK.Editor
             var value = "__values";
 
             sb.AppendLine();
-            sb.AppendLine($"{pad}    private static bool __TryReadFoxRunProtobufCollection_{rootIndex}(byte[] payload, out {type} value, out string error)");
+            sb.AppendLine($"{pad}    private static bool __TryReadTerunProtobufCollection_{rootIndex}(byte[] payload, out {type} value, out string error)");
             sb.AppendLine($"{pad}    {{");
-            sb.AppendLine($"{pad}        var __fields = new global::System.Collections.Generic.List<FoxRunProtobufField>();");
-            sb.AppendLine($"{pad}        if (!FoxRunInboundProtobuf.TryReadFields(payload, __fields, out error)) {{ value = default; return false; }}");
+            sb.AppendLine($"{pad}        var __fields = new global::System.Collections.Generic.List<TerunProtobufField>();");
+            sb.AppendLine($"{pad}        if (!TerunInboundProtobuf.TryReadFields(payload, __fields, out error)) {{ value = default; return false; }}");
             sb.AppendLine($"{pad}        var __values = new global::System.Collections.Generic.List<{storageType}>();");
             sb.AppendLine($"{pad}        foreach (var __field in __fields)");
             sb.AppendLine($"{pad}        {{");
             sb.AppendLine($"{pad}            if (__field.Number != {fieldNumber}) continue;");
             EmitValueDecode(sb, valueShape, true, "__values", rootIndex, shapes, pad + "            ");
             sb.AppendLine($"{pad}        }}");
-            if (valueShape.Kind == FoxRunTypeShapeKind.Enum)
+            if (valueShape.Kind == TerunTypeShapeKind.Enum)
             {
                 var enumType = CSharpType(valueShape);
                 sb.AppendLine($"{pad}        var __typedValues = new global::System.Collections.Generic.List<{enumType}>(__values.Count);");
@@ -182,7 +182,7 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine($"{pad}    }}");
         }
 
-        private static void EmitFieldDecode(StringBuilder sb, FoxRunTypeField field, int rootIndex, IReadOnlyList<FoxRunTypeShape> shapes, string pad)
+        private static void EmitFieldDecode(StringBuilder sb, TerunTypeField field, int rootIndex, IReadOnlyList<TerunTypeShape> shapes, string pad)
         {
             var target = field.Repeated ? "__" + field.MemberName + "Values" : "__value." + field.MemberName;
             EmitValueDecode(
@@ -197,50 +197,50 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static void EmitValueDecode(
             StringBuilder sb,
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             bool repeated,
             string target,
             int rootIndex,
-            IReadOnlyList<FoxRunTypeShape> shapes,
+            IReadOnlyList<TerunTypeShape> shapes,
             string pad)
         {
-            shape = FoxRunProtobufTypeShapeProjection.ProjectValue(shape);
-            if (shape.Kind == FoxRunTypeShapeKind.Enum)
+            shape = TerunProtobufTypeShapeProjection.ProjectValue(shape);
+            if (shape.Kind == TerunTypeShapeKind.Enum)
             {
                 if (repeated)
                 {
-                    sb.AppendLine($"{pad}if (!FoxRunInboundProtobuf.TryReadRepeatedInt32(__field, {target}, out error)) {{ value = default; return false; }}");
+                    sb.AppendLine($"{pad}if (!TerunInboundProtobuf.TryReadRepeatedInt32(__field, {target}, out error)) {{ value = default; return false; }}");
                 }
                 else
                 {
                     var enumType = CSharpType(shape);
-                    sb.AppendLine($"{pad}if (!FoxRunInboundProtobuf.TryDecodeInt32(__field, out int __raw, out error)) {{ value = default; return false; }}");
+                    sb.AppendLine($"{pad}if (!TerunInboundProtobuf.TryDecodeInt32(__field, out int __raw, out error)) {{ value = default; return false; }}");
                     sb.AppendLine($"{pad}{target} = ({enumType})__raw;");
                 }
                 return;
             }
             if (repeated && TryGetRepeatedReader(shape, out var repeatedReader))
             {
-                sb.AppendLine($"{pad}if (!FoxRunInboundProtobuf.{repeatedReader}(__field, {target}, out error)) {{ value = default; return false; }}");
+                sb.AppendLine($"{pad}if (!TerunInboundProtobuf.{repeatedReader}(__field, {target}, out error)) {{ value = default; return false; }}");
                 return;
             }
-            if (shape.Kind == FoxRunTypeShapeKind.Object)
+            if (shape.Kind == TerunTypeShapeKind.Object)
             {
                 var childIndex = IndexOfObject(shapes, shape.TypeName);
                 var objectType = CSharpType(shape);
-                sb.AppendLine($"{pad}if (!FoxRunInboundProtobuf.TryDecodeMessage(__field, out var __payload, out error) || !__TryReadFoxRunProtobufObject_{rootIndex}_{childIndex}(__payload, out {objectType} __decoded, out error)) {{ value = default; return false; }}");
+                sb.AppendLine($"{pad}if (!TerunInboundProtobuf.TryDecodeMessage(__field, out var __payload, out error) || !__TryReadTerunProtobufObject_{rootIndex}_{childIndex}(__payload, out {objectType} __decoded, out error)) {{ value = default; return false; }}");
                 sb.AppendLine($"{pad}{target}{(repeated ? ".Add(__decoded);" : " = __decoded;")}");
                 return;
             }
             var type = CSharpType(shape);
             var decoder = DecoderMethod(shape);
-            sb.AppendLine($"{pad}if (!FoxRunInboundProtobuf.{decoder}(__field, out {type} __decoded, out error)) {{ value = default; return false; }}");
+            sb.AppendLine($"{pad}if (!TerunInboundProtobuf.{decoder}(__field, out {type} __decoded, out error)) {{ value = default; return false; }}");
             sb.AppendLine($"{pad}{target}{(repeated ? ".Add(__decoded);" : " = __decoded;")}");
         }
 
-        private static string DecoderMethod(FoxRunTypeShape shape)
+        private static string DecoderMethod(TerunTypeShape shape)
         {
-            if (shape.Kind == FoxRunTypeShapeKind.Enum) return "TryDecodeInt32";
+            if (shape.Kind == TerunTypeShapeKind.Enum) return "TryDecodeInt32";
             switch (shape.CanonicalType)
             {
                 case "bool": return "TryDecodeBool";
@@ -259,11 +259,11 @@ namespace Unity.FoxgloveSDK.Editor
                 case "unity.vector3.float32": return "TryDecodeVector3";
                 case "unity.quaternion.float32": return "TryDecodeQuaternion";
                 case "unity.color.float32": return "TryDecodeColor";
-                default: throw new InvalidOperationException("Unsupported FoxRun Protobuf inbound field type: " + shape.CanonicalType);
+                default: throw new InvalidOperationException("Unsupported Terun Protobuf inbound field type: " + shape.CanonicalType);
             }
         }
 
-        private static bool TryGetRepeatedReader(FoxRunTypeShape shape, out string reader)
+        private static bool TryGetRepeatedReader(TerunTypeShape shape, out string reader)
         {
             switch (shape.CanonicalType)
             {
@@ -282,28 +282,28 @@ namespace Unity.FoxgloveSDK.Editor
             }
         }
 
-        private static void CollectObjects(FoxRunTypeShape shape, ICollection<FoxRunTypeShape> shapes)
+        private static void CollectObjects(TerunTypeShape shape, ICollection<TerunTypeShape> shapes)
         {
             if (shape == null)
                 return;
-            if (shape.Kind == FoxRunTypeShapeKind.Collection)
+            if (shape.Kind == TerunTypeShapeKind.Collection)
             {
                 CollectObjects(shape.ElementShape, shapes);
                 return;
             }
-            shape = FoxRunProtobufTypeShapeProjection.ProjectValue(shape);
-            if (shape.Kind != FoxRunTypeShapeKind.Object || IndexOfObject(shapes, shape.TypeName) >= 0)
+            shape = TerunProtobufTypeShapeProjection.ProjectValue(shape);
+            if (shape.Kind != TerunTypeShapeKind.Object || IndexOfObject(shapes, shape.TypeName) >= 0)
                 return;
             shapes.Add(shape);
             foreach (var field in shape.Fields) CollectObjects(field.TypeShape, shapes);
         }
 
-        private static FoxRunTypeShape CollectionElementOrSelf(FoxRunTypeShape shape)
-            => shape != null && shape.Kind == FoxRunTypeShapeKind.Collection
+        private static TerunTypeShape CollectionElementOrSelf(TerunTypeShape shape)
+            => shape != null && shape.Kind == TerunTypeShapeKind.Collection
                 ? shape.ElementShape
                 : shape;
 
-        private static int IndexOfObject(IEnumerable<FoxRunTypeShape> shapes, string typeName)
+        private static int IndexOfObject(IEnumerable<TerunTypeShape> shapes, string typeName)
         {
             var index = 0;
             foreach (var shape in shapes)
@@ -314,8 +314,8 @@ namespace Unity.FoxgloveSDK.Editor
             return -1;
         }
 
-        private static FoxRunProtobufTypeMetadata FindTypeMetadata(
-            FoxRunProtobufTypeMetadata metadata,
+        private static TerunProtobufTypeMetadata FindTypeMetadata(
+            TerunProtobufTypeMetadata metadata,
             string typeName)
         {
             if (metadata == null)
@@ -331,11 +331,11 @@ namespace Unity.FoxgloveSDK.Editor
             return null;
         }
 
-        private static string CSharpType(FoxRunTypeShape shape)
+        private static string CSharpType(TerunTypeShape shape)
         {
-            if (shape.Kind == FoxRunTypeShapeKind.Object)
+            if (shape.Kind == TerunTypeShapeKind.Object)
                 return GlobalTypeName(shape.TypeName);
-            if (shape.Kind == FoxRunTypeShapeKind.Enum) return GlobalTypeName(shape.TypeName);
+            if (shape.Kind == TerunTypeShapeKind.Enum) return GlobalTypeName(shape.TypeName);
             switch (shape.CanonicalType)
             {
                 case "bool": return "bool";
@@ -354,12 +354,12 @@ namespace Unity.FoxgloveSDK.Editor
                 case "unity.vector3.float32": return "global::UnityEngine.Vector3";
                 case "unity.quaternion.float32": return "global::UnityEngine.Quaternion";
                 case "unity.color.float32": return "global::UnityEngine.Color";
-                default: throw new InvalidOperationException("Unsupported FoxRun Protobuf DTO field type: " + shape.CanonicalType);
+                default: throw new InvalidOperationException("Unsupported Terun Protobuf DTO field type: " + shape.CanonicalType);
             }
         }
 
-        private static string RepeatedStorageType(FoxRunTypeShape shape)
-            => shape.Kind == FoxRunTypeShapeKind.Enum ? "int" : CSharpType(shape);
+        private static string RepeatedStorageType(TerunTypeShape shape)
+            => shape.Kind == TerunTypeShapeKind.Enum ? "int" : CSharpType(shape);
 
         private static bool IsCollectionTypeName(string typeName)
         {
@@ -392,7 +392,7 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         private static bool UsesProtobuf(string encoding)
-            => string.Equals(encoding, FoxRunGenerationDescriptorConstants.ProtobufEncoding, StringComparison.Ordinal)
-               || string.Equals(encoding, FoxRunGenerationDescriptorConstants.InheritEncoding, StringComparison.Ordinal);
+            => string.Equals(encoding, TerunGenerationDescriptorConstants.ProtobufEncoding, StringComparison.Ordinal)
+               || string.Equals(encoding, TerunGenerationDescriptorConstants.InheritEncoding, StringComparison.Ordinal);
     }
 }

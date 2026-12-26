@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from urllib.parse import urlsplit
 
-from Scripts.smoke.foxrun.phase186_provenance.foundation import _REFERENCE_REMOTE
+from Scripts.smoke.terun.phase186_provenance.foundation import _REFERENCE_REMOTE
 
 
 VENDOR_ROOTS = {

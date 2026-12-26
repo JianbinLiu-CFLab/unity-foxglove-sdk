@@ -22,38 +22,38 @@ namespace Unity.FoxgloveSDK.Editor
             foreach (var member in topic.Members)
                 CollectShape(
                     member.TypeShape
-                    ?? FoxRunTypeShape.Canonical(member.CanonicalType),
+                    ?? TerunTypeShape.Canonical(member.CanonicalType),
                     result);
             return result;
         }
 
         private static void CollectShape(
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             ICollection<ShapeEntry> result)
         {
-            var identity = FoxRunMessagePackTypeShapeIdentity.Build(shape);
+            var identity = TerunMessagePackTypeShapeIdentity.Build(shape);
             if (result.Any(entry =>
                     string.Equals(entry.Identity, identity, StringComparison.Ordinal)))
             {
                 return;
             }
             result.Add(new ShapeEntry(shape, identity));
-            if (shape.Kind == FoxRunTypeShapeKind.Object)
+            if (shape.Kind == TerunTypeShapeKind.Object)
             {
                 foreach (var field in shape.Fields)
                     CollectShape(field.TypeShape, result);
             }
-            else if (shape.Kind == FoxRunTypeShapeKind.Collection)
+            else if (shape.Kind == TerunTypeShapeKind.Collection)
             {
                 CollectShape(shape.ElementShape, result);
             }
         }
 
         private static int FindShape(
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             IReadOnlyList<ShapeEntry> shapes)
         {
-            var identity = FoxRunMessagePackTypeShapeIdentity.Build(shape);
+            var identity = TerunMessagePackTypeShapeIdentity.Build(shape);
             for (var index = 0; index < shapes.Count; index++)
             {
                 if (string.Equals(shapes[index].Identity, identity, StringComparison.Ordinal))
@@ -63,22 +63,22 @@ namespace Unity.FoxgloveSDK.Editor
                 "MessagePack input shape was not collected.");
         }
 
-        private static string ClrType(FoxRunTypeShape shape)
+        private static string ClrType(TerunTypeShape shape)
         {
             string type;
             switch (shape.Kind)
             {
-                case FoxRunTypeShapeKind.Canonical:
+                case TerunTypeShapeKind.Canonical:
                     type = CanonicalClrType(shape.CanonicalType);
                     break;
-                case FoxRunTypeShapeKind.Enum:
-                case FoxRunTypeShapeKind.Object:
+                case TerunTypeShapeKind.Enum:
+                case TerunTypeShapeKind.Object:
                     type = GlobalTypeName(shape.TypeName);
                     break;
-                case FoxRunTypeShapeKind.Collection:
-                    if (shape.CollectionKind == FoxRunCollectionKind.Binary)
+                case TerunTypeShapeKind.Collection:
+                    if (shape.CollectionKind == TerunCollectionKind.Binary)
                         return "byte[]";
-                    type = shape.CollectionKind == FoxRunCollectionKind.Array
+                    type = shape.CollectionKind == TerunCollectionKind.Array
                         ? ClrType(shape.ElementShape) + "[]"
                         : "global::System.Collections.Generic.List<"
                           + ClrType(shape.ElementShape)
@@ -119,11 +119,11 @@ namespace Unity.FoxgloveSDK.Editor
             }
         }
 
-        private static bool CanBeNil(FoxRunTypeShape shape)
+        private static bool CanBeNil(TerunTypeShape shape)
             => shape.Nullable
-               || shape.Kind == FoxRunTypeShapeKind.Object
-               || shape.Kind == FoxRunTypeShapeKind.Collection
-               || shape.Kind == FoxRunTypeShapeKind.Canonical
+               || shape.Kind == TerunTypeShapeKind.Object
+               || shape.Kind == TerunTypeShapeKind.Collection
+               || shape.Kind == TerunTypeShapeKind.Canonical
                && string.Equals(shape.CanonicalType, "string", StringComparison.Ordinal);
 
         private static string GlobalTypeName(string typeName)
@@ -171,10 +171,10 @@ namespace Unity.FoxgloveSDK.Editor
         private static string WireEncodingLiteral(string encoding)
             => string.Equals(
                 encoding,
-                FoxRunGenerationDescriptorConstants.MessagePackEncoding,
+                TerunGenerationDescriptorConstants.MessagePackEncoding,
                 StringComparison.Ordinal)
-                ? "FoxRunEncoding.MessagePack"
-                : "(FoxRunEncoding)0";
+                ? "TerunEncoding.MessagePack"
+                : "(TerunEncoding)0";
 
         private static string LocalChangeExpr(
             string current,
@@ -192,24 +192,24 @@ namespace Unity.FoxgloveSDK.Editor
                 case "Single":
                 case "System.Single":
                     return
-                        $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}, {previous}, {epsilon})";
+                        $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}, {previous}, {epsilon})";
                 case "double":
                 case "Double":
                 case "System.Double":
                     return
-                        $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.DoubleChanged({current}, {previous}, {epsilon})";
+                        $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.DoubleChanged({current}, {previous}, {epsilon})";
                 case "Vector2":
                     return
-                        $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.x, {previous}.x, {epsilon}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.y, {previous}.y, {epsilon})";
+                        $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.x, {previous}.x, {epsilon}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.y, {previous}.y, {epsilon})";
                 case "Vector3":
                     return
-                        $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.x, {previous}.x, {epsilon}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.y, {previous}.y, {epsilon}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.z, {previous}.z, {epsilon})";
+                        $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.x, {previous}.x, {epsilon}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.y, {previous}.y, {epsilon}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.z, {previous}.z, {epsilon})";
                 case "Quaternion":
                     return
-                        $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.x, {previous}.x, {epsilon}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.y, {previous}.y, {epsilon}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.z, {previous}.z, {epsilon}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.w, {previous}.w, {epsilon})";
+                        $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.x, {previous}.x, {epsilon}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.y, {previous}.y, {epsilon}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.z, {previous}.z, {epsilon}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.w, {previous}.w, {epsilon})";
                 case "Color":
                     return
-                        $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.r, {previous}.r, {epsilon}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.g, {previous}.g, {epsilon}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.b, {previous}.b, {epsilon}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({current}.a, {previous}.a, {epsilon})";
+                        $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.r, {previous}.r, {epsilon}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.g, {previous}.g, {epsilon}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.b, {previous}.b, {epsilon}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({current}.a, {previous}.a, {epsilon})";
                 default:
                     return
                         $"!global::System.Collections.Generic.EqualityComparer<{GlobalTypeName(type)}>.Default.Equals({current}, {previous})";
@@ -218,7 +218,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static bool HasExplicit(
             FoxgloveSourceEmitter.TopicMember member,
-            FoxRunNamedArgumentPresence argument)
+            TerunNamedArgumentPresence argument)
             => (member.NamedArgumentPresence & argument) == argument;
 
         private static string BoolLiteral(bool value) => value ? "true" : "false";

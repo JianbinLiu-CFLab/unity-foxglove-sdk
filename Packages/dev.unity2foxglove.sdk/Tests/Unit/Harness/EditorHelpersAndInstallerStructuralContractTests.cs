@@ -147,10 +147,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "SessionState.SetBool"
                      && i.ArgumentList.Arguments[0].ToString() == "PlayRequestedKey"
                      && i.ArgumentList.Arguments[1].Expression.IsKind(SyntaxKind.TrueLiteralExpression));
-            AssertGenericInvocation(setup, "GetComponent", "FoxRunRos2TransportProvider");
-            AssertGenericInvocation(setup, "AddComponent", "FoxRunRos2TransportProvider");
-            AssertInvokedMethod(setup, "ConfigureFoxRunTransports");
-            AssertMemberAccess(setup, "FoxRunRos2TransportProvider.IdValue");
+            AssertGenericInvocation(setup, "GetComponent", "TerunRos2TransportProvider");
+            AssertGenericInvocation(setup, "AddComponent", "TerunRos2TransportProvider");
+            AssertInvokedMethod(setup, "ConfigureTerunTransports");
+            AssertMemberAccess(setup, "TerunRos2TransportProvider.IdValue");
             Assert.DoesNotContain(setup.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "_ros2NativeEnabled");
             AssertInvokedMethod(setup, "CaptureEnvironmentBeforeOverride");

@@ -33,8 +33,8 @@ namespace Unity2Foxglove.Tests.PlayMode
             const ulong timeNs = 1_712_345_678_901_234_567;
             var bytes = new byte[] { 0xff, 0xd8, 0x11, 0xff, 0xd9 };
             var frame = new SensorCompressedImageFrame(timeNs, "manager_camera", bytes, "jpeg");
-            var request = new FoxRunOrdinaryPayloadRequest("manager-camera", topic,
-                typeof(SensorCompressedImageFrame).FullName, frame, timeNs, 7, FoxRunDeliveryPolicy.ProviderDefault);
+            var request = new TerunOrdinaryPayloadRequest("manager-camera", topic,
+                typeof(SensorCompressedImageFrame).FullName, frame, timeNs, 7, TerunDeliveryPolicy.ProviderDefault);
             var receiver = new TcpListener(IPAddress.Loopback, 0);
             var host = new GameObject(nameof(ManagerOrdinaryBridgePublishTests));
             host.SetActive(false);
@@ -54,12 +54,12 @@ namespace Unity2Foxglove.Tests.PlayMode
                 var providerAssembly = typeof(Ros2BridgeTransportProvider).Assembly.GetName().Name;
                 Assert.That(references.Select(reference => reference.Name), Has.None.EqualTo(providerAssembly));
                 Assert.That(manager.PublishOrdinaryTransports(in request).Matched, Is.Zero);
-                manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+                manager.ConfigureTerunTransports(new[] { provider.Id.Value },
                     subscriptionsEnabled: false, subscribeTransportId: null);
                 host.SetActive(true);
 
                 var deadline = Time.realtimeSinceStartupAsDouble + 15;
-                FoxRunOrdinaryTransportFanoutResult published = default;
+                TerunOrdinaryTransportFanoutResult published = default;
                 while (!published.AnyAccepted && !received.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline)
                 {
                     published = manager.PublishOrdinaryTransports(in request);
@@ -69,7 +69,7 @@ namespace Unity2Foxglove.Tests.PlayMode
                 if (received.IsFaulted)
                     received.GetAwaiter().GetResult();
                 Assert.That(manager.IsRunning, Is.False, "The WebSocket server must remain stopped.");
-                Assert.That(manager.ActiveFoxRunTransportSession?.PublishTransportIds, Is.EqualTo(new[] { provider.Id }));
+                Assert.That(manager.ActiveTerunTransportSession?.PublishTransportIds, Is.EqualTo(new[] { provider.Id }));
                 Assert.That(published.Matched, Is.EqualTo(1));
                 Assert.That(published.Accepted, Is.EqualTo(1));
 
@@ -112,21 +112,21 @@ namespace Unity2Foxglove.Tests.PlayMode
                 var provider = host.AddComponent<Ros2BridgeTransportProvider>();
                 SetTransportConfiguration(manager, "_startOnEnable", false);
                 SetTransportConfiguration(provider, "_port", 1);
-                manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+                manager.ConfigureTerunTransports(new[] { provider.Id.Value },
                     subscriptionsEnabled: false, subscribeTransportId: null);
                 host.SetActive(true);
                 yield return null;
-                Assert.That(manager.ActiveFoxRunTransportSession.TryGetPublishTransport(provider.Id, out var session), Is.True);
+                Assert.That(manager.ActiveTerunTransportSession.TryGetPublishTransport(provider.Id, out var session), Is.True);
                 Assert.That(new[] { typeof(PackedPointCloudFrame), typeof(SensorCompressedImageFrame), typeof(string) }
-                    .Select(((IFoxRunOrdinaryValueSession)session).HasOrdinaryDemand), Is.EqualTo(new[] { true, true, false }));
-                var text = new FoxRunOrdinaryPayloadRequest("text", "/u2f_test/text", typeof(string).FullName, "text", 1, 1,
-                    FoxRunDeliveryPolicy.ProviderDefault);
+                    .Select(((ITerunOrdinaryValueSession)session).HasOrdinaryDemand), Is.EqualTo(new[] { true, true, false }));
+                var text = new TerunOrdinaryPayloadRequest("text", "/u2f_test/text", typeof(string).FullName, "text", 1, 1,
+                    TerunDeliveryPolicy.ProviderDefault);
                 Assert.That(manager.PublishOrdinaryTransports(in text).Rejected, Is.EqualTo(1));
 
-                FoxRunTransportPublishResult Publish(string schema, string encoding, string schemaEncoding)
+                TerunTransportPublishResult Publish(string schema, string encoding, string schemaEncoding)
                 {
-                    var route = new FoxRunTransportPublishRoute("route", "/u2f_test/route", schema,
-                        new byte[] { 0, 1, 0, 0, 1 }, 1, 1, FoxRunDeliveryPolicy.ProviderDefault, encoding, schemaEncoding);
+                    var route = new TerunTransportPublishRoute("route", "/u2f_test/route", schema,
+                        new byte[] { 0, 1, 0, 0, 1 }, 1, 1, TerunDeliveryPolicy.ProviderDefault, encoding, schemaEncoding);
                     return session.Publish(in route);
                 }
 
@@ -138,12 +138,12 @@ namespace Unity2Foxglove.Tests.PlayMode
                              (Publish(image, "cdr", "protobuf"), "'ros2msg'")
                          })
                 {
-                    Assert.That(result.State, Is.EqualTo(FoxRunTransportRouteResultState.Rejected));
+                    Assert.That(result.State, Is.EqualTo(TerunTransportRouteResultState.Rejected));
                     Assert.That(result.Reason, Does.Contain(reason));
                 }
 
                 host.SetActive(false);
-                Assert.That(Publish(image, "cdr", "ros2msg").State, Is.EqualTo(FoxRunTransportRouteResultState.Unavailable));
+                Assert.That(Publish(image, "cdr", "ros2msg").State, Is.EqualTo(TerunTransportRouteResultState.Unavailable));
             }
             finally
             {
@@ -180,7 +180,7 @@ namespace Unity2Foxglove.Tests.PlayMode
                 var provider = host.AddComponent<Ros2BridgeTransportProvider>();
                 SetTransportConfiguration(manager, "_startOnEnable", false);
                 SetTransportConfiguration(provider, "_port", ((IPEndPoint)receiver.LocalEndpoint).Port);
-                manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+                manager.ConfigureTerunTransports(new[] { provider.Id.Value },
                     subscriptionsEnabled: false, subscribeTransportId: null);
                 host.SetActive(true);
 
@@ -203,36 +203,36 @@ namespace Unity2Foxglove.Tests.PlayMode
                 receiver.Stop();
             }
 
-            bool Publish(FoxgloveManager manager, FoxRunTransportId id)
+            bool Publish(FoxgloveManager manager, TerunTransportId id)
             {
                 const string topic = "/u2f_test/source";
                 var frame = new PackedPointCloudFrame(7, "source", 1, 8, fields, 4, points, true);
-                var request = new FoxRunOrdinaryPayloadRequest("source", topic,
-                    typeof(PackedPointCloudFrame).FullName, frame, 7, 1, FoxRunDeliveryPolicy.ProviderDefault);
+                var request = new TerunOrdinaryPayloadRequest("source", topic,
+                    typeof(PackedPointCloudFrame).FullName, frame, 7, 1, TerunDeliveryPolicy.ProviderDefault);
                 if (contentSource == ContentSource.Value)
                     return manager.PublishOrdinaryTransports(in request).AnyAccepted;
 
-                if (manager.ActiveFoxRunTransportSession is not { } active
+                if (manager.ActiveTerunTransportSession is not { } active
                     || !active.TryGetPublishTransport(id, out var session))
                 {
                     return false;
                 }
                 if (contentSource != ContentSource.Payload)
                 {
-                    Assert.That(((IFoxRunOrdinaryPayloadMapper)session).TryMap(in request, out var mapped, out var reason),
+                    Assert.That(((ITerunOrdinaryPayloadMapper)session).TryMap(in request, out var mapped, out var reason),
                         Is.True, reason);
                     Assert.That(MemoryMarshal.TryGetArray(mapped.Payload, out var buffer), Is.True);
                     source = buffer.Array;
                     if (contentSource == ContentSource.PayloadOfRejectedMessage)
-                        Assert.That(PublishAs("json", mapped.Payload), Is.EqualTo(FoxRunTransportRouteResultState.Rejected));
-                    return PublishAs("cdr", mapped.Payload) == FoxRunTransportRouteResultState.Accepted;
+                        Assert.That(PublishAs("json", mapped.Payload), Is.EqualTo(TerunTransportRouteResultState.Rejected));
+                    return PublishAs("cdr", mapped.Payload) == TerunTransportRouteResultState.Accepted;
                 }
-                return PublishAs("cdr", source) == FoxRunTransportRouteResultState.Accepted;
+                return PublishAs("cdr", source) == TerunTransportRouteResultState.Accepted;
 
-                FoxRunTransportRouteResultState PublishAs(string encoding, ReadOnlyMemory<byte> payload)
+                TerunTransportRouteResultState PublishAs(string encoding, ReadOnlyMemory<byte> payload)
                 {
-                    var route = new FoxRunTransportPublishRoute("source", topic, "sensor_msgs/msg/PointCloud2",
-                        payload, 7, 1, FoxRunDeliveryPolicy.ProviderDefault, encoding);
+                    var route = new TerunTransportPublishRoute("source", topic, "sensor_msgs/msg/PointCloud2",
+                        payload, 7, 1, TerunDeliveryPolicy.ProviderDefault, encoding);
                     return session.Publish(in route).State;
                 }
             }
@@ -256,7 +256,7 @@ namespace Unity2Foxglove.Tests.PlayMode
                 var provider = host.AddComponent<Ros2BridgeTransportProvider>();
                 SetTransportConfiguration(manager, "_startOnEnable", false);
                 SetTransportConfiguration(provider, "_port", ((IPEndPoint)receiver.LocalEndpoint).Port);
-                manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+                manager.ConfigureTerunTransports(new[] { provider.Id.Value },
                     subscriptionsEnabled: false, subscribeTransportId: null);
                 host.SetActive(true);
 
@@ -280,8 +280,8 @@ namespace Unity2Foxglove.Tests.PlayMode
                 bool Publish(byte[] data)
                 {
                     var frame = new PackedPointCloudFrame(7, "cloud", 1, (uint)data.Length / 4, fields, 4, data, true);
-                    var request = new FoxRunOrdinaryPayloadRequest("cloud", "/u2f_test/cloud",
-                        typeof(PackedPointCloudFrame).FullName, frame, 7, 1, FoxRunDeliveryPolicy.ProviderDefault);
+                    var request = new TerunOrdinaryPayloadRequest("cloud", "/u2f_test/cloud",
+                        typeof(PackedPointCloudFrame).FullName, frame, 7, 1, TerunDeliveryPolicy.ProviderDefault);
                     return manager.PublishOrdinaryTransports(in request).AnyAccepted;
                 }
             }

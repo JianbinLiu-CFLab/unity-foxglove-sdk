@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 134-17 validation for FoxRun invalid-topic fail-fast behavior.
+// Purpose: Phase 134-17 validation for Terun invalid-topic fail-fast behavior.
 
 using System;
 using System.IO;
@@ -10,6 +10,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
@@ -37,7 +38,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-17-H2: SDK typed publishers section validates entryCount consistency");
 
             var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
-            // Positive builder checks in 134-17-H3 and 134-17-H4 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
+            // Positive builder checks in 134-17-H3 and 134-17-H4 migrated to TerunDescriptorManifestAndServiceEditorContractsTests.
             Check(!builder.Contains("SupportsRos2", StringComparison.Ordinal),
                 "134-17-H3: schema manifest builder avoids SupportsRos2 flags");
         }
@@ -50,7 +51,7 @@ namespace Unity.FoxgloveSDK.Tests
             var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
                 .Split(Path.PathSeparator)
                 .Select(path => MetadataReference.CreateFromFile(path))
-                .Concat(new[] { MetadataReference.CreateFromFile(typeof(FoxRunAttribute).Assembly.Location) })
+                .Concat(new[] { MetadataReference.CreateFromFile(typeof(TerunAttribute).Assembly.Location) })
                 .ToArray();
             var compilation = CSharpCompilation.Create(
                 assemblyName,
@@ -65,13 +66,13 @@ namespace Unity.FoxgloveSDK.Tests
             return driverDiagnostics.Concat(outputCompilation.GetDiagnostics()).ToArray();
         }
 
-        private static FoxRunGenerationModel ModelWithTopic(string topic)
+        private static TerunGenerationModel ModelWithTopic(string topic)
         {
-            return new FoxRunGenerationModel(new[]
+            return new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType("Demo", "TopicProbe", new[]
+                new TerunGenerationType("Demo", "TopicProbe", new[]
                 {
-                    new FoxRunGenerationMember(
+                    new TerunGenerationMember(
                         "Demo",
                         "TopicProbe",
                         "value",
@@ -83,7 +84,7 @@ namespace Unity.FoxgloveSDK.Tests
                         topic,
                         10f,
                         string.Empty,
-                        (int)FoxRunPolicy.FixedRate,
+                        (int)TerunPolicy.FixedRate,
                         0f,
                         "Test",
                         0,
@@ -92,7 +93,7 @@ namespace Unity.FoxgloveSDK.Tests
             });
         }
 
-        private static FoxRunGenerationMember Member(
+        private static TerunGenerationMember Member(
             string ns,
             string className,
             string memberName,
@@ -100,7 +101,7 @@ namespace Unity.FoxgloveSDK.Tests
             string typeName,
             float hz = 1f)
         {
-            return new FoxRunGenerationMember(
+            return new TerunGenerationMember(
                 ns,
                 className,
                 memberName,
@@ -112,7 +113,7 @@ namespace Unity.FoxgloveSDK.Tests
                 topic,
                 hz,
                 string.Empty,
-                (int)FoxRunPolicy.FixedRate,
+                (int)TerunPolicy.FixedRate,
                 0f,
                 "Test",
                 0,
@@ -138,6 +139,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static string InvalidTopicSource(string topic)
         {
             return @"
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 /// <summary>
@@ -145,7 +147,7 @@ using Unity.FoxgloveSDK.Components;
 /// </summary>
 public partial class InvalidTopicProbe
 {
-    [FoxRun(""" + topic + @""")]
+    [Terun(""" + topic + @""")]
     public float value;
 }
 ";

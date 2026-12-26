@@ -25,9 +25,9 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             || (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) == 0;
 
         [UnitySetUp]
-        public IEnumerator PrepareFoxRunSchemaBeforePlayEntry()
+        public IEnumerator PrepareTerunSchemaBeforePlayEntry()
         {
-            var generator = Type.GetType("Unity.FoxgloveSDK.Editor.FoxrunCodeGenerator, Unity.FoxgloveSDK.Editor", true);
+            var generator = Type.GetType("Unity.FoxgloveSDK.Editor.TerunCodeGenerator, Unity.FoxgloveSDK.Editor", true);
             var refresh = generator.GetMethod("GenerateManifestFilesOnlyWithResult").Invoke(null, null);
             if ((bool)refresh.GetType().GetProperty("SchemaInfoChanged").GetValue(refresh))
                 yield return new RecompileScripts(expectScriptCompilation: false);
@@ -49,7 +49,7 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
                 fixture.SetActive(false);
                 var managerType = Type.GetType("Unity.FoxgloveSDK.Components.FoxgloveManager, Unity.FoxgloveSDK", true);
                 var serialized = new SerializedObject(fixture.AddComponent(managerType));
-                var ids = serialized.FindProperty("_foxRunPublishTransportIds");
+                var ids = serialized.FindProperty("_terunPublishTransportIds");
                 ids.arraySize = 1;
                 ids.GetArrayElementAtIndex(0).stringValue = "unity2foxglove.r2fu";
                 serialized.ApplyModifiedPropertiesWithoutUndo();

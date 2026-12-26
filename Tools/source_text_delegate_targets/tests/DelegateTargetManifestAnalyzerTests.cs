@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class DelegateTargetManifestAnalyzerTests
     {
-        private static readonly string Root = Path.Combine(Path.GetTempPath(), "foxdt-root") + Path.DirectorySeparatorChar;
+        private static readonly string Root = Path.Combine(Path.GetTempPath(), "terundt-root") + Path.DirectorySeparatorChar;
         private const string FixturePath = "Packages/fixture/Tests/Unit/Fixture.cs";
 
         private const string Prelude =
@@ -152,7 +152,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var original = Members("Action run = " + read + "; run();");
             var manifest = Manifest(EntryLines(original));
             Assert.DoesNotContain(Run(new[] { (FixturePath, Fixture(original)) }, manifest), IsError);
-            Assert.Contains(Run(new[] { (FixturePath, Fixture(Members(replacement))) }, manifest), d => d.Id == "FOXDT001");
+            Assert.Contains(Run(new[] { (FixturePath, Fixture(Members(replacement))) }, manifest), d => d.Id == "TERUNDT001");
         }
 
         [Theory]
@@ -176,7 +176,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     },
                     manifest: null,
                     emit: true)
-                .Where(d => d.Id == "FOXDT900")
+                .Where(d => d.Id == "TERUNDT900")
                 .Select(d => d.GetMessage().Split('\t')[3])
                 .ToArray();
             Assert.Equal(new[] { target }, Targets("Packages/fixture/Tests/Unit/Parts.cs"));
@@ -203,14 +203,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 },
                 manifest: null,
                 emit: true);
-            Assert.DoesNotContain(result, diagnostic => diagnostic.Id == "FOXDT900");
+            Assert.DoesNotContain(result, diagnostic => diagnostic.Id == "TERUNDT900");
         }
 
         [Fact]
         public void FilesOutsideTheValidationScopeAreIgnored()
         {
             var result = Run(new[] { ("Packages/fixture/Runtime/Product.cs", Fixture("public static void Validate() { Action a = Used; }")) }, manifest: "", emit: true);
-            Assert.DoesNotContain(result, diagnostic => diagnostic.Id == "FOXDT900");
+            Assert.DoesNotContain(result, diagnostic => diagnostic.Id == "TERUNDT900");
             Assert.DoesNotContain(result, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         }
 
@@ -232,9 +232,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             };
             foreach (var pair in cases)
             {
-                Assert.True(Run(new[] { (FixturePath, source) }, pair.Value).Any(d => d.Id == "FOXDT001"), pair.Key);
+                Assert.True(Run(new[] { (FixturePath, source) }, pair.Value).Any(d => d.Id == "TERUNDT001"), pair.Key);
             }
-            Assert.Contains(Run(new[] { (FixturePath, source) }, manifest: null), d => d.Id == "FOXDT001");
+            Assert.Contains(Run(new[] { (FixturePath, source) }, manifest: null), d => d.Id == "TERUNDT001");
         }
 
         [Fact]
@@ -250,24 +250,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void IdentityProblemsFailWithFoxdt002()
+        public void IdentityProblemsFailWithTerundt002()
         {
             var source = Fixture("public static void Validate() { }");
             var outside = Path.Combine(Path.GetTempPath(), "elsewhere", "Packages", "fixture", "Tests", "Unit", "Fixture.cs");
-            Assert.Contains(Run(new[] { (FixturePath, source) }, "", root: null), d => d.Id == "FOXDT002");
-            Assert.Contains(Run(new[] { (FixturePath, source) }, "", variant: "runtime-unknown"), d => d.Id == "FOXDT002");
-            Assert.DoesNotContain(Run(new[] { (FixturePath, source) }, "", variant: "runtime-native"), d => d.Id == "FOXDT002");
-            Assert.Contains(Run(new[] { (FixturePath, source) }, "", variant: null), d => d.Id == "FOXDT002");
-            Assert.Contains(Run(new[] { (FixturePath, source), (FixturePath, source) }, ""), d => d.Id == "FOXDT002");
-            Assert.Contains(RunAbsolute(new[] { (outside, source) }, ""), d => d.Id == "FOXDT002");
+            Assert.Contains(Run(new[] { (FixturePath, source) }, "", root: null), d => d.Id == "TERUNDT002");
+            Assert.Contains(Run(new[] { (FixturePath, source) }, "", variant: "runtime-unknown"), d => d.Id == "TERUNDT002");
+            Assert.DoesNotContain(Run(new[] { (FixturePath, source) }, "", variant: "runtime-native"), d => d.Id == "TERUNDT002");
+            Assert.Contains(Run(new[] { (FixturePath, source) }, "", variant: null), d => d.Id == "TERUNDT002");
+            Assert.Contains(Run(new[] { (FixturePath, source), (FixturePath, source) }, ""), d => d.Id == "TERUNDT002");
+            Assert.Contains(RunAbsolute(new[] { (outside, source) }, ""), d => d.Id == "TERUNDT002");
         }
 
         [Fact]
         public void EmitModeReportsEntriesWithoutComparingTheManifest()
         {
             var result = Run(new[] { (FixturePath, Fixture("public static void Validate() { Action a = Used; }")) }, manifest: null, emit: true);
-            Assert.DoesNotContain(result, d => d.Id == "FOXDT001");
-            Assert.Contains(result, d => d.Id == "FOXDT900"
+            Assert.DoesNotContain(result, d => d.Id == "TERUNDT001");
+            Assert.Contains(result, d => d.Id == "TERUNDT900"
                 && d.GetMessage() == "unit\t" + FixturePath + "\tM:Fixture.FixtureValidation.Validate\tM:Fixture.FixtureValidation.Used\t1");
         }
 
@@ -279,13 +279,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 manifest: null,
                 emit: true,
                 emitAuthorized: false);
-            Assert.Contains(result, diagnostic => diagnostic.Id == "FOXDT002"
+            Assert.Contains(result, diagnostic => diagnostic.Id == "TERUNDT002"
                 && diagnostic.GetMessage().Contains("dedicated generator authorization property", StringComparison.Ordinal));
-            Assert.DoesNotContain(result, diagnostic => diagnostic.Id == "FOXDT900");
+            Assert.DoesNotContain(result, diagnostic => diagnostic.Id == "TERUNDT900");
         }
 
         [Fact]
-        public void MalformedManifestsFailClosedWithFoxdt003()
+        public void MalformedManifestsFailClosedWithTerundt003()
         {
             var source = Fixture("public static void Validate() { Action a = Used; }");
             var good = "unit\t" + FixturePath + "\tM:Fixture.FixtureValidation.Validate\tM:Fixture.FixtureValidation.Used\t1";
@@ -308,7 +308,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             };
             foreach (var pair in cases)
             {
-                Assert.True(Run(new[] { (FixturePath, source) }, pair.Value).Any(d => d.Id == "FOXDT003"), pair.Key);
+                Assert.True(Run(new[] { (FixturePath, source) }, pair.Value).Any(d => d.Id == "TERUNDT003"), pair.Key);
             }
             Assert.DoesNotContain(Run(new[] { (FixturePath, source) }, good + "\n"), IsError);
         }
@@ -320,7 +320,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static string[] EntryLines(string members) =>
             Run(new[] { (FixturePath, Fixture(members)) }, manifest: null, emit: true)
-                .Where(d => d.Id == "FOXDT900")
+                .Where(d => d.Id == "TERUNDT900")
                 .Select(d => d.GetMessage())
                 .OrderBy(line => line, StringComparer.Ordinal)
                 .ToArray();

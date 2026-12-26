@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Editor
-// Purpose: Bounded Edit-Mode preflight for selected FoxRun custom ROS2 typesupport.
+// Purpose: Bounded Edit-Mode preflight for selected Terun custom ROS2 typesupport.
 
 using System;
 using System.Collections.Generic;
@@ -357,10 +357,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
         internal static string DirectionalContractPolicyLabel(
             string flow,
-            FoxRunQosProfile profile,
-            FoxRunQosReliability reliability,
-            FoxRunQosDurability durability,
-            FoxRunQosHistory history,
+            TerunQosProfile profile,
+            TerunQosReliability reliability,
+            TerunQosDurability durability,
+            TerunQosHistory history,
             int depth)
         {
             var qos = QosLabel(profile, reliability, durability, history, depth);
@@ -378,35 +378,35 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         }
 
         private static string QosLabel(
-            FoxRunQosProfile profile,
-            FoxRunQosReliability reliability,
-            FoxRunQosDurability durability,
-            FoxRunQosHistory history,
+            TerunQosProfile profile,
+            TerunQosReliability reliability,
+            TerunQosDurability durability,
+            TerunQosHistory history,
             int depth)
         {
             var parts = new List<string>();
             if (profile != 0)
-                parts.Add(profile == FoxRunQosProfile.SensorData
+                parts.Add(profile == TerunQosProfile.SensorData
                     ? "Sensor Data"
-                    : profile == FoxRunQosProfile.SystemDefault
+                    : profile == TerunQosProfile.SystemDefault
                         ? "System Default"
                         : "Default");
             if (reliability != 0)
-                parts.Add(reliability == FoxRunQosReliability.BestEffort
+                parts.Add(reliability == TerunQosReliability.BestEffort
                     ? "Best Effort"
-                    : reliability == FoxRunQosReliability.SystemDefault
+                    : reliability == TerunQosReliability.SystemDefault
                         ? "System Default Reliability"
                         : "Reliable");
             if (durability != 0)
-                parts.Add(durability == FoxRunQosDurability.TransientLocal
+                parts.Add(durability == TerunQosDurability.TransientLocal
                     ? "Transient Local"
-                    : durability == FoxRunQosDurability.SystemDefault
+                    : durability == TerunQosDurability.SystemDefault
                         ? "System Default Durability"
                         : "Volatile");
             if (history != 0)
-                parts.Add(history == FoxRunQosHistory.KeepAll
+                parts.Add(history == TerunQosHistory.KeepAll
                     ? "Keep All"
-                    : history == FoxRunQosHistory.SystemDefault
+                    : history == TerunQosHistory.SystemDefault
                         ? "System Default History"
                         : "Keep Last");
             if (depth > 0)

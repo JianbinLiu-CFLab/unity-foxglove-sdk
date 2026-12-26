@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
@@ -11,14 +12,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class Phase173107ReviewTests
     {
         [Fact]
-        public void FoxServiceAttributeRejectsNullName()
-            => Assert.Throws<ArgumentNullException>(() => new FoxServiceAttribute(null));
+        public void TerunServiceAttributeRejectsNullName()
+            => Assert.Throws<ArgumentNullException>(() => new TerunServiceAttribute(null));
 
         [Fact]
         public void R2fuProviderKeepsManagerOwnershipInstanceLocal()
         {
             var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs");
 
             Assert.DoesNotContain("static FoxgloveManager", source);
         }

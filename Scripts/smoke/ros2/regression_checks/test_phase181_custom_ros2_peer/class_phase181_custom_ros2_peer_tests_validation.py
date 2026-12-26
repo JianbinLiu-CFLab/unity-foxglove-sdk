@@ -187,7 +187,7 @@ class _Phase181CustomRos2PeerTests_validation:
         command = peer.build_addon_validator_command(ROOT, "lyrical", "rmw_zenoh_cpp")
 
         self.assertEqual(sys.executable, command[0])
-        self.assertIn("validate_foxrun_custom_typesupport_addon.py", command[1])
+        self.assertIn("validate_terun_custom_typesupport_addon.py", command[1])
         self.assertEqual(["--distro", "lyrical", "--require-rmw", "rmw_zenoh_cpp"], command[2:])
     def test_addon_license_repair_command_is_profile_pinned_and_uses_current_python(self):
         """The preflight may repair only the selected add-on's canonical legal text."""
@@ -195,7 +195,7 @@ class _Phase181CustomRos2PeerTests_validation:
         command = peer.build_addon_license_repair_command(ROOT, "lyrical")
 
         self.assertEqual(sys.executable, command[0])
-        self.assertIn("build_foxrun_custom_typesupport_addon.py", command[1])
+        self.assertIn("build_terun_custom_typesupport_addon.py", command[1])
         self.assertEqual(["--distro", "lyrical", "--repair-tracked-license-eol"], command[2:])
     def test_unity_readiness_requires_matching_profile_and_locked_digest_prefix(self):
         """Verify Phase181 behavior: unity readiness requires matching profile and locked digest prefix."""

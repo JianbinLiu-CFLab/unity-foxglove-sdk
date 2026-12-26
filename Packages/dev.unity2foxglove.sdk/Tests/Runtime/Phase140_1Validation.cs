@@ -130,7 +130,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyOpt3ProviderConfigurationIsSessionFrozen()
         {
             var manager = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
 
             Check(!manager.Contains("_ros2BridgeNamespace", StringComparison.Ordinal),
                 "OPT-3: core Manager owns no Bridge namespace cache");

@@ -25,24 +25,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         private const string OptionalRos2Package = "Packages/dev.unity2foxglove.ros2forunity";
 
         [Fact]
-        public void RepositoryGitIgnoreIgnoresGeneratedFoxRunArtifactsWithoutGlobalExcludesPollution()
+        public void RepositoryGitIgnoreIgnoresGeneratedTerunArtifactsWithoutGlobalExcludesPollution()
         {
             var repoRoot = LocateBoundaryRepoRoot();
 
-            Assert.Equal(0, RunIsolatedGitCheckIgnore(repoRoot, "Unity2Foxglove/Assets/Generated/FoxRun/probe.cs"));
+            Assert.Equal(0, RunIsolatedGitCheckIgnore(repoRoot, "Unity2Foxglove/Assets/Generated/Terun/probe.cs"));
             Assert.Equal(0, RunIsolatedGitCheckIgnore(repoRoot, "Unity2Foxglove/Assets/Generated.meta"));
             // Negative control: tracked SDK package manifest must NOT be ignored by repository .gitignore.
             Assert.Equal(1, RunIsolatedGitCheckIgnore(repoRoot, "Packages/dev.unity2foxglove.sdk/package.json"));
         }
 
         [Fact]
-        public void CoreFoxRunContractSourcesCarryNoSymbolReferencesToDebugOverlayOrSchemaInfoRegistry()
+        public void CoreTerunContractSourcesCarryNoSymbolReferencesToDebugOverlayOrSchemaInfoRegistry()
         {
             var repoRoot = LocateBoundaryRepoRoot();
             var contractFiles = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunAttribute.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs",
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs",
             };
 
@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     .ToHashSet(StringComparer.Ordinal);
 
                 Assert.DoesNotContain("FoxgloveDebugOverlay", identifiers);
-                Assert.DoesNotContain("FoxRunSchemaInfoRegistry", identifiers);
+                Assert.DoesNotContain("TerunSchemaInfoRegistry", identifiers);
             }
         }
 
@@ -84,8 +84,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             // 113-E1: Runtime schema info docs
             var phase113Docs = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_FoxRun_Zero_Code_Publishing.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_FoxRun自动发布.md",
+                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md",
+                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md",
                 "docs/research-shared-emitter-architecture.md",
             };
             var phase113Terms = new[] { "runtime schema info", "manifest hash", "Editor Play Mode", "MCAP" };

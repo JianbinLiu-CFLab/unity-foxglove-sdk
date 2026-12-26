@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceFileWriteSkipsLengthMismatches()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             var write = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool WriteSourceFileIfChanged");
 
             Check(!write.Contains("File.ReadAllBytes(path).SequenceEqual(bytes)", StringComparison.Ordinal),

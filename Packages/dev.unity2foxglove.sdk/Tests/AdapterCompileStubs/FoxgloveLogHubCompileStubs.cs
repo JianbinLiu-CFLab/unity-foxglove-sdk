@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using Terun;
 
 namespace UnityEngine
 {
@@ -165,29 +166,29 @@ namespace Unity.FoxgloveSDK.Components
         public bool SuppressLivePublishersForReplay { get; set; }
         public ulong NowNs { get; set; }
         public bool FollowsGameTime { get; set; }
-        public FoxRunPublishSessionPolicy ActiveFoxRunPublishSessionPolicy { get; set; }
-        public FoxRunTransportSessionSnapshot ActiveFoxRunTransportSession { get; set; }
-        public IReadOnlyList<FoxRunTransportId> ConfiguredFoxRunPublishTransportIds { get; set; } =
-            Array.Empty<FoxRunTransportId>();
-        public float ActiveFoxRunDefaultPublishRateHz { get; set; } = 10f;
-        public FoxRunEncoding ActiveFoxRunPublishEncoding { get; set; } = FoxRunEncoding.Protobuf;
-        public FoxRunEncoding ActiveFoxRunSubscriptionEncoding { get; set; } = FoxRunEncoding.Protobuf;
-        public FoxRunSubscriptionSessionPolicy ActiveFoxRunSubscriptionSessionPolicy { get; set; }
-        public event Action<FoxRunPublishSessionPolicy> FoxRunPublishSessionChanged;
-        public event Action<FoxRunSubscriptionSessionPolicy> FoxRunSubscriptionSessionChanged;
+        public TerunPublishSessionPolicy ActiveTerunPublishSessionPolicy { get; set; }
+        public TerunTransportSessionSnapshot ActiveTerunTransportSession { get; set; }
+        public IReadOnlyList<TerunTransportId> ConfiguredTerunPublishTransportIds { get; set; } =
+            Array.Empty<TerunTransportId>();
+        public float ActiveTerunDefaultPublishRateHz { get; set; } = 10f;
+        public TerunEncoding ActiveTerunPublishEncoding { get; set; } = TerunEncoding.Protobuf;
+        public TerunEncoding ActiveTerunSubscriptionEncoding { get; set; } = TerunEncoding.Protobuf;
+        public TerunSubscriptionSessionPolicy ActiveTerunSubscriptionSessionPolicy { get; set; }
+        public event Action<TerunPublishSessionPolicy> TerunPublishSessionChanged;
+        public event Action<TerunSubscriptionSessionPolicy> TerunSubscriptionSessionChanged;
 
-        public FoxRunTransportRegistrationResult RegisterFoxRunTransportProvider(
-            IFoxRunTransportProvider provider)
-            => FoxRunTransportRegistrationResult.Added;
+        public TerunTransportRegistrationResult RegisterTerunTransportProvider(
+            ITerunTransportProvider provider)
+            => TerunTransportRegistrationResult.Added;
 
-        public bool UnregisterFoxRunTransportProvider(
-            IFoxRunTransportProvider provider)
+        public bool UnregisterTerunTransportProvider(
+            ITerunTransportProvider provider)
             => true;
 
-        public FoxRunEncoding ResolveFoxRunEncoding(
-            FoxRunEncoding declaredEncoding,
-            FoxRunFlow flow)
-            => declaredEncoding == 0 ? ActiveFoxRunPublishEncoding : declaredEncoding;
+        public TerunEncoding ResolveTerunEncoding(
+            TerunEncoding declaredEncoding,
+            TerunFlow flow)
+            => declaredEncoding == 0 ? ActiveTerunPublishEncoding : declaredEncoding;
 
         public void PublishJson<T>(
             string topic,
@@ -201,18 +202,18 @@ namespace Unity.FoxgloveSDK.Components
             T payload,
             ulong logTimeNs) { }
 
-        public void PublishFoxRunJsonBytes(
+        public void PublishTerunJsonBytes(
             string topic,
             string schemaName,
             byte[] payload,
             ulong logTimeNs) { }
 
-        public void PublishFoxRunMessagePackBytes(
+        public void PublishTerunMessagePackBytes(
             string topic,
             byte[] payload,
             ulong logTimeNs) { }
 
-        public bool TryPrepareFoxRunMessagePackRecording(
+        public bool TryPrepareTerunMessagePackRecording(
             string topic,
             out uint channelId,
             out string reason)
@@ -222,7 +223,7 @@ namespace Unity.FoxgloveSDK.Components
             return false;
         }
 
-        public bool TryPublishFoxRunMessagePackRecording(
+        public bool TryPublishTerunMessagePackRecording(
             string topic,
             byte[] payload,
             ulong logTimeNs,
@@ -232,8 +233,8 @@ namespace Unity.FoxgloveSDK.Components
             return false;
         }
 
-        public FoxRunGeneratedTransportFanoutResult PublishGeneratedTransports(
-            IFoxRunGeneratedTransportSource source,
+        public TerunGeneratedTransportFanoutResult PublishGeneratedTransports(
+            ITerunGeneratedTransportSource source,
             int topicIndex,
             string topic,
             IReadOnlyList<string> explicitTransportIds,
@@ -242,13 +243,13 @@ namespace Unity.FoxgloveSDK.Components
             ulong suppressedGeneration = 0)
             => default;
 
-        internal bool IsActiveFoxRunPublishTransport(
+        internal bool IsActiveTerunPublishTransport(
             string transportId,
             ulong generation)
             => false;
 
-        public void RaiseFoxRunPublishSessionChanged()
-            => FoxRunPublishSessionChanged?.Invoke(ActiveFoxRunPublishSessionPolicy);
+        public void RaiseTerunPublishSessionChanged()
+            => TerunPublishSessionChanged?.Invoke(ActiveTerunPublishSessionPolicy);
     }
 }
 
@@ -259,7 +260,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     /// Adapter-lane identity surface for the runtime-gated Provider component.
     /// The native lane compiles the real component instead.
     /// </summary>
-    public sealed class FoxRunRos2TransportProvider
+    public sealed class TerunRos2TransportProvider
     {
         public const string IdValue = "unity2foxglove.r2fu";
     }

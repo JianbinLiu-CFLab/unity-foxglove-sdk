@@ -58,12 +58,12 @@ namespace Unity.FoxgloveSDK.Tests
                 "70A-4c: MCAP follows Data Transport");
             CheckOrdered(source,
                 "DrawSection(\"MCAP Record & Replay\"",
-                "DrawSection(\"FoxServices\"",
-                "70A-4d: FoxServices follows MCAP Record & Replay");
+                "DrawSection(\"TerunServices\"",
+                "70A-4d: TerunServices follows MCAP Record & Replay");
             CheckOrdered(source,
-                "DrawSection(\"FoxServices\"",
+                "DrawSection(\"TerunServices\"",
                 "DrawSection(\"Diagnostics\"",
-                "70A-4e: Diagnostics remains last after FoxServices");
+                "70A-4e: Diagnostics remains last after TerunServices");
 
             Check(!source.Contains("DrawSection(\"Server\""),
                 "70A-5: Server is no longer a top-level section");
@@ -105,8 +105,8 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(!section.Contains("Subheader(\"Rate\")") && !section.Contains("Subheader(\"Encoding\")"),
                 "70A-16: Publish Data avoids ambiguous Rate and Encoding headings");
-            Check(IndexOf(section, "Subheader(\"Publish Destinations\")") < IndexOf(section, "_foxRunPublishTransportIds")
-                  && IndexOf(section, "_foxRunPublishTransportIds") < IndexOf(section, "_defaultPublishRateHz")
+            Check(IndexOf(section, "Subheader(\"Publish Destinations\")") < IndexOf(section, "_terunPublishTransportIds")
+                  && IndexOf(section, "_terunPublishTransportIds") < IndexOf(section, "_defaultPublishRateHz")
                   && IndexOf(section, "_defaultPublishRateHz") < IndexOf(section, "Subheader(\"Component Publishers\")")
                   && IndexOf(section, "Subheader(\"Component Publishers\")") < IndexOf(section, "_defaultPublisherEncoding")
                   && IndexOf(section, "_defaultPublisherEncoding") < IndexOf(section, "_allowPublisherOverride"),
@@ -143,8 +143,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "_port",
                 "_startOnEnable",
                 "_runInBackground",
-                "_defaultFoxRunPublishEncoding",
-                "_defaultFoxRunSubscriptionEncoding",
+                "_defaultTerunPublishEncoding",
+                "_defaultTerunSubscriptionEncoding",
                 "_defaultPublisherEncoding",
                 "_allowPublisherOverride",
                 "_outputCoordinateMode",

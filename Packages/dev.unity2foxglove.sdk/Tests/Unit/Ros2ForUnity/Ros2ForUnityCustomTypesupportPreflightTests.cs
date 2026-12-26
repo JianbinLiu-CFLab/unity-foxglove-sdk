@@ -357,7 +357,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     new JObject
                     {
                         ["name"] = AddOnPackage,
-                        ["unity2foxgloveFoxRunCustomTypesupportAddOn"] = true,
+                        ["unity2foxgloveTerunCustomTypesupportAddOn"] = true,
                         ["dependencies"] = new JObject
                         {
                             ["dev.unity2foxglove.ros2forunity"] = "0.1.0-preview.1"
@@ -414,7 +414,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 {
                     entries.Add(new JObject
                     {
-                        ["path"] = "Runtime/FoxRun/Generated/FoxRunCustomTypesupportCatalog" + index + ".g.cs",
+                        ["path"] = "Runtime/Terun/Generated/TerunCustomTypesupportCatalog" + index + ".g.cs",
                         ["sha256"] = InterfaceDigest,
                         ["role"] = "catalog"
                     });

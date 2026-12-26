@@ -51,24 +51,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Func<string, string> pythonPathReader = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath;
             var pythonPath = Path.Combine(
                 PhaseValidationSourceHelpers.FindRequiredRepoRoot(),
-                "Scripts/smoke/websocket/phase185_foxrun_messagepack_probe.py".Replace('/', Path.DirectorySeparatorChar));
-            Assert.NotEmpty(pythonReader("Scripts/smoke/websocket/phase185_foxrun_messagepack_probe.py"));
+                "Scripts/smoke/websocket/phase185_terun_messagepack_probe.py".Replace('/', Path.DirectorySeparatorChar));
+            Assert.NotEmpty(pythonReader("Scripts/smoke/websocket/phase185_terun_messagepack_probe.py"));
             Assert.NotEmpty(pythonPathReader(pythonPath));
 
             Func<string, string[], string> registeredReader =
                 (facade, fragments) => PhaseValidationSourceHelpers.ReadRegisteredCSharpSource(facade, fragments);
             Assert.NotEmpty(registeredReader(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInputRouter.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInputRouter.cs",
                 new[]
                 {
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxRunInputRouter/Dispatch.cs",
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxRunInputRouter/Lifetime.cs",
+                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/TerunInputRouter/Dispatch.cs",
+                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/TerunInputRouter/Lifetime.cs",
                 }));
 
             PhaseValidationSourceHelpers.ReadRegisteredCSharpSource(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs");
         }
     }
 }

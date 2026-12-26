@@ -99,7 +99,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                     Assert.True(lockerThread.Join(TimeSpan.FromSeconds(3)));
                 }
 
-                // Also verify ReplayController.Enable rejects invalid magic and accepts valid non-FoxRun MCAP.
+                // Also verify ReplayController.Enable rejects invalid magic and accepts valid non-Terun MCAP.
                 controller.Enable(invalidPath, SchemaIdentityMode.Off);
                 Assert.False(controller.IsEnabled);
                 Assert.False(string.IsNullOrWhiteSpace(controller.LastEnableFailureMessage));

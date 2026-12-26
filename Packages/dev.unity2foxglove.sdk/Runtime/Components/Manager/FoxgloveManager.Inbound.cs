@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Components/Manager
-// Purpose: Security and resource policy for FoxRun subscription topics.
+// Purpose: Security and resource policy for Terun subscription topics.
 
 using System;
+using Terun;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -12,141 +13,141 @@ namespace Unity.FoxgloveSDK.Components
 {
     public partial class FoxgloveManager
     {
-        [FormerlySerializedAs("_defaultFoxRunWireEncoding")]
+        [FormerlySerializedAs("_defaultTerunWireEncoding")]
         [SerializeField, HideInInspector,
-         Obsolete("Use directional FoxRun encoding defaults.")]
-        private FoxRunEncoding _defaultFoxRunEncoding =
-            FoxRunEncoding.Protobuf;
+         Obsolete("Use directional Terun encoding defaults.")]
+        private TerunEncoding _defaultTerunEncoding =
+            TerunEncoding.Protobuf;
 
         [SerializeField]
-        private FoxRunEncoding
-            _defaultFoxRunSubscriptionEncoding =
-                FoxRunEncoding.Protobuf;
+        private TerunEncoding
+            _defaultTerunSubscriptionEncoding =
+                TerunEncoding.Protobuf;
 
         [Tooltip(
-            "Allow generated Subscribe and PublishAndSubscribe FoxRun members to receive Provider input.")]
+            "Allow generated Subscribe and PublishAndSubscribe Terun members to receive Provider input.")]
         [SerializeField]
-        private bool _enableFoxRunInbound = true;
+        private bool _enableTerunInbound = true;
 
         [Tooltip(
             "Permit non-loopback WebSocket input only when a configured shared token is required at connect time.")]
         [SerializeField]
         private bool
-            _allowRemoteFoxRunInboundWithSharedToken;
+            _allowRemoteTerunInboundWithSharedToken;
 
         [SerializeField, Min(256)]
-        private int _foxRunInboundMaxPayloadBytes =
+        private int _terunInboundMaxPayloadBytes =
             64 * 1024;
 
         [Tooltip(
             "Hard per-topic transport-admission ceiling. Excess input is dropped before avoidable decode or copying.")]
         [SerializeField, Min(1)]
         private int
-            _foxRunInboundMaxMessagesPerSecondPerTopic =
+            _terunInboundMaxMessagesPerSecondPerTopic =
                 60;
 
         [Tooltip(
             "Default subscription rate inherited by declarations that do not specify a positive Hz.")]
         [FormerlySerializedAs(
-            "_foxRunDefaultApplyRateHz")]
+            "_terunDefaultApplyRateHz")]
         [SerializeField, Min(1)]
-        private int _foxRunDefaultSubscribeRateHz = 10;
+        private int _terunDefaultSubscribeRateHz = 10;
 
-        public bool EnableFoxRunInbound
+        public bool EnableTerunInbound
         {
-            get => _enableFoxRunInbound;
-            set => _enableFoxRunInbound = value;
+            get => _enableTerunInbound;
+            set => _enableTerunInbound = value;
         }
 
-        public int FoxRunSubscriptionMaxPayloadBytes =>
+        public int TerunSubscriptionMaxPayloadBytes =>
             Math.Max(
                 256,
-                _foxRunInboundMaxPayloadBytes);
+                _terunInboundMaxPayloadBytes);
 
         private int
-            ConfiguredFoxRunSubscriptionMaxMessagesPerSecondPerTopic =>
+            ConfiguredTerunSubscriptionMaxMessagesPerSecondPerTopic =>
                 Math.Max(
                     1,
-                    _foxRunInboundMaxMessagesPerSecondPerTopic);
+                    _terunInboundMaxMessagesPerSecondPerTopic);
 
-        private int ConfiguredFoxRunDefaultSubscribeRateHz =>
+        private int ConfiguredTerunDefaultSubscribeRateHz =>
             Math.Max(
                 1,
-                _foxRunDefaultSubscribeRateHz);
+                _terunDefaultSubscribeRateHz);
 
         public int
-            FoxRunSubscriptionMaxMessagesPerSecondPerTopic =>
-                ActiveFoxRunSubscriptionSessionPolicy
+            TerunSubscriptionMaxMessagesPerSecondPerTopic =>
+                ActiveTerunSubscriptionSessionPolicy
                     .SubscriptionsEnabled
-                    ? ActiveFoxRunSubscriptionSessionPolicy
+                    ? ActiveTerunSubscriptionSessionPolicy
                         .TransportAdmissionRateLimitHz
-                    : ConfiguredFoxRunSubscriptionMaxMessagesPerSecondPerTopic;
+                    : ConfiguredTerunSubscriptionMaxMessagesPerSecondPerTopic;
 
-        public int DefaultFoxRunSubscriptionRateHz =>
-            ConfiguredFoxRunDefaultSubscribeRateHz;
+        public int DefaultTerunSubscriptionRateHz =>
+            ConfiguredTerunDefaultSubscribeRateHz;
 
-        public FoxRunEncoding
-            DefaultFoxRunSubscriptionEncoding
+        public TerunEncoding
+            DefaultTerunSubscriptionEncoding
         {
-            get => _defaultFoxRunSubscriptionEncoding
-                   == (FoxRunEncoding)0
-                ? FoxRunEncoding.Protobuf
-                : FoxRunEncodingResolver
+            get => _defaultTerunSubscriptionEncoding
+                   == (TerunEncoding)0
+                ? TerunEncoding.Protobuf
+                : TerunEncodingResolver
                     .ValidateProfileDefault(
-                        _defaultFoxRunSubscriptionEncoding);
-            set => _defaultFoxRunSubscriptionEncoding =
-                FoxRunEncodingResolver
+                        _defaultTerunSubscriptionEncoding);
+            set => _defaultTerunSubscriptionEncoding =
+                TerunEncodingResolver
                     .ValidateProfileDefault(value);
         }
 
-        public FoxRunTransportId
-            DefaultFoxRunSubscribeTransportId =>
-                ConfiguredFoxRunSubscribeTransportId;
+        public TerunTransportId
+            DefaultTerunSubscribeTransportId =>
+                ConfiguredTerunSubscribeTransportId;
 
-        public FoxRunEncoding
-            ActiveFoxRunSubscriptionEncoding =>
-                ActiveFoxRunSubscriptionSessionPolicy
+        public TerunEncoding
+            ActiveTerunSubscriptionEncoding =>
+                ActiveTerunSubscriptionSessionPolicy
                     .SubscriptionsEnabled
-                    ? ActiveFoxRunSubscriptionSessionPolicy
+                    ? ActiveTerunSubscriptionSessionPolicy
                         .WebSocketEncoding
-                    : DefaultFoxRunSubscriptionEncoding;
+                    : DefaultTerunSubscriptionEncoding;
 
-        public FoxRunTransportId
-            ActiveFoxRunSubscribeTransportId =>
-                ActiveFoxRunSubscriptionSessionPolicy
+        public TerunTransportId
+            ActiveTerunSubscribeTransportId =>
+                ActiveTerunSubscriptionSessionPolicy
                     .SubscriptionsEnabled
-                    ? ActiveFoxRunSubscriptionSessionPolicy
+                    ? ActiveTerunSubscriptionSessionPolicy
                         .DefaultProvider
-                    : DefaultFoxRunSubscribeTransportId;
+                    : DefaultTerunSubscribeTransportId;
 
-        public FoxRunEncoding ResolveFoxRunEncoding(
-            FoxRunEncoding declaredEncoding,
-            FoxRunFlow mode)
-            => FoxRunEncodingResolver.Resolve(
+        public TerunEncoding ResolveTerunEncoding(
+            TerunEncoding declaredEncoding,
+            TerunFlow mode)
+            => TerunEncodingResolver.Resolve(
                 declaredEncoding,
                 mode,
-                ActiveFoxRunPublishEncoding,
-                ActiveFoxRunSubscriptionEncoding);
+                ActiveTerunPublishEncoding,
+                ActiveTerunSubscriptionEncoding);
 
-        public bool IsFoxRunInboundAuthorized =>
-            FoxRunInboundAuthorization
+        public bool IsTerunInboundAuthorized =>
+            TerunInboundAuthorization
                 .IsRemoteInboundPolicyMet(
-                    _enableFoxRunInbound,
+                    _enableTerunInbound,
                     _host,
-                    _allowRemoteFoxRunInboundWithSharedToken,
+                    _allowRemoteTerunInboundWithSharedToken,
                     ResolveSharedToken(),
                     out _);
 
         public string
-            FoxRunInboundAuthorizationDiagnostic
+            TerunInboundAuthorizationDiagnostic
         {
             get
             {
-                FoxRunInboundAuthorization
+                TerunInboundAuthorization
                     .IsRemoteInboundPolicyMet(
-                        _enableFoxRunInbound,
+                        _enableTerunInbound,
                         _host,
-                        _allowRemoteFoxRunInboundWithSharedToken,
+                        _allowRemoteTerunInboundWithSharedToken,
                         ResolveSharedToken(),
                         out var diagnostic);
                 return diagnostic;
@@ -154,7 +155,7 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         public static bool IsLoopbackHost(string host)
-            => FoxRunInboundAuthorization
+            => TerunInboundAuthorization
                 .IsLoopbackHost(host);
     }
 }

@@ -157,8 +157,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var pos2 = GetField(testLogClass, "_position2");
             Assert.True(pos2.Modifiers.Any(SyntaxKind.PrivateKeyword) && pos2.Declaration.Type.ToString() == "Vector3");
 
-            var triggerRoot = ParseCSharp(FullDemoScripts + "/FoxRunTriggerTelemetrySmoke.cs");
-            var triggerClass = Assert.Single(triggerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "FoxRunTriggerTelemetrySmoke");
+            var triggerRoot = ParseCSharp(FullDemoScripts + "/TerunTriggerTelemetrySmoke.cs");
+            var triggerClass = Assert.Single(triggerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "TerunTriggerTelemetrySmoke");
             var fixedCounter = GetField(triggerClass, "fixedCounter");
             Assert.True(fixedCounter.Modifiers.Any(SyntaxKind.PublicKeyword) && fixedCounter.Declaration.Type.ToString() == "long");
             var logTrigger = GetMethod(triggerClass, "LogTriggerResult");

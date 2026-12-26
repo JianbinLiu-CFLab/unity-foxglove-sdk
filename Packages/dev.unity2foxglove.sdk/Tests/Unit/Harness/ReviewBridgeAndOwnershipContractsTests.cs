@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ProviderOwnershipAngularVelocityManifestAndImageContractsHold()
         {
             var providerRoot = ReviewBridgeParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs",
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
                 "UNITY_5_3_OR_NEWER");
             var mgrField = providerRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Equal(1, fileMatches);
             }
 
-            var smokeRoot = ReviewBridgeParse("Unity2Foxglove/Assets/Scripts/FoxRun/FoxRunTriggerTelemetrySmoke.cs");
+            var smokeRoot = ReviewBridgeParse("Unity2Foxglove/Assets/Scripts/Terun/TerunTriggerTelemetrySmoke.cs");
             var attrArgs = smokeRoot.DescendantNodes().OfType<AttributeSyntax>()
                 .Where(a => a.Name.ToString() is "System.Diagnostics.Conditional" or "Conditional")
                 .SelectMany(a => a.ArgumentList?.Arguments ?? default)
@@ -144,8 +144,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Single(c => c.Identifier.ValueText == "Ros2BridgeTransportProvider");
             Assert.NotNull(providerClass.BaseList);
             var baseTypes = providerClass.BaseList.Types.Select(t => t.Type.ToString()).ToArray();
-            Assert.Contains("IFoxRunTransportProvider", baseTypes);
-            Assert.Contains("IFoxRunOrdinaryPayloadMapper", baseTypes);
+            Assert.Contains("ITerunTransportProvider", baseTypes);
+            Assert.Contains("ITerunOrdinaryPayloadMapper", baseTypes);
             Assert.NotNull(ReviewBridgeFindMethod(providerClass, "TryCaptureSession"));
 
             var sessionRoot = ReviewBridgeParse(

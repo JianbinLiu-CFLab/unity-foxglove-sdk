@@ -18,7 +18,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     /// <summary>
     /// Subscribes to a standard ROS2 PointCloud2 topic and raises packed frames
     /// from Update on the Unity main thread. The bridge owns its R2FU node
-    /// because the public host API has no shared non-FoxRun node lease.
+    /// because the public host API has no shared non-Terun node lease.
     /// </summary>
     [AddComponentMenu("Foxglove/ROS2 For Unity/PointCloud2 Inbound")]
     [DefaultExecutionOrder(-430)]
@@ -184,7 +184,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     throw new InvalidOperationException("R2FU returned no PointCloud2 inbound node.");
 
                 if (!Ros2ForUnityNativeQosMapper.TryCreate(
-                        FoxRunResolvedQos.SensorData,
+                        TerunResolvedQos.SensorData,
                         out var qosProfile).Succeeded)
                 {
                     throw new InvalidOperationException("R2FU sensor-data QoS profile could not be created.");

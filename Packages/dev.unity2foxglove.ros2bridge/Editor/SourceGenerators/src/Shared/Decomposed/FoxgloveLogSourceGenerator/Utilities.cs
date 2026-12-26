@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/SourceGenerators
-// Purpose: Provider-neutral FoxRun and FoxService source generation.
+// Purpose: Provider-neutral Terun and TerunService source generation.
 
 using System;
 using System.Collections.Generic;

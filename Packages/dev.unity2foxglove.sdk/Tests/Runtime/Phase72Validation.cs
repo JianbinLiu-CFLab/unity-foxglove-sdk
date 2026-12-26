@@ -12,7 +12,7 @@ namespace Unity.FoxgloveSDK.Tests
 {
     /// <summary>
     /// Validates the shared fixed-rate scheduler and its ordinary publisher
-    /// plus FoxRun integration points.
+    /// plus Terun integration points.
     /// </summary>
     public static class Phase72Validation
     {
@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifySchedulerSurfaceAndSimulation();
             VerifyPublisherIntegration();
-            VerifyFoxRunIntegration();
+            VerifyTerunIntegration();
 
             Console.WriteLine($"Phase 72: {_passed} checks passed.");
         }
@@ -78,7 +78,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(InvokeShouldPublish(0d, 0f, ref state, true),
                 "72A-16: ordinary publishers can publish every frame for non-positive rates");
             Check(!InvokeShouldPublish(0d, 0f, ref state, false),
-                "72A-17: FoxRun callers can reject raw non-positive rates");
+                "72A-17: Terun callers can reject raw non-positive rates");
 
             state = Activator.CreateInstance(_stateType);
             Check(InvokeShouldPublish(0d, 10f, ref state, true),
@@ -96,18 +96,18 @@ namespace Unity.FoxgloveSDK.Tests
                 "72B-3: ordinary publishers no longer use remainder-losing last-publish timestamps");
         }
 
-        private static void VerifyFoxRunIntegration()
+        private static void VerifyTerunIntegration()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var scheduledPublish = PhaseValidationSourceHelpers.SourceMethod(
                 source,
                 "private void TryPublishScheduled");
             Check(!scheduledPublish.Contains("var dt = Time.deltaTime")
                   && !scheduledPublish.Contains("t[i] -= dt"),
-                "72C-4: FoxRun no longer uses frame countdown timers for publish cadence");
+                "72C-4: Terun no longer uses frame countdown timers for publish cadence");
             var oldCountdownFallback = "t[i] = info.RateHz > 0 ? 1f / " + "info.RateHz : 1f";
             Check(!scheduledPublish.Contains(oldCountdownFallback),
-                "72C-5: FoxRun no longer resets countdown timers from elapsed frames");
+                "72C-5: Terun no longer resets countdown timers from elapsed frames");
         }
 
         private static int SimulatePublishes(float rateHz, double frameHz, double seconds, bool nonPositivePublishesEveryFrame)

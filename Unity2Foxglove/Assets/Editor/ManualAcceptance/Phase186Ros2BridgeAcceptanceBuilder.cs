@@ -170,7 +170,7 @@ namespace Unity2Foxglove
             var serialized = new SerializedObject(manager);
             var publishIds = RequireProperty(
                 serialized,
-                "_foxRunPublishTransportIds");
+                "_terunPublishTransportIds");
             var fanout = string.Equals(
                 caseId,
                 "fanout-fairness-health",
@@ -186,9 +186,9 @@ namespace Unity2Foxglove
                 publishIds.GetArrayElementAtIndex(2).stringValue =
                     Ros2BridgeTransportProvider.ProviderId;
             }
-            RequireProperty(serialized, "_foxRunSubscribeTransportId")
+            RequireProperty(serialized, "_terunSubscribeTransportId")
                 .stringValue = Ros2BridgeTransportProvider.ProviderId;
-            RequireProperty(serialized, "_enableFoxRunInbound").boolValue = true;
+            RequireProperty(serialized, "_enableTerunInbound").boolValue = true;
             RequireProperty(serialized, "_startOnEnable").boolValue = true;
             RequireProperty(serialized, "_port").intValue = foxglovePort;
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -206,7 +206,7 @@ namespace Unity2Foxglove
                 return;
             }
             var type = Type.GetType(
-                "Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2TransportProvider, "
+                "Unity2Foxglove.Ros2ForUnity.Native.TerunRos2TransportProvider, "
                 + "Unity2Foxglove.Ros2ForUnity.Native",
                 throwOnError: false);
             if (type == null || !typeof(Component).IsAssignableFrom(type))
@@ -240,18 +240,18 @@ namespace Unity2Foxglove
             var serialized = new SerializedObject(manager);
             var publishIds = RequireProperty(
                 serialized,
-                "_foxRunPublishTransportIds");
+                "_terunPublishTransportIds");
             if (publishIds.arraySize != 1
                 || !string.Equals(
                     publishIds.GetArrayElementAtIndex(0).stringValue,
                     Ros2BridgeTransportProvider.ProviderId,
                     StringComparison.Ordinal)
                 || !string.Equals(
-                    RequireProperty(serialized, "_foxRunSubscribeTransportId")
+                    RequireProperty(serialized, "_terunSubscribeTransportId")
                         .stringValue,
                     Ros2BridgeTransportProvider.ProviderId,
                     StringComparison.Ordinal)
-                || !RequireProperty(serialized, "_enableFoxRunInbound").boolValue)
+                || !RequireProperty(serialized, "_enableTerunInbound").boolValue)
             {
                 throw new InvalidDataException(
                     "Phase186 Manager Provider selection differs from authority.");

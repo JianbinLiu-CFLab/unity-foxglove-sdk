@@ -39,11 +39,11 @@ namespace Unity2Foxglove.Tests.PlayMode
             var inherited = new OrdinaryDemandFixtureProvider(hasMapper: false);
             var explicitMapper = new OrdinaryDemandFixtureProvider(
                 hasMapper: true, "tests.ordinary-demand.explicit");
-            Assert.That(manager.RegisterFoxRunTransportProvider(inherited),
-                Is.EqualTo(FoxRunTransportRegistrationResult.Added));
-            Assert.That(manager.RegisterFoxRunTransportProvider(explicitMapper),
-                Is.EqualTo(FoxRunTransportRegistrationResult.Added));
-            manager.ConfigureFoxRunTransports(new[] { inherited.Id.Value },
+            Assert.That(manager.RegisterTerunTransportProvider(inherited),
+                Is.EqualTo(TerunTransportRegistrationResult.Added));
+            Assert.That(manager.RegisterTerunTransportProvider(explicitMapper),
+                Is.EqualTo(TerunTransportRegistrationResult.Added));
+            manager.ConfigureTerunTransports(new[] { inherited.Id.Value },
                 subscriptionsEnabled: false, subscribeTransportId: null);
             _contractObject = new GameObject(nameof(ExplicitPublishTransportSource));
             _contractObject.AddComponent<ExplicitPublishTransportSource>().TransportId =
@@ -52,14 +52,14 @@ namespace Unity2Foxglove.Tests.PlayMode
             _managerObject.SetActive(true);
             yield return null;
 
-            var session = manager.ActiveFoxRunTransportSession;
+            var session = manager.ActiveTerunTransportSession;
             Assert.That(session, Is.Not.Null);
             Assert.That(session.PublishTransportIds,
                 Is.EquivalentTo(new[] { inherited.Id, explicitMapper.Id }));
-            Assert.That(explicitMapper.Captured is IFoxRunOrdinaryPayloadMapper, Is.True);
-            var request = new FoxRunOrdinaryPayloadRequest(
+            Assert.That(explicitMapper.Captured is ITerunOrdinaryPayloadMapper, Is.True);
+            var request = new TerunOrdinaryPayloadRequest(
                 "tests.ordinary-demand.publisher", "/tests/ordinary-demand", typeof(int).FullName,
-                1, 1UL, 0UL, FoxRunDeliveryPolicy.ProviderDefault);
+                1, 1UL, 0UL, TerunDeliveryPolicy.ProviderDefault);
             Assert.That(manager.PublishOrdinaryTransports(in request).Matched, Is.Zero);
             Assert.That(manager.HasOrdinaryTransportDemand, Is.False,
                 "A scene-explicit mapper must not create demand that inherited ordinary fan-out never serves.");
@@ -69,22 +69,22 @@ namespace Unity2Foxglove.Tests.PlayMode
         public IEnumerator ReconfiguringDuringCaptureKeepsTheFrozenInheritedSelection()
         {
             var manager = CreateStoppedManager();
-            var next = new FoxRunTransportId("tests.ordinary-demand.next");
+            var next = new TerunTransportId("tests.ordinary-demand.next");
             var provider = new OrdinaryDemandFixtureProvider(hasMapper: true,
-                onCapture: () => manager.ConfigureFoxRunTransports(new[] { next.Value },
+                onCapture: () => manager.ConfigureTerunTransports(new[] { next.Value },
                     subscriptionsEnabled: false, subscribeTransportId: null));
-            Assert.That(manager.RegisterFoxRunTransportProvider(provider),
-                Is.EqualTo(FoxRunTransportRegistrationResult.Added));
-            manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+            Assert.That(manager.RegisterTerunTransportProvider(provider),
+                Is.EqualTo(TerunTransportRegistrationResult.Added));
+            manager.ConfigureTerunTransports(new[] { provider.Id.Value },
                 subscriptionsEnabled: false, subscribeTransportId: null);
 
             _managerObject.SetActive(true);
             yield return null;
 
-            var session = manager.ActiveFoxRunTransportSession;
+            var session = manager.ActiveTerunTransportSession;
             Assert.That(session, Is.Not.Null);
             Assert.That(session.PublishTransportIds, Is.EqualTo(new[] { provider.Id }));
-            Assert.That(manager.ConfiguredFoxRunPublishTransportIds, Is.EqualTo(new[] { next }));
+            Assert.That(manager.ConfiguredTerunPublishTransportIds, Is.EqualTo(new[] { next }));
             Assert.That(manager.HasOrdinaryTransportDemand, Is.True,
                 "Ordinary routing must keep the inherited IDs frozen before Provider capture.");
         }
@@ -113,38 +113,38 @@ namespace Unity2Foxglove.Tests.PlayMode
         {
             var manager = CreateStoppedManager();
             var provider = new OrdinaryDemandFixtureProvider(hasMapper);
-            Assert.That(manager.RegisterFoxRunTransportProvider(provider),
-                Is.EqualTo(FoxRunTransportRegistrationResult.Added));
-            manager.ConfigureFoxRunTransports(new[] { provider.Id.Value },
+            Assert.That(manager.RegisterTerunTransportProvider(provider),
+                Is.EqualTo(TerunTransportRegistrationResult.Added));
+            manager.ConfigureTerunTransports(new[] { provider.Id.Value },
                 subscriptionsEnabled: false, subscribeTransportId: null);
-            Assert.That(manager.ActiveFoxRunTransportSession, Is.Null);
+            Assert.That(manager.ActiveTerunTransportSession, Is.Null);
             Assert.That(manager.HasOrdinaryTransportDemand, Is.False);
 
             _managerObject.SetActive(true);
             yield return null;
 
             Assert.That(manager.IsRunning, Is.False, "This fixture requires a stopped WebSocket server.");
-            Assert.That(manager.LastFoxRunTransportSessionCaptureError, Is.Null);
-            var session = manager.ActiveFoxRunTransportSession;
+            Assert.That(manager.LastTerunTransportSessionCaptureError, Is.Null);
+            var session = manager.ActiveTerunTransportSession;
             Assert.That(session, Is.Not.Null);
             Assert.That(session.PublishTransportIds, Is.EqualTo(new[] { provider.Id }));
             Assert.That(session.PublishTransports, Has.Count.EqualTo(1));
             var captured = provider.Captured;
             Assert.That(captured, Is.Not.Null);
             Assert.That(session.PublishTransports[0], Is.SameAs(captured));
-            Assert.That(captured is IFoxRunOrdinaryPayloadMapper, Is.EqualTo(hasMapper));
+            Assert.That(captured is ITerunOrdinaryPayloadMapper, Is.EqualTo(hasMapper));
             Assert.That(captured.IsDisposed, Is.False);
             Assert.That(manager.HasOrdinaryTransportDemand, Is.EqualTo(hasMapper),
                 "Ordinary transport demand must reflect the captured publish session while WebSocket is stopped.");
 
             manager.enabled = false;
 
-            Assert.That(manager.ActiveFoxRunTransportSession, Is.Null);
+            Assert.That(manager.ActiveTerunTransportSession, Is.Null);
             Assert.That(manager.HasOrdinaryTransportDemand, Is.False);
             Assert.That(captured.IsDisposed, Is.True);
         }
 
-        private sealed class OrdinaryDemandFixtureProvider : IFoxRunTransportProvider
+        private sealed class OrdinaryDemandFixtureProvider : ITerunTransportProvider
         {
             private readonly bool _hasMapper;
             private readonly Action _onCapture;
@@ -154,16 +154,16 @@ namespace Unity2Foxglove.Tests.PlayMode
             {
                 _hasMapper = hasMapper;
                 _onCapture = onCapture;
-                Id = new FoxRunTransportId(id);
+                Id = new TerunTransportId(id);
             }
 
-            public FoxRunTransportId Id { get; }
-            public FoxRunTransportCapabilities Capabilities => FoxRunTransportCapabilities.Publish;
-            public FoxRunTransportLifecycleState LifecycleState => FoxRunTransportLifecycleState.Available;
+            public TerunTransportId Id { get; }
+            public TerunTransportCapabilities Capabilities => TerunTransportCapabilities.Publish;
+            public TerunTransportLifecycleState LifecycleState => TerunTransportLifecycleState.Available;
             public OrdinaryDemandFixtureSession Captured { get; private set; }
 
-            bool IFoxRunTransportProvider.TryCaptureSession(
-                ulong generation, out IFoxRunTransportSession session, out string reason)
+            bool ITerunTransportProvider.TryCaptureSession(
+                ulong generation, out ITerunTransportSession session, out string reason)
             {
                 _onCapture?.Invoke();
                 Captured = _hasMapper
@@ -175,39 +175,39 @@ namespace Unity2Foxglove.Tests.PlayMode
             }
         }
 
-        private class OrdinaryDemandFixtureSession : IFoxRunTransportSession
+        private class OrdinaryDemandFixtureSession : ITerunTransportSession
         {
-            public OrdinaryDemandFixtureSession(FoxRunTransportId id, ulong generation)
+            public OrdinaryDemandFixtureSession(TerunTransportId id, ulong generation)
             {
                 Id = id;
                 Generation = generation;
             }
 
-            public FoxRunTransportId Id { get; }
-            public FoxRunTransportCapabilities Capabilities => FoxRunTransportCapabilities.Publish;
+            public TerunTransportId Id { get; }
+            public TerunTransportCapabilities Capabilities => TerunTransportCapabilities.Publish;
             public ulong Generation { get; }
             public bool IsDisposed { get; private set; }
 
-            FoxRunTransportPublishResult IFoxRunTransportSession.Publish(in FoxRunTransportPublishRoute route)
+            TerunTransportPublishResult ITerunTransportSession.Publish(in TerunTransportPublishRoute route)
                 => throw new NotSupportedException();
 
-            FoxRunTransportSubscribeResult IFoxRunTransportSession.Subscribe(in FoxRunTransportSubscribeRoute route)
+            TerunTransportSubscribeResult ITerunTransportSession.Subscribe(in TerunTransportSubscribeRoute route)
                 => throw new NotSupportedException();
 
             void IDisposable.Dispose() => IsDisposed = true;
         }
 
-        private sealed class OrdinaryDemandFixtureMapperSession : OrdinaryDemandFixtureSession, IFoxRunOrdinaryPayloadMapper
+        private sealed class OrdinaryDemandFixtureMapperSession : OrdinaryDemandFixtureSession, ITerunOrdinaryPayloadMapper
         {
-            public OrdinaryDemandFixtureMapperSession(FoxRunTransportId id, ulong generation)
+            public OrdinaryDemandFixtureMapperSession(TerunTransportId id, ulong generation)
                 : base(id, generation)
             {
             }
 
-            string IFoxRunOrdinaryPayloadMapper.StableMapperId => Id.Value;
+            string ITerunOrdinaryPayloadMapper.StableMapperId => Id.Value;
 
-            bool IFoxRunOrdinaryPayloadMapper.TryMap(in FoxRunOrdinaryPayloadRequest request,
-                out FoxRunOrdinaryPayloadContribution contribution, out string reason)
+            bool ITerunOrdinaryPayloadMapper.TryMap(in TerunOrdinaryPayloadRequest request,
+                out TerunOrdinaryPayloadContribution contribution, out string reason)
                 => throw new NotSupportedException();
         }
     }

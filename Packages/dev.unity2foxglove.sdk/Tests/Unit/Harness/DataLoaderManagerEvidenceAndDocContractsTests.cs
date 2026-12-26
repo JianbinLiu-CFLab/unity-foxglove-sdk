@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var diagRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.Diagnostics.cs");
             foreach (var mName in new[]
             {
-                "AddSequentialFallbackProblems", "AddSchemaReferenceProblems", "AddFoxRunSchemaMetadataProblems"
+                "AddSequentialFallbackProblems", "AddSchemaReferenceProblems", "AddTerunSchemaMetadataProblems"
             })
             {
                 var diagMethod = diagRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -227,7 +227,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(pathsRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Any(m => m.Identifier.ValueText == "IsSameOrChildPath"));
 
-            var buildRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
+            var buildRoot = DlMgrParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
             Assert.True(buildRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "RemoveStaleLinkXml"
                     && inv.ArgumentList.Arguments.Count == 1
@@ -241,8 +241,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var writerRel in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs",
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs"
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs"
             })
             {
                 var wRoot = DlMgrParse(writerRel);

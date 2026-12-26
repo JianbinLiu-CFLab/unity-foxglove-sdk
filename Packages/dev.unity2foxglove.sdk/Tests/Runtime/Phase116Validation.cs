@@ -23,8 +23,8 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private const string CurrentHash = "1111111111111111111111111111111111111111111111111111111111111111";
         private const string MismatchedHash = "2222222222222222222222222222222222222222222222222222222222222222";
-        private const string CurrentFoxRunHash = "3333333333333333333333333333333333333333333333333333333333333333";
-        private const string MismatchedFoxRunHash = "4444444444444444444444444444444444444444444444444444444444444444";
+        private const string CurrentTerunHash = "3333333333333333333333333333333333333333333333333333333333333333";
+        private const string MismatchedTerunHash = "4444444444444444444444444444444444444444444444444444444444444444";
         private static readonly Dictionary<string, MethodInfo> MethodCache = new Dictionary<string, MethodInfo>(StringComparer.Ordinal);
         private static readonly Dictionary<string, MemberInfo> MemberCache = new Dictionary<string, MemberInfo>(StringComparer.Ordinal);
         private static int _passed;
@@ -151,46 +151,46 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySchemaGovernanceDiagnostics()
         {
-            FoxRunSchemaInfoRegistry.ClearForTests();
-            FoxRunSchemaInfoRegistry.RegisterGenerated(CreateSchemaInfo(CurrentHash));
+            TerunSchemaInfoRegistry.ClearForTests();
+            TerunSchemaInfoRegistry.RegisterGenerated(CreateSchemaInfo(CurrentHash));
             try
             {
-                FoxRunSchemaMcapMetadata.TryCreateJson(CreateSchemaInfo(CurrentHash), out var matchingJson);
-                FoxRunSchemaMcapMetadata.TryCreateJson(CreateSchemaInfo(MismatchedHash), out var mismatchedJson);
+                TerunSchemaMcapMetadata.TryCreateJson(CreateSchemaInfo(CurrentHash), out var matchingJson);
+                TerunSchemaMcapMetadata.TryCreateJson(CreateSchemaInfo(MismatchedHash), out var mismatchedJson);
 
                 using (var matching = CreateFixture(matchingJson))
                 using (var loader = (IDisposable)CreateLoader(matching))
                 {
                     var problems = Problems(Invoke(loader, "Initialize"));
-                    Check(problems.Any(p => StringMember(p, "Code") == "FoxRunSchemaMetadataMatch"),
-                        "116-E1: matching FoxRun metadata is surfaced as an info diagnostic");
+                    Check(problems.Any(p => StringMember(p, "Code") == "TerunSchemaMetadataMatch"),
+                        "116-E1: matching Terun metadata is surfaced as an info diagnostic");
                 }
 
-                FoxRunSchemaMcapMetadata.TryCreateJson(
-                    CreateSchemaInfo(CurrentHash, MismatchedFoxRunHash),
-                    out var sameGlobalDifferentFoxRunJson);
-                using (var sameGlobalDifferentFoxRun = CreateFixture(sameGlobalDifferentFoxRunJson))
-                using (var loader = (IDisposable)CreateLoader(sameGlobalDifferentFoxRun))
+                TerunSchemaMcapMetadata.TryCreateJson(
+                    CreateSchemaInfo(CurrentHash, MismatchedTerunHash),
+                    out var sameGlobalDifferentTerunJson);
+                using (var sameGlobalDifferentTerun = CreateFixture(sameGlobalDifferentTerunJson))
+                using (var loader = (IDisposable)CreateLoader(sameGlobalDifferentTerun))
                 {
                     var problems = Problems(Invoke(loader, "Initialize"));
-                    Check(problems.Any(p => StringMember(p, "Code") == "FoxRunSchemaMetadataMatch"),
-                        "116-E1b: schema governance compares global hash rather than FoxRun section hash");
+                    Check(problems.Any(p => StringMember(p, "Code") == "TerunSchemaMetadataMatch"),
+                        "116-E1b: schema governance compares global hash rather than Terun section hash");
                 }
 
-                using (var missing = CreateFixture(includeFoxRunMetadata: false))
+                using (var missing = CreateFixture(includeTerunMetadata: false))
                 using (var loader = (IDisposable)CreateLoader(missing))
                 {
                     var problems = Problems(Invoke(loader, "Initialize"));
-                    Check(problems.Any(p => StringMember(p, "Code") == "FoxRunSchemaMetadataMissing"),
-                        "116-E2: missing FoxRun metadata initializes with a diagnostic");
+                    Check(problems.Any(p => StringMember(p, "Code") == "TerunSchemaMetadataMissing"),
+                        "116-E2: missing Terun metadata initializes with a diagnostic");
                 }
 
                 using (var malformed = CreateFixture("{not-json}"))
                 using (var loader = (IDisposable)CreateLoader(malformed))
                 {
                     var problems = Problems(Invoke(loader, "Initialize"));
-                    Check(problems.Any(p => StringMember(p, "Code") == "FoxRunSchemaMetadataMalformed"),
-                        "116-E3: malformed FoxRun metadata initializes with a warning diagnostic");
+                    Check(problems.Any(p => StringMember(p, "Code") == "TerunSchemaMetadataMalformed"),
+                        "116-E3: malformed Terun metadata initializes with a warning diagnostic");
                 }
 
                 using (var mismatch = CreateFixture(mismatchedJson))
@@ -198,16 +198,16 @@ namespace Unity.FoxgloveSDK.Tests
                 {
                     var problems = Problems(Invoke(loader, "Initialize"));
                     Check(problems.Any(p =>
-                              StringMember(p, "Code") == "FoxRunSchemaMetadataMismatch"
+                              StringMember(p, "Code") == "TerunSchemaMetadataMismatch"
                               && StringMember(p, "Severity") == "Error"),
-                        "116-E4: confirmed FoxRun mismatch is diagnostic-only but high severity");
+                        "116-E4: confirmed Terun mismatch is diagnostic-only but high severity");
                     Check(InvokeMessages(loader, "CreateIterator", New("Unity.FoxgloveSDK.IO.McapDataLoaderQuery")).Count > 0,
-                        "116-E5: DataLoader continues raw local iteration after FoxRun mismatch");
+                        "116-E5: DataLoader continues raw local iteration after Terun mismatch");
                 }
             }
             finally
             {
-                FoxRunSchemaInfoRegistry.ClearForTests();
+                TerunSchemaInfoRegistry.ClearForTests();
             }
         }
 
@@ -243,10 +243,10 @@ namespace Unity.FoxgloveSDK.Tests
                 "116-G4: Chinese MCAP docs describe local DataLoader v1");
         }
 
-        private static MemoryStream CreateFixture(string foxRunMetadataJson = null, bool includeFoxRunMetadata = true)
+        private static MemoryStream CreateFixture(string terunMetadataJson = null, bool includeTerunMetadata = true)
         {
-            if (includeFoxRunMetadata && foxRunMetadataJson == null)
-                FoxRunSchemaMcapMetadata.TryCreateJson(CreateSchemaInfo(CurrentHash), out foxRunMetadataJson);
+            if (includeTerunMetadata && terunMetadataJson == null)
+                TerunSchemaMcapMetadata.TryCreateJson(CreateSchemaInfo(CurrentHash), out terunMetadataJson);
 
             var ms = new MemoryStream();
             using (var recorder = new McapRecorder(ms, leaveOpen: true))
@@ -264,8 +264,8 @@ namespace Unity.FoxgloveSDK.Tests
                 recorder.WriteMessage(3, 80, Encoding.UTF8.GetBytes("{\"tie\":\"80a\"}"));
                 recorder.WriteMessage(3, 80, Encoding.UTF8.GetBytes("{\"tie\":\"80b\"}"));
                 recorder.AddAttachment("phase116.txt", "text/plain", Encoding.UTF8.GetBytes("phase116"), 75);
-                if (includeFoxRunMetadata)
-                    recorder.WriteMetadata(FoxRunSchemaMcapMetadata.MetadataName, foxRunMetadataJson);
+                if (includeTerunMetadata)
+                    recorder.WriteMetadata(TerunSchemaMcapMetadata.MetadataName, terunMetadataJson);
                 recorder.Close();
             }
 
@@ -273,17 +273,17 @@ namespace Unity.FoxgloveSDK.Tests
             return ms;
         }
 
-        private static FoxRunSchemaManifestInfo CreateSchemaInfo(
+        private static TerunSchemaManifestInfo CreateSchemaInfo(
             string globalHash,
-            string foxRunHash = CurrentFoxRunHash)
-            => new FoxRunSchemaManifestInfo(
+            string terunHash = CurrentTerunHash)
+            => new TerunSchemaManifestInfo(
                 1,
                 "dev.unity2foxglove.sdk",
                 "Phase116Fixture",
                 1,
                 globalHash,
-                foxRunHash,
-                new List<FoxRunSchemaTypeInfo>());
+                terunHash,
+                new List<TerunSchemaTypeInfo>());
 
         private static object CreateLoader(Stream stream)
         {

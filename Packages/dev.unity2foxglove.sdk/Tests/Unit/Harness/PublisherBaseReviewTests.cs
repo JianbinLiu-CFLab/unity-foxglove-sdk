@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "protected void Publish(object message, ulong logTimeNs, PublisherEncodingResolution resolution)",
                 "protected void PublishProto(byte[] payload, ulong logTimeNs, PublisherEncodingResolution resolution)",
                 "protected void PublishMsgPack(byte[] payload, ulong logTimeNs, PublisherEncodingResolution resolution)",
-                "protected FoxRunOrdinaryTransportFanoutResult PublishOrdinaryTransport("
+                "protected TerunOrdinaryTransportFanoutResult PublishOrdinaryTransport("
             };
 
             foreach (var signature in guardedMethods)

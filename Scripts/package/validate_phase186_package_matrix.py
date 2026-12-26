@@ -340,13 +340,13 @@ def validate_boundaries() -> list[str]:
         ),
         (
             r2fu,
-            "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll",
-            "FoxRunR2fuSourceGenerator.csproj",
+            "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
+            "TerunR2fuSourceGenerator.csproj",
         ),
         (
             bridge,
-            "Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator.dll",
-            "FoxRunBridgeSourceGenerator.csproj",
+            "Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll",
+            "TerunBridgeSourceGenerator.csproj",
         ),
     )
     analyzer_meta_guids: dict[str, str] = {}

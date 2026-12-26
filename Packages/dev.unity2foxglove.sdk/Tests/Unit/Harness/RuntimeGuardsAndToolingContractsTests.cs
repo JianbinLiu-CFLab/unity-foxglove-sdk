@@ -63,7 +63,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(adapterTestsRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "TestSources.Text"));
 
-            var authRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInboundAuthorization.cs");
+            var authRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInboundAuthorization.cs");
             Assert.True(authRoot.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
                 m.Identifier.ValueText == "IsRemoteInboundPolicyMet"
                 && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword))
@@ -74,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(inboundRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
                 inv.Expression is MemberAccessExpressionSyntax ma
                 && ma.Expression is IdentifierNameSyntax id
-                && id.Identifier.ValueText == "FoxRunInboundAuthorization"
+                && id.Identifier.ValueText == "TerunInboundAuthorization"
                 && ma.Name.Identifier.ValueText == "IsRemoteInboundPolicyMet"));
         }
 

@@ -29,13 +29,13 @@ namespace Unity.FoxgloveSDK.Tests
                 .OfType<PropertyDeclarationSyntax>()
                 .Single(property =>
                     property.Identifier.ValueText
-                    == "ConfiguredFoxRunPublishTransportIds")
+                    == "ConfiguredTerunPublishTransportIds")
                 .ToFullString();
             var subscribeProperty = root.DescendantNodes()
                 .OfType<PropertyDeclarationSyntax>()
                 .Single(property =>
                     property.Identifier.ValueText
-                    == "ConfiguredFoxRunSubscribeTransportId")
+                    == "ConfiguredTerunSubscribeTransportId")
                 .ToFullString();
             Check(!publishProperty.Contains(
                       "FoxgloveWebSocketTransport.Id",

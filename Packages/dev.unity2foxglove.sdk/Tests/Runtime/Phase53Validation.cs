@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 53 FoxRun explicit trigger telemetry validation.
+// Purpose: Phase 53 Terun explicit trigger telemetry validation.
 
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.Util;
@@ -28,7 +29,7 @@ namespace Unity.FoxgloveSDK.Tests
         public static void Validate()
         {
             Console.WriteLine();
-            Console.WriteLine("=== Phase 53: FoxRun Triggered Event Telemetry ===");
+            Console.WriteLine("=== Phase 53: Terun Triggered Event Telemetry ===");
             _passed = 0;
             SourceCache.Clear();
             CachedRepoRoot = null;
@@ -45,19 +46,19 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTriggerModeContract()
         {
-            Check((int)FoxRunPolicy.Trigger == 4,
+            Check((int)TerunPolicy.Trigger == 4,
                 "53A-1: Trigger enum value is stable at 4");
 
-            var shouldPublish = FoxRunUpdatePolicy.ShouldPublish(
-                FoxRunPolicy.Trigger, 10, false, true, 0, 0);
+            var shouldPublish = TerunUpdatePolicy.ShouldPublish(
+                TerunPolicy.Trigger, 10, false, true, 0, 0);
             Check(!shouldPublish,
                 "53A-2: Trigger never publishes from scheduled policy ticks");
 
-            Check(FoxRunUpdatePolicy.ShouldPublish(FoxRunPolicy.FixedRate, 10, true, false, 8, 0),
+            Check(TerunUpdatePolicy.ShouldPublish(TerunPolicy.FixedRate, 10, true, false, 8, 0),
                 "53A-3a: FixedRate behavior remains unchanged");
-            Check(!FoxRunUpdatePolicy.ShouldPublish(FoxRunPolicy.Change, 10, true, false, 8, 0),
+            Check(!TerunUpdatePolicy.ShouldPublish(TerunPolicy.Change, 10, true, false, 8, 0),
                 "53A-3b: Change unchanged values still skip");
-            Check(FoxRunUpdatePolicy.ShouldPublish(FoxRunPolicy.Change, 15, true, false, 10, 5),
+            Check(TerunUpdatePolicy.ShouldPublish(TerunPolicy.Change, 15, true, false, 10, 5),
                 "53A-3c: Change with an explicit heartbeat still publishes");
         }
 
@@ -66,12 +67,12 @@ namespace Unity.FoxgloveSDK.Tests
             var emitted = FoxgloveSourceEmitter.EmitClass("", "TriggerSource", new[]
             {
                 new FoxgloveSourceEmitter.TopicMember("_state", "System.String", "/events/state", 10f, "",
-                    (int)FoxRunPolicy.Trigger, 0f)
+                    (int)TerunPolicy.Trigger, 0f)
             });
 
-            Check(emitted.Contains("public bool FoxRun_Publish_state()"),
+            Check(emitted.Contains("public bool Terun_Publish_state()"),
                 "53B-1: emitter includes member publish method for Trigger field");
-            Check(emitted.Contains("public bool FoxRun_PublishAll()"),
+            Check(emitted.Contains("public bool Terun_PublishAll()"),
                 "53B-2: emitter includes PublishAll when any trigger topic exists");
             Check(emitted.Contains("FoxgloveLogHub.Trigger(this, 0)"),
                 "53B-3: generated trigger method calls FoxgloveLogHub.Trigger");
@@ -84,10 +85,10 @@ namespace Unity.FoxgloveSDK.Tests
             var emitted = FoxgloveSourceEmitter.EmitClass("", "TimerOnlySource", new[]
             {
                 new FoxgloveSourceEmitter.TopicMember("_value", "System.Int32", "/debug/value", 10f, "",
-                    (int)FoxRunPolicy.Change, 0f)
+                    (int)TerunPolicy.Change, 0f)
             });
 
-            Check(!emitted.Contains("FoxRun_Publish_value") && !emitted.Contains("FoxRun_PublishAll"),
+            Check(!emitted.Contains("Terun_Publish_value") && !emitted.Contains("Terun_PublishAll"),
                 "53B-5: emitter does not generate explicit publish methods for timer-only members");
             Check(!emitted.Contains("FoxgloveLogHub.Trigger"),
                 "53B-6: timer-only generated source does not route through trigger API");
@@ -98,14 +99,14 @@ namespace Unity.FoxgloveSDK.Tests
             var emitted = FoxgloveSourceEmitter.EmitClass("", "MultiTriggerSource", new[]
             {
                 new FoxgloveSourceEmitter.TopicMember("_event", "System.Int32", "/events/a", 10f, "",
-                    (int)FoxRunPolicy.Trigger, 0f),
+                    (int)TerunPolicy.Trigger, 0f),
                 new FoxgloveSourceEmitter.TopicMember("_event", "System.Int32", "/events/b", 10f, "",
-                    (int)FoxRunPolicy.Trigger, 0f),
+                    (int)TerunPolicy.Trigger, 0f),
                 new FoxgloveSourceEmitter.TopicMember("_event", "System.Int32", "/debug/timer", 10f, "",
-                    (int)FoxRunPolicy.FixedRate, 0f)
+                    (int)TerunPolicy.FixedRate, 0f)
             });
 
-            var body = PhaseValidationSourceHelpers.SourceMethod(emitted, "FoxRun_Publish_event");
+            var body = PhaseValidationSourceHelpers.SourceMethod(emitted, "Terun_Publish_event");
             Check(body.Contains("FoxgloveLogHub.Trigger(this, 1)") && body.Contains("FoxgloveLogHub.Trigger(this, 2)"),
                 "53B-7: same member trigger method calls every trigger topic index after ordinal topic ordering");
             Check(!body.Contains("FoxgloveLogHub.Trigger(this, 0)"),
@@ -117,26 +118,26 @@ namespace Unity.FoxgloveSDK.Tests
             var emitted = FoxgloveSourceEmitter.EmitClass("", "MixedTriggerSource", new[]
             {
                 new FoxgloveSourceEmitter.TopicMember("_event", "System.String", "/events/mixed", 10f, "",
-                    (int)FoxRunPolicy.Trigger, 0f),
+                    (int)TerunPolicy.Trigger, 0f),
                 new FoxgloveSourceEmitter.TopicMember("_counter", "System.Int32", "/events/mixed", 10f, "",
-                    (int)FoxRunPolicy.Change, 0f)
+                    (int)TerunPolicy.Change, 0f)
             });
 
-            Check(emitted.Contains("FoxRunPolicy.Trigger"),
+            Check(emitted.Contains("TerunPolicy.Trigger"),
                 "53C-1: mixed topic with any trigger member reports Trigger topic metadata");
             Check(emitted.Contains("case 0: return false;"),
                 "53C-2: mixed trigger topic is skipped by scheduled policy path");
-            Check(emitted.Contains("public bool FoxRun_Publish_event()"),
+            Check(emitted.Contains("public bool Terun_Publish_event()"),
                 "53C-3: trigger member in mixed topic gets a member publish method");
-            Check(!emitted.Contains("FoxRun_Publish_counter()"),
+            Check(!emitted.Contains("Terun_Publish_counter()"),
                 "53C-4: timer-only member in mixed topic does not get an explicit publish method");
         }
 
         private static void VerifyTriggerApiSourceContract()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var trigger = PhaseValidationSourceHelpers.SourceMethod(source, "Trigger");
-            // 53D-1 and 53D-3..53D-5 source checks migrated to FoxRunInboundHubAndPublishingContractsTests.
+            // 53D-1 and 53D-3..53D-5 source checks migrated to TerunInboundHubAndPublishingContractsTests.
             Check(!trigger.Contains("StartServer", StringComparison.Ordinal)
                   && !trigger.Contains("Start(", StringComparison.Ordinal),
                 "53D-6: trigger API does not start or create manager lifecycle");

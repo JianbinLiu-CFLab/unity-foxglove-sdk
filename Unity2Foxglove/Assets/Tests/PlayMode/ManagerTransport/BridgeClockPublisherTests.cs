@@ -208,7 +208,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             Set(provider, "_port", sidecar.Port);
             Set(provider, "_reconnectIntervalMs", 100);
             Set(provider, "_sendTimeoutMs", 10000);
-            manager.ConfigureFoxRunTransports(new[] { publishTransport },
+            manager.ConfigureTerunTransports(new[] { publishTransport },
                 subscriptionsEnabled: false, subscribeTransportId: null);
             host.SetActive(true);
             return manager;

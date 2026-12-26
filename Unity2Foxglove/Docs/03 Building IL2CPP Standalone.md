@@ -8,11 +8,11 @@ Use this guide to build the demo project as an IL2CPP Player and verify Player-o
 
 ## 2. Application
 
-Use the default sample scene to check standalone connectivity, camera output and FoxRun telemetry from Foxglove Desktop.
+Use the default sample scene to check standalone connectivity, camera output and Terun telemetry from Foxglove Desktop.
 
 ## 3. Why IL2CPP builds matter
 
-IL2CPP compiles the demo ahead of time. The FoxRun prebuild step prepares generated C# and linker metadata. Connecting Foxglove Desktop to the resulting Player lets you check whether telemetry still arrives after compilation and managed stripping.
+IL2CPP compiles the demo ahead of time. The Terun prebuild step prepares generated C# and linker metadata. Connecting Foxglove Desktop to the resulting Player lets you check whether telemetry still arrives after compilation and managed stripping.
 
 ## 4. Prerequisites
 
@@ -100,7 +100,7 @@ Keep the executable and its accompanying Unity data and runtime files together w
 
 ## 8. Verifying the build log
 
-Open the Unity build log at the printed `Log:` path. `[FoxgloveBuild] Starting` identifies the Player build. `[FoxrunBuildPreprocess] Generating FoxRun source files...` marks the start of the FoxRun prebuild step. Check any subsequent generation or compile errors, then look for `Build succeeded:` and the actual Player path. Verify FoxRun output in the running Player as described below.
+Open the Unity build log at the printed `Log:` path. `[FoxgloveBuild] Starting` identifies the Player build. `[TerunBuildPreprocess] Generating Terun source files...` marks the start of the Terun prebuild step. Check any subsequent generation or compile errors, then look for `Build succeeded:` and the actual Player path. Verify Terun output in the running Player as described below.
 
 ## 9. Running the IL2CPP Player
 
@@ -128,7 +128,7 @@ It is recommended to record the following information for traceability:
 | Foxglove Desktop version | (e.g., 2.20.0) |
 | Build log | Log from this build (the CLI prints its path) |
 | Build result | Pass / Fail / Not run |
-| FoxRun `/debug/*` topics | Pass / Fail / Not run |
+| Terun `/debug/*` topics | Pass / Fail / Not run |
 | Manual acceptance items | Record the result of each check and mark those skipped as Not run |
 
 ## 12. Cross-platform notes
@@ -150,7 +150,7 @@ Unity executable was not found. Pass --unity or set UNITY_EXE/UNITY_PATH.
 
 Install the target platform's IL2CPP Build Support module for the Editor version used by the build.
 
-### 13.3 Missing FoxRun prebuild output
+### 13.3 Missing Terun prebuild output
 
 Read the full Unity build log for preprocessing or compilation errors. After a successful build, launch that Player and subscribe to `/debug/position` and `/debug/health` in turn. Receiving fresh samples verifies the generated telemetry in that build.
 

@@ -35,18 +35,18 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../../Runtime/Components/Attributes/*.cs" />
-    <Compile Include="../../Runtime/Components/FoxService/FoxgloveGeneratedServiceDescriptor.cs" />
-    <Compile Include="../../Runtime/Components/FoxService/IFoxgloveServiceSource.cs" />
-    <Compile Include="../../Runtime/Components/FoxRun/FoxRun*.cs" />
-    <Compile Include="../../Runtime/Components/FoxRun/Decomposed/FoxRunInputRouter/*.cs" />
-    <Compile Include="../../Runtime/Components/FoxRun/IFoxRun*.cs" />
-    <Compile Include="../../Runtime/Components/FoxRun/OldRecordings/*.cs" />
-    <Compile Include="../../Runtime/Components/FoxRun/Transport/*.cs" />
-    <Compile Include="../../Runtime/Components/FoxRun/FoxgloveLogHub.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="../../Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/*.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="../../Runtime/Components/FoxRun/IFoxgloveLogConditionSource.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="../../Runtime/Components/FoxRun/FoxTopic*.cs" />
-    <Compile Include="../../Runtime/Components/FoxRun/IFoxTopic*.cs" />
+    <Compile Include="../../Runtime/Components/TerunService/FoxgloveGeneratedServiceDescriptor.cs" />
+    <Compile Include="../../Runtime/Components/TerunService/IFoxgloveServiceSource.cs" />
+    <Compile Include="../../Runtime/Components/Terun/Terun*.cs" />
+    <Compile Include="../../Runtime/Components/Terun/Decomposed/TerunInputRouter/*.cs" />
+    <Compile Include="../../Runtime/Components/Terun/ITerun*.cs" />
+    <Compile Include="../../Runtime/Components/Terun/OldRecordings/*.cs" />
+    <Compile Include="../../Runtime/Components/Terun/Transport/*.cs" />
+    <Compile Include="../../Runtime/Components/Terun/FoxgloveLogHub.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../../Runtime/Components/Terun/Decomposed/FoxgloveLogHub/*.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../../Runtime/Components/Terun/IFoxgloveLogConditionSource.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../../Runtime/Components/Terun/FoxTopic*.cs" />
+    <Compile Include="../../Runtime/Components/Terun/IFoxTopic*.cs" />
     <Compile Include="../../Runtime/Components/Publishing/FoxglovePublisherEncoding.cs" />
     <Compile Include="../../Runtime/Components/Publishing/FoxglovePublisherRate.cs" />
     <Compile Include="../../Runtime/Components/Publishing/MessagePack/**/*.cs" />
@@ -72,10 +72,10 @@
     <Compile Include="../../Runtime/Schemas/Proto/**/*.cs" Exclude="../../Runtime/Schemas/Proto/**/*Publisher.cs;../../Runtime/Schemas/Proto/**/Channels/**/*.cs;../../Runtime/Schemas/Proto/**/FoxgloveCameraPublisher.*.cs;../../Runtime/Schemas/Proto/**/FoxglovePointCloudPublisher.*.cs;../../Runtime/Schemas/Proto/**/ImuMessageBuilder.cs;../../Runtime/Schemas/Proto/**/PointCloudTransformFrameBuilder.cs;../../Runtime/Schemas/Proto/**/CameraCaptureResources.cs" />
     <Compile Include="../../Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs" />
     <Compile Include="../../Runtime/Utilities/*.cs" />
-    <Compile Include="../../Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs" Link="Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs" />
+    <Compile Include="../../Editor/Terun/TerunReflectionTypeShapeBuilder.cs" Link="Editor/Terun/TerunReflectionTypeShapeBuilder.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Fixtures/FakeTransport.cs" />
-    <Compile Include="Fixtures/FoxRunGenerationModelFixture.cs" />
+    <Compile Include="Fixtures/TerunGenerationModelFixture.cs" />
     <Compile Include="ValidationCategory.cs" />
     <Compile Include="ValidationEvidence.cs" />
     <Compile Include="PhaseValidationCase.cs" />
@@ -84,13 +84,13 @@
     <Compile Include="ComponentMessagePackMcapInspector.cs" />
     <Compile Include="ComponentMessagePackMcapInspectorValidation.cs" />
     <Compile Include="PhaseRos2ForUnityValidationHelpers.cs" />
-    <Compile Include="FoxRunGenerationDescriptorJsonReader.cs" />
+    <Compile Include="TerunGenerationDescriptorJsonReader.cs" />
     <Compile Include="SkeletonValidation.cs" />
     <Compile Include="Phase13Validation.cs" />
     <Compile Include="Phase16Validation.cs" />
     <Compile Include="Phase17Validation.cs" />
     <Compile Include="Phase31Validation.cs" />
-    <Compile Include="FoxRun/SourceGeneratorOutputChecks.cs" />
+    <Compile Include="Terun/SourceGeneratorOutputChecks.cs" />
     <Compile Include="Mcap/RecordingAndIntegrityChecks.cs" />
     <Compile Include="Replay/McapReplayLoadChecks.cs" />
     <Compile Include="Phase32Validation.cs" />
@@ -164,23 +164,23 @@
     <Compile Include="Phase155Validation.cs" />
     <Compile Include="Phase156Validation.cs" />
     <Compile Include="Phase157Validation.cs" />
-    <Compile Include="FoxRunProtobufContractValidation.cs" />
-    <Compile Include="FoxRunDualCodecValidation.cs" />
-    <Compile Include="FoxRunManagerWirePolicyValidation.cs" />
-    <Compile Include="FoxRunSubscribeDataValidation.cs" />
-    <Compile Include="FoxRunWireHardeningValidation.cs" />
-    <Compile Include="FoxRunRos2NativeSubscriptionValidation.cs"
+    <Compile Include="TerunProtobufContractValidation.cs" />
+    <Compile Include="TerunDualCodecValidation.cs" />
+    <Compile Include="TerunManagerWirePolicyValidation.cs" />
+    <Compile Include="TerunSubscribeDataValidation.cs" />
+    <Compile Include="TerunWireHardeningValidation.cs" />
+    <Compile Include="TerunRos2NativeSubscriptionValidation.cs"
              Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="DataTransportInspectorValidation.cs" />
-    <Compile Include="FoxRunCustomRos2InterfaceValidation.cs"
+    <Compile Include="TerunCustomRos2InterfaceValidation.cs"
              Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="FoxRunDeclarationModelValidation.cs" />
-    <Compile Include="FoxRunProfileModelValidation.cs" />
-    <Compile Include="FoxRunMessagePackPublicContractValidation.cs" />
-    <Compile Include="FoxRunMessagePackPublishFanoutValidation.cs" />
-    <Compile Include="FoxRunMessagePackBoundedInputValidation.cs" />
-    <Compile Include="FoxRunMessagePackDuplexToolingValidation.cs" />
-    <Compile Include="FoxRunMessagePackArtifactAcceptanceValidation.cs" />
+    <Compile Include="TerunDeclarationModelValidation.cs" />
+    <Compile Include="TerunProfileModelValidation.cs" />
+    <Compile Include="TerunMessagePackPublicContractValidation.cs" />
+    <Compile Include="TerunMessagePackPublishFanoutValidation.cs" />
+    <Compile Include="TerunMessagePackBoundedInputValidation.cs" />
+    <Compile Include="TerunMessagePackDuplexToolingValidation.cs" />
+    <Compile Include="TerunMessagePackArtifactAcceptanceValidation.cs" />
     <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
     <Compile Include="Phase163_2Validation.cs" />
     <Compile Include="Phase163_3Validation.cs" />
@@ -315,11 +315,11 @@
     <Compile Include="Phase140HValidation.cs" />
     <Compile Include="Phase140H2Validation.cs" />
     <Compile Include="Phase140JValidation.cs" />
-    <Compile Include="FoxRunConditionalPublishGateValidation.cs" />
-    <Compile Include="FoxServiceDeclarativeRpcValidation.cs" />
-    <Compile Include="FoxServiceDtoSerializationAnalyzerValidation.cs" />
-    <Compile Include="FoxServiceEditorSchemaPolishValidation.cs" />
-    <Compile Include="FoxServiceDtoGraphWalkerConvergenceValidation.cs" />
+    <Compile Include="TerunConditionalPublishGateValidation.cs" />
+    <Compile Include="TerunServiceDeclarativeRpcValidation.cs" />
+    <Compile Include="TerunServiceDtoSerializationAnalyzerValidation.cs" />
+    <Compile Include="TerunServiceEditorSchemaPolishValidation.cs" />
+    <Compile Include="TerunServiceDtoGraphWalkerConvergenceValidation.cs" />
     <Compile Include="Phase138PValidation.cs" />
     <Compile Include="Phase138QValidation.cs" />
     <!-- 138S: validate VirtualImu native DDS output contracts. -->
@@ -384,29 +384,29 @@
     <Compile Include="Phase134_33Validation.cs" />
     <Compile Include="Phase134_35Validation.cs" />
     <Compile Include="Phase163_33Validation.cs" />
-    <Compile Include="../../../dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2Route.cs" Link="Ros2ForUnityRuntime/Native/FoxRun/FoxRunRos2Route.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
+    <Compile Include="../../../dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2Route.cs" Link="Ros2ForUnityRuntime/Native/Terun/TerunRos2Route.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
     <Compile Include="../AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Link="AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="../NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs" Link="NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="../NativeCompileStubs/FoxRunCustomRos2InterfaceCompileStubs.cs" Link="NativeCompileStubs/FoxRunCustomRos2InterfaceCompileStubs.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="../NativeCompileStubs/TerunCustomRos2InterfaceCompileStubs.cs" Link="NativeCompileStubs/TerunCustomRos2InterfaceCompileStubs.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="McapRecordReader.cs" />
     <Compile Include="TempMcapHelper.cs" />
     <Compile Include="../../Editor/Shared/FoxgloveSourceEmitter/**/*.cs" LinkBase="Shared/FoxgloveSourceEmitter" />
     <Compile Include="../../Editor/Shared/TypedMessagePack/**/*.cs" LinkBase="Shared/TypedMessagePack" />
-    <Compile Include="../../Editor/Shared/FoxServiceSourceEmitter/**/*.cs" LinkBase="Shared/FoxServiceSourceEmitter" />
-    <Compile Include="../../Editor/Shared/FoxServiceSchema/**/*.cs" LinkBase="Shared/FoxServiceSchema" />
-    <Compile Include="../../Editor/Shared/FoxServiceDtoValidation/**/*.cs" LinkBase="Shared/FoxServiceDtoValidation" />
+    <Compile Include="../../Editor/Shared/TerunServiceSourceEmitter/**/*.cs" LinkBase="Shared/TerunServiceSourceEmitter" />
+    <Compile Include="../../Editor/Shared/TerunServiceSchema/**/*.cs" LinkBase="Shared/TerunServiceSchema" />
+    <Compile Include="../../Editor/Shared/TerunServiceDtoValidation/**/*.cs" LinkBase="Shared/TerunServiceDtoValidation" />
     <Compile Include="../../Editor/SourceGenerators/src/**/*.cs" LinkBase="SourceGenerators" />
-    <Compile Include="../../Editor/Shared/FoxRunManifest/**/*.cs" LinkBase="Shared/FoxRunManifest" />
-    <Compile Include="../../Editor/Shared/FoxRunDescriptor/**/*.cs" LinkBase="Shared/FoxRunDescriptor" />
+    <Compile Include="../../Editor/Shared/TerunManifest/**/*.cs" LinkBase="Shared/TerunManifest" />
+    <Compile Include="../../Editor/Shared/TerunDescriptor/**/*.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="../../Editor/Shared/OpenH264/**/*.cs" LinkBase="Shared/OpenH264" />
     <Compile Include="../../Editor/Shared/Process/**/*.cs" LinkBase="Shared/Process" />
     <Compile Include="../../Editor/Shared/SchemaManifest/**/*.cs" LinkBase="Shared/SchemaManifest" />
-    <Compile Include="../../Editor/FoxRun/FoxrunManifestWriter.cs" Link="Editor/FoxRun/FoxrunManifestWriter.cs" />
-    <Compile Include="../../Editor/FoxRun/FoxRunSchemaInfoWriter.cs" Link="Editor/FoxRun/FoxRunSchemaInfoWriter.cs" />
-    <Compile Include="../../Editor/FoxRun/FoxRunReflectionGenerationModelLowerer.cs" Link="Editor/FoxRun/FoxRunReflectionGenerationModelLowerer.cs" />
-    <Compile Include="../../Editor/FoxRun/FoxServiceDtoReflectionValidator.cs" Link="Editor/FoxRun/FoxServiceDtoReflectionValidator.cs" />
+    <Compile Include="../../Editor/Terun/TerunManifestWriter.cs" Link="Editor/Terun/TerunManifestWriter.cs" />
+    <Compile Include="../../Editor/Terun/TerunSchemaInfoWriter.cs" Link="Editor/Terun/TerunSchemaInfoWriter.cs" />
+    <Compile Include="../../Editor/Terun/TerunReflectionGenerationModelLowerer.cs" Link="Editor/Terun/TerunReflectionGenerationModelLowerer.cs" />
+    <Compile Include="../../Editor/Terun/TerunServiceDtoReflectionValidator.cs" Link="Editor/Terun/TerunServiceDtoReflectionValidator.cs" />
     <Compile Include="Decomposed/**/*.cs" />
-    <Compile Remove="Decomposed/FoxRunCustomRos2InterfaceValidation/**/*.cs;Decomposed/FoxRunRos2NativeSubscriptionValidation/**/*.cs" Condition="'$(IncludeRos2ForUnityAdapter)' != 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
+    <Compile Remove="Decomposed/TerunCustomRos2InterfaceValidation/**/*.cs;Decomposed/TerunRos2NativeSubscriptionValidation/**/*.cs" Condition="'$(IncludeRos2ForUnityAdapter)' != 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
   </ItemGroup>
 
   <Target Name="ValidatePhase179NativeCompileSurface" BeforeTargets="CoreCompile" DependsOnTargets="_ValidatePhase179NativeCompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />

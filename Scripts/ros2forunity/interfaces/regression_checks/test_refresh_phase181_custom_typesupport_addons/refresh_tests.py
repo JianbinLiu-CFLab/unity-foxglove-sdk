@@ -84,7 +84,7 @@ except BaseException:
 
             self.assertTrue(result[0].current)
             self.assertEqual(1, len(commands))
-            self.assertIn("validate_foxrun_custom_typesupport_addon.py", commands[0][1])
+            self.assertIn("validate_terun_custom_typesupport_addon.py", commands[0][1])
 
     def test_apply_rebuilds_and_syncs_only_the_stale_distro(self) -> None:
         """An apply run orders build, verified sync, then validation for a stale package."""
@@ -104,9 +104,9 @@ except BaseException:
 
             self.assertFalse(result[0].current)
             self.assertEqual(3, len(commands))
-            self.assertIn("build_foxrun_custom_typesupport_addon.py", commands[0][1])
-            self.assertIn("sync_foxrun_custom_typesupport_addon.py", commands[1][1])
-            self.assertIn("validate_foxrun_custom_typesupport_addon.py", commands[2][1])
+            self.assertIn("build_terun_custom_typesupport_addon.py", commands[0][1])
+            self.assertIn("sync_terun_custom_typesupport_addon.py", commands[1][1])
+            self.assertIn("validate_terun_custom_typesupport_addon.py", commands[2][1])
             self.assertIn(str(fixture.root / "build"), commands[0])
 
     def test_apply_validates_the_external_toolchain_once_per_build(self) -> None:
@@ -174,8 +174,8 @@ except BaseException:
             run_refresh(request, runner=self._recording_runner(commands))
 
             self.assertEqual(2, len(commands))
-            self.assertIn("sync_foxrun_custom_typesupport_addon.py", commands[0][1])
-            self.assertIn("validate_foxrun_custom_typesupport_addon.py", commands[1][1])
+            self.assertIn("sync_terun_custom_typesupport_addon.py", commands[0][1])
+            self.assertIn("validate_terun_custom_typesupport_addon.py", commands[1][1])
 
     def test_apply_rebuilds_when_candidate_payload_is_not_exactly_inventoried(self) -> None:
         """A candidate with an unrecorded PluginImporter file cannot bypass a fresh build."""
@@ -211,7 +211,7 @@ except BaseException:
             run_refresh(request, runner=self._recording_runner(commands))
 
             self.assertEqual(3, len(commands))
-            self.assertIn("build_foxrun_custom_typesupport_addon.py", commands[0][1])
+            self.assertIn("build_terun_custom_typesupport_addon.py", commands[0][1])
 
     def test_apply_rebuilds_when_candidate_validation_hash_is_stale(self) -> None:
         """A proof record for different candidate bytes cannot authorize reuse."""
@@ -235,7 +235,7 @@ except BaseException:
             run_refresh(request, runner=self._recording_runner(commands))
 
             self.assertEqual(3, len(commands))
-            self.assertIn("build_foxrun_custom_typesupport_addon.py", commands[0][1])
+            self.assertIn("build_terun_custom_typesupport_addon.py", commands[0][1])
 
     def test_apply_refuses_an_incomplete_ros2cs_install_before_any_child_command(self) -> None:
         """A concurrent ros2cs rebuild must not race an add-on candidate build."""
@@ -325,7 +325,7 @@ except BaseException:
                 """Record the build command and mutate the install after preflight."""
 
                 commands.append(tuple(command))
-                if "build_foxrun_custom_typesupport_addon.py" in command[1]:
+                if "build_terun_custom_typesupport_addon.py" in command[1]:
                     (fixture.ros2cs_source / "install-humble" / "lib" / "dotnet" / "builtin_interfaces_assembly.dll").write_bytes(
                         b"changed-toolchain"
                     )
@@ -336,7 +336,7 @@ except BaseException:
                     run_refresh(request, runner=mutating_runner)
 
             self.assertEqual(1, len(commands))
-            self.assertIn("build_foxrun_custom_typesupport_addon.py", commands[0][1])
+            self.assertIn("build_terun_custom_typesupport_addon.py", commands[0][1])
 
     def test_multiple_active_runtimes_fail_before_any_child_command(self) -> None:
         """The orchestrator refuses the duplicate-runtime state that breaks Unity compilation."""

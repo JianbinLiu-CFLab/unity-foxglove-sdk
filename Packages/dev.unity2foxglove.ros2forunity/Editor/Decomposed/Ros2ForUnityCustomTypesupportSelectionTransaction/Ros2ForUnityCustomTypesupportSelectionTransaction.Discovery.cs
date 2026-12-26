@@ -74,7 +74,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
                 var dependencies = package["dependencies"] as JObject;
                 if (!StringEquals(Text(package["name"]), packageId)
-                    || package["unity2foxgloveFoxRunCustomTypesupportAddOn"]?.Value<bool>() != true
+                    || package["unity2foxgloveTerunCustomTypesupportAddOn"]?.Value<bool>() != true
                     || dependencies == null
                     || Text(dependencies[OptionalFacadePackageId]).Length == 0
                     || !StringEquals(Text(dependencies[baseRuntime.PackageId]), baseRuntime.PackageVersion))

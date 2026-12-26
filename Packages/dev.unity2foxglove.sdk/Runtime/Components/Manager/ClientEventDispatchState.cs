@@ -30,7 +30,7 @@ namespace Unity.FoxgloveSDK.Components
                     subscriber(value);
                 }
                 catch (Exception exception)
-                    when (FoxRunExceptionPolicy.IsRecoverable(exception))
+                    when (TerunExceptionPolicy.IsRecoverable(exception))
                 {
                     ReportFailure(exception, reportFailure);
                 }
@@ -60,7 +60,7 @@ namespace Unity.FoxgloveSDK.Components
                         value4);
                 }
                 catch (Exception exception)
-                    when (FoxRunExceptionPolicy.IsRecoverable(exception))
+                    when (TerunExceptionPolicy.IsRecoverable(exception))
                 {
                     ReportFailure(exception, reportFailure);
                 }
@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.Components
                         value5);
                 }
                 catch (Exception exception)
-                    when (FoxRunExceptionPolicy.IsRecoverable(exception))
+                    when (TerunExceptionPolicy.IsRecoverable(exception))
                 {
                     ReportFailure(exception, reportFailure);
                 }
@@ -149,7 +149,7 @@ namespace Unity.FoxgloveSDK.Components
                 reportFailure(exception);
             }
             catch (Exception diagnosticException)
-                when (FoxRunExceptionPolicy.IsRecoverable(
+                when (TerunExceptionPolicy.IsRecoverable(
                     diagnosticException))
             {
                 // Diagnostics are outside the client-event delivery contract.

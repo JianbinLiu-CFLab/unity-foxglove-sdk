@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/SourceGenerators
-// Purpose: Provider-neutral compiler data carriers for FoxRun and FoxService.
+// Purpose: Provider-neutral compiler data carriers for Terun and TerunService.
 
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using Unity.FoxgloveSDK.Editor;
 
 namespace Unity.FoxgloveSDK.SourceGenerators
 {
-#if !FOXRUN_PROVIDER_ANALYZER
+#if !TERUN_PROVIDER_ANALYZER
     internal sealed class ServiceDiagnostic
     {
         public ServiceDiagnostic(
@@ -85,8 +85,8 @@ namespace Unity.FoxgloveSDK.SourceGenerators
         public Location Location { get; }
         public ServiceDiagnostic[] Diagnostics { get; }
 
-        public FoxServiceSourceEmitter.ServiceMethod ToEmitterMethod()
-            => new FoxServiceSourceEmitter.ServiceMethod(
+        public TerunServiceSourceEmitter.ServiceMethod ToEmitterMethod()
+            => new TerunServiceSourceEmitter.ServiceMethod(
                 MethodName,
                 ServiceName,
                 ServiceType,
@@ -113,10 +113,10 @@ namespace Unity.FoxgloveSDK.SourceGenerators
         public readonly bool IsValueType;
         public readonly bool IsArray;
         public readonly string ElementTypeName;
-        public readonly FoxRunTypeShape TypeShape;
-        public readonly FoxRunRos2MessageShape Ros2MessageShape;
-        public readonly FoxRunRos2CustomDtoShape Ros2CustomDtoShape;
-        public readonly FoxRunRos2ContractKind Ros2ContractKind;
+        public readonly TerunTypeShape TypeShape;
+        public readonly TerunRos2MessageShape Ros2MessageShape;
+        public readonly TerunRos2CustomDtoShape Ros2CustomDtoShape;
+        public readonly TerunRos2ContractKind Ros2ContractKind;
         public readonly int RawMemberOrder;
         public readonly Location MemberLocation;
         public readonly bool IsPartial;
@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
 
         public static MemberData ForDiagnostic(
             Location location,
-            string diagnosticId = "FOXRUN004",
+            string diagnosticId = "TERUN004",
             string diagnosticMessage = null)
             => new MemberData(
                 string.Empty,
@@ -166,13 +166,13 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             int rawMemberOrder,
             Location memberLocation,
             TopicEntry[] topics,
-            FoxRunTypeShape typeShape = null,
+            TerunTypeShape typeShape = null,
             IReadOnlyList<string> declaredMemberNames = null,
             bool isStream = false,
-            FoxRunRos2MessageShape ros2MessageShape = null,
-            FoxRunRos2CustomDtoShape ros2CustomDtoShape = null,
-            FoxRunRos2ContractKind ros2ContractKind =
-                FoxRunRos2ContractKind.Unsupported)
+            TerunRos2MessageShape ros2MessageShape = null,
+            TerunRos2CustomDtoShape ros2CustomDtoShape = null,
+            TerunRos2ContractKind ros2ContractKind =
+                TerunRos2ContractKind.Unsupported)
             : this(
                 ns,
                 className,
@@ -216,13 +216,13 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             Location diagnosticLocation,
             string diagnosticId,
             string diagnosticMessage,
-            FoxRunTypeShape typeShape,
+            TerunTypeShape typeShape,
             IReadOnlyList<string> declaredMemberNames,
             bool isStream,
-            FoxRunRos2MessageShape ros2MessageShape = null,
-            FoxRunRos2CustomDtoShape ros2CustomDtoShape = null,
-            FoxRunRos2ContractKind ros2ContractKind =
-                FoxRunRos2ContractKind.Unsupported)
+            TerunRos2MessageShape ros2MessageShape = null,
+            TerunRos2CustomDtoShape ros2CustomDtoShape = null,
+            TerunRos2ContractKind ros2ContractKind =
+                TerunRos2ContractKind.Unsupported)
         {
             Ns = ns ?? string.Empty;
             ClassName = className ?? string.Empty;
@@ -231,7 +231,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             MemberKind = memberKind ?? string.Empty;
             MemberType = memberType ?? string.Empty;
             EmissionTypeName =
-                FoxRunEmissionTypeNameFormatter
+                TerunEmissionTypeNameFormatter
                     .NormalizeCSharpTypeName(
                         emissionTypeName);
             IsValueType = isValueType;
@@ -246,7 +246,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             Topics = topics ?? Array.Empty<TopicEntry>();
             DiagnosticLocation = diagnosticLocation;
             DiagnosticId = string.IsNullOrEmpty(diagnosticId)
-                ? "FOXRUN004"
+                ? "TERUN004"
                 : diagnosticId;
             DiagnosticMessage = diagnosticMessage ?? string.Empty;
             DeclaredMemberNames = declaredMemberNames == null
@@ -256,24 +256,24 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             IsStream = isStream;
         }
 
-        public IReadOnlyList<FoxRunRoslynGenerationMember>
+        public IReadOnlyList<TerunRoslynGenerationMember>
             ToRoslynMembers()
         {
             var result = new List<
-                FoxRunRoslynGenerationMember>(Topics.Length);
+                TerunRoslynGenerationMember>(Topics.Length);
             AppendRoslynMembers(result);
             return result;
         }
 
         public void AppendRoslynMembers(
-            List<FoxRunRoslynGenerationMember> members)
+            List<TerunRoslynGenerationMember> members)
         {
             if (members == null)
                 throw new ArgumentNullException(nameof(members));
             foreach (var topic in Topics)
             {
                 members.Add(
-                    new FoxRunRoslynGenerationMember(
+                    new TerunRoslynGenerationMember(
                         Ns,
                         ClassName,
                         MemberName,
@@ -329,8 +329,8 @@ namespace Unity.FoxgloveSDK.SourceGenerators
         public readonly int ProtobufFieldNumber;
         public readonly float Tolerance;
         public readonly string OnlyIf;
-        public readonly FoxRunConditionMemberKind ConditionMemberKind;
-        public readonly FoxRunNamedArgumentPresence NamedArgumentPresence;
+        public readonly TerunConditionMemberKind ConditionMemberKind;
+        public readonly TerunNamedArgumentPresence NamedArgumentPresence;
         public readonly bool IsAggregateMember;
         public readonly string JsonFieldName;
 
@@ -354,10 +354,10 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             int mode = 1,
             int encoding = 0,
             int protobufFieldNumber = 0,
-            FoxRunNamedArgumentPresence namedArgumentPresence =
-                FoxRunNamedArgumentPresence.None,
-            FoxRunConditionMemberKind conditionMemberKind =
-                FoxRunConditionMemberKind.None,
+            TerunNamedArgumentPresence namedArgumentPresence =
+                TerunNamedArgumentPresence.None,
+            TerunConditionMemberKind conditionMemberKind =
+                TerunConditionMemberKind.None,
             IReadOnlyList<string> publishTransportIds = null,
             string subscribeTransportId = null,
             int reliability = 0,
@@ -403,7 +403,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 && (SubscribeTransportId == null
                     || string.Equals(
                         SubscribeTransportId,
-                        FoxRunGenerationDescriptorConstants
+                        TerunGenerationDescriptorConstants
                             .FoxgloveWebSocketTransportId,
                         StringComparison.Ordinal));
             return publishWebSocket || subscribeWebSocket;
@@ -416,7 +416,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             {
                 if (string.Equals(
                         value,
-                        FoxRunGenerationDescriptorConstants
+                        TerunGenerationDescriptorConstants
                             .FoxgloveWebSocketTransportId,
                         StringComparison.Ordinal))
                 {

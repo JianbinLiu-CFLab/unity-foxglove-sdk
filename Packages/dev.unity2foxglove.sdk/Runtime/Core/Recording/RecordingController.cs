@@ -235,7 +235,7 @@ namespace Unity.FoxgloveSDK.Core
                     snapshot.Add(new { name = p.Name, type = p.Type, value = p.Value, timestamp = snapshotTime });
                 recorder.WriteMetadata("foxglove.parameters.snapshot",
                     JsonConvert.SerializeObject(snapshot));
-                TryWriteFoxRunSchemaMetadata(recorder);
+                TryWriteTerunSchemaMetadata(recorder);
                 parameters.OnParameterChanged -= OnParameterChanged;
                 parameters.OnParameterChanged += OnParameterChanged;
 
@@ -259,15 +259,15 @@ namespace Unity.FoxgloveSDK.Core
             }
         }
 
-        private void TryWriteFoxRunSchemaMetadata(McapRecorder recorder)
+        private void TryWriteTerunSchemaMetadata(McapRecorder recorder)
         {
-            if (recorder == null || !FoxRunSchemaInfoRegistry.HasGeneratedSchemaInfo)
+            if (recorder == null || !TerunSchemaInfoRegistry.HasGeneratedSchemaInfo)
                 return;
 
-            if (FoxRunSchemaInfoRegistry.HasConflict)
+            if (TerunSchemaInfoRegistry.HasConflict)
             {
                 _logger.LogWarning(
-                    "Skipping FoxRun schema metadata for MCAP recording because generated schema authority is conflicted.");
+                    "Skipping Terun schema metadata for MCAP recording because generated schema authority is conflicted.");
                 return;
             }
 
@@ -276,15 +276,15 @@ namespace Unity.FoxgloveSDK.Core
                 var sdkHash = SdkWireSchemaIdentity.TryCompute(_schemaRegistry, out var computedHash)
                     ? computedHash
                     : string.Empty;
-                if (FoxRunSchemaMcapMetadata.TryCreateJson(
-                    FoxRunSchemaInfoRegistry.Current,
+                if (TerunSchemaMcapMetadata.TryCreateJson(
+                    TerunSchemaInfoRegistry.Current,
                     sdkHash,
                     out var json))
-                    recorder.WriteMetadata(FoxRunSchemaMcapMetadata.MetadataName, json);
+                    recorder.WriteMetadata(TerunSchemaMcapMetadata.MetadataName, json);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning($"Skipping FoxRun schema metadata for MCAP recording: {ex.Message}");
+                _logger.LogWarning($"Skipping Terun schema metadata for MCAP recording: {ex.Message}");
             }
         }
 

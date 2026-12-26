@@ -292,7 +292,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var manager = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs");
             var custom = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/FoxRunRos2CustomTypesupportInspector.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Editor/TerunRos2CustomTypesupportInspector.cs");
             var coordinator = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityInteractiveSelectionCoordinator.cs");
 
@@ -305,7 +305,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ReflectionDiscoveryAndCanonicalArtifactsRemainFailClosed()
         {
             var scanner = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
 
             Assert.NotEmpty(scanner);
         }
@@ -314,7 +314,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void BuildOnlyLinkAndOpenH264PlatformBoundariesAreExplicit()
         {
             var build = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
             var installer = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
             var camera = TestSources.Text(

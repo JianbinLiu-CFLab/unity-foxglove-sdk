@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.Tests
             var source = Read("Scripts/smoke/test_core_smoke_scripts.py");
             var loader = PythonFunction(source, "def load_smoke_module(");
 
-            // Positive 164-41A-1/A-3/B-1 and 164-41C-2 checks migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.CoreSmokeLoaderAndSourceCacheContractsHold.
+            // Positive 164-41A-1/A-3/B-1 and 164-41C-2 checks migrated to TerunProviderDescriptorQosAndWebSocketStructuralContractTests.CoreSmokeLoaderAndSourceCacheContractsHold.
             Check(!loader.Contains("original_path = list(sys.path)", StringComparison.Ordinal)
                   && !loader.Contains("sys.path[:] = original_path", StringComparison.Ordinal),
                 "164-41A-2: core smoke loader avoids full sys.path list-copy restore");

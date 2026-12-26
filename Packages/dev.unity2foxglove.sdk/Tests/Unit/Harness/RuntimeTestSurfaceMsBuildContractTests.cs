@@ -23,10 +23,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/";
         private const string R2fuNativePrefix =
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/";
-        private const string R2fuNativeFoxRunPrefix =
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/";
+        private const string R2fuNativeTerunPrefix =
+            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/";
         private const string AdapterAllowedNativeRoutePath =
-            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2Route.cs";
+            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2Route.cs";
         private const string JazzyPluginsPrefix =
             "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/";
         private const int MsBuildEvaluationTimeoutMilliseconds = 60_000;
@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "sensor_msgs_assembly"
         };
 
-        private static readonly string[] NativeAllowlistedNonFoxRunPaths =
+        private static readonly string[] NativeAllowlistedNonTerunPaths =
         {
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs",
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
@@ -133,21 +133,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToList();
             Assert.Equal(expectedFacadeSources, actualFacadeSources);
 
-            var expectedFoxRunSources = EnumerateRepoCSharpFiles(evaluation.RepoRoot, R2fuNativeFoxRunPrefix);
-            Assert.NotEmpty(expectedFoxRunSources);
+            var expectedTerunSources = EnumerateRepoCSharpFiles(evaluation.RepoRoot, R2fuNativeTerunPrefix);
+            Assert.NotEmpty(expectedTerunSources);
 
-            var actualFoxRunSources = evaluation.CompilePaths
-                .Where(path => path.StartsWith(R2fuNativeFoxRunPrefix, StringComparison.Ordinal))
+            var actualTerunSources = evaluation.CompilePaths
+                .Where(path => path.StartsWith(R2fuNativeTerunPrefix, StringComparison.Ordinal))
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToList();
-            Assert.Equal(expectedFoxRunSources, actualFoxRunSources);
+            Assert.Equal(expectedTerunSources, actualTerunSources);
 
-            var actualNonFoxRunNativeSources = evaluation.CompilePaths
+            var actualNonTerunNativeSources = evaluation.CompilePaths
                 .Where(path => path.StartsWith(R2fuNativePrefix, StringComparison.Ordinal)
-                    && !path.StartsWith(R2fuNativeFoxRunPrefix, StringComparison.Ordinal))
+                    && !path.StartsWith(R2fuNativeTerunPrefix, StringComparison.Ordinal))
                 .OrderBy(path => path, StringComparer.Ordinal)
                 .ToList();
-            Assert.Equal(NativeAllowlistedNonFoxRunPaths, actualNonFoxRunNativeSources);
+            Assert.Equal(NativeAllowlistedNonTerunPaths, actualNonTerunNativeSources);
 
             foreach (var referenceName in JazzyReferenceNames)
             {

@@ -20,10 +20,10 @@ namespace Unity2Foxglove.SourceTextDelegateTargets
     [DiagnosticAnalyzer(LanguageNames.CSharp)]
     public sealed class DelegateTargetManifestAnalyzer : DiagnosticAnalyzer
     {
-        public const string MismatchId = "FOXDT001";
-        public const string IdentityId = "FOXDT002";
-        public const string InvalidManifestId = "FOXDT003";
-        public const string EntryId = "FOXDT900";
+        public const string MismatchId = "TERUNDT001";
+        public const string IdentityId = "TERUNDT002";
+        public const string InvalidManifestId = "TERUNDT003";
+        public const string EntryId = "TERUNDT900";
         public const string ManifestFileName = "source_text_delegate_targets.tsv";
 
         private const string Category = "SourceTextDelegateTargets";

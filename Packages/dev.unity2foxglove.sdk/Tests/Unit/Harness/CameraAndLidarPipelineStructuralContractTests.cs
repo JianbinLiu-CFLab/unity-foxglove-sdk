@@ -126,7 +126,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var policy = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2NativeOutputPolicy.cs", R2fuEditorSymbols);
             var policyIds = CollectIdentifiers(policy);
-            Assert.Contains("FoxRunRos2TransportProvider", policyIds);
+            Assert.Contains("TerunRos2TransportProvider", policyIds);
             Assert.Contains(policy.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 ma => ma.Expression.ToString() == "_provider"
                     && ma.Name.Identifier.ValueText == "isActiveAndEnabled");

@@ -49,14 +49,14 @@ namespace Unity.FoxgloveSDK.Tests
 
             return string.Join(Environment.NewLine, allPaths.Select(File.ReadAllText));
         }
-        public static string ReadFoxRunRos2SubscriptionBindingSources()
+        public static string ReadTerunRos2SubscriptionBindingSources()
         {
-            return ReadFoxRunRos2SubscriptionBindingSources(FindRequiredRepoRoot());
+            return ReadTerunRos2SubscriptionBindingSources(FindRequiredRepoRoot());
         }
-        public static string ReadFoxRunRos2SubscriptionBindingSources(string root)
+        public static string ReadTerunRos2SubscriptionBindingSources(string root)
         {
             const string facade =
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2SubscriptionBinding.cs";
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionBinding.cs";
             var facadePath = Path.Combine(root, facade.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(facadePath))
                 throw new FileNotFoundException("Missing ROS2 for Unity subscription binding source: " + facadePath, facadePath);
@@ -67,16 +67,16 @@ namespace Unity.FoxgloveSDK.Tests
                 "dev.unity2foxglove.ros2forunity",
                 "Runtime",
                 "Native",
-                "FoxRun",
+                "Terun",
                 "Decomposed",
-                "FoxRunRos2SubscriptionBinding");
+                "TerunRos2SubscriptionBinding");
             var expectedFragments = new[]
             {
-                "FoxRunRos2SubscriptionBinding.Registration.cs",
-                "FoxRunRos2SubscriptionBinding.Application.cs",
-                "FoxRunRos2SubscriptionBinding.Acceptance.cs",
-                "FoxRunRos2SubscriptionBinding.Lifecycle.cs",
-                "FoxRunRos2SubscriptionBinding.Cleanup.cs",
+                "TerunRos2SubscriptionBinding.Registration.cs",
+                "TerunRos2SubscriptionBinding.Application.cs",
+                "TerunRos2SubscriptionBinding.Acceptance.cs",
+                "TerunRos2SubscriptionBinding.Lifecycle.cs",
+                "TerunRos2SubscriptionBinding.Cleanup.cs",
             };
             if (!Directory.Exists(fragmentDirectory))
                 throw new DirectoryNotFoundException("ROS2 for Unity subscription binding fragment directory was not found: " + fragmentDirectory);
@@ -95,15 +95,15 @@ namespace Unity.FoxgloveSDK.Tests
             return string.Join(Environment.NewLine, new[] { facadePath }.Concat(fragmentPaths).Select(File.ReadAllText));
         }
 
-        public static string ReadFoxRunRos2CustomPublisherHubSources()
+        public static string ReadTerunRos2CustomPublisherHubSources()
         {
-            return ReadFoxRunRos2CustomPublisherHubSources(FindRequiredRepoRoot());
+            return ReadTerunRos2CustomPublisherHubSources(FindRequiredRepoRoot());
         }
 
-        public static string ReadFoxRunRos2CustomPublisherHubSources(string root)
+        public static string ReadTerunRos2CustomPublisherHubSources(string root)
         {
             const string facade =
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherHub.cs";
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherHub.cs";
             var facadePath = Path.Combine(root, facade.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(facadePath))
                 throw new FileNotFoundException("Missing ROS2 for Unity custom publisher hub facade: " + facadePath, facadePath);
@@ -114,16 +114,16 @@ namespace Unity.FoxgloveSDK.Tests
                 "dev.unity2foxglove.ros2forunity",
                 "Runtime",
                 "Native",
-                "FoxRun",
+                "Terun",
                 "Decomposed",
-                "FoxRunRos2CustomPublisherHub");
+                "TerunRos2CustomPublisherHub");
             var expectedFragments = new[]
             {
-                "FoxRunRos2CustomPublisherHub.Application.cs",
-                "FoxRunRos2CustomPublisherHub.Bindings.cs",
-                "FoxRunRos2CustomPublisherHub.Cleanup.cs",
-                "FoxRunRos2CustomPublisherHub.Registration.cs",
-                "FoxRunRos2CustomPublisherHub.SessionTracker.cs",
+                "TerunRos2CustomPublisherHub.Application.cs",
+                "TerunRos2CustomPublisherHub.Bindings.cs",
+                "TerunRos2CustomPublisherHub.Cleanup.cs",
+                "TerunRos2CustomPublisherHub.Registration.cs",
+                "TerunRos2CustomPublisherHub.SessionTracker.cs",
             };
             if (!Directory.Exists(fragmentDirectory))
                 throw new DirectoryNotFoundException("ROS2 for Unity custom publisher hub fragment directory was not found: " + fragmentDirectory);
@@ -425,7 +425,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages",
                 "dev.unity2foxglove.ros2bridge",
                 "Editor",
-                "FoxRun");
+                "Terun");
             var paths = Ros2CustomCdrEmitterSourceFileNames
                 .Select(relativePath => Path.Combine(
                     emitterRoot,
@@ -440,7 +440,7 @@ namespace Unity.FoxgloveSDK.Tests
             var fragmentDirectory = Path.Combine(
                 emitterRoot,
                 "Decomposed",
-                "FoxRunBridgeSourceEmitter");
+                "TerunBridgeSourceEmitter");
             var expectedFragments = new HashSet<string>(
                 paths.Skip(1)
                     .Select(path => Path.GetRelativePath(fragmentDirectory, path).Replace('\\', '/')),
@@ -493,7 +493,7 @@ namespace Unity.FoxgloveSDK.Tests
             var classLine = Array.FindIndex(
                 lines,
                 line => line.Contains(
-                    "partial class FoxRunBridgeSourceEmitter",
+                    "partial class TerunBridgeSourceEmitter",
                     StringComparison.Ordinal));
             if (classLine < 0)
                 throw new InvalidDataException(

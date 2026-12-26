@@ -8,7 +8,7 @@ IL2CPP（Intermediate Language To C++）是 Unity 独立平台构建的标准后
 
 ## 1.2 应用场景
 
-当你准备发布 Player、验证 `[FoxRun]` 生成代码 fallback、检查 `link.xml` 或排查 Editor 与 Player 行为差异时，阅读这份文档。
+当你准备发布 Player、验证 `[Terun]` 生成代码 fallback、检查 `link.xml` 或排查 Editor 与 Player 行为差异时，阅读这份文档。
 
 ## 1.3 为什么需要 IL2CPP
 
@@ -19,7 +19,7 @@ IL2CPP（Intermediate Language To C++）是 Unity 独立平台构建的标准后
 
 ## link.xml 保护
 
-IL2CPP 代码剥离可能移除 SDK 依赖的类型。SDK 在包内包含 `Runtime/link.xml`，并在每次 Player 构建前生成临时的 `Assets/FoxRun_link.xml`，把 SDK、protobuf 和 MCAP 反射入口合并到 UnityLinker 输入中；消费项目不需要手工复制文件。
+IL2CPP 代码剥离可能移除 SDK 依赖的类型。SDK 在包内包含 `Runtime/link.xml`，并在每次 Player 构建前生成临时的 `Assets/Terun_link.xml`，把 SDK、protobuf 和 MCAP 反射入口合并到 UnityLinker 输入中；消费项目不需要手工复制文件。
 
 ```xml
 <linker>
@@ -30,13 +30,13 @@ IL2CPP 代码剥离可能移除 SDK 依赖的类型。SDK 在包内包含 `Runti
 </linker>
 ```
 
-Unity 在构建 IL2CPP 时会自动收集构建前生成的 `FoxRun_link.xml`。如项目中另有 link.xml，确保不与之冲突。
+Unity 在构建 IL2CPP 时会自动收集构建前生成的 `Terun_link.xml`。如项目中另有 link.xml，确保不与之冲突。
 
-## [FoxRun] 源代码生成
+## [Terun] 源代码生成
 
 ### 问题
 
-`[FoxRun]` 依赖 Roslyn Incremental Source Generator（ISG）在 Editor 编译时生成 `_FoxRun.g.cs`。但 IL2CPP 构建时：
+`[Terun]` 依赖 Roslyn Incremental Source Generator（ISG）在 Editor 编译时生成 `_Terun.g.cs`。但 IL2CPP 构建时：
 - Roslyn ISG 的 DLL 不会在 IL2CPP 编译管道中运行
 - 因此 `IFoxgloveLogSource` 的实现代码不存在
 
@@ -50,10 +50,10 @@ DLL 位置：`Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGener
 
 #### 阶段 2：构建前 fallback（IPreprocessBuildWithReport）
 
-在 IL2CPP 构建开始前，`FoxrunBuildPreprocess` 自动执行：
+在 IL2CPP 构建开始前，`TerunBuildPreprocess` 自动执行：
 
-1. 扫描所有程序集中带 `[FoxRun]` 的 partial 类
-2. 调用 `FoxrunCodeGenerator.GenerateSourceFiles()` 生成真实 `.g.cs` 文件
+1. 扫描所有程序集中带 `[Terun]` 的 partial 类
+2. 调用 `TerunCodeGenerator.GenerateSourceFiles()` 生成真实 `.g.cs` 文件
 3. 文件输出到 `Assets/Scripts/Generated/` 目录
 4. 调用 `AssetDatabase.Refresh(ForceSynchronousImport)` 使 Unity 编译新文件
 5. 生成的代码包裹在 `#if !UNITY_EDITOR` 中，仅在 Player 编译时参与
@@ -61,9 +61,9 @@ DLL 位置：`Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGener
 Console 日志示例：
 
 ```
-[FoxrunBuildPreprocess] Generating FoxRun source files...
-[FoxrunCodeGenerator] Generated TestLog_FoxRun.g.cs
-[FoxrunBuildPreprocess] Generated 1 file(s): TestLog_FoxRun.g.cs
+[TerunBuildPreprocess] Generating Terun source files...
+[TerunCodeGenerator] Generated TestLog_Terun.g.cs
+[TerunBuildPreprocess] Generated 1 file(s): TestLog_Terun.g.cs
 ```
 
 ### 生成文件格式
@@ -75,6 +75,7 @@ Console 日志示例：
 #pragma warning disable
 using UnityEngine;
 using UnityEngine.Scripting;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 partial class TestLog : IFoxgloveLogSource
@@ -119,7 +120,7 @@ python Scripts/unity_build/unity_il2cpp.py --target macos --unity /path/to/Unity
 ### 构建日志监控
 
 脚本会实时监控 Unity 构建日志，高亮输出以下标记：
-- `[Foxrun` -- FoxRun 生成相关日志
+- `[Terun` -- Terun 生成相关日志
 - `Build succeeded` / `Build failed` -- 构建结果
 - `error CS` -- C# 编译错误
 - `Exception` -- 异常
@@ -134,7 +135,7 @@ python Scripts/unity_build/unity_il2cpp.py --target macos --unity /path/to/Unity
 3. 打开 Foxglove Desktop 连接 `ws://127.0.0.1:8765`
 4. 确认 Topics 面板出现所有预期话题
 5. 确认 3D 面板正常显示场景实体
-6. 确认 `[FoxRun]` 标注的 `/debug/*` 话题正常发布
+6. 确认 `[Terun]` 标注的 `/debug/*` 话题正常发布
 
 ## 压缩 DLL 平台设置
 
@@ -158,7 +159,7 @@ SDK 的 `.asmdef` 文件已配置相应的平台排除。
 |------|------|---------|
 | IL2CPP 构建报 `MissingMethodException` | Newtonsoft.Json 被剥离 | 确保 `link.xml` 中 `Newtonsoft.Json` 标记为 `preserve="all"` |
 | IL2CPP 构建报类型缺失 | `Unity.FoxgloveSDK` 程序集被剥离 | 确保 `link.xml` 中 `Unity.FoxgloveSDK` 标记为 `preserve="all"` |
-| Player 中 `[FoxRun]` 话题不发布 | .g.cs 未生成 | 检查构建日志是否有 `[FoxrunBuildPreprocess]` 输出 |
+| Player 中 `[Terun]` 话题不发布 | .g.cs 未生成 | 检查构建日志是否有 `[TerunBuildPreprocess]` 输出 |
 | 压缩异常 | DLL 平台设置错误 | 检查 `.meta` 文件中的平台包含/排除设置 |
-| 构建日志无 `[FoxrunBuildPreprocess]` 输出 | `FoxrunBuildPreprocess` 未注册 | 确认 `callbackOrder = -100` 在其他处理器之前 |
-| `FoxrunCodeGenerator` 找不到类型 | 反射扫描失败 | 检查程序集是否可加载，跳过 `ReflectionTypeLoadException` |
+| 构建日志无 `[TerunBuildPreprocess]` 输出 | `TerunBuildPreprocess` 未注册 | 确认 `callbackOrder = -100` 在其他处理器之前 |
+| `TerunCodeGenerator` 找不到类型 | 反射扫描失败 | 检查程序集是否可加载，跳过 `ReflectionTypeLoadException` |

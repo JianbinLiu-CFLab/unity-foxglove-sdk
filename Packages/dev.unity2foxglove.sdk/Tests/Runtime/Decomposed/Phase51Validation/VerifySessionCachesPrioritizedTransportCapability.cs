@@ -193,22 +193,22 @@ namespace Unity.FoxgloveSDK.Tests
                     "/phase51",
                     10f,
                     "",
-                    FoxRunGenerationDescriptorConstants.InheritEncoding,
-                    typeShape: FoxRunReflectionTypeShapeBuilder.Build(typeof(UnityEngine.Vector3))),
+                    TerunGenerationDescriptorConstants.InheritEncoding,
+                    typeShape: TerunReflectionTypeShapeBuilder.Build(typeof(UnityEngine.Vector3))),
                 new FoxgloveSourceEmitter.TopicMember("_health", "System.Single", "/phase51/health", 10f, "")
             });
 
             Check(
-                emitted.Contains("__foxRunCapture_0_0 = this.Position;")
-                && emitted.Contains("__foxRunCapture_1_0 = this._health;")
-                && emitted.Contains("[\"x\"] = __foxRunCapture_0_0.x")
-                && emitted.Contains("[\"health\"] = __foxRunCapture_1_0"),
+                emitted.Contains("__terunCapture_0_0 = this.Position;")
+                && emitted.Contains("__terunCapture_1_0 = this._health;")
+                && emitted.Contains("[\"x\"] = __terunCapture_0_0.x")
+                && emitted.Contains("[\"health\"] = __terunCapture_1_0"),
                 "51D-1: generated capture uses explicit this. member access and serialization reuses the one-sample capture");
         }
 
-        private static void VerifyFoxRunMixedPolicyDiagnostic()
+        private static void VerifyTerunMixedPolicyDiagnostic()
         {
-            // 51D-2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
+            // 51D-2 is covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests.
         }
 
         private static void VerifyFileOrganizationDecisionIsRecorded()

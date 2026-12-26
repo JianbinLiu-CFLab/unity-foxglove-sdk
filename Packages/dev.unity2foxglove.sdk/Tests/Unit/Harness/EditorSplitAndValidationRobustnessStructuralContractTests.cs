@@ -38,13 +38,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "FoxgloveManagerEditor.Diagnostics.cs",
             "FoxgloveManagerEditor.Security.cs",
             "FoxgloveManagerEditor.Helpers.cs",
-            "FoxgloveManagerEditor.FoxServices.cs",
+            "FoxgloveManagerEditor.TerunServices.cs",
         };
 
         private static readonly string[] ProviderDrawerFiles =
         {
             "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs",
-            "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs",
+            "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs",
         };
 
         private static readonly string[] FoldoutFields =
@@ -54,7 +54,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "_dataTransportPublishExpanded",
             "_dataTransportSubscribeExpanded",
             "_mcapExpanded",
-            "_foxServicesExpanded",
+            "_terunServicesExpanded",
             "_schemaEvidenceAdvancedExpanded",
             "_remoteFileAccessExpanded",
             "_diagnosticsExpanded",
@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "DrawSubscribeDataSection",
             "DrawMcapSection",
             "DrawDiagnosticsSection",
-            "DrawFoxServicesSection",
+            "DrawTerunServicesSection",
             "DrawRemoteFileAccessSection",
             "DrawSchemaEvidenceSection",
             "DrawSecureWebSocketSection",
@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly string[] BannedProviderIdentifiers =
         {
             "Ros2BridgeTransportProvider",
-            "FoxRunRos2TransportProvider",
+            "TerunRos2TransportProvider",
             "DrawRos2BridgeSection",
             "DrawR2fuRuntimeSection",
         };
@@ -220,14 +220,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var root = ParseTree(drawerPath, symbols);
                 var implementsSeam = root.DescendantNodes().OfType<ClassDeclarationSyntax>()
                     .Any(c => c.BaseList != null
-                        && c.BaseList.Types.Any(t => t.Type.ToString() == "IFoxRunTransportProviderDrawer"));
-                Assert.True(implementsSeam, "Drawer must implement IFoxRunTransportProviderDrawer: " + drawerPath);
+                        && c.BaseList.Types.Any(t => t.Type.ToString() == "ITerunTransportProviderDrawer"));
+                Assert.True(implementsSeam, "Drawer must implement ITerunTransportProviderDrawer: " + drawerPath);
 
                 var registersDrawer = root.DescendantNodes().OfType<InvocationExpressionSyntax>()
                     .Any(inv => inv.Expression is MemberAccessExpressionSyntax ma
-                        && ma.Expression.ToString() == "FoxRunTransportProviderDrawerRegistry"
+                        && ma.Expression.ToString() == "TerunTransportProviderDrawerRegistry"
                         && ma.Name.Identifier.ValueText == "Register");
-                Assert.True(registersDrawer, "Drawer must register via FoxRunTransportProviderDrawerRegistry.Register: " + drawerPath);
+                Assert.True(registersDrawer, "Drawer must register via TerunTransportProviderDrawerRegistry.Register: " + drawerPath);
             }
         }
 

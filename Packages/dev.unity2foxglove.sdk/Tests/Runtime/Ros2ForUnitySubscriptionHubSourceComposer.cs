@@ -15,10 +15,10 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static readonly string[] SourceFileNames =
         {
-            "FoxRunRos2SubscriptionHub.cs",
-            "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Scanning.cs",
-            "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Lifecycle.cs",
-            "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Bindings.cs",
+            "TerunRos2SubscriptionHub.cs",
+            "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
+            "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
+            "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs",
         };
 
         public static string Compose(string repositoryRoot)
@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "dev.unity2foxglove.ros2forunity",
                 "Runtime",
                 "Native",
-                "FoxRun");
+                "Terun");
             var paths = SourceFileNames
                 .Select(relativePath => Path.Combine(
                     nativeRoot,
@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.Tests
             var fragmentDirectory = Path.Combine(
                 nativeRoot,
                 "Decomposed",
-                "FoxRunRos2SubscriptionHub");
+                "TerunRos2SubscriptionHub");
             if (!Directory.Exists(fragmentDirectory))
                 return File.ReadAllText(paths[0]);
 
@@ -88,7 +88,7 @@ namespace Unity.FoxgloveSDK.Tests
             var lines = File.ReadAllLines(path);
             var classLine = Array.FindIndex(
                 lines,
-                line => line.Contains("partial class FoxRunRos2SubscriptionHub", StringComparison.Ordinal));
+                line => line.Contains("partial class TerunRos2SubscriptionHub", StringComparison.Ordinal));
             if (classLine < 0)
                 throw new InvalidDataException("ROS2 for Unity subscription hub fragment class is missing: " + path);
             var openBrace = Array.FindIndex(lines, classLine, line => line.Trim() == "{");

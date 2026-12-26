@@ -24,14 +24,14 @@
     {
       "byteLength": 3153,
       "classification": "metadata",
-      "path": "Runtime/FoxRun/Generated/FoxRunCustomTypesupportCatalog.g.cs",
+      "path": "Runtime/Terun/Generated/TerunCustomTypesupportCatalog.g.cs",
       "role": "catalog",
       "sha256": "8905729e6c46bbbbcad13511dec78b80005d13bc5597e3934f9ee206ce265618"
     },
     {
       "byteLength": 622,
       "classification": "metadata",
-      "path": "Runtime/FoxRun/Generated/Unity2Foxglove.FoxRun.CustomRos2Typesupport.asmdef",
+      "path": "Runtime/Terun/Generated/Terun.CustomRos2Typesupport.asmdef",
       "role": "metadata",
       "sha256": "1a657ed56f1f73cacdb0ea463482bce76a94937ecee751db7cb167ddb070ad50"
     },

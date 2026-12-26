@@ -32,11 +32,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             var transport = new DuplexTransport(
                 DuplexMode.Happy);
             var owner =
-                FoxRunTransportRetirementOwner.CreateForTests(3);
+                TerunTransportRetirementOwner.CreateForTests(3);
             using var runtime = CreateRuntime(
                 transport,
                 owner,
-                FoxRunTransportDirection.Publish);
+                TerunTransportDirection.Publish);
 
             runtime.Start(enabled: true, autoConnect: true);
             WaitForPublisherReady(runtime);
@@ -70,8 +70,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             var transport = new DuplexTransport(DuplexMode.Happy);
             using var runtime = CreateRuntime(
                 transport,
-                FoxRunTransportRetirementOwner.CreateForTests(3),
-                FoxRunTransportDirection.Publish);
+                TerunTransportRetirementOwner.CreateForTests(3),
+                TerunTransportDirection.Publish);
 
             runtime.Start(enabled: true, autoConnect: true);
             WaitForPublisherReady(runtime);
@@ -118,8 +118,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 DuplexMode.FalseNegativeHealthProbeAfterHello);
             using var runtime = CreateRuntime(
                 transport,
-                FoxRunTransportRetirementOwner.CreateForTests(3),
-                FoxRunTransportDirection.Publish,
+                TerunTransportRetirementOwner.CreateForTests(3),
+                TerunTransportDirection.Publish,
                 reconnectIntervalMs: 10);
 
             runtime.Start(enabled: true, autoConnect: true);
@@ -159,9 +159,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 DuplexMode.V2Incompatible);
             using var runtime = CreateRuntime(
                 transport,
-                FoxRunTransportRetirementOwner
+                TerunTransportRetirementOwner
                     .CreateForTests(3),
-                FoxRunTransportDirection.Publish);
+                TerunTransportDirection.Publish);
 
             runtime.Start(enabled: true, autoConnect: true);
             WaitForPublisherReady(runtime);
@@ -193,14 +193,14 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public async Task AbandonedStartedConnectionReturnsItsReservedWorkerSlots()
         {
-            var providerId = new FoxRunTransportId(
+            var providerId = new TerunTransportId(
                 "unity2foxglove.ros2bridge.abandoned-duplex");
             var owner =
-                FoxRunTransportRetirementOwner.CreateForTests(3);
+                TerunTransportRetirementOwner.CreateForTests(3);
             Assert.True(
                 owner.TryReserveExclusive(
                     providerId,
-                    FoxRunTransportDirection.Publish,
+                    TerunTransportDirection.Publish,
                     generation: 1,
                     workerCount: 3,
                     out var reservation));
@@ -219,7 +219,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 enableDuplexSession: true,
                 sessionGeneration: 1,
                 Ros2BridgeStatsSnapshot.Disabled);
-            FoxRunTransportRetirementReservation replacement = null;
+            TerunTransportRetirementReservation replacement = null;
             try
             {
                 SetPrivateField(worker, "_enabled", true);
@@ -271,9 +271,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 DuplexMode.V2Incompatible);
             using var runtime = CreateRuntime(
                 transport,
-                FoxRunTransportRetirementOwner
+                TerunTransportRetirementOwner
                     .CreateForTests(3),
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 reconnectIntervalMs: 10);
 
             runtime.Start(enabled: true, autoConnect: true);
@@ -297,16 +297,16 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void ReconnectReusesReservedWorkersAndReplaysPreparation()
         {
-            var providerId = new FoxRunTransportId(
+            var providerId = new TerunTransportId(
                 "unity2foxglove.ros2bridge.duplex-reconnect");
             var owner =
-                FoxRunTransportRetirementOwner.CreateForTests(3);
+                TerunTransportRetirementOwner.CreateForTests(3);
             var transport = new DuplexTransport(
                 DuplexMode.DisconnectAfterFirstPreparation);
             using var runtime = CreateRuntime(
                 transport,
                 owner,
-                FoxRunTransportDirection.Publish,
+                TerunTransportDirection.Publish,
                 providerId: providerId,
                 reconnectIntervalMs: 10);
 

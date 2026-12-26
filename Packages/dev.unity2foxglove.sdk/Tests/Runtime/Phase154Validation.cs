@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 154 validation for FoxRun message aggregation and schema inference.
+// Purpose: Phase 154 validation for Terun message aggregation and schema inference.
 
 using System;
 using System.IO;
@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
                 generator,
                 "ReadTopic");
             var roslynLowerer = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxRunRoslynGenerationModelLowerer.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/TerunRoslynGenerationModelLowerer.cs");
             var lower = PhaseValidationSourceHelpers.SourceMethod(
                 roslynLowerer,
                 "Lower");
@@ -53,49 +53,49 @@ namespace Unity.FoxgloveSDK.Tests
                       RegexOptions.CultureInvariant),
                 "Source generator derives an aggregate schema name from its declaring type");
 
-            // Invalid aggregate message shape diagnostics (FOXRUN018/019/020/022) are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
-            // Positive attribute, PublishFoxRunJsonBytes, Manager cadence, and Aggregate metadata checks migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.FoxRunAggregateAttributeAndSchemaInfoContractsHold.
+            // Invalid aggregate message shape diagnostics (TERUN018/019/020/022) are covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests.
+            // Positive attribute, PublishTerunJsonBytes, Manager cadence, and Aggregate metadata checks migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.TerunAggregateAttributeAndSchemaInfoContractsHold.
             Check(!publish.Contains("JsonConvert.SerializeObject", StringComparison.Ordinal),
                 "Aggregate publish path emits explicit JSON bytes without runtime reflection serialization");
         }
 
         private static void VerifySchemaInferenceRegistrationBoundary()
         {
-            var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunJsonSchemaBuilder.cs");
+            var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunJsonSchemaBuilder.cs");
 
             Check(!builder.Contains("default:\r\n                    sb.Append(\"{\\\"type\\\":\\\"string\\\"}\");", StringComparison.Ordinal),
-                "FoxRun JSON schema builder emits inline Unity shapes and rejects unsupported aggregate field types");
+                "Terun JSON schema builder emits inline Unity shapes and rejects unsupported aggregate field types");
 
-            FoxRunSchemaInfoRegistry.ClearForTests();
+            TerunSchemaInfoRegistry.ClearForTests();
             try
             {
                 var registry = new DefaultSchemaRegistry();
-                FoxRunSchemaInfoRegistry.RegisterGenerated(CreateSchemaInfo(aggregate: true, schemaName: "Demo.VehicleTelemetry"));
-                FoxRunSchemaInfoRegistry.RegisterGeneratedSchemas(registry);
+                TerunSchemaInfoRegistry.RegisterGenerated(CreateSchemaInfo(aggregate: true, schemaName: "Demo.VehicleTelemetry"));
+                TerunSchemaInfoRegistry.RegisterGeneratedSchemas(registry);
                 Check(registry.TryGetSchema("Demo.VehicleTelemetry", FoxgloveSchemaDefinitions.JsonSchemaEncoding, out var entry)
                       && entry.Content.Contains("\"speed\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]}", StringComparison.Ordinal)
                       && entry.Content.Contains("\"enabled\":{\"type\":\"boolean\"}", StringComparison.Ordinal)
                       && entry.Content.Contains("\"position\":{\"type\":\"object\"", StringComparison.Ordinal)
                       && entry.Content.Contains("\"x\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"null\"}]}", StringComparison.Ordinal),
-                    "Aggregate FoxRun schema info registers inferred canonical JSON schema content");
+                    "Aggregate Terun schema info registers inferred canonical JSON schema content");
             }
             finally
             {
-                FoxRunSchemaInfoRegistry.ClearForTests();
+                TerunSchemaInfoRegistry.ClearForTests();
             }
 
-            FoxRunSchemaInfoRegistry.ClearForTests();
+            TerunSchemaInfoRegistry.ClearForTests();
             try
             {
                 var registry = new DefaultSchemaRegistry();
-                FoxRunSchemaInfoRegistry.RegisterGenerated(CreateSchemaInfo(aggregate: false, schemaName: "foxglove.Log"));
-                FoxRunSchemaInfoRegistry.RegisterGeneratedSchemas(registry);
+                TerunSchemaInfoRegistry.RegisterGenerated(CreateSchemaInfo(aggregate: false, schemaName: "foxglove.Log"));
+                TerunSchemaInfoRegistry.RegisterGeneratedSchemas(registry);
                 Check(!registry.TryGetSchema("foxglove.Log", FoxgloveSchemaDefinitions.JsonSchemaEncoding, out _),
-                    "Legacy single-field FoxRun schema names are not auto-registered as aggregate schemas");
+                    "Legacy single-field Terun schema names are not auto-registered as aggregate schemas");
             }
             finally
             {
-                FoxRunSchemaInfoRegistry.ClearForTests();
+                TerunSchemaInfoRegistry.ClearForTests();
             }
         }
 
@@ -106,22 +106,22 @@ namespace Unity.FoxgloveSDK.Tests
                 "Validation registry executes Phase154 in the default lane");
         }
 
-        private static FoxRunSchemaManifestInfo CreateSchemaInfo(bool aggregate, string schemaName)
+        private static TerunSchemaManifestInfo CreateSchemaInfo(bool aggregate, string schemaName)
         {
-            return new FoxRunSchemaManifestInfo(
+            return new TerunSchemaManifestInfo(
                 1,
                 "Unity2Foxglove",
-                "FoxRun",
+                "Terun",
                 1,
                 "global",
-                "foxrun",
+                "terun",
                 new[]
                 {
-                    new FoxRunSchemaTypeInfo(
+                    new TerunSchemaTypeInfo(
                         "Demo.VehicleTelemetry",
                         new[]
                         {
-                            new FoxRunSchemaContractInfo(
+                            new TerunSchemaContractInfo(
                                 "Demo.VehicleTelemetry",
                                 "/phase154/vehicle",
                                 schemaName,
@@ -134,9 +134,9 @@ namespace Unity.FoxgloveSDK.Tests
                                 0f,
                                 new[]
                                 {
-                                    new FoxRunSchemaFieldInfo("speed", "_speed", "field", "float32", false, false, aggregate),
-                                    new FoxRunSchemaFieldInfo("enabled", "_enabled", "field", "bool", false, false, aggregate),
-                                    new FoxRunSchemaFieldInfo("position", "_position", "field", "unity.vector3.float32", false, false, aggregate)
+                                    new TerunSchemaFieldInfo("speed", "_speed", "field", "float32", false, false, aggregate),
+                                    new TerunSchemaFieldInfo("enabled", "_enabled", "field", "bool", false, false, aggregate),
+                                    new TerunSchemaFieldInfo("position", "_position", "field", "unity.vector3.float32", false, false, aggregate)
                                 })
                         })
                 });

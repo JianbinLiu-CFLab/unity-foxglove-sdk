@@ -2,394 +2,394 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/SourceGenerators
-// Purpose: FoxRun and FoxService Roslyn diagnostic descriptors.
+// Purpose: Terun and TerunService Roslyn diagnostic descriptors.
 
 using Microsoft.CodeAnalysis;
 
 namespace Unity.FoxgloveSDK.SourceGenerators
 {
     /// <summary>
-    /// Container for all FoxRun-specific Roslyn diagnostic descriptors.
+    /// Container for all Terun-specific Roslyn diagnostic descriptors.
     /// </summary>
     internal static class Diags
     {
-        // Legacy FoxRun diagnostic IDs 023 through 044 and unshipped IDs 201, 205, 206, 214, 400, 401, and 601 are permanently retired and must never be reused.
+        // Legacy Terun diagnostic IDs 023 through 044 and unshipped IDs 201, 205, 206, 214, 400, 401, and 601 are permanently retired and must never be reused.
 
-        #region FoxRun publish diagnostics (FOXRUN001-199)
+        #region Terun publish diagnostics (TERUN001-199)
 
-        /// <summary>FOXRUN001: class must be <c>partial</c> to host <c>[FoxRun]</c> members.</summary>
+        /// <summary>TERUN001: class must be <c>partial</c> to host <c>[Terun]</c> members.</summary>
         public static readonly DiagnosticDescriptor NotPartial = new DiagnosticDescriptor(
-            "FOXRUN001", "Class not partial",
-            "Class '{0}' must be declared partial to use [FoxRun]",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN001", "Class not partial",
+            "Class '{0}' must be declared partial to use [Terun]",
+            "Terun", DiagnosticSeverity.Error, true);
 
-        /// <summary>FOXRUN002: same topic has conflicting <c>SchemaName</c> across different fields.</summary>
+        /// <summary>TERUN002: same topic has conflicting <c>SchemaName</c> across different fields.</summary>
         public static readonly DiagnosticDescriptor TopicConflict = new DiagnosticDescriptor(
-            "FOXRUN002", "Topic schema conflict",
+            "TERUN002", "Topic schema conflict",
             "Topic '{0}' has conflicting SchemaName values across fields",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "Terun", DiagnosticSeverity.Error, true);
 
-        /// <summary>FOXRUN003: field names collide after stripping leading underscores.</summary>
+        /// <summary>TERUN003: field names collide after stripping leading underscores.</summary>
         public static readonly DiagnosticDescriptor NameConflict = new DiagnosticDescriptor(
-            "FOXRUN003", "Field name collision",
+            "TERUN003", "Field name collision",
             "{0}: field names collide after stripping underscores",
-            "FoxRun", DiagnosticSeverity.Warning, true);
+            "Terun", DiagnosticSeverity.Warning, true);
 
-        /// <summary>FOXRUN004: multi-variable field declaration with <c>[FoxRun]</c> is unsupported.</summary>
+        /// <summary>TERUN004: multi-variable field declaration with <c>[Terun]</c> is unsupported.</summary>
         public static readonly DiagnosticDescriptor MultiVariableDeclaration = new DiagnosticDescriptor(
-            "FOXRUN004", "Multi-variable field declaration",
-            "[FoxRun] on a field declaration with multiple variables is not supported. Split into separate declarations.",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN004", "Multi-variable field declaration",
+            "[Terun] on a field declaration with multiple variables is not supported. Split into separate declarations.",
+            "Terun", DiagnosticSeverity.Error, true);
 
-        /// <summary>FOXRUN005: same-topic members have mixed publish policy settings.</summary>
+        /// <summary>TERUN005: same-topic members have mixed publish policy settings.</summary>
         public static readonly DiagnosticDescriptor MixedTopicPolicy = new DiagnosticDescriptor(
-            "FOXRUN005", "Mixed same-topic Policy policy",
+            "TERUN005", "Mixed same-topic Policy policy",
             "Topic '{0}' has mixed Policy, Hz, or Tolerance values",
-            "FoxRun", DiagnosticSeverity.Warning, true);
+            "Terun", DiagnosticSeverity.Warning, true);
 
         public static readonly DiagnosticDescriptor UnsupportedCanonicalType = new DiagnosticDescriptor(
-            "FOXRUN006", "Unsupported FoxRun type",
-            "{0}: member type is not a canonical built-in FoxRun contract type",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN006", "Unsupported Terun type",
+            "{0}: member type is not a canonical built-in Terun contract type",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor GenericType = new DiagnosticDescriptor(
-            "FOXRUN007", "Generic FoxRun type",
-            "{0}: generic FoxRun types may be unsafe for IL2CPP contract governance",
-            "FoxRun", DiagnosticSeverity.Warning, true);
+            "TERUN007", "Generic Terun type",
+            "{0}: generic Terun types may be unsafe for IL2CPP contract governance",
+            "Terun", DiagnosticSeverity.Warning, true);
 
         public static readonly DiagnosticDescriptor NonAbsoluteTopic = new DiagnosticDescriptor(
-            "FOXRUN008", "FoxRun topic must be absolute",
-            "{0}: FoxRun topic must start with '/'",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN008", "Terun topic must be absolute",
+            "{0}: Terun topic must start with '/'",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor DisabledRate = new DiagnosticDescriptor(
-            "FOXRUN009", "FoxRun scheduled publishing disabled",
+            "TERUN009", "Terun scheduled publishing disabled",
             "{0}: Hz must be finite and positive when an explicit cadence is required",
-            "FoxRun", DiagnosticSeverity.Warning, true);
+            "Terun", DiagnosticSeverity.Warning, true);
 
         public static readonly DiagnosticDescriptor BinaryType = new DiagnosticDescriptor(
-            "FOXRUN010", "Binary FoxRun values unsupported",
-            "{0}: binary/blob values are not supported in the FoxRun contract path",
-            "FoxRun", DiagnosticSeverity.Warning, true);
+            "TERUN010", "Binary Terun values unsupported",
+            "{0}: binary/blob values are not supported in the Terun contract path",
+            "Terun", DiagnosticSeverity.Warning, true);
 
         public static readonly DiagnosticDescriptor MissingClassName = new DiagnosticDescriptor(
-            "FOXRUN011", "FoxRun declaring class name required",
-            "{0}: FoxRun declaring class name is required",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN011", "Terun declaring class name required",
+            "{0}: Terun declaring class name is required",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor MissingMemberName = new DiagnosticDescriptor(
-            "FOXRUN012", "FoxRun member name required",
-            "{0}: FoxRun member name is required",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN012", "Terun member name required",
+            "{0}: Terun member name is required",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor InvalidPolicy = new DiagnosticDescriptor(
-            "FOXRUN013", "FoxRun policy out of range",
-            "{0}: FoxRun Policy must be FixedRate, Change, or Trigger",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN013", "Terun policy out of range",
+            "{0}: Terun Policy must be FixedRate, Change, or Trigger",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor InvalidMemberKind = new DiagnosticDescriptor(
-            "FOXRUN014", "FoxRun member kind invalid",
-            "{0}: FoxRun member kind must be field or property",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN014", "Terun member kind invalid",
+            "{0}: Terun member kind must be field or property",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor ConditionMissing = new DiagnosticDescriptor(
-            "FOXRUN015", "FoxRun condition member missing",
-            "{0}: FoxRun OnlyIf condition member could not be resolved",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN015", "Terun condition member missing",
+            "{0}: Terun OnlyIf condition member could not be resolved",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor ConditionNotBool = new DiagnosticDescriptor(
-            "FOXRUN016", "FoxRun condition member must be bool",
-            "{0}: FoxRun condition member must be bool",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN016", "Terun condition member must be bool",
+            "{0}: Terun condition member must be bool",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor MixedTopicConditions = new DiagnosticDescriptor(
-            "FOXRUN017", "Mixed same-topic conditional gates",
-            "Topic '{0}' has mixed OnlyIf values across FoxRun members",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN017", "Mixed same-topic conditional gates",
+            "Topic '{0}' has mixed OnlyIf values across Terun members",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor AggregateFieldWithoutMessage = new DiagnosticDescriptor(
-            "FOXRUN018", "FoxRunField requires FoxRunMessage",
-            "[FoxRunField] member must be declared inside a type annotated with [FoxRunMessage]",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN018", "TerunField requires TerunMessage",
+            "[TerunField] member must be declared inside a type annotated with [TerunMessage]",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor MixedAggregateTopic = new DiagnosticDescriptor(
-            "FOXRUN019", "Mixed aggregate and field-level topic",
-            "{0}: topic cannot mix FoxRunMessage aggregate fields with field-level FoxRun members",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN019", "Mixed aggregate and field-level topic",
+            "{0}: topic cannot mix TerunMessage aggregate fields with field-level Terun members",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor AggregateArrayUnsupported = new DiagnosticDescriptor(
-            "FOXRUN020", "Aggregate array fields unsupported",
-            "{0}: FoxRun aggregate array fields are not supported yet",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN020", "Aggregate array fields unsupported",
+            "{0}: Terun aggregate array fields are not supported yet",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor StaticAggregateMember = new DiagnosticDescriptor(
-            "FOXRUN021", "Static aggregate member unsupported",
-            "[FoxRunField] cannot be applied to static members",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN021", "Static aggregate member unsupported",
+            "[TerunField] cannot be applied to static members",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor DuplicateAggregateJsonName = new DiagnosticDescriptor(
-            "FOXRUN022", "Duplicate aggregate JSON field",
+            "TERUN022", "Duplicate aggregate JSON field",
             "{0}: aggregate topic has duplicate JSON field names",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "Terun", DiagnosticSeverity.Error, true);
 
         #endregion
 
-        #region FoxRun Subscribe diagnostics (FOXRUN200-399)
+        #region Terun Subscribe diagnostics (TERUN200-399)
 
         public static readonly DiagnosticDescriptor UnsupportedInboundShape = new DiagnosticDescriptor(
-            "FOXRUN200", "Unsupported FoxRun inbound shape",
-            "{0}: FoxRun inbound arrays and aggregate members are not supported",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN200", "Unsupported Terun inbound shape",
+            "{0}: Terun inbound arrays and aggregate members are not supported",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor InboundNaming = new DiagnosticDescriptor(
-            "FOXRUN202", "FoxRun inbound naming",
+            "TERUN202", "Terun inbound naming",
             "{0}: Subscribe member name should communicate input-port authority",
-            "FoxRun", DiagnosticSeverity.Warning, true);
+            "Terun", DiagnosticSeverity.Warning, true);
 
         public static readonly DiagnosticDescriptor InboundTargetNotWritable = new DiagnosticDescriptor(
-            "FOXRUN203", "FoxRun inbound target is not writable",
-            "FoxRun inbound fields must not be readonly and properties must have a setter",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN203", "Terun inbound target is not writable",
+            "Terun inbound fields must not be readonly and properties must have a setter",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor SharedInboundTargetNotWritable = new DiagnosticDescriptor(
-            "FOXRUN203", "FoxRun inbound target is not writable",
+            "TERUN203", "Terun inbound target is not writable",
             "{0}",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor InvalidStreamDeclaration = new DiagnosticDescriptor(
-            "FOXRUN215", "FoxRun stream declaration invalid",
-            "{0}: FoxRunStream<T> must be one non-static field with exactly one Subscribe declaration and no Targets, Policy, Hz, Tolerance, or OnlyIf",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN215", "Terun stream declaration invalid",
+            "{0}: TerunStream<T> must be one non-static field with exactly one Subscribe declaration and no Targets, Policy, Hz, Tolerance, or OnlyIf",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor StreamInitializerMissing = new DiagnosticDescriptor(
-            "FOXRUN216", "FoxRun stream initializer missing",
-            "{0}: FoxRunStream<T> fields must have a non-null initializer",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN216", "Terun stream initializer missing",
+            "{0}: TerunStream<T> fields must have a non-null initializer",
+            "Terun", DiagnosticSeverity.Error, true);
 
         #endregion
 
-        #region FoxRun cross-direction diagnostics (FOXRUN600+)
+        #region Terun cross-direction diagnostics (TERUN600+)
 
-        public static readonly DiagnosticDescriptor InvalidFoxRunFlow = new DiagnosticDescriptor(
-            "FOXRUN600", "FoxRun mode out of range",
-            "{0}: FoxRun mode must be Publish, Subscribe, or PublishAndSubscribe",
-            "FoxRun", DiagnosticSeverity.Error, true);
+        public static readonly DiagnosticDescriptor InvalidTerunFlow = new DiagnosticDescriptor(
+            "TERUN600", "Terun mode out of range",
+            "{0}: Terun mode must be Publish, Subscribe, or PublishAndSubscribe",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor InvalidEncoding = new DiagnosticDescriptor(
-            "FOXRUN602", "FoxRun Encoding invalid",
-            "{0}: FoxRun Encoding must be omitted, Protobuf, JSON, or MessagePack",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN602", "Terun Encoding invalid",
+            "{0}: Terun Encoding must be omitted, Protobuf, JSON, or MessagePack",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor InvalidProtobufFieldNumber = new DiagnosticDescriptor(
-            "FOXRUN603", "FoxRun Protobuf field number invalid",
-            "{0}: FoxRun ProtobufFieldNumber must be 0 or a legal non-reserved Protobuf field number",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN603", "Terun Protobuf field number invalid",
+            "{0}: Terun ProtobufFieldNumber must be 0 or a legal non-reserved Protobuf field number",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor MixedTopicEncoding = new DiagnosticDescriptor(
-            "FOXRUN604", "Mixed same-topic Encoding",
-            "Topic '{0}' has mixed FoxRun Encoding declarations",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN604", "Mixed same-topic Encoding",
+            "Topic '{0}' has mixed Terun Encoding declarations",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor DuplicateProtobufFieldNumber = new DiagnosticDescriptor(
-            "FOXRUN605", "Duplicate FoxRun Protobuf field number",
-            "{0}: FoxRun topic contains a duplicate ProtobufFieldNumber",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN605", "Duplicate Terun Protobuf field number",
+            "{0}: Terun topic contains a duplicate ProtobufFieldNumber",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor TriggerRateConflict = new DiagnosticDescriptor(
-            "FOXRUN609", "FoxRun Trigger rate conflict",
-            "{0}: FoxRun Trigger cannot be combined with an explicit Hz",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN609", "Terun Trigger rate conflict",
+            "{0}: Terun Trigger cannot be combined with an explicit Hz",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor GeneratedMethodConflict = new DiagnosticDescriptor(
-            "FOXRUN610", "Generated FoxRun method conflicts with an existing member",
-            "{0}: generated FoxRun method '{1}' conflicts with an existing member",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN610", "Generated Terun method conflicts with an existing member",
+            "{0}: generated Terun method '{1}' conflicts with an existing member",
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor UnsupportedMessagePackShape = new DiagnosticDescriptor(
-            "FOXRUN616", "FoxRun typed MessagePack shape unsupported",
+            "TERUN616", "Terun typed MessagePack shape unsupported",
             "{0}",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor MessagePackProtobufFieldNumber = new DiagnosticDescriptor(
-            "FOXRUN617", "MessagePack cannot use Protobuf field metadata",
+            "TERUN617", "MessagePack cannot use Protobuf field metadata",
             "{0}",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor MessagePackInboundTopology = new DiagnosticDescriptor(
-            "FOXRUN618", "MessagePack inbound topic topology incompatible",
+            "TERUN618", "MessagePack inbound topic topology incompatible",
             "{0}",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor MessagePackSchedule = new DiagnosticDescriptor(
-            "FOXRUN619", "MessagePack topic schedule incompatible",
+            "TERUN619", "MessagePack topic schedule incompatible",
             "{0}",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor InvalidTransportSelection = new DiagnosticDescriptor(
-            "FOXRUN620", "FoxRun transport Provider selection invalid",
+            "TERUN620", "Terun transport Provider selection invalid",
             "{0}",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor InvalidDirectionalTransport = new DiagnosticDescriptor(
-            "FOXRUN621", "FoxRun directional transport selection invalid",
+            "TERUN621", "Terun directional transport selection invalid",
             "{0}",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor InvalidDeliveryPolicy = new DiagnosticDescriptor(
-            "FOXRUN622", "FoxRun delivery policy invalid",
+            "TERUN622", "Terun delivery policy invalid",
             "{0}",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "Terun", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor UnsupportedHostIdentity = new DiagnosticDescriptor(
-            "FOXRUN623", "FoxRun declaring host identity unsupported",
-            "FoxRun declaring host identity cannot be represented by the generated partial-class contract: {0}",
-            "FoxRun", DiagnosticSeverity.Error, true);
+            "TERUN623", "Terun declaring host identity unsupported",
+            "Terun declaring host identity cannot be represented by the generated partial-class contract: {0}",
+            "Terun", DiagnosticSeverity.Error, true);
 
         #endregion
 
-        public static DiagnosticDescriptor UnknownFoxRunDiagnostic(string id)
+        public static DiagnosticDescriptor UnknownTerunDiagnostic(string id)
         {
             return new DiagnosticDescriptor(
-                "FOXRUN000",
-                "Unmapped FoxRun generator diagnostic",
-                "{0}: internal FoxRun generator diagnostic '" + (id ?? string.Empty) + "' is not mapped to a public descriptor",
-                "FoxRun",
+                "TERUN000",
+                "Unmapped Terun generator diagnostic",
+                "{0}: internal Terun generator diagnostic '" + (id ?? string.Empty) + "' is not mapped to a public descriptor",
+                "Terun",
                 DiagnosticSeverity.Error,
                 true);
         }
 
-        public static DiagnosticDescriptor UnknownFoxServiceDiagnostic(string id)
+        public static DiagnosticDescriptor UnknownTerunServiceDiagnostic(string id)
         {
             return new DiagnosticDescriptor(
-                "FOXSERVICE000",
-                "Unmapped FoxService generator diagnostic",
-                "{0}: internal FoxService generator diagnostic '" + (id ?? string.Empty) + "' is not mapped to a public descriptor",
-                "FoxService",
+                "TERUNSERVICE000",
+                "Unmapped TerunService generator diagnostic",
+                "{0}: internal TerunService generator diagnostic '" + (id ?? string.Empty) + "' is not mapped to a public descriptor",
+                "TerunService",
                 DiagnosticSeverity.Error,
                 true);
         }
 
         public static readonly DiagnosticDescriptor InvalidServiceName = new DiagnosticDescriptor(
-            "FOXSERVICE001", "FoxService name must be absolute",
-            "FoxService '{0}' must be non-empty and start with '/'",
-            "FoxService", DiagnosticSeverity.Error, true);
+            "TERUNSERVICE001", "TerunService name must be absolute",
+            "TerunService '{0}' must be non-empty and start with '/'",
+            "TerunService", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor InvalidServiceSignature = new DiagnosticDescriptor(
-            "FOXSERVICE002", "Unsupported FoxService method signature",
-            "{0}: FoxService methods must be non-static, non-generic, synchronous, partial-class instance methods with zero or one by-value parameter",
-            "FoxService", DiagnosticSeverity.Error, true);
+            "TERUNSERVICE002", "Unsupported TerunService method signature",
+            "{0}: TerunService methods must be non-static, non-generic, synchronous, partial-class instance methods with zero or one by-value parameter",
+            "TerunService", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor UnsupportedServiceRequestType = new DiagnosticDescriptor(
-            "FOXSERVICE003", "Unsupported FoxService request type",
-            "{0}: FoxService request type is not supported by the declarative RPC generator",
-            "FoxService", DiagnosticSeverity.Error, true);
+            "TERUNSERVICE003", "Unsupported TerunService request type",
+            "{0}: TerunService request type is not supported by the declarative RPC generator",
+            "TerunService", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor UnsupportedServiceResponseType = new DiagnosticDescriptor(
-            "FOXSERVICE004", "Unsupported FoxService response type",
-            "{0}: FoxService response type is not supported by the declarative RPC generator",
-            "FoxService", DiagnosticSeverity.Error, true);
+            "TERUNSERVICE004", "Unsupported TerunService response type",
+            "{0}: TerunService response type is not supported by the declarative RPC generator",
+            "TerunService", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor DuplicateServiceName = new DiagnosticDescriptor(
-            "FOXSERVICE005", "Duplicate FoxService name",
-            "FoxService name '{0}' is declared more than once in the generated service graph",
-            "FoxService", DiagnosticSeverity.Error, true);
+            "TERUNSERVICE005", "Duplicate TerunService name",
+            "TerunService name '{0}' is declared more than once in the generated service graph",
+            "TerunService", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor MissingExplicitServiceSchemaMetadata = new DiagnosticDescriptor(
-            "FOXSERVICE006", "FoxService schema metadata omitted",
-            "FoxService '{0}' omits Type, RequestSchemaName, or ResponseSchemaName; generated stable defaults will be used",
-            "FoxService", DiagnosticSeverity.Warning, true);
+            "TERUNSERVICE006", "TerunService schema metadata omitted",
+            "TerunService '{0}' omits Type, RequestSchemaName, or ResponseSchemaName; generated stable defaults will be used",
+            "TerunService", DiagnosticSeverity.Warning, true);
 
         public static readonly DiagnosticDescriptor ServiceDtoWarning = new DiagnosticDescriptor(
-            "FOXSERVICE007", "FoxService DTO member may not serialize",
+            "TERUNSERVICE007", "TerunService DTO member may not serialize",
             "{0}",
-            "FoxService", DiagnosticSeverity.Warning, true);
+            "TerunService", DiagnosticSeverity.Warning, true);
 
         public static readonly DiagnosticDescriptor RecursiveServiceDto = new DiagnosticDescriptor(
-            "FOXSERVICE008", "FoxService DTO graph is recursive",
+            "TERUNSERVICE008", "TerunService DTO graph is recursive",
             "{0}",
-            "FoxService", DiagnosticSeverity.Error, true);
+            "TerunService", DiagnosticSeverity.Error, true);
 
         public static readonly DiagnosticDescriptor DeepServiceDto = new DiagnosticDescriptor(
-            "FOXSERVICE009", "FoxService DTO graph is too deep",
+            "TERUNSERVICE009", "TerunService DTO graph is too deep",
             "{0}",
-            "FoxService", DiagnosticSeverity.Warning, true);
+            "TerunService", DiagnosticSeverity.Warning, true);
 
         public static readonly DiagnosticDescriptor UnsupportedServiceHostIdentity = new DiagnosticDescriptor(
-            "FOXSERVICE010", "FoxService declaring host identity unsupported",
-            "FoxService declaring host identity cannot be represented by the generated partial-class contract: {0}",
-            "FoxService", DiagnosticSeverity.Error, true);
+            "TERUNSERVICE010", "TerunService declaring host identity unsupported",
+            "TerunService declaring host identity cannot be represented by the generated partial-class contract: {0}",
+            "TerunService", DiagnosticSeverity.Error, true);
 
         public static DiagnosticDescriptor Shared(string id)
         {
             switch (id)
             {
-                case "FOXRUN002": return TopicConflict;
-                case "FOXRUN003": return NameConflict;
-                case "FOXRUN005": return MixedTopicPolicy;
-                case "FOXRUN006": return UnsupportedCanonicalType;
-                case "FOXRUN007": return GenericType;
-                case "FOXRUN008": return NonAbsoluteTopic;
-                case "FOXRUN009": return DisabledRate;
-                case "FOXRUN010": return BinaryType;
-                case "FOXRUN011": return MissingClassName;
-                case "FOXRUN012": return MissingMemberName;
-                case "FOXRUN013": return InvalidPolicy;
-                case "FOXRUN014": return InvalidMemberKind;
-                case "FOXRUN015": return ConditionMissing;
-                case "FOXRUN016": return ConditionNotBool;
-                case "FOXRUN017": return MixedTopicConditions;
-                case "FOXRUN602": return InvalidEncoding;
-                case "FOXRUN603": return InvalidProtobufFieldNumber;
-                case "FOXRUN604": return MixedTopicEncoding;
-                case "FOXRUN605": return DuplicateProtobufFieldNumber;
-                case "FOXRUN609": return TriggerRateConflict;
-                case "FOXRUN616": return UnsupportedMessagePackShape;
-                case "FOXRUN617": return MessagePackProtobufFieldNumber;
-                case "FOXRUN618": return MessagePackInboundTopology;
-                case "FOXRUN619": return MessagePackSchedule;
-                case "FOXRUN620": return InvalidTransportSelection;
-                case "FOXRUN621": return InvalidDirectionalTransport;
-                case "FOXRUN622": return InvalidDeliveryPolicy;
-                case "FOXRUN623": return UnsupportedHostIdentity;
-                case "FOXRUN215": return InvalidStreamDeclaration;
-                case "FOXRUN216": return StreamInitializerMissing;
-                case "FOXRUN019": return MixedAggregateTopic;
-                case "FOXRUN020": return AggregateArrayUnsupported;
-                case "FOXRUN022": return DuplicateAggregateJsonName;
-                case "FOXRUN600": return InvalidFoxRunFlow;
-                case "FOXRUN200": return UnsupportedInboundShape;
-                case "FOXRUN202": return InboundNaming;
-                case "FOXRUN203": return SharedInboundTargetNotWritable;
+                case "TERUN002": return TopicConflict;
+                case "TERUN003": return NameConflict;
+                case "TERUN005": return MixedTopicPolicy;
+                case "TERUN006": return UnsupportedCanonicalType;
+                case "TERUN007": return GenericType;
+                case "TERUN008": return NonAbsoluteTopic;
+                case "TERUN009": return DisabledRate;
+                case "TERUN010": return BinaryType;
+                case "TERUN011": return MissingClassName;
+                case "TERUN012": return MissingMemberName;
+                case "TERUN013": return InvalidPolicy;
+                case "TERUN014": return InvalidMemberKind;
+                case "TERUN015": return ConditionMissing;
+                case "TERUN016": return ConditionNotBool;
+                case "TERUN017": return MixedTopicConditions;
+                case "TERUN602": return InvalidEncoding;
+                case "TERUN603": return InvalidProtobufFieldNumber;
+                case "TERUN604": return MixedTopicEncoding;
+                case "TERUN605": return DuplicateProtobufFieldNumber;
+                case "TERUN609": return TriggerRateConflict;
+                case "TERUN616": return UnsupportedMessagePackShape;
+                case "TERUN617": return MessagePackProtobufFieldNumber;
+                case "TERUN618": return MessagePackInboundTopology;
+                case "TERUN619": return MessagePackSchedule;
+                case "TERUN620": return InvalidTransportSelection;
+                case "TERUN621": return InvalidDirectionalTransport;
+                case "TERUN622": return InvalidDeliveryPolicy;
+                case "TERUN623": return UnsupportedHostIdentity;
+                case "TERUN215": return InvalidStreamDeclaration;
+                case "TERUN216": return StreamInitializerMissing;
+                case "TERUN019": return MixedAggregateTopic;
+                case "TERUN020": return AggregateArrayUnsupported;
+                case "TERUN022": return DuplicateAggregateJsonName;
+                case "TERUN600": return InvalidTerunFlow;
+                case "TERUN200": return UnsupportedInboundShape;
+                case "TERUN202": return InboundNaming;
+                case "TERUN203": return SharedInboundTargetNotWritable;
                 default:
-                    return UnknownFoxRunDiagnostic(id);
+                    return UnknownTerunDiagnostic(id);
             }
         }
 
         public static bool SharedUsesDetailedMessage(string id)
-            => id == "FOXRUN203"
-               || id == "FOXRUN616"
-               || id == "FOXRUN617"
-               || id == "FOXRUN618"
-               || id == "FOXRUN619"
-               || id == "FOXRUN620"
-               || id == "FOXRUN621"
-               || id == "FOXRUN622";
+            => id == "TERUN203"
+               || id == "TERUN616"
+               || id == "TERUN617"
+               || id == "TERUN618"
+               || id == "TERUN619"
+               || id == "TERUN620"
+               || id == "TERUN621"
+               || id == "TERUN622";
 
         public static DiagnosticDescriptor Member(string id)
         {
             switch (id)
             {
-                case "FOXRUN004": return MultiVariableDeclaration;
-                case "FOXRUN015": return ConditionMissing;
-                case "FOXRUN016": return ConditionNotBool;
-                case "FOXRUN018": return AggregateFieldWithoutMessage;
-                case "FOXRUN021": return StaticAggregateMember;
-                case "FOXRUN203": return InboundTargetNotWritable;
-                case "FOXRUN215": return InvalidStreamDeclaration;
-                case "FOXRUN216": return StreamInitializerMissing;
-                case "FOXRUN623": return UnsupportedHostIdentity;
+                case "TERUN004": return MultiVariableDeclaration;
+                case "TERUN015": return ConditionMissing;
+                case "TERUN016": return ConditionNotBool;
+                case "TERUN018": return AggregateFieldWithoutMessage;
+                case "TERUN021": return StaticAggregateMember;
+                case "TERUN203": return InboundTargetNotWritable;
+                case "TERUN215": return InvalidStreamDeclaration;
+                case "TERUN216": return StreamInitializerMissing;
+                case "TERUN623": return UnsupportedHostIdentity;
                 default:
-                    return UnknownFoxRunDiagnostic(id);
+                    return UnknownTerunDiagnostic(id);
             }
         }
 
@@ -397,18 +397,18 @@ namespace Unity.FoxgloveSDK.SourceGenerators
         {
             switch (id)
             {
-                case "FOXSERVICE001": return InvalidServiceName;
-                case "FOXSERVICE002": return InvalidServiceSignature;
-                case "FOXSERVICE003": return UnsupportedServiceRequestType;
-                case "FOXSERVICE004": return UnsupportedServiceResponseType;
-                case "FOXSERVICE005": return DuplicateServiceName;
-                case "FOXSERVICE006": return MissingExplicitServiceSchemaMetadata;
-                case "FOXSERVICE007": return ServiceDtoWarning;
-                case "FOXSERVICE008": return RecursiveServiceDto;
-                case "FOXSERVICE009": return DeepServiceDto;
-                case "FOXSERVICE010": return UnsupportedServiceHostIdentity;
+                case "TERUNSERVICE001": return InvalidServiceName;
+                case "TERUNSERVICE002": return InvalidServiceSignature;
+                case "TERUNSERVICE003": return UnsupportedServiceRequestType;
+                case "TERUNSERVICE004": return UnsupportedServiceResponseType;
+                case "TERUNSERVICE005": return DuplicateServiceName;
+                case "TERUNSERVICE006": return MissingExplicitServiceSchemaMetadata;
+                case "TERUNSERVICE007": return ServiceDtoWarning;
+                case "TERUNSERVICE008": return RecursiveServiceDto;
+                case "TERUNSERVICE009": return DeepServiceDto;
+                case "TERUNSERVICE010": return UnsupportedServiceHostIdentity;
                 default:
-                    return UnknownFoxServiceDiagnostic(id);
+                    return UnknownTerunServiceDiagnostic(id);
             }
         }
     }

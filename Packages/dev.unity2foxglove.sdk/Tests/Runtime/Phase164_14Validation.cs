@@ -14,7 +14,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyWarningDedupUsesIntegerKeysForFallbacks();
-            VerifyFoxRunHubCachesTopicMetadata();
+            VerifyTerunHubCachesTopicMetadata();
             VerifyRegistry();
 
             Console.WriteLine("Phase 164-14: " + _passed + " checks passed.\n");
@@ -32,13 +32,13 @@ namespace Unity.FoxgloveSDK.Tests
                 "164-14B-3: encoding mismatch dedupe avoids interpolated string keys");
         }
 
-        private static void VerifyFoxRunHubCachesTopicMetadata()
+        private static void VerifyTerunHubCachesTopicMetadata()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var scheduled = PhaseValidationSourceHelpers.SourceMethod(source, "private void TryPublishScheduled");
 
             Check(!scheduled.Contains("FoxgloveLog_GetTopic(topicIndex)", StringComparison.Ordinal),
-                "164-14C-3: scheduled FoxRun publish path avoids per-frame topic metadata dispatch");
+                "164-14C-3: scheduled Terun publish path avoids per-frame topic metadata dispatch");
 
             var state = default(FixedRatePublishState);
             var first = FixedRatePublishScheduler.ShouldPublish(0d, 10f, ref state, false);

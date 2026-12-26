@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Repository boundary checks for FoxRun inbound and local services.
+// Purpose: Repository boundary checks for Terun inbound and local services.
 
 using System;
 using System.IO;
@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyOptionalPackagePresent();
             VerifyGeneratedInputSurface();
-            // Queue/dispatcher, rate/payload limit, and local service TimedOut checks migrated to FoxRunInboundHubAndPublishingContractsTests.
+            // Queue/dispatcher, rate/payload limit, and local service TimedOut checks migrated to TerunInboundHubAndPublishingContractsTests.
             VerifyValidationRegistryEntry();
 
             Console.WriteLine("Phase 157: " + _passCount + " checks passed.\n");
@@ -35,8 +35,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedInputSurface()
         {
-            var decoder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInboundJson.cs");
-            // IFoxgloveInputSource and positive ContainsForbiddenTypeHint checks migrated to FoxRunInboundHubAndPublishingContractsTests.
+            var decoder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInboundJson.cs");
+            // IFoxgloveInputSource and positive ContainsForbiddenTypeHint checks migrated to TerunInboundHubAndPublishingContractsTests.
             Check(!decoder.Contains("TypeNameHandling.Auto", StringComparison.Ordinal),
                 "inbound JSON never enables runtime-selected types");
         }
@@ -44,7 +44,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationRegistryEntry()
         {
             Check(PhaseValidationRegistry.All.Any(item => item.Flag == "--phase157"),
-                "validation registry exposes the FoxRun inbound and service flag");
+                "validation registry exposes the Terun inbound and service flag");
         }
 
         private static string ReadRepoText(string relativePath)

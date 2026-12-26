@@ -114,9 +114,9 @@ namespace Unity.FoxgloveSDK.Tests
             var core = Read(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
             var fanout = Read(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/FoxRunTransportContributions.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/TerunTransportContributions.cs");
             var bridge = Read(
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun/Ros2CustomCdrEmitter.cs");
+                "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Ros2CustomCdrEmitter.cs");
 
             // Positive checks (186-F1/F2) migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.
             Check(
@@ -180,11 +180,11 @@ namespace Unity.FoxgloveSDK.Tests
                 state,
                 wire);
             var contract = new Ros2BridgeSessionContract(
-                new FoxRunTransportId("unity2foxglove.ros2bridge"),
-                FoxRunTransportDirection.Subscribe,
+                new TerunTransportId("unity2foxglove.ros2bridge"),
+                TerunTransportDirection.Subscribe,
                 "/phase186/f/lease",
                 CanonicalType,
-                FoxRunResolvedQos.Default,
+                TerunResolvedQos.Default,
                 "phase186-f-shared-binding",
                 18601,
                 186);

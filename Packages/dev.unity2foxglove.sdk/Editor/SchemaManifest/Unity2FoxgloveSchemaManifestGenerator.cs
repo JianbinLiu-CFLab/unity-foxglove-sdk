@@ -17,27 +17,27 @@ namespace Unity.FoxgloveSDK.Editor
     internal static class Unity2FoxgloveSchemaManifestGenerator
     {
         /// <summary>
-        /// Refreshes FoxRun manifest/schema-info artifacts first, then writes
+        /// Refreshes Terun manifest/schema-info artifacts first, then writes
         /// the SDK aggregate manifest. This method is safe for Editor batch
-        /// use and does not write physical <c>_FoxRun.g.cs</c> fallback files.
+        /// use and does not write physical <c>_Terun.g.cs</c> fallback files.
         /// </summary>
         public static Unity2FoxgloveSchemaManifest GenerateArtifacts()
         {
-            var foxRunManifest = FoxrunCodeGenerator.GenerateManifestAndSchemaInfoFilesOnly();
-            return GenerateArtifacts(foxRunManifest);
+            var terunManifest = TerunCodeGenerator.GenerateManifestAndSchemaInfoFilesOnly();
+            return GenerateArtifacts(terunManifest);
         }
 
         /// <summary>
-        /// Writes the SDK aggregate manifest from an already refreshed FoxRun
+        /// Writes the SDK aggregate manifest from an already refreshed Terun
         /// manifest object. Play Mode uses this overload to preserve the
-        /// order: FoxRun manifest, FoxRun schema info, then SDK aggregate.
+        /// order: Terun manifest, Terun schema info, then SDK aggregate.
         /// </summary>
-        public static Unity2FoxgloveSchemaManifest GenerateArtifacts(FoxRunCanonicalManifest foxRunManifest)
+        public static Unity2FoxgloveSchemaManifest GenerateArtifacts(TerunCanonicalManifest terunManifest)
         {
-            if (foxRunManifest == null)
-                throw new ArgumentNullException(nameof(foxRunManifest));
+            if (terunManifest == null)
+                throw new ArgumentNullException(nameof(terunManifest));
 
-            var aggregate = Unity2FoxgloveSchemaManifestBuilder.Build(foxRunManifest);
+            var aggregate = Unity2FoxgloveSchemaManifestBuilder.Build(terunManifest);
             return Unity2FoxgloveSchemaManifestWriter.WriteManifestFiles(
                 GetOutputDirectory(),
                 aggregate);

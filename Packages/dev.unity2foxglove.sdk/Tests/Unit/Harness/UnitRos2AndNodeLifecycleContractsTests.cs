@@ -163,7 +163,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(publishersRemovedIf.SpanStart < tryRemoveNodeCall.SpanStart);
 
             var hubRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Lifecycle.cs",
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var stopHub = UrnSingleMethod(hubRoot, "StopBindingsAndNode");
             Assert.True(stopHub.DescendantNodes().OfType<IfStatementSyntax>().Any(ifs =>
@@ -172,16 +172,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Any(a => a.Left.ToString() == "_ros2Unity" && a.Right.ToString() == "null")));
 
             var inboundRoot = UrnParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/Ros2ForUnityFoxRunInboundBackend.cs",
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/Ros2ForUnityTerunInboundBackend.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var driverIface = inboundRoot.DescendantNodes().OfType<InterfaceDeclarationSyntax>()
-                .Single(i => i.Identifier.ValueText == "IFoxRunRos2R2fuNodeDriver");
+                .Single(i => i.Identifier.ValueText == "ITerunRos2R2fuNodeDriver");
             Assert.True(driverIface.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
                 m.Identifier.ValueText == "ReleaseNode"
                 && m.ReturnType.ToString() == "bool"
                 && m.ParameterList.Parameters.Count == 0));
             var ownerCls = inboundRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
-                .Single(c => c.Identifier.ValueText == "Ros2ForUnityFoxRunNodeOwner");
+                .Single(c => c.Identifier.ValueText == "Ros2ForUnityTerunNodeOwner");
             Assert.True(ownerCls.DescendantNodes().OfType<FieldDeclarationSyntax>().Any(f =>
                 UrnHasExactMods(f, SyntaxKind.PrivateKeyword)
                 && f.Declaration.Type.ToString() == "bool"

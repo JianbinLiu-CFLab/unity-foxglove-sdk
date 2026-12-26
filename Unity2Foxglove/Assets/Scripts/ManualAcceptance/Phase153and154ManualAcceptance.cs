@@ -7,6 +7,7 @@
 using System.Collections;
 using System.Text;
 using UnityEngine;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -28,7 +29,7 @@ using UnityEditor;
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase153 and 154")]
-[FoxRunMessage("/phase154/vehicle", SchemaName = "ManualAcceptance.Phase153and154VehicleTelemetry", Hz = 2f)]
+[TerunMessage("/phase154/vehicle", SchemaName = "ManualAcceptance.Phase153and154VehicleTelemetry", Hz = 2f)]
 public sealed partial class Phase153and154ManualAcceptance : MonoBehaviour
 {
     private const string VehicleTopic = "/phase154/vehicle";
@@ -43,16 +44,16 @@ public sealed partial class Phase153and154ManualAcceptance : MonoBehaviour
 
     [Header("Telemetry")]
     [Tooltip("Vehicle speed published inside the aggregate JSON topic.")]
-    [FoxRunField("speed")]
+    [TerunField("speed")]
     [SerializeField] private float speed;
     [Tooltip("Vehicle enabled flag published inside the aggregate JSON topic.")]
-    [FoxRunField("enabled")]
+    [TerunField("enabled")]
     [SerializeField] private bool enabledState = true;
     [Tooltip("Vehicle position published inside the aggregate JSON topic.")]
-    [FoxRunField("position")]
+    [TerunField("position")]
     [SerializeField] private Vector3 position;
     [Tooltip("Vehicle rotation published inside the aggregate JSON topic.")]
-    [FoxRunField("rotation")]
+    [TerunField("rotation")]
     [SerializeField] private Quaternion rotation = Quaternion.identity;
 
     [Header("Observed State")]

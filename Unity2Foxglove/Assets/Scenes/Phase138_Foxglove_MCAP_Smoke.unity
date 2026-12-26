@@ -5131,19 +5131,19 @@ MonoBehaviour:
   _frameStallDiagnosticsEnabled: 0
   _frameStallDiagnosticsThresholdMs: 200
   _frameStallStageTimingDiagnosticsEnabled: 0
-  _foxRunPolicySerializationVersion: 1
+  _terunPolicySerializationVersion: 1
   _coordinateTransportPolicySerializationVersion: 1
-  _defaultFoxRunPublishEncoding: 1
-  _foxRunPublishTransportIds:
+  _defaultTerunPublishEncoding: 1
+  _terunPublishTransportIds:
   - foxglove.websocket
-  _foxRunSubscribeTransportId: foxglove.websocket
-  _defaultFoxRunEncoding: 1
-  _defaultFoxRunSubscriptionEncoding: 1
-  _enableFoxRunInbound: 1
-  _allowRemoteFoxRunInboundWithSharedToken: 0
-  _foxRunInboundMaxPayloadBytes: 65536
-  _foxRunInboundMaxMessagesPerSecondPerTopic: 60
-  _foxRunDefaultSubscribeRateHz: 10
+  _terunSubscribeTransportId: foxglove.websocket
+  _defaultTerunEncoding: 1
+  _defaultTerunSubscriptionEncoding: 1
+  _enableTerunInbound: 1
+  _allowRemoteTerunInboundWithSharedToken: 0
+  _terunInboundMaxPayloadBytes: 65536
+  _terunInboundMaxMessagesPerSecondPerTopic: 60
+  _terunDefaultSubscribeRateHz: 10
   _serverName: Unity Foxglove SDK
   _host: 127.0.0.1
   _port: 8765

@@ -37,7 +37,7 @@ Topics（话题）面板位于左侧边栏，显示所有当前可订阅的数�
 | `/tf` | `foxglove.FrameTransform` | 坐标变换，对应 FoxgloveTransformPublisher |
 | `/scene` | `foxglove.SceneUpdate` | 场景实体，对应 FoxgloveSceneCubePublisher |
 | `/unity/camera` | `foxglove.CompressedImage` | JPEG 压缩相机画面，对应 FoxgloveCameraPublisher |
-| `/debug/*` | schemaless JSON | [FoxRun] 自动发布的自定义字段 |
+| `/debug/*` | schemaless JSON | [Terun] 自动发布的自定义字段 |
 
 ## 3D 面板
 

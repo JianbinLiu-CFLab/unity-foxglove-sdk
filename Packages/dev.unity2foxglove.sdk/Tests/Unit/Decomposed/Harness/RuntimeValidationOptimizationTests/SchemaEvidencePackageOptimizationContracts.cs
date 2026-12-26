@@ -54,7 +54,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     f.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
                     && f.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
                     && f.Modifiers.Any(m => m.IsKind(SyntaxKind.ReadOnlyKeyword))
-                    && SyntaxFactory.AreEquivalent(f.Declaration.Type, SyntaxFactory.ParseTypeName("Lazy<FoxRunCanonicalManifest>"))
+                    && SyntaxFactory.AreEquivalent(f.Declaration.Type, SyntaxFactory.ParseTypeName("Lazy<TerunCanonicalManifest>"))
                     && f.Declaration.Variables.Any(v => string.Equals(v.Identifier.ValueText, "FixtureManifestCache", StringComparison.Ordinal))));
                 Assert.True(root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
                     string.Equals(m.Identifier.ValueText, "FixtureManifest", StringComparison.Ordinal)

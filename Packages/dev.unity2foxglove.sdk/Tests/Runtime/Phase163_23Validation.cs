@@ -33,47 +33,47 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void NullableNumericSinkJsonUsesNumberTokens()
         {
-            var golden = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/FoxRunGenerationModelFixture_FoxRun.golden.cs");
+            var golden = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs");
 
-            // Positive check in 163-23A-3 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
+            // Positive check in 163-23A-3 migrated to TerunDescriptorManifestAndServiceEditorContractsTests.
             Check(!golden.Contains(
-                      "__AppendFoxRunJsonString(__json, __foxRunCapture_3_0 == null ? null : __foxRunCapture_3_0.ToString())",
+                      "__AppendTerunJsonString(__json, __terunCapture_3_0 == null ? null : __terunCapture_3_0.ToString())",
                       StringComparison.Ordinal),
-                "163-23A-3: FoxRun golden baseline avoids quoting nullable integers as JSON strings");
+                "163-23A-3: Terun golden baseline avoids quoting nullable integers as JSON strings");
         }
 
         private static void ConditionDiagnosticsUseStableIds()
         {
-            var validator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
-            var invalidOnlyIf = FoxRunGenerationModelValidator.Validate(new FoxRunGenerationModel(new[]
+            var validator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
+            var invalidOnlyIf = TerunGenerationModelValidator.Validate(new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType(
+                new TerunGenerationType(
                     "Demo",
                     "ConditionalTelemetry",
                     new[]
                     {
-                        new FoxRunGenerationMember(
+                        new TerunGenerationMember(
                             "Demo", "ConditionalTelemetry", "_speed", "field", "float",
                             true, false, "", "/phase163/condition", 10f, "",
-                            (int)Components.FoxRunPolicy.FixedRate, 0f, "UnitTest", 0, "",
+                            (int)global::Terun.TerunPolicy.FixedRate, 0f, "UnitTest", 0, "",
                             onlyIf: "not valid",
-                            namedArgumentPresence: FoxRunNamedArgumentPresence.OnlyIf)
+                            namedArgumentPresence: TerunNamedArgumentPresence.OnlyIf)
                     })
             }));
 
-            Check(invalidOnlyIf.Any(diagnostic => diagnostic.Id == "FOXRUN015" && diagnostic.MemberName == "_speed"),
-                "163-23B-1: invalid OnlyIf condition names use FOXRUN015");
-            // 163-23B-2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests; 163-23B-3 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
+            Check(invalidOnlyIf.Any(diagnostic => diagnostic.Id == "TERUN015" && diagnostic.MemberName == "_speed"),
+                "163-23B-1: invalid OnlyIf condition names use TERUN015");
+            // 163-23B-2 is covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests; 163-23B-3 migrated to TerunDescriptorManifestAndServiceEditorContractsTests.
         }
 
         private static void DescriptorCarrierChunksLargeJson()
         {
-            // 163-23C-1, 163-23C-2, and 163-23C-3 are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
+            // 163-23C-1, 163-23C-2, and 163-23C-3 are covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests.
         }
 
         private static void UnknownGeneratorDiagnosticsFailClosed()
         {
-            // 163-23D-1 and 163-23D-2 are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
+            // 163-23D-1 and 163-23D-2 are covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests.
         }
 
         private static void AnalyzerReleaseTrackingPreservesHistory()
@@ -81,25 +81,25 @@ namespace Unity.FoxgloveSDK.Tests
             var shipped = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
             var unshipped = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
 
-            foreach (var id in new[] { "FOXRUN006", "FOXRUN014", "FOXRUN018" })
+            foreach (var id in new[] { "TERUN006", "TERUN014", "TERUN018" })
             {
-                Check(shipped.Contains(id + " | FoxRun |", StringComparison.Ordinal),
+                Check(shipped.Contains(id + " | Terun |", StringComparison.Ordinal),
                     "163-23F-1: shipped analyzer release notes include " + id);
-                Check(!unshipped.Contains(id + " | FoxRun |", StringComparison.Ordinal),
+                Check(!unshipped.Contains(id + " | Terun |", StringComparison.Ordinal),
                     "163-23F-2: unshipped analyzer release notes no longer list shipped " + id);
             }
 
-            Check(shipped.Contains("FOXRUN028 | FoxRun |", StringComparison.Ordinal)
-                  && unshipped.Contains("FOXRUN203 | FoxRun |", StringComparison.Ordinal)
+            Check(shipped.Contains("TERUN028 | Terun |", StringComparison.Ordinal)
+                  && unshipped.Contains("TERUN203 | Terun |", StringComparison.Ordinal)
                   && unshipped.Contains(
-                      "FOXRUN028 | FoxRun | Error | Retired; renumbered as FOXRUN203 and permanently reserved.",
+                      "TERUN028 | Terun | Error | Retired; renumbered as TERUN203 and permanently reserved.",
                       StringComparison.Ordinal),
-                "163-23F-3: analyzer release tracking preserves the retired FOXRUN028 history and records its replacement");
+                "163-23F-3: analyzer release tracking preserves the retired TERUN028 history and records its replacement");
         }
 
         private static void PhaseWiringIsPresent()
         {
-            // 163-23G-1 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
+            // 163-23G-1 migrated to TerunDescriptorManifestAndServiceEditorContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
             Check(registry.Contains("\"--phase163-23\"", StringComparison.Ordinal)

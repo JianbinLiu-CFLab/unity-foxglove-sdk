@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Schemas/MsgPack
-// Purpose: Strict bounded reader for untrusted FoxRun MessagePack input.
+// Purpose: Strict bounded reader for untrusted Terun MessagePack input.
 
 using System;
 using System.Runtime.InteropServices;

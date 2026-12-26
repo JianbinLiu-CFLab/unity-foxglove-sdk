@@ -142,7 +142,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                             requestId,
                             "/phase187/heartbeat_progress",
                             "phase187_msgs/msg/HeartbeatProgress",
-                            FoxRunResolvedQos.Default),
+                            TerunResolvedQos.Default),
                     timeoutMs: 1500);
                 Assert.Equal(
                     U2R2Operation.PublisherReady,
@@ -238,7 +238,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                                     requestId,
                                     "/phase187/ordered_request",
                                     "phase187_msgs/msg/OrderedRequest",
-                                    FoxRunResolvedQos.Default);
+                                    TerunResolvedQos.Default);
                         },
                         timeoutMs: 2000);
                 }
@@ -320,7 +320,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                                 requestId,
                                 "/phase186/idle_gap",
                                 "phase186_msgs/msg/IdleGap",
-                                FoxRunResolvedQos.Default),
+                                TerunResolvedQos.Default),
                     timeoutMs: 1000);
                 responseOperation = response.Operation;
             }
@@ -402,7 +402,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                                 requestId,
                                 "/phase186/early",
                                 "phase186_msgs/msg/Early",
-                                FoxRunResolvedQos.Default),
+                                TerunResolvedQos.Default),
                     timeoutMs: 100));
             releasePeer.Set();
             Assert.True(startDone.Wait(TimeSpan.FromSeconds(2)));

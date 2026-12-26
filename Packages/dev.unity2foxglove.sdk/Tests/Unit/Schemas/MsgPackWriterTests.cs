@@ -144,7 +144,7 @@ namespace Unity.FoxgloveSDK.UnitTests
         public void WriterAndRuntimeLimitsMatchSharedCrossLanguageContract()
         {
             using var contract = JsonDocument.Parse(TestSources.Text(
-                "Tools/foxglove-extensions/foxrun-publish-panel/messagepack-contract-v1.json"));
+                "Tools/foxglove-extensions/terun-publish-panel/messagepack-contract-v1.json"));
             var root = contract.RootElement;
             var limits = root.GetProperty("limits");
             Assert.Equal(

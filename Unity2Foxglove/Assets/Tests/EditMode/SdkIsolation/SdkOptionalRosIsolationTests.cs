@@ -107,7 +107,7 @@ namespace Unity2Foxglove.Tests.EditMode
         private static bool IsOptionalRosDependency(string name)
             => name.StartsWith("ros2cs", StringComparison.OrdinalIgnoreCase)
                || name.StartsWith("Unity2Foxglove.Ros2", StringComparison.OrdinalIgnoreCase)
-               || name.StartsWith("Unity2Foxglove.FoxRun.Ros2", StringComparison.OrdinalIgnoreCase)
+               || name.StartsWith("Unity2Foxglove.Terun.Ros2", StringComparison.OrdinalIgnoreCase)
                || name.EndsWith("_assembly", StringComparison.OrdinalIgnoreCase);
 
         private static string ProjectPath => Path.GetDirectoryName(Application.dataPath);

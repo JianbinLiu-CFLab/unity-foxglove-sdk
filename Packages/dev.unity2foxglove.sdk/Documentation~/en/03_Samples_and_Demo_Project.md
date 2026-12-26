@@ -22,7 +22,7 @@ ROS transports and their samples live in opt-in companion packages. Install
 | Goal                                         | Use this sample           | Why                                                                                                                |
 | -------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | First connection smoke test                  | Basic Visualization       | Smallest scene; verifies `/tf`, `/scene`, `/unity/camera`, and the simple Foxglove layout.                         |
-| Full feature tour                            | Full Demo Visualization   | Includes publishers, Parameters, Services, FoxRun, camera streaming, MCAP workflows, and the full Foxglove layout. |
+| Full feature tour                            | Full Demo Visualization   | Includes publishers, Parameters, Services, Terun, camera streaming, MCAP workflows, and the full Foxglove layout. |
 | Procedural point-cloud demo                  | Virtual LiDAR Maze Demo   | Builds a controllable maze vehicle and streams its point cloud through the core WebSocket transport.              |
 | SDK development, acceptance, or IL2CPP validation | `Unity2Foxglove/` project | Uses the same project structure as maintainer acceptance and build scripts.                                        |
 
@@ -79,14 +79,14 @@ Full Demo Visualization is the larger importable sample. It mirrors the main use
 - transform, scene, camera, and log publishers
 - Parameter examples for `/cube/color` and `/cube/scale`
 - Service example for `/cube/reset_pose`
-- FoxRun debug topics such as `/debug/position`, `/debug/position2`, and `/debug/health`
+- Terun debug topics such as `/debug/position`, `/debug/position2`, and `/debug/health`
 - MCAP recording and replay configuration
 - Input System and URP sample assets
 
 ### 4.2 Use Cases
 
 - exploring the complete package workflow;
-- learning how publishers, Parameters, Services, FoxRun, and MCAP fit together;
+- learning how publishers, Parameters, Services, Terun, and MCAP fit together;
 - checking the full Foxglove layout;
 - using a user-facing demo scene without opening the repository development project.
 
@@ -105,7 +105,7 @@ Full Demo Visualization is the larger importable sample. It mirrors the main use
 ### 4.4 Expected Result
 
 - `/tf`, `/scene`, and `/unity/camera` stream live.
-- `/debug/position`, `/debug/position2`, and `/debug/health` show FoxRun output.
+- `/debug/position`, `/debug/position2`, and `/debug/health` show Terun output.
 - `/cube/color` and `/cube/scale` appear in the Parameters panel.
 - `/cube/reset_pose` can be called from the Service Call panel.
 - The cube can be moved or reset while Foxglove updates.

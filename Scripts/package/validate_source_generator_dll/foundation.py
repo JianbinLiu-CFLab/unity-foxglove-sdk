@@ -47,22 +47,22 @@ TARGETS = {
     "r2fu": AnalyzerTarget(
         "r2fu",
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/FoxRunR2fuSourceGenerator.csproj",
+        / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/TerunR2fuSourceGenerator.csproj",
         {
-            "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll":
+            "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll":
                 REPO_ROOT
-                / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll",
+                / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
         },
         REPO_ROOT / "build/SourceGenerators/R2FU/validator/Release/netstandard2.0",
     ),
     "ros2bridge": AnalyzerTarget(
         "ros2bridge",
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/FoxRunBridgeSourceGenerator.csproj",
+        / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/TerunBridgeSourceGenerator.csproj",
         {
-            "Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator.dll":
+            "Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll":
                 REPO_ROOT
-                / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator.dll",
+                / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll",
         },
         REPO_ROOT / "build/SourceGenerators/Ros2Bridge/validator/Release/netstandard2.0",
     ),
@@ -106,7 +106,7 @@ PACKAGE_ROOTS = {
     for name, target in TARGETS.items()
 }
 DIAGNOSTIC_PREFIXES = {
-    "core": ("FOXRUN", 0, 699),
+    "core": ("TERUN", 0, 699),
     "r2fu": ("FOXR2F", 0, 199),
     "ros2bridge": ("FOXBRG", 0, 199),
 }
@@ -114,35 +114,35 @@ HINT_CONTRACTS = {
     "core": (
         REPO_ROOT
         / "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs",
-        "_FoxRun.g.cs",
+        "_Terun.g.cs",
     ),
     "r2fu": (
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/FoxRunR2fuAnalyzerPipeline.cs",
-        "_unity2foxglove_r2fu_typed_ros2_FoxRun.g.cs",
+        / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/TerunR2fuAnalyzerPipeline.cs",
+        "_unity2foxglove_r2fu_typed_ros2_Terun.g.cs",
     ),
     "ros2bridge": (
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun/Ros2CustomCdrEmitter.cs",
-        "_unity2foxglove_ros2bridge_typed_cdr_FoxRun.g.cs",
+        / "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
+        "_unity2foxglove_ros2bridge_typed_cdr_Terun.g.cs",
     ),
 }
 PHYSICAL_HINT_CONTRACTS = {
     "r2fu": (
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuEmitterContribution.cs",
+        / "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuEmitterContribution.cs",
         'HintNameSuffix => "typed-ros2"',
     ),
     "ros2bridge": (
         REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun/FoxRunBridgeEmitterContribution.cs",
+        / "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/TerunBridgeEmitterContribution.cs",
         'HintNameSuffix => "typed-cdr"',
     ),
 }
 COMPOSITION_TEST = (
     REPO_ROOT
     / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/"
-      "FoxRunAnalyzerCompositionContractTests.cs"
+      "TerunAnalyzerCompositionContractTests.cs"
 )
 EXACT_SHARED_SOURCE_GROUPS = (
     (
@@ -160,35 +160,35 @@ EXACT_SHARED_SOURCE_GROUPS = (
         "Roslyn type-shape builder",
         (
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxRunRoslynTypeShapeBuilder.cs",
+            / "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/TerunRoslynTypeShapeBuilder.cs",
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/FoxRunRoslynTypeShapeBuilder.cs",
+            / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/TerunRoslynTypeShapeBuilder.cs",
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/FoxRunRoslynTypeShapeBuilder.cs",
+            / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/TerunRoslynTypeShapeBuilder.cs",
         ),
     ),
     (
         "Provider type shape",
         (
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/FoxRunTypeShape.cs",
+            / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/TerunTypeShape.cs",
             REPO_ROOT
-            / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/FoxRunTypeShape.cs",
+            / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/TerunTypeShape.cs",
         ),
     ),
 )
 # Core-tested sources copied verbatim into the provider analyzers: (label, core path, ros2bridge copy exists).
 _VERBATIM_PROVIDER_COPIES = (
-    ("Canonical type normalizer", "Editor/Shared/FoxRunDescriptor/FoxRunCanonicalTypeNormalizer.cs", True),
-    ("Emission type name formatter", "Editor/Shared/FoxRunDescriptor/FoxRunEmissionTypeNameFormatter.cs", True),
-    ("Generation descriptor constants", "Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorConstants.cs", True),
-    ("Generation model validator", "Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs", True),
-    ("Generation member decomposition", "Editor/Shared/FoxRunDescriptor/FoxRunGenerationMemberContracts.cs", True),
-    ("Protobuf field number", "Editor/Shared/FoxRunDescriptor/FoxRunProtobufFieldNumber.cs", True),
-    ("Roslyn generation model lowerer", "Editor/SourceGenerators/src/FoxRunRoslynGenerationModelLowerer.cs", True),
-    ("Service DTO rules", "Editor/Shared/FoxServiceDtoValidation/FoxServiceDtoRules.cs", True),
-    ("Service DTO type names", "Editor/Shared/FoxServiceDtoValidation/FoxServiceDtoTypeNames.cs", True),
-    ("Service Roslyn type helpers", "Editor/SourceGenerators/src/FoxService/FoxServiceRoslynTypeHelpers.cs", True),
+    ("Canonical type normalizer", "Editor/Shared/TerunDescriptor/TerunCanonicalTypeNormalizer.cs", True),
+    ("Emission type name formatter", "Editor/Shared/TerunDescriptor/TerunEmissionTypeNameFormatter.cs", True),
+    ("Generation descriptor constants", "Editor/Shared/TerunDescriptor/TerunGenerationDescriptorConstants.cs", True),
+    ("Generation model validator", "Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs", True),
+    ("Generation member decomposition", "Editor/Shared/TerunDescriptor/TerunGenerationMemberContracts.cs", True),
+    ("Protobuf field number", "Editor/Shared/TerunDescriptor/TerunProtobufFieldNumber.cs", True),
+    ("Roslyn generation model lowerer", "Editor/SourceGenerators/src/TerunRoslynGenerationModelLowerer.cs", True),
+    ("Service DTO rules", "Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoRules.cs", True),
+    ("Service DTO type names", "Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoTypeNames.cs", True),
+    ("Service Roslyn type helpers", "Editor/SourceGenerators/src/TerunService/TerunServiceRoslynTypeHelpers.cs", True),
     ("String literal emitter", "Editor/Shared/FoxgloveSourceEmitter/StringLiteralEmitter.cs", False),
     ("Type expression emitter", "Editor/Shared/FoxgloveSourceEmitter/TypeExprEmitter.cs", False),
 )
@@ -247,30 +247,30 @@ EXACT_SHARED_SOURCE_GROUPS = EXACT_SHARED_SOURCE_GROUPS + (
     (
         "Generation model validator rules",
         (
-            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs",
+            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
+            REPO_ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
+            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationRules.cs",
         ),
     ),
     (
         "Generation model validator topology",
         (
-            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs",
-            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs",
+            REPO_ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
+            REPO_ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
+            REPO_ROOT / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
         ),
     ),
 )
 PROVIDER_TYPE_SHAPE = (
     REPO_ROOT
-    / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/FoxRunTypeShape.cs"
+    / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/TerunTypeShape.cs"
 )
 CORE_TYPE_SHAPE = (
     REPO_ROOT
-    / "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunTypeShape.cs"
+    / "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunTypeShape.cs"
 )
 _CORE_TYPE_SHAPE_EXTENSION = (
-    "\n    internal static class FoxRunLogicalSchemaNameResolver\n"
+    "\n    internal static class TerunLogicalSchemaNameResolver\n"
 )
 
 

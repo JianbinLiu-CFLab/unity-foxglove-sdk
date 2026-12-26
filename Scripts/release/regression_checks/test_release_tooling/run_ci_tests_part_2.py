@@ -98,8 +98,8 @@ class _RunCiTestsPart2:
             "Scripts.smoke.test_core_smoke_scripts",
             "Scripts.smoke.ros2.regression_checks.test_phase162_lyrical_zenoh_player_smoke",
             "Scripts.smoke.ros2.regression_checks.test_ros2_windows_env",
-            "Scripts.smoke.foxrun.regression_checks.test_phase185_foxrun_messagepack_probe",
-            "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_manual",
+            "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
+            "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",
             "Scripts.validation.conformance.regression_checks.test_phase190_validators",
             "Scripts.validation.conformance.regression_checks.test_phase190_script_documentation",
             "Scripts.validation.conformance.regression_checks.test_run_conformance",
@@ -532,9 +532,9 @@ class _RunCiTestsPart2:
         ):
             cases.append((path, {path: "new"}, foxglove_player))
         for path in (
-            f"{sdk}/Runtime/Components/FoxRun/Transport/FoxRunTransportContracts.cs",
-            f"{sdk}/Runtime/Components/Manager/FoxRunTransportCoordinator.cs",
-            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs",
+            f"{sdk}/Runtime/Components/Terun/Transport/TerunTransportContracts.cs",
+            f"{sdk}/Runtime/Components/Manager/TerunTransportCoordinator.cs",
+            f"{sdk}/Runtime/Components/Manager/FoxgloveManager.TerunPublishing.cs",
         ):
             cases.append((path, {path: "new"}, unity))
         for path in (
@@ -834,14 +834,14 @@ class _RunCiTestsPart2:
             / "dev.unity2foxglove.ros2forunity"
             / "Editor"
             / "Native"
-            / "FoxRunRos2SubscriptionDiagnosticsInspector.cs"
+            / "TerunRos2SubscriptionDiagnosticsInspector.cs"
         )
         self.assertEqual(
             "#if UNITY_EDITOR && UNITY2FOXGLOVE_ROS2_FOR_UNITY",
             next(line.strip() for line in inspector.read_text(encoding="utf-8").splitlines() if line.strip().startswith("#if")),
         )
 
-        emitter_root = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Editor" / "Native" / "FoxRun"
+        emitter_root = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Editor" / "Native" / "Terun"
         for name in ("Ros2CustomDtoMapperEmitter.cs", "Ros2CustomPublishEmitter.cs", "Ros2InputDispatchEmitter.cs"):
             emitter = (emitter_root / name).read_text(encoding="utf-8")
             self.assertIn("UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN", emitter)

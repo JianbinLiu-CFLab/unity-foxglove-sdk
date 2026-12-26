@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.Tests
         private const string ManagerRuntimePath =
             "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs";
         private const string ManagerProvidersPath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs";
+            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs";
         private const string McapRecorderPath =
             "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Recording/McapRecorder.cs";
         private const string SessionClientPublishHandlerPath =
@@ -80,7 +80,7 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyLazyProviderCompanions(
                 FindMethod(
                     publishData,
-                    "DrawFoxRunTransportProviderExtensions"),
+                    "DrawTerunTransportProviderExtensions"),
                 FindMethod(
                     publishData,
                     "ShouldEnsureProvider"));
@@ -120,7 +120,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "Data Transport",
                 "DrawRecordingReplayWarning",
                 "MCAP Record & Replay",
-                "FoxServices",
+                "TerunServices",
                 "Diagnostics",
             };
 
@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.Tests
                 .ToArray();
             var providerExtensions = InvocationsNamed(
                     dataTransport,
-                    "DrawFoxRunTransportProviderExtensions")
+                    "DrawTerunTransportProviderExtensions")
                 .ToArray();
 
             Check(childSections.Length == 2
@@ -206,7 +206,7 @@ namespace Unity.FoxgloveSDK.Tests
             var encoding =
                 InvocationsNamed(
                         publishData,
-                        "DrawFoxRunEncoding")
+                        "DrawTerunEncoding")
                     .ToArray();
             var encodingGuard = encoding
                 .Select(invocation => invocation.Ancestors()
@@ -218,7 +218,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(headings.Length == 1
                   && destinationDraws.Length == 1
-                  && InvocationsNamed(publishRoot, "FindCachedProperty").Any(inv => HasStringArgument(inv, "_foxRunPublishTransportIds"))
+                  && InvocationsNamed(publishRoot, "FindCachedProperty").Any(inv => HasStringArgument(inv, "_terunPublishTransportIds"))
                   && publishRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
                       SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("EditorGUILayout.ToggleLeft")))
                   && Regex.IsMatch(text, Regex.Escape("Unavailable Provider"), RegexOptions.CultureInvariant),
@@ -228,7 +228,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && InvocationsNamed(encodingGuard.Condition, "SerializedStringArrayContains").Any()
                   && encodingGuard.Condition.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
                       SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("FoxgloveWebSocketTransport.Id"))),
-                "180C-2: FoxRunEncoding remains a WebSocket-only control guarded by the built-in transport ID");
+                "180C-2: TerunEncoding remains a WebSocket-only control guarded by the built-in transport ID");
             Check(!Regex.IsMatch(text, @"_ros2NativeEnabled|_ros2BridgeEnabled|ROS 2 Native|ROS 2 Bridge", RegexOptions.CultureInvariant),
                 "180C-3: core Publish UI contains no retired ROS destination fields or Provider-specific labels");
         }
@@ -244,7 +244,7 @@ namespace Unity.FoxgloveSDK.Tests
             var encoding =
                 InvocationsNamed(
                         subscribeData,
-                        "DrawFoxRunEncoding")
+                        "DrawTerunEncoding")
                     .ToArray();
             var encodingGuard = encoding
                 .Select(invocation => invocation.Ancestors()
@@ -260,13 +260,13 @@ namespace Unity.FoxgloveSDK.Tests
                       .Count(invocation =>
                           HasStringArgument(
                               invocation,
-                              "_foxRunSubscribeTransportId"))
+                              "_terunSubscribeTransportId"))
                   == 1
                   && InvocationsNamed(subscribeData, "DrawProperty")
                       .Count(invocation =>
                           HasStringArgument(
                               invocation,
-                              "_enableFoxRunInbound")) == 1
+                              "_enableTerunInbound")) == 1
                   && subscribeData.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
                       lit.IsKind(SyntaxKind.StringLiteralExpression)
                       && string.Equals(lit.Token.ValueText, "Source", StringComparison.Ordinal))

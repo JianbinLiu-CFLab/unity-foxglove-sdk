@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
 
         private static readonly string[] CheckedInGeneratedProductionFiles =
         {
-            "Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs"
+            "Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs"
         };
 
         private static readonly string[] TextExtensions =
@@ -113,7 +113,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
         public void CheckedInGeneratedCoreSourceIsPartOfTheProductionScan()
         {
             const string generatedSource =
-                "Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs";
+                "Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs";
             var scanned = EnumerateProductionFiles()
                 .Select(Relative)
                 .ToArray();
@@ -138,7 +138,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
             Assert.DoesNotContain(
                 "already covers"
                 + Environment.NewLine
-                + "Foxglove WebSocket streaming, FoxRun over WebSocket, MCAP recording/replay,"
+                + "Foxglove WebSocket streaming, Terun over WebSocket, MCAP recording/replay,"
                 + Environment.NewLine
                 + "sensors, services, and the optional ROS2 Bridge sidecar",
                 readme,
@@ -214,24 +214,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
                     "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs"));
             var subscriptions = File.ReadAllText(
                 PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionSession.cs"));
+                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionSession.cs"));
             var providers = File.ReadAllText(
                 PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs"));
+                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs"));
 
             Assert.Matches(
                 @"public void StartServer\(\)\s*\{\s*"
                 + @"(?:if \(!IsRunning && HasRetainedRuntimeForwarders\(\)\)\s*"
                 + @"throw new InvalidOperationException\([\s\S]*?\);\s*)?"
-                + @"if \(!BeginFoxRunTransportSessionIfNeeded\(\)\)\s*"
+                + @"if \(!BeginTerunTransportSessionIfNeeded\(\)\)\s*"
                 + @"\{\s*_startServerAfterTransportCapture = true;\s*"
                 + @"return;\s*\}",
                 server);
             Assert.Matches(
-                @"private void SyncFoxRunSubscriptionSession\(\)\s*\{\s*"
-                + @"if \(_activeFoxRunTransportSession == null\s*"
-                + @"&& !BeginFoxRunTransportSessionIfNeeded\(\)\)\s*"
-                + @"\{\s*EndFoxRunSubscriptionSession\(\);\s*return;\s*\}",
+                @"private void SyncTerunSubscriptionSession\(\)\s*\{\s*"
+                + @"if \(_activeTerunTransportSession == null\s*"
+                + @"&& !BeginTerunTransportSessionIfNeeded\(\)\)\s*"
+                + @"\{\s*EndTerunSubscriptionSession\(\);\s*return;\s*\}",
                 subscriptions);
             Assert.Contains(
                 "if (!components[i].isActiveAndEnabled)",
@@ -244,13 +244,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
         {
             var providers = File.ReadAllText(
                 PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs"));
+                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs"));
             var schemaRegistry = File.ReadAllText(
                 PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs"));
+                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs"));
             var loadedSceneProbe = File.ReadAllText(
                 PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunLoadedSceneContractProbe.cs"));
+                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunLoadedSceneContractProbe.cs"));
 
             Assert.DoesNotContain(
                 "GetExplicitPublishTransportIds",
@@ -261,7 +261,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
                 schemaRegistry,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "FoxRunLoadedSceneContractProbe.CaptureLoadedScenes()",
+                "TerunLoadedSceneContractProbe.CaptureLoadedScenes()",
                 providers,
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -273,7 +273,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
                 loadedSceneProbe,
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
-                "FoxRunSchemaInfoRegistry",
+                "TerunSchemaInfoRegistry",
                 providers);
         }
 
@@ -282,7 +282,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
         {
             var source = File.ReadAllText(
                 PathOf(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs"));
+                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs"));
             var activeGuard = source.IndexOf(
                 "if (!isActiveAndEnabled)",
                 StringComparison.Ordinal);
@@ -301,11 +301,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
                 PathOf("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs"));
 
             Assert.Contains(
-                "AddComponent<FoxRunRos2TransportProvider>()",
+                "AddComponent<TerunRos2TransportProvider>()",
                 source,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "FoxRunRos2TransportProvider.IdValue",
+                "TerunRos2TransportProvider.IdValue",
                 source,
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
@@ -348,7 +348,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
                 scene,
                 StringComparison.Ordinal);
             Assert.Matches(
-                @"(?m)^  _foxRunPublishTransportIds:\r?\n"
+                @"(?m)^  _terunPublishTransportIds:\r?\n"
                 + @"  - unity2foxglove\.ros2bridge$",
                 scene);
 

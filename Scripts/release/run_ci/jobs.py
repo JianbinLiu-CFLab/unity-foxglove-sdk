@@ -65,7 +65,7 @@ def build_default_ci_jobs(args: argparse.Namespace) -> list[CiJob]:
     jobs.extend(build_dotnet_ci_jobs())
     jobs.extend(
         [
-            CiJob("foxrun-publish-panel", [sys.executable, script, "--only", "foxrun-publish-panel"]),
+            CiJob("terun-publish-panel", [sys.executable, script, "--only", "terun-publish-panel"]),
             CiJob(
                 "phase179-ros2-regression",
                 [sys.executable, script, "--only", "phase179-ros2-regression"],

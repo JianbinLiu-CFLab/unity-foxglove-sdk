@@ -1,7 +1,7 @@
 import json, shutil, tempfile, unittest
 from pathlib import Path
 from Scripts.ros2forunity.interfaces.interface_digest import verify_package
-from Scripts.ros2forunity.interfaces.foxrun_custom_typesupport_common import compute_static_interface_digest
+from Scripts.ros2forunity.interfaces.terun_custom_typesupport_common import compute_static_interface_digest
 
 class H02DigestParityTests(unittest.TestCase):
     """Cover interface digest parity and fail-closed drift handling."""

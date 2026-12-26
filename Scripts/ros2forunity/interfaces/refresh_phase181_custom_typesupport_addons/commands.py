@@ -48,7 +48,7 @@ def build_command(
     )
     command = [
         sys.executable,
-        str(_script(root, "build_foxrun_custom_typesupport_addon.py")),
+        str(_script(root, "build_terun_custom_typesupport_addon.py")),
         "--distro",
         distro,
         "--ros2cs-source",
@@ -73,7 +73,7 @@ def sync_command(root: Path, distro: str) -> list[str]:
 
     return [
         sys.executable,
-        str(_script(root, "sync_foxrun_custom_typesupport_addon.py")),
+        str(_script(root, "sync_terun_custom_typesupport_addon.py")),
         "--distro",
         distro,
     ]
@@ -84,7 +84,7 @@ def validation_command(root: Path, distro: str) -> list[str]:
 
     command = [
         sys.executable,
-        str(_script(root, "validate_foxrun_custom_typesupport_addon.py")),
+        str(_script(root, "validate_terun_custom_typesupport_addon.py")),
         "--distro",
         distro,
     ]

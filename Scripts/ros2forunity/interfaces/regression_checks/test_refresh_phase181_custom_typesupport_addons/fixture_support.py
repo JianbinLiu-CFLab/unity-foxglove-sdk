@@ -31,9 +31,9 @@ class _Fixture:
         tooling = self.root / "Scripts" / "ros2forunity" / "interfaces"
         tooling.mkdir(parents=True)
         for name in (
-            "build_foxrun_custom_typesupport_addon.py",
-            "sync_foxrun_custom_typesupport_addon.py",
-            "validate_foxrun_custom_typesupport_addon.py",
+            "build_terun_custom_typesupport_addon.py",
+            "sync_terun_custom_typesupport_addon.py",
+            "validate_terun_custom_typesupport_addon.py",
         ):
             (tooling / name).write_text("# test tooling\n", encoding="utf-8")
         self._write_project_selection()

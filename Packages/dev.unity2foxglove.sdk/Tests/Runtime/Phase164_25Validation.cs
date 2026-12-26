@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.Tests
             var source = Read(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs");
             var providerDrawer = Read(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs");
 
             Check(source.Length > 0
                   && providerDrawer.Length > 0

@@ -66,7 +66,7 @@ Expected common topics:
 - `/tf`
 - `/scene`
 - `/unity/camera`
-- `/debug/...` if FoxRun sources are active
+- `/debug/...` if Terun sources are active
 
 If a topic is missing, first check whether the related Unity component is enabled and whether its `Publish Rate Hz` is greater than `0`.
 

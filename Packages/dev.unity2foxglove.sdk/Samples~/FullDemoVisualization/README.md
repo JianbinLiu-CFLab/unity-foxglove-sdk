@@ -8,8 +8,8 @@ It demonstrates the main package workflows together:
 
 - live transform, scene, and camera streaming;
 - Parameters;
-- declarative `[FoxService]` Services;
-- FoxRun auto-published debug topics;
+- declarative `[TerunService]` Services;
+- Terun auto-published debug topics;
 - MCAP recording/replay settings;
 - a preconfigured Foxglove Desktop layout.
 
@@ -19,7 +19,7 @@ Use **Full Demo Visualization** when:
 
 - you want to evaluate the SDK as a package user;
 - you want a scene that shows the main components working together;
-- you want Parameters, Services, FoxRun, camera streaming, and MCAP controls in one place.
+- you want Parameters, Services, Terun, camera streaming, and MCAP controls in one place.
 
 Use **Basic Visualization** instead when you only need a minimal `/tf`, `/scene`, and `/unity/camera` smoke test.
 
@@ -60,10 +60,10 @@ Assets/Samples/Unity2Foxglove SDK/<version>/Full Demo Visualization/
 
 | GameObject | Components | Purpose |
 |------------|------------|---------|
-| Foxglove | `FoxgloveManager`, `FoxgloveDemoSetup` | Starts the server, registers parameters, exposes `/cube/reset_pose` with `[FoxService]`, and owns recording/replay settings |
+| Foxglove | `FoxgloveManager`, `FoxgloveDemoSetup` | Starts the server, registers parameters, exposes `/cube/reset_pose` with `[TerunService]`, and owns recording/replay settings |
 | Cube | `FoxgloveTransformPublisher`, `FoxgloveSceneCubePublisher`, `MouseDragCube` | Publishes transform/scene data and supports mouse-driven interaction |
 | Main Camera | `FoxgloveCameraPublisher` | Streams `/unity/camera` |
-| TestLog | `TestLog` with `[FoxRun]` fields | Publishes the debug topics and owns the controlled `/phase185/messagepack/full-duplex` typed MessagePack acceptance contract |
+| TestLog | `TestLog` with `[Terun]` fields | Publishes the debug topics and owns the controlled `/phase185/messagepack/full-duplex` typed MessagePack acceptance contract |
 
 ## Run Steps
 
@@ -99,15 +99,15 @@ Foxglove should show:
 | Plot | `/tf.translation.*` values update as the cube moves |
 | Parameters | `/cube/color` and `/cube/scale` are editable |
 | Service Call | Declarative `/cube/reset_pose` resets the cube with `{}` |
-| Raw Messages | FoxRun debug topics publish live values |
+| Raw Messages | Terun debug topics publish live values |
 
 The controlled MessagePack contract supports publish, subscribe, and full
 duplex over the Foxglove WebSocket path. Its live and MCAP channels are
 schemaless (`message_encoding=msgpack`, schema id zero), and the maintained
-**FoxRun Publish** extension is required for typed field discovery/editing;
+**Terun Publish** extension is required for typed field discovery/editing;
 built-in Foxglove panels do not render or author typed MessagePack. The probe
 uses ordinary fields, while a MessagePack input topic may instead contain
-exactly one `FoxRunStream<T>`—never a mixed or multi-stream topology.
+exactly one `TerunStream<T>`—never a mixed or multi-stream topology.
 
 ## Interaction Checks
 
@@ -122,4 +122,4 @@ exactly one `FoxRunStream<T>`—never a mixed or multi-stream topology.
 
 - This sample is the package-facing full demo. It should stay stable and user-friendly.
 - New SDK features should be proven in the repository `Unity2Foxglove/` project before being promoted into this sample.
-- Generated FoxRun `.g.cs` files, local build outputs, and repository-only acceptance artifacts should not be copied into this sample.
+- Generated Terun `.g.cs` files, local build outputs, and repository-only acceptance artifacts should not be copied into this sample.

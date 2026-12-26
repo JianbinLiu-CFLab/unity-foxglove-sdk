@@ -25,7 +25,7 @@ The repository's `Unity2Foxglove/` demo already has the following entry in its p
 ## Package choices
 
 **For most Unity projects, install only this SDK package.** It covers Foxglove
-WebSocket streaming, FoxRun over WebSocket, MCAP recording/replay, sensors,
+WebSocket streaming, Terun over WebSocket, MCAP recording/replay, sensors,
 and services. ROS2 transports are opt-in companion packages, not prerequisites
 for those workflows.
 
@@ -34,7 +34,7 @@ for those workflows.
 | Windows x64 Foxglove Cloud remote access | `dev.unity2foxglove.remotegateway.win64`. [Gateway setup](../dev.unity2foxglove.remotegateway.win64/README.md) |
 | ROS2 through the localhost sidecar bridge | `dev.unity2foxglove.ros2bridge`. [Bridge sample and sidecar setup](../dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md) |
 | Direct native ROS2 using packaged standard messages | `dev.unity2foxglove.ros2forunity` and exactly one `dev.unity2foxglove.ros2forunity.runtime.<distro>.win64` package. [Runtime selection](../dev.unity2foxglove.ros2forunity/README.md#runtime-selection) |
-| Direct native ROS2 using generated custom FoxRun DTOs | The adapter, one runtime, and interface source and typesupport generated for your DTOs and distro. The included `dev.terun.ros2.interfaces` and `dev.terun.ros2.interfaces.typesupport.<distro>.win64` packages cover the [custom interface sample](../dev.unity2foxglove.ros2forunity/Samples~/FoxRun%20Custom%20ROS2%20Interface/README.md). |
+| Direct native ROS2 using generated custom Terun DTOs | The adapter, one runtime, and interface source and typesupport generated for your DTOs and distro. The included `dev.terun.ros2.interfaces` and `dev.terun.ros2.interfaces.typesupport.<distro>.win64` packages cover the [custom interface sample](../dev.unity2foxglove.ros2forunity/Samples~/Terun%20Custom%20ROS2%20Interface/README.md). |
 
 Do not install multiple packaged ROS2 runtimes or multiple custom typesupport
 add-ons in one Unity project. The full selection matrix, including the
@@ -51,11 +51,12 @@ To publish a custom topic, save the following as `MyLogger.cs`, attach it to the
 
 ```csharp
 using UnityEngine;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 public partial class MyLogger : MonoBehaviour
 {
-    [FoxRun("/debug/position")]
+    [Terun("/debug/position")]
     private Vector3 _pos;
 
     private void Update()
@@ -69,8 +70,8 @@ public partial class MyLogger : MonoBehaviour
 
 - Structured data publishing (FrameTransform, SceneUpdate, CompressedImage)
 - Typed sensor publishers for PointCloud, LaserScan, and CameraCalibration
-- `[FoxRun]` attribute for generated fixed-rate, change-driven, interval, and explicit trigger publishing
-- FoxRun `Publish`, `Subscribe`, and `PublishAndSubscribe` over Foxglove WebSocket with JSON, Protobuf, or typed schemaless MessagePack; typed MessagePack authoring uses the maintained FoxRun Publish extension
+- `[Terun]` attribute for generated fixed-rate, change-driven, interval, and explicit trigger publishing
+- Terun `Publish`, `Subscribe`, and `PublishAndSubscribe` over Foxglove WebSocket with JSON, Protobuf, or typed schemaless MessagePack; typed MessagePack authoring uses the maintained Terun Publish extension
 - MCAP recording and replay (LZ4/Zstd compression)
 - Paused replay scrubbing with Unity scene snapshot updates and bounded panel-history rebuilds
 - Managed WebSocket backpressure for slow clients

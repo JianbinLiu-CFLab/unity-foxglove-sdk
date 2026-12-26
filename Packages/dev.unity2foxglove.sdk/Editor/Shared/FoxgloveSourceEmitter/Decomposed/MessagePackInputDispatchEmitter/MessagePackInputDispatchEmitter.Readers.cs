@@ -23,10 +23,10 @@ namespace Unity.FoxgloveSDK.Editor
         {
             var resultType = topic.IsStream
                 ? GlobalTypeName(topic.Members[0].TypeName)
-                : "__FoxRunMessagePackTransaction_" + transactionIndex;
+                : "__TerunMessagePackTransaction_" + transactionIndex;
             sb.AppendLine();
             sb.AppendLine(
-                $"{pad}    private static bool __TryDecodeFoxRunMessagePackTopic_{transactionIndex}(");
+                $"{pad}    private static bool __TryDecodeTerunMessagePackTopic_{transactionIndex}(");
             sb.AppendLine($"{pad}        byte[] payload,");
             sb.AppendLine(
                 $"{pad}        global::Unity.FoxgloveSDK.Schemas.MsgPack.FoxgloveMsgPackReadLimits limits,");
@@ -72,13 +72,13 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 var member = topic.Members[memberIndex];
                 var shape = member.TypeShape
-                            ?? FoxRunTypeShape.Canonical(member.CanonicalType);
+                            ?? TerunTypeShape.Canonical(member.CanonicalType);
                 var shapeIndex = FindShape(shape, shapes);
                 sb.AppendLine(
                     $"{pad}                case \"{StringLiteralEmitter.CSharpStringLiteral(member.JsonFieldName)}\":");
                 sb.AppendLine($"{pad}                    __seen_{memberIndex} = true;");
                 sb.AppendLine(
-                    $"{pad}                    if (!__TryReadFoxRunMessagePackValue_{shapeIndex}(__reader, out var __decoded_{memberIndex}, out error)) return false;");
+                    $"{pad}                    if (!__TryReadTerunMessagePackValue_{shapeIndex}(__reader, out var __decoded_{memberIndex}, out error)) return false;");
                 sb.AppendLine(
                     $"{pad}                    __value_{memberIndex} = __decoded_{memberIndex};");
                 sb.AppendLine($"{pad}                    break;");
@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static void EmitShapeReader(
             StringBuilder sb,
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             int shapeIndex,
             string pad,
             IReadOnlyList<ShapeEntry> shapes)
@@ -137,7 +137,7 @@ namespace Unity.FoxgloveSDK.Editor
             var typeName = ClrType(shape);
             sb.AppendLine();
             sb.AppendLine(
-                $"{pad}    private static bool __TryReadFoxRunMessagePackValue_{shapeIndex}(");
+                $"{pad}    private static bool __TryReadTerunMessagePackValue_{shapeIndex}(");
             sb.AppendLine(
                 $"{pad}        global::Unity.FoxgloveSDK.Schemas.MsgPack.FoxgloveMsgPackReader reader,");
             sb.AppendLine($"{pad}        out {typeName} value,");
@@ -152,7 +152,7 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.AppendLine($"{pad}            error = reader.Error;");
                 sb.AppendLine($"{pad}            return false;");
                 sb.AppendLine($"{pad}        }}");
-                if (shape.Kind == FoxRunTypeShapeKind.Object
+                if (shape.Kind == TerunTypeShapeKind.Object
                     && shape.IsValueType
                     && !shape.Nullable)
                 {
@@ -171,10 +171,10 @@ namespace Unity.FoxgloveSDK.Editor
 
             switch (shape.Kind)
             {
-                case FoxRunTypeShapeKind.Canonical:
+                case TerunTypeShapeKind.Canonical:
                     EmitCanonicalReader(sb, shape, pad);
                     break;
-                case FoxRunTypeShapeKind.Enum:
+                case TerunTypeShapeKind.Enum:
                     var enumNumbers = shape.EnumValues
                         .Select(value => value.Number)
                         .Distinct()
@@ -207,10 +207,10 @@ namespace Unity.FoxgloveSDK.Editor
                         $"{pad}        value = ({GlobalTypeName(shape.TypeName)})decoded;");
                     sb.AppendLine($"{pad}        return true;");
                     break;
-                case FoxRunTypeShapeKind.Collection:
+                case TerunTypeShapeKind.Collection:
                     EmitCollectionReader(sb, shape, pad, shapes);
                     break;
-                case FoxRunTypeShapeKind.Object:
+                case TerunTypeShapeKind.Object:
                     EmitObjectReader(sb, shape, pad, shapes);
                     break;
                 default:
@@ -222,7 +222,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static void EmitCanonicalReader(
             StringBuilder sb,
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             string pad)
         {
             string method;
@@ -257,11 +257,11 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static void EmitCollectionReader(
             StringBuilder sb,
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             string pad,
             IReadOnlyList<ShapeEntry> shapes)
         {
-            if (shape.CollectionKind == FoxRunCollectionKind.Binary)
+            if (shape.CollectionKind == TerunCollectionKind.Binary)
             {
                 sb.AppendLine($"{pad}        if (!reader.TryReadBinary(out value))");
                 sb.AppendLine($"{pad}        {{");
@@ -279,7 +279,7 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine($"{pad}            error = reader.Error;");
             sb.AppendLine($"{pad}            return false;");
             sb.AppendLine($"{pad}        }}");
-            if (shape.CollectionKind == FoxRunCollectionKind.Array)
+            if (shape.CollectionKind == TerunCollectionKind.Array)
                 sb.AppendLine($"{pad}        var collection = new {elementType}[count];");
             else
                 sb.AppendLine(
@@ -287,8 +287,8 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine($"{pad}        for (var index = 0; index < count; index++)");
             sb.AppendLine($"{pad}        {{");
             sb.AppendLine(
-                $"{pad}            if (!__TryReadFoxRunMessagePackValue_{elementReader}(reader, out {elementType} item, out error)) return false;");
-            if (shape.CollectionKind == FoxRunCollectionKind.Array)
+                $"{pad}            if (!__TryReadTerunMessagePackValue_{elementReader}(reader, out {elementType} item, out error)) return false;");
+            if (shape.CollectionKind == TerunCollectionKind.Array)
                 sb.AppendLine($"{pad}            collection[index] = item;");
             else
                 sb.AppendLine($"{pad}            collection.Add(item);");
@@ -299,7 +299,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static void EmitObjectReader(
             StringBuilder sb,
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             string pad,
             IReadOnlyList<ShapeEntry> shapes)
         {
@@ -340,7 +340,7 @@ namespace Unity.FoxgloveSDK.Editor
                     $"{pad}                case \"{StringLiteralEmitter.CSharpStringLiteral(field.JsonName)}\":");
                 sb.AppendLine($"{pad}                    seen_{index} = true;");
                 sb.AppendLine(
-                    $"{pad}                    if (!__TryReadFoxRunMessagePackValue_{readerIndex}(reader, out field_{index}, out error)) return false;");
+                    $"{pad}                    if (!__TryReadTerunMessagePackValue_{readerIndex}(reader, out field_{index}, out error)) return false;");
                 sb.AppendLine($"{pad}                    break;");
             }
             sb.AppendLine($"{pad}                default:");

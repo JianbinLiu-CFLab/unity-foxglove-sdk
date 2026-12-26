@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Globalization;
 using System.Threading;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2Bridge.Protocol;
 
@@ -117,7 +118,7 @@ namespace Unity2Foxglove.Ros2Bridge
         }
 
         private sealed class SubscriptionLease :
-            IFoxRunTransportSubscriptionLease
+            ITerunTransportSubscriptionLease
         {
             private Ros2BridgeGeneratedSubscriptionRuntime _owner;
             private IRos2BridgeContractLease _physicalLease;
@@ -126,7 +127,7 @@ namespace Unity2Foxglove.Ros2Bridge
             internal SubscriptionLease(
                 Ros2BridgeGeneratedSubscriptionRuntime owner,
                 Ros2BridgeSessionContract contract,
-                FoxRunTransportSubscribeRoute route,
+                TerunTransportSubscribeRoute route,
                 IRos2BridgeContractLease physicalLease)
             {
                 _owner = owner;
@@ -135,13 +136,13 @@ namespace Unity2Foxglove.Ros2Bridge
                 _physicalLease = physicalLease;
             }
 
-            public FoxRunTransportId Id => Contract.ProviderId;
+            public TerunTransportId Id => Contract.ProviderId;
 
             public ulong Generation => Contract.Generation;
 
             internal Ros2BridgeSessionContract Contract { get; }
 
-            internal FoxRunTransportSubscribeRoute Route { get; }
+            internal TerunTransportSubscribeRoute Route { get; }
 
             internal bool IsReleased
                 => Volatile.Read(ref _released) != 0;
@@ -161,7 +162,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
         private readonly object _gate = new object();
         private readonly Ros2BridgeRuntime _runtime;
-        private readonly FoxRunTransportId _providerId;
+        private readonly TerunTransportId _providerId;
         private readonly ulong _generation;
         private readonly Dictionary<ulong, List<SubscriptionLease>>
             _byContractId =
@@ -176,7 +177,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
         internal Ros2BridgeGeneratedSubscriptionRuntime(
             Ros2BridgeRuntime runtime,
-            FoxRunTransportId providerId,
+            TerunTransportId providerId,
             ulong generation)
         {
             _runtime = runtime
@@ -187,8 +188,8 @@ namespace Unity2Foxglove.Ros2Bridge
             _generation = generation;
         }
 
-        internal FoxRunTransportSubscribeResult Subscribe(
-            in FoxRunTransportSubscribeRoute route)
+        internal TerunTransportSubscribeResult Subscribe(
+            in TerunTransportSubscribeRoute route)
         {
             var contractId = BuildContractId(route);
             if (!TryBeginObservation(
@@ -196,7 +197,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     out var observation,
                     out var observationReason))
             {
-                return FoxRunTransportSubscribeResult.Rejected(
+                return TerunTransportSubscribeResult.Rejected(
                     observationReason);
             }
             if (!string.Equals(
@@ -210,7 +211,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     observation,
                     Ros2BridgeGeneratedSubscriptionState.Rejected,
                     reason);
-                return FoxRunTransportSubscribeResult.Rejected(reason);
+                return TerunTransportSubscribeResult.Rejected(reason);
             }
             if (string.IsNullOrWhiteSpace(route.LogicalSchemaName))
             {
@@ -220,7 +221,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     observation,
                     Ros2BridgeGeneratedSubscriptionState.Rejected,
                     reason);
-                return FoxRunTransportSubscribeResult.Rejected(reason);
+                return TerunTransportSubscribeResult.Rejected(reason);
             }
             if (route.MaxPayloadBytes <= 0
                 || route.MaxPayloadBytes
@@ -232,7 +233,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     observation,
                     Ros2BridgeGeneratedSubscriptionState.Rejected,
                     reason);
-                return FoxRunTransportSubscribeResult.Rejected(reason);
+                return TerunTransportSubscribeResult.Rejected(reason);
             }
 
             lock (_gate)
@@ -245,7 +246,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         observation,
                         Ros2BridgeGeneratedSubscriptionState.Stopped,
                         reason);
-                    return FoxRunTransportSubscribeResult.Unavailable(reason);
+                    return TerunTransportSubscribeResult.Unavailable(reason);
                 }
             }
 
@@ -254,7 +255,7 @@ namespace Unity2Foxglove.Ros2Bridge
             {
                 contract = new Ros2BridgeSessionContract(
                     _providerId,
-                    FoxRunTransportDirection.Subscribe,
+                    TerunTransportDirection.Subscribe,
                     route.Topic,
                     route.LogicalSchemaName,
                     ResolveQos(route.DeliveryPolicy),
@@ -272,7 +273,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     observation,
                     Ros2BridgeGeneratedSubscriptionState.Rejected,
                     reason);
-                return FoxRunTransportSubscribeResult.Rejected(reason);
+                return TerunTransportSubscribeResult.Rejected(reason);
             }
 
             var acquired = _runtime.TryAcquireSubscription(
@@ -293,12 +294,12 @@ namespace Unity2Foxglove.Ros2Bridge
                 return acquired.State switch
                 {
                     Ros2BridgeSessionResultState.Rejected =>
-                        FoxRunTransportSubscribeResult.Rejected(
+                        TerunTransportSubscribeResult.Rejected(
                             reason),
                     Ros2BridgeSessionResultState.Faulted =>
-                        FoxRunTransportSubscribeResult.Failed(
+                        TerunTransportSubscribeResult.Failed(
                             reason),
-                    _ => FoxRunTransportSubscribeResult.Unavailable(
+                    _ => TerunTransportSubscribeResult.Unavailable(
                         reason)
                 };
             }
@@ -337,10 +338,10 @@ namespace Unity2Foxglove.Ros2Bridge
                     observation,
                     Ros2BridgeGeneratedSubscriptionState.Stopped,
                     reason);
-                return FoxRunTransportSubscribeResult.Unavailable(reason);
+                return TerunTransportSubscribeResult.Unavailable(reason);
             }
             CompleteAccepted(observation);
-            return FoxRunTransportSubscribeResult.Accepted(lease);
+            return TerunTransportSubscribeResult.Accepted(lease);
         }
 
         internal int Pump(int maxFrames)
@@ -505,7 +506,7 @@ namespace Unity2Foxglove.Ros2Bridge
         }
 
         internal bool TryGetContractSnapshot(
-            in FoxRunTransportSubscribeRoute route,
+            in TerunTransportSubscribeRoute route,
             out Ros2BridgeGeneratedSubscriptionSnapshot snapshot)
         {
             var contractId = BuildContractId(route);
@@ -599,13 +600,13 @@ namespace Unity2Foxglove.Ros2Bridge
         }
 
         private string BuildBindingId(
-            in FoxRunTransportSubscribeRoute route)
+            in TerunTransportSubscribeRoute route)
             => _providerId.Value
                + "/subscribe/"
                + route.StableMemberId;
 
         private ulong BuildContractId(
-            in FoxRunTransportSubscribeRoute route)
+            in TerunTransportSubscribeRoute route)
         {
             const ulong offset = 14695981039346656037UL;
             const ulong prime = 1099511628211UL;
@@ -859,50 +860,50 @@ namespace Unity2Foxglove.Ros2Bridge
             }
         }
 
-        private static FoxRunResolvedQos ResolveQos(
-            FoxRunDeliveryPolicy policy)
+        private static TerunResolvedQos ResolveQos(
+            TerunDeliveryPolicy policy)
         {
-            if (policy.Equals(FoxRunDeliveryPolicy.ProviderDefault))
-                return FoxRunResolvedQos.Default;
-            var baseline = FoxRunResolvedQos.Default;
+            if (policy.Equals(TerunDeliveryPolicy.ProviderDefault))
+                return TerunResolvedQos.Default;
+            var baseline = TerunResolvedQos.Default;
             var reliability = policy.Reliability switch
             {
-                FoxRunDeliveryReliability.Reliable =>
-                    FoxRunQosReliability.Reliable,
-                FoxRunDeliveryReliability.BestEffort =>
-                    FoxRunQosReliability.BestEffort,
-                FoxRunDeliveryReliability.SystemDefault =>
-                    FoxRunQosReliability.SystemDefault,
+                TerunDeliveryReliability.Reliable =>
+                    TerunQosReliability.Reliable,
+                TerunDeliveryReliability.BestEffort =>
+                    TerunQosReliability.BestEffort,
+                TerunDeliveryReliability.SystemDefault =>
+                    TerunQosReliability.SystemDefault,
                 _ => baseline.Reliability
             };
             var durability = policy.Durability switch
             {
-                FoxRunDeliveryDurability.TransientLocal =>
-                    FoxRunQosDurability.TransientLocal,
-                FoxRunDeliveryDurability.SystemDefault =>
-                    FoxRunQosDurability.SystemDefault,
+                TerunDeliveryDurability.TransientLocal =>
+                    TerunQosDurability.TransientLocal,
+                TerunDeliveryDurability.SystemDefault =>
+                    TerunQosDurability.SystemDefault,
                 _ => baseline.Durability
             };
             var history = policy.History switch
             {
-                FoxRunDeliveryHistory.KeepAll =>
-                    FoxRunQosHistory.KeepAll,
-                FoxRunDeliveryHistory.SystemDefault =>
-                    FoxRunQosHistory.SystemDefault,
+                TerunDeliveryHistory.KeepAll =>
+                    TerunQosHistory.KeepAll,
+                TerunDeliveryHistory.SystemDefault =>
+                    TerunQosHistory.SystemDefault,
                 _ => baseline.History
             };
-            var depth = history == FoxRunQosHistory.KeepLast
-                ? policy.History == FoxRunDeliveryHistory.KeepLast
+            var depth = history == TerunQosHistory.KeepLast
+                ? policy.History == TerunDeliveryHistory.KeepLast
                     ? Math.Max(1, policy.Depth)
                     : baseline.Depth
                 : 0;
             var profile =
-                reliability == FoxRunQosReliability.SystemDefault
-                && durability == FoxRunQosDurability.SystemDefault
-                && history == FoxRunQosHistory.SystemDefault
-                    ? FoxRunQosProfile.SystemDefault
-                    : FoxRunQosProfile.Default;
-            return new FoxRunResolvedQos(
+                reliability == TerunQosReliability.SystemDefault
+                && durability == TerunQosDurability.SystemDefault
+                && history == TerunQosHistory.SystemDefault
+                    ? TerunQosProfile.SystemDefault
+                    : TerunQosProfile.Default;
+            return new TerunResolvedQos(
                 profile,
                 reliability,
                 durability,

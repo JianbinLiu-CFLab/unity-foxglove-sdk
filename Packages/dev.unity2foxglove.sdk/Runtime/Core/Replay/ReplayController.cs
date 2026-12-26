@@ -88,9 +88,9 @@ namespace Unity.FoxgloveSDK.Core
 
         /// <summary>Whether replay is enabled and the engine is loaded.</summary>
         public bool IsEnabled => Volatile.Read(ref _replayEnabled);
-        /// <summary>Whether the most recent replay enable attempt observed a confirmed FoxRun schema mismatch.</summary>
+        /// <summary>Whether the most recent replay enable attempt observed a confirmed Terun schema mismatch.</summary>
         public bool LastEnableHadSchemaMismatch => Volatile.Read(ref _lastEnableHadSchemaMismatch);
-        /// <summary>Whether the most recent replay enable attempt was blocked by a confirmed FoxRun schema mismatch.</summary>
+        /// <summary>Whether the most recent replay enable attempt was blocked by a confirmed Terun schema mismatch.</summary>
         public bool LastEnableBlockedBySchemaMismatch => Volatile.Read(ref _lastEnableBlockedBySchemaMismatch);
         /// <summary>Message from the most recent failed replay enable attempt, or an empty string.</summary>
         public string LastEnableFailureMessage => Volatile.Read(ref _lastEnableFailureMessage);

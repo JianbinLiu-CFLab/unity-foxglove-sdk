@@ -95,13 +95,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies FoxRun descriptor JSON type guards, smoke stdout forwarding, shared source
+        /// Verifies Terun descriptor JSON type guards, smoke stdout forwarding, shared source
         /// helper wiring, and multiple-runtime selection diagnostics.
         /// </summary>
         [Fact]
         public void DescriptorSmokeNamingAndRuntimeSelectionContractsHold()
         {
-            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunGenerationDescriptorJsonReader.cs");
+            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunGenerationDescriptorJsonReader.cs");
             Assert.Contains(reader.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.AsExpression)
                     && SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("typeToken as JObject")));
@@ -109,8 +109,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 b => b.IsKind(SyntaxKind.AsExpression)
                     && SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("memberToken as JObject")));
             var readerLiterals = GatherStringLiterals(reader);
-            Assert.Contains(readerLiterals, s => s == "FoxRun generation descriptor 'types' entries must be JSON objects.");
-            Assert.Contains(readerLiterals, s => s == "FoxRun generation descriptor 'members' entries must be JSON objects.");
+            Assert.Contains(readerLiterals, s => s == "Terun generation descriptor 'types' entries must be JSON objects.");
+            Assert.Contains(readerLiterals, s => s == "Terun generation descriptor 'members' entries must be JSON objects.");
 
             const string pyProbe = @"
 import ast, pathlib, sys

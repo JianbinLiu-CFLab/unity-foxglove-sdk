@@ -30,15 +30,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lit.Token.ValueText == "foxglove.parameters.snapshot");
             Assert.Contains(
                 recording.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "TryWriteFoxRunSchemaMetadata"
+                i => i.Expression.ToString() == "TryWriteTerunSchemaMetadata"
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "recorder");
-            var writeSchema = P42MrSingleMethod(recording, "TryWriteFoxRunSchemaMetadata");
+            var writeSchema = P42MrSingleMethod(recording, "TryWriteTerunSchemaMetadata");
             Assert.Contains(
                 writeSchema.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "recorder.WriteMetadata"
                     && i.ArgumentList.Arguments.Count >= 1
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "FoxRunSchemaMcapMetadata.MetadataName");
+                    && i.ArgumentList.Arguments[0].Expression.ToString() == "TerunSchemaMcapMetadata.MetadataName");
 
             var validator = P42MrParse(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayFileValidator.cs");
@@ -50,11 +50,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("void", readMagic.ReturnType.ToString());
             Assert.DoesNotContain(
                 validateMethod.DescendantNodes().OfType<IdentifierNameSyntax>(),
-                id => id.Identifier.ValueText.Contains("FoxRun", StringComparison.Ordinal));
+                id => id.Identifier.ValueText.Contains("Terun", StringComparison.Ordinal));
             Assert.DoesNotContain(
                 validateMethod.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
-                    && lit.Token.ValueText.Contains("FoxRun", StringComparison.OrdinalIgnoreCase));
+                    && lit.Token.ValueText.Contains("Terun", StringComparison.OrdinalIgnoreCase));
 
             var replayEngine = P42MrParse(
                 "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");

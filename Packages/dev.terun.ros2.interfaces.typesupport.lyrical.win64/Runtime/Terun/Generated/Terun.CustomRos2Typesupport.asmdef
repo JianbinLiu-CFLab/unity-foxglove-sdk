@@ -1,0 +1,23 @@
+{
+  "allowUnsafeCode": false,
+  "autoReferenced": true,
+  "defineConstraints": [
+    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+    "UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN"
+  ],
+  "excludePlatforms": [],
+  "includePlatforms": [
+    "Editor",
+    "WindowsStandalone64"
+  ],
+  "name": "Terun.CustomRos2Typesupport",
+  "noEngineReferences": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "references": [
+    "Unity2Foxglove.Ros2ForUnity.Native",
+    "terun_interfaces_v1_assembly"
+  ],
+  "rootNamespace": "Terun.CustomRos2Typesupport",
+  "versionDefines": []
+}

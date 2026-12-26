@@ -54,12 +54,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
                 relativePath);
         }
 
-        private static FoxRunResolvedQos ReadQos(JObject value)
-            => new FoxRunResolvedQos(
-                Enum.Parse<FoxRunQosProfile>(value.Value<string>("profile")),
-                Enum.Parse<FoxRunQosReliability>(value.Value<string>("reliability")),
-                Enum.Parse<FoxRunQosDurability>(value.Value<string>("durability")),
-                Enum.Parse<FoxRunQosHistory>(value.Value<string>("history")),
+        private static TerunResolvedQos ReadQos(JObject value)
+            => new TerunResolvedQos(
+                Enum.Parse<TerunQosProfile>(value.Value<string>("profile")),
+                Enum.Parse<TerunQosReliability>(value.Value<string>("reliability")),
+                Enum.Parse<TerunQosDurability>(value.Value<string>("durability")),
+                Enum.Parse<TerunQosHistory>(value.Value<string>("history")),
                 value.Value<int>("depth"));
 
         private static McapSchema Schema(ushort id, string name, string encoding)

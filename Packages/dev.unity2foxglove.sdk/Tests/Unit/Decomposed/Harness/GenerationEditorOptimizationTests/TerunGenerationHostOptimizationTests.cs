@@ -1,0 +1,74 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit
+// Purpose: Phase 140-68/69/70/71/72/73 generation and editor optimization checks.
+
+using System;
+using System.IO;
+using System.Text.Json;
+using Unity.FoxgloveSDK.Editor;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.UnitTests.Harness
+{
+
+    [Trait("Phase", "140-69")]
+    [Trait("Domain", "Harness")]
+    public sealed class TerunGenerationHostOptimizationTests
+    {
+        [Fact]
+        public void RoslynGeneratorHotPathsAvoidPerCandidateLinq()
+        {
+            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
+            var models = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Models.cs");
+            var candidate = TestSources.Slice(source, "private static bool IsTerunCandidate", "private static bool IsServiceCandidate");
+            var extractMember = TestSources.Slice(source, "private static MemberData ExtractMember", "private static TopicEntry ReadTopic");
+            var generate = TestSources.Slice(source, "private static void Generate", "private static string DiagnosticDeclaringType");
+            var toRoslynMembers = TestSources.Slice(models, "ToRoslynMembers()", "    internal sealed class TopicEntry");
+
+            Assert.DoesNotContain(".Where(", candidate, StringComparison.Ordinal);
+            Assert.DoesNotContain(".ToList()", candidate, StringComparison.Ordinal);
+            Assert.DoesNotContain(".Where(a => a.AttributeClass?.ToDisplayString() == AttrFullName)", extractMember, StringComparison.Ordinal);
+            Assert.DoesNotContain(".ToList()", extractMember, StringComparison.Ordinal);
+            Assert.DoesNotContain("items.Where", generate, StringComparison.Ordinal);
+            Assert.DoesNotContain("SelectMany(m => m.ToRoslynMembers()).ToList()", generate, StringComparison.Ordinal);
+            Assert.DoesNotContain(".GroupBy(m => (m.Ns, m.ClassName))", generate, StringComparison.Ordinal);
+            Assert.DoesNotContain("Topics.Select", toRoslynMembers, StringComparison.Ordinal);
+            Assert.DoesNotContain(".ToList()", toRoslynMembers, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void RoslynGeneratorReviewFixesStayPinned()
+        {
+            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
+            var descriptor = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/TerunDescriptorCarrierEmitter.cs");
+            var services = TestSources.Slice(source, "private static void GenerateServices", "private static string DeclaringTypeName");
+            var chunkedDescriptor = TestSources.ExtractMethod(descriptor, "public static string ChunkedDescriptorCarrierSource");
+
+            Assert.DoesNotContain(".GroupBy(item => item.ServiceName", services, StringComparison.Ordinal);
+            Assert.DoesNotContain("public static string DescriptorJson => string.Concat(", chunkedDescriptor, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void EditorGeneratorPreservesLoadedAssemblyDiscovery()
+        {
+            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+            var scanner = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
+            var scanMembers = TestSources.Slice(scanner, "private static TerunScanResult ScanTerunMembers", "private static void VisitLoadedTerunComponentTypes");
+            var validate = TestSources.Slice(source, "private static void ValidateGenerationModel", "private static string GetManifestOutputDirectory");
+            var emitSourceFile = TestSources.Slice(source, "public static string EmitSourceFile(MemberData[] members)", "public static string EmitSourceFile(TerunGenerationType type)");
+
+            Assert.DoesNotContain("TypeCache.GetTypesDerivedFrom<MonoBehaviour>()", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("AppDomain.CurrentDomain.GetAssemblies()", scanMembers, StringComparison.Ordinal);
+            Assert.DoesNotContain("members.Select(member => member.ToManifestMember())", scanMembers, StringComparison.Ordinal);
+            Assert.DoesNotContain("members.Select(member => member.ToReflectionMember())", scanMembers, StringComparison.Ordinal);
+            Assert.DoesNotContain("diagnostics.Where", validate, StringComparison.Ordinal);
+            Assert.DoesNotContain("members.Select(member => member.ToReflectionMember()).ToList()", emitSourceFile, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void Phase14069MigratedConsolePhaseIsRemoved()
+            => TestSources.AssertConsolePhaseRemoved("Phase140_69Validation.cs", "--phase140-69", "Phase140_69Validation.Validate");
+    }
+}

@@ -32,7 +32,7 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/"),
     re.compile(
         r"^Packages/dev\.unity2foxglove\.sdk/Editor/"
-        r"(?:Certificates/|Shared/|SourceGenerators/src/|FoxRun/|Publishers/OpenH264OfficialBinaryManifest\.cs$)"
+        r"(?:Certificates/|Shared/|SourceGenerators/src/|Terun/|Publishers/OpenH264OfficialBinaryManifest\.cs$)"
     ),
     re.compile(
         r"^Packages/dev\.unity2foxglove\.sdk/Tests/"
@@ -42,9 +42,9 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
         r"^Packages/dev\.unity2foxglove\.sdk/Tests/Runtime/"
         r"(?:(?:McapRecordReader|FoxgloveProtoSampleFactory|ValidationCategory|ValidationEvidence|"
         r"PhaseValidationCase|PhaseValidationSourceHelpers|PhaseRos2ForUnityValidationHelpers|"
-        r"FoxRunGenerationDescriptorJsonReader|Ros2ForUnitySubscriptionHubSourceComposer)\.cs$|"
+        r"TerunGenerationDescriptorJsonReader|Ros2ForUnitySubscriptionHubSourceComposer)\.cs$|"
         r"Schemas/AllSchemasMcapGenerator\.cs$|"
-        r"Decomposed/(?:PhaseValidationSourceHelpers|FoxRunGenerationDescriptorJsonReader)/)"
+        r"Decomposed/(?:PhaseValidationSourceHelpers|TerunGenerationDescriptorJsonReader)/)"
     ),
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity/"),
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity\.runtime\.jazzy\.win64/"),

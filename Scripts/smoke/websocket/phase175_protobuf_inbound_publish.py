@@ -2,12 +2,12 @@
 # Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Purpose: Verify Phase175 FoxRun Protobuf inbound publication over the Foxglove WebSocket protocol.
+# Purpose: Verify Phase175 Terun Protobuf inbound publication over the Foxglove WebSocket protocol.
 # Usage: python Scripts/smoke/websocket/phase175_protobuf_inbound_publish.py --port 8765 --value 10
 # Inputs: Unity Play Mode with Phase175ProtobufManualAcceptance enabled.
 # Outputs: Protobuf channel metadata, echoed field-1 float value, and a PASS/FAIL verdict.
 
-"""Protocol-level live smoke test for Phase175 Protobuf FoxRun inbound dispatch."""
+"""Protocol-level live smoke test for Phase175 Protobuf Terun inbound dispatch."""
 
 from __future__ import annotations
 

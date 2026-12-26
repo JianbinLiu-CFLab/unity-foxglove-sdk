@@ -109,7 +109,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 yield return null;
                 var manager = host.AddComponent<FoxgloveManager>();
                 SetNativeFixtureField(typeof(FoxgloveManager), manager, "_startOnEnable", false);
-                var provider = host.AddComponent<FoxRunRos2TransportProvider>();
+                var provider = host.AddComponent<TerunRos2TransportProvider>();
                 provider.enabled = false;
 
                 var camera = host.AddComponent<HeadlessCameraEventSource>();

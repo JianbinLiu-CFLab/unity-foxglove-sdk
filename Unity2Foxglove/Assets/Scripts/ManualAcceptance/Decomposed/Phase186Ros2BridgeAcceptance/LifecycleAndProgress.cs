@@ -254,7 +254,7 @@ namespace Unity2Foxglove.ManualAcceptance
                 ref _generatedEvidence,
                 ref published);
             _status = published
-                ? "Published a distinct local B through generated FoxRun binding."
+                ? "Published a distinct local B through generated Terun binding."
                 : "Generated run has no publish-capable contract.";
             Debug.Log(
                 "PHASE186_LOCAL_MUTATION run=" + _runId

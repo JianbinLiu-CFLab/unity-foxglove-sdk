@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !phase100.Contains("if (source[i] == '{') depth++", StringComparison.Ordinal),
                 "163-50B-1: Phase100 method extraction delegates to the shared Roslyn source scanner");
 
-            var phase141f = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoGraphWalkerConvergenceValidation.cs");
+            var phase141f = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceDtoGraphWalkerConvergenceValidation.cs");
             Check(!phase141f.Contains("AppContext.BaseDirectory, \"..\", \"..\", \"..\", \"..\"", StringComparison.Ordinal),
                 "163-50C-1: Phase141F reads repository files from the discovered repo root");
             // 163-50G-1 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.

@@ -21,17 +21,17 @@ namespace Unity.FoxgloveSDK.Editor
             string pad)
         {
             var type = NormalizeType(field.TypeName);
-            var access = $"__foxRunCapture_{topicIndex}_{fieldIndex}";
-            var valueShape = field.TypeShape?.Kind == FoxRunTypeShapeKind.Collection
+            var access = $"__terunCapture_{topicIndex}_{fieldIndex}";
+            var valueShape = field.TypeShape?.Kind == TerunTypeShapeKind.Collection
                 ? field.TypeShape.ElementShape
                 : field.TypeShape;
             if (valueShape != null
-                && (valueShape.Kind == FoxRunTypeShapeKind.Object
-                    || valueShape.Kind == FoxRunTypeShapeKind.Enum)
+                && (valueShape.Kind == TerunTypeShapeKind.Object
+                    || valueShape.Kind == TerunTypeShapeKind.Enum)
                 && !UsesBuiltInJsonCodec(valueShape))
             {
                 sb.AppendLine(
-                    $"{pad}global::Unity.FoxgloveSDK.Components.FoxRunInboundJson.AppendObject(__json, {access});");
+                    $"{pad}global::Unity.FoxgloveSDK.Components.TerunInboundJson.AppendObject(__json, {access});");
                 return;
             }
             if (TryGetCollectionElementType(type, out var elementType, out var countProperty))
@@ -43,7 +43,7 @@ namespace Unity.FoxgloveSDK.Editor
             EmitScalarOrObjectJsonValueAppend(sb, type, access, pad);
         }
 
-        private static bool UsesBuiltInJsonCodec(FoxRunTypeShape shape)
+        private static bool UsesBuiltInJsonCodec(TerunTypeShape shape)
         {
             var typeName = shape?.TypeName ?? string.Empty;
             return string.Equals(typeName, "UnityEngine.Vector2", System.StringComparison.Ordinal)
@@ -62,7 +62,7 @@ namespace Unity.FoxgloveSDK.Editor
             int fieldIndex,
             string pad)
         {
-            var indexName = "__foxRunIndex_" + fieldIndex;
+            var indexName = "__terunIndex_" + fieldIndex;
             sb.AppendLine($"{pad}if ({access} == null)");
             sb.AppendLine($"{pad}{{");
             sb.AppendLine($"{pad}    __json.Append(\"null\");");
@@ -97,7 +97,7 @@ namespace Unity.FoxgloveSDK.Editor
                 case "string":
                 case "String":
                 case "System.String":
-                    sb.AppendLine($"{pad}__AppendFoxRunJsonString(__json, {access});");
+                    sb.AppendLine($"{pad}__AppendTerunJsonString(__json, {access});");
                     break;
                 case "float":
                 case "Single":
@@ -131,7 +131,7 @@ namespace Unity.FoxgloveSDK.Editor
                     if (IsIntegralType(type))
                         sb.AppendLine($"{pad}__json.Append({access}.ToString(global::System.Globalization.CultureInfo.InvariantCulture));");
                     else
-                        sb.AppendLine($"{pad}__AppendFoxRunJsonString(__json, {access} == null ? null : {access}.ToString());");
+                        sb.AppendLine($"{pad}__AppendTerunJsonString(__json, {access} == null ? null : {access}.ToString());");
                     break;
             }
         }
@@ -184,7 +184,7 @@ namespace Unity.FoxgloveSDK.Editor
                     if (IsIntegralType(type))
                         sb.AppendLine($"{pad}if ({access} == null) __json.Append(\"null\"); else __json.Append({access}.Value.ToString(global::System.Globalization.CultureInfo.InvariantCulture));");
                     else
-                        sb.AppendLine($"{pad}__AppendFoxRunJsonString(__json, {access} == null ? null : {access}.Value.ToString());");
+                        sb.AppendLine($"{pad}__AppendTerunJsonString(__json, {access} == null ? null : {access}.Value.ToString());");
                     break;
             }
         }
@@ -279,7 +279,7 @@ namespace Unity.FoxgloveSDK.Editor
             if (fields.Any(field => field.IsAggregateMember) && fields.Any(field => !field.IsAggregateMember))
             {
                 throw new System.InvalidOperationException(
-                    "FoxRun aggregate topic cannot mix aggregate and field-level members: " + topic);
+                    "Terun aggregate topic cannot mix aggregate and field-level members: " + topic);
             }
         }
 

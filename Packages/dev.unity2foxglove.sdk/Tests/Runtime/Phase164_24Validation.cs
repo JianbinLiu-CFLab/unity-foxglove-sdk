@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPlayModeRefreshUsesChangedSignal()
         {
-            var hook = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs");
+            var hook = Read("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
 
             Check(!hook.Contains("ReadExistingText", StringComparison.Ordinal)
                   && !hook.Contains("File.ReadAllText", StringComparison.Ordinal),
@@ -34,12 +34,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyBuildPreprocessReusesGeneratedTypeList()
         {
-            var build = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
+            var build = Read("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
             var preprocess = PhaseValidationSourceHelpers.SourceMethod(build, "public void OnPreprocessBuild");
 
-            Check(!preprocess.Contains("CollectFoxRunTypes()", StringComparison.Ordinal),
-                "164-24B-1: build preprocess passes generated FoxRun type list into link.xml writer");
-            Check(!build.Contains("static void EnsureFoxRunLinkXml(string linkPath)", StringComparison.Ordinal),
+            Check(!preprocess.Contains("CollectTerunTypes()", StringComparison.Ordinal),
+                "164-24B-1: build preprocess passes generated Terun type list into link.xml writer");
+            Check(!build.Contains("static void EnsureTerunLinkXml(string linkPath)", StringComparison.Ordinal),
                 "164-24B-2: link.xml writer has one cached-type path and no duplicate standalone scan");
         }
 
@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var path in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs",
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs"
             })
             {
@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "164-24C-2: manifest writer uses length-first streaming equality: " + path);
             }
 
-            var build = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
+            var build = Read("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
             var writeText = PhaseValidationSourceHelpers.SourceMethod(build, "private static void WriteTextIfChanged");
             Check(!writeText.Contains("ReadAllBytes", StringComparison.Ordinal),
                 "164-24C-3: build link.xml writer uses length-first streaming equality");
@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySchemaInfoWriterAvoidsHotGenerationAllocations()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
             var write = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool WriteIfChanged");
             var appendLiteral = PhaseValidationSourceHelpers.SourceMethod(source, "private static void AppendStringLiteral");
 

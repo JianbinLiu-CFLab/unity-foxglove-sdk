@@ -16,7 +16,7 @@ namespace Unity.FoxgloveSDK.Tests
 {
     /// <summary>
     /// Validates the post-Phase105 documentation refresh, including vendored
-    /// R2FU patch markers, FoxRun schema evidence comments, replay governance,
+    /// R2FU patch markers, Terun schema evidence comments, replay governance,
     /// and optional ROS2 facade boundaries.
     /// </summary>
     public static class Phase115HValidation

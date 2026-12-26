@@ -48,7 +48,7 @@ python -B Scripts/release/regression_inventory.py --run-lane windows-parity-regr
 
 The Phase181 builder and toolchain keep the pre-split `raise SystemExit(main())` entrypoint. The characterization, Phase121 conformance, and Phase179 player-host facades retain the main-branch compatibility mapping: `KeyboardInterrupt` exits `130`, while unexpected exceptions print a `FAIL` diagnostic and exit `1`.
 
-The covered entrypoints are `build_foxrun_custom_typesupport_addon.py`, `verify_foxrun_custom_typesupport_toolchain.py`, `characterize_foxrun_custom_interface.py`, `run_phase121_conformance.py`, and `phase179_foxrun_ros2_player_host.py`.
+The covered entrypoints are `build_terun_custom_typesupport_addon.py`, `verify_terun_custom_typesupport_toolchain.py`, `characterize_terun_custom_interface.py`, `run_phase121_conformance.py`, and `phase179_terun_ros2_player_host.py`.
 
 ## Explicit Artifact
 

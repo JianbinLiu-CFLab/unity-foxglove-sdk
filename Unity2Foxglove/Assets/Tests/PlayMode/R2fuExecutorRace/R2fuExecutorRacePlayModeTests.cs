@@ -21,32 +21,32 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
 
         [Test]
         [Category("R2fuPackagedTypesupport")]
-        public void SelectedFoxRunAddOnCreatesEndpointsInPlayMode()
+        public void SelectedTerunAddOnCreatesEndpointsInPlayMode()
         {
             var envelopeType = System.Type.GetType(
                 "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope, terun_interfaces_v1_assembly");
             var expectedRmw = System.Environment.GetEnvironmentVariable("U2F_R2FU_TEST_RMW");
             if (envelopeType == null && string.IsNullOrEmpty(expectedRmw))
-                Assert.Ignore("No generated FoxRun add-on is selected.");
+                Assert.Ignore("No generated Terun add-on is selected.");
             Assert.That(envelopeType, Is.Not.Null);
 
             using (var core = new ROS2UnityCore())
             {
                 Assert.That(core.Ok(), Is.True);
-                var node = core.CreateNode("u2f_foxrun_playmode");
+                var node = core.CreateNode("u2f_terun_playmode");
                 var open = typeof(R2fuExecutorRacePlayModeTests).GetMethod(
-                    nameof(OpenSelectedFoxRunEndpoints), BindingFlags.NonPublic | BindingFlags.Static);
+                    nameof(OpenSelectedTerunEndpoints), BindingFlags.NonPublic | BindingFlags.Static);
                 open.MakeGenericMethod(envelopeType).Invoke(null, new object[] { node });
                 var rmw = Ros2cs.GetRMWImplementation();
                 if (!string.IsNullOrEmpty(expectedRmw))
                     Assert.That(rmw, Is.EqualTo(expectedRmw));
-                TestContext.Progress.WriteLine("Opened selected FoxRun publisher and subscription in PlayMode with " + rmw);
+                TestContext.Progress.WriteLine("Opened selected Terun publisher and subscription in PlayMode with " + rmw);
             }
         }
 
-        private static void OpenSelectedFoxRunEndpoints<T>(ROS2Node node) where T : Message, new()
+        private static void OpenSelectedTerunEndpoints<T>(ROS2Node node) where T : Message, new()
         {
-            const string topic = "/u2f_foxrun_playmode";
+            const string topic = "/u2f_terun_playmode";
             var publisher = node.CreatePublisher<T>(topic);
             var subscription = node.CreateSubscription<T>(topic, _ => { });
             Assert.That(publisher.IsDisposed || subscription.IsDisposed, Is.False);

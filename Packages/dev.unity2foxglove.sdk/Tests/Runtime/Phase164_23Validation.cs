@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyRoslynCandidateScanIsSinglePass()
         {
             var source = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
-            var isCandidate = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsFoxRunCandidate(SyntaxNode node)");
+            var isCandidate = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsTerunCandidate(SyntaxNode node)");
             var serviceCandidate = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsServiceCandidate(SyntaxNode node)");
             var extractMember = PhaseValidationSourceHelpers.SourceMethod(source, "private static MemberData ExtractMember(");
 
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.Tests
                       .Any(id => id.Identifier.ValueText == "MessageAttrFullName")
                   && extractMemberNode.DescendantNodes().OfType<IdentifierNameSyntax>()
                       .Any(id => id.Identifier.ValueText == "FieldAttrFullName"),
-                "164-23A-2: semantic extraction resolves canonical FoxRun and aggregate attribute metadata");
+                "164-23A-2: semantic extraction resolves canonical Terun and aggregate attribute metadata");
         }
 
         private static void VerifySourceMethodContainingFailsClosed()
@@ -98,7 +98,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEditorFallbackUsesCombinedScan()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             // Anchor the overload with a stable body statement that is not
             // itself one of the assertions below; tuple formatting is not
             // part of the selector.
@@ -108,9 +108,9 @@ namespace Unity.FoxgloveSDK.Tests
                 "var byClass = scan.ByClass;");
 
             // Positive 164-23B-1 and 164-23B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CombinedReflectionScanAndGeneratorFreshnessContractsHold.
-            Check(!generate.Contains("ScanFoxRunMembers(ignoreReflectionTypeLoadExceptions: true);", StringComparison.Ordinal)
-                   && !generate.Contains("ScanFoxServiceMethods(ignoreReflectionTypeLoadExceptions: true);", StringComparison.Ordinal),
-                "164-23B-1: source-file generation uses one fail-closed combined FoxRun/FoxService reflection scan");
+            Check(!generate.Contains("ScanTerunMembers(ignoreReflectionTypeLoadExceptions: true);", StringComparison.Ordinal)
+                   && !generate.Contains("ScanTerunServiceMethods(ignoreReflectionTypeLoadExceptions: true);", StringComparison.Ordinal),
+                "164-23B-1: source-file generation uses one fail-closed combined Terun/TerunService reflection scan");
         }
 
         private static void VerifyPayloadExprAvoidsJsonNameList()

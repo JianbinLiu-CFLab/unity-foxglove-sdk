@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness
-// Purpose: Roslyn AST, XML, and structured C++ contracts for the OpenH264 probe, schema evidence UX, replay pose arbitration, SystemInfo publisher, and FoxRun schema cache/hashing optimizations.
+// Purpose: Roslyn AST, XML, and structured C++ contracts for the OpenH264 probe, schema evidence UX, replay pose arbitration, SystemInfo publisher, and Terun schema cache/hashing optimizations.
 
 using System;
 using System.Collections.Generic;
@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
     /// Verifies structural contracts for the OpenH264 source-only probe, schema evidence
-    /// identity UX, replay pose ownership arbitration, SystemInfo publisher, and FoxRun
+    /// identity UX, replay pose ownership arbitration, SystemInfo publisher, and Terun
     /// schema-info cache, validator, and hashing optimizations.
     /// </summary>
     public sealed class ReplaySchemaSidecarAndSystemInfoStructuralContractTests
@@ -148,10 +148,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.Left is ImplicitElementAccessSyntax idx
                     && idx.ArgumentList.Arguments.Count == 1
                     && ExtractLiteral(idx.ArgumentList.Arguments[0].Expression) == "globalManifestHash"
-                    && a.Right.ToString() == "foxRunHash ?? string.Empty");
+                    && a.Right.ToString() == "terunHash ?? string.Empty");
 
             var manifestWriter = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs",
                 UnityEditorSymbols);
             Assert.Contains(manifestWriter.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "WriteIfChanged"
@@ -188,20 +188,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs",
                 UnityEditorSymbols);
             AssertStringConstant(paths, "DefaultCurrentEvidenceRoot", "Assets/Generated");
-            Assert.NotNull(LocateMethod(paths, "ResolveFoxRunOutputDirectory"));
+            Assert.NotNull(LocateMethod(paths, "ResolveTerunOutputDirectory"));
             Assert.NotNull(LocateMethod(paths, "ResolveUnity2FoxgloveOutputDirectory"));
 
             var codegen = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs",
                 UnityEditorSymbols);
             Assert.Contains(codegen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Unity2FoxgloveSchemaEvidencePaths.ResolveFoxRunOutputDirectory");
+                i => i.Expression.ToString() == "Unity2FoxgloveSchemaEvidencePaths.ResolveTerunOutputDirectory");
 
             var playHook = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs",
                 UnityEditorSymbols);
             Assert.Contains(playHook.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "FoxrunCodeGenerator.GenerateManifestFilesOnlyWithResult"
+                i => i.Expression.ToString() == "TerunCodeGenerator.GenerateManifestFilesOnlyWithResult"
                     && i.ArgumentList.Arguments.Count == 0);
             Assert.Contains(playHook.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Unity2FoxgloveSchemaManifestGenerator.GenerateArtifacts"
@@ -417,10 +417,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// materialization, cached Roslyn metadata references, and lookup-table hex hashing.
         /// </summary>
         [Fact]
-        public void FoxRunSchemaCacheCountingValidationAndHashingOptimizationsHold()
+        public void TerunSchemaCacheCountingValidationAndHashingOptimizationsHold()
         {
             var registry = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs",
                 UnityRuntimeSymbols);
             Assert.NotNull(LocateFieldVar(registry, "GeneratedSchemaCache"));
             var register = LocateMethod(registry, "RegisterGeneratedSchemas");
@@ -431,7 +431,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(getOrBuild.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "GeneratedSchemaCache.TryGetValue");
             Assert.Contains(getOrBuild.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "FoxRunJsonSchemaBuilder.Build"
+                i => i.Expression.ToString() == "TerunJsonSchemaBuilder.Build"
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "contract");
             var reset = LocateMethod(registry, "ResetState");
@@ -439,7 +439,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "GeneratedSchemaCache.Clear" && i.ArgumentList.Arguments.Count == 0);
 
             var writer = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs",
                 Array.Empty<string>());
             foreach (var name in new[] { "GenerateSource", "VerifyGeneratedInfo" })
             {
@@ -463,7 +463,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "value");
 
             var topology = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationTopology.cs",
                 Array.Empty<string>());
             var validateGroups = LocateMethod(topology, "ValidateTopicGroups");
             Assert.Contains(validateGroups.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -486,7 +486,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer.Value.ToString() == "members[0]");
 
             var polish = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceEditorSchemaPolishValidation.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceEditorSchemaPolishValidation.cs",
                 Array.Empty<string>());
             var cachedRefVar = LocateFieldVar(polish, "CachedReferences");
             var cachedRefDecl = (FieldDeclarationSyntax)cachedRefVar.Parent.Parent;
@@ -494,7 +494,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(cachedRefDecl.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
             Assert.Equal("Lazy<MetadataReference[]>", cachedRefDecl.Declaration.Type.ToString());
             var polishDecomposed = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxServiceEditorSchemaPolishValidation/VerifySchemaParityFixtureSourceMatchesReflectionTypes.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/TerunServiceEditorSchemaPolishValidation/VerifySchemaParityFixtureSourceMatchesReflectionTypes.cs",
                 Array.Empty<string>());
             var refsMethod = LocateMethod(polishDecomposed, "References");
             Assert.Equal("MetadataReference[]", refsMethod.ReturnType.ToString());
@@ -504,7 +504,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("MetadataReference[]", createRefs.ReturnType.ToString());
 
             var hasher = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestHasher.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestHasher.cs",
                 Array.Empty<string>());
             var shaMethod = LocateMethod(hasher, "Sha256Hex");
             Assert.Contains(shaMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),

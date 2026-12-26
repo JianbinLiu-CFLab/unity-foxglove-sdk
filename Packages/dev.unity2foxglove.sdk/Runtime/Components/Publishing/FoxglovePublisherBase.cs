@@ -355,7 +355,7 @@ namespace Unity.FoxgloveSDK.Components
         /// Publish one already captured logical value through every selected
         /// ordinary-payload Provider.
         /// </summary>
-        protected FoxRunOrdinaryTransportFanoutResult PublishOrdinaryTransport(
+        protected TerunOrdinaryTransportFanoutResult PublishOrdinaryTransport(
             object value,
             string logicalSchemaName,
             ulong logTimeNs)
@@ -373,14 +373,14 @@ namespace Unity.FoxgloveSDK.Components
                 throw new System.InvalidOperationException(
                     "Ordinary Provider sequence is exhausted.");
 
-            var request = new FoxRunOrdinaryPayloadRequest(
+            var request = new TerunOrdinaryPayloadRequest(
                 EnsureOrdinaryTransportPublisherId(),
                 _topic,
                 logicalSchemaName,
                 value,
                 logTimeNs,
                 ++_ordinaryTransportSequence,
-                FoxRunDeliveryPolicy.ProviderDefault,
+                TerunDeliveryPolicy.ProviderDefault,
                 OrdinaryTransportUsesUnityCoordinates);
             var result = _manager.PublishOrdinaryTransports(in request);
             if (result.Matched > 0

@@ -18,7 +18,7 @@ namespace Unity2Foxglove.ManualAcceptance
 {
     /// <summary>
     /// Hosts one token-scoped Phase186-H run. The ignored generated partial
-    /// contributes the actual FoxRun declarations; this tracked half owns only
+    /// contributes the actual Terun declarations; this tracked half owns only
     /// identity validation, main-thread observation, UI, and terminal markers.
     /// </summary>
     [DisallowMultipleComponent]

@@ -95,14 +95,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                 () => new FoxgloveSchemaAttribute(" "),
                 "134-7G-1: blank schema names are rejected");
 
-            Assert.True(!FoxRunUpdatePolicy.ShouldPublish(
-                    (Unity.FoxgloveSDK.Components.FoxRunPolicy)999,
+            Assert.True(!TerunUpdatePolicy.ShouldPublish(
+                    (global::Terun.TerunPolicy)999,
                     nowSec: 10d,
                     hasPreviousValue: true,
                     valueChanged: true,
                     lastPublishSec: 9d,
                     heartbeatIntervalSec: 1d),
-                "134-7G-2: unknown FoxRun publish modes fail closed");
+                "134-7G-2: unknown Terun publish modes fail closed");
 
             var frame = new PointCloudFrame();
             frame.Points.Add(new PointCloudPoint(0f, 0f, 0f));

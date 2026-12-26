@@ -48,21 +48,21 @@ namespace Unity2Foxglove.Ros2Bridge
             _claim ??= new Ros2BridgeClockClaim();
             var clock = new Ros2CdrWriter(ClockCdrBytes);
             Ros2CdrGeometryWriter.WriteTime(clock, unixNanoseconds);
-            var route = new FoxRunTransportPublishRoute(
+            var route = new TerunTransportPublishRoute(
                 PublisherId,
                 ClockTopic,
                 ClockSchemaName,
                 clock.ToArray(),
                 unixNanoseconds,
                 ++_sequence,
-                FoxRunDeliveryPolicy.ProviderDefault,
+                TerunDeliveryPolicy.ProviderDefault,
                 Ros2BridgeMcapCodecs.MessageEncoding);
             var result = provider.PublishClock(in route, _claim);
             switch (result.State)
             {
-                case FoxRunTransportRouteResultState.Accepted:
+                case TerunTransportRouteResultState.Accepted:
                     return true;
-                case FoxRunTransportRouteResultState.Unavailable:
+                case TerunTransportRouteResultState.Unavailable:
                     // Large messages can fill the queue for a moment.
                     return false;
                 default:
@@ -82,8 +82,8 @@ namespace Unity2Foxglove.Ros2Bridge
         private static bool TryGetProvider(FoxgloveManager manager, out Ros2BridgeTransportProvider provider)
         {
             provider = null;
-            return manager.ActiveFoxRunTransportSession?.TryGetPublishTransport(
-                       new FoxRunTransportId(Ros2BridgeTransportProvider.ProviderId), out _) == true
+            return manager.ActiveTerunTransportSession?.TryGetPublishTransport(
+                       new TerunTransportId(Ros2BridgeTransportProvider.ProviderId), out _) == true
                    && manager.TryGetComponent(out provider);
         }
     }

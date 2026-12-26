@@ -21,13 +21,13 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         public void BlockedReaderRetainsExclusiveSlotUntilItActuallyExits()
         {
             var owner =
-                FoxRunTransportRetirementOwner.CreateForTests(
+                TerunTransportRetirementOwner.CreateForTests(
                     capacity: 2);
-            var providerId = new FoxRunTransportId(
+            var providerId = new TerunTransportId(
                 "unity2foxglove.ros2bridge.retirement");
             Assert.True(owner.TryReserveExclusive(
                 providerId,
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 generation: 7,
                 workerCount: 2,
                 out var reservation));
@@ -55,7 +55,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Equal(1, owner.OccupiedCount);
             Assert.False(owner.TryReserveExclusive(
                 providerId,
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 generation: 8,
                 workerCount: 2,
                 out _));
@@ -67,7 +67,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.True(transport.IsDisposed);
             Assert.True(owner.TryReserveExclusive(
                 providerId,
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 generation: 8,
                 workerCount: 2,
                 out var replacement));

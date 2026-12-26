@@ -34,16 +34,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SchemaManifestBuilderAvoidsRepeatedSortAndAllocation()
         {
             var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
-            var buildFoxRun = TestSources.Slice(source, "private static Unity2FoxgloveFoxRunSummarySection BuildFoxRunSection", "        private static Unity2FoxgloveProtobufRegistrySection BuildProtobufRegistrySection()");
+            var buildTerun = TestSources.Slice(source, "private static Unity2FoxgloveTerunSummarySection BuildTerunSection", "        private static Unity2FoxgloveProtobufRegistrySection BuildProtobufRegistrySection()");
             var buildSdk = TestSources.Slice(source, "private static Unity2FoxgloveSdkTypedPublishersSection BuildSdkTypedPublishersSection()", "        private static IReadOnlyList<Unity2FoxgloveSdkTypedPublisherEntry> GetSortedSdkTypedPublisherEntries()");
             var getSorted = TestSources.Slice(source, "private static IReadOnlyList<Unity2FoxgloveSdkTypedPublisherEntry> GetSortedSdkTypedPublisherEntries()", "        private static IReadOnlyList<Unity2FoxgloveSdkTypedPublisherEntry> BuildSortedSdkTypedPublisherEntries()");
             var buildSorted = TestSources.Slice(source, "private static IReadOnlyList<Unity2FoxgloveSdkTypedPublisherEntry> BuildSortedSdkTypedPublisherEntries()", "        private static void ValidatePublisherCatalog");
 
-            Assert.DoesNotContain(".Sum(", buildFoxRun, StringComparison.Ordinal);
+            Assert.DoesNotContain(".Sum(", buildTerun, StringComparison.Ordinal);
             Assert.DoesNotContain("private static string Sha256Hex(byte[] bytes)", source, StringComparison.Ordinal);
             Assert.DoesNotContain("OrderBy", buildSdk, StringComparison.Ordinal);
 
-            var hasher = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestHasher.cs");
+            var hasher = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestHasher.cs");
             Assert.DoesNotContain("ThreadLocal<SHA256>", hasher, StringComparison.Ordinal);
         }
 

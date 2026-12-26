@@ -55,7 +55,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void ProtobufCompositeDecodersParseNestedPayloadOnlyOnce()
         {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunProtobufWire.cs");
+            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunProtobufWire.cs");
 
             Assert.DoesNotContain("TryReadOptionalFloat(payload", source, StringComparison.Ordinal);
             Assert.Equal(4, CountOccurrences(source, "TryReadCompositeFields(payload"));

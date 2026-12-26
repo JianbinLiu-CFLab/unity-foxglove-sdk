@@ -19,7 +19,7 @@ Run one xUnit test with
 
 | Feature | Where it is checked | How to run |
 |---|---|---|
-| FoxRun source generator output | [`Runtime/FoxRun/SourceGeneratorOutputChecks.cs`](../Runtime/FoxRun/SourceGeneratorOutputChecks.cs) | `--phase31` |
+| Terun source generator output | [`Runtime/Terun/SourceGeneratorOutputChecks.cs`](../Runtime/Terun/SourceGeneratorOutputChecks.cs) | `--phase31` |
 | MCAP CRC32, malformed input, recorder stream ownership and close | [`Runtime/Mcap/RecordingAndIntegrityChecks.cs`](../Runtime/Mcap/RecordingAndIntegrityChecks.cs) | `--phase31` |
 | MCAP replay load of unfinalized files and stream release | [`Runtime/Replay/McapReplayLoadChecks.cs`](../Runtime/Replay/McapReplayLoadChecks.cs) | `--phase31` |
 | A retired replay cursor HTTP worker cannot overwrite a newer cursor | [`Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs`](Replay/UnityReplayCursorEndpointGenerationTests.cs) | xUnit `RetiredGenerationCannotOverwriteNewerCursor` |
@@ -35,7 +35,7 @@ evidence and default selection in `Runtime/PhaseValidationRegistry.cs`, along
 with its existing failure behavior. `--phase31` is the reference split.
 
 - **Names.** An entry keeps its `Phase N` prefix and then says what it checks. For an entry that only reads source code, the description starts with `source constraints on` and does not claim a runtime measurement. At startup the registry rejects any new name that is only a phase number (`--phase164-59`).
-- **Domain folders.** Organize checks retained in the runtime validation runner under `Runtime/<Module>/<Topic>Checks.cs`. `<Module>` is the production module name, such as `FoxRun`, `Mcap`, `Replay`, `Transport`, `Session`, `Sensors` or `Ros2`. Each file holds one `internal static class` with the same name as the file, and the name never starts with `Phase`. Use xUnit in `Tests/Unit/` for new pure behavior and unit tests.
+- **Domain folders.** Organize checks retained in the runtime validation runner under `Runtime/<Module>/<Topic>Checks.cs`. `<Module>` is the production module name, such as `Terun`, `Mcap`, `Replay`, `Transport`, `Session`, `Sensors` or `Ros2`. Each file holds one `internal static class` with the same name as the file, and the name never starts with `Phase`. Use xUnit in `Tests/Unit/` for new pure behavior and unit tests.
 - **Thin forwarder.** For a layout-only move, the old `PhaseNNValidation.cs` stays at its path and keeps its `Purpose:` header, its `.meta` GUID and its public `Validate()` method. `Validate()` keeps the original log lines and calls the domain checks in the original order, preserving the first failure and its message.
 - **Move, do not rewrite.** A method body moves unchanged; only its access modifier and its class qualifier change. Each domain class keeps its own copy of the original `Check` helper and its message. Do not add source-text assertions.
 - **Summaries.** Give each member that the move makes `internal` a one-line `/// <summary>` that says what the check guarantees. Then `--phase137g` reports no new summary gap. Moved code keeps any gap it already had.
@@ -68,7 +68,7 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase37 | Mcap | `Mcap/McapDirectMessageRecordsTests` | full | Runtime flag retired. |
 | Phase148 | Routing | `Routing/SinkChannelFilterTests` | full | Pure per-sink channel filtering behavior is covered in xUnit with semantic test names. Filters are start-time/static routing policy: configure before `FoxgloveRuntime.Start`, stop before changing, and do not hot-swap during an active session. |
 | Phase150 | Schemas | `Schemas/ProtoSchemaCatalogTests` | partial | Pure CLR-type protobuf catalog lookup behavior is covered in xUnit. Manager channel facade/source-shape and Unity-facing API boundaries stay in the console runner. |
-| Phase179 | FoxRun native ROS2 subscriptions | `FoxRun/FoxRunEndpointResolverTests`, `FoxRun/FoxRunRos2BindingGenerationTests`, `FoxRun/FoxRunInboundTests`, `Ros2ForUnity/FoxRunRos2NativeSubscriptionAdapterTests` | partial | Pure provider, diagnostic, router coexistence, generated-binding, latest-wins, and optional-runtime behavior run in xUnit. Repository/CI wiring, public sample/Player builder shape, and Linux/Unity Editor/Player interoperability remain in the console runner or local manual matrix. |
+| Phase179 | Terun native ROS2 subscriptions | `Terun/TerunEndpointResolverTests`, `Terun/TerunRos2BindingGenerationTests`, `Terun/TerunInboundTests`, `Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests` | partial | Pure provider, diagnostic, router coexistence, generated-binding, latest-wins, and optional-runtime behavior run in xUnit. Repository/CI wiring, public sample/Player builder shape, and Linux/Unity Editor/Player interoperability remain in the console runner or local manual matrix. |
 | Phase36 | Transport | `Transport/TransportStatsSnapshotTests` | partial | Pure-logic 36A / 36B-1..6 migrated. Real-socket `TestDisconnectedClientDropsRetained` + `TestRuntimeAccessorLifecycle` stay in console (integration, handled later). |
 | Phase7 | Protocol | `Protocol/ServiceAndCapabilityTests` | full | Runtime flag retired. Capabilities, logger, service registry/call, param subscription and time-frame checks, plus the Stop/Start parameter survival and handler delegate checks on an injected fake transport. |
 | Phase6 | Protocol | `Protocol/ParameterAndServiceTests`, `Core/Session/FoxgloveSessionWireTests` | full | Runtime flag retired. Tests cover capabilities, parameter subscriptions, service routing, and timeout boundaries. |
@@ -143,13 +143,13 @@ any manual tool kept in the runner.
 | `--phase10` | `Mcap/McapRecordRoundtripTests` | |
 | `--phase11` | `Mcap/McapReaderAndReplayLoadTests` | |
 | `--phase12` | `Mcap/McapCompressionAndSessionMetadataTests` | |
-| `--phase14` | `FoxRun/FoxRunAttributeTests` | |
+| `--phase14` | `Terun/TerunAttributeTests` | |
 | `--phase24d` | `Mcap/McapMixedSchemaGuardTests` | |
 | `--phase28` | `Transport/ManagedWebSocketClientContractTests` | |
 | `--phase33` | `Transport/TransportStatsSnapshotTests`, `Transport/SegmentedDataFanoutTests` | |
 | `--phase34` | `Mcap/McapAttachmentAndSummaryCrcTests` | |
 | `--phase37` | `Mcap/McapDirectMessageRecordsTests` | |
-| `--phase41` | `FoxRun/FoxRunChangePolicyTests` | |
+| `--phase41` | `Terun/TerunChangePolicyTests` | |
 | `--phase44` | `Schemas/OfficialProtobufSchemaCoverageTests` | `--phase44-all-schemas-mcap` tool in [`Runtime/Schemas/AllSchemasMcapGenerator.cs`](../Runtime/Schemas/AllSchemasMcapGenerator.cs) |
 | `--phase48` | `Sensors/CameraCompressedImageBuilderTests` | |
 | `--phase49` | `Sensors/SensorMessageBuilderTests` | |
@@ -163,10 +163,10 @@ any manual tool kept in the runner.
 | `--phase134-13` | `Sensors/VideoFrameGeometryContractTests`, `Sensors/VideoEncoderConcurrencyContractTests`, `Sensors/CameraReadbackRetirementTests` | |
 | `--phase134-15` | ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
 | `--phase134-22` | `Harness/BundledRosTimeSourceTests`, `Harness/BundledRosWrapperTests` | |
-| `--phase134-34` | MCAP, WebSocket, and FoxRun behavior suites listed here for `--phase24d`, `--phase28`, `--phase33`, `--phase34`, and `--phase41` | |
+| `--phase134-34` | MCAP, WebSocket, and Terun behavior suites listed here for `--phase24d`, `--phase28`, `--phase33`, `--phase34`, and `--phase41` | |
 | `--phase138d` | `Sensors/ImuSchemaRegistrationTests` | |
 | `--phase138f` | `Sensors/ImuSamplingGridTests`, `Sensors/ImuSampleQueueTests` | |
-| `--phase147` | `FoxRun/GeneratedSourceLiteralTests` | |
+| `--phase147` | `Terun/GeneratedSourceLiteralTests` | |
 | `--phase148` | `Routing/SinkChannelFilterTests` | |
 | `--phase149a` | `Mcap/McapIndexedReaderLazyTraversalTests`, `Mcap/McapDataLoaderLazyTraversalTests` | |
 | `--phase149c` | `Mcap/McapPrivateRecordTests` | |
@@ -181,7 +181,7 @@ Checks that were not carried over:
 - 134-11D-1 and 134-15H-4 asserted comment text. `DefaultRegistryClonesRawContentOnRegister` and the 134-15H-1..3 writer checks cover the behavior.
 - 134-15A-3 read the source of the runtime test helper `Ros2CdrTestReader`, not product code.
 - 134-15D-8 read whether the schema-name source references builder constants; 134-15D-1..7 assert the values.
-- Phase5 `Assets/link.xml` absence is already asserted by `Harness/Phase173109ReviewTests.FoxRunGeneratedLinkXmlIsIgnoredAndDemoLinkCopyIsRemoved`.
+- Phase5 `Assets/link.xml` absence is already asserted by `Harness/Phase173109ReviewTests.TerunGeneratedLinkXmlIsIgnoredAndDemoLinkCopyIsRemoved`.
 - 147-14 and the Phase148 and Phase149C registry checks asserted their own registry entries.
 
 Checks replaced by behavior: 134-11I-2 reads each primitive list through its concrete type; 134-11J-1 and 134-15G-1..3 serialize unsupported SceneUpdate primitives, an out-of-range deletion type and an unmapped point-cloud field type. 134-10L-1 now fails the test that leaves its temporary MCAP behind.

@@ -15,7 +15,7 @@ class PerformanceEvidenceTests(unittest.TestCase):
 
     def test_workflow_pin_rejects_removed_quick_mode(self) -> None:
         """Removing quick mode must fail the fixed-lane contract."""
-        text = "workflow_dispatch:\npull_request:\nPackages/dev.unity2foxglove.sdk/Runtime/Transport/**\nPackages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/**\nPackages/dev.unity2foxglove.sdk/Runtime/Components/Manager/**\nPackages/dev.unity2foxglove.sdk/Runtime/Core/**\nPackages/dev.unity2foxglove.sdk/Runtime/Protocol/**\nPackages/dev.unity2foxglove.sdk/Runtime/Schemas/**\nPackages/dev.unity2foxglove.sdk/Runtime/IO/**\nPackages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/**\nPackages/dev.unity2foxglove.sdk/Editor/SourceGenerators/**\nPackages/dev.unity2foxglove.sdk/Tests/Performance/**\nScripts/performance/**\n.github/workflows/performance.yml\n--quick --thresholds performance-thresholds.ci.json\npermissions:\ncontents: read\npersist-credentials: false\n"
+        text = "workflow_dispatch:\npull_request:\nPackages/dev.unity2foxglove.sdk/Runtime/Transport/**\nPackages/dev.unity2foxglove.sdk/Runtime/Components/Terun/**\nPackages/dev.unity2foxglove.sdk/Runtime/Components/Manager/**\nPackages/dev.unity2foxglove.sdk/Runtime/Core/**\nPackages/dev.unity2foxglove.sdk/Runtime/Protocol/**\nPackages/dev.unity2foxglove.sdk/Runtime/Schemas/**\nPackages/dev.unity2foxglove.sdk/Runtime/IO/**\nPackages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/**\nPackages/dev.unity2foxglove.sdk/Editor/SourceGenerators/**\nPackages/dev.unity2foxglove.sdk/Tests/Performance/**\nScripts/performance/**\n.github/workflows/performance.yml\n--quick --thresholds performance-thresholds.ci.json\npermissions:\ncontents: read\npersist-credentials: false\n"
         self.assertTrue(performance_evidence._workflow_contract(text))
         self.assertFalse(performance_evidence._workflow_contract(text.replace("--quick ", "", 1)))
 
@@ -38,7 +38,7 @@ class PerformanceEvidenceTests(unittest.TestCase):
     def test_threshold_check_rejects_non_object_scenario_records(self) -> None:
         """Return a failed audit when a required threshold record is null."""
         data = performance_evidence._load_thresholds()
-        data["scenarios"]["FoxRunStreamIngest"] = None
+        data["scenarios"]["TerunStreamIngest"] = None
         performance_evidence.audit_lib.BUILD_ROOT.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=performance_evidence.audit_lib.BUILD_ROOT) as directory:
             with patch.object(performance_evidence, "OUTPUT", Path(directory)):

@@ -20,14 +20,14 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
             Assert.True(File.Exists(path), path);
             var source = File.ReadAllText(path);
 
-            Assert.Contains("Mode = FoxRunFlow.Publish,", source, StringComparison.Ordinal);
-            Assert.Contains("Mode = FoxRunFlow.Subscribe,", source, StringComparison.Ordinal);
+            Assert.Contains("Mode = TerunFlow.Publish,", source, StringComparison.Ordinal);
+            Assert.Contains("Mode = TerunFlow.Subscribe,", source, StringComparison.Ordinal);
             Assert.Contains(
-                "Mode = FoxRunFlow.PublishAndSubscribe,",
+                "Mode = TerunFlow.PublishAndSubscribe,",
                 source,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "Policy = FoxRunPolicy.Change,",
+                "Policy = TerunPolicy.Change,",
                 source,
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -57,9 +57,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
             var builder = File.ReadAllText(builderPath);
             Assert.Contains("EditorSceneManager.SaveScene", builder, StringComparison.Ordinal);
             Assert.Contains("new SerializedObject(manager)", builder, StringComparison.Ordinal);
-            Assert.Contains("_foxRunPublishTransportIds", builder, StringComparison.Ordinal);
-            Assert.Contains("_foxRunSubscribeTransportId", builder, StringComparison.Ordinal);
-            Assert.Contains("_enableFoxRunInbound", builder, StringComparison.Ordinal);
+            Assert.Contains("_terunPublishTransportIds", builder, StringComparison.Ordinal);
+            Assert.Contains("_terunSubscribeTransportId", builder, StringComparison.Ordinal);
+            Assert.Contains("_enableTerunInbound", builder, StringComparison.Ordinal);
             Assert.DoesNotContain("WriteAllText", builder, StringComparison.Ordinal);
 
             var duplexMeta = File.ReadAllText(PathOf(
@@ -72,12 +72,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 SampleRoot + "/Scenes/Ros2BridgeSample.unity"));
             Assert.Contains(guidLine, scene, StringComparison.Ordinal);
             Assert.Contains(
-                "_foxRunSubscribeTransportId: unity2foxglove.ros2bridge",
+                "_terunSubscribeTransportId: unity2foxglove.ros2bridge",
                 scene,
                 StringComparison.Ordinal);
-            Assert.Contains("_enableFoxRunInbound: 1", scene, StringComparison.Ordinal);
+            Assert.Contains("_enableTerunInbound: 1", scene, StringComparison.Ordinal);
             Assert.DoesNotContain(
-                "/foxrun/phase186/p186h_",
+                "/terun/phase186/p186h_",
                 scene,
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
@@ -129,10 +129,10 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 "Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/PHASE186_BREAKING_UPGRADE.md"));
             foreach (var removed in new[]
                      {
-                         "FoxRunEndpoint",
+                         "TerunEndpoint",
                          "Source",
                          "Targets",
-                         "FoxRunQosProfile",
+                         "TerunQosProfile",
                          "_ros2NativeEnabled",
                          "_ros2BridgeEnabled",
                          "_ros2BridgeHost",
@@ -143,13 +143,13 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                          "_ros2BridgeNamespace",
                          "_ros2BridgeOutput",
                          "_ros2BridgeTopicOverride",
-                         "_defaultFoxRunSubscriptionSource",
-                         "_foxRunRos2NativeCopyBudgetBytes",
+                         "_defaultTerunSubscriptionSource",
+                         "_terunRos2NativeCopyBudgetBytes",
                          "_initialRosPackageName",
                          "_publishStandardRos2CompressedImage",
                          "_publishStandardRos2RawImage",
-                         "FoxRunEndpointResolution",
-                         "FoxRunRos2InterfacePackageWriter",
+                         "TerunEndpointResolution",
+                         "TerunRos2InterfacePackageWriter",
                          "Ros2BridgeRuntime",
                          "Ros2CdrWriter",
                          "FoxgloveRuntime.RegisterRos2MsgSchemaChannel",
@@ -160,8 +160,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
             }
             foreach (var requiredMigration in new[]
                      {
-                         "IFoxRunTransportProviderDrawer.Order",
-                         "IFoxRunManagerSetupDrawer.Order",
+                         "ITerunTransportProviderDrawer.Order",
+                         "ITerunManagerSetupDrawer.Order",
                          "`foxglove.websocket` is reserved",
                          "duplicate drawer IDs remain conflicted",
                          "does not fall back to foxglove.websocket",
@@ -183,7 +183,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 + "FoxgloveManagerEditor.PublishData.cs"));
             var status = Slice(
                 editor,
-                "private static void DrawFoxRunTransportObservedStatus(",
+                "private static void DrawTerunTransportObservedStatus(",
                 "private static string DirectionLabel(");
 
             Assert.Contains(
@@ -195,11 +195,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 status,
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
-                "ConfiguredFoxRunPublishTransportIds",
+                "ConfiguredTerunPublishTransportIds",
                 status,
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
-                "ConfiguredFoxRunSubscribeTransportId",
+                "ConfiguredTerunSubscribeTransportId",
                 status,
                 StringComparison.Ordinal);
         }
@@ -209,34 +209,34 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
         {
             var manager = File.ReadAllText(PathOf(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/"
-                + "FoxgloveManager.FoxRunTransportProviders.cs"));
+                + "FoxgloveManager.TerunTransportProviders.cs"));
             var publish = Slice(
                 manager,
-                "public IReadOnlyList<FoxRunTransportId> ConfiguredFoxRunPublishTransportIds",
+                "public IReadOnlyList<TerunTransportId> ConfiguredTerunPublishTransportIds",
                 "/// <summary>Configured subscribe ID for the next Manager session.</summary>");
             Assert.Contains(
-                "FoxRunTransportSelection.TryCreate(",
+                "TerunTransportSelection.TryCreate(",
                 publish,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "Array.Empty<FoxRunTransportId>()",
+                "Array.Empty<TerunTransportId>()",
                 publish,
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
-                "new FoxRunTransportSelection(",
+                "new TerunTransportSelection(",
                 publish,
                 StringComparison.Ordinal);
 
             var subscribe = Slice(
                 manager,
-                "public FoxRunTransportId ConfiguredFoxRunSubscribeTransportId",
-                "public FoxRunTransportRegistrationResult RegisterFoxRunTransportProvider(");
+                "public TerunTransportId ConfiguredTerunSubscribeTransportId",
+                "public TerunTransportRegistrationResult RegisterTerunTransportProvider(");
             Assert.Contains(
-                "FoxRunTransportId.TryCreate(",
+                "TerunTransportId.TryCreate(",
                 subscribe,
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
-                "new FoxRunTransportId(",
+                "new TerunTransportId(",
                 subscribe,
                 StringComparison.Ordinal);
         }
@@ -257,7 +257,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 "SubscribeTransportId",
                 readme,
                 StringComparison.Ordinal);
-            Assert.DoesNotContain("FoxRunEndpoint", readme, StringComparison.Ordinal);
+            Assert.DoesNotContain("TerunEndpoint", readme, StringComparison.Ordinal);
             Assert.DoesNotContain("Bridge is publish-only", readme, StringComparison.Ordinal);
 
             var protocol = File.ReadAllText(PathOf(

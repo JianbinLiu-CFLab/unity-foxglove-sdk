@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static partial class Phase115BValidation
     {
-        private const string ExpectedFoxRunFixtureHash = "b35e6b56c8dd0da65b5d32b0835f130ae577bba655eefca8eef4fb66ddfec116";
+        private const string ExpectedTerunFixtureHash = "b35e6b56c8dd0da65b5d32b0835f130ae577bba655eefca8eef4fb66ddfec116";
         private const string MismatchedHash = "0000000000000000000000000000000000000000000000000000000000000000";
         private const string RuntimeIdentityModePath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SchemaIdentityMode.cs";
         private const string SidecarWriterPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs";
@@ -35,8 +35,8 @@ namespace Unity.FoxgloveSDK.Tests
         private const string ManagerEditorPath = "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs";
         private const string EditorSettingsPath = "Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs";
         private const string EditorPathsPath = "Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs";
-        private const string FoxRunGeneratorPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs";
-        private const string FoxRunPlayHookPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs";
+        private const string TerunGeneratorPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs";
+        private const string TerunPlayHookPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs";
         private const string AggregateGeneratorPath = "Packages/dev.unity2foxglove.sdk/Editor/SchemaManifest/Unity2FoxgloveSchemaManifestGenerator.cs";
         private static int _passed;
 
@@ -73,9 +73,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayPolicyModes()
         {
-            var current = FixtureRuntimeInfo(ExpectedFoxRunFixtureHash);
-            FoxRunSchemaMcapMetadata.TryCreateJson(current, out var matchingJson);
-            FoxRunSchemaMcapMetadata.TryCreateJson(FixtureRuntimeInfo(MismatchedHash), out var mismatchedJson);
+            var current = FixtureRuntimeInfo(ExpectedTerunFixtureHash);
+            TerunSchemaMcapMetadata.TryCreateJson(current, out var matchingJson);
+            TerunSchemaMcapMetadata.TryCreateJson(FixtureRuntimeInfo(MismatchedHash), out var mismatchedJson);
             string matchingPath = null;
             string mismatchPath = null;
 
@@ -83,8 +83,8 @@ namespace Unity.FoxgloveSDK.Tests
             {
                 matchingPath = CreateTempMcapWithSchemaMetadata(matchingJson, "matching");
                 mismatchPath = CreateTempMcapWithSchemaMetadata(mismatchedJson, "mismatch");
-                FoxRunSchemaInfoRegistry.ClearForTests();
-                FoxRunSchemaInfoRegistry.RegisterGenerated(current);
+                TerunSchemaInfoRegistry.ClearForTests();
+                TerunSchemaInfoRegistry.RegisterGenerated(current);
 
                 var legacyLogger = new CaptureLogger();
                 using (var legacy = new ReplayController(legacyLogger))
@@ -123,7 +123,7 @@ namespace Unity.FoxgloveSDK.Tests
                     Check(warn.IsEnabled
                           && warn.LastEnableHadSchemaMismatch
                           && !warn.LastEnableBlockedBySchemaMismatch
-                          && HasRuntimeText(warnLogger.LastWarning, "FoxRun replay schema mismatch.")
+                          && HasRuntimeText(warnLogger.LastWarning, "Terun replay schema mismatch.")
                           && HasRuntimeText(warnLogger.LastWarning, "Recorded: 000000000000")
                           && HasRuntimeText(warnLogger.LastWarning, "Current:  b35e6b56c8dd")
                           && HasRuntimeText(warnLogger.LastWarning, "will continue", ignoreCase: true)
@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
             finally
             {
-                FoxRunSchemaInfoRegistry.ClearForTests();
+                TerunSchemaInfoRegistry.ClearForTests();
                 TryDelete(matchingPath);
                 TryDelete(mismatchPath);
             }
@@ -192,16 +192,16 @@ namespace Unity.FoxgloveSDK.Tests
                       && warnResult.Complete
                       && Directory.Exists(sidecarRoot)
                       && File.Exists(indexPath)
-                      && File.Exists(Path.Combine(sidecarRoot, "FoxRun", "foxrun.manifest.json"))
+                      && File.Exists(Path.Combine(sidecarRoot, "Terun", "terun.manifest.json"))
                       && File.Exists(Path.Combine(sidecarRoot, "Unity2Foxglove", "unity2foxglove.schema-manifest.json")),
-                    "115B-C1: recording sidecar copies current FoxRun and aggregate evidence beside the MCAP file");
+                    "115B-C1: recording sidecar copies current Terun and aggregate evidence beside the MCAP file");
 
                 var index = JObject.Parse(File.ReadAllText(indexPath, Encoding.UTF8));
                 Check((int)index["version"] == 1
                       && (string)index["mcapFile"] == Path.GetFileName(mcapPath)
                       && (string)index["identityMode"] == "Warn"
                       && (bool)index["complete"]
-                      && (string)index["foxRun"]["globalManifestHash"] == ExpectedFoxRunFixtureHash
+                      && (string)index["terun"]["globalManifestHash"] == ExpectedTerunFixtureHash
                       && (string)index["unity2Foxglove"]["sdkSchemaManifestHash"] == MismatchedHash,
                     "115B-C2: sidecar index records MCAP name, identity mode, completeness, and both evidence hashes");
                 // 115B-C2b migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.SchemaEvidenceIdentityUxAndSidecarWiringHold.
@@ -262,15 +262,15 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CreateCurrentEvidenceFixture(string currentRoot)
         {
-            var foxRun = Path.Combine(currentRoot, "FoxRun");
+            var terun = Path.Combine(currentRoot, "Terun");
             var aggregate = Path.Combine(currentRoot, "Unity2Foxglove");
-            Directory.CreateDirectory(foxRun);
+            Directory.CreateDirectory(terun);
             Directory.CreateDirectory(aggregate);
 
-            File.WriteAllText(Path.Combine(foxRun, "foxrun.manifest.json"), "{}", Encoding.UTF8);
-            File.WriteAllText(Path.Combine(foxRun, "foxrun.manifest.hash"), ExpectedFoxRunFixtureHash + "\n", Encoding.UTF8);
-            File.WriteAllText(Path.Combine(foxRun, "foxrun.manifest.report.json"), "{}", Encoding.UTF8);
-            File.WriteAllText(Path.Combine(foxRun, "FoxRunSchemaInfo.g.cs"), "// schema info\n", Encoding.UTF8);
+            File.WriteAllText(Path.Combine(terun, "terun.manifest.json"), "{}", Encoding.UTF8);
+            File.WriteAllText(Path.Combine(terun, "terun.manifest.hash"), ExpectedTerunFixtureHash + "\n", Encoding.UTF8);
+            File.WriteAllText(Path.Combine(terun, "terun.manifest.report.json"), "{}", Encoding.UTF8);
+            File.WriteAllText(Path.Combine(terun, "TerunSchemaInfo.g.cs"), "// schema info\n", Encoding.UTF8);
 
             File.WriteAllText(Path.Combine(aggregate, "unity2foxglove.schema-manifest.json"), "{}", Encoding.UTF8);
             File.WriteAllText(Path.Combine(aggregate, "unity2foxglove.schema-manifest.hash"), MismatchedHash + "\n", Encoding.UTF8);

@@ -1,7 +1,7 @@
 from pathlib import Path
 import unittest
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / 'Scripts/ros2forunity/interfaces/characterize_foxrun_custom_interface.py'
+SRC = ROOT / 'Scripts/ros2forunity/interfaces/characterize_terun_custom_interface.py'
 WORKSPACE = SRC.with_suffix('') / 'workspace.py'
 
 class H02SubstCleanupTests(unittest.TestCase):

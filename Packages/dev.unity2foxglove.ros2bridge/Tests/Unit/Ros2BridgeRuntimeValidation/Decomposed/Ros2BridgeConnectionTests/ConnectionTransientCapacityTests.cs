@@ -113,7 +113,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                                     requestId,
                                     "/phase187/transient_capacity",
                                     "phase187_msgs/msg/TransientCapacity",
-                                    FoxRunResolvedQos.Default);
+                                    TerunResolvedQos.Default);
                         },
                         timeoutMs: 5000,
                         waitForRequestCapacity: () =>

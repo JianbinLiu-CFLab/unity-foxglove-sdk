@@ -591,12 +591,12 @@ namespace Unity.FoxgloveSDK.Tests.Replay
         {
             var expectedInfo = BuildSchemaManifestFixture("b35e6b56c8dd0da65b5d32b0835f130ae577bba655eefca8eef4fb66ddfec116");
             var mismatchInfo = BuildSchemaManifestFixture("0000000000000000000000000000000000000000000000000000000000000000");
-            Assert.True(FoxRunSchemaMcapMetadata.TryCreateJson(mismatchInfo, out var mismatchJson));
+            Assert.True(TerunSchemaMcapMetadata.TryCreateJson(mismatchInfo, out var mismatchJson));
 
             var path = Path.Combine(
                 Path.GetTempPath(),
                 "u2f-replay-schema-modes-" + Guid.NewGuid().ToString("N") + ".mcap");
-            FoxRunSchemaInfoRegistry.ClearForTests();
+            TerunSchemaInfoRegistry.ClearForTests();
             try
             {
                 using (var stream = File.Create(path))
@@ -604,11 +604,11 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                 {
                     recorder.AddChannel(1, "/replay/schema-mode", "json", "", "", "");
                     recorder.WriteMessage(1, 10UL, Encoding.UTF8.GetBytes("{}"));
-                    recorder.WriteMetadata(FoxRunSchemaMcapMetadata.MetadataName, mismatchJson);
+                    recorder.WriteMetadata(TerunSchemaMcapMetadata.MetadataName, mismatchJson);
                     recorder.Close();
                 }
 
-                FoxRunSchemaInfoRegistry.RegisterGenerated(expectedInfo);
+                TerunSchemaInfoRegistry.RegisterGenerated(expectedInfo);
 
                 using (var strictController = new ReplayController(new RecordingReplayLogger(), null, null))
                 {
@@ -637,7 +637,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
             }
             finally
             {
-                FoxRunSchemaInfoRegistry.ClearForTests();
+                TerunSchemaInfoRegistry.ClearForTests();
                 DeleteReplayTempFile(path);
             }
         }
@@ -675,11 +675,11 @@ namespace Unity.FoxgloveSDK.Tests.Replay
             method.Invoke(controller, new object[] { contexts, batchEndTimeNs, reason });
         }
 
-        private static FoxRunSchemaManifestInfo BuildSchemaManifestFixture(string globalHash)
+        private static TerunSchemaManifestInfo BuildSchemaManifestFixture(string globalHash)
         {
-            var manifest = FoxRunManifestBuilder.Build(new[]
+            var manifest = TerunManifestBuilder.Build(new[]
             {
-                new FoxRunManifestMember(
+                new TerunManifestMember(
                     "Demo",
                     "ReplayModeProbe",
                     "_batteryLevel",
@@ -695,18 +695,18 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                     0.001f)
             });
 
-            return new FoxRunSchemaManifestInfo(
+            return new TerunSchemaManifestInfo(
                 manifest.ManifestVersion,
                 manifest.Package,
                 manifest.Generator.Name,
                 manifest.Generator.MajorVersion,
                 globalHash,
-                manifest.Sections.FoxRun.ManifestHash,
-                manifest.Sections.FoxRun.Types.Select(type =>
-                    new FoxRunSchemaTypeInfo(
+                manifest.Sections.Terun.ManifestHash,
+                manifest.Sections.Terun.Types.Select(type =>
+                    new TerunSchemaTypeInfo(
                         type.DeclaringType,
                         type.Contracts.Select(contract =>
-                            new FoxRunSchemaContractInfo(
+                            new TerunSchemaContractInfo(
                                 contract.DeclaringType,
                                 contract.Topic,
                                 contract.SchemaName,
@@ -718,7 +718,7 @@ namespace Unity.FoxgloveSDK.Tests.Replay
                                 contract.Policy.Hz,
                                 contract.Policy.Tolerance,
                                 contract.Fields.Select(field =>
-                                    new FoxRunSchemaFieldInfo(
+                                    new TerunSchemaFieldInfo(
                                         field.JsonName,
                                         field.MemberName,
                                         field.MemberKind,

@@ -297,7 +297,7 @@
     }
   ],
   "packageComposition": {
-    "sdkAlone": "fully usable for normal Foxglove, MCAP, Replay, and FoxRun workflows",
+    "sdkAlone": "fully usable for normal Foxglove, MCAP, Replay, and Terun workflows",
     "adapterAlone": "compiles and reports missing runtime gracefully",
     "runtimeAlone": "imports runtime files and exposes metadata/diagnostics",
     "adapterPlusRuntime": "enables Unity-as-ROS2-node publish/subscribe",

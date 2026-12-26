@@ -126,8 +126,8 @@ class Phase186CrossPackageBoundaryTests:
 
             for package, dll_name, project_name in (
                 (sdk, "FoxgloveLogSourceGenerator.dll", "FoxgloveLogSourceGenerator.csproj"),
-                (r2fu, "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll", "FoxRunR2fuSourceGenerator.csproj"),
-                (bridge, "Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator.dll", "FoxRunBridgeSourceGenerator.csproj"),
+                (r2fu, "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll", "TerunR2fuSourceGenerator.csproj"),
+                (bridge, "Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll", "TerunBridgeSourceGenerator.csproj"),
             ):
                 analyzer = package / "Editor/SourceGenerators/analyzers/dotnet/cs" / dll_name
                 analyzer.parent.mkdir(parents=True, exist_ok=True)

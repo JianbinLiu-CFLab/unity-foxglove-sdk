@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(GatherStringLiterals(subscribe), s => s.Contains("active session retains its captured Provider", StringComparison.Ordinal));
 
             var manager = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs", "UNITY_EDITOR");
-            var custom = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/FoxRunRos2CustomTypesupportInspector.cs", "UNITY_EDITOR");
+            var custom = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/TerunRos2CustomTypesupportInspector.cs", "UNITY_EDITOR");
             var coordinator = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityInteractiveSelectionCoordinator.cs", "UNITY_EDITOR");
             Assert.Contains(manager.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString().EndsWith("ReportSelectorFailure", StringComparison.Ordinal));
@@ -108,13 +108,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies FoxrunAssemblyScanner keys cache identity on ModuleVersionId and only permits
+        /// Verifies TerunAssemblyScanner keys cache identity on ModuleVersionId and only permits
         /// ignoring ReflectionTypeLoadException when the scan completed.
         /// </summary>
         [Fact]
         public void AssemblyScannerFailClosedContractsHold()
         {
-            var scanner = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
+            var scanner = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
             Assert.Contains(scanner.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.Name.Identifier.ValueText == "ModuleVersionId");
             Assert.Contains(scanner.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -130,9 +130,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void BuildPreprocessOpenH264AndBatchSelectionContractsHold()
         {
-            var build = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
+            var build = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
             var buildClass = build.DescendantNodes().OfType<ClassDeclarationSyntax>()
-                .First(c => c.Identifier.ValueText == "FoxrunBuildPreprocess");
+                .First(c => c.Identifier.ValueText == "TerunBuildPreprocess");
             Assert.Contains(buildClass.AttributeLists.SelectMany(a => a.Attributes),
                 a => a.Name.ToString() == "InitializeOnLoad");
             Assert.Contains(build.DescendantNodes().OfType<VariableDeclaratorSyntax>(),

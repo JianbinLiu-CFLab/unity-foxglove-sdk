@@ -195,7 +195,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         private static Ros2BridgeFrame Frame(
             string topic,
             ulong sequence,
-            FoxRunResolvedQos? qos = null)
+            TerunResolvedQos? qos = null)
             => Ros2BridgeFrame.CreateValidated(
                 topic,
                 "phase186_msgs/msg/Scheduled",

@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         public static void ValidateIndependentFourTopicInspection()
         {
-            var root = FoxRunMessagePackPublicContractValidation.Root();
+            var root = TerunMessagePackPublicContractValidation.Root();
             const string run = "phase189-inspector-fixture";
             var dir = Path.Combine(root, "build", "phase189", "inspector-red-green-" + run, Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(dir);

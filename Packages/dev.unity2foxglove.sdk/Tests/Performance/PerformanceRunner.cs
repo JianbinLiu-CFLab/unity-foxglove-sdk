@@ -306,8 +306,8 @@ namespace Unity.FoxgloveSDK.Performance
             results.Add(RunMcapRecordAttachmentSummary(activeThresholds));
             results.Add(RunCameraBackpressurePolicyMicro(activeThresholds));
             results.Add(RunTransportQueueMicro(activeThresholds));
-            results.Add(HighBandwidthScenarioRunner.RunFoxRunStreamIngest(warmup, messages, activeThresholds));
-            results.Add(HighBandwidthScenarioRunner.RunFoxRunPublishPayload(warmup, topics, messages, activeThresholds));
+            results.Add(HighBandwidthScenarioRunner.RunTerunStreamIngest(warmup, messages, activeThresholds));
+            results.Add(HighBandwidthScenarioRunner.RunTerunPublishPayload(warmup, topics, messages, activeThresholds));
             results.Add(HighBandwidthScenarioRunner.RunWsSendQueueLargeFrame(activeThresholds));
             results.Add(HighBandwidthScenarioRunner.RunLargePayloadFanout(warmup, messages, activeThresholds));
 

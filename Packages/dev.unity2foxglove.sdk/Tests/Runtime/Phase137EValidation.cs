@@ -27,13 +27,13 @@ namespace Unity.FoxgloveSDK.Tests
             "FoxgloveManagerEditor.Diagnostics.cs",
             "FoxgloveManagerEditor.Security.cs",
             "FoxgloveManagerEditor.Helpers.cs",
-            "FoxgloveManagerEditor.FoxServices.cs",
+            "FoxgloveManagerEditor.TerunServices.cs",
         };
 
         private static readonly string[] ProviderDrawerFiles =
         {
             "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs",
-            "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs",
+            "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs",
         };
 
         private static int _passed;

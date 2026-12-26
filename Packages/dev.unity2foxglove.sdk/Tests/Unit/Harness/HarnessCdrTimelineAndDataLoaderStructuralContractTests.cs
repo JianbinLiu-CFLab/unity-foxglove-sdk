@@ -87,13 +87,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && HasCall(f.Block, "DisposeTimerAndWait", "sceneTimer")
                     && HasCall(f.Block, "runtime.Dispose"));
 
-            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunGenerationDescriptorJsonReader.cs");
+            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunGenerationDescriptorJsonReader.cs");
             Assert.Contains(reader.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.NameColon != null
                     && a.NameColon.Name.Identifier.ValueText == "isValueType"
                     && a.Expression.ToString() == "BoolValue(member, \"isValueType\")");
             Assert.Contains(reader.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "FoxRunPolicy.Change");
+                m => m.ToString() == "TerunPolicy.Change");
 
             var skeleton = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/SkeletonValidation.cs");
             var skeletonClass = skeleton.DescendantNodes().OfType<ClassDeclarationSyntax>()
@@ -363,7 +363,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("int", estimator.ParameterList.Parameters[1].Type.ToString());
             Assert.Equal("messages", estimator.ParameterList.Parameters[1].Identifier.ValueText);
 
-            var aggDir = ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunAggregationEmitterTests");
+            var aggDir = ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests");
             var actualFragments = Directory.EnumerateFiles(aggDir, "*.cs", SearchOption.AllDirectories)
                 .Select(p => Path.GetRelativePath(aggDir, p).Replace('\\', '/'))
                 .OrderBy(p => p, StringComparer.Ordinal)
@@ -375,7 +375,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             };
             Assert.Equal(expectedFragments, actualFragments);
 
-            var aggHelpers = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunAggregationEmitterTests/NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs");
+            var aggHelpers = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests/NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs");
             var basicRefs = FindFieldDeclarator(aggHelpers, "BasicReferences");
             var basicRefsDecl = (FieldDeclarationSyntax)basicRefs.Parent.Parent;
             Assert.Contains(basicRefsDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));

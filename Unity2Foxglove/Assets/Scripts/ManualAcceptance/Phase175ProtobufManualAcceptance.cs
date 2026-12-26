@@ -2,33 +2,34 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: ManualAcceptance/Phase175
-// Purpose: Unity-side explicit-Protobuf inbound and bidirectional FoxRun smoke.
+// Purpose: Unity-side explicit-Protobuf inbound and bidirectional Terun smoke.
 
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
 /// <summary>
-/// Manual acceptance probe for generated FoxRun Protobuf input contracts.
+/// Manual acceptance probe for generated Terun Protobuf input contracts.
 /// </summary>
 /// <remarks>
 /// Add this component beside a running <see cref="FoxgloveManager"/> with
-/// FoxRun inbound enabled. Publish Protobuf field <c>1</c> to either declared
+/// Terun inbound enabled. Publish Protobuf field <c>1</c> to either declared
 /// topic and confirm the corresponding Inspector value and status update.
 /// </remarks>
 [DisallowMultipleComponent]
-[AddComponentMenu("Foxglove/Manual Acceptance/Phase175 FoxRun Protobuf Inbound Smoke")]
+[AddComponentMenu("Foxglove/Manual Acceptance/Phase175 Terun Protobuf Inbound Smoke")]
 public partial class Phase175ProtobufManualAcceptance : MonoBehaviour
 {
     private const string TargetValueTopic = "/phase175/protobuf/target-value";
 
     [Header("Inbound Protobuf")]
-    [FoxRun("/phase175/protobuf/target-value", Mode = FoxRunFlow.Subscribe, Encoding = FoxRunEncoding.Protobuf, ProtobufFieldNumber = 1)]
+    [Terun("/phase175/protobuf/target-value", Mode = TerunFlow.Subscribe, Encoding = TerunEncoding.Protobuf, ProtobufFieldNumber = 1)]
     [SerializeField] private float requestedTargetValue;
     [SerializeField] private float appliedTargetValue;
 
     [Header("Bidirectional Protobuf")]
     // This probe treats Foxglove input as the remote-authoritative shared observation; generated PublishAndSubscribe suppresses its immediate echo.
-    [FoxRun("/phase175/protobuf/shared-state", Mode = FoxRunFlow.PublishAndSubscribe, Encoding = FoxRunEncoding.Protobuf, ProtobufFieldNumber = 1, Hz = 2f)]
+    [Terun("/phase175/protobuf/shared-state", Mode = TerunFlow.PublishAndSubscribe, Encoding = TerunEncoding.Protobuf, ProtobufFieldNumber = 1, Hz = 2f)]
     [SerializeField] private float sharedState;
 
     [Header("Observed State")]

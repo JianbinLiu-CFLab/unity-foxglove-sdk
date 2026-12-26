@@ -22,13 +22,13 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
     /// <remarks>Phase192 source sections: RetirementTcpDisconnectTests.cs, RetirementLeaseTests.cs, RetirementControlledSink.cs</remarks>
     public sealed partial class Ros2BridgeRetirementLifecycleTests
     {
-        private static readonly FoxRunTransportId ProviderId =
-            new FoxRunTransportId("unity2foxglove.ros2bridge.retirement-tests");
+        private static readonly TerunTransportId ProviderId =
+            new TerunTransportId("unity2foxglove.ros2bridge.retirement-tests");
 
         [Fact]
         public void LifecycleIsSerializedAndReadyDoesNotMeanConnected()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = ControlledSink.BlockedConnect();
             using var runtime = Runtime(owner, () => sink, generation: 1, joinTimeoutMs: 1000);
 
@@ -68,7 +68,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void DuplicateStartStopAndDisposeAreIdempotentButStartAfterDisposeFails()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = ControlledSink.Healthy();
             var runtime = Runtime(owner, () => sink, generation: 2);
 
@@ -95,7 +95,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void InitialAutoConnectDisabledFreezesEnabledIdleStateWithoutCreatingSink()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var created = 0;
             using var runtime = Runtime(
                 owner,
@@ -129,7 +129,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void DisablingAutoConnectOnReadyStopsWorkerAndClosesAdmission()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = ControlledSink.Healthy();
             using var runtime = Runtime(owner, () => sink, generation: 4);
 
@@ -163,7 +163,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void PublicRuntimeStatsAccumulateAcrossWorkerLeaseRestarts()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sinks = new List<ControlledSink>();
             using var runtime = Runtime(
                 owner,
@@ -212,10 +212,10 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void CapacityExhaustionStartsNoWorkerAndCreatesNoSink()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             Assert.True(owner.TryReserveExclusive(
                 ProviderId,
-                FoxRunTransportDirection.Publish,
+                TerunTransportDirection.Publish,
                 generation: 10,
                 workerCount: 1,
                 out var blocker));
@@ -245,7 +245,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void HealthyJoinDisposesWorkerResourcesAndReturnsTokenExactlyOnce()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = ControlledSink.Healthy();
             using var runtime = Runtime(owner, () => sink, generation: 20);
 
@@ -268,7 +268,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void JoinTimeoutConvertsOriginalReservationWithoutDisposingLiveResources()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = ControlledSink.BlockedConnect();
             using var runtime = Runtime(owner, () => sink, generation: 30, joinTimeoutMs: 20);
 
@@ -281,7 +281,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Equal(0, sink.DisposeCount);
             var retired = Assert.Single(owner.CaptureRetired());
             Assert.Equal(ProviderId, retired.ProviderId);
-            Assert.Equal(FoxRunTransportDirection.Publish, retired.Direction);
+            Assert.Equal(TerunTransportDirection.Publish, retired.Direction);
             Assert.Equal(30UL, retired.Generation);
             Assert.True(retired.RetainedResources > 0);
         }
@@ -289,7 +289,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void JoinTimeoutReportsOwnedPayloadWhileSendRemainsInFlight()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = ControlledSink.BlockedSend();
             using var runtime = Runtime(
                 owner,
@@ -334,7 +334,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void JoinTimeoutReportsInFlightPublisherPreparationOwnership()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = new BlockedPreparationSink();
             using var runtime = Runtime(
                 owner,
@@ -349,7 +349,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 runtime.PreparePublisher(
                     "/phase186/retained_preparation",
                     "phase186_msgs/msg/RetainedPreparation",
-                    FoxRunResolvedQos.SensorData,
+                    TerunResolvedQos.SensorData,
                     out _));
             Wait(
                 sink.ExchangeEntered,

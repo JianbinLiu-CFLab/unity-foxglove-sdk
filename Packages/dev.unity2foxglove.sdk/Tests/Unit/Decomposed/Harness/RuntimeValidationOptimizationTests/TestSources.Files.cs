@@ -66,7 +66,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 return ProgramSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2SubscriptionHub.cs",
+                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs",
                     StringComparison.Ordinal))
                 return Ros2ForUnitySubscriptionHubSourceComposer.Compose(RepoRoot);
             if (string.Equals(
@@ -76,7 +76,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadRos2ForUnityCustomTypesupportSelectionTransactionSources(RepoRoot);
             if (string.Equals(
                     normalized,
-                    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase184FoxRunProfileAcceptance.cs",
+                    "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase184TerunProfileAcceptance.cs",
                     StringComparison.Ordinal))
                 return Phase184AcceptanceSources();
 

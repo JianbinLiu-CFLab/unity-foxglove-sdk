@@ -33,16 +33,16 @@ namespace Unity.FoxgloveSDK.Editor
                 var rawSchema = fields.FirstOrDefault(f => !string.IsNullOrEmpty(f.SchemaName))?.SchemaName ?? "";
                 var schema = StringLiteralEmitter.CSharpStringLiteral(rawSchema);
                 var protobufSchema = StringLiteralEmitter.CSharpStringLiteral(
-                    FoxRunProtobufContractBuilder.ResolveMessageFullName(rawSchema, declaringType, topics[i]));
+                    TerunProtobufContractBuilder.ResolveMessageFullName(rawSchema, declaringType, topics[i]));
                 var topic = StringLiteralEmitter.CSharpStringLiteral(topics[i]);
                 var encoding = TopicMetadataEmitter.EffectiveEncoding(fields);
                 var protobuf = string.Equals(
                     encoding,
-                    FoxRunGenerationDescriptorConstants.ProtobufEncoding,
+                    TerunGenerationDescriptorConstants.ProtobufEncoding,
                     System.StringComparison.Ordinal);
                 var messagePack = string.Equals(
                     encoding,
-                    FoxRunGenerationDescriptorConstants.MessagePackEncoding,
+                    TerunGenerationDescriptorConstants.MessagePackEncoding,
                     System.StringComparison.Ordinal);
                 var inherited = TopicMetadataEmitter.IsInherited(fields);
                 if (IsAggregateTopic(fields))
@@ -51,38 +51,38 @@ namespace Unity.FoxgloveSDK.Editor
                     sb.AppendLine($"{pad}            case {i}:");
                     if (inherited)
                     {
-                        sb.AppendLine($"{pad}                if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.Protobuf)");
-                        sb.AppendLine($"{pad}                    mgr.PublishProto(\"{topic}\", \"{protobufSchema}\", __BuildFoxRunProtobuf_{i}(), nowNs);");
+                        sb.AppendLine($"{pad}                if (__terunCaptureEncoding_{i} == TerunEncoding.Protobuf)");
+                        sb.AppendLine($"{pad}                    mgr.PublishProto(\"{topic}\", \"{protobufSchema}\", __BuildTerunProtobuf_{i}(), nowNs);");
                         if (MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                         {
-                            sb.AppendLine($"{pad}                else if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.MessagePack)");
+                            sb.AppendLine($"{pad}                else if (__terunCaptureEncoding_{i} == TerunEncoding.MessagePack)");
                             sb.AppendLine($"{pad}                {{");
-                            sb.AppendLine($"{pad}                    var __payload_{i} = __foxRunLastMessagePack_{i} ?? throw new global::System.InvalidOperationException(\"Frozen MessagePack capture is unavailable.\");");
-                            sb.AppendLine($"{pad}                    mgr.PublishFoxRunMessagePackBytes(\"{topic}\", __payload_{i}, nowNs);");
+                            sb.AppendLine($"{pad}                    var __payload_{i} = __terunLastMessagePack_{i} ?? throw new global::System.InvalidOperationException(\"Frozen MessagePack capture is unavailable.\");");
+                            sb.AppendLine($"{pad}                    mgr.PublishTerunMessagePackBytes(\"{topic}\", __payload_{i}, nowNs);");
                             sb.AppendLine($"{pad}                }}");
                         }
                         else
                         {
-                            sb.AppendLine($"{pad}                else if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.MessagePack)");
+                            sb.AppendLine($"{pad}                else if (__terunCaptureEncoding_{i} == TerunEncoding.MessagePack)");
                             sb.AppendLine($"{pad}                    throw new global::System.InvalidOperationException(\"Typed MessagePack publication is unavailable for this declaration.\");");
                         }
-                        sb.AppendLine($"{pad}                else if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.JSON)");
+                        sb.AppendLine($"{pad}                else if (__terunCaptureEncoding_{i} == TerunEncoding.JSON)");
                         sb.AppendLine($"{pad}                {{");
-                        sb.AppendLine($"{pad}                    var __payload_{i} = __BuildFoxRunJson_{i}();");
-                        sb.AppendLine($"{pad}                    __foxRunLastJson_{i} = __payload_{i};");
-                        sb.AppendLine($"{pad}                    mgr.PublishFoxRunJsonBytes(\"{topic}\", \"{schema}\", __payload_{i}, nowNs);");
+                        sb.AppendLine($"{pad}                    var __payload_{i} = __BuildTerunJson_{i}();");
+                        sb.AppendLine($"{pad}                    __terunLastJson_{i} = __payload_{i};");
+                        sb.AppendLine($"{pad}                    mgr.PublishTerunJsonBytes(\"{topic}\", \"{schema}\", __payload_{i}, nowNs);");
                         sb.AppendLine($"{pad}                }}");
                         sb.AppendLine($"{pad}                else");
-                        sb.AppendLine($"{pad}                    throw new global::System.InvalidOperationException(\"Frozen FoxRun publish encoding is unsupported.\");");
+                        sb.AppendLine($"{pad}                    throw new global::System.InvalidOperationException(\"Frozen Terun publish encoding is unsupported.\");");
                     }
                     else if (protobuf)
                     {
-                        sb.AppendLine($"{pad}                mgr.PublishProto(\"{topic}\", \"{protobufSchema}\", __BuildFoxRunProtobuf_{i}(), nowNs);");
+                        sb.AppendLine($"{pad}                mgr.PublishProto(\"{topic}\", \"{protobufSchema}\", __BuildTerunProtobuf_{i}(), nowNs);");
                     }
                     else if (messagePack
                              && MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                     {
-                        sb.AppendLine($"{pad}                mgr.PublishFoxRunMessagePackBytes(\"{topic}\", __foxRunLastMessagePack_{i}, nowNs);");
+                        sb.AppendLine($"{pad}                mgr.PublishTerunMessagePackBytes(\"{topic}\", __terunLastMessagePack_{i}, nowNs);");
                     }
                     else if (messagePack)
                     {
@@ -90,9 +90,9 @@ namespace Unity.FoxgloveSDK.Editor
                     }
                     else
                     {
-                        sb.AppendLine($"{pad}                var __payload_{i} = __BuildFoxRunJson_{i}();");
-                        sb.AppendLine($"{pad}                __foxRunLastJson_{i} = __payload_{i};");
-                        sb.AppendLine($"{pad}                mgr.PublishFoxRunJsonBytes(\"{topic}\", \"{schema}\", __payload_{i}, nowNs);");
+                        sb.AppendLine($"{pad}                var __payload_{i} = __BuildTerunJson_{i}();");
+                        sb.AppendLine($"{pad}                __terunLastJson_{i} = __payload_{i};");
+                        sb.AppendLine($"{pad}                mgr.PublishTerunJsonBytes(\"{topic}\", \"{schema}\", __payload_{i}, nowNs);");
                     }
                     sb.AppendLine($"{pad}                break;");
                 }
@@ -101,31 +101,31 @@ namespace Unity.FoxgloveSDK.Editor
                     sb.AppendLine($"{pad}            case {i}:");
                     if (inherited)
                     {
-                        sb.AppendLine($"{pad}                if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.Protobuf)");
-                        sb.AppendLine($"{pad}                    mgr.PublishProto(\"{topic}\", \"{protobufSchema}\", __BuildFoxRunProtobuf_{i}(), nowNs);");
+                        sb.AppendLine($"{pad}                if (__terunCaptureEncoding_{i} == TerunEncoding.Protobuf)");
+                        sb.AppendLine($"{pad}                    mgr.PublishProto(\"{topic}\", \"{protobufSchema}\", __BuildTerunProtobuf_{i}(), nowNs);");
                         if (MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                         {
-                            sb.AppendLine($"{pad}                else if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.MessagePack)");
+                            sb.AppendLine($"{pad}                else if (__terunCaptureEncoding_{i} == TerunEncoding.MessagePack)");
                             sb.AppendLine($"{pad}                {{");
-                            sb.AppendLine($"{pad}                    var __payload_{i} = __foxRunLastMessagePack_{i} ?? throw new global::System.InvalidOperationException(\"Frozen MessagePack capture is unavailable.\");");
-                            sb.AppendLine($"{pad}                    mgr.PublishFoxRunMessagePackBytes(\"{topic}\", __payload_{i}, nowNs);");
+                            sb.AppendLine($"{pad}                    var __payload_{i} = __terunLastMessagePack_{i} ?? throw new global::System.InvalidOperationException(\"Frozen MessagePack capture is unavailable.\");");
+                            sb.AppendLine($"{pad}                    mgr.PublishTerunMessagePackBytes(\"{topic}\", __payload_{i}, nowNs);");
                             sb.AppendLine($"{pad}                }}");
                         }
                         else
                         {
-                            sb.AppendLine($"{pad}                else if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.MessagePack)");
+                            sb.AppendLine($"{pad}                else if (__terunCaptureEncoding_{i} == TerunEncoding.MessagePack)");
                             sb.AppendLine($"{pad}                    throw new global::System.InvalidOperationException(\"Typed MessagePack publication is unavailable for this declaration.\");");
                         }
-                        sb.AppendLine($"{pad}                else if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.JSON)");
+                        sb.AppendLine($"{pad}                else if (__terunCaptureEncoding_{i} == TerunEncoding.JSON)");
                         sb.AppendLine($"{pad}                    mgr.PublishJson(\"{topic}\", \"{schema}\", {PayloadExpr(fields, i)}, nowNs);");
                         sb.AppendLine($"{pad}                else");
-                        sb.AppendLine($"{pad}                    throw new global::System.InvalidOperationException(\"Frozen FoxRun publish encoding is unsupported.\");");
+                        sb.AppendLine($"{pad}                    throw new global::System.InvalidOperationException(\"Frozen Terun publish encoding is unsupported.\");");
                     }
                     else if (protobuf)
-                        sb.AppendLine($"{pad}                mgr.PublishProto(\"{topic}\", \"{protobufSchema}\", __BuildFoxRunProtobuf_{i}(), nowNs);");
+                        sb.AppendLine($"{pad}                mgr.PublishProto(\"{topic}\", \"{protobufSchema}\", __BuildTerunProtobuf_{i}(), nowNs);");
                     else if (messagePack
                              && MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
-                        sb.AppendLine($"{pad}                mgr.PublishFoxRunMessagePackBytes(\"{topic}\", __foxRunLastMessagePack_{i}, nowNs);");
+                        sb.AppendLine($"{pad}                mgr.PublishTerunMessagePackBytes(\"{topic}\", __terunLastMessagePack_{i}, nowNs);");
                     else if (messagePack)
                         sb.AppendLine($"{pad}                throw new global::System.InvalidOperationException(\"Typed MessagePack publication is unavailable for this declaration.\");");
                     else
@@ -251,23 +251,23 @@ namespace Unity.FoxgloveSDK.Editor
                 {
                     var dtoType = GlobalTypeName(customMember.TypeName);
                     sb.AppendLine(
-                        $"{pad}                var __foxRunObserverPayload_{i} = __foxRunCapture_{i}_0;");
+                        $"{pad}                var __terunObserverPayload_{i} = __terunCapture_{i}_0;");
                     sb.AppendLine(
-                        $"{pad}                bus.PublishToObservers<{dtoType}>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __foxRunObserverPayload_{i}, __foxRunOrigin, __foxRunCaptureSequence_{i});");
+                        $"{pad}                bus.PublishToObservers<{dtoType}>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __terunObserverPayload_{i}, __terunOrigin, __terunCaptureSequence_{i});");
                 }
                 else if (TopicMetadataEmitter.IsInherited(fields))
                 {
                     if (MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                     {
                         sb.AppendLine(
-                            $"{pad}                if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.MessagePack)");
+                            $"{pad}                if (__terunCaptureEncoding_{i} == TerunEncoding.MessagePack)");
                         sb.AppendLine($"{pad}                {{");
                         sb.AppendLine(
-                            $"{pad}                    var __foxRunObserverPayload_{i} = __foxRunLastMessagePack_{i};");
+                            $"{pad}                    var __terunObserverPayload_{i} = __terunLastMessagePack_{i};");
                         sb.AppendLine(
-                            $"{pad}                    var __foxRunObserverContract_{i} = ((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}).ForWireEncoding(FoxRunEncoding.MessagePack);");
+                            $"{pad}                    var __terunObserverContract_{i} = ((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}).ForWireEncoding(TerunEncoding.MessagePack);");
                         sb.AppendLine(
-                            $"{pad}                    bus.PublishToObservers<byte[]>(__foxRunObserverContract_{i}, nowNs, in __foxRunObserverPayload_{i}, __foxRunOrigin, 0UL);");
+                            $"{pad}                    bus.PublishToObservers<byte[]>(__terunObserverContract_{i}, nowNs, in __terunObserverPayload_{i}, __terunOrigin, 0UL);");
                         sb.AppendLine($"{pad}                }}");
                         sb.AppendLine($"{pad}                else");
                         sb.AppendLine($"{pad}                {{");
@@ -275,7 +275,7 @@ namespace Unity.FoxgloveSDK.Editor
                     else
                     {
                         sb.AppendLine(
-                            $"{pad}                if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.MessagePack)");
+                            $"{pad}                if (__terunCaptureEncoding_{i} == TerunEncoding.MessagePack)");
                         sb.AppendLine(
                             $"{pad}                    throw new global::System.InvalidOperationException(\"Typed MessagePack observer publication is unavailable for this declaration.\");");
                     }
@@ -284,16 +284,16 @@ namespace Unity.FoxgloveSDK.Editor
                     {
                         EnsurePureAggregateTopic(fields, topics[i]);
                         sb.AppendLine(
-                            $"{pad}                    var __foxRunObserverPayload_{i} = __foxRunLastJson_{i} ?? __BuildFoxRunJson_{i}();");
+                            $"{pad}                    var __terunObserverPayload_{i} = __terunLastJson_{i} ?? __BuildTerunJson_{i}();");
                         sb.AppendLine(
-                            $"{pad}                    bus.PublishToObservers<byte[]>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __foxRunObserverPayload_{i}, __foxRunOrigin, 0UL);");
+                            $"{pad}                    bus.PublishToObservers<byte[]>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __terunObserverPayload_{i}, __terunOrigin, 0UL);");
                     }
                     else
                     {
                         sb.AppendLine(
-                            $"{pad}                    var __foxRunObserverPayload_{i} = {PayloadExpr(fields, i)};");
+                            $"{pad}                    var __terunObserverPayload_{i} = {PayloadExpr(fields, i)};");
                         sb.AppendLine(
-                            $"{pad}                    bus.PublishToObservers<Dictionary<string, object>>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __foxRunObserverPayload_{i}, __foxRunOrigin, 0UL);");
+                            $"{pad}                    bus.PublishToObservers<Dictionary<string, object>>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __terunObserverPayload_{i}, __terunOrigin, 0UL);");
                     }
                     if (MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                         sb.AppendLine($"{pad}                }}");
@@ -302,11 +302,11 @@ namespace Unity.FoxgloveSDK.Editor
                          && MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                 {
                     sb.AppendLine(
-                        $"{pad}                var __foxRunObserverPayload_{i} = __foxRunLastMessagePack_{i};");
+                        $"{pad}                var __terunObserverPayload_{i} = __terunLastMessagePack_{i};");
                     sb.AppendLine(
-                        $"{pad}                var __foxRunObserverContract_{i} = ((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}).ForWireEncoding(FoxRunEncoding.MessagePack);");
+                        $"{pad}                var __terunObserverContract_{i} = ((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}).ForWireEncoding(TerunEncoding.MessagePack);");
                     sb.AppendLine(
-                        $"{pad}                bus.PublishToObservers<byte[]>(__foxRunObserverContract_{i}, nowNs, in __foxRunObserverPayload_{i}, __foxRunOrigin, 0UL);");
+                        $"{pad}                bus.PublishToObservers<byte[]>(__terunObserverContract_{i}, nowNs, in __terunObserverPayload_{i}, __terunOrigin, 0UL);");
                 }
                 else if (MessagePackPublishDispatchEmitter.UsesMessagePack(fields))
                 {
@@ -317,16 +317,16 @@ namespace Unity.FoxgloveSDK.Editor
                 {
                     EnsurePureAggregateTopic(fields, topics[i]);
                     sb.AppendLine(
-                        $"{pad}                var __foxRunObserverPayload_{i} = __foxRunLastJson_{i} ?? __BuildFoxRunJson_{i}();");
+                        $"{pad}                var __terunObserverPayload_{i} = __terunLastJson_{i} ?? __BuildTerunJson_{i}();");
                     sb.AppendLine(
-                        $"{pad}                bus.PublishToObservers<byte[]>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __foxRunObserverPayload_{i}, __foxRunOrigin, 0UL);");
+                        $"{pad}                bus.PublishToObservers<byte[]>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __terunObserverPayload_{i}, __terunOrigin, 0UL);");
                 }
                 else
                 {
                     sb.AppendLine(
-                        $"{pad}                var __foxRunObserverPayload_{i} = {PayloadExpr(fields, i)};");
+                        $"{pad}                var __terunObserverPayload_{i} = {PayloadExpr(fields, i)};");
                     sb.AppendLine(
-                        $"{pad}                bus.PublishToObservers<Dictionary<string, object>>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __foxRunObserverPayload_{i}, __foxRunOrigin, 0UL);");
+                        $"{pad}                bus.PublishToObservers<Dictionary<string, object>>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __terunObserverPayload_{i}, __terunOrigin, 0UL);");
                 }
                 sb.AppendLine($"{pad}                break;");
             }
@@ -350,26 +350,26 @@ namespace Unity.FoxgloveSDK.Editor
                 if (nativeBusMembers != null && nativeBusMembers.TryGetValue(topics[i], out var customMember))
                 {
                     var dtoType = GlobalTypeName(customMember.TypeName);
-                    sb.AppendLine($"{pad}                var __foxRunNativePayload_{i} = __foxRunCapture_{i}_0;");
-                    sb.AppendLine($"{pad}                bus.Publish<{dtoType}>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __foxRunNativePayload_{i}, __foxRunOrigin);");
+                    sb.AppendLine($"{pad}                var __terunNativePayload_{i} = __terunCapture_{i}_0;");
+                    sb.AppendLine($"{pad}                bus.Publish<{dtoType}>(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __terunNativePayload_{i}, __terunOrigin);");
                 }
                 else if (TopicMetadataEmitter.IsInherited(fields))
                 {
                     if (MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                     {
-                        sb.AppendLine($"{pad}                if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.MessagePack)");
+                        sb.AppendLine($"{pad}                if (__terunCaptureEncoding_{i} == TerunEncoding.MessagePack)");
                         sb.AppendLine($"{pad}                {{");
-                        sb.AppendLine($"{pad}                    var __payload_{i} = __foxRunLastMessagePack_{i};");
+                        sb.AppendLine($"{pad}                    var __payload_{i} = __terunLastMessagePack_{i};");
                         sb.AppendLine(
-                            $"{pad}                    var __foxRunBusContract_{i} = ((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}).ForWireEncoding(FoxRunEncoding.MessagePack);");
-                        sb.AppendLine($"{pad}                    bus.Publish(__foxRunBusContract_{i}, nowNs, in __payload_{i}, __foxRunOrigin);");
+                            $"{pad}                    var __terunBusContract_{i} = ((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}).ForWireEncoding(TerunEncoding.MessagePack);");
+                        sb.AppendLine($"{pad}                    bus.Publish(__terunBusContract_{i}, nowNs, in __payload_{i}, __terunOrigin);");
                         sb.AppendLine($"{pad}                }}");
                         sb.AppendLine($"{pad}                else");
                         sb.AppendLine($"{pad}                {{");
                     }
                     else
                     {
-                        sb.AppendLine($"{pad}                if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.MessagePack)");
+                        sb.AppendLine($"{pad}                if (__terunCaptureEncoding_{i} == TerunEncoding.MessagePack)");
                         sb.AppendLine(
                             $"{pad}                    throw new global::System.InvalidOperationException(\"Typed MessagePack bus publication is unavailable for this declaration.\");");
                     }
@@ -377,12 +377,12 @@ namespace Unity.FoxgloveSDK.Editor
                     if (IsAggregateTopic(fields))
                     {
                         EnsurePureAggregateTopic(fields, topics[i]);
-                        sb.AppendLine($"{pad}                    var __payload_{i} = __foxRunLastJson_{i} ?? __BuildFoxRunJson_{i}();");
-                        sb.AppendLine($"{pad}                    bus.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __payload_{i}, __foxRunOrigin);");
+                        sb.AppendLine($"{pad}                    var __payload_{i} = __terunLastJson_{i} ?? __BuildTerunJson_{i}();");
+                        sb.AppendLine($"{pad}                    bus.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __payload_{i}, __terunOrigin);");
                     }
                     else
                     {
-                        sb.AppendLine($"{pad}                    bus.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, {PayloadExpr(fields, i)}, __foxRunOrigin);");
+                        sb.AppendLine($"{pad}                    bus.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, {PayloadExpr(fields, i)}, __terunOrigin);");
                     }
                     if (MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                         sb.AppendLine($"{pad}                }}");
@@ -390,10 +390,10 @@ namespace Unity.FoxgloveSDK.Editor
                 else if (MessagePackPublishDispatchEmitter.UsesMessagePack(fields)
                          && MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                 {
-                    sb.AppendLine($"{pad}                var __payload_{i} = __foxRunLastMessagePack_{i};");
+                    sb.AppendLine($"{pad}                var __payload_{i} = __terunLastMessagePack_{i};");
                     sb.AppendLine(
-                        $"{pad}                var __foxRunBusContract_{i} = ((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}).ForWireEncoding(FoxRunEncoding.MessagePack);");
-                    sb.AppendLine($"{pad}                bus.Publish(__foxRunBusContract_{i}, nowNs, in __payload_{i}, __foxRunOrigin);");
+                        $"{pad}                var __terunBusContract_{i} = ((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}).ForWireEncoding(TerunEncoding.MessagePack);");
+                    sb.AppendLine($"{pad}                bus.Publish(__terunBusContract_{i}, nowNs, in __payload_{i}, __terunOrigin);");
                 }
                 else if (MessagePackPublishDispatchEmitter.UsesMessagePack(fields))
                 {
@@ -403,12 +403,12 @@ namespace Unity.FoxgloveSDK.Editor
                 else if (IsAggregateTopic(fields))
                 {
                     EnsurePureAggregateTopic(fields, topics[i]);
-                    sb.AppendLine($"{pad}                var __payload_{i} = __foxRunLastJson_{i} ?? __BuildFoxRunJson_{i}();");
-                    sb.AppendLine($"{pad}                bus.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __payload_{i}, __foxRunOrigin);");
+                    sb.AppendLine($"{pad}                var __payload_{i} = __terunLastJson_{i} ?? __BuildTerunJson_{i}();");
+                    sb.AppendLine($"{pad}                bus.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, in __payload_{i}, __terunOrigin);");
                 }
                 else
                 {
-                    sb.AppendLine($"{pad}                bus.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, {PayloadExpr(fields, i)}, __foxRunOrigin);");
+                    sb.AppendLine($"{pad}                bus.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), nowNs, {PayloadExpr(fields, i)}, __terunOrigin);");
                 }
                 sb.AppendLine($"{pad}                break;");
             }
@@ -440,7 +440,7 @@ namespace Unity.FoxgloveSDK.Editor
                 if (MessagePackPublishDispatchEmitter.UsesMessagePack(fields)
                     && MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                 {
-                    sb.AppendLine($"{pad}                router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), FoxRunEncoding.MessagePack, nowNs, __foxRunLastMessagePack_{i}, __foxRunOrigin);");
+                    sb.AppendLine($"{pad}                router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), TerunEncoding.MessagePack, nowNs, __terunLastMessagePack_{i}, __terunOrigin);");
                     sb.AppendLine($"{pad}                break;");
                     continue;
                 }
@@ -451,48 +451,48 @@ namespace Unity.FoxgloveSDK.Editor
                 }
                 if (TopicMetadataEmitter.IsInherited(fields))
                 {
-                    sb.AppendLine($"{pad}                if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.Protobuf) router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), FoxRunEncoding.Protobuf, nowNs, __BuildFoxRunProtobuf_{i}(), __foxRunOrigin);");
+                    sb.AppendLine($"{pad}                if (__terunCaptureEncoding_{i} == TerunEncoding.Protobuf) router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), TerunEncoding.Protobuf, nowNs, __BuildTerunProtobuf_{i}(), __terunOrigin);");
                     if (MessagePackPublishDispatchEmitter.MayUseMessagePack(fields))
                     {
-                        sb.AppendLine($"{pad}                else if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.MessagePack) router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), FoxRunEncoding.MessagePack, nowNs, __foxRunLastMessagePack_{i}, __foxRunOrigin);");
+                        sb.AppendLine($"{pad}                else if (__terunCaptureEncoding_{i} == TerunEncoding.MessagePack) router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), TerunEncoding.MessagePack, nowNs, __terunLastMessagePack_{i}, __terunOrigin);");
                     }
                     else
                     {
-                        sb.AppendLine($"{pad}                else if (__foxRunCaptureEncoding_{i} == FoxRunEncoding.MessagePack) throw new global::System.InvalidOperationException(\"Typed MessagePack sink publication is unavailable for this declaration.\");");
+                        sb.AppendLine($"{pad}                else if (__terunCaptureEncoding_{i} == TerunEncoding.MessagePack) throw new global::System.InvalidOperationException(\"Typed MessagePack sink publication is unavailable for this declaration.\");");
                     }
                     sb.AppendLine($"{pad}                else");
                     sb.AppendLine($"{pad}                {{");
                     if (IsAggregateTopic(fields))
                     {
                         EnsurePureAggregateTopic(fields, topics[i]);
-                        sb.AppendLine($"{pad}                    var __sink_{i} = __foxRunLastJson_{i} ?? __BuildFoxRunJson_{i}();");
+                        sb.AppendLine($"{pad}                    var __sink_{i} = __terunLastJson_{i} ?? __BuildTerunJson_{i}();");
                     }
                     else
                     {
-                        sb.AppendLine($"{pad}                    var __sink_{i} = __BuildFoxRunJson_{i}();");
+                        sb.AppendLine($"{pad}                    var __sink_{i} = __BuildTerunJson_{i}();");
                     }
-                    sb.AppendLine($"{pad}                    router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), FoxRunEncoding.JSON, nowNs, __sink_{i}, __foxRunOrigin);");
+                    sb.AppendLine($"{pad}                    router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), TerunEncoding.JSON, nowNs, __sink_{i}, __terunOrigin);");
                     sb.AppendLine($"{pad}                }}");
                     sb.AppendLine($"{pad}                break;");
                     continue;
                 }
                 else if (TopicMetadataEmitter.UsesProtobuf(fields))
                 {
-                    sb.AppendLine($"{pad}                router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), FoxRunEncoding.Protobuf, nowNs, __BuildFoxRunProtobuf_{i}(), __foxRunOrigin);");
+                    sb.AppendLine($"{pad}                router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), TerunEncoding.Protobuf, nowNs, __BuildTerunProtobuf_{i}(), __terunOrigin);");
                     sb.AppendLine($"{pad}                break;");
                     continue;
                 }
                 else if (IsAggregateTopic(fields))
                 {
                     EnsurePureAggregateTopic(fields, topics[i]);
-                    sb.AppendLine($"{pad}                var __sink_{i} = __foxRunLastJson_{i} ?? __BuildFoxRunJson_{i}();");
-                    sb.AppendLine($"{pad}                __foxRunLastJson_{i} = null;");
+                    sb.AppendLine($"{pad}                var __sink_{i} = __terunLastJson_{i} ?? __BuildTerunJson_{i}();");
+                    sb.AppendLine($"{pad}                __terunLastJson_{i} = null;");
                 }
                 else
                 {
-                    sb.AppendLine($"{pad}                var __sink_{i} = __BuildFoxRunJson_{i}();");
+                    sb.AppendLine($"{pad}                var __sink_{i} = __BuildTerunJson_{i}();");
                 }
-                sb.AppendLine($"{pad}                router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), FoxRunEncoding.JSON, nowNs, __sink_{i}, __foxRunOrigin);");
+                sb.AppendLine($"{pad}                router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract({i}), TerunEncoding.JSON, nowNs, __sink_{i}, __terunOrigin);");
                 sb.AppendLine($"{pad}                break;");
             }
             sb.AppendLine($"{pad}        }}");

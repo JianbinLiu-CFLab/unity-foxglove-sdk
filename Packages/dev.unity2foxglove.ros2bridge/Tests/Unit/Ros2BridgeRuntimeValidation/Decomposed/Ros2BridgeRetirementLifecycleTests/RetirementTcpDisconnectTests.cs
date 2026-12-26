@@ -82,7 +82,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             };
             server.Start();
 
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = new ObservedTcpPreparationSink();
             var runtime = Runtime(
                 owner,
@@ -99,7 +99,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     runtime.PreparePublisher(
                         "/phase186/real_tcp_wake",
                         "phase186_msgs/msg/RealTcpWake",
-                        FoxRunResolvedQos.SensorData,
+                        TerunResolvedQos.SensorData,
                         out _));
                 Wait(
                     sink.ExchangeEntered,
@@ -220,7 +220,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             };
             server.Start();
 
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = new PeerCloseReconnectTcpSink();
             var runtime = Runtime(
                 owner,
@@ -299,7 +299,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void DelayedExitCompletesRetirementAndAllowsExclusiveRestart()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(2);
+            var owner = TerunTransportRetirementOwner.CreateForTests(2);
             var firstSink = ControlledSink.BlockedConnect();
             using var first = Runtime(owner, () => firstSink, generation: 40, joinTimeoutMs: 20);
 
@@ -345,10 +345,10 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void WarmedExclusiveTimeoutConversionAllocatesNothing()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             Assert.True(owner.TryReserveExclusive(
                 ProviderId,
-                FoxRunTransportDirection.Publish,
+                TerunTransportDirection.Publish,
                 generation: 50,
                 workerCount: 1,
                 out var reservation));

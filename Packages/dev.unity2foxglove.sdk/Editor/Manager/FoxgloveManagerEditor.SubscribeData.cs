@@ -16,25 +16,25 @@ namespace Unity.FoxgloveSDK.Editor
         {
             var manager = target as FoxgloveManager;
             var source = FindCachedProperty(
-                "_foxRunSubscribeTransportId");
+                "_terunSubscribeTransportId");
 
             FoxgloveManagerInspectorLayout.Subheader(
                 "Subscription Control");
             DrawProperty(
-                "_enableFoxRunInbound",
-                "Enable FoxRun Subscriptions");
+                "_enableTerunInbound",
+                "Enable Terun Subscriptions");
 
             using (new EditorGUI.DisabledScope(
-                       !GetBool("_enableFoxRunInbound")))
+                       !GetBool("_enableTerunInbound")))
             {
                 DrawSubscribeTransportSelection(source, "Source");
 
-                if (GetBool("_enableFoxRunInbound")
+                if (GetBool("_enableTerunInbound")
                     && source != null
                     && !source.hasMultipleDifferentValues
                     && !IsSelectableTransportId(
                         source.stringValue,
-                        FoxRunTransportCapabilities.Subscribe))
+                        TerunTransportCapabilities.Subscribe))
                 {
                     EditorGUILayout.HelpBox(
                         "Configured Provider is unavailable or conflicted. Subscription capture fails closed; no fallback Source is selected.",
@@ -47,27 +47,27 @@ namespace Unity.FoxgloveSDK.Editor
                         FoxgloveWebSocketTransport.Id,
                         System.StringComparison.Ordinal))
                 {
-                    FoxRunEncodingEditorLabels.DrawFoxRunEncoding(
+                    TerunEncodingEditorLabels.DrawTerunEncoding(
                         FindCachedProperty(
-                            "_defaultFoxRunSubscriptionEncoding"),
+                            "_defaultTerunSubscriptionEncoding"),
                         "WebSocket Encoding");
                     DrawProperty(
-                        "_allowRemoteFoxRunInboundWithSharedToken",
+                        "_allowRemoteTerunInboundWithSharedToken",
                         "Allow Remote Subscriptions With Shared Token");
                     DrawProperty(
-                        "_foxRunInboundMaxPayloadBytes",
+                        "_terunInboundMaxPayloadBytes",
                         "Maximum Payload Bytes");
                 }
 
                 DrawProperty(
-                    "_foxRunDefaultSubscribeRateHz",
+                    "_terunDefaultSubscribeRateHz",
                     "Default Subscribe Rate Hz");
                 DrawProperty(
-                    "_foxRunInboundMaxMessagesPerSecondPerTopic",
+                    "_terunInboundMaxMessagesPerSecondPerTopic",
                     "Maximum Subscribe Rate Hz (per Topic)");
 
                 if (manager != null
-                    && manager.ActiveFoxRunSubscriptionSessionPolicy
+                    && manager.ActiveTerunSubscriptionSessionPolicy
                         .SubscriptionsEnabled)
                 {
                     EditorGUILayout.HelpBox(
@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.Editor
                 "Defines the coordinate convention expected from supported external publishers. MCAP records original external input first; Unity converts an owned value only when applying it.",
                 MessageType.Info);
 
-            if (GetBool("_enableFoxRunInbound")
+            if (GetBool("_enableTerunInbound")
                 && source != null
                 && string.Equals(
                     source.stringValue,
@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.Editor
                 && !FoxgloveManager.IsLoopbackHost(
                     GetString("_host", "127.0.0.1"))
                 && (!GetBool(
-                        "_allowRemoteFoxRunInboundWithSharedToken")
+                        "_allowRemoteTerunInboundWithSharedToken")
                     || string.IsNullOrWhiteSpace(
                         GetString("_sharedToken", ""))))
             {

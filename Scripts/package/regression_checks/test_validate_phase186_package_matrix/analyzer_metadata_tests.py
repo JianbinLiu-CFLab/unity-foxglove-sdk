@@ -28,8 +28,8 @@ class Phase186AnalyzerMetadataTests:
                 )
             specs = (
                 ("sdk", "FoxgloveLogSourceGenerator.dll", "FoxgloveLogSourceGenerator.csproj"),
-                ("r2fu", "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll", "FoxRunR2fuSourceGenerator.csproj"),
-                ("bridge", "Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator.dll", "FoxRunBridgeSourceGenerator.csproj"),
+                ("r2fu", "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll", "TerunR2fuSourceGenerator.csproj"),
+                ("bridge", "Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll", "TerunBridgeSourceGenerator.csproj"),
             )
             for key, dll_name, project_name in specs:
                 analyzer = roots[key] / "Editor/SourceGenerators/analyzers/dotnet/cs" / dll_name
@@ -64,8 +64,8 @@ class Phase186AnalyzerMetadataTests:
             }
             specs = (
                 ("sdk", "FoxgloveLogSourceGenerator.dll", "FoxgloveLogSourceGenerator.csproj"),
-                ("r2fu", "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll", "FoxRunR2fuSourceGenerator.csproj"),
-                ("bridge", "Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator.dll", "FoxRunBridgeSourceGenerator.csproj"),
+                ("r2fu", "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll", "TerunR2fuSourceGenerator.csproj"),
+                ("bridge", "Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll", "TerunBridgeSourceGenerator.csproj"),
             )
             metas: dict[str, Path] = {}
             for key, package in roots.items():

@@ -1,4 +1,4 @@
-"""Generate or check the source-text delegate-target manifest enforced by analyzer FOXDT001 (Plan 209)."""
+"""Generate or check the source-text delegate-target manifest enforced by analyzer TERUNDT001 (Plan 209)."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ VARIANTS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("unit-manager", UNIT, ("-p:IncludeManagerProductionBoundary=true",)),
     ("bridge-unit", BRIDGE, ()),
 )
-ENTRY_RULE = "FOXDT900"
+ENTRY_RULE = "TERUNDT900"
 
 Runner = Callable[[Sequence[str], Path], "subprocess.CompletedProcess[str]"]
 
@@ -47,7 +47,7 @@ def _run(command: Sequence[str], cwd: Path) -> "subprocess.CompletedProcess[str]
 
 
 def entries_from_sarif(path: Path, variant: str, returncode: int, output: str) -> list[str]:
-    """Return the FOXDT900 manifest lines of one emit build, failing on any other error."""
+    """Return the TERUNDT900 manifest lines of one emit build, failing on any other error."""
     if not path.is_file():
         tail = "\n".join(output.splitlines()[-20:])
         raise DelegateTargetsError(f"{variant}: no SARIF log at {path} (exit {returncode})\n{tail}")
@@ -69,7 +69,7 @@ def entries_from_sarif(path: Path, variant: str, returncode: int, output: str) -
         raise DelegateTargetsError(f"{variant}: build failed (exit {returncode}) without compiler errors in SARIF\n{tail}")
     bad = [line for line in lines if not line.startswith(variant + "\t")]
     if bad:
-        raise DelegateTargetsError(f"{variant}: FOXDT900 lines for another variant: {bad[:3]}")
+        raise DelegateTargetsError(f"{variant}: TERUNDT900 lines for another variant: {bad[:3]}")
     return lines
 
 

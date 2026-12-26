@@ -2,8 +2,8 @@
 # Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 # SPDX-License-Identifier: Apache-2.0
 #
-# Purpose: Fail-closed typed FoxRun MessagePack full-duplex acceptance probe.
-# Usage: python Scripts/smoke/websocket/phase189_foxrun_messagepack_probe.py --url ws://127.0.0.1:8765 --output build/phase189/probe/report.json
+# Purpose: Fail-closed typed Terun MessagePack full-duplex acceptance probe.
+# Usage: python Scripts/smoke/websocket/phase189_terun_messagepack_probe.py --url ws://127.0.0.1:8765 --output build/phase189/probe/report.json
 
 """Verify the controlled Full Demo typed MessagePack full-duplex contract."""
 from __future__ import annotations
@@ -105,7 +105,7 @@ def select_catalog_contract(catalog: object) -> dict[str, Any]:
     if not isinstance(catalog, dict):
         raise ProbeFailure("Catalog response is not an object.")
     if catalog.get("subscriptionsEnabled") is not True:
-        raise ProbeFailure("FoxRun subscriptions are disabled.")
+        raise ProbeFailure("Terun subscriptions are disabled.")
     contracts = catalog.get("contracts")
     if not isinstance(contracts, list):
         raise ProbeFailure("Catalog response has no contracts array.")

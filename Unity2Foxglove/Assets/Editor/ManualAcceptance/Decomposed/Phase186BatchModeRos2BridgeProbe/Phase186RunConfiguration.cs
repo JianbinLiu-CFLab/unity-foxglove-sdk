@@ -285,7 +285,7 @@ namespace Unity2Foxglove
             foreach (var topic in configuration.Topics)
             {
                 if (!topic.StartsWith(
-                        "/foxrun/phase186/" + token + "/",
+                        "/terun/phase186/" + token + "/",
                         StringComparison.Ordinal))
                 {
                     throw new InvalidDataException("Phase186 topic is stale or foreign.");

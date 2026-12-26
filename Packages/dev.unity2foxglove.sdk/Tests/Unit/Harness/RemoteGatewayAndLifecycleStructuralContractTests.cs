@@ -229,7 +229,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && ma.Name is GenericNameSyntax g
                     && g.Identifier.ValueText == "GetComponent"
                     && g.TypeArgumentList.Arguments.Count == 1
-                    && g.TypeArgumentList.Arguments[0].ToString() == "FoxRunRos2TransportProvider");
+                    && g.TypeArgumentList.Arguments[0].ToString() == "TerunRos2TransportProvider");
 
             var sharedClock = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
             var clockTrivia = string.Concat(sharedClock.DescendantTrivia().Select(t => t.ToString()));
@@ -263,15 +263,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer?.Value is ObjectCreationExpressionSyntax oc
                     && oc.Type.ToString() == "Ros2BridgeRuntime");
 
-            var managerProviders = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
-            var configure = GetMethod(managerProviders, "ConfigureFoxRunTransports");
+            var managerProviders = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+            var configure = GetMethod(managerProviders, "ConfigureTerunTransports");
             var configureTrivia = string.Concat(configure.GetLeadingTrivia().Select(t => t.ToString()));
             Assert.Contains("Active snapshots are", configureTrivia, StringComparison.Ordinal);
             Assert.Contains("immutable and are not recaptured.", configureTrivia, StringComparison.Ordinal);
             Assert.Contains(managerProviders.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
-                    && f.Declaration.Type.ToString() == "FoxRunTransportSessionSnapshot"
-                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_activeFoxRunTransportSession"));
+                    && f.Declaration.Type.ToString() == "TerunTransportSessionSnapshot"
+                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_activeTerunTransportSession"));
             var providerIdentifiers = new HashSet<string>(
                 managerProviders.DescendantTokens()
                     .Where(t => t.IsKind(SyntaxKind.IdentifierToken))

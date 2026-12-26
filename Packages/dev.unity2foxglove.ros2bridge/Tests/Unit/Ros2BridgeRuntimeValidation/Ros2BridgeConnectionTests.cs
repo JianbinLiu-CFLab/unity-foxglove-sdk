@@ -37,8 +37,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             var status = Ros2BridgeTransportStatusMapper.Create(
                 generation: 186,
-                FoxRunTransportCapabilities.Publish
-                | FoxRunTransportCapabilities.Subscribe,
+                TerunTransportCapabilities.Publish
+                | TerunTransportCapabilities.Subscribe,
                 Ros2BridgeRuntimeLifecycleState.Ready,
                 stats,
                 hasInboundPipeline: true,
@@ -52,9 +52,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     faultedContracts: 0,
                     lastReason: "awaiting decoded binding"));
 
-            Assert.Equal(FoxRunTransportObservedState.Ready, status.Publish.State);
-            Assert.Equal(FoxRunTransportObservedState.Starting, status.Subscribe.State);
-            Assert.Equal(FoxRunTransportObservedState.Degraded, status.State);
+            Assert.Equal(TerunTransportObservedState.Ready, status.Publish.State);
+            Assert.Equal(TerunTransportObservedState.Starting, status.Subscribe.State);
+            Assert.Equal(TerunTransportObservedState.Degraded, status.State);
             Assert.False(status.Subscribe.IsReady);
             Assert.Contains(
                 status.Diagnostics,
@@ -104,7 +104,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 lastReason: string.Empty);
             var status = Ros2BridgeTransportStatusMapper.Create(
                 186UL,
-                FoxRunTransportCapabilities.Subscribe,
+                TerunTransportCapabilities.Subscribe,
                 Ros2BridgeRuntimeLifecycleState.Ready,
                 stats,
                 true,
@@ -113,7 +113,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 inbound);
 
             Assert.Equal(
-                FoxRunTransportObservedState.Degraded,
+                TerunTransportObservedState.Degraded,
                 status.Subscribe.State);
             var diagnostic = Assert.Single(status.Diagnostics);
             Assert.Equal("ROS2BRIDGE008", diagnostic.Code);
@@ -140,7 +140,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 hasSessionDeliveryFailure: false);
             var replacementStatus = Ros2BridgeTransportStatusMapper.Create(
                 186UL,
-                FoxRunTransportCapabilities.Subscribe,
+                TerunTransportCapabilities.Subscribe,
                 Ros2BridgeRuntimeLifecycleState.Ready,
                 stats,
                 true,
@@ -149,7 +149,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 replacementOnly);
 
             Assert.Equal(
-                FoxRunTransportObservedState.Ready,
+                TerunTransportObservedState.Ready,
                 replacementStatus.Subscribe.State);
             Assert.Empty(replacementStatus.Diagnostics);
 
@@ -174,7 +174,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 hasSessionDeliveryFailure: false);
             var recoveredStatus = Ros2BridgeTransportStatusMapper.Create(
                 186UL,
-                FoxRunTransportCapabilities.Subscribe,
+                TerunTransportCapabilities.Subscribe,
                 Ros2BridgeRuntimeLifecycleState.Ready,
                 stats,
                 true,
@@ -183,7 +183,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 recoveredSession);
 
             Assert.Equal(
-                FoxRunTransportObservedState.Ready,
+                TerunTransportObservedState.Ready,
                 recoveredStatus.Subscribe.State);
             Assert.Empty(recoveredStatus.Diagnostics);
         }
@@ -205,7 +205,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             var status = Ros2BridgeTransportStatusMapper.Create(
                 generation: 187,
-                FoxRunTransportCapabilities.Publish,
+                TerunTransportCapabilities.Publish,
                 Ros2BridgeRuntimeLifecycleState.Ready,
                 stats,
                 hasInboundPipeline: false,
@@ -213,15 +213,15 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 Ros2BridgeSubscriptionObservationSnapshot.Empty);
 
             Assert.Equal(
-                FoxRunTransportObservedState.Reconnecting,
+                TerunTransportObservedState.Reconnecting,
                 status.Publish.State);
             Assert.Equal(
-                FoxRunTransportObservedState.Reconnecting,
+                TerunTransportObservedState.Reconnecting,
                 status.State);
             var diagnostic = Assert.Single(status.Diagnostics);
             Assert.Equal("ROS2BRIDGE002", diagnostic.Code);
             Assert.Equal(
-                FoxRunTransportDiagnostic.MaximumMessageChars,
+                TerunTransportDiagnostic.MaximumMessageChars,
                 diagnostic.Message.Length);
         }
 
@@ -242,7 +242,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             var status = Ros2BridgeTransportStatusMapper.Create(
                 generation: 187,
-                FoxRunTransportCapabilities.Publish,
+                TerunTransportCapabilities.Publish,
                 Ros2BridgeRuntimeLifecycleState.Ready,
                 stats,
                 hasInboundPipeline: false,
@@ -257,7 +257,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 Ros2BridgeSubscriptionObservationSnapshot.Empty);
 
             Assert.Equal(
-                FoxRunTransportObservedState.Failed,
+                TerunTransportObservedState.Failed,
                 status.Publish.State);
             Assert.False(status.Publish.IsReady);
             Assert.Equal(0, status.Publish.ReadyContractCount);
@@ -344,7 +344,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                         requestId,
                         "/phase186/connection",
                         "phase186_msgs/msg/Connection",
-                        FoxRunResolvedQos.Default),
+                        TerunResolvedQos.Default),
                 timeoutMs: 1000);
 
             Assert.Equal(

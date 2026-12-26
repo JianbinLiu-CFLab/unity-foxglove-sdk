@@ -11,7 +11,7 @@ namespace Unity.FoxgloveSDK.Editor
 {
     /// <summary>
     /// Emits the <c>ShouldPublish</c> and <c>MarkPublished</c> interface
-    /// implementation methods for FoxRun partial classes with change-detection
+    /// implementation methods for Terun partial classes with change-detection
     /// or heartbeat-based publish policies.
     /// </summary>
     internal static class PolicyEmitter
@@ -80,7 +80,7 @@ namespace Unity.FoxgloveSDK.Editor
                     .Select(f => 1f / f.Hz)
                     .DefaultIfEmpty(0f)
                     .Min();
-                sb.AppendLine($"{pad}                return Unity.FoxgloveSDK.Util.FoxRunUpdatePolicy.ShouldPublish(" +
+                sb.AppendLine($"{pad}                return Unity.FoxgloveSDK.Util.TerunUpdatePolicy.ShouldPublish(" +
                     $"{TopicMetadataEmitter.PolicyLiteral(mode)}, nowSec, __hasLast_{i}, changed, __lastPublishSec_{i}, {TypeExprEmitter.FloatLiteral(heartbeatInterval)});");
             }
             sb.AppendLine($"{pad}            default: return false;");

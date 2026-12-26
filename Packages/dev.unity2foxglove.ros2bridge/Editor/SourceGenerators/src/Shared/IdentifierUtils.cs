@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.Editor
         public static string SanitizeFileStem(string value)
         {
             if (string.IsNullOrEmpty(value))
-                return "FoxRunSource";
+                return "TerunSource";
 
             var sb = new StringBuilder(value.Length + 1);
             // File stems are not C# identifiers, so leading digits remain valid

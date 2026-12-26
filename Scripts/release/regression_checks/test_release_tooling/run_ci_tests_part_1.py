@@ -8,44 +8,44 @@ class _RunCiTestsPart1:
     PHASE184_ACCEPTANCE_TOOLING_SUITES = (
         (
             "PHASE184_PROFILE_ACCEPTANCE_PROTOCOL_REGRESSION",
-            "Scripts.smoke.foxrun.regression_checks.test_phase184_profile_acceptance_protocol",
+            "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance_protocol",
             "Phase184 acceptance protocol tooling regressions",
         ),
         (
             "PHASE184_PROFILE_ACCEPTANCE_ORCHESTRATOR_REGRESSION",
-            "Scripts.smoke.foxrun.regression_checks.test_phase184_profile_acceptance",
+            "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance",
             "Phase184 acceptance orchestrator tooling regressions",
         ),
         (
             "PHASE184_FOXGLOVE_DESKTOP_LIVE_PROTOCOL_REGRESSION",
-            "Scripts.smoke.foxrun.regression_checks.test_phase184_foxglove_desktop_live_protocol",
+            "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_protocol",
             "Phase184 Foxglove Desktop live protocol regressions",
         ),
         (
             "PHASE184_FOXGLOVE_CLI_INSTALL_REGRESSION",
-            "Scripts.smoke.foxrun.regression_checks.test_phase184_foxglove_cli_install",
+            "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_cli_install",
             "Phase184 Foxglove CLI installer regressions",
         ),
         (
             "PHASE184_WINDOWS_JOB_OWNER_REGRESSION",
-            "Scripts.smoke.foxrun.regression_checks.test_phase184_windows_job_owner",
+            "Scripts.smoke.terun.regression_checks.test_phase184_windows_job_owner",
             "Phase184 Windows Job owner regressions",
         ),
         (
             "PHASE184_FOXGLOVE_DESKTOP_LIVE_ACCEPTANCE_REGRESSION",
-            "Scripts.smoke.foxrun.regression_checks.test_phase184_foxglove_desktop_live_acceptance",
+            "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_acceptance",
             "Phase184 Foxglove Desktop live coordinator regressions",
         ),
     )
 
     PHASE186_BRIDGE_TOOLING_SUITES = (
-        "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_acceptance_protocol",
-        "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_acceptance",
-        "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_live",
-        "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_certification",
-        "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_build",
-        "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_capability_probe",
-        "Scripts.smoke.foxrun.regression_checks.test_phase186_provenance",
+        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance_protocol",
+        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance",
+        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_live",
+        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_certification",
+        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_build",
+        "Scripts.smoke.terun.regression_checks.test_phase186_bridge_capability_probe",
+        "Scripts.smoke.terun.regression_checks.test_phase186_provenance",
     )
 
     def setUp(self) -> None:
@@ -349,7 +349,7 @@ class _RunCiTestsPart1:
         workflow = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8")
         for step in (
             "- name: Run xUnit unit tests",
-            "- name: Run FoxRun publish panel behavior tests",
+            "- name: Run Terun publish panel behavior tests",
             "- name: Validate source generator DLL freshness script",
             "- name: Run default runtime validation suite",
             "- name: Run Phase179 ROS2 acceptance helper regressions",
@@ -451,7 +451,7 @@ class _RunCiTestsPart1:
         """The unit-test gate must run even when the panel lane fails first."""
         workflow = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8")
         xunit = active_workflow_line_index(workflow, "- name: Run xUnit unit tests")
-        panel = active_workflow_line_index(workflow, "- name: Run FoxRun publish panel behavior tests")
+        panel = active_workflow_line_index(workflow, "- name: Run Terun publish panel behavior tests")
         self.assertLess(xunit, panel)
 
     def test_workflow_line_lookup_rejects_commented_steps(self) -> None:

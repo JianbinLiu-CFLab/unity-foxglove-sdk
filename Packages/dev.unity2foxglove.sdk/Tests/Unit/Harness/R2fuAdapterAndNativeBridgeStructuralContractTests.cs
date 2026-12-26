@@ -23,10 +23,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static readonly string[] SubscriptionHubFiles =
         {
-            NativeDir + "/FoxRun/FoxRunRos2SubscriptionHub.cs",
-            NativeDir + "/FoxRun/Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Scanning.cs",
-            NativeDir + "/FoxRun/Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Lifecycle.cs",
-            NativeDir + "/FoxRun/Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Bindings.cs",
+            NativeDir + "/Terun/TerunRos2SubscriptionHub.cs",
+            NativeDir + "/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
+            NativeDir + "/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
+            NativeDir + "/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs",
         };
 
         [Fact]
@@ -310,7 +310,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     SyntaxFactory.ParseExpression("Ros2ForUnityNativeBridgeLifecycleGate.CanInitializeNativeRuntimeForBridge(gameObject.scene)"))
                      && s.Statement.Span.Contains(tryRegCall.Span));
 
-            var backendRoot = ParseCSharp(NativeDir + "/FoxRun/Ros2ForUnityFoxRunInboundBackend.cs", ParseMode.WindowsEditor);
+            var backendRoot = ParseCSharp(NativeDir + "/Terun/Ros2ForUnityTerunInboundBackend.cs", ParseMode.WindowsEditor);
             var backendRegister = Assert.Single(backendRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "Register");
             var createSubCall = Assert.Single(backendRegister.DescendantNodes().OfType<InvocationExpressionSyntax>(),

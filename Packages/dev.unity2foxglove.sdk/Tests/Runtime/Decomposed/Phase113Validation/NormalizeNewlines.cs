@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 113 FoxRun runtime schema info and drift gate validation.
+// Purpose: Phase 113 Terun runtime schema info and drift gate validation.
 
 using System;
 using System.Collections.Generic;

@@ -115,17 +115,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCanonicalAndWriterHardening()
         {
-            var manifestWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestJsonWriter.cs");
-            var schemaInfoWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
+            var manifestWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestJsonWriter.cs");
+            var schemaInfoWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
             var typeExprEmitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TypeExprEmitter.cs");
             Check(!manifestWriter.Contains("ToString(\"R\"", StringComparison.Ordinal)
                   && !schemaInfoWriter.Contains("ToString(\"R\"", StringComparison.Ordinal)
                   && !typeExprEmitter.Contains("ToString(\"R\"", StringComparison.Ordinal),
                 "115C-B1: canonical writers and generated constants avoid R formatting");
 
-            var manifest = FoxRunManifestBuilder.Build(Phase115BFixtureMembers());
+            var manifest = TerunManifestBuilder.Build(Phase115BFixtureMembers());
             Check(manifest.GlobalManifestHash == ExpectedGlobalFixtureHash,
-                "115C-B2: updated FoxRun fixture hash reflects G9 canonical text");
+                "115C-B2: updated Terun fixture hash reflects G9 canonical text");
         }
 
         private static void VerifyDebugOverlayNoThrowBoundary()
@@ -150,8 +150,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!throwingEnumerableThrew && !throwingEnumerableAccepted,
                 "115C-D2: debug overlay validation returns false instead of throwing for hostile enumerables");
 
-            var helper = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveDebugOverlay.cs");
-            Check(!helper.Contains("FoxRunManifest", StringComparison.Ordinal)
+            var helper = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveDebugOverlay.cs");
+            Check(!helper.Contains("TerunManifest", StringComparison.Ordinal)
                   && !helper.Contains("Mcap", StringComparison.Ordinal)
                   && !helper.Contains("protobuf", StringComparison.OrdinalIgnoreCase)
                   && !helper.Contains("ROS2", StringComparison.Ordinal),
@@ -184,11 +184,11 @@ namespace Unity.FoxgloveSDK.Tests
                 "115C-F5: runtime Manager no longer emits a duplicate Schema Evidence header");
         }
 
-        private static IReadOnlyList<FoxRunManifestMember> Phase115BFixtureMembers()
+        private static IReadOnlyList<TerunManifestMember> Phase115BFixtureMembers()
         {
             return new[]
             {
-                new FoxRunManifestMember(
+                new TerunManifestMember(
                     "Demo",
                     "RobotState",
                     "_batteryLevel",
@@ -207,18 +207,18 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CreateIncompleteEvidenceFixture(string currentRoot)
         {
-            var foxRun = Path.Combine(currentRoot, "FoxRun");
-            Directory.CreateDirectory(foxRun);
-            File.WriteAllText(Path.Combine(foxRun, "foxrun.manifest.json"), "{}", Encoding.UTF8);
-            File.WriteAllText(Path.Combine(foxRun, "foxrun.manifest.hash"), ExpectedGlobalFixtureHash + "\n", Encoding.UTF8);
+            var terun = Path.Combine(currentRoot, "Terun");
+            Directory.CreateDirectory(terun);
+            File.WriteAllText(Path.Combine(terun, "terun.manifest.json"), "{}", Encoding.UTF8);
+            File.WriteAllText(Path.Combine(terun, "terun.manifest.hash"), ExpectedGlobalFixtureHash + "\n", Encoding.UTF8);
         }
 
         private static void CreateCompleteEvidenceFixture(string currentRoot)
         {
             CreateIncompleteEvidenceFixture(currentRoot);
-            var foxRun = Path.Combine(currentRoot, "FoxRun");
-            File.WriteAllText(Path.Combine(foxRun, "foxrun.manifest.report.json"), "{}", Encoding.UTF8);
-            File.WriteAllText(Path.Combine(foxRun, "FoxRunSchemaInfo.g.cs"), "// schema info\n", Encoding.UTF8);
+            var terun = Path.Combine(currentRoot, "Terun");
+            File.WriteAllText(Path.Combine(terun, "terun.manifest.report.json"), "{}", Encoding.UTF8);
+            File.WriteAllText(Path.Combine(terun, "TerunSchemaInfo.g.cs"), "// schema info\n", Encoding.UTF8);
 
             var aggregate = Path.Combine(currentRoot, "Unity2Foxglove");
             Directory.CreateDirectory(aggregate);

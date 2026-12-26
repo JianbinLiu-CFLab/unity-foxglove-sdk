@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/SourceGenerators
-// Purpose: Provider-neutral FoxRun and FoxService source generation.
+// Purpose: Provider-neutral Terun and TerunService source generation.
 
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
 {
     public sealed partial class FoxgloveLogSourceGenerator : IIncrementalGenerator
     {
-#if !FOXRUN_PROVIDER_ANALYZER
+#if !TERUN_PROVIDER_ANALYZER
         private static ServiceMethodData
             ExtractServiceMethod(
                 GeneratorSyntaxContext context,
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             {
                 diagnostics.Add(
                     new ServiceDiagnostic(
-                        "FOXSERVICE010",
+                        "TERUNSERVICE010",
                         location,
                         serviceHostReason));
             }
@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             {
                 diagnostics.Add(
                     new ServiceDiagnostic(
-                        "FOXSERVICE001",
+                        "TERUNSERVICE001",
                         location,
                         serviceName));
             }
@@ -142,10 +142,10 @@ namespace Unity.FoxgloveSDK.SourceGenerators
 
                 requestType = parameter.Type;
                 diagnostics.AddRange(
-                    FoxServiceRoslynDtoValidator
+                    TerunServiceRoslynDtoValidator
                         .ValidateServiceDtoType(
                             requestType,
-                            FoxServiceDtoRules
+                            TerunServiceDtoRules
                                 .RequestSide,
                             "Request",
                             serviceName,
@@ -159,10 +159,10 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             if (hasResponse)
             {
                 diagnostics.AddRange(
-                    FoxServiceRoslynDtoValidator
+                    TerunServiceRoslynDtoValidator
                         .ValidateServiceDtoType(
                             responseType,
-                            FoxServiceDtoRules
+                            TerunServiceDtoRules
                                 .ResponseSide,
                             "Response",
                             serviceName,
@@ -173,7 +173,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             {
                 diagnostics.Add(
                     new ServiceDiagnostic(
-                        "FOXSERVICE002",
+                        "TERUNSERVICE002",
                         location,
                         symbol.Name));
             }
@@ -186,7 +186,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             {
                 diagnostics.Add(
                     new ServiceDiagnostic(
-                        "FOXSERVICE006",
+                        "TERUNSERVICE006",
                         location,
                         serviceName));
             }
@@ -218,26 +218,26 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             }
 
             var skipPreview = diagnostics.Any(
-                FoxServiceRoslynSchemaBuilder
+                TerunServiceRoslynSchemaBuilder
                     .IsBlockingSchemaPreviewDiagnostic);
             var requestSchema = skipPreview
-                ? FoxServiceRoslynSchemaBuilder
+                ? TerunServiceRoslynSchemaBuilder
                     .EmptyServiceSchemaPreview()
-                : FoxServiceSchemaEmitter.Emit(
-                    FoxServiceRoslynSchemaBuilder
+                : TerunServiceSchemaEmitter.Emit(
+                    TerunServiceRoslynSchemaBuilder
                         .Build(
                             requestType,
-                            FoxServiceDtoRules
+                            TerunServiceDtoRules
                                 .RequestSide,
                             0));
             var responseSchema = skipPreview
-                ? FoxServiceRoslynSchemaBuilder
+                ? TerunServiceRoslynSchemaBuilder
                     .EmptyServiceSchemaPreview()
-                : FoxServiceSchemaEmitter.Emit(
-                    FoxServiceRoslynSchemaBuilder
+                : TerunServiceSchemaEmitter.Emit(
+                    TerunServiceRoslynSchemaBuilder
                         .Build(
                             responseType,
-                            FoxServiceDtoRules
+                            TerunServiceDtoRules
                                 .ResponseSide,
                             0));
             var ns =
@@ -366,7 +366,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 new HashSet<(string Ns, string ClassName)>();
             foreach (var group in methodsByType)
             {
-                var hint = FoxServiceSourceEmitter.GeneratedSourceName(
+                var hint = TerunServiceSourceEmitter.GeneratedSourceName(
                     group.Key.Ns,
                     group.Key.ClassName);
                 if (!serviceHintOwners.TryGetValue(hint, out var owner))
@@ -415,11 +415,11 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                             item.ToEmitterMethod())
                     .ToList();
                 context.AddSource(
-                    FoxServiceSourceEmitter
+                    TerunServiceSourceEmitter
                         .GeneratedSourceName(
                             group.Key.Ns,
                             group.Key.ClassName),
-                    FoxServiceSourceEmitter
+                    TerunServiceSourceEmitter
                         .EmitClass(
                             group.Key.Ns,
                             group.Key.ClassName,

@@ -41,61 +41,61 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SessionDiagnosticsAndOptionalLanesContracts()
         {
             var managerTree = ParseTree(CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.cs");
-            var syncTree = ParseTree(CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionSession.cs");
-            var syncMethod = FindMethod(syncTree, "SyncFoxRunSubscriptionSession");
+            var syncTree = ParseTree(CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionSession.cs");
+            var syncMethod = FindMethod(syncTree, "SyncTerunSubscriptionSession");
             var syncIf = syncMethod.DescendantNodes().OfType<IfStatementSyntax>()
-                .FirstOrDefault(s => CollectIdentifiers(s.Condition).Contains("_enableFoxRunInbound"));
+                .FirstOrDefault(s => CollectIdentifiers(s.Condition).Contains("_enableTerunInbound"));
             Assert.NotNull(syncIf);
-            Assert.Contains("BeginFoxRunSubscriptionSessionIfNeeded", CollectIdentifiers(syncIf.Statement));
-            Assert.Contains("EndFoxRunSubscriptionSession", CollectIdentifiers(syncMethod));
-            Assert.Contains("SyncFoxRunSubscriptionSession", CollectIdentifiers(FindMethod(managerTree, "Update")));
+            Assert.Contains("BeginTerunSubscriptionSessionIfNeeded", CollectIdentifiers(syncIf.Statement));
+            Assert.Contains("EndTerunSubscriptionSession", CollectIdentifiers(syncMethod));
+            Assert.Contains("SyncTerunSubscriptionSession", CollectIdentifiers(FindMethod(managerTree, "Update")));
 
-            var providersTree = ParseTree(CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+            var providersTree = ParseTree(CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var providerFields = CollectFieldNames(providersTree);
-            Assert.Contains("_foxRunPublishTransportIds", providerFields);
-            Assert.Contains("_foxRunSubscribeTransportId", providerFields);
+            Assert.Contains("_terunPublishTransportIds", providerFields);
+            Assert.Contains("_terunSubscribeTransportId", providerFields);
             Assert.Contains("FoxgloveWebSocketTransport", CollectIdentifiers(providersTree));
-            Assert.DoesNotContain("string.IsNullOrWhiteSpace(_foxRunSubscribeTransportId)", CollectInvocations(providersTree));
+            Assert.DoesNotContain("string.IsNullOrWhiteSpace(_terunSubscribeTransportId)", CollectInvocations(providersTree));
 
             var inboundTree = ParseTree(CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-            Assert.Contains("DefaultFoxRunSubscribeTransportId", CollectPropertyNames(inboundTree));
-            Assert.Contains("ConfiguredFoxRunSubscribeTransportId", CollectIdentifiers(inboundTree));
+            Assert.Contains("DefaultTerunSubscribeTransportId", CollectPropertyNames(inboundTree));
+            Assert.Contains("ConfiguredTerunSubscribeTransportId", CollectIdentifiers(inboundTree));
 
-            var migrationTree = ParseTree(CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
+            var migrationTree = ParseTree(CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
             Assert.Contains(migrationTree.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "OnAfterDeserialize" && m.ExplicitInterfaceSpecifier != null);
-            Assert.DoesNotContain("_defaultFoxRunSubscriptionSource", CollectIdentifiers(migrationTree));
+            Assert.DoesNotContain("_defaultTerunSubscriptionSource", CollectIdentifiers(migrationTree));
 
-            var attributeTree = ParseTree(CoreRoot + "/Runtime/Components/Attributes/FoxRunAttribute.cs");
+            var attributeTree = ParseTree(CoreRoot + "/Runtime/Components/Attributes/TerunAttribute.cs");
             var attributeProps = CollectPropertyNames(attributeTree);
             Assert.Contains("PublishTransportIds", attributeProps);
             Assert.Contains("SubscribeTransportId", attributeProps);
-            Assert.DoesNotContain("FoxRunEndpoint", CollectIdentifiers(attributeTree));
+            Assert.DoesNotContain("TerunEndpoint", CollectIdentifiers(attributeTree));
 
-            var providerTree = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs", R2fuEditorSymbols);
+            var providerTree = ParseTree(AdapterRoot + "/Runtime/Native/Terun/TerunRos2TransportProvider.cs", R2fuEditorSymbols);
             var providerClass = providerTree.DescendantNodes().OfType<ClassDeclarationSyntax>()
-                .FirstOrDefault(c => c.Identifier.ValueText == "FoxRunRos2TransportProvider");
+                .FirstOrDefault(c => c.Identifier.ValueText == "TerunRos2TransportProvider");
             Assert.NotNull(providerClass);
             Assert.Contains(providerClass.Modifiers, m => m.IsKind(SyntaxKind.SealedKeyword));
             var providerMethods = providerTree.DescendantNodes().OfType<MethodDeclarationSyntax>().ToArray();
             Assert.Contains(providerMethods,
-                m => m.Identifier.ValueText == "Publish" && m.ReturnType.ToString() == "FoxRunTransportPublishResult");
+                m => m.Identifier.ValueText == "Publish" && m.ReturnType.ToString() == "TerunTransportPublishResult");
             Assert.Contains(providerMethods,
-                m => m.Identifier.ValueText == "Subscribe" && m.ReturnType.ToString() == "FoxRunTransportSubscribeResult");
+                m => m.Identifier.ValueText == "Subscribe" && m.ReturnType.ToString() == "TerunTransportSubscribeResult");
 
-            var emitterTree = ParseTree(AdapterRoot + "/Editor/Native/FoxRun/Ros2InputDispatchEmitter.cs", R2fuEditorSymbols);
+            var emitterTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/Ros2InputDispatchEmitter.cs", R2fuEditorSymbols);
             var emitterStrings = CollectStringLiterals(emitterTree);
             Assert.Contains(emitterStrings, s => s.Contains("Register<", StringComparison.Ordinal));
-            Assert.Contains(emitterStrings, s => s.Contains("static (source, budget) => __FoxRunRos2Copy_", StringComparison.Ordinal));
-            Assert.Contains(emitterStrings, s => s.Contains("owned => __FoxRunRos2Apply_", StringComparison.Ordinal));
+            Assert.Contains(emitterStrings, s => s.Contains("static (source, budget) => __TerunRos2Copy_", StringComparison.Ordinal));
+            Assert.Contains(emitterStrings, s => s.Contains("owned => __TerunRos2Apply_", StringComparison.Ordinal));
             Assert.Contains(emitterStrings, s => s.Contains(".TryEnqueueOwnedAfterAdmission(", StringComparison.Ordinal));
             Assert.DoesNotContain("MakeGenericMethod", CollectIdentifiers(emitterTree));
             Assert.DoesNotContain("Activator", CollectIdentifiers(emitterTree));
             Assert.DoesNotContain("EnqueueRaw", CollectIdentifiers(emitterTree));
 
-            var routerTree = ParseTree(CoreRoot + "/Runtime/Components/FoxRun/FoxRunInputRouter.cs");
-            var routerDispatch = ParseTree(CoreRoot + "/Runtime/Components/FoxRun/Decomposed/FoxRunInputRouter/Dispatch.cs");
-            var routerLifetime = ParseTree(CoreRoot + "/Runtime/Components/FoxRun/Decomposed/FoxRunInputRouter/Lifetime.cs");
+            var routerTree = ParseTree(CoreRoot + "/Runtime/Components/Terun/TerunInputRouter.cs");
+            var routerDispatch = ParseTree(CoreRoot + "/Runtime/Components/Terun/Decomposed/TerunInputRouter/Dispatch.cs");
+            var routerLifetime = ParseTree(CoreRoot + "/Runtime/Components/Terun/Decomposed/TerunInputRouter/Lifetime.cs");
             var routerIds = new HashSet<string>(CollectIdentifiers(routerTree));
             routerIds.UnionWith(CollectIdentifiers(routerDispatch));
             routerIds.UnionWith(CollectIdentifiers(routerLifetime));
@@ -114,13 +114,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     || t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
                 .Select(t => t.ToString())
                 .ToArray();
-            Assert.Contains(regionNames, r => r.Contains("FoxRun publish diagnostics (FOXRUN001-199)", StringComparison.Ordinal));
-            Assert.Contains(regionNames, r => r.Contains("FoxRun Subscribe diagnostics (FOXRUN200-399)", StringComparison.Ordinal));
-            Assert.Contains(regionNames, r => r.Contains("FoxRun cross-direction diagnostics (FOXRUN600+)", StringComparison.Ordinal));
-            Assert.Contains(commentTrivia, c => c.Contains("Legacy FoxRun diagnostic IDs 023 through 044 and unshipped IDs 201, 205, 206, 214, 400, 401, and 601 are permanently retired and must never be reused.", StringComparison.Ordinal));
+            Assert.Contains(regionNames, r => r.Contains("Terun publish diagnostics (TERUN001-199)", StringComparison.Ordinal));
+            Assert.Contains(regionNames, r => r.Contains("Terun Subscribe diagnostics (TERUN200-399)", StringComparison.Ordinal));
+            Assert.Contains(regionNames, r => r.Contains("Terun cross-direction diagnostics (TERUN600+)", StringComparison.Ordinal));
+            Assert.Contains(commentTrivia, c => c.Contains("Legacy Terun diagnostic IDs 023 through 044 and unshipped IDs 201, 205, 206, 214, 400, 401, and 601 are permanently retired and must never be reused.", StringComparison.Ordinal));
             Assert.DoesNotContain(regionNames, r => r.Contains("PublishAndSubscribe diagnostics", StringComparison.Ordinal));
 
-            var r2fuDiagTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/FoxRunR2fuDiagnostics.cs");
+            var r2fuDiagTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/TerunR2fuDiagnostics.cs");
             var r2fuDiagStrings = CollectStringLiterals(r2fuDiagTree);
             for (var number = 1; number <= 16; number++)
             {
@@ -134,7 +134,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && ((string)e.Attribute("Remove") ?? string.Empty).Contains("Runtime/Native/**/*.cs", StringComparison.Ordinal));
             Assert.Contains(propsDoc.Descendants(), e =>
                 e.Name.LocalName == "Compile"
-                && ((string)e.Attribute("Include") ?? string.Empty).Contains("Runtime/Native/FoxRun/**/*.cs", StringComparison.Ordinal));
+                && ((string)e.Attribute("Include") ?? string.Empty).Contains("Runtime/Native/Terun/**/*.cs", StringComparison.Ordinal));
             Assert.Contains(propsDoc.Descendants(), e =>
                 e.Name.LocalName == "Compile"
                 && ((string)e.Attribute("Include") ?? string.Empty).Contains("Ros2ForUnityNativeBridgeLifecycleGate.cs", StringComparison.Ordinal));
@@ -183,17 +183,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var runtimeProj = XDocument.Load(RepoPath(CoreRoot + "/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
             Assert.Equal(1, runtimeProj.Descendants().Count(e =>
                 e.Name.LocalName == "Compile"
-                && string.Equals((string)e.Attribute("Include"), "FoxRunRos2NativeSubscriptionValidation.cs", StringComparison.Ordinal)));
+                && string.Equals((string)e.Attribute("Include"), "TerunRos2NativeSubscriptionValidation.cs", StringComparison.Ordinal)));
         }
 
         [Fact]
         public void NativeHostLifecycleAndDiagnosticsContracts()
         {
             const string nativeRoot = AdapterRoot + "/Runtime/Native/";
-            var hubTree = ParseTree(nativeRoot + "FoxRun/FoxRunRos2SubscriptionHub.cs", R2fuEditorSymbols);
-            var hubScanTree = ParseTree(nativeRoot + "FoxRun/Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Scanning.cs", R2fuEditorSymbols);
-            var hubBindTree = ParseTree(nativeRoot + "FoxRun/Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Bindings.cs", R2fuEditorSymbols);
-            var hubLifeTree = ParseTree(nativeRoot + "FoxRun/Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Lifecycle.cs", R2fuEditorSymbols);
+            var hubTree = ParseTree(nativeRoot + "Terun/TerunRos2SubscriptionHub.cs", R2fuEditorSymbols);
+            var hubScanTree = ParseTree(nativeRoot + "Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs", R2fuEditorSymbols);
+            var hubBindTree = ParseTree(nativeRoot + "Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs", R2fuEditorSymbols);
+            var hubLifeTree = ParseTree(nativeRoot + "Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs", R2fuEditorSymbols);
             var hubIds = CollectIdentifiers(hubTree);
             hubIds.UnionWith(CollectIdentifiers(hubScanTree));
             hubIds.UnionWith(CollectIdentifiers(hubBindTree));
@@ -224,10 +224,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(pauseBodyStatements.Skip(pauseIndex + 1).Any(st => st is ReturnStatementSyntax),
                 "Lifecycle window guard must return after PauseForLifecycleWindow().");
             Assert.DoesNotContain("BeginShutdown", CollectIdentifiers(lifecyclePauseIf.Statement));
-            Assert.Contains("FoxRunRos2NativeRuntimeAdmission", CollectTypeNames(hubTree));
+            Assert.Contains("TerunRos2NativeRuntimeAdmission", CollectTypeNames(hubTree));
             Assert.Contains("ReadGeneration", hubIds);
             Assert.Contains("GetDiagnosticSnapshots", CollectMethodNames(hubTree));
-            Assert.Contains("FoxRunRos2SourceDiscovery", hubIds);
+            Assert.Contains("TerunRos2SourceDiscovery", hubIds);
             foreach (var tree in new[] { hubTree, hubScanTree, hubBindTree, hubLifeTree })
             {
                 Assert.DoesNotContain(tree.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
@@ -236,7 +236,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var ensureNode = FindMethod(hubScanTree, "TryEnsureNodeOwner");
             Assert.Contains(ensureNode.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                o => o.Type.ToString() == "FoxRunRos2NativeRuntimeAdmission");
+                o => o.Type.ToString() == "TerunRos2NativeRuntimeAdmission");
             Assert.Contains("CanUseNativeRuntimeNow", CollectIdentifiers(ensureNode));
             Assert.Contains("CanInitializeNativeRuntimeForBridge", CollectIdentifiers(ensureNode));
 
@@ -245,8 +245,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("TryEnsureNodeOwner", CollectIdentifiers(applyPolicy));
 
             var scan = FindMethod(hubScanTree, "ScanAndReconcile");
-            Assert.Contains("FoxRunRos2SourceDiscovery", CollectIdentifiers(scan));
-            Assert.Contains("FoxRunRos2RegisterSubscriptions", CollectIdentifiers(scan));
+            Assert.Contains("TerunRos2SourceDiscovery", CollectIdentifiers(scan));
+            Assert.Contains("TerunRos2RegisterSubscriptions", CollectIdentifiers(scan));
             Assert.Contains(scan.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "_sources.Clear");
 
@@ -260,7 +260,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && a.Right.ToString() == "OnApplicationQuitting");
 
             var admission = hubTree.DescendantNodes().OfType<ClassDeclarationSyntax>()
-                .First(c => c.Identifier.ValueText == "FoxRunRos2NativeRuntimeAdmission");
+                .First(c => c.Identifier.ValueText == "TerunRos2NativeRuntimeAdmission");
             var canUse = FindMethod(admission, "CanUseNativeRuntimeNow");
             Assert.Contains("CanInitializeNativeRuntimeForBridge", CollectIdentifiers(canUse));
             Assert.Contains("_ownerScene", CollectIdentifiers(canUse));
@@ -268,7 +268,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 b => b.IsKind(SyntaxKind.GreaterThanOrEqualExpression)
                     && b.Left.ToString() == "_activeSession.ReadGeneration()"
                     && b.Right.ToString() == "0");
-            Assert.DoesNotContain("FoxRunRos2SubscriptionHub", CollectIdentifiers(admission));
+            Assert.DoesNotContain("TerunRos2SubscriptionHub", CollectIdentifiers(admission));
 
             var hubStrings = CollectStringLiterals(hubScanTree);
             Assert.Contains("ROS_DISTRO", hubStrings);
@@ -282,25 +282,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(canBootstrap.DescendantNodes().OfType<PrefixUnaryExpressionSyntax>(),
                 u => u.IsKind(SyntaxKind.LogicalNotExpression) && u.Operand.ToString() == "_nativeReloadWindow");
 
-            var providerTree = ParseTree(nativeRoot + "FoxRun/FoxRunRos2TransportProvider.cs", R2fuEditorSymbols);
+            var providerTree = ParseTree(nativeRoot + "Terun/TerunRos2TransportProvider.cs", R2fuEditorSymbols);
             var providerIds = CollectIdentifiers(providerTree);
             Assert.Contains("GetOrAddOwnedHub", providerIds);
-            Assert.Contains("RegisterFoxRunTransportProvider", providerIds);
+            Assert.Contains("RegisterTerunTransportProvider", providerIds);
 
-            var backendTree = ParseTree(nativeRoot + "FoxRun/Ros2ForUnityFoxRunInboundBackend.cs", R2fuEditorSymbols);
+            var backendTree = ParseTree(nativeRoot + "Terun/Ros2ForUnityTerunInboundBackend.cs", R2fuEditorSymbols);
             var registerCall = FindMethod(backendTree, "Register").DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
                 .FirstOrDefault(i => i.Expression.ToString() == "_driver.CreateSubscription");
             Assert.NotNull(registerCall);
             Assert.Contains(registerCall.ArgumentList.Arguments, a => a.Expression.ToString() == "callback");
 
-            var diagTree = ParseTree(nativeRoot + "FoxRun/FoxRunRos2SubscriptionDiagnostics.cs", R2fuEditorSymbols);
+            var diagTree = ParseTree(nativeRoot + "Terun/TerunRos2SubscriptionDiagnostics.cs", R2fuEditorSymbols);
             var diagTypes = CollectTypeNames(diagTree);
-            Assert.Contains("FoxRunRos2SubscriptionDiagnosticSnapshot", diagTypes);
-            Assert.Contains("FoxRunRos2SubscriptionRuntimeDiagnostics", diagTypes);
-            Assert.Contains("FoxRunRos2SubscriptionAcceptanceSnapshot", diagTypes);
-            Assert.Contains("FoxRunRos2AcceptanceAttemptSnapshot", diagTypes);
-            Assert.Contains("FoxRunRos2SubscriptionAcceptanceDiagnostics", diagTypes);
+            Assert.Contains("TerunRos2SubscriptionDiagnosticSnapshot", diagTypes);
+            Assert.Contains("TerunRos2SubscriptionRuntimeDiagnostics", diagTypes);
+            Assert.Contains("TerunRos2SubscriptionAcceptanceSnapshot", diagTypes);
+            Assert.Contains("TerunRos2AcceptanceAttemptSnapshot", diagTypes);
+            Assert.Contains("TerunRos2SubscriptionAcceptanceDiagnostics", diagTypes);
             var diagMethods = CollectMethodNames(diagTree);
             Assert.Contains("IsSingleApplyLatestWinsComplete", CollectPropertyNames(diagTree));
             foreach (var m in new[]
@@ -317,7 +317,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(m, diagMethods);
             }
             var diagIds = CollectIdentifiers(diagTree);
-            Assert.Contains("FoxRunRos2PublicDiagnostic", diagIds);
+            Assert.Contains("TerunRos2PublicDiagnostic", diagIds);
             Assert.Contains("Describe", diagIds);
             Assert.Contains("_lastLogged", diagIds);
             Assert.Contains(diagTree.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
@@ -330,11 +330,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("ROS2 Native / FastDDS (DDS)", diagStrings);
             Assert.Contains("ROS2 Native / Zenoh", diagStrings);
 
-            var backendBoundary = ParseTree(nativeRoot + "FoxRun/IFoxRunRos2NativeBackend.cs", R2fuEditorSymbols);
-            Assert.Contains("FoxRunRos2PublicDiagnostic", CollectTypeNames(backendBoundary));
+            var backendBoundary = ParseTree(nativeRoot + "Terun/ITerunRos2NativeBackend.cs", R2fuEditorSymbols);
+            Assert.Contains("TerunRos2PublicDiagnostic", CollectTypeNames(backendBoundary));
 
-            var optInspector = ParseTree(AdapterRoot + "/Editor/Native/FoxRunRos2SubscriptionDiagnosticsInspector.cs", R2fuEditorSymbols);
-            Assert.Contains("DrawFoxRunNativeSubscriptionDiagnostics", CollectMethodNames(optInspector));
+            var optInspector = ParseTree(AdapterRoot + "/Editor/Native/TerunRos2SubscriptionDiagnosticsInspector.cs", R2fuEditorSymbols);
+            Assert.Contains("DrawTerunNativeSubscriptionDiagnostics", CollectMethodNames(optInspector));
             Assert.Contains("GetSnapshots", CollectIdentifiers(optInspector));
             Assert.Contains("DrawCopyableField", CollectIdentifiers(optInspector));
 
@@ -342,26 +342,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RequireJsonArrayItems(optAsmdef, "references", "Unity2Foxglove.Ros2ForUnity.Native", "Unity.FoxgloveSDK", "Unity2Foxglove.Ros2ForUnity.Editor");
             RequireJsonArrayItems(optAsmdef, "defineConstraints", "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
 
-            var drawerTree = ParseTree(AdapterRoot + "/Editor/Native/FoxRunR2fuProviderDrawer.cs", R2fuEditorSymbols);
+            var drawerTree = ParseTree(AdapterRoot + "/Editor/Native/TerunR2fuProviderDrawer.cs", R2fuEditorSymbols);
             var drawerIds = CollectIdentifiers(drawerTree);
-            Assert.Contains("IFoxRunTransportProviderDrawer", drawerIds);
-            Assert.Contains("FoxRunRos2SubscriptionDiagnosticsInspector", drawerIds);
-            Assert.Contains("DrawFoxRunNativeSubscriptionDiagnostics", drawerIds);
+            Assert.Contains("ITerunTransportProviderDrawer", drawerIds);
+            Assert.Contains("TerunRos2SubscriptionDiagnosticsInspector", drawerIds);
+            Assert.Contains("DrawTerunNativeSubscriptionDiagnostics", drawerIds);
 
-            var drawerRegistry = ParseTree(CoreRoot + "/Editor/Manager/FoxRunTransportProviderDrawerRegistry.cs");
+            var drawerRegistry = ParseTree(CoreRoot + "/Editor/Manager/TerunTransportProviderDrawerRegistry.cs");
             var captureMethod = FindMethod(drawerRegistry, "Capture");
-            Assert.Contains("IReadOnlyList<IFoxRunTransportProviderDrawer>", captureMethod.ReturnType.ToString(), StringComparison.Ordinal);
+            Assert.Contains("IReadOnlyList<ITerunTransportProviderDrawer>", captureMethod.ReturnType.ToString(), StringComparison.Ordinal);
 
             var publishInspector = ParseTree(CoreRoot + "/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
             Assert.Contains(publishInspector.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "FoxRunTransportProviderDrawerRegistry.Capture");
+                inv => inv.Expression.ToString() == "TerunTransportProviderDrawerRegistry.Capture");
 
-            var runtimeTopics = ParseTree(CoreRoot + "/Editor/Manager/FoxgloveManagerEditor.FoxServices.cs");
+            var runtimeTopics = ParseTree(CoreRoot + "/Editor/Manager/FoxgloveManagerEditor.TerunServices.cs");
             var topicStrings = CollectStringLiterals(runtimeTopics);
-            Assert.Contains("FoxRun Runtime Topics", topicStrings);
+            Assert.Contains("Terun Runtime Topics", topicStrings);
             Assert.Contains("Publish Topics", topicStrings);
             Assert.Contains("Subscribe Topics", topicStrings);
-            Assert.Contains("No generated FoxRun topic metadata is registered in this domain.", CollectStringLiterals(FindMethod(runtimeTopics, "DrawFoxRunTopicSummary")));
+            Assert.Contains("No generated Terun topic metadata is registered in this domain.", CollectStringLiterals(FindMethod(runtimeTopics, "DrawTerunTopicSummary")));
         }
 
         [Fact]
@@ -373,8 +373,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var probeNoRos = ParseTree(probePath, new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN" });
 
             Assert.Contains(CollectStringLiterals(probeNoRos), s => s.Contains("ROS2 native subscription support is unavailable", StringComparison.Ordinal));
-            Assert.Contains("/foxrun/phase179/string", CollectStringLiterals(probeEditor));
-            Assert.Contains("/foxrun/phase179/string", CollectStringLiterals(probePlayer));
+            Assert.Contains("/terun/phase179/string", CollectStringLiterals(probeEditor));
+            Assert.Contains("/terun/phase179/string", CollectStringLiterals(probePlayer));
             var probeFields = CollectFieldNames(probeEditor);
             foreach (var field in new[]
             {
@@ -404,7 +404,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var probeIds = CollectIdentifiers(probeEditor);
-            Assert.Contains("FoxRunRos2TransportProvider", probeIds);
+            Assert.Contains("TerunRos2TransportProvider", probeIds);
             Assert.Contains("BorrowedLifetimeEvidence", CollectPropertyNames(probeEditor));
             Assert.Contains("MaximumMarkersPerEnable", probeIds);
             Assert.Contains("CanEmitMarker", CollectPropertyNames(probeEditor));
@@ -466,12 +466,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(member, captureIds);
             }
             var attachMethod = FindMethod(probeEditor, "AttachManagerSessionPolicyObserver");
-            Assert.Contains("ActiveFoxRunSubscriptionSessionPolicy", CollectIdentifiers(attachMethod));
+            Assert.Contains("ActiveTerunSubscriptionSessionPolicy", CollectIdentifiers(attachMethod));
             Assert.Contains(attachMethod.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.IsKind(SyntaxKind.AddAssignmentExpression) && a.Left.ToString().EndsWith("FoxRunSubscriptionSessionChanged", StringComparison.Ordinal));
+                a => a.IsKind(SyntaxKind.AddAssignmentExpression) && a.Left.ToString().EndsWith("TerunSubscriptionSessionChanged", StringComparison.Ordinal));
             var detachMethod = FindMethod(probeEditor, "DetachManagerSessionPolicyObserver");
             Assert.Contains(detachMethod.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.IsKind(SyntaxKind.SubtractAssignmentExpression) && a.Left.ToString().EndsWith("FoxRunSubscriptionSessionChanged", StringComparison.Ordinal));
+                a => a.IsKind(SyntaxKind.SubtractAssignmentExpression) && a.Left.ToString().EndsWith("TerunSubscriptionSessionChanged", StringComparison.Ordinal));
             Assert.Contains("DetachManagerSessionPolicyObserver", CollectIdentifiers(FindMethod(probeEditor, "OnDisable")));
 
             var armBurst = FindMethod(probeEditor, "ArmBurstAttempt");
@@ -492,13 +492,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .First(i => i.Expression.ToString() == "TryParseBurstValue").SpanStart;
             Assert.True(burstPendingPos < fingerprintPos && fingerprintPos < parsePos);
 
-            var slotTree = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/FoxRunRos2OwnedLatestSlot.cs", R2fuEditorSymbols);
+            var slotTree = ParseTree(AdapterRoot + "/Runtime/Native/Terun/TerunRos2OwnedLatestSlot.cs", R2fuEditorSymbols);
             Assert.Contains(slotTree.DescendantNodes().OfType<ParameterSyntax>(),
                 p => p.Identifier.ValueText == "replacedPending" && p.Modifiers.Any(m => m.IsKind(SyntaxKind.OutKeyword)));
             Assert.Contains(slotTree.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "replacedPending" && a.Right.IsKind(SyntaxKind.TrueLiteralExpression));
 
-            var sampleTree = ParseTree(AdapterRoot + "/Samples~/FoxRun ROS2 Native Subscribe/Phase179FoxRunRos2NativeSubscribe.cs", R2fuEditorSymbols);
+            var sampleTree = ParseTree(AdapterRoot + "/Samples~/Terun ROS2 Native Subscribe/Phase179TerunRos2NativeSubscribe.cs", R2fuEditorSymbols);
             var sampleFieldTypes = sampleTree.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Select(f => f.Declaration.Type.ToString())
                 .ToHashSet(StringComparer.Ordinal);
@@ -507,10 +507,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("sensor_msgs.msg.Joy", sampleFieldTypes);
             Assert.Contains("sensor_msgs.msg.Imu", sampleFieldTypes);
             Assert.Equal(4, sampleTree.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                .Count(m => m.ToString() == "FoxRunRos2TransportProvider.IdValue"));
+                .Count(m => m.ToString() == "TerunRos2TransportProvider.IdValue"));
             Assert.Contains("CopyBounded", CollectIdentifiers(sampleTree));
 
-            var acceptanceTree = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase179FoxRunRos2NativeSubscribeAcceptance.cs", R2fuEditorSymbols);
+            var acceptanceTree = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase179TerunRos2NativeSubscribeAcceptance.cs", R2fuEditorSymbols);
             var emitReady = FindMethod(acceptanceTree, "EmitReadyMarkerWhenRuntimeIsObserved");
             var emitReadyIds = CollectIdentifiers(emitReady);
             Assert.Contains("Ready", emitReadyIds);
@@ -525,11 +525,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && andExpr.Left is BinaryExpressionSyntax neqReady
                         && neqReady.IsKind(SyntaxKind.NotEqualsExpression)
                         && neqReady.Left.ToString() == "snapshot.State"
-                        && neqReady.Right.ToString() == "FoxRunRos2SubscriptionBindingState.Ready"
+                        && neqReady.Right.ToString() == "TerunRos2SubscriptionBindingState.Ready"
                         && andExpr.Right is BinaryExpressionSyntax neqReceiving
                         && neqReceiving.IsKind(SyntaxKind.NotEqualsExpression)
                         && neqReceiving.Left.ToString() == "snapshot.State"
-                        && neqReceiving.Right.ToString() == "FoxRunRos2SubscriptionBindingState.Receiving"));
+                        && neqReceiving.Right.ToString() == "TerunRos2SubscriptionBindingState.Receiving"));
             Assert.NotNull(readyStateSkipIf);
             var observeString = FindMethod(acceptanceTree, "ObserveString");
             Assert.Contains(observeString.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -607,7 +607,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "FileUtil",
                 "DeleteAsset",
                 "MoveGameObjectToScene",
-                "ConfigureFoxRunTransports",
+                "ConfigureTerunTransports",
                 "PackageInfo",
                 "GetSceneByPath",
                 "FindComponentsInScene",
@@ -627,7 +627,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "NewSceneMode.Additive");
             var builderStrings = CollectStringLiterals(builderTree);
             Assert.Contains(builderStrings, s => s.Contains("Refusing to overwrite", StringComparison.Ordinal));
-            Assert.Contains(builderStrings, s => s.Contains("Phase179FoxRunRos2NativeSubscribe.exe", StringComparison.Ordinal));
+            Assert.Contains(builderStrings, s => s.Contains("Phase179TerunRos2NativeSubscribe.exe", StringComparison.Ordinal));
             Assert.DoesNotContain(builderTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "AssetDatabase.ImportAsset"
                     && inv.ArgumentList.Arguments.Count >= 1

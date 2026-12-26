@@ -10,7 +10,7 @@ using System.Text;
 namespace Unity.FoxgloveSDK.Editor
 {
     /// <summary>
-    /// Emits per-topic conditional publish gates for FoxRun members with
+    /// Emits per-topic conditional publish gates for Terun members with
     /// <c>OnlyIf</c> attribute settings.
     /// </summary>
     public static class ConditionEmitter
@@ -56,11 +56,11 @@ namespace Unity.FoxgloveSDK.Editor
 
         public static string ConditionAccess(
             string conditionName,
-            FoxRunConditionMemberKind memberKind)
+            TerunConditionMemberKind memberKind)
         {
             var name = (conditionName ?? string.Empty).Trim();
             var access = IdentifierUtils.EscapeIdentifier(name);
-            return memberKind == FoxRunConditionMemberKind.Method
+            return memberKind == TerunConditionMemberKind.Method
                 ? access + "()"
                 : access;
         }

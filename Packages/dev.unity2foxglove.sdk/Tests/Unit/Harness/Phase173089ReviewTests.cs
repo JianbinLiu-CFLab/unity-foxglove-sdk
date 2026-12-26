@@ -122,9 +122,9 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public void FoxRunTriggerSmokeLogsAreConditional()
+        public void TerunTriggerSmokeLogsAreConditional()
         {
-            var source = Text("Unity2Foxglove/Assets/Scripts/FoxRun/FoxRunTriggerTelemetrySmoke.cs");
+            var source = Text("Unity2Foxglove/Assets/Scripts/Terun/TerunTriggerTelemetrySmoke.cs");
 
             Assert.DoesNotContain("Debug.Log($", source, StringComparison.Ordinal);
         }

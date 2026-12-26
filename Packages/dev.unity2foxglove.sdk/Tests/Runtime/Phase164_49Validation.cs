@@ -24,16 +24,16 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySchemaRegistryCachesGeneratedSchemas()
         {
-            // 164-49A-1..2 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.FoxRunSchemaCacheCountingValidationAndHashingOptimizationsHold.
+            // 164-49A-1..2 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.TerunSchemaCacheCountingValidationAndHashingOptimizationsHold.
         }
 
         private static void VerifySchemaInfoWriterCountsInSinglePass()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
-            var generate = SourceMethod(source, "public static string GenerateSource(FoxRunCanonicalManifest manifest)");
-            var verify = SourceMethod(source, "public static FoxRunSchemaInfoVerification VerifyGeneratedInfo(");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
+            var generate = SourceMethod(source, "public static string GenerateSource(TerunCanonicalManifest manifest)");
+            var verify = SourceMethod(source, "public static TerunSchemaInfoVerification VerifyGeneratedInfo(");
 
-            // Positive checks migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.FoxRunSchemaCacheCountingValidationAndHashingOptimizationsHold.
+            // Positive checks migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.TerunSchemaCacheCountingValidationAndHashingOptimizationsHold.
             Check(!source.Contains("using System.Linq;", StringComparison.Ordinal)
                   && !generate.Contains(".Sum(", StringComparison.Ordinal)
                   && !verify.Contains(".Sum(", StringComparison.Ordinal),
@@ -44,10 +44,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGenerationValidatorMaterializesTopicGroups()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
             var validate = SourceMethod(source, "ValidateTopicGroups");
 
-            // Positive checks migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.FoxRunSchemaCacheCountingValidationAndHashingOptimizationsHold.
+            // Positive checks migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.TerunSchemaCacheCountingValidationAndHashingOptimizationsHold.
             Check(!validate.Contains("private static void ValidateDirectionalJsonNames", StringComparison.Ordinal)
                   && !validate.Contains("private static bool HasMixedSchedule", StringComparison.Ordinal),
                 "164-49C-1: ValidateTopicGroups materializes each group once before repeated checks");
@@ -55,13 +55,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRoslynReferenceCacheAndHasherOptimizations()
         {
-            // 164-49D-1 and positive 164-49D-2 checks migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.FoxRunSchemaCacheCountingValidationAndHashingOptimizationsHold.
-            var hasher = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestHasher.cs");
+            // 164-49D-1 and positive 164-49D-2 checks migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.TerunSchemaCacheCountingValidationAndHashingOptimizationsHold.
+            var hasher = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestHasher.cs");
             var sha = SourceMethod(hasher, "public static string Sha256Hex(string canonicalJson)");
 
             Check(!sha.Contains("b.ToString(\"x2\")", StringComparison.Ordinal)
                   && !sha.Contains("new StringBuilder(hash.Length * 2)", StringComparison.Ordinal),
-                "164-49D-2: FoxRun manifest hashing avoids per-byte string formatting");
+                "164-49D-2: Terun manifest hashing avoids per-byte string formatting");
         }
 
         private static void VerifyRegistry()

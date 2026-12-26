@@ -216,9 +216,9 @@ def _ros2cs_install_build_is_active(ros2cs_install: Path) -> bool:
     if not powershell.is_file():
         return False
     environment = dict(os.environ)
-    environment["FOXRUN_TYPESUPPORT_ROS2CS_INSTALL"] = str(Path(ros2cs_install).resolve())
+    environment["TERUN_TYPESUPPORT_ROS2CS_INSTALL"] = str(Path(ros2cs_install).resolve())
     query = (
-        "$target = [IO.Path]::GetFullPath($env:FOXRUN_TYPESUPPORT_ROS2CS_INSTALL); "
+        "$target = [IO.Path]::GetFullPath($env:TERUN_TYPESUPPORT_ROS2CS_INSTALL); "
         "$filter = \"Name = 'colcon.exe'\"; "
         "Get-CimInstance -ClassName Win32_Process -Filter $filter | "
         "Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($target, [StringComparison]::OrdinalIgnoreCase) -ge 0 } | "

@@ -24,9 +24,9 @@ namespace Unity2Foxglove.Tests.EditMode
         private const string HostName = "ManagerSimulationSceneStart";
 
         [UnitySetUp]
-        public IEnumerator PrepareFoxRunSchemaBeforePlayEntry()
+        public IEnumerator PrepareTerunSchemaBeforePlayEntry()
         {
-            var generator = Type.GetType("Unity.FoxgloveSDK.Editor.FoxrunCodeGenerator, Unity.FoxgloveSDK.Editor", true);
+            var generator = Type.GetType("Unity.FoxgloveSDK.Editor.TerunCodeGenerator, Unity.FoxgloveSDK.Editor", true);
             var refresh = generator.GetMethod("GenerateManifestFilesOnlyWithResult").Invoke(null, null);
             if ((bool)refresh.GetType().GetProperty("SchemaInfoChanged").GetValue(refresh))
                 yield return new RecompileScripts(expectScriptCompilation: false);

@@ -15,6 +15,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
@@ -39,8 +40,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.Equal(0f, PublisherRatePolicy.Resolve(PublisherRateSource.OverrideLocal, 30f, 0f, hasManager: true));
             Assert.Equal(0f, PublisherRatePolicy.Resolve(PublisherRateSource.UseManagerDefault, 0f, 5f, hasManager: true));
 
-            var foxRunAttr = new FoxRunAttribute("/sensor");
-            Assert.Equal(-1f, foxRunAttr.Hz);
+            var terunAttr = new TerunAttribute("/sensor");
+            Assert.Equal(-1f, terunAttr.Hz);
         }
 
         [Fact]

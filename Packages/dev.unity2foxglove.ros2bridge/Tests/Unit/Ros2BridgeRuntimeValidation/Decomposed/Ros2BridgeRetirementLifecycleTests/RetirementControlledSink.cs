@@ -299,14 +299,14 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             }
         }
 
-        private sealed class DetachedLeaseProbe : IFoxRunDetachedRetirementLease
+        private sealed class DetachedLeaseProbe : ITerunDetachedRetirementLease
         {
             private int _disposeCount;
             internal int DisposeCount => Volatile.Read(ref _disposeCount);
             public void Dispose() => Interlocked.Increment(ref _disposeCount);
         }
 
-        private sealed class BlockingDetachedLease : IFoxRunDetachedRetirementLease
+        private sealed class BlockingDetachedLease : ITerunDetachedRetirementLease
         {
             internal ManualResetEventSlim DisposeEntered { get; } =
                 new ManualResetEventSlim(false);
@@ -321,7 +321,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             }
         }
 
-        private sealed class ThrowingDetachedLease : IFoxRunDetachedRetirementLease
+        private sealed class ThrowingDetachedLease : ITerunDetachedRetirementLease
         {
             public void Dispose()
                 => throw new InvalidOperationException("cleanup-visible");
@@ -333,7 +333,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 WeakReference manager,
                 WeakReference provider,
                 WeakReference callback,
-                FoxRunTransportRetirementOwner owner,
+                TerunTransportRetirementOwner owner,
                 ControlledSink sink)
             {
                 Manager = manager;
@@ -346,7 +346,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             internal WeakReference Manager { get; }
             internal WeakReference Provider { get; }
             internal WeakReference Callback { get; }
-            internal FoxRunTransportRetirementOwner Owner { get; }
+            internal TerunTransportRetirementOwner Owner { get; }
             internal ControlledSink Sink { get; }
         }
     }

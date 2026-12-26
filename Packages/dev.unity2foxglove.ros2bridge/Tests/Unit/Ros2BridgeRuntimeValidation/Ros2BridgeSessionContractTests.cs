@@ -49,12 +49,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 () => Contract(contractId: 1, bindingId: string.Empty));
             Assert.Throws<ArgumentOutOfRangeException>(
                 () => new Ros2BridgeSessionContract(
-                    new FoxRunTransportId(
+                    new TerunTransportId(
                         "unity2foxglove.ros2bridge"),
-                    FoxRunTransportDirection.Subscribe,
+                    TerunTransportDirection.Subscribe,
                     "/phase186/session",
                     "phase186_msgs/msg/Session",
-                    FoxRunResolvedQos.Default,
+                    TerunResolvedQos.Default,
                     "binding-a",
                     contractId: 1,
                     generation: 0));
@@ -99,12 +99,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             string bindingId,
             string topic = "/phase186/session")
             => new Ros2BridgeSessionContract(
-                new FoxRunTransportId(
+                new TerunTransportId(
                     "unity2foxglove.ros2bridge"),
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 topic,
                 "phase186_msgs/msg/Session",
-                FoxRunResolvedQos.Default,
+                TerunResolvedQos.Default,
                 bindingId,
                 contractId,
                 generation: 7);

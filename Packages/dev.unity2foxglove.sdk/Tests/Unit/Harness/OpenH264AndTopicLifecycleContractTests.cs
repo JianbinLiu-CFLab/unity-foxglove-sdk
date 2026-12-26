@@ -151,7 +151,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "\"prepare schema publish\"",
                 "\"prepare MsgPack publish\"",
                 "\"publish JSON\"",
-                "\"publish FoxRun JSON\"",
+                "\"publish Terun JSON\"",
                 "\"publish Protobuf\"",
                 "\"publish MsgPack\"",
             };

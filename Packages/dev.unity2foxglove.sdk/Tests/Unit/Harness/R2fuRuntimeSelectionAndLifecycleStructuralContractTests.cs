@@ -155,9 +155,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "Resources.FindObjectsOfTypeAll<MonoBehaviour>");
             AssertInvokedMethod(GetMethod(guard, "IsZenohRouterProcessRunning"), "GetProcesses", receiver: "Process");
             AssertHasStringLiteralContaining(guard, "rmw_zenohd");
-            AssertHasStringLiteralContaining(guard, "_foxRunPublishTransportIds");
-            AssertIdentifierToken(guard, "FoxRunInboundEnabledSerializedProperty");
-            AssertHasStringLiteralContaining(guard, "_foxRunSubscribeTransportId");
+            AssertHasStringLiteralContaining(guard, "_terunPublishTransportIds");
+            AssertIdentifierToken(guard, "TerunInboundEnabledSerializedProperty");
+            AssertHasStringLiteralContaining(guard, "_terunSubscribeTransportId");
 
             AssertInvokedMethod(lyricalVal, "FindRepoRoot", receiver: "Phase16Validation");
             Assert.DoesNotContain(lyricalVal.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -339,7 +339,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertMemberAccess(guard, "EditorApplication.isPlayingOrWillChangePlaymode");
             AssertInvokedMethod(guard, "LockReloadAssemblies", receiver: "EditorApplication");
             AssertInvokedMethod(guard, "RequestNativeRuntimeShutdownBeforeReload");
-            AssertIdentifierToken(guard, "FoxRunLoadedSceneContractProbe");
+            AssertIdentifierToken(guard, "TerunLoadedSceneContractProbe");
             AssertIdentifierToken(guard, "Ros2UnityComponentSuffix");
             Assert.DoesNotContain(guard.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "ROS2.ROS2UnityComponent");
@@ -382,9 +382,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var selector = ParseCSharp(SelectorPath, EditorSymbols);
             var inspector = ParseCSharp(InspectorPath, EditorSymbols);
             var guard = ParseCSharp(GuardPath, EditorSymbols);
-            var provider = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs", EditorSymbols);
+            var provider = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs", EditorSymbols);
             var setupDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs", EditorSymbols);
-            var providerDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs", EditorSymbols);
+            var providerDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs", EditorSymbols);
             var managerPublish = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs", EditorSymbols);
 
             var writeAtomic = GetMethod(selector, "WriteManifestAtomically");
@@ -469,7 +469,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 c => c.Identifier.ValueText == "Session"
                      && c.Modifiers.Any(SyntaxKind.PrivateKeyword)
                      && c.Modifiers.Any(SyntaxKind.SealedKeyword)
-                     && c.BaseList?.Types.Any(t => t.Type.ToString() == "IFoxRunTransportSession") == true);
+                     && c.BaseList?.Types.Any(t => t.Type.ToString() == "ITerunTransportSession") == true);
             var disposeMethod = GetMethod(sessionClass, "Dispose");
             Assert.Contains(disposeMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Volatile.Read"
@@ -485,21 +485,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                               && i.ArgumentList.Arguments[1].Expression.IsKind(SyntaxKind.NullLiteralExpression)
                               && i.ArgumentList.Arguments[2].ToString() == "owner"));
             Assert.Contains(provider.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "manager.UnregisterFoxRunTransportProvider"
+                i => i.Expression.ToString() == "manager.UnregisterTerunTransportProvider"
                      && i.ArgumentList.Arguments.Single().ToString() == "this");
 
-            AssertIdentifierToken(setupDrawer, "IFoxRunManagerSetupDrawer");
+            AssertIdentifierToken(setupDrawer, "ITerunManagerSetupDrawer");
             Assert.Equal(1, setupDrawer.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Count(i => i.Expression.ToString() == "FoxRunManagerSetupDrawerRegistry.Register"));
+                .Count(i => i.Expression.ToString() == "TerunManagerSetupDrawerRegistry.Register"));
             Assert.Equal(1, GetMethod(setupDrawer, "Draw").DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Count(i => IsInvokedMethodName(i.Expression, "DrawActiveRuntimeSelector")));
             Assert.Equal(1, setupDrawer.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Count(i => IsInvokedMethodName(i.Expression, "DrawActiveRuntimeSelector")));
             Assert.DoesNotContain(providerDrawer.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => IsInvokedMethodName(i.Expression, "DrawActiveRuntimeSelector"));
-            var drawExt = GetMethod(managerPublish, "DrawFoxRunTransportProviderExtensions");
+            var drawExt = GetMethod(managerPublish, "DrawTerunTransportProviderExtensions");
             Assert.Equal(1, drawExt.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Count(i => i.Expression.ToString() == "FoxRunManagerSetupDrawerRegistry.Capture"));
+                .Count(i => i.Expression.ToString() == "TerunManagerSetupDrawerRegistry.Capture"));
             Assert.Equal(1, drawExt.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Count(i => i.Expression.ToString() == "setupDrawer.Draw"));
             Assert.DoesNotContain(setupDrawer.DescendantNodes().OfType<InvocationExpressionSyntax>(),

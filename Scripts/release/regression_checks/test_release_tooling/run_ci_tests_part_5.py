@@ -453,7 +453,7 @@ class _RunCiTestsPart5:
                 "xunit-manager-boundary",
                 "ros2bridge-xunit",
                 "performance-regression",
-                "foxrun-publish-panel",
+                "terun-publish-panel",
                 "phase179-ros2-regression",
                 "phase181-ros2-regression",
                 "phase184-acceptance-tooling",

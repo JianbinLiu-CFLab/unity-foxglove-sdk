@@ -27,9 +27,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 DuplexMode.Happy);
             using var runtime = CreateRuntime(
                 transport,
-                FoxRunTransportRetirementOwner
+                TerunTransportRetirementOwner
                     .CreateForTests(2),
-                FoxRunTransportDirection.Publish);
+                TerunTransportDirection.Publish);
 
             Assert.False(
                 runtime.TryStart(
@@ -48,9 +48,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
         private static Ros2BridgeRuntime CreateRuntime(
             DuplexTransport transport,
-            FoxRunTransportRetirementOwner owner,
-            FoxRunTransportDirection direction,
-            FoxRunTransportId? providerId = null,
+            TerunTransportRetirementOwner owner,
+            TerunTransportDirection direction,
+            TerunTransportId? providerId = null,
             int reconnectIntervalMs = 20)
             => new Ros2BridgeRuntime(
                 "127.0.0.1",
@@ -61,7 +61,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 () => transport,
                 owner,
                 providerId
-                ?? new FoxRunTransportId(
+                ?? new TerunTransportId(
                     "unity2foxglove.ros2bridge.duplex-publish"),
                 direction,
                 generation: 1,
@@ -91,12 +91,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 payload: new byte[] { 0, 1, 0, 0, 42 },
                 Qos());
 
-        private static FoxRunResolvedQos Qos()
-            => new FoxRunResolvedQos(
-                FoxRunQosProfile.Default,
-                FoxRunQosReliability.Reliable,
-                FoxRunQosDurability.Volatile,
-                FoxRunQosHistory.KeepLast,
+        private static TerunResolvedQos Qos()
+            => new TerunResolvedQos(
+                TerunQosProfile.Default,
+                TerunQosReliability.Reliable,
+                TerunQosDurability.Volatile,
+                TerunQosHistory.KeepLast,
                 depth: 10);
 
         private static void WaitUntil(
@@ -115,16 +115,16 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         /// Reserves the three workers of the previous owner. A worker that misses the join limit on a busy computer
         /// keeps its slot until it ends, so this waits for it.
         /// </summary>
-        private static FoxRunTransportRetirementReservation ReserveAllWorkers(
-            FoxRunTransportRetirementOwner owner,
-            FoxRunTransportId providerId,
+        private static TerunTransportRetirementReservation ReserveAllWorkers(
+            TerunTransportRetirementOwner owner,
+            TerunTransportId providerId,
             string failure)
         {
-            FoxRunTransportRetirementReservation reservation = null;
+            TerunTransportRetirementReservation reservation = null;
             WaitUntil(
                 () => owner.TryReserveExclusive(
                     providerId,
-                    FoxRunTransportDirection.Publish,
+                    TerunTransportDirection.Publish,
                     generation: 2,
                     workerCount: 3,
                     out reservation),

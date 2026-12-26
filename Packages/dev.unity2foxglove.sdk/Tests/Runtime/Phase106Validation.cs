@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.Tests
             var roadmap = ReadRepoText("ROADMAP.md");
             var combined = readme + "\n" + roadmap;
 
-            Check(readme.Contains("does not require ROS for its core WebSocket, MCAP, Replay, or FoxRun workflows", StringComparison.Ordinal)
+            Check(readme.Contains("does not require ROS for its core WebSocket, MCAP, Replay, or Terun workflows", StringComparison.Ordinal)
                   && readme.Contains("dev.unity2foxglove.ros2forunity", StringComparison.Ordinal)
                   && readme.Contains("optional", StringComparison.OrdinalIgnoreCase),
                 "106E-1: README preserves the no-ROS core default while naming the optional ROS2 For Unity facade");

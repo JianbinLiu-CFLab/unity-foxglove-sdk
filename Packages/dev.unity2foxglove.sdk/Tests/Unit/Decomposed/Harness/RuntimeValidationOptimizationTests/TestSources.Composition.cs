@@ -113,20 +113,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var sectionDirectory = Path.Combine(
                 directory,
                 "Decomposed",
-                "Phase184FoxRunProfileAcceptance");
-            var facadePath = Path.Combine(directory, "Phase184FoxRunProfileAcceptance.cs");
+                "Phase184TerunProfileAcceptance");
+            var facadePath = Path.Combine(directory, "Phase184TerunProfileAcceptance.cs");
             var facade = File.ReadAllText(facadePath);
             var mainSections = new[]
             {
-                "Phase184FoxRunProfileAcceptance.Lifecycle.cs",
-                "Phase184FoxRunProfileAcceptance.Context.cs",
+                "Phase184TerunProfileAcceptance.Lifecycle.cs",
+                "Phase184TerunProfileAcceptance.Context.cs",
             };
             var source = facade;
             var insertion = new StringBuilder();
             foreach (var name in mainSections)
             {
                 var section = File.ReadAllText(Path.Combine(sectionDirectory, name));
-                var declaration = "public sealed partial class Phase184FoxRunProfileAcceptance";
+                var declaration = "public sealed partial class Phase184TerunProfileAcceptance";
                 var declarationIndex = FindOrdinalOffset(section, declaration, 0);
                 if (declarationIndex < 0)
                     throw new InvalidDataException("Missing Phase184 acceptance declaration in " + name);

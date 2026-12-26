@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
@@ -27,27 +28,27 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 "SourceGenerators");
             var project = File.ReadAllText(Path.Combine(
                 generatorRoot,
-                "FoxRunBridgeSourceGenerator.csproj"));
+                "TerunBridgeSourceGenerator.csproj"));
             var contribution = File.ReadAllText(Path.Combine(
                 root,
                 "Packages",
                 "dev.unity2foxglove.ros2bridge",
                 "Editor",
-                "FoxRun",
-                "FoxRunBridgeEmitterContribution.cs"));
+                "Terun",
+                "TerunBridgeEmitterContribution.cs"));
             var analyzer = Path.Combine(
                 generatorRoot,
                 "analyzers",
                 "dotnet",
                 "cs",
-                "Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator.dll");
+                "Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll");
 
             Assert.Contains(
-                "FOXRUN_BRIDGE_ANALYZER",
+                "TERUN_BRIDGE_ANALYZER",
                 project,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "<AssemblyName>Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator</AssemblyName>",
+                "<AssemblyName>Unity2Foxglove.Ros2Bridge.TerunSourceGenerator</AssemblyName>",
                 project,
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
@@ -65,7 +66,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 contribution,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "FoxRunBridgeSourceEmitter.EmitBridgeContribution",
+                "TerunBridgeSourceEmitter.EmitBridgeContribution",
                 contribution,
                 StringComparison.Ordinal);
         }
@@ -76,12 +77,13 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
             var parseOptions = new CSharpParseOptions(
                 LanguageVersion.CSharp9);
             const string source = @"
+using Terun;
 using Unity.FoxgloveSDK.Components;
 namespace Demo
 {
     public partial class DefaultPublisher
     {
-        [FoxRun(""/phase186/default"")]
+        [Terun(""/phase186/default"")]
         private int _value;
     }
 }";
@@ -92,7 +94,7 @@ namespace Demo
                 new CSharpCompilationOptions(
                     OutputKind.DynamicallyLinkedLibrary));
             GeneratorDriver driver = CSharpGeneratorDriver.Create(
-                FoxRunAnalyzerTestComposition.CoreAndBridge(),
+                TerunAnalyzerTestComposition.CoreAndBridge(),
                 parseOptions: parseOptions);
             driver = driver.RunGenerators(compilation);
             var run = driver.GetRunResult();
@@ -117,6 +119,7 @@ namespace Demo
             var parseOptions = new CSharpParseOptions(
                 LanguageVersion.CSharp9);
             const string source = @"
+using Terun;
 using Unity.FoxgloveSDK.Components;
 namespace Demo
 {
@@ -129,7 +132,7 @@ namespace Demo
 
     public partial class Publisher
     {
-        [FoxRun(""/phase186/bridge"",
+        [Terun(""/phase186/bridge"",
             PublishTransportIds = new[] { ""unity2foxglove.ros2bridge"" })]
         private State _state = new State();
     }
@@ -141,7 +144,7 @@ namespace Demo
                 new CSharpCompilationOptions(
                     OutputKind.DynamicallyLinkedLibrary));
             GeneratorDriver driver = CSharpGeneratorDriver.Create(
-                FoxRunAnalyzerTestComposition.CoreAndBridge(),
+                TerunAnalyzerTestComposition.CoreAndBridge(),
                 parseOptions: parseOptions);
             var run = driver.RunGenerators(compilation).GetRunResult();
             var generated = run.Results
@@ -155,21 +158,21 @@ namespace Demo
                 diagnostic =>
                     diagnostic.Severity == DiagnosticSeverity.Error));
             Assert.Contains(
-                "Demo_Publisher_FoxRun.g.cs",
+                "Demo_Publisher_Terun.g.cs",
                 generated.Keys);
             Assert.Contains(
-                "__foxRunCaptureSequence_0",
-                generated["Demo_Publisher_FoxRun.g.cs"],
+                "__terunCaptureSequence_0",
+                generated["Demo_Publisher_Terun.g.cs"],
                 StringComparison.Ordinal);
             var bridgeHint =
-                "Demo_Publisher_unity2foxglove_ros2bridge_typed_cdr_FoxRun.g.cs";
+                "Demo_Publisher_unity2foxglove_ros2bridge_typed_cdr_Terun.g.cs";
             Assert.Contains(bridgeHint, generated.Keys);
             Assert.Contains(
-                "__TryBuildFoxRunRos2Cdr_0",
+                "__TryBuildTerunRos2Cdr_0",
                 generated[bridgeHint],
                 StringComparison.Ordinal);
             Assert.Contains(
-                "FoxRunBridgeCustomDtoBudgetPolicy.MaximumBytes",
+                "TerunBridgeCustomDtoBudgetPolicy.MaximumBytes",
                 generated[bridgeHint],
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
@@ -188,12 +191,13 @@ namespace Demo
                 LanguageVersion.CSharp9);
             const string source = @"
 using System.Collections.Generic;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 namespace Demo
 {
     public partial class Publisher
     {
-        [FoxRun(""/phase187/bridge-unsupported"",
+        [Terun(""/phase187/bridge-unsupported"",
             PublishTransportIds = new[] { ""unity2foxglove.ros2bridge"" })]
         private Dictionary<string, int> _values = new Dictionary<string, int>();
     }
@@ -205,7 +209,7 @@ namespace Demo
                 new CSharpCompilationOptions(
                     OutputKind.DynamicallyLinkedLibrary));
             GeneratorDriver driver = CSharpGeneratorDriver.Create(
-                FoxRunAnalyzerTestComposition.CoreAndBridge(),
+                TerunAnalyzerTestComposition.CoreAndBridge(),
                 parseOptions: parseOptions);
             var run = driver.RunGenerators(compilation).GetRunResult();
 
@@ -231,6 +235,7 @@ namespace Demo
             var parseOptions = new CSharpParseOptions(
                 LanguageVersion.CSharp9);
             var source = @"
+using Terun;
 using Unity.FoxgloveSDK.Components;
 namespace Demo
 {
@@ -241,7 +246,7 @@ namespace Demo
 
     public partial class Publisher
     {
-        [FoxRun(""/phase187/bridge-field"",
+        [Terun(""/phase187/bridge-field"",
             PublishTransportIds = new[] { ""unity2foxglove.ros2bridge"" })]
         private State _state = new State();
     }
@@ -253,7 +258,7 @@ namespace Demo
                 new CSharpCompilationOptions(
                     OutputKind.DynamicallyLinkedLibrary));
             GeneratorDriver driver = CSharpGeneratorDriver.Create(
-                FoxRunAnalyzerTestComposition.CoreAndBridge(),
+                TerunAnalyzerTestComposition.CoreAndBridge(),
                 parseOptions: parseOptions);
             var run = driver.RunGenerators(compilation).GetRunResult();
 
@@ -277,7 +282,7 @@ namespace Demo
             return trusted
                 .Split(Path.PathSeparator)
                 .Where(path => !string.IsNullOrWhiteSpace(path))
-                .Concat(new[] { typeof(FoxRunAttribute).Assembly.Location })
+                .Concat(new[] { typeof(TerunAttribute).Assembly.Location })
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .Select(path => MetadataReference.CreateFromFile(path))
                 .ToArray();

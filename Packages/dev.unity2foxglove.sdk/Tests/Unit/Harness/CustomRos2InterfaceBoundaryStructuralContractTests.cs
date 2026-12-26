@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "UNITY_EDITOR",
             "UNITY_EDITOR_WIN",
             "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
-            "UNITY2FOXGLOVE_FOXRUN_CUSTOM_ROS2_INTERFACES",
+            "TERUN_CUSTOM_ROS2_INTERFACES",
         };
 
         private static readonly string[] CustomPlayerSymbols =
@@ -50,26 +50,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "UNITY_5_3_OR_NEWER",
             "UNITY_STANDALONE_WIN",
             "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
-            "UNITY2FOXGLOVE_FOXRUN_CUSTOM_ROS2_INTERFACES",
+            "TERUN_CUSTOM_ROS2_INTERFACES",
         };
 
         [Fact]
         public void DtoModelFallbackAndPackageBoundaryContracts()
         {
-            var shapeTree = ParseTree(AdapterRoot + "/Editor/Native/FoxRun/FoxRunRos2CustomDtoShape.cs");
+            var shapeTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/TerunRos2CustomDtoShape.cs");
             var enumMembers = shapeTree.DescendantNodes().OfType<EnumMemberDeclarationSyntax>()
                 .ToDictionary(m => m.Identifier.ValueText, m => m.EqualsValue?.Value.ToString() ?? string.Empty, StringComparer.Ordinal);
             Assert.Equal("1", enumMembers["PackagedRos2Message"]);
             Assert.Equal("2", enumMembers["CustomDto"]);
 
-            var reflectionBuilder = ParseTree(AdapterRoot + "/Editor/Native/FoxRun/FoxRunReflectionRos2CustomDtoShapeBuilder.cs");
-            var roslynBuilder = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/FoxRunRoslynRos2CustomDtoShapeBuilder.cs");
+            var reflectionBuilder = ParseTree(AdapterRoot + "/Editor/Native/Terun/TerunReflectionRos2CustomDtoShapeBuilder.cs");
+            var roslynBuilder = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/TerunRoslynRos2CustomDtoShapeBuilder.cs");
             Assert.Contains("OrderBy", CollectIdentifiers(reflectionBuilder));
-            Assert.Contains("FoxRunRos2CustomDtoShape", CollectIdentifiers(reflectionBuilder));
+            Assert.Contains("TerunRos2CustomDtoShape", CollectIdentifiers(reflectionBuilder));
             Assert.Contains("OrderBy", CollectIdentifiers(roslynBuilder));
-            Assert.Contains("FoxRunRos2CustomDtoShape", CollectIdentifiers(roslynBuilder));
+            Assert.Contains("TerunRos2CustomDtoShape", CollectIdentifiers(roslynBuilder));
 
-            var identityTree = ParseTree(AdapterRoot + "/Editor/Native/FoxRun/FoxRunRos2CustomIdentity.cs");
+            var identityTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/TerunRos2CustomIdentity.cs");
             var identityIds = CollectIdentifiers(identityTree);
             Assert.Contains("AppendLengthFramed", CollectMethodNames(identityTree));
             Assert.Contains("ToUpperInvariant", identityIds);
@@ -80,12 +80,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "0"
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "12");
 
-            var validatorTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/Shared/Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs");
+            var validatorTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/Shared/Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
             Assert.Contains("InvalidDirectionalTransportId", CollectIdentifiers(validatorTree));
             Assert.Contains("CanEncodingReachWebSocket", CollectIdentifiers(validatorTree));
-            Assert.Contains("FoxRun Encoding applies only to the foxglove.websocket Provider.", CollectStringLiterals(validatorTree));
+            Assert.Contains("Terun Encoding applies only to the foxglove.websocket Provider.", CollectStringLiterals(validatorTree));
 
-            var pipelineTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/FoxRunR2fuAnalyzerPipeline.cs");
+            var pipelineTree = ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/TerunR2fuAnalyzerPipeline.cs");
             var providerConst = pipelineTree.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .FirstOrDefault(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "ProviderId"));
             Assert.NotNull(providerConst);
@@ -97,11 +97,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(pipelineTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "Ros2InputDispatchEmitter.EmitConditionalPartial");
 
-            var r2fuDiagStrings = CollectStringLiterals(ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/FoxRunR2fuDiagnostics.cs"));
+            var r2fuDiagStrings = CollectStringLiterals(ParseTree(AdapterRoot + "/Editor/SourceGenerators/src/TerunR2fuDiagnostics.cs"));
             foreach (var id in new[] { "FOXR2F008", "FOXR2F009", "FOXR2F010", "FOXR2F011", "FOXR2F012", "FOXR2F013" })
                 Assert.Contains(id, r2fuDiagStrings);
 
-            var ifaceIdTree = ParseTree(AdapterRoot + "/Runtime/FoxRunRos2InterfaceIdentity.cs");
+            var ifaceIdTree = ParseTree(AdapterRoot + "/Runtime/TerunRos2InterfaceIdentity.cs");
             var pkgIdField = ifaceIdTree.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .FirstOrDefault(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "UnityPackageId"));
             Assert.NotNull(pkgIdField);
@@ -111,7 +111,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("BuildRosPackageName", ifaceMethods);
             Assert.Contains("TryParseRosPackageRevision", ifaceMethods);
 
-            var writerTree = ParseTree(AdapterRoot + "/Editor/Native/FoxRun/FoxRunRos2InterfacePackageWriter.cs", R2fuEditorSymbols);
+            var writerTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/TerunRos2InterfacePackageWriter.cs", R2fuEditorSymbols);
             var writerStrings = CollectStringLiterals(writerTree);
             Assert.Contains("build", writerStrings);
             Assert.Contains("phase181", writerStrings);
@@ -120,7 +120,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(writerTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "File.Replace");
 
-            var preflightTree = ParseTree(AdapterRoot + "/Editor/Native/FoxRun/FoxRunRos2InterfacePackagePreflight.cs", R2fuEditorSymbols);
+            var preflightTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/TerunRos2InterfacePackagePreflight.cs", R2fuEditorSymbols);
             var preflightComments = preflightTree.DescendantTrivia(descendIntoTrivia: true)
                 .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)
                     || t.IsKind(SyntaxKind.MultiLineCommentTrivia)
@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
             Assert.Contains(preflightComments, c => c.Contains("intentionally does not share", StringComparison.Ordinal));
 
-            var commandTree = ParseTree(AdapterRoot + "/Editor/Native/FoxRun/FoxRunRos2InterfacePackageCommand.cs", R2fuEditorSymbols);
+            var commandTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/TerunRos2InterfacePackageCommand.cs", R2fuEditorSymbols);
             var commandStrings = CollectStringLiterals(commandTree);
             Assert.Contains("--check", commandStrings);
             Assert.Contains("--generate", commandStrings);
@@ -152,9 +152,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(rosPackageName, cmakeCalls["project"]);
             Assert.Contains("rosidl_generate_interfaces", cmakeCalls.Keys);
 
-            var rendererTree = ParseTree(AdapterRoot + "/Editor/Native/FoxRun/FoxRunRos2InterfacePackageRenderer.cs", R2fuEditorSymbols);
+            var rendererTree = ParseTree(AdapterRoot + "/Editor/Native/Terun/TerunRos2InterfacePackageRenderer.cs", R2fuEditorSymbols);
             Assert.Contains(rendererTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "FoxRunRos2InterfaceIdentity.BuildEnvelopeMessageName");
+                inv => inv.Expression.ToString() == "TerunRos2InterfaceIdentity.BuildEnvelopeMessageName");
             var rendererIds = CollectIdentifiers(rendererTree);
             Assert.Contains("CanonicalIdentity", rendererIds);
             Assert.Contains("PayloadIdentity", rendererIds);
@@ -206,11 +206,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(discoveryTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "Client.Resolve");
 
-            var inspectorTree = ParseTree(AdapterRoot + "/Editor/FoxRunRos2CustomTypesupportInspector.cs", R2fuEditorSymbols);
+            var inspectorTree = ParseTree(AdapterRoot + "/Editor/TerunRos2CustomTypesupportInspector.cs", R2fuEditorSymbols);
             var inspectorStrings = CollectStringLiterals(inspectorTree);
             foreach (var label in new[]
             {
-                "Custom FoxRun ROS 2 Interface",
+                "Custom Terun ROS 2 Interface",
                 "Install and Select Matching Typesupport Add-On",
                 "Generate ROS2 Interface Source Package",
                 "Validate ROS2 Interface Source Package",
@@ -253,12 +253,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("PendingAddOnByProject", inspectorIds);
             Assert.DoesNotContain("packages-lock.json", inspectorStrings);
 
-            var drawerTree = ParseTree(AdapterRoot + "/Editor/Native/FoxRunR2fuProviderDrawer.cs", R2fuEditorSymbols);
+            var drawerTree = ParseTree(AdapterRoot + "/Editor/Native/TerunR2fuProviderDrawer.cs", R2fuEditorSymbols);
             var drawerIds = CollectIdentifiers(drawerTree);
             foreach (var id in new[]
             {
-                "IFoxRunTransportProviderDrawer",
-                "FoxRunRos2CustomTypesupportInspector",
+                "ITerunTransportProviderDrawer",
+                "TerunRos2CustomTypesupportInspector",
                 "DrawCustomTypesupportPreflight",
                 "CollectReflectionGenerationModelForTransportProviders",
                 "GeneratesRos2NativeRegistration",
@@ -266,7 +266,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Ros2CustomDtoShape",
                 "PayloadIdentity",
                 "DirectionalPolicyLabel",
-                "FoxRunRos2TransportProvider",
+                "TerunRos2TransportProvider",
                 "PrefabUtility",
                 "RecordPrefabInstancePropertyModifications",
                 "MarkSceneDirty",
@@ -277,20 +277,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(id, drawerIds);
             }
             Assert.Contains(drawerTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "FoxRunTransportProviderDrawerRegistry.Register");
+                inv => inv.Expression.ToString() == "TerunTransportProviderDrawerRegistry.Register");
             Assert.Contains(drawerTree.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.Expression.ToString() == "Undo" && m.Name.Identifier.ValueText == "AddComponent");
             Assert.Contains(drawerTree.DescendantNodes().OfType<IfStatementSyntax>(),
                 s => s.Condition.ToString() == "provider == null");
             Assert.Contains(drawerTree.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "FoxRunR2fuTopicMember.Create");
+                m => m.ToString() == "TerunR2fuTopicMember.Create");
 
-            var codeGenTree = ParseTree(CoreRoot + "/Editor/FoxRun/FoxrunCodeGenerator.cs");
+            var codeGenTree = ParseTree(CoreRoot + "/Editor/Terun/TerunCodeGenerator.cs");
             var snapshot = codeGenTree.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "CollectReflectionGenerationModelForTransportProviders"
                     && m.ParameterList.Parameters.Count == 1);
             var snapshotIds = CollectIdentifiers(snapshot);
-            Assert.Contains("ScanFoxRunMembers", snapshotIds);
+            Assert.Contains("ScanTerunMembers", snapshotIds);
             Assert.Contains("LowerReflectionMembers", snapshotIds);
             Assert.Contains("ValidateGenerationModel", snapshotIds);
             Assert.DoesNotContain("WriteManifestFiles", snapshotIds);
@@ -302,8 +302,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var scanBranch = scanLocal.Initializer.Value as ConditionalExpressionSyntax;
             Assert.NotNull(scanBranch);
             Assert.Equal("requireComplete", scanBranch.Condition.ToString());
-            Assert.True(IsNamedBoolCall(scanBranch.WhenTrue, "ScanFoxRunMembers", "ignoreReflectionTypeLoadExceptions", false));
-            Assert.True(IsNamedBoolCall(scanBranch.WhenFalse, "ScanFoxRunMembers", "ignoreReflectionTypeLoadExceptions", true));
+            Assert.True(IsNamedBoolCall(scanBranch.WhenTrue, "ScanTerunMembers", "ignoreReflectionTypeLoadExceptions", false));
+            Assert.True(IsNamedBoolCall(scanBranch.WhenFalse, "ScanTerunMembers", "ignoreReflectionTypeLoadExceptions", true));
             Assert.Contains(snapshot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => IsNamedBoolCall(inv, "ValidateGenerationModel", "logWarnings", false));
             var validateModel = FindMethod(codeGenTree, "ValidateGenerationModel");
@@ -314,16 +314,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TypedTransportAcceptanceAndBatchSelectionContracts()
         {
-            var hostTree = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/FoxRunRos2CustomNativeTransportHost.cs", R2fuEditorSymbols);
+            var hostTree = ParseTree(AdapterRoot + "/Runtime/Native/Terun/TerunRos2CustomNativeTransportHost.cs", R2fuEditorSymbols);
             var hostMethods = CollectMethodNames(hostTree);
             Assert.Contains("TryAcquireSubscriptionBackend", hostMethods);
             Assert.Contains("TryAcquirePublisherBackend", hostMethods);
             Assert.Contains("ReleaseLease", hostMethods);
             Assert.Contains(CollectStringLiterals(hostTree), s => s.Contains("terun_custom", StringComparison.Ordinal));
 
-            var pubHubApp = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/Decomposed/FoxRunRos2CustomPublisherHub/FoxRunRos2CustomPublisherHub.Application.cs", R2fuEditorSymbols);
-            var pubHubReg = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/Decomposed/FoxRunRos2CustomPublisherHub/FoxRunRos2CustomPublisherHub.Registration.cs", R2fuEditorSymbols);
-            Assert.Contains("IFoxRunRos2CustomPublisherSource", CollectIdentifiers(pubHubApp));
+            var pubHubApp = ParseTree(AdapterRoot + "/Runtime/Native/Terun/Decomposed/TerunRos2CustomPublisherHub/TerunRos2CustomPublisherHub.Application.cs", R2fuEditorSymbols);
+            var pubHubReg = ParseTree(AdapterRoot + "/Runtime/Native/Terun/Decomposed/TerunRos2CustomPublisherHub/TerunRos2CustomPublisherHub.Registration.cs", R2fuEditorSymbols);
+            Assert.Contains("ITerunRos2CustomPublisherSource", CollectIdentifiers(pubHubApp));
             var regText = pubHubReg.ToFullString();
             var resolveQosPos = pubHubReg.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString().EndsWith(".ResolveQos", StringComparison.Ordinal)).SpanStart;
@@ -334,13 +334,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var acquirePos = pubHubReg.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString().EndsWith("TryAcquirePublisherBackend", StringComparison.Ordinal)).SpanStart;
             var beginPos = pubHubReg.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "FoxRunRos2CustomOriginRegistry.BeginPublisher").SpanStart;
+                .First(i => i.Expression.ToString() == "TerunRos2CustomOriginRegistry.BeginPublisher").SpanStart;
             Assert.True(resolveQosPos < resolveTopologyPos && resolveTopologyPos < readinessPos && readinessPos < acquirePos && acquirePos < beginPos);
 
-            var pubBinding = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs", R2fuEditorSymbols);
+            var pubBinding = ParseTree(AdapterRoot + "/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs", R2fuEditorSymbols);
             var pubIds = CollectIdentifiers(pubBinding);
             Assert.Contains("FoxTopicBus", pubIds);
-            Assert.Contains("FoxRunRos2CustomSequenceSource", pubIds);
+            Assert.Contains("TerunRos2CustomSequenceSource", pubIds);
             Assert.Contains("CreateContext", pubIds);
             Assert.Contains(pubBinding.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "_bus.SubscribeResult");
@@ -362,28 +362,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var removePos = removeMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString() == "_backend.RemovePublisher").SpanStart;
             var recoverablePos = removeMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "FoxRunRos2NativeExceptionPolicy.IsRecoverable").SpanStart;
+                .First(i => i.Expression.ToString() == "TerunRos2NativeExceptionPolicy.IsRecoverable").SpanStart;
             Assert.True(removePos < recoverablePos);
 
-            var subBindingApp = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/Decomposed/FoxRunRos2SubscriptionBinding/FoxRunRos2SubscriptionBinding.Application.cs", R2fuEditorSymbols);
-            var subBindingAcc = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/Decomposed/FoxRunRos2SubscriptionBinding/FoxRunRos2SubscriptionBinding.Acceptance.cs", R2fuEditorSymbols);
+            var subBindingApp = ParseTree(AdapterRoot + "/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Application.cs", R2fuEditorSymbols);
+            var subBindingAcc = ParseTree(AdapterRoot + "/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionBinding/TerunRos2SubscriptionBinding.Acceptance.cs", R2fuEditorSymbols);
             Assert.Contains("_dropBeforeApply", CollectIdentifiers(subBindingApp));
             Assert.Contains("SameOriginDropCount", CollectIdentifiers(subBindingAcc));
             Assert.Contains(subBindingApp.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "_slot.TryApplyLatest");
             Assert.Contains(subBindingApp.DescendantNodes().OfType<ReturnStatementSyntax>(),
-                r => r.Expression != null && r.Expression.ToString() == "FoxRunRos2PendingDecision.Drop");
+                r => r.Expression != null && r.Expression.ToString() == "TerunRos2PendingDecision.Drop");
 
-            var mapperMap = ParseTree(AdapterRoot + "/Editor/Native/FoxRun/Decomposed/Ros2CustomDtoMapperEmitter/Ros2CustomDtoMapperEmitter.Mapping.cs", R2fuEditorSymbols);
+            var mapperMap = ParseTree(AdapterRoot + "/Editor/Native/Terun/Decomposed/Ros2CustomDtoMapperEmitter/Ros2CustomDtoMapperEmitter.Mapping.cs", R2fuEditorSymbols);
             var mapperStrings = CollectStringLiterals(mapperMap);
-            Assert.Contains(mapperStrings, s => s.Contains("FoxRunRos2CustomEnvelopeTimestamp.TryFromUnixNanoseconds", StringComparison.Ordinal));
-            Assert.Contains(mapperStrings, s => s.Contains("__FoxRunRos2CustomDisposeEnvelope", StringComparison.Ordinal));
-            var publishEmitter = ParseTree(AdapterRoot + "/Editor/Native/FoxRun/Ros2CustomPublishEmitter.cs", R2fuEditorSymbols);
-            Assert.Contains(CollectStringLiterals(publishEmitter), s => s.Contains("__FoxRunRos2CustomMapDtoToEnvelope", StringComparison.Ordinal));
+            Assert.Contains(mapperStrings, s => s.Contains("TerunRos2CustomEnvelopeTimestamp.TryFromUnixNanoseconds", StringComparison.Ordinal));
+            Assert.Contains(mapperStrings, s => s.Contains("__TerunRos2CustomDisposeEnvelope", StringComparison.Ordinal));
+            var publishEmitter = ParseTree(AdapterRoot + "/Editor/Native/Terun/Ros2CustomPublishEmitter.cs", R2fuEditorSymbols);
+            Assert.Contains(CollectStringLiterals(publishEmitter), s => s.Contains("__TerunRos2CustomMapDtoToEnvelope", StringComparison.Ordinal));
 
-            var logHubTree = ParseTree(CoreRoot + "/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            var logHubPub = ParseTree(CoreRoot + "/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
-            var logHubSel = ParseTree(CoreRoot + "/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/TransportSelection.cs");
+            var logHubTree = ParseTree(CoreRoot + "/Runtime/Components/Terun/FoxgloveLogHub.cs");
+            var logHubPub = ParseTree(CoreRoot + "/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/PublishingAndEncoding.cs");
+            var logHubSel = ParseTree(CoreRoot + "/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/TransportSelection.cs");
             var logHubTypes = CollectTypeNames(logHubTree);
             Assert.Contains("IFoxgloveTopicBusSource", logHubTypes);
             Assert.Contains("IFoxgloveTopicSinkSource", logHubTypes);
@@ -395,13 +395,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && ma.Expression.ToString() == "busSource"
                     && ma.Name.Identifier.ValueText == "FoxgloveLog_PublishToBus");
 
-            var providerTree = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs", R2fuEditorSymbols);
-            Assert.Contains("FoxRunRos2CustomPublisherHub", CollectIdentifiers(providerTree));
-            Assert.Contains("FoxRunRos2SubscriptionHub", CollectIdentifiers(providerTree));
+            var providerTree = ParseTree(AdapterRoot + "/Runtime/Native/Terun/TerunRos2TransportProvider.cs", R2fuEditorSymbols);
+            Assert.Contains("TerunRos2CustomPublisherHub", CollectIdentifiers(providerTree));
+            Assert.Contains("TerunRos2SubscriptionHub", CollectIdentifiers(providerTree));
             Assert.Contains(CollectStringLiterals(providerTree), s => s.Contains("not untyped byte payloads", StringComparison.Ordinal));
 
-            var sampleSrc = AdapterRoot + "/Samples~/FoxRun Custom ROS2 Interface/Phase181FoxRunCustomRos2Interface.cs";
-            var sampleImp = "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/FoxRun Custom ROS2 Interface/Phase181FoxRunCustomRos2Interface.cs";
+            var sampleSrc = AdapterRoot + "/Samples~/Terun Custom ROS2 Interface/Phase181TerunCustomRos2Interface.cs";
+            var sampleImp = "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/Terun Custom ROS2 Interface/Phase181TerunCustomRos2Interface.cs";
             foreach (var rel in new[] { sampleSrc, sampleImp })
             {
                 var tree = ParseTree(rel, CustomEditorSymbols);
@@ -421,7 +421,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("Phase181State", impTypes);
             Assert.Contains("Phase181NestedState", impTypes);
 
-            var accPath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase181FoxRunCustomRos2InterfaceAcceptance.cs";
+            var accPath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase181TerunCustomRos2InterfaceAcceptance.cs";
             var accEditor = ParseTree(accPath, CustomEditorSymbols);
             var accPlayer = ParseTree(accPath, CustomPlayerSymbols);
             var accNoCustom = ParseTree(accPath, new[] { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN" });
@@ -445,7 +445,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var accIds = CollectIdentifiers(accEditor);
             foreach (var id in new[]
             {
-                "FoxRunRos2SubscriptionAcceptanceDiagnostics",
+                "TerunRos2SubscriptionAcceptanceDiagnostics",
                 "GenerateRunToken",
                 "IsCorrelatedInitialPayload",
                 "IsNullEmptyRemotePayload",
@@ -475,7 +475,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(accNoCustom.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Type.ToString() == "Phase181State"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_inputPort")
-                    && f.AttributeLists.SelectMany(al => al.Attributes).Any(a => a.Name.ToString() == "FoxRun"));
+                    && f.AttributeLists.SelectMany(al => al.Attributes).Any(a => a.Name.ToString() == "Terun"));
             Assert.Contains(accNoCustom.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "InputPort"
                     && p.Type.ToString() == "Phase181State"
@@ -510,7 +510,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "sceneMode");
             var builderStrings = CollectStringLiterals(builderTree);
             Assert.Contains("--phase181-custom-ros2-player-auto-quit", builderStrings);
-            Assert.Contains("UNITY2FOXGLOVE_FOXRUN_INTERFACE_DIGEST", builderStrings);
+            Assert.Contains("TERUN_INTERFACE_DIGEST", builderStrings);
 
             var batchProbe = ParseTree("Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase181BatchModeCustomRos2InteropProbe.cs", CustomEditorSymbols);
             var probeIds = CollectIdentifiers(batchProbe);

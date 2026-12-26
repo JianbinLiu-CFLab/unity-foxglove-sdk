@@ -15,17 +15,17 @@ namespace Unity2Foxglove.Ros2Bridge
         IEquatable<Ros2BridgeSessionContract>
     {
         internal Ros2BridgeSessionContract(
-            FoxRunTransportId providerId,
-            FoxRunTransportDirection direction,
+            TerunTransportId providerId,
+            TerunTransportDirection direction,
             string topic,
             string canonicalRosType,
-            FoxRunResolvedQos qos,
+            TerunResolvedQos qos,
             string bindingId,
             ulong contractId,
             ulong generation)
         {
-            if (direction != FoxRunTransportDirection.Publish
-                && direction != FoxRunTransportDirection.Subscribe)
+            if (direction != TerunTransportDirection.Publish
+                && direction != TerunTransportDirection.Subscribe)
             {
                 throw new ArgumentOutOfRangeException(nameof(direction));
             }
@@ -66,15 +66,15 @@ namespace Unity2Foxglove.Ros2Bridge
             Generation = generation;
         }
 
-        internal FoxRunTransportId ProviderId { get; }
+        internal TerunTransportId ProviderId { get; }
 
-        internal FoxRunTransportDirection Direction { get; }
+        internal TerunTransportDirection Direction { get; }
 
         internal string Topic { get; }
 
         internal string CanonicalRosType { get; }
 
-        internal FoxRunResolvedQos Qos { get; }
+        internal TerunResolvedQos Qos { get; }
 
         internal string BindingId { get; }
 

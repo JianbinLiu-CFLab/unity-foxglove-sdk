@@ -59,7 +59,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                 {
                     if (_manager.IsRunning)
                         _manager.StopServer();
-                    InvokeNonPublic(_manager, "EndFoxRunTransportSession");
+                    InvokeNonPublic(_manager, "EndTerunTransportSession");
                     _manager.Runtime?.Dispose();
                 }
             }
@@ -231,74 +231,74 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             SetField(bridgeProvider, "_autoConnect", true);
 
             // 1. Ros2BridgeTransportProvider.TryMap fails closed with a bounded reason on unsupported value.
-            var unsupportedRequest = new FoxRunOrdinaryPayloadRequest(
+            var unsupportedRequest = new TerunOrdinaryPayloadRequest(
                 stablePublisherId: "pub-1",
                 topic: "/plan229b/unsupported",
                 logicalSchemaName: "custom.UnknownType",
                 value: new object(),
                 logTimeNs: 1000UL,
                 sequence: 1UL,
-                deliveryPolicy: FoxRunDeliveryPolicy.ProviderDefault);
+                deliveryPolicy: TerunDeliveryPolicy.ProviderDefault);
             Assert.That(bridgeProvider.TryMap(in unsupportedRequest, out _, out var unsupportedReason), Is.False);
             Assert.That(string.IsNullOrWhiteSpace(unsupportedReason), Is.False);
 
             // 2. Capture Bridge session and verify Session.Publish classifies invalid wire contracts without throwing.
-            _manager.ConfigureFoxRunTransports(
+            _manager.ConfigureTerunTransports(
                 new[] { Ros2BridgeTransportProvider.ProviderId },
                 subscriptionsEnabled: false,
                 subscribeTransportId: string.Empty);
-            Assert.That((bool)InvokeNonPublic(_manager, "BeginFoxRunTransportSessionIfNeeded"), Is.True);
+            Assert.That((bool)InvokeNonPublic(_manager, "BeginTerunTransportSessionIfNeeded"), Is.True);
 
-            var bridgeSession = _manager.ActiveFoxRunTransportSession.PublishTransports
+            var bridgeSession = _manager.ActiveTerunTransportSession.PublishTransports
                 .Single(s => s.Id.Value == Ros2BridgeTransportProvider.ProviderId);
-            var invalidRoute = new FoxRunTransportPublishRoute(
+            var invalidRoute = new TerunTransportPublishRoute(
                 stableMemberId: "pub-1",
                 topic: "/plan229b/invalid_wire",
                 logicalSchemaName: "std_msgs/msg/String",
                 payload: new byte[] { 0xFF },
                 logTimeNs: 2000UL,
                 sequence: 1UL,
-                deliveryPolicy: FoxRunDeliveryPolicy.ProviderDefault,
+                deliveryPolicy: TerunDeliveryPolicy.ProviderDefault,
                 messageEncoding: "cdr",
                 schemaEncoding: "ros2msg");
             var invalidResult = bridgeSession.Publish(in invalidRoute);
             Assert.That(
-                invalidResult.State == FoxRunTransportRouteResultState.Rejected
-                || invalidResult.State == FoxRunTransportRouteResultState.Failed
-                || invalidResult.State == FoxRunTransportRouteResultState.Unavailable,
+                invalidResult.State == TerunTransportRouteResultState.Rejected
+                || invalidResult.State == TerunTransportRouteResultState.Failed
+                || invalidResult.State == TerunTransportRouteResultState.Unavailable,
                 Is.True,
                 "Expected non-throwing rejected/failed/unavailable state, got: " + invalidResult.State);
 
-            InvokeNonPublic(_manager, "EndFoxRunTransportSession");
+            InvokeNonPublic(_manager, "EndTerunTransportSession");
 
             // 3. FoxgloveManager.PublishOrdinaryTransport converts mapping rejection and throwing Publish to results.
             var customProvider = new RejectAndThrowOrdinaryProvider("plan229b.custom.ordinary");
             Assert.That(
-                _manager.RegisterFoxRunTransportProvider(customProvider),
-                Is.EqualTo(FoxRunTransportRegistrationResult.Added));
+                _manager.RegisterTerunTransportProvider(customProvider),
+                Is.EqualTo(TerunTransportRegistrationResult.Added));
             try
             {
-                _manager.ConfigureFoxRunTransports(
+                _manager.ConfigureTerunTransports(
                     new[] { customProvider.Id.Value },
                     subscriptionsEnabled: false,
                     subscribeTransportId: string.Empty);
-                Assert.That((bool)InvokeNonPublic(_manager, "BeginFoxRunTransportSessionIfNeeded"), Is.True);
+                Assert.That((bool)InvokeNonPublic(_manager, "BeginTerunTransportSessionIfNeeded"), Is.True);
 
                 customProvider.RejectMapping = true;
                 var rejected = _manager.PublishOrdinaryTransport(customProvider.Id.Value, in unsupportedRequest);
-                Assert.That(rejected.State, Is.EqualTo(FoxRunTransportRouteResultState.Rejected));
+                Assert.That(rejected.State, Is.EqualTo(TerunTransportRouteResultState.Rejected));
                 Assert.That(rejected.Reason, Does.Contain("injected-mapping-rejection"));
 
                 customProvider.RejectMapping = false;
                 customProvider.ThrowOnPublish = true;
                 var failed = _manager.PublishOrdinaryTransport(customProvider.Id.Value, in unsupportedRequest);
-                Assert.That(failed.State, Is.EqualTo(FoxRunTransportRouteResultState.Failed));
+                Assert.That(failed.State, Is.EqualTo(TerunTransportRouteResultState.Failed));
                 Assert.That(failed.Reason, Does.Contain("injected-publish-exception"));
             }
             finally
             {
-                InvokeNonPublic(_manager, "EndFoxRunTransportSession");
-                _manager.UnregisterFoxRunTransportProvider(customProvider);
+                InvokeNonPublic(_manager, "EndTerunTransportSession");
+                _manager.UnregisterTerunTransportProvider(customProvider);
             }
         }
 
@@ -396,26 +396,26 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             return method.Invoke(null, args);
         }
 
-        private sealed class RejectAndThrowOrdinaryProvider : IFoxRunTransportProvider
+        private sealed class RejectAndThrowOrdinaryProvider : ITerunTransportProvider
         {
-            private readonly FoxRunTransportId _id;
+            private readonly TerunTransportId _id;
 
             internal RejectAndThrowOrdinaryProvider(string id)
             {
-                _id = new FoxRunTransportId(id);
+                _id = new TerunTransportId(id);
             }
 
-            internal FoxRunTransportId Id => _id;
+            internal TerunTransportId Id => _id;
             internal bool RejectMapping { get; set; }
             internal bool ThrowOnPublish { get; set; }
 
-            FoxRunTransportId IFoxRunTransportProvider.Id => _id;
-            FoxRunTransportCapabilities IFoxRunTransportProvider.Capabilities => FoxRunTransportCapabilities.Publish;
-            FoxRunTransportLifecycleState IFoxRunTransportProvider.LifecycleState => FoxRunTransportLifecycleState.Available;
+            TerunTransportId ITerunTransportProvider.Id => _id;
+            TerunTransportCapabilities ITerunTransportProvider.Capabilities => TerunTransportCapabilities.Publish;
+            TerunTransportLifecycleState ITerunTransportProvider.LifecycleState => TerunTransportLifecycleState.Available;
 
-            bool IFoxRunTransportProvider.TryCaptureSession(
+            bool ITerunTransportProvider.TryCaptureSession(
                 ulong generation,
-                out IFoxRunTransportSession session,
+                out ITerunTransportSession session,
                 out string reason)
             {
                 session = new CustomOrdinarySession(this, generation);
@@ -424,8 +424,8 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             }
 
             private sealed class CustomOrdinarySession :
-                IFoxRunTransportSession,
-                IFoxRunOrdinaryPayloadMapper
+                ITerunTransportSession,
+                ITerunOrdinaryPayloadMapper
             {
                 private readonly RejectAndThrowOrdinaryProvider _owner;
                 private readonly ulong _generation;
@@ -436,14 +436,14 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                     _generation = generation;
                 }
 
-                FoxRunTransportId IFoxRunTransportSession.Id => _owner._id;
-                FoxRunTransportCapabilities IFoxRunTransportSession.Capabilities => FoxRunTransportCapabilities.Publish;
-                ulong IFoxRunTransportSession.Generation => _generation;
-                string IFoxRunOrdinaryPayloadMapper.StableMapperId => _owner._id.Value + "/mapper";
+                TerunTransportId ITerunTransportSession.Id => _owner._id;
+                TerunTransportCapabilities ITerunTransportSession.Capabilities => TerunTransportCapabilities.Publish;
+                ulong ITerunTransportSession.Generation => _generation;
+                string ITerunOrdinaryPayloadMapper.StableMapperId => _owner._id.Value + "/mapper";
 
-                bool IFoxRunOrdinaryPayloadMapper.TryMap(
-                    in FoxRunOrdinaryPayloadRequest request,
-                    out FoxRunOrdinaryPayloadContribution contribution,
+                bool ITerunOrdinaryPayloadMapper.TryMap(
+                    in TerunOrdinaryPayloadRequest request,
+                    out TerunOrdinaryPayloadContribution contribution,
                     out string reason)
                 {
                     if (_owner.RejectMapping)
@@ -453,7 +453,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                         return false;
                     }
 
-                    contribution = new FoxRunOrdinaryPayloadContribution(
+                    contribution = new TerunOrdinaryPayloadContribution(
                         "plan229b.Mapped",
                         new byte[] { 1, 2, 3 },
                         "json",
@@ -462,16 +462,16 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                     return true;
                 }
 
-                FoxRunTransportPublishResult IFoxRunTransportSession.Publish(in FoxRunTransportPublishRoute route)
+                TerunTransportPublishResult ITerunTransportSession.Publish(in TerunTransportPublishRoute route)
                 {
                     if (_owner.ThrowOnPublish)
                         throw new InvalidOperationException("injected-publish-exception");
-                    return FoxRunTransportPublishResult.Accepted();
+                    return TerunTransportPublishResult.Accepted();
                 }
 
-                FoxRunTransportSubscribeResult IFoxRunTransportSession.Subscribe(in FoxRunTransportSubscribeRoute route)
+                TerunTransportSubscribeResult ITerunTransportSession.Subscribe(in TerunTransportSubscribeRoute route)
                 {
-                    return FoxRunTransportSubscribeResult.Unavailable("publish-only-test-provider");
+                    return TerunTransportSubscribeResult.Unavailable("publish-only-test-provider");
                 }
 
                 void IDisposable.Dispose()

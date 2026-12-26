@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Deterministic>true</Deterministic>
+    <DebugType>none</DebugType>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <AssemblyName>Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator</AssemblyName>
+    <DefineConstants>$(DefineConstants);TERUN_PROVIDER_ANALYZER;TERUN_R2FU_ANALYZER</DefineConstants>
+    <NoWarn>$(NoWarn);RS2000;RS2008</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\Shared\FoxgloveLogSourceGenerator.cs;src\Shared\Decomposed\FoxgloveLogSourceGenerator\CandidateDiscovery.cs;src\Shared\Decomposed\FoxgloveLogSourceGenerator\MemberExtraction.cs;src\Shared\Decomposed\FoxgloveLogSourceGenerator\GenerationAndDiagnostics.cs;src\Shared\Decomposed\FoxgloveLogSourceGenerator\Services.cs;src\Shared\Decomposed\FoxgloveLogSourceGenerator\Utilities.cs;src\Shared\FoxgloveLogSourceGenerator.Models.cs;src\Shared\TerunCanonicalTypeNormalizer.cs;src\Shared\TerunEmissionTypeNameFormatter.cs;src\Shared\TerunGenerationDescriptorConstants.cs;src\Shared\TerunGenerationModel.cs;src\Shared\Decomposed\TerunGenerationModel\TerunGenerationType.cs;src\Shared\Decomposed\TerunGenerationModel\TerunGenerationMember.cs;src\Shared\TerunGenerationModelValidator.cs;src\Shared\Decomposed\TerunGenerationModelValidator\ValidationRules.cs;src\Shared\Decomposed\TerunGenerationModelValidator\ValidationTopology.cs;src\Shared\TerunProtobufFieldNumber.cs;src\Shared\TerunRoslynGenerationModelLowerer.cs;src\Shared\TerunRoslynTypeShapeBuilder.cs;src\Shared\TerunTypeShape.cs;src\Shared\TerunServiceDtoRules.cs;src\Shared\TerunServiceDtoTypeNames.cs;src\Shared\TerunServiceRoslynTypeHelpers.cs;src\Shared\IdentifierUtils.cs;src\Shared\StringLiteralEmitter.cs;src\Shared\TypeExprEmitter.cs" />
+    <Compile Include="..\Native\Terun\ITerunR2fuEmitterMember.cs;..\Native\Terun\Ros2InputDispatchEmitter.cs;..\Native\Terun\Ros2CustomDtoMapperEmitter.cs;..\Native\Terun\Decomposed\Ros2CustomDtoMapperEmitter\Ros2CustomDtoMapperEmitter.Mapping.cs;..\Native\Terun\Decomposed\Ros2CustomDtoMapperEmitter\Ros2CustomDtoMapperEmitter.RosPayload.cs;..\Native\Terun\Decomposed\Ros2CustomDtoMapperEmitter\Ros2CustomDtoMapperEmitter.Equality.cs;..\Native\Terun\Decomposed\Ros2CustomDtoMapperEmitter\Ros2CustomDtoMapperEmitter.Utilities.cs;..\Native\Terun\Ros2CustomPublishEmitter.cs;..\Native\Terun\TerunRos2MessageShape.cs;..\Native\Terun\TerunRos2CustomDtoShape.cs;..\Native\Terun\TerunRos2CustomNamingPolicy.cs;..\Native\Terun\TerunRos2CustomIdentity.cs;src\TerunR2fuAnalyzerPipeline.cs;src\TerunR2fuAnalyzerUtilities.cs;src\TerunR2fuDiagnostics.cs;src\TerunRoslynRos2MessageShapeBuilder.cs;src\TerunRoslynRos2CustomDtoShapeBuilder.cs"
+             LinkBase="R2fuSourceGenerators" />
+    <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />
+    <AdditionalFiles Include="AnalyzerReleases.Unshipped.md" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.2.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="3.3.4" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

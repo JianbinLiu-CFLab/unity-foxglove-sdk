@@ -76,7 +76,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
                     new JObject
                     {
                         ["name"] = packageName,
-                        ["unity2foxgloveFoxRunCustomTypesupportAddOn"] = valid,
+                        ["unity2foxgloveTerunCustomTypesupportAddOn"] = valid,
                         ["dependencies"] = new JObject
                         {
                             ["dev.unity2foxglove.ros2forunity"] = "0.1.0-preview.1",

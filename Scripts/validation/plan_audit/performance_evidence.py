@@ -20,7 +20,7 @@ OUTPUT = audit_lib.BUILD_ROOT / TOPIC
 PLAN = audit_lib.ROOT / "Plan" / "199_PHASE199_PERFORMANCE_EVIDENCE_AND_CI_PLAN.md"
 WORKFLOW = audit_lib.ROOT / ".github" / "workflows" / "performance.yml"
 THRESHOLDS = audit_lib.ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Performance" / "performance-thresholds.ci.json"
-GUIDE = audit_lib.ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Documentation~" / "en" / "07_FoxRun_Zero_Code_Publishing.md"
+GUIDE = audit_lib.ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Documentation~" / "en" / "07_Terun_Zero_Code_Publishing.md"
 RESEARCH = audit_lib.ROOT / "docs" / "research-shared-emitter-architecture.md"
 
 
@@ -148,18 +148,18 @@ def _threshold_check() -> audit_lib.Check:
         if not isinstance(full_large, dict):
             raise TypeError("full LargePayloadFanout threshold record must be an object")
         required_scenarios = {
-            "FoxRunStreamIngest",
-            "FoxRunPublishPayload",
+            "TerunStreamIngest",
+            "TerunPublishPayload",
             "WsSendQueueLargeFrame",
             "LargePayloadFanout",
-            "FoxRunStreamIngest.Default",
-            "FoxRunStreamIngest.Unbounded",
-            "FoxRunPublishPayload.Json.1",
-            "FoxRunPublishPayload.Json.4",
-            "FoxRunPublishPayload.Protobuf.1",
-            "FoxRunPublishPayload.Protobuf.4",
-            "FoxRunPublishPayload.MessagePack.1",
-            "FoxRunPublishPayload.MessagePack.4",
+            "TerunStreamIngest.Default",
+            "TerunStreamIngest.Unbounded",
+            "TerunPublishPayload.Json.1",
+            "TerunPublishPayload.Json.4",
+            "TerunPublishPayload.Protobuf.1",
+            "TerunPublishPayload.Protobuf.4",
+            "TerunPublishPayload.MessagePack.1",
+            "TerunPublishPayload.MessagePack.4",
             "LargePayloadFanout.WebSocket.1",
             "LargePayloadFanout.WebSocket.4",
             "LargePayloadFanout.Mcap",
@@ -245,7 +245,7 @@ def _workflow_contract(text: str) -> bool:
         "workflow_dispatch:",
         "pull_request:",
         "Packages/dev.unity2foxglove.sdk/Runtime/Transport/**",
-        "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/**",
+        "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/**",
         "Packages/dev.unity2foxglove.sdk/Runtime/Core/**",
         "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/**",
         "Packages/dev.unity2foxglove.sdk/Runtime/Protocol/**",
@@ -342,7 +342,7 @@ def _docs_check() -> audit_lib.Check:
     research_ok = all(token in research for token in ("LargePayloadFanout", expected_mb, expected_gen2, "gen2", "backpressure")) and 1300 <= observed_gen2 <= 1400
     detail = f"guide={guide_ok}; research={research_ok}; observed_mb={expected_mb}; observed_gen2={expected_gen2}"
     evidence.write_text(detail + "\n", encoding="utf-8")
-    return _check("199-DOCS", "Plan/199... § 5 documentation", "auto", "PASS" if guide_ok and research_ok else "FAIL", "read FoxRun guide and shared-emitter research note", evidence, detail)
+    return _check("199-DOCS", "Plan/199... § 5 documentation", "auto", "PASS" if guide_ok and research_ok else "FAIL", "read Terun guide and shared-emitter research note", evidence, detail)
 
 
 def _tests_check() -> audit_lib.Check:

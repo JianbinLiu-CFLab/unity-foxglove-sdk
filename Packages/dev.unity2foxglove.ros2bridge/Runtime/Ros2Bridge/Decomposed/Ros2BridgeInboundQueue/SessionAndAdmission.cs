@@ -42,7 +42,7 @@ namespace Unity2Foxglove.Ros2Bridge
             {
                 if (contract.Direction
                     != Unity.FoxgloveSDK.Components
-                        .FoxRunTransportDirection.Subscribe)
+                        .TerunTransportDirection.Subscribe)
                 {
                     throw new ArgumentException(
                         "The inbound queue accepts subscription contracts only.",
@@ -102,7 +102,7 @@ namespace Unity2Foxglove.Ros2Bridge
             }
             if (contract.Direction
                 != Unity.FoxgloveSDK.Components
-                    .FoxRunTransportDirection.Subscribe)
+                    .TerunTransportDirection.Subscribe)
             {
                 reason = "The inbound queue accepts subscription contracts only.";
                 return false;

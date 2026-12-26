@@ -104,11 +104,11 @@ namespace Unity.FoxgloveSDK.Tests
 
             var testLog = ReadRepoFile(SamplesRoot + "/FullDemoVisualization/Scripts/TestLog.cs");
             Check(!testLog.Contains("public Vector3 position;", StringComparison.Ordinal),
-                "134-23-F14: Full demo FoxRun telemetry fields stay private");
+                "134-23-F14: Full demo Terun telemetry fields stay private");
 
-            var triggerSmoke = ReadRepoFile(SamplesRoot + "/FullDemoVisualization/Scripts/FoxRunTriggerTelemetrySmoke.cs");
-            Check(!triggerSmoke.Contains("Debug.Log($\"[FoxRunTriggerSmoke]", StringComparison.Ordinal),
-                "134-23-F15: FoxRun trigger sample logs are editor/development-only");
+            var triggerSmoke = ReadRepoFile(SamplesRoot + "/FullDemoVisualization/Scripts/TerunTriggerTelemetrySmoke.cs");
+            Check(!triggerSmoke.Contains("Debug.Log($\"[TerunTriggerSmoke]", StringComparison.Ordinal),
+                "134-23-F15: Terun trigger sample logs are editor/development-only");
         }
 
         private static void VerifySampleDeclaration(

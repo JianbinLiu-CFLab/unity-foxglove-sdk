@@ -152,11 +152,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CreateSchemaEvidence(string evidenceRoot)
         {
-            WriteEvidenceFile(evidenceRoot, "FoxRun", "foxrun.manifest.json", "{}");
-            WriteEvidenceFile(evidenceRoot, "FoxRun", "foxrun.manifest.hash", "foxrun-hash");
-            WriteEvidenceFile(evidenceRoot, "FoxRun", "foxrun.manifest.report.json", "{}");
-            WriteEvidenceFile(evidenceRoot, "FoxRun", "FoxRunSchemaInfo.g.cs", "// generated");
-            WriteEvidenceFile(evidenceRoot, "FoxRun", "foxrun.generation-descriptor.json", "{}");
+            WriteEvidenceFile(evidenceRoot, "Terun", "terun.manifest.json", "{}");
+            WriteEvidenceFile(evidenceRoot, "Terun", "terun.manifest.hash", "terun-hash");
+            WriteEvidenceFile(evidenceRoot, "Terun", "terun.manifest.report.json", "{}");
+            WriteEvidenceFile(evidenceRoot, "Terun", "TerunSchemaInfo.g.cs", "// generated");
+            WriteEvidenceFile(evidenceRoot, "Terun", "terun.generation-descriptor.json", "{}");
             WriteEvidenceFile(evidenceRoot, "Unity2Foxglove", "unity2foxglove.schema-manifest.json", "{}");
             WriteEvidenceFile(evidenceRoot, "Unity2Foxglove", "unity2foxglove.schema-manifest.hash", "sdk-hash");
             WriteEvidenceFile(evidenceRoot, "Unity2Foxglove", "unity2foxglove.schema-manifest.report.json", "{}");

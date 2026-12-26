@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var cleanupSteps = Assert.Single(serverRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "CreateStartupCleanupSteps");
             Assert.Contains(cleanupSteps.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "CleanupPendingRecordingSidecar");
 
-            var schemaInfoRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
+            var schemaInfoRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
             Assert.Contains(
                 schemaInfoRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "value.ToString"
@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && IsStringLiteral(i.ArgumentList.Arguments[0].Expression, "G9")
                      && i.ArgumentList.Arguments[1].ToString() == "CultureInfo.InvariantCulture");
 
-            AssertManifestTempAndReplace("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs");
+            AssertManifestTempAndReplace("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs");
             AssertManifestTempAndReplace("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs");
 
             var recRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
@@ -65,7 +65,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && i.ArgumentList.Arguments[0].Expression.ToString() == "_parameters"
                      && i.ArgumentList.Arguments[1].Expression.IsKind(SyntaxKind.NullLiteralExpression));
 
-            var overlayRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveDebugOverlay.cs");
+            var overlayRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveDebugOverlay.cs");
             foreach (var name in new[] { "Publish", "PublishValue" })
             {
                 var method = Assert.Single(overlayRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == name);
@@ -109,7 +109,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 settingsRoot.DescendantNodes().OfType<UsingStatementSyntax>(),
                 u => u.Declaration?.Variables.Any(v => v.Identifier.ValueText == "serialized" && v.Initializer?.Value is ObjectCreationExpressionSyntax oc && oc.Type.ToString() == "SerializedObject" && oc.ArgumentList.Arguments.Count == 1 && oc.ArgumentList.Arguments[0].ToString() == "manager") == true);
 
-            var hookRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs");
+            var hookRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
             Assert.Contains(hookRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Unity2FoxgloveSchemaEvidenceSettings.SyncOpenSceneManagers");
             Assert.Contains(
                 hookRoot.DescendantNodes().OfType<CatchClauseSyntax>(),
@@ -118,8 +118,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && c.Block.DescendantNodes().OfType<LiteralExpressionSyntax>()
                          .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText.Contains("Failed to refresh canonical manifest before Play Mode", StringComparison.Ordinal)));
 
-            var buildRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
-            var buildClass = Assert.Single(buildRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "FoxrunBuildPreprocess");
+            var buildRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
+            var buildClass = Assert.Single(buildRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "TerunBuildPreprocess");
             Assert.Contains(buildClass.BaseList.Types, t => t.Type.ToString() == "IProcessSceneWithReport");
             Assert.Contains(
                 buildClass.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -131,8 +131,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var literal in new[]
             {
                 "Replay Identity Preflight",
-                "Recorded FoxRun Hash: ",
-                "Current FoxRun Hash: ",
+                "Recorded Terun Hash: ",
+                "Current Terun Hash: ",
                 "Match",
                 "Mismatch",
                 "Missing Evidence",
@@ -146,7 +146,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 AssertHasStringLiteral(drawerRoot, literal);
             }
-            Assert.Contains(drawerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Unity2FoxgloveSchemaEvidencePaths.ResolveFoxRunOutputDirectory");
+            Assert.Contains(drawerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Unity2FoxgloveSchemaEvidencePaths.ResolveTerunOutputDirectory");
             Assert.Contains(drawerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "EditorUtility.RevealInFinder");
             Assert.Contains(drawerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "Unity2FoxgloveSchemaManifestGenerator.GenerateArtifacts");
             Assert.Contains(drawerRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>(), a => a.Left.ToString() == "EditorGUIUtility.systemCopyBuffer");
@@ -161,7 +161,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase92ManagerBridgeProviderAndInspectorContracts()
         {
-            var managerProvidersRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+            var managerProvidersRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var pubBaseRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
             Assert.Contains(pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "ShouldPrepareOrdinaryTransportPayload");
             Assert.Contains(pubBaseRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PublishOrdinaryTransport");
@@ -169,7 +169,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(managerProvidersRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PublishOrdinaryTransports");
             var routeCreation = Assert.Single(
                 managerProvidersRoot.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                oc => oc.Type.ToString() == "FoxRunTransportPublishRoute");
+                oc => oc.Type.ToString() == "TerunTransportPublishRoute");
             var routeArgs = routeCreation.ArgumentList.Arguments.Select(a => a.Expression.ToString()).ToArray();
             Assert.Contains("request.DeliveryPolicy", routeArgs);
             Assert.Contains("contribution.MessageEncoding", routeArgs);
@@ -177,7 +177,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var providerRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             var providerClass = Assert.Single(providerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "Ros2BridgeTransportProvider");
-            Assert.Contains(providerClass.BaseList.Types, t => t.Type.ToString() == "IFoxRunOrdinaryPayloadMapper");
+            Assert.Contains(providerClass.BaseList.Types, t => t.Type.ToString() == "ITerunOrdinaryPayloadMapper");
             Assert.Contains(providerClass.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "TryMapOrdinary");
             Assert.Contains(providerClass.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "FoxgloveRos2MsgSchemaCatalog.TryGet");
 
@@ -229,7 +229,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "DrawGlobalEncodingProperty"
                      && i.ArgumentList.Arguments.Count >= 1
                      && IsStringLiteral(i.ArgumentList.Arguments[0].Expression, "_defaultPublisherEncoding"));
-            Assert.Contains(publishDataRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "FoxRunTransportProviderDrawerRegistry.Capture");
+            Assert.Contains(publishDataRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "TerunTransportProviderDrawerRegistry.Capture");
 
             var pubBaseEditorRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxglovePublisherBaseEditor.cs");
             Assert.Contains(pubBaseEditorRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "PublisherEncodingEditorLabels.DrawPublisherOverride");
@@ -261,11 +261,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(providerClass.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(), oc => oc.Type.ToString() == "Ros2BridgeRuntime");
             Assert.Contains(providerClass.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "TryMap");
 
-            var managerProvidersRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+            var managerProvidersRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             Assert.Contains(managerProvidersRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "PublishOrdinaryTransport");
             var demandProp = Assert.Single(managerProvidersRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>(), p => p.Identifier.ValueText == "HasOrdinaryTransportDemand");
-            Assert.Contains(demandProp.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "_activeFoxRunTransportSession");
-            Assert.Contains(demandProp.DescendantNodes().OfType<BinaryExpressionSyntax>(), b => b.IsKind(SyntaxKind.IsExpression) && b.Right.ToString() == "IFoxRunOrdinaryPayloadMapper");
+            Assert.Contains(demandProp.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "_activeTerunTransportSession");
+            Assert.Contains(demandProp.DescendantNodes().OfType<BinaryExpressionSyntax>(), b => b.IsKind(SyntaxKind.IsExpression) && b.Right.ToString() == "ITerunOrdinaryPayloadMapper");
             Assert.DoesNotContain(demandProp.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "IsRunning");
 
             var pubBaseRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
@@ -283,7 +283,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var publishDataRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
             AssertHasStringLiteral(publishDataRoot, "Publish Destinations");
-            Assert.Contains(publishDataRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>(), ma => ma.Expression.ToString() == "FoxRunTransportProviderDrawerRegistry");
+            Assert.Contains(publishDataRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>(), ma => ma.Expression.ToString() == "TerunTransportProviderDrawerRegistry");
 
             var bridgeDrawerRoot = ParseP3DCSharp("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
             AssertHasStringLiteral(bridgeDrawerRoot, "ROS 2 Bridge");

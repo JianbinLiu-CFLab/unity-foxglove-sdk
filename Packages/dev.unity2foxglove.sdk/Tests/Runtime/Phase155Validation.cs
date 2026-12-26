@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 155 validation for additive FoxRun multi-sink fanout.
+// Purpose: Phase 155 validation for additive Terun multi-sink fanout.
 
 using System;
 using System.IO;

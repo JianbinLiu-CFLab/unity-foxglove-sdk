@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Hardens FoxRun generation-model equivalence after Phase 115E.
+// Purpose: Hardens Terun generation-model equivalence after Phase 115E.
 
 using System;
 using System.Collections.Generic;
@@ -13,6 +13,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
@@ -24,7 +25,7 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static partial class Phase115FValidation
     {
-        private const string FixtureRelativePath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/FoxRunGenerationModelFixture.cs";
+        private const string FixtureRelativePath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture.cs";
 
         private static int _passed;
         private static readonly Lazy<MetadataReference[]> CachedReferences = new Lazy<MetadataReference[]>(CreateReferences);
@@ -35,7 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
         public static void Validate()
         {
             Console.WriteLine();
-            Console.WriteLine("=== Phase 115F: FoxRun Generation Model Hardening ===");
+            Console.WriteLine("=== Phase 115F: Terun Generation Model Hardening ===");
             _passed = 0;
 
             VerifyTypeIdentityContract();
@@ -52,7 +53,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTypeIdentityContract()
         {
-            var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
+            var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
             Check(!model.Contains("RawTypeName,\r\n                Topic", StringComparison.Ordinal)
                   && !model.Contains("RawTypeName,\n                Topic", StringComparison.Ordinal),
                 "115F-A3: ToTopicMember uses emission type, not raw observed type");
@@ -60,22 +61,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReaderAndRoundTripCoverage()
         {
-            Check(File.Exists(RepoPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunGenerationDescriptorJsonReader.cs")),
+            Check(File.Exists(RepoPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunGenerationDescriptorJsonReader.cs")),
                 "115F-B1: descriptor JSON reader is test-owned");
-            var json = FoxRunGenerationDescriptorJsonWriter.Write(
-                new FoxRunGenerationModel(Array.Empty<FoxRunGenerationType>()));
-            var parsed = FoxRunGenerationDescriptorJsonReader.Read(json);
-            Check(parsed.Types.Count == 0 && FoxRunGenerationDescriptorJsonWriter.Write(parsed) == json,
+            var json = TerunGenerationDescriptorJsonWriter.Write(
+                new TerunGenerationModel(Array.Empty<TerunGenerationType>()));
+            var parsed = TerunGenerationDescriptorJsonReader.Read(json);
+            Check(parsed.Types.Count == 0 && TerunGenerationDescriptorJsonWriter.Write(parsed) == json,
                 "115F-B3: descriptor writer-reader round-trip works without self-referential source text");
         }
 
         private static void VerifyDescriptorReaderRoundTripBehavior()
         {
-            var original = new FoxRunGenerationModel(new[]
+            var original = new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType("Demo", "HardTypes", new[]
+                new TerunGenerationType("Demo", "HardTypes", new[]
                 {
-                    new FoxRunGenerationMember(
+                    new TerunGenerationMember(
                         "Demo",
                         "HardTypes",
                         "_list",
@@ -89,24 +90,24 @@ namespace Unity.FoxgloveSDK.Tests
                         "/debug/list",
                         10f,
                         string.Empty,
-                        (int)FoxRunPolicy.FixedRate,
+                        (int)TerunPolicy.FixedRate,
                          0f,
                          "Roslyn",
                          7,
-                         "FOXRUN_FIXTURE_EXTRA",
-                         typeShape: FoxRunTypeShape.Collection(
-                             FoxRunCollectionKind.List,
-                             FoxRunTypeShape.Canonical("float32")))
+                         "TERUN_FIXTURE_EXTRA",
+                         typeShape: TerunTypeShape.Collection(
+                             TerunCollectionKind.List,
+                             TerunTypeShape.Canonical("float32")))
                  })
              });
 
-            var json = FoxRunGenerationDescriptorJsonWriter.Write(original);
-            var parsed = FoxRunGenerationDescriptorJsonReader.Read(json);
-            var comparison = FoxRunGenerationDescriptorComparer.Compare(original, parsed);
+            var json = TerunGenerationDescriptorJsonWriter.Write(original);
+            var parsed = TerunGenerationDescriptorJsonReader.Read(json);
+            var comparison = TerunGenerationDescriptorComparer.Compare(original, parsed);
 
             Check(comparison.IsSemanticEqual && comparison.ProvenanceDifferences.Count == 0,
                 "115F-B4: writer -> JSON -> reader -> model round-trip preserves compared fields");
-            Check(FoxRunGenerationDescriptorJsonWriter.Write(parsed) == json,
+            Check(TerunGenerationDescriptorJsonWriter.Write(parsed) == json,
                 "115F-B5: descriptor reader round-trip preserves deterministic JSON bytes");
         }
 
@@ -115,14 +116,14 @@ namespace Unity.FoxgloveSDK.Tests
             const string json = "{\"descriptorVersion\":1,\"generatorVersion\":\"1.0.0\",\"types\":[{\"namespace\":\"Demo\",\"className\":\"Legacy\",\"members\":[{\"memberName\":\"_value\",\"memberKind\":\"field\",\"rawTypeName\":\"System.Single\",\"emissionTypeName\":\"float\",\"canonicalType\":\"float32\",\"topic\":\"/legacy\",\"encoding\":\"json\"}]}]}";
             try
             {
-                FoxRunGenerationDescriptorJsonReader.Read(json);
+                TerunGenerationDescriptorJsonReader.Read(json);
                 Check(false, "115F-B6: incompatible legacy descriptors fail closed instead of inventing current directional defaults");
             }
             catch (InvalidOperationException exception)
             {
                 Check(
                      exception.Message.Contains(
-                         "Unsupported FoxRun generation descriptor version pair: 1/1.0.0.",
+                         "Unsupported Terun generation descriptor version pair: 1/1.0.0.",
                          StringComparison.Ordinal),
                     "115F-B6: incompatible legacy descriptors fail closed instead of inventing current directional defaults");
             }
@@ -130,11 +131,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySupportedListDiagnostics()
         {
-            var model = new FoxRunGenerationModel(new[]
+            var model = new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType("Demo", "ListDiagnostics", new[]
+                new TerunGenerationType("Demo", "ListDiagnostics", new[]
                 {
-                    new FoxRunGenerationMember(
+                    new TerunGenerationMember(
                         "Demo",
                         "ListDiagnostics",
                         "_list",
@@ -147,12 +148,12 @@ namespace Unity.FoxgloveSDK.Tests
                         "/debug/list",
                         10f,
                         string.Empty,
-                        (int)FoxRunPolicy.FixedRate,
+                        (int)TerunPolicy.FixedRate,
                         0f,
                         "Reflection",
                         1,
                         string.Empty),
-                    new FoxRunGenerationMember(
+                    new TerunGenerationMember(
                         "Demo",
                         "ListDiagnostics",
                         "_dict",
@@ -165,12 +166,12 @@ namespace Unity.FoxgloveSDK.Tests
                         "/debug/dict",
                         10f,
                         string.Empty,
-                        (int)FoxRunPolicy.FixedRate,
+                        (int)TerunPolicy.FixedRate,
                         0f,
                         "Reflection",
                         2,
                         string.Empty),
-                    new FoxRunGenerationMember(
+                    new TerunGenerationMember(
                         "Demo",
                         "ListDiagnostics",
                         "_nullable",
@@ -183,7 +184,7 @@ namespace Unity.FoxgloveSDK.Tests
                         "/debug/nullable",
                         10f,
                         string.Empty,
-                        (int)FoxRunPolicy.FixedRate,
+                        (int)TerunPolicy.FixedRate,
                         0f,
                         "Reflection",
                         3,
@@ -191,21 +192,21 @@ namespace Unity.FoxgloveSDK.Tests
                 })
             });
 
-            var diagnostics = FoxRunGenerationModelValidator.Validate(model);
-            Check(!diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN007" && diagnostic.MemberName == "_list"),
+            var diagnostics = TerunGenerationModelValidator.Validate(model);
+            Check(!diagnostics.Any(diagnostic => diagnostic.Id == "TERUN007" && diagnostic.MemberName == "_list"),
                 "115F-B6: supported List<T> array-like members do not emit generic safety warnings");
-            Check(diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN007" && diagnostic.MemberName == "_dict"),
+            Check(diagnostics.Any(diagnostic => diagnostic.Id == "TERUN007" && diagnostic.MemberName == "_dict"),
                 "115F-B7: unsupported generic members still emit generic safety warnings");
-            Check(!diagnostics.Any(diagnostic => diagnostic.Id == "FOXRUN007" && diagnostic.MemberName == "_nullable"),
+            Check(!diagnostics.Any(diagnostic => diagnostic.Id == "TERUN007" && diagnostic.MemberName == "_nullable"),
                 "115F-B8: supported Nullable<T> value members do not emit generic safety warnings");
         }
 
         private static void VerifyReaderMediatedCrossHostEquivalence()
         {
             var roslynJson = ExtractDescriptorJsonFromRoslyn();
-            var roslynModel = FoxRunGenerationDescriptorJsonReader.Read(roslynJson);
+            var roslynModel = TerunGenerationDescriptorJsonReader.Read(roslynJson);
             var reflectionModel = BuildReflectionModelFromFixtureAssembly();
-            var comparison = FoxRunGenerationDescriptorComparer.Compare(roslynModel, reflectionModel);
+            var comparison = TerunGenerationDescriptorComparer.Compare(roslynModel, reflectionModel);
 
             Check(comparison.IsSemanticEqual,
                 "115F-C6: Roslyn descriptor JSON parses to a model semantically equal to reflection model",
@@ -223,9 +224,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && ContainsTopicWithEmission(reflectionModel, "/debug/vector", "UnityEngine.Vector3"),
                 "115F-C10: Unity vector emission type matches across Roslyn and reflection hosts");
 
-            var reflectionType = reflectionModel.Types.Single(type => type.ClassName == "FoxRunGenerationModelFixture");
+            var reflectionType = reflectionModel.Types.Single(type => type.ClassName == "TerunGenerationModelFixture");
             var reflectionCoreSource = FoxgloveSourceEmitter.EmitClass(reflectionType);
-            var roslynCoreSource = ExtractFoxRunSourceFromRoslyn();
+            var roslynCoreSource = ExtractTerunSourceFromRoslyn();
             Check(NormalizeNewlines(reflectionCoreSource).TrimEnd() == NormalizeNewlines(roslynCoreSource).TrimEnd(),
                 "115F-C11: build-time model emission matches Roslyn model emission byte-for-byte");
         }
@@ -237,7 +238,7 @@ namespace Unity.FoxgloveSDK.Tests
                 generator,
                 @"\s+",
                 string.Empty);
-            Check(Count(compactGenerator, "FoxRunRoslynGenerationModelLowerer.Lower(") == 1,
+            Check(Count(compactGenerator, "TerunRoslynGenerationModelLowerer.Lower(") == 1,
                 "115F-D1: Roslyn source generator lowers once for descriptor and source emission");
 
             var emitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs");
@@ -246,11 +247,11 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!emitter.Contains("RawObservedTypeName", StringComparison.Ordinal),
                 "115F-D4: emitter does not consume raw observed type names");
 
-            var buildTime = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-            Check(Count(buildTime, "FoxRunReflectionGenerationModelLowerer.Lower") <= 1,
+            var buildTime = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
+            Check(Count(buildTime, "TerunReflectionGenerationModelLowerer.Lower") <= 1,
                 "115F-D5: build-time generator has a single reflection lowering site");
 
-            var roslynSource = ExtractFoxRunSourceFromRoslyn();
+            var roslynSource = ExtractTerunSourceFromRoslyn();
             Check(!roslynSource.Contains("new {", StringComparison.Ordinal)
                   && roslynSource.Contains("new Dictionary<string, object>", StringComparison.Ordinal),
                 "115F-D6: generated JSON payloads avoid anonymous types for IL2CPP-safe serialization");
@@ -265,10 +266,10 @@ namespace Unity.FoxgloveSDK.Tests
             {
                 var checkedIn = File.ReadAllBytes(dllPath);
                 var sourceGenerated = RunRoslynGenerator();
-                var checkedInGenerated = RunGenerator(LoadGeneratorFromDll(dllPath), "FoxRunGenerationModelFixtureCheckedInDll115F");
-                Check(GeneratedSourceText(sourceGenerated, "FoxRunGeneratedDescriptorInfo.g.cs")
-                      == GeneratedSourceText(checkedInGenerated, "FoxRunGeneratedDescriptorInfo.g.cs")
-                      && GeneratedFoxRunSource(sourceGenerated) == GeneratedFoxRunSource(checkedInGenerated),
+                var checkedInGenerated = RunGenerator(LoadGeneratorFromDll(dllPath), "TerunGenerationModelFixtureCheckedInDll115F");
+                Check(GeneratedSourceText(sourceGenerated, "TerunGeneratedDescriptorInfo.g.cs")
+                      == GeneratedSourceText(checkedInGenerated, "TerunGeneratedDescriptorInfo.g.cs")
+                      && GeneratedTerunSource(sourceGenerated) == GeneratedTerunSource(checkedInGenerated),
                     "115F-E2: checked-in analyzer DLL matches source generator semantics");
 
                 Check(BytesContainText(checkedIn, "EmissionTypeName") && BytesContainText(checkedIn, "RawObservedTypeName"),

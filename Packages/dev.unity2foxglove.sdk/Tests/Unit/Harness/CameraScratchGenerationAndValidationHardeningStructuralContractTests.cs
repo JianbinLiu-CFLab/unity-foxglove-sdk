@@ -18,7 +18,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
-    /// Verifies structural contracts for camera capture scratch reuse, FoxRun generation
+    /// Verifies structural contracts for camera capture scratch reuse, Terun generation
     /// writers, transform pose caching, sensor assembly metadata, and validation hardening.
     /// </summary>
     public sealed class CameraScratchGenerationAndValidationHardeningStructuralContractTests
@@ -177,31 +177,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// length-first streaming equality writes, and schema-info indentation and string builders.
         /// </summary>
         [Fact]
-        public void FoxRunGenerationWritersStreamCompareAndReuseTypeLists()
+        public void TerunGenerationWritersStreamCompareAndReuseTypeLists()
         {
-            var hookRoot = ParseTree(CoreRoot + "/Editor/FoxRun/FoxrunManifestPlayModeHook.cs");
+            var hookRoot = ParseTree(CoreRoot + "/Editor/Terun/TerunManifestPlayModeHook.cs");
             var onPlayState = FindMethod(hookRoot, "OnPlayModeStateChanged");
             var refreshVar = onPlayState.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .First(v => v.Identifier.ValueText == "refresh"
                     && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "FoxrunCodeGenerator.GenerateManifestFilesOnlyWithResult()");
+                    && v.Initializer.Value.ToString() == "TerunCodeGenerator.GenerateManifestFilesOnlyWithResult()");
             var changedIf = onPlayState.DescendantNodes().OfType<IfStatementSyntax>()
                 .First(s => s.Condition.ToString() == "refresh.SchemaInfoChanged");
             Assert.True(refreshVar.SpanStart < changedIf.SpanStart);
 
-            var buildRoot = ParseTree(CoreRoot + "/Editor/FoxRun/FoxrunBuildPreprocess.cs");
+            var buildRoot = ParseTree(CoreRoot + "/Editor/Terun/TerunBuildPreprocess.cs");
             var onPreprocess = FindMethod(buildRoot, "OnPreprocessBuild");
             var genAssign = onPreprocess.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .First(a => a.Left.ToString() == "files"
-                    && a.Right.ToString() == "FoxrunCodeGenerator.GenerateSourceFiles(out manifest, out foxRunTypes)");
+                    && a.Right.ToString() == "TerunCodeGenerator.GenerateSourceFiles(out manifest, out terunTypes)");
             var ensureLinkCall = onPreprocess.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "EnsureFoxRunLinkXml"
+                .First(i => i.Expression.ToString() == "EnsureTerunLinkXml"
                     && i.ArgumentList.Arguments.Count == 2
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "linkPath"
-                    && i.ArgumentList.Arguments[1].Expression.ToString() == "foxRunTypes");
+                    && i.ArgumentList.Arguments[1].Expression.ToString() == "terunTypes");
             Assert.True(genAssign.SpanStart < ensureLinkCall.SpanStart);
 
-            var ensureLink = FindMethod(buildRoot, "EnsureFoxRunLinkXml");
+            var ensureLink = FindMethod(buildRoot, "EnsureTerunLinkXml");
             Assert.Contains(ensureLink.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "types"
                     && a.Right is BinaryExpressionSyntax bin
@@ -210,30 +210,30 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && bin.Right is ObjectCreationExpressionSyntax creation
                     && creation.Type.ToString().StartsWith("List<", StringComparison.Ordinal));
             Assert.Contains(ensureLink.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "FoxrunCodeGenerator.EmitLinkXml"
+                i => i.Expression.ToString() == "TerunCodeGenerator.EmitLinkXml"
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "types");
 
             AssertLengthFirstStreamingWrite(FindMethod(buildRoot, "WriteTextIfChanged"), returnsFalse: false);
 
-            var codegenRoot = ParseTree(CoreRoot + "/Editor/FoxRun/FoxrunCodeGenerator.cs");
+            var codegenRoot = ParseTree(CoreRoot + "/Editor/Terun/TerunCodeGenerator.cs");
             var genWithTypes = codegenRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "GenerateSourceFiles" && m.ParameterList.Parameters.Count == 2);
             Assert.Contains(genWithTypes.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                a => a.Left.ToString() == "foxRunTypes" && a.Right.ToString() == "editorScan.FoxRunTypes");
+                a => a.Left.ToString() == "terunTypes" && a.Right.ToString() == "editorScan.TerunTypes");
 
-            var scannerRoot = ParseTree(CoreRoot + "/Editor/FoxRun/FoxrunAssemblyScanner.cs");
-            var scanBoth = FindMethod(scannerRoot, "ScanFoxRunMembersAndServices");
+            var scannerRoot = ParseTree(CoreRoot + "/Editor/Terun/TerunAssemblyScanner.cs");
+            var scanBoth = FindMethod(scannerRoot, "ScanTerunMembersAndServices");
             Assert.Contains(scanBoth.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "foxRunTypes.Add"
+                i => i.Expression.ToString() == "terunTypes.Add"
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "(asm.GetName().Name, ns, type.Name)");
 
-            var schemaWriterRoot = ParseTree(CoreRoot + "/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
+            var schemaWriterRoot = ParseTree(CoreRoot + "/Editor/Terun/TerunSchemaInfoWriter.cs");
             Assert.Contains(schemaWriterRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "WriteGeneratedInfoFilesWithResult");
             var writeResultClass = schemaWriterRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
-                .First(c => c.Identifier.ValueText == "FoxRunSchemaInfoWriteResult");
+                .First(c => c.Identifier.ValueText == "TerunSchemaInfoWriteResult");
             foreach (var propName in new[] { "SourceChanged", "AnyChanged" })
             {
                 Assert.Contains(writeResultClass.Members.OfType<PropertyDeclarationSyntax>(),
@@ -489,7 +489,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             && b.Left.ToString() == "inv.Expression.ToString()"
                             && StringLiteralValue(b.Right) == "ArrayPool<float>.Shared.Return"));
 
-            var typeNamesRoot = ParseTree(CoreRoot + "/Editor/Shared/FoxServiceDtoValidation/FoxServiceDtoTypeNames.cs");
+            var typeNamesRoot = ParseTree(CoreRoot + "/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoTypeNames.cs");
             var normalizeMethod = FindMethod(typeNamesRoot, "NormalizeGenericContractName");
             var switchArms = normalizeMethod.DescendantNodes().OfType<SwitchExpressionArmSyntax>()
                 .ToDictionary(
@@ -499,7 +499,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("System.Collections.Generic.List<T>", switchArms["System.Collections.Generic.List`1"]);
             Assert.Equal("System.Collections.Generic.Dictionary<TKey, TValue>", switchArms["System.Collections.Generic.Dictionary`2"]);
 
-            var dtoAnalyzerRoot = ParseTree(CoreRoot + "/Tests/Runtime/FoxServiceDtoSerializationAnalyzerValidation.cs");
+            var dtoAnalyzerRoot = ParseTree(CoreRoot + "/Tests/Runtime/TerunServiceDtoSerializationAnalyzerValidation.cs");
             Assert.Contains(CollectStringLiterals(dtoAnalyzerRoot),
                 s => s.StartsWith("141D-11b", StringComparison.Ordinal));
 
@@ -522,7 +522,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && bin.Left.ToString() == "c == '$'"
                     && bin.Right.ToString() == "next == '\"'");
 
-            var repoRootHelper = ParseTree(CoreRoot + "/Tests/Runtime/Decomposed/FoxServiceDtoGraphWalkerConvergenceValidation/PrivateJsonNameShadowFixtureSource.cs");
+            var repoRootHelper = ParseTree(CoreRoot + "/Tests/Runtime/Decomposed/TerunServiceDtoGraphWalkerConvergenceValidation/PrivateJsonNameShadowFixtureSource.cs");
             Assert.Contains(repoRootHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Phase16Validation.FindRepoRoot"
                     && i.ArgumentList.Arguments.Count == 0);
@@ -552,20 +552,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(optionalEditorStrings, s => s.StartsWith("107-A8a", StringComparison.Ordinal));
             Assert.Contains(optionalEditorStrings, s => s.StartsWith("107-A8h", StringComparison.Ordinal));
 
-            var manifestWriterRoot = ParseTree(CoreRoot + "/Editor/FoxRun/FoxrunManifestWriter.cs");
+            var manifestWriterRoot = ParseTree(CoreRoot + "/Editor/Terun/TerunManifestWriter.cs");
             Assert.Contains(manifestWriterRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "WriteIfChanged"
                     && i.ArgumentList.Arguments.Count == 2
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "Path.Combine(outputDirectory, ManifestHashFileName)"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "manifest.GlobalManifestHash + \"\\n\"");
 
-            var schemaPolishRoot = ParseTree(CoreRoot + "/Tests/Runtime/FoxServiceEditorSchemaPolishValidation.cs");
+            var schemaPolishRoot = ParseTree(CoreRoot + "/Tests/Runtime/TerunServiceEditorSchemaPolishValidation.cs");
             var schemaPolishStrings = CollectStringLiterals(schemaPolishRoot);
             Assert.Contains(schemaPolishStrings,
                 s => s.StartsWith("141E-3b", StringComparison.Ordinal)
                     && s.Contains("generated service descriptor arguments use regular string literals", StringComparison.Ordinal));
 
-            var membersRoot = ParseTree(CoreRoot + "/Editor/Shared/FoxServiceDtoValidation/FoxServiceDtoReflectionMembers.cs");
+            var membersRoot = ParseTree(CoreRoot + "/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs");
             var memberOrder = FindMethod(membersRoot, "MemberOrder");
             Assert.Contains(memberOrder.DescendantNodes().OfType<ConditionalExpressionSyntax>(),
                 c => c.Condition.ToString() == "token > 0"

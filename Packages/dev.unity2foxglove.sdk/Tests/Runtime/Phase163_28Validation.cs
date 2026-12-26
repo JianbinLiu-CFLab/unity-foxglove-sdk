@@ -53,7 +53,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void R2fuProviderRejectsUntypedPayloads()
         {
             var binding = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs");
             // Positive checks in 163-28F migrated to SensorImuPointCloudAndDemoContractsTests.
             Check(!binding.Contains("payload ?? Array.Empty<byte>()", StringComparison.Ordinal),
                 "163-28F: typed bindings do not coerce null payloads to empty byte arrays");

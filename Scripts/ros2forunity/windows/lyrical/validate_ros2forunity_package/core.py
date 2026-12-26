@@ -103,7 +103,7 @@ SOURCE_GENERATOR_BUILD_SUFFIXES = {
 
 SOURCE_GENERATOR_ANALYZER_PATH = (
     "Editor/SourceGenerators/analyzers/dotnet/cs/"
-    "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll"
+    "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll"
 )
 
 FORBIDDEN_PUBLIC_PHASE_PATTERN = re.compile(r"(?<![A-Za-z0-9_])(?:Phase|phase)\s*\d{2,4}[A-Z]?\b")

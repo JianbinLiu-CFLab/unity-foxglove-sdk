@@ -19,7 +19,7 @@ def main() -> int:
         choices=CI_ONLY_CHOICES,
         help=(
             "Run only one suite: dotnet, dotnet-runtime, mediafoundation-native-smoke, xunit, xunit-adapter, xunit-native, "
-            "analyzer, foxrun-publish-panel, phase179-ros2-regression, "
+            "analyzer, terun-publish-panel, phase179-ros2-regression, "
             "phase181-ros2-regression, phase188-replay-regression, phase184-acceptance-tooling, "
             "ros2bridge-xunit, xunit-manager-boundary, performance-regression, phase186-bridge-tooling, phase186-bridge-windows-live, "
             "mcap-conformance, packages, boundary"
@@ -312,21 +312,21 @@ def main() -> int:
             else False
         )
 
-    # --- FoxRun Publish panel behavior suite ---
-    if args.only in (None, "foxrun-publish-panel"):
-        results["foxrun-publish-panel-install"] = run(
-            foxrun_publish_panel_npm("ci"),
-            "FoxRun Publish panel lockfile install",
+    # --- Terun Publish panel behavior suite ---
+    if args.only in (None, "terun-publish-panel"):
+        results["terun-publish-panel-install"] = run(
+            terun_publish_panel_npm("ci"),
+            "Terun Publish panel lockfile install",
             fatal=True,
         )
-        results["foxrun-publish-panel-typecheck"] = run(
-            foxrun_publish_panel_npm("run", "typecheck"),
-            "FoxRun Publish panel typecheck",
+        results["terun-publish-panel-typecheck"] = run(
+            terun_publish_panel_npm("run", "typecheck"),
+            "Terun Publish panel typecheck",
             fatal=True,
         )
-        results["foxrun-publish-panel-test"] = run(
-            foxrun_publish_panel_npm("test"),
-            "FoxRun Publish panel Vitest behavior tests",
+        results["terun-publish-panel-test"] = run(
+            terun_publish_panel_npm("test"),
+            "Terun Publish panel Vitest behavior tests",
             fatal=True,
         )
 
@@ -414,7 +414,7 @@ def main() -> int:
             # filesystem fixture operations.  On synced Windows checkouts it
             # legitimately exceeds the generic 600-second command deadline;
             # the enclosing Phase186 job already has no wall-clock timeout.
-            slow_provenance = module == "Scripts.smoke.foxrun.regression_checks.test_phase186_provenance"
+            slow_provenance = module == "Scripts.smoke.terun.regression_checks.test_phase186_provenance"
             results["phase186-" + module.rsplit(".", 1)[-1]] = run(
                 [sys.executable, "-m", "unittest", module],
                 "Phase186 " + label + " regressions",

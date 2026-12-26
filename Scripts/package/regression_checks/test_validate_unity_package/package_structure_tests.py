@@ -9,8 +9,8 @@ class PackageStructureTests:
     def test_linker_processor_owns_effective_preservation_input(self) -> None:
         """The SDK must register an explicit UnityLinker processor for reflection roots."""
         source = (
-            ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "FoxRun"
-            / "FoxrunBuildPreprocess.cs"
+            ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Editor" / "Terun"
+            / "TerunBuildPreprocess.cs"
         ).read_text(encoding="utf-8")
         self.assertIn("IUnityLinkerProcessor", source)
         self.assertIn("GenerateAdditionalLinkXmlFile", source)
@@ -339,7 +339,7 @@ class PackageStructureTests:
                 "Tests/Unity2Foxglove.Ros2Bridge.Tests.asmdef",
                 "Samples~/Ros2BridgeSample/Scenes/Ros2BridgeSample.unity",
                 "Samples~/Ros2BridgeSample/Scripts/Unity2Foxglove.Ros2Bridge.Sample.asmdef",
-                "Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator.dll",
+                "Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll",
             )
             for relative in old_required:
                 asset = package / relative

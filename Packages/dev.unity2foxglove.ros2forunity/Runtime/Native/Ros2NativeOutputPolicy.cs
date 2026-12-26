@@ -21,7 +21,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     public static class Ros2NativeOutputPolicy
     {
         private static FoxgloveManager _manager;
-        private static FoxRunRos2TransportProvider _provider;
+        private static TerunRos2TransportProvider _provider;
         private static FoxgloveManager[] _managers;
         private static bool _cacheValid;
         private static int _standaloneCacheFrame = -1;
@@ -72,9 +72,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         internal static bool HasActiveProvider(FoxgloveManager manager)
             => manager != null
                 && manager.isActiveAndEnabled
-                && manager.TryGetComponent<FoxRunRos2TransportProvider>(out var provider)
+                && manager.TryGetComponent<TerunRos2TransportProvider>(out var provider)
                 && provider.isActiveAndEnabled
-                && provider.LifecycleState != FoxRunTransportLifecycleState.Unavailable;
+                && provider.LifecycleState != TerunTransportLifecycleState.Unavailable;
 
         /// <summary>
         /// True for standalone R2FU scenes, or when the Manager's local R2FU
@@ -91,7 +91,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                         && _provider != null
                         && _provider.isActiveAndEnabled
                         && _provider.LifecycleState
-                            != FoxRunTransportLifecycleState.Unavailable)
+                            != TerunTransportLifecycleState.Unavailable)
                         return true;
                     Invalidate();
                 }
@@ -110,11 +110,11 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                                 continue;
 
                             var provider = manager.GetComponent<
-                                FoxRunRos2TransportProvider>();
+                                TerunRos2TransportProvider>();
                             if (provider != null
                                 && provider.isActiveAndEnabled
                                 && provider.LifecycleState
-                                    != FoxRunTransportLifecycleState.Unavailable)
+                                    != TerunTransportLifecycleState.Unavailable)
                             {
                                 _manager = manager;
                                 _provider = provider;
@@ -155,12 +155,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                         }
 
                         var provider = manager.GetComponent<
-                            FoxRunRos2TransportProvider>();
+                            TerunRos2TransportProvider>();
                         if (manager.isActiveAndEnabled
                             && provider != null
                             && provider.isActiveAndEnabled
                             && provider.LifecycleState
-                                != FoxRunTransportLifecycleState.Unavailable)
+                                != TerunTransportLifecycleState.Unavailable)
                         {
                             _manager = manager;
                             _provider = provider;
@@ -182,11 +182,11 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                             break;
 
                         var provider = manager.GetComponent<
-                            FoxRunRos2TransportProvider>();
+                            TerunRos2TransportProvider>();
                         if (provider != null
                             && provider.isActiveAndEnabled
                             && provider.LifecycleState
-                                != FoxRunTransportLifecycleState.Unavailable)
+                                != TerunTransportLifecycleState.Unavailable)
                         {
                             _manager = manager;
                             _provider = provider;
@@ -214,11 +214,11 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                         continue;
 
                     var provider = managers[index].GetComponent<
-                        FoxRunRos2TransportProvider>();
+                        TerunRos2TransportProvider>();
                     if (provider != null
                         && provider.isActiveAndEnabled
                         && provider.LifecycleState
-                            != FoxRunTransportLifecycleState.Unavailable)
+                            != TerunTransportLifecycleState.Unavailable)
                     {
                         _manager = managers[index];
                         _provider = provider;

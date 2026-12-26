@@ -8,6 +8,7 @@ using System;
 using System.Collections;
 using System.Text;
 using UnityEngine;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
@@ -32,7 +33,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase155 and 156")]
-[FoxRunMessage("/phase155/vehicle", SchemaName = "ManualAcceptance.Phase155and156VehicleTelemetry", Hz = 2f)]
+[TerunMessage("/phase155/vehicle", SchemaName = "ManualAcceptance.Phase155and156VehicleTelemetry", Hz = 2f)]
 public sealed partial class Phase155and156ManualAcceptance : MonoBehaviour
 {
     private const string VehicleTopic = "/phase155/vehicle";
@@ -48,26 +49,26 @@ public sealed partial class Phase155and156ManualAcceptance : MonoBehaviour
     [SerializeField] private bool autoStartManager = true;
 
     [Header("Phase155 Local Sink")]
-    [Tooltip("Attach a deterministic in-process IFoxTopicSink that records exported FoxRun payloads.")]
+    [Tooltip("Attach a deterministic in-process IFoxTopicSink that records exported Terun payloads.")]
     [SerializeField] private bool attachLocalSink = true;
     [Tooltip("Seconds to wait for the local sink to observe both Phase155 topics.")]
     [SerializeField] private float observationTimeoutSeconds = 10f;
 
     [Header("Telemetry")]
     [Tooltip("Vehicle speed published inside the aggregate JSON topic.")]
-    [FoxRunField("speed")]
+    [TerunField("speed")]
     [SerializeField] private float speed;
     [Tooltip("Vehicle enabled flag published inside the aggregate JSON topic.")]
-    [FoxRunField("enabled")]
+    [TerunField("enabled")]
     [SerializeField] private bool enabledState = true;
     [Tooltip("Vehicle position published inside the aggregate JSON topic.")]
-    [FoxRunField("position")]
+    [TerunField("position")]
     [SerializeField] private Vector3 position;
     [Tooltip("Vehicle rotation published inside the aggregate JSON topic.")]
-    [FoxRunField("rotation")]
+    [TerunField("rotation")]
     [SerializeField] private Quaternion rotation = Quaternion.identity;
     [Tooltip("Legacy single-field status topic published through the same sink router.")]
-    [FoxRun("/phase155/status", Hz = 2f)]
+    [Terun("/phase155/status", Hz = 2f)]
     [SerializeField] private string statusMessage = "phase155 fanout alive";
 
     [Header("Observed State")]
@@ -139,7 +140,7 @@ public sealed partial class Phase155and156ManualAcceptance : MonoBehaviour
 
         if (!(this is IFoxgloveLogSource))
         {
-            Fail("FoxRun source generator did not attach IFoxgloveLogSource to this component. Wait for Unity compile/import to finish, then re-enter Play Mode.");
+            Fail("Terun source generator did not attach IFoxgloveLogSource to this component. Wait for Unity compile/import to finish, then re-enter Play Mode.");
             yield break;
         }
 
@@ -306,7 +307,7 @@ public sealed class Phase155and156Ros2UnavailableSinkBootstrap : MonoBehaviour
         }
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
-        var provider = manager.GetComponent<FoxRunRos2TransportProvider>();
+        var provider = manager.GetComponent<TerunRos2TransportProvider>();
         if (provider == null)
         {
             SetStatus(

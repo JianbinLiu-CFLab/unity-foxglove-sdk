@@ -159,7 +159,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var supportedRmws = manifest["supportedRmwImplementations"] as JArray;
             var dependencies = package["dependencies"] as JObject;
             var packageValid = StringEquals(Text(package["name"]), activeAddOnPackage)
-                               && package["unity2foxgloveFoxRunCustomTypesupportAddOn"]?.Value<bool>() == true
+                               && package["unity2foxgloveTerunCustomTypesupportAddOn"]?.Value<bool>() == true
                                && dependencies != null
                                && !string.IsNullOrWhiteSpace(Text(dependencies["dev.unity2foxglove.ros2forunity"]));
             var manifestValid = packageValid

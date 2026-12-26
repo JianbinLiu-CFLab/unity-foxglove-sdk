@@ -11,22 +11,22 @@ status: active
 # 1. ISG 构建过程
 
 > [!abstract] 一句话结论
-> `FoxRun` 的 Editor 体验依赖 Roslyn Analyzer，IL2CPP/CI 稳定性依赖构建前生成真实 `.g.cs` 文件。两条链路必须同时维护，才能保证 Editor Play Mode 和 Player Build 行为一致。
+> `Terun` 的 Editor 体验依赖 Roslyn Analyzer，IL2CPP/CI 稳定性依赖构建前生成真实 `.g.cs` 文件。两条链路必须同时维护，才能保证 Editor Play Mode 和 Player Build 行为一致。
 
 ## 1.1 目的
 
-这份文档用于说明 `FoxRun` Incremental Source Generator（ISG）在 Unity Foxglove SDK 中的构建、加载、生成和 IL2CPP 兼容方案。
+这份文档用于说明 `Terun` Incremental Source Generator（ISG）在 Unity Foxglove SDK 中的构建、加载、生成和 IL2CPP 兼容方案。
 
 它重点回答四个问题：
 
 1. 为什么 Editor 模式下 `/debug/*` topic 正常，但 IL2CPP Player 里可能消失？
 2. 为什么不能只依赖 Unity 的 Roslyn Analyzer 机制？
 3. 为什么 Phase 15B 选择把生成代码落到 `Assets/Scripts/Generated/`？
-4. 之后维护 `[FoxRun]`、source generator、build preprocess 时要注意什么？
+4. 之后维护 `[Terun]`、source generator、build preprocess 时要注意什么？
 
 ## 1.2 应用场景
 
-`FoxRun` 面向的是 Unity 调试数据快速发布场景。用户只需要给字段或属性加 attribute，就能把对象状态发布到 Foxglove。
+`Terun` 面向的是 Unity 调试数据快速发布场景。用户只需要给字段或属性加 attribute，就能把对象状态发布到 Foxglove。
 
 典型场景：
 
@@ -39,14 +39,15 @@ status: active
 
 ```csharp
 using UnityEngine;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 public partial class TestLog : MonoBehaviour
 {
-    [FoxRun("/debug/position")]
+    [Terun("/debug/position")]
     private Vector3 _pos;
 
-    [FoxRun("/debug/health", Hz = 5)]
+    [Terun("/debug/health", Hz = 5)]
     private float _health = 100f;
 
     private void Update()
@@ -58,7 +59,7 @@ public partial class TestLog : MonoBehaviour
 
 期望效果：
 
-- 编译时自动生成 `TestLog_FoxRun.g.cs`。
+- 编译时自动生成 `TestLog_Terun.g.cs`。
 - `TestLog` 自动实现 `IFoxgloveLogSource`。
 - 运行时 `FoxgloveLogHub` 自动发现 source。
 - Foxglove Topics 面板出现 `/debug/position` 和 `/debug/health`。
@@ -68,8 +69,8 @@ public partial class TestLog : MonoBehaviour
 Phase 15B 后采用“双轨制”：
 
 1. Editor Play Mode 使用 Roslyn Analyzer，让开发时改完脚本就能马上获得生成代码。
-2. BuildPlayer 前运行 `FoxrunBuildPreprocess`，把生成代码写成真实 `.g.cs` 文件。
-3. IL2CPP Player 直接编译 `Assets/Scripts/Generated/*_FoxRun.g.cs`，不再依赖 Player 编译链是否加载 analyzer。
+2. BuildPlayer 前运行 `TerunBuildPreprocess`，把生成代码写成真实 `.g.cs` 文件。
+3. IL2CPP Player 直接编译 `Assets/Scripts/Generated/*_Terun.g.cs`，不再依赖 Player 编译链是否加载 analyzer。
 4. 生成前比较文件内容，不变则不写，避免 Unity 无限重编译。
 
 > [!warning] 不要只验证 Editor
@@ -107,12 +108,12 @@ Roslyn Source Generator 的输出默认只存在于当前编译内存中，不�
 
 ## 3.1 Runtime 组件
 
-### 3.1.1 `[FoxRun]` attribute
+### 3.1.1 `[Terun]` attribute
 
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs
+Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunAttribute.cs
 ```
 
 用途：
@@ -127,7 +128,7 @@ Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunAttribute.cs
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs
+Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs
 ```
 
 用途：
@@ -151,7 +152,7 @@ Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGen
 用途：
 
 - 实现 `IIncrementalGenerator`。
-- 使用 `CreateSyntaxProvider` 扫描 `[FoxRun]`。
+- 使用 `CreateSyntaxProvider` 扫描 `[Terun]`。
 - 生成 partial class。
 - 生成 `IFoxgloveLogSource` 接口实现。
 
@@ -198,33 +199,33 @@ PluginImporter:
 
 ## 3.3 Build-time 文件生成组件
 
-### 3.3.1 `FoxrunCodeGenerator`
+### 3.3.1 `TerunCodeGenerator`
 
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs
+Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs
 ```
 
 用途：
 
-- 反射扫描项目脚本中的 `[FoxRun]`。
-- 生成真实 `*_FoxRun.g.cs`。
+- 反射扫描项目脚本中的 `[Terun]`。
+- 生成真实 `*_Terun.g.cs`。
 - 写入前比较内容，内容不变则跳过写入。
 - 解决 IL2CPP Player 不加载 analyzer 时的生成代码缺失问题。
 
-### 3.3.2 `FoxrunBuildPreprocess`
+### 3.3.2 `TerunBuildPreprocess`
 
 路径：
 
 ```text
-Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs
+Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs
 ```
 
 用途：
 
 - 实现 `IPreprocessBuildWithReport`。
-- `BuildPlayer` 前自动调用 `FoxrunCodeGenerator`。
+- `BuildPlayer` 前自动调用 `TerunCodeGenerator`。
 - 在 batchmode/CI/IL2CPP 构建中自动准备 generated source。
 
 ### 3.3.3 Generated 输出目录
@@ -232,7 +233,7 @@ Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs
 路径：
 
 ```text
-Unity2Foxglove/Assets/Scripts/Generated/*_FoxRun.g.cs
+Unity2Foxglove/Assets/Scripts/Generated/*_Terun.g.cs
 ```
 
 用途：
@@ -351,9 +352,9 @@ Unable to resolve reference 'System.Collections.Immutable'
 
 ```mermaid
 flowchart TD
-    A["BuildPlayer started"] --> B["FoxrunBuildPreprocess"]
-    B --> C["FoxrunCodeGenerator scans FoxRun attributes"]
-    C --> D["Generate *_FoxRun.g.cs content"]
+    A["BuildPlayer started"] --> B["TerunBuildPreprocess"]
+    B --> C["TerunCodeGenerator scans Terun attributes"]
+    C --> D["Generate *_Terun.g.cs content"]
     D --> E{"Content changed?"}
     E -->|"Yes"| F["Write Assets/Scripts/Generated"]
     E -->|"No"| G["Skip write"]
@@ -388,8 +389,8 @@ flowchart TD
 
 DeepSeek 先实现了 build-time 文件生成链路：
 
-- 新增 `Editor/FoxRun/FoxrunCodeGenerator.cs`。
-- 新增 `Editor/FoxRun/FoxrunBuildPreprocess.cs`。
+- 新增 `Editor/Terun/TerunCodeGenerator.cs`。
+- 新增 `Editor/Terun/TerunBuildPreprocess.cs`。
 - 恢复 `FoxgloveBuild.cs`，移除临时 hack。
 - `.gitignore` 排除 `Unity2Foxglove/Assets/Scripts/Generated/`。
 
@@ -398,8 +399,8 @@ DeepSeek 先实现了 build-time 文件生成链路：
 第一次 IL2CPP 构建时，build preprocess 已被调用，但生成器崩溃：
 
 ```text
-[FoxrunBuildPreprocess] Generating FoxRun source files...
-NullReferenceException in FoxrunCodeGenerator.EmitSourceFile
+[TerunBuildPreprocess] Generating Terun source files...
+NullReferenceException in TerunCodeGenerator.EmitSourceFile
 ```
 
 根因是 schemaless topic 的 schema 推断没有判空。
@@ -410,7 +411,7 @@ NullReferenceException in FoxrunCodeGenerator.EmitSourceFile
 fields.FirstOrDefault(f => !string.IsNullOrEmpty(f.SchemaName)).SchemaName
 ```
 
-`TestLog` 的 `[FoxRun]` 没有指定 `SchemaName`，所有字段都是 schemaless。`FirstOrDefault(...)` 返回 `null` 后访问 `.SchemaName`，触发 NRE。
+`TestLog` 的 `[Terun]` 没有指定 `SchemaName`，所有字段都是 schemaless。`FirstOrDefault(...)` 返回 `null` 后访问 `.SchemaName`，触发 NRE。
 
 ## 6.3 修复方式
 
@@ -442,9 +443,9 @@ IL2CPP 构建命令：
 关键日志：
 
 ```text
-[FoxrunBuildPreprocess] Generating FoxRun source files...
-[FoxrunCodeGenerator] Generated TestLog_FoxRun.g.cs
-[FoxrunBuildPreprocess] Generated 1 file(s): TestLog_FoxRun.g.cs
+[TerunBuildPreprocess] Generating Terun source files...
+[TerunCodeGenerator] Generated TestLog_Terun.g.cs
+[TerunBuildPreprocess] Generated 1 file(s): TestLog_Terun.g.cs
 Build Finished, Result: Success.
 Build succeeded: build/Unity/WindowsIL2CPP/FoxgloveDemo.exe
 ```
@@ -452,7 +453,7 @@ Build succeeded: build/Unity/WindowsIL2CPP/FoxgloveDemo.exe
 生成文件：
 
 ```text
-Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs
+Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs
 ```
 
 Player assembly 中可检索到：
@@ -463,7 +464,7 @@ Unity.FoxgloveSDK.Components.IFoxgloveLogSource.FoxgloveLog_Publish
 /debug/health
 ```
 
-这说明 IL2CPP Player 已经把 `TestLog_FoxRun.g.cs` 编译进 `Assembly-CSharp.dll`。
+这说明 IL2CPP Player 已经把 `TestLog_Terun.g.cs` 编译进 `Assembly-CSharp.dll`。
 
 # 7. 手动验收
 
@@ -479,8 +480,8 @@ Unity.FoxgloveSDK.Components.IFoxgloveLogSource.FoxgloveLog_Publish
 ## 7.2 IL2CPP 验收
 
 1. 运行 `FoxgloveBuild.BuildWindowsIl2Cpp`。
-2. 检查 build log 是否出现 `[FoxrunBuildPreprocess]`。
-3. 检查是否生成 `Assets/Scripts/Generated/TestLog_FoxRun.g.cs`。
+2. 检查 build log 是否出现 `[TerunBuildPreprocess]`。
+3. 检查是否生成 `Assets/Scripts/Generated/TestLog_Terun.g.cs`。
 4. 运行 `build/Unity/WindowsIL2CPP/FoxgloveDemo.exe`。
 5. 连接 Foxglove：`ws://127.0.0.1:8765`。
 6. 确认 Topics 面板出现 `/debug/position` 和 `/debug/health`。
@@ -493,8 +494,8 @@ Unity.FoxgloveSDK.Components.IFoxgloveLogSource.FoxgloveLog_Publish
 
 优先检查：
 
-- `Assets/Scripts/Generated/*_FoxRun.g.cs` 是否生成。
-- build log 是否出现 `[FoxrunBuildPreprocess]`。
+- `Assets/Scripts/Generated/*_Terun.g.cs` 是否生成。
+- build log 是否出现 `[TerunBuildPreprocess]`。
 - Player assembly 是否包含 `IFoxgloveLogSource.FoxgloveLog_Publish`。
 
 结论方向：
@@ -506,7 +507,7 @@ Unity.FoxgloveSDK.Components.IFoxgloveLogSource.FoxgloveLog_Publish
 
 优先检查：
 
-- `FoxrunBuildPreprocess.cs` 是否位于 `Editor/` assembly。
+- `TerunBuildPreprocess.cs` 是否位于 `Editor/` assembly。
 - 是否实现 `IPreprocessBuildWithReport`。
 - `callbackOrder` 是否正常。
 - 文件是否被 asmdef 排除。
@@ -553,7 +554,7 @@ Unable to resolve reference 'Microsoft.CodeAnalysis'
 
 优先检查：
 
-- `FoxrunCodeGenerator` 写入前是否比较内容。
+- `TerunCodeGenerator` 写入前是否比较内容。
 - 内容不变时是否跳过写文件。
 - 是否有 `.meta` 或 generated 文件未被忽略导致反复变动。
 
@@ -561,7 +562,7 @@ Unable to resolve reference 'Microsoft.CodeAnalysis'
 
 ## 9.1 生成文件规则
 
-- 不手工编辑 `Assets/Scripts/Generated/*_FoxRun.g.cs`。
+- 不手工编辑 `Assets/Scripts/Generated/*_Terun.g.cs`。
 - 不提交 generated 文件。
 - 需要改变生成结果时，修改 attribute、generator 或 build-time generator。
 
@@ -582,7 +583,7 @@ Unable to resolve reference 'Microsoft.CodeAnalysis'
 每次改 ISG 或 build preprocess 后，至少验证：
 
 1. Editor Play Mode 能看到 `/debug/*`。
-2. IL2CPP build log 中出现 `[FoxrunBuildPreprocess]`。
-3. `Assets/Scripts/Generated/*_FoxRun.g.cs` 正常生成。
+2. IL2CPP build log 中出现 `[TerunBuildPreprocess]`。
+3. `Assets/Scripts/Generated/*_Terun.g.cs` 正常生成。
 4. Player assembly 包含 `IFoxgloveLogSource` 实现。
 5. Foxglove 连接 Player 后能看到 `/debug/*`。

@@ -14,15 +14,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     [Trait("Phase", "140-68")]
     [Trait("Domain", "Harness")]
-    public sealed class FoxRunSharedEmitterOptimizationTests
+    public sealed class TerunSharedEmitterOptimizationTests
     {
         [Fact]
         public void SharedEmitterHotPathsAvoidRedundantWork()
         {
-            var validator = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
-            var model = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
-            var comparer = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorComparer.cs");
-            var reconciler = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGeneratedSourceReconciler.cs");
+            var validator = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
+            var model = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
+            var comparer = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
+            var reconciler = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGeneratedSourceReconciler.cs");
 
             Assert.DoesNotContain("new[]", TestSources.ExtractMethod(validator, "private static bool IsUnityNativeContainerTypeName"), StringComparison.Ordinal);
             Assert.DoesNotContain("NormalizeCSharpTypeName(ElementTypeName)", TestSources.ExtractMethod(model, "private string SelectCanonicalSourceType()"), StringComparison.Ordinal);
@@ -35,14 +35,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SharedEmitterOutputSemanticsArePreserved()
         {
-            var model = new FoxRunGenerationModel(new[]
+            var model = new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType(
+                new TerunGenerationType(
                     "Demo",
                     "Car",
                     new[]
                     {
-                        new FoxRunGenerationMember(
+                        new TerunGenerationMember(
                             "Demo",
                             "Car",
                             "speed",
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             "reflection",
                             7,
                             "UNITY_EDITOR"),
-                        new FoxRunGenerationMember(
+                        new TerunGenerationMember(
                             "Demo",
                             "Car",
                             "samples",
@@ -83,8 +83,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     })
             });
 
-            var json = FoxRunGenerationDescriptorJsonWriter.Write(model);
-            var comparison = FoxRunGenerationDescriptorComparer.Compare(model, model);
+            var json = TerunGenerationDescriptorJsonWriter.Write(model);
+            var comparison = TerunGenerationDescriptorComparer.Compare(model, model);
 
             using (var doc = JsonDocument.Parse(json))
             {
@@ -101,10 +101,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void DescriptorWriterRejectsLoneSurrogatesAndEscapesPairs()
         {
             var lone = CreateDescriptorModel("\uD800");
-            Assert.Throws<InvalidOperationException>(() => FoxRunGenerationDescriptorJsonWriter.Write(lone));
+            Assert.Throws<InvalidOperationException>(() => TerunGenerationDescriptorJsonWriter.Write(lone));
 
             var paired = CreateDescriptorModel("face\U0001F600");
-            var json = FoxRunGenerationDescriptorJsonWriter.Write(paired);
+            var json = TerunGenerationDescriptorJsonWriter.Write(paired);
 
             Assert.Contains("\\ud83d\\ude00", json, StringComparison.Ordinal);
             using var _ = JsonDocument.Parse(json);
@@ -116,16 +116,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var model = CreateDescriptorModel("value");
             var member = model.Types[0].Members[0];
-            var schedule = typeof(FoxRunGenerationMember).GetField(
-                nameof(FoxRunGenerationMember.NormalizedSchedule));
+            var schedule = typeof(TerunGenerationMember).GetField(
+                nameof(TerunGenerationMember.NormalizedSchedule));
             Assert.NotNull(schedule);
             schedule.SetValue(member, null);
 
             var exception = Assert.Throws<InvalidOperationException>(
-                () => FoxRunGenerationDescriptorJsonWriter.Write(model));
+                () => TerunGenerationDescriptorJsonWriter.Write(model));
 
             Assert.StartsWith(
-                "FoxRun descriptor v" + FoxRunGenerationDescriptorConstants.DescriptorVersion,
+                "Terun descriptor v" + TerunGenerationDescriptorConstants.DescriptorVersion,
                 exception.Message,
                 StringComparison.Ordinal);
         }
@@ -138,10 +138,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 File.WriteAllText(
                     temp,
-                    "// <auto-generated/>\n// " + FoxRunGeneratedSourceReconciler.GeneratedSourceSentinel + "\npublic class A {}\n");
-                Assert.True(FoxRunGeneratedSourceReconciler.IsOwnedGeneratedSourceFile(temp));
+                    "// <auto-generated/>\n// " + TerunGeneratedSourceReconciler.GeneratedSourceSentinel + "\npublic class A {}\n");
+                Assert.True(TerunGeneratedSourceReconciler.IsOwnedGeneratedSourceFile(temp));
                 File.WriteAllText(temp, "public class B {}\n");
-                Assert.False(FoxRunGeneratedSourceReconciler.IsOwnedGeneratedSourceFile(temp));
+                Assert.False(TerunGeneratedSourceReconciler.IsOwnedGeneratedSourceFile(temp));
             }
             finally
             {
@@ -154,15 +154,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase14068MigratedConsolePhaseIsRemoved()
             => TestSources.AssertConsolePhaseRemoved("Phase140_68Validation.cs", "--phase140-68", "Phase140_68Validation.Validate");
 
-        private static FoxRunGenerationModel CreateDescriptorModel(string jsonFieldName)
-            => new FoxRunGenerationModel(new[]
+        private static TerunGenerationModel CreateDescriptorModel(string jsonFieldName)
+            => new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType(
+                new TerunGenerationType(
                     "Demo",
                     "Text",
                     new[]
                     {
-                        new FoxRunGenerationMember(
+                        new TerunGenerationMember(
                             "Demo",
                             "Text",
                             "value",

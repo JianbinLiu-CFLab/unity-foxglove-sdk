@@ -20,10 +20,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ChangeHelperTreatsNegativeEpsilonAsZero()
         {
-            Assert.False(FoxRunChangeHelper.FloatChanged(1f, 1f, -0.001f));
-            Assert.False(FoxRunChangeHelper.DoubleChanged(1d, 1d, -0.001d));
-            Assert.True(FoxRunChangeHelper.FloatChanged(1.001f, 1f, -0.001f));
-            Assert.True(FoxRunChangeHelper.DoubleChanged(1.001d, 1d, -0.001d));
+            Assert.False(TerunChangeHelper.FloatChanged(1f, 1f, -0.001f));
+            Assert.False(TerunChangeHelper.DoubleChanged(1d, 1d, -0.001d));
+            Assert.True(TerunChangeHelper.FloatChanged(1.001f, 1f, -0.001f));
+            Assert.True(TerunChangeHelper.DoubleChanged(1.001d, 1d, -0.001d));
         }
     }
 }

@@ -537,7 +537,7 @@ namespace Unity2Foxglove.Ros2Bridge
             }
             if (contract.Direction
                 != Unity.FoxgloveSDK.Components
-                    .FoxRunTransportDirection.Subscribe)
+                    .TerunTransportDirection.Subscribe)
             {
                 reason =
                     "The Bridge lease registry accepts subscription contracts only.";

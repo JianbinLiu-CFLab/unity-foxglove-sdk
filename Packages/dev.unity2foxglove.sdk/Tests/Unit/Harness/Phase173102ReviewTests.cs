@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(longPathStep > analyzerStart && longPathStep < checkout, "Git long-path support must be enabled before checkout.");
             Assert.Contains("git config --global core.longpaths true", source, StringComparison.Ordinal);
             Assert.Contains("Validate Phase181 Win64 custom ROS2 typesupport identities", source, StringComparison.Ordinal);
-            Assert.Contains("validate_foxrun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_zenoh_cpp", source, StringComparison.Ordinal);
+            Assert.Contains("validate_terun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_zenoh_cpp", source, StringComparison.Ordinal);
         }
 
         [Fact]

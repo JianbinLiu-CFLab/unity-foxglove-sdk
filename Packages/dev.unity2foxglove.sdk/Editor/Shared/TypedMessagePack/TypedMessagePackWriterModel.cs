@@ -5,7 +5,7 @@ namespace Unity.FoxgloveSDK.Editor
 {
     internal sealed class TypedMessagePackWriterModel
     {
-        internal TypedMessagePackWriterModel(FoxRunTypeShape shape, string access, string writer, string pad)
+        internal TypedMessagePackWriterModel(TerunTypeShape shape, string access, string writer, string pad)
         {
             Shape = shape;
             Access = access;
@@ -13,7 +13,7 @@ namespace Unity.FoxgloveSDK.Editor
             Pad = pad;
         }
 
-        internal FoxRunTypeShape Shape { get; }
+        internal TerunTypeShape Shape { get; }
         internal string Access { get; }
         internal string Writer { get; }
         internal string Pad { get; }

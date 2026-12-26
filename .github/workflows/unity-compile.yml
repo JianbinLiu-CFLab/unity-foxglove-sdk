@@ -476,7 +476,7 @@ jobs:
           --timeout-seconds 1800
           --nographics
 
-      - name: Run distro FoxRun typesupport PlayMode test
+      - name: Run distro Terun typesupport PlayMode test
         if: needs.unity_scope.outputs.packaged_typesupport == 'true'
         shell: pwsh
         run: |

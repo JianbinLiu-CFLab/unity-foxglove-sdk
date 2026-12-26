@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.Editor
                 ref _dataTransportSubscribeExpanded,
                 DrawSubscribeDataSection);
 
-            DrawFoxRunTransportProviderExtensions();
+            DrawTerunTransportProviderExtensions();
         }
 
         private static void DrawDataTransportSubsection(

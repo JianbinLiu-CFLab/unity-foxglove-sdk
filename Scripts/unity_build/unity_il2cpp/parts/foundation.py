@@ -112,7 +112,7 @@ REQUIRED_GENERATED_ARTIFACTS = (
 
 # Log markers that indicate important Unity/Bee/IL2CPP build progress or failures.
 IMPORTANT_LOG_MARKERS = (
-    "[Foxrun",
+    "[Terun",
     "[FoxgloveBuild]",
     "Build Finished",
     "Build succeeded",

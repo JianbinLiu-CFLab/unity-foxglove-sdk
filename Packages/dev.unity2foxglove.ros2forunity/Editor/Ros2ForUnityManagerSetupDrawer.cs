@@ -14,11 +14,11 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 {
     [InitializeOnLoad]
     internal sealed class Ros2ForUnityManagerSetupDrawer :
-        IFoxRunManagerSetupDrawer
+        ITerunManagerSetupDrawer
     {
         static Ros2ForUnityManagerSetupDrawer()
         {
-            FoxRunManagerSetupDrawerRegistry.Register(
+            TerunManagerSetupDrawerRegistry.Register(
                 new Ros2ForUnityManagerSetupDrawer());
         }
 

@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyR2fuTypedBindingThreadSafety()
         {
             var binding = Read(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs");
             var callback = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
                 PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
                     binding, "private bool OnBusEnvelope", "UNITY2FOXGLOVE_ROS2_FOR_UNITY"));

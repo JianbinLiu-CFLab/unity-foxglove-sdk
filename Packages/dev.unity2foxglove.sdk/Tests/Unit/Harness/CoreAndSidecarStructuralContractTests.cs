@@ -224,8 +224,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(ContractFieldNames(demoRoot), f => f == "_cachedCube");
             Assert.Contains(demoRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "FindCube");
 
-            var hubRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            var hubRegRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
+            var hubRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
+            var hubRegRoot = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
             Assert.Contains(ContractFieldNames(hubRoot), f => f == "ScanIntervalSeconds");
             Assert.Contains(hubRegRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "RegisterSource");
         }
@@ -298,7 +298,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(providerSessionRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "TryEnqueue");
 
             var dataTransportEditor = ParseContractCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs");
-            Assert.Contains(dataTransportEditor.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "DrawFoxRunTransportProviderExtensions");
+            Assert.Contains(dataTransportEditor.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => ContractInvokedName(i) == "DrawTerunTransportProviderExtensions");
         }
 
         [Fact]

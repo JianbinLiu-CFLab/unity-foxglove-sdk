@@ -310,12 +310,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             string bindingId,
             string topic)
             => new Ros2BridgeSessionContract(
-                new FoxRunTransportId(
+                new TerunTransportId(
                     "unity2foxglove.ros2bridge"),
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 topic,
                 "phase186_msgs/msg/Reconnect",
-                FoxRunResolvedQos.Default,
+                TerunResolvedQos.Default,
                 bindingId,
                 contractId,
                 generation: 7);

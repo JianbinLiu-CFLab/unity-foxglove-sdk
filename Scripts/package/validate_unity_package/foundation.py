@@ -219,12 +219,12 @@ PACKAGE_BUILD_DIRECTORY_NAMES = frozenset({"bin", "obj", "__pycache__"})
 
 # Exact filenames that should never be shipped in package samples.
 FORBIDDEN_SAMPLE_NAMES = {
-    "FoxRun_link.xml",
+    "Terun_link.xml",
 }
 
 # Filename patterns for generated or benchmark artifacts excluded from samples.
 FORBIDDEN_SAMPLE_NAME_PATTERNS = (
-    re.compile(r".*_FoxRun\.g\.cs$", re.IGNORECASE),
+    re.compile(r".*_Terun\.g\.cs$", re.IGNORECASE),
     re.compile(r"PerformanceTestRun.*", re.IGNORECASE),
 )
 

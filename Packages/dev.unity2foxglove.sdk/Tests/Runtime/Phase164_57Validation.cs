@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyPerformanceRunnerOptimizations();
-            VerifyFoxRunAggregationReferencesAreCached();
+            VerifyTerunAggregationReferencesAreCached();
             VerifyMcapConformanceSingleRecordSerialization();
             VerifyPhaseValidationCaseAvoidsLinqMatches();
             VerifyRegistryAndProjectWiring();
@@ -43,16 +43,16 @@ namespace Unity.FoxgloveSDK.Tests
             // 164-57A-2..4 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
         }
 
-        private static void VerifyFoxRunAggregationReferencesAreCached()
+        private static void VerifyTerunAggregationReferencesAreCached()
         {
             var source = PhaseValidationSourceHelpers.ReadRegisteredCSharpSource(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunAggregationEmitterTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunAggregationEmitterTests/AggregateMessagePackEmitsOneDirectStableMapBuilderWithoutJsonFallback.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunAggregationEmitterTests/NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs");
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunAggregationEmitterTests.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests/AggregateMessagePackEmitsOneDirectStableMapBuilderWithoutJsonFallback.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests/NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs");
 
             // Positive 164-57B-1 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
             Check(!source.Contains("private static MetadataReference[] BasicReferences()", StringComparison.Ordinal),
-                "164-57B-1: FoxRun aggregation generator tests reuse immutable metadata references");
+                "164-57B-1: Terun aggregation generator tests reuse immutable metadata references");
         }
 
         private static void VerifyMcapConformanceSingleRecordSerialization()

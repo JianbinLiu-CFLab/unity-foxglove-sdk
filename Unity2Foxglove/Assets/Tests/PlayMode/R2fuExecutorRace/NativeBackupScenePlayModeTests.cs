@@ -13,7 +13,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
     public sealed class NativeBackupScenePlayModeTests
     {
         [UnityTest]
-        [Category("FoxRunNativeScene")]
+        [Category("TerunNativeScene")]
         public IEnumerator AdditiveUserSceneWithBackupMarkerRemainsSafe()
         {
             var gate = Type.GetType("Unity2Foxglove.Ros2ForUnity.Native.Ros2ForUnityNativeBridgeLifecycleGate, Unity2Foxglove.Ros2ForUnity.Native", true);

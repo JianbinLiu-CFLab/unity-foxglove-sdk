@@ -12,6 +12,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json.Linq;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Components.Publishing;
 using Unity.FoxgloveSDK.Components.Publishing.Session;
@@ -32,9 +33,9 @@ namespace Unity.FoxgloveSDK.Tests.Manager
             Debug.Reset();
             var manager = new FoxgloveManager();
             manager.RecordTopicContract(
-                "/camera", "", "json", "FoxRun", TopicContractScope.Live);
+                "/camera", "", "json", "Terun", TopicContractScope.Live);
             manager.RecordTopicContract(
-                "/camera", "", "msgpack", "FoxRun", TopicContractScope.Recording);
+                "/camera", "", "msgpack", "Terun", TopicContractScope.Recording);
             manager.RecordTopicContract(
                 "/conflict", "schema.one", "json", "component", TopicContractScope.Live);
             manager.RecordTopicContract(
@@ -491,35 +492,35 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         }
 
         [Fact]
-        public void SerializedManagerProfileMutationStaysDeferredUntilFoxRunSessionRestart()
+        public void SerializedManagerProfileMutationStaysDeferredUntilTerunSessionRestart()
         {
             var manager = new FoxgloveManager
             {
                 DefaultPublishRateHz = 11f,
-                DefaultFoxRunPublishEncoding = FoxRunEncoding.JSON
+                DefaultTerunPublishEncoding = TerunEncoding.JSON
             };
-            manager.BeginFoxRunPublishSessionForTest();
-            var first = manager.ActiveFoxRunPublishSessionPolicy;
+            manager.BeginTerunPublishSessionForTest();
+            var first = manager.ActiveTerunPublishSessionPolicy;
             Assert.True(first.SessionActive);
-            Assert.Equal(FoxRunEncoding.JSON, first.WebSocketEncoding);
+            Assert.Equal(TerunEncoding.JSON, first.WebSocketEncoding);
             Assert.Equal(11f, first.DefaultPublishRateHz);
 
             var serializedObject = new BoundaryManagerSerializedObject(manager);
-            serializedObject.FindProperty("_defaultFoxRunPublishEncoding").enumValueIndex =
-                (int)FoxRunEncoding.MessagePack;
+            serializedObject.FindProperty("_defaultTerunPublishEncoding").enumValueIndex =
+                (int)TerunEncoding.MessagePack;
             serializedObject.FindProperty("_defaultPublishRateHz").floatValue = 42f;
             Assert.True(serializedObject.ApplyModifiedProperties());
 
-            var active = manager.ActiveFoxRunPublishSessionPolicy;
+            var active = manager.ActiveTerunPublishSessionPolicy;
             Assert.Same(first, active);
-            Assert.Equal(FoxRunEncoding.JSON, active.WebSocketEncoding);
+            Assert.Equal(TerunEncoding.JSON, active.WebSocketEncoding);
             Assert.Equal(11f, active.DefaultPublishRateHz);
 
-            manager.EndFoxRunPublishSessionForTest();
-            manager.BeginFoxRunPublishSessionForTest();
-            var recaptured = manager.ActiveFoxRunPublishSessionPolicy;
+            manager.EndTerunPublishSessionForTest();
+            manager.BeginTerunPublishSessionForTest();
+            var recaptured = manager.ActiveTerunPublishSessionPolicy;
             Assert.NotSame(first, recaptured);
-            Assert.Equal(FoxRunEncoding.MessagePack, recaptured.WebSocketEncoding);
+            Assert.Equal(TerunEncoding.MessagePack, recaptured.WebSocketEncoding);
             Assert.Equal(42f, recaptured.DefaultPublishRateHz);
         }
 
@@ -553,12 +554,12 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         }
 
         [Fact]
-        public void BoundaryFoxRunContractsMatchProductionInterfaceSignatures()
+        public void BoundaryTerunContractsMatchProductionInterfaceSignatures()
         {
             var production = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var fixture = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Fixtures/ManagerProductionBoundaryFoxRunContracts.cs");
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Fixtures/ManagerProductionBoundaryTerunContracts.cs");
             var interfaceNames = new[]
             {
                 "IFoxgloveLogSource",
@@ -570,7 +571,7 @@ namespace Unity.FoxgloveSDK.Tests.Manager
                 "IFoxglovePublishCaptureSource",
                 "IFoxglovePublishRecordingSource",
                 "IFoxglovePublishRecordingPolicySource",
-                "IFoxRunWebSocketCaptureSource",
+                "ITerunWebSocketCaptureSource",
                 "IFoxglovePublishOriginSource",
                 "IFoxgloveLogPolicySource",
             };
@@ -590,7 +591,7 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         public void BoundaryClientEventFixtureMatchesProductionShape()
         {
             new UnitSourceCompositionAndBoundaryContractsTests()
-                .FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold();
+                .TerunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold();
         }
 
         [Fact]

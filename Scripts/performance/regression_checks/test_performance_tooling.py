@@ -308,7 +308,7 @@ class PerformanceToolingTests(unittest.TestCase):
         self.assertIn("performance-thresholds.ci.json", workflow)
         self.assertIn("upload-artifact", workflow)
         self.assertIn("Runtime/Transport/**", workflow)
-        self.assertIn("Runtime/Components/FoxRun/**", workflow)
+        self.assertIn("Runtime/Components/Terun/**", workflow)
         self.assertIn("Runtime/Core/**", workflow)
         self.assertIn("Runtime/Components/Manager/**", workflow)
         self.assertIn("Runtime/Protocol/**", workflow)
@@ -333,18 +333,18 @@ class PerformanceToolingTests(unittest.TestCase):
     def test_all_plan199_scenarios_have_explicit_quick_and_full_thresholds(self) -> None:
         """Keep every high-bandwidth scenario explicitly bounded in both modes."""
         expected = {
-            "FoxRunStreamIngest",
-            "FoxRunPublishPayload",
+            "TerunStreamIngest",
+            "TerunPublishPayload",
             "WsSendQueueLargeFrame",
             "LargePayloadFanout",
-            "FoxRunStreamIngest.Default",
-            "FoxRunStreamIngest.Unbounded",
-            "FoxRunPublishPayload.Json.1",
-            "FoxRunPublishPayload.Json.4",
-            "FoxRunPublishPayload.Protobuf.1",
-            "FoxRunPublishPayload.Protobuf.4",
-            "FoxRunPublishPayload.MessagePack.1",
-            "FoxRunPublishPayload.MessagePack.4",
+            "TerunStreamIngest.Default",
+            "TerunStreamIngest.Unbounded",
+            "TerunPublishPayload.Json.1",
+            "TerunPublishPayload.Json.4",
+            "TerunPublishPayload.Protobuf.1",
+            "TerunPublishPayload.Protobuf.4",
+            "TerunPublishPayload.MessagePack.1",
+            "TerunPublishPayload.MessagePack.4",
             "LargePayloadFanout.WebSocket.1",
             "LargePayloadFanout.WebSocket.4",
             "LargePayloadFanout.Mcap",

@@ -93,7 +93,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(!source.Contains("_resetSvcId", StringComparison.Ordinal)
                   && !source.Contains("RegisterService(new Unity.FoxgloveSDK.Protocol.ServiceDescriptor", StringComparison.Ordinal),
-                "134-24-F4: Full Demo reset service uses declarative FoxService registration");
+                "134-24-F4: Full Demo reset service uses declarative TerunService registration");
             Check(!source.Contains("Encoding.UTF8.GetString(payload)", StringComparison.Ordinal),
                 "134-24-F6: Full Demo avoids unbounded raw UTF-8 payload logging");
             Check(!source.Contains("catch { }", StringComparison.Ordinal),

@@ -27,23 +27,23 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 public static class Phase179AcceptancePlayerBuilder
 {
     public const string AcceptanceSceneAssetPath =
-        "Assets/Scenes/Phase179FoxRunRos2NativeSubscribeAcceptance.unity";
+        "Assets/Scenes/Phase179TerunRos2NativeSubscribeAcceptance.unity";
 
     private const string RuntimePackagePrefix =
         "dev.unity2foxglove.ros2forunity.runtime.";
     private const string ExecutableName =
-        "Phase179FoxRunRos2NativeSubscribe.exe";
+        "Phase179TerunRos2NativeSubscribe.exe";
     private const string SampleDirectoryAssetPath =
-        "Packages/dev.unity2foxglove.ros2forunity/Samples~/FoxRun ROS2 Native Subscribe";
+        "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe";
     private const string SampleMetadataStagingAssetPath =
         "Assets/__Phase179SampleMetadataStaging";
     private const string SampleMetadataStagingSampleAssetPath =
-        SampleMetadataStagingAssetPath + "/FoxRun ROS2 Native Subscribe";
+        SampleMetadataStagingAssetPath + "/Terun ROS2 Native Subscribe";
 
     private static readonly string[] SampleMetadataAssetPaths =
     {
         SampleDirectoryAssetPath,
-        SampleDirectoryAssetPath + "/Phase179FoxRunRos2NativeSubscribe.cs",
+        SampleDirectoryAssetPath + "/Phase179TerunRos2NativeSubscribe.cs",
         SampleDirectoryAssetPath + "/README.md",
     };
 
@@ -72,7 +72,7 @@ public static class Phase179AcceptancePlayerBuilder
             var receiverObject = new GameObject("Phase179 ROS2 Native Subscribe Acceptance");
             SceneManager.MoveGameObjectToScene(receiverObject, acceptanceScene);
             receiverObject.SetActive(false);
-            var receiver = receiverObject.AddComponent<Phase179FoxRunRos2NativeSubscribeAcceptance>();
+            var receiver = receiverObject.AddComponent<Phase179TerunRos2NativeSubscribeAcceptance>();
             ConfigureAcceptanceReceiver(receiver, manager);
             managerObject.SetActive(true);
             receiverObject.SetActive(true);
@@ -104,7 +104,7 @@ public static class Phase179AcceptancePlayerBuilder
     {
         EnsureSampleMetadata();
         Debug.Log(
-            "[Phase179] Unity generated valid metadata for the FoxRun native ROS2 sample assets.");
+            "[Phase179] Unity generated valid metadata for the Terun native ROS2 sample assets.");
     }
 
     [MenuItem("Foxglove/Manual Acceptance/Phase179/Build Windows Standalone64")]
@@ -360,15 +360,15 @@ public static class Phase179AcceptancePlayerBuilder
     {
         var serialized = new SerializedObject(manager);
         SetBoolean(serialized, "_foxgloveOutputEnabled", false);
-        SetBoolean(serialized, "_enableFoxRunInbound", true);
+        SetBoolean(serialized, "_enableTerunInbound", true);
         serialized.ApplyModifiedPropertiesWithoutUndo();
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
-        if (manager.GetComponent<FoxRunRos2TransportProvider>() == null)
-            manager.gameObject.AddComponent<FoxRunRos2TransportProvider>();
-        manager.ConfigureFoxRunTransports(
+        if (manager.GetComponent<TerunRos2TransportProvider>() == null)
+            manager.gameObject.AddComponent<TerunRos2TransportProvider>();
+        manager.ConfigureTerunTransports(
             Array.Empty<string>(),
             subscriptionsEnabled: true,
-            FoxRunRos2TransportProvider.IdValue);
+            TerunRos2TransportProvider.IdValue);
 #else
         throw new InvalidOperationException(
             "Phase179 requires an active ROS2 For Unity runtime package.");
@@ -377,7 +377,7 @@ public static class Phase179AcceptancePlayerBuilder
     }
 
     private static void ConfigureAcceptanceReceiver(
-        Phase179FoxRunRos2NativeSubscribeAcceptance receiver,
+        Phase179TerunRos2NativeSubscribeAcceptance receiver,
         FoxgloveManager manager)
     {
         var serialized = new SerializedObject(receiver);
@@ -430,7 +430,7 @@ public static class Phase179AcceptancePlayerBuilder
         try
         {
             var managers = FindComponentsInScene<FoxgloveManager>(scene);
-            var receivers = FindComponentsInScene<Phase179FoxRunRos2NativeSubscribeAcceptance>(scene);
+            var receivers = FindComponentsInScene<Phase179TerunRos2NativeSubscribeAcceptance>(scene);
             if (managers.Count != 1 || receivers.Count != 1)
             {
                 throw new InvalidOperationException(
@@ -441,10 +441,10 @@ public static class Phase179AcceptancePlayerBuilder
             var receiver = receivers[0];
             var managerSerialized = new SerializedObject(manager);
             if (GetBoolean(managerSerialized, "_foxgloveOutputEnabled")
-                || !GetBoolean(managerSerialized, "_enableFoxRunInbound"))
+                || !GetBoolean(managerSerialized, "_enableTerunInbound"))
             {
                 throw new InvalidOperationException(
-                    "The Phase179 acceptance Manager must keep WebSocket output disabled and FoxRun subscriptions enabled.");
+                    "The Phase179 acceptance Manager must keep WebSocket output disabled and Terun subscriptions enabled.");
             }
 
             var receiverSerialized = new SerializedObject(receiver);

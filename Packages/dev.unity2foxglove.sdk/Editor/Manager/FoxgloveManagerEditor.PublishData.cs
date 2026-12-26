@@ -19,15 +19,15 @@ namespace Unity.FoxgloveSDK.Editor
         {
             FoxgloveManagerInspectorLayout.Subheader("Publish Destinations");
             var destinations =
-                FindCachedProperty("_foxRunPublishTransportIds");
+                FindCachedProperty("_terunPublishTransportIds");
             DrawPublishTransportSelection(destinations);
 
             if (SerializedStringArrayContains(
                     destinations,
                     FoxgloveWebSocketTransport.Id))
             {
-                FoxRunEncodingEditorLabels.DrawFoxRunEncoding(
-                    FindCachedProperty("_defaultFoxRunPublishEncoding"),
+                TerunEncodingEditorLabels.DrawTerunEncoding(
+                    FindCachedProperty("_defaultTerunPublishEncoding"),
                     "WebSocket Encoding");
             }
 
@@ -38,7 +38,7 @@ namespace Unity.FoxgloveSDK.Editor
 
             var manager = target as FoxgloveManager;
             if (manager != null
-                && manager.ActiveFoxRunPublishSessionPolicy.SessionActive)
+                && manager.ActiveTerunPublishSessionPolicy.SessionActive)
             {
                 EditorGUILayout.HelpBox(
                     "Publish profile changes apply after this Manager is disabled and re-enabled. The active session retains its captured Provider selection, encoding, and rate.",
@@ -53,7 +53,7 @@ namespace Unity.FoxgloveSDK.Editor
                 "_allowPublisherOverride",
                 "Allow Component Publisher Override");
             EditorGUILayout.HelpBox(
-                "Component publishers and generated FoxRun contracts use independent WebSocket encoding defaults.",
+                "Component publishers and generated Terun contracts use independent WebSocket encoding defaults.",
                 MessageType.Info);
 
             FoxgloveManagerInspectorLayout.Subheader("Coordinate System");
@@ -66,14 +66,14 @@ namespace Unity.FoxgloveSDK.Editor
             DrawProperty("_assetRoots");
         }
 
-        private void DrawFoxRunTransportProviderExtensions()
+        private void DrawTerunTransportProviderExtensions()
         {
             var manager = target as FoxgloveManager;
             if (manager == null)
                 return;
 
             foreach (var setupDrawer in
-                     FoxRunManagerSetupDrawerRegistry.Capture())
+                     TerunManagerSetupDrawerRegistry.Capture())
             {
                 setupDrawer.Draw(manager, serializedObject);
             }
@@ -88,16 +88,16 @@ namespace Unity.FoxgloveSDK.Editor
 
             var publishTransportIds =
                 FindCachedProperty(
-                    "_foxRunPublishTransportIds");
+                    "_terunPublishTransportIds");
             var subscribeTransportId =
                 FindCachedProperty(
-                    "_foxRunSubscribeTransportId");
-            DrawFoxRunTransportObservedStatus(
+                    "_terunSubscribeTransportId");
+            DrawTerunTransportObservedStatus(
                 manager,
                 publishTransportIds,
                 subscribeTransportId);
             foreach (var drawer in
-                     FoxRunTransportProviderDrawerRegistry.Capture())
+                     TerunTransportProviderDrawerRegistry.Capture())
             {
                 if (ShouldEnsureProvider(
                         drawer,
@@ -111,15 +111,15 @@ namespace Unity.FoxgloveSDK.Editor
             }
         }
 
-        private static void DrawFoxRunTransportObservedStatus(
+        private static void DrawTerunTransportObservedStatus(
             FoxgloveManager manager,
             SerializedProperty publishTransportIds,
             SerializedProperty subscribeTransportId)
         {
             var statuses =
-                manager.CaptureFoxRunTransportStatuses();
+                manager.CaptureTerunTransportStatuses();
             var failure =
-                manager.LastFoxRunTransportSessionCaptureError;
+                manager.LastTerunTransportSessionCaptureError;
             var visibleProviderIds = new HashSet<string>(
                 statuses.Select(status => status.ProviderId.Value),
                 StringComparer.Ordinal);
@@ -134,12 +134,12 @@ namespace Unity.FoxgloveSDK.Editor
             if (!string.IsNullOrWhiteSpace(configuredSubscribeTransportId))
                 visibleProviderIds.Add(configuredSubscribeTransportId);
             var retired = manager
-                .CaptureRetiredFoxRunTransportWorkers()
+                .CaptureRetiredTerunTransportWorkers()
                 .Where(worker => visibleProviderIds.Contains(
                     worker.ProviderId.Value))
                 .ToArray();
             var finalExits = manager
-                .CaptureFoxRunTransportWorkerFinalExits()
+                .CaptureTerunTransportWorkerFinalExits()
                 .Where(worker => visibleProviderIds.Contains(
                     worker.ProviderId.Value))
                 .ToArray();
@@ -201,7 +201,7 @@ namespace Unity.FoxgloveSDK.Editor
                         status.Diagnostics[diagnosticIndex];
                     EditorGUILayout.HelpBox(
                         diagnostic.Code + ": " + diagnostic.Message,
-                        status.State == FoxRunTransportObservedState.Failed
+                        status.State == TerunTransportObservedState.Failed
                             ? MessageType.Error
                             : MessageType.Warning);
                 }
@@ -262,7 +262,7 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         private static string DirectionLabel(
-            FoxRunTransportDirectionStatus status)
+            TerunTransportDirectionStatus status)
             => status.State
                + " (ready "
                + status.ReadyContractCount
@@ -289,7 +289,7 @@ namespace Unity.FoxgloveSDK.Editor
 
             var selected = ReadSerializedStringSet(destinations);
             var choices = CaptureProviderChoices(
-                FoxRunTransportCapabilities.Publish);
+                TerunTransportCapabilities.Publish);
             var known = new HashSet<string>(
                 choices.Select(choice => choice.TransportId),
                 StringComparer.Ordinal);
@@ -316,7 +316,7 @@ namespace Unity.FoxgloveSDK.Editor
             foreach (var id in unavailable)
             {
                 var conflicted =
-                    FoxRunTransportProviderDrawerRegistry
+                    TerunTransportProviderDrawerRegistry
                         .IsConflicted(id);
                 var keep = EditorGUILayout.ToggleLeft(
                     (conflicted
@@ -358,7 +358,7 @@ namespace Unity.FoxgloveSDK.Editor
             }
 
             var choices = CaptureProviderChoices(
-                FoxRunTransportCapabilities.Subscribe);
+                TerunTransportCapabilities.Subscribe);
             var labels = new List<string> { "Not Configured" };
             var values = new List<string> { string.Empty };
             for (var index = 0; index < choices.Count; index++)
@@ -376,7 +376,7 @@ namespace Unity.FoxgloveSDK.Editor
             if (currentIndex < 0)
             {
                 var conflicted =
-                    FoxRunTransportProviderDrawerRegistry
+                    TerunTransportProviderDrawerRegistry
                         .IsConflicted(current);
                 labels.Add(
                     (conflicted ? "Conflicted" : "Unavailable")
@@ -397,7 +397,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static bool IsSelectableTransportId(
             string transportId,
-            FoxRunTransportCapabilities capability)
+            TerunTransportCapabilities capability)
         {
             if (string.Equals(
                     transportId,
@@ -406,7 +406,7 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 return true;
             }
-            return FoxRunTransportProviderDrawerRegistry.Capture()
+            return TerunTransportProviderDrawerRegistry.Capture()
                 .Any(drawer =>
                     string.Equals(
                         drawer.TransportId,
@@ -417,7 +417,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static IReadOnlyList<ProviderChoice>
             CaptureProviderChoices(
-                FoxRunTransportCapabilities capability)
+                TerunTransportCapabilities capability)
         {
             var choices = new List<ProviderChoice>
             {
@@ -426,7 +426,7 @@ namespace Unity.FoxgloveSDK.Editor
                     "Foxglove WebSocket")
             };
             foreach (var drawer in
-                     FoxRunTransportProviderDrawerRegistry.Capture())
+                     TerunTransportProviderDrawerRegistry.Capture())
             {
                 if ((drawer.Capabilities & capability) != capability)
                     continue;
@@ -483,7 +483,7 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         private bool ShouldEnsureProvider(
-            IFoxRunTransportProviderDrawer drawer,
+            ITerunTransportProviderDrawer drawer,
             SerializedProperty publishTransportIds,
             SerializedProperty subscribeTransportId)
         {
@@ -495,7 +495,7 @@ namespace Unity.FoxgloveSDK.Editor
 
             var publishSelected =
                 (drawer.Capabilities
-                 & FoxRunTransportCapabilities.Publish) != 0
+                 & TerunTransportCapabilities.Publish) != 0
                 && publishTransportIds != null
                 && !publishTransportIds
                     .hasMultipleDifferentValues
@@ -504,7 +504,7 @@ namespace Unity.FoxgloveSDK.Editor
                     drawer.TransportId);
             var subscribeSelected =
                 (drawer.Capabilities
-                 & FoxRunTransportCapabilities.Subscribe) != 0
+                 & TerunTransportCapabilities.Subscribe) != 0
                 && subscribeTransportId != null
                 && !subscribeTransportId
                     .hasMultipleDifferentValues

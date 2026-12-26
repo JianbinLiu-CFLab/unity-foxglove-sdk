@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 112B FoxRun debug overlay validation.
+// Purpose: Phase 112B Terun debug overlay validation.
 
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.Util;
@@ -20,7 +21,7 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static class Phase112BValidation
     {
-        private const string HelperPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveDebugOverlay.cs";
+        private const string HelperPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveDebugOverlay.cs";
         private const string EnvelopePath = "Packages/dev.unity2foxglove.sdk/Runtime/Utilities/FoxgloveDebugOverlayEnvelope.cs";
         private static int _passed;
 
@@ -30,7 +31,7 @@ namespace Unity.FoxgloveSDK.Tests
         public static void Validate()
         {
             Console.WriteLine();
-            Console.WriteLine("=== Phase 112B: FoxRun Debug Overlay Channel ===");
+            Console.WriteLine("=== Phase 112B: Terun Debug Overlay Channel ===");
             _passed = 0;
 
             VerifyEnvelopeShape();
@@ -202,9 +203,9 @@ namespace Unity.FoxgloveSDK.Tests
 
             foreach (var token in new[]
             {
-                "FoxRunManifest",
+                "TerunManifest",
                 "ManifestHasher",
-                "FoxRunSchemaInfo",
+                "TerunSchemaInfo",
                 "ReplayController",
                 "McapReplayEngine",
                 "protobuf",
@@ -216,7 +217,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "112B-C3: helper avoids out-of-scope token: " + token);
             }
 
-            var manifestDirectory = RepoPath("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest");
+            var manifestDirectory = RepoPath("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest");
             Check(Directory.Exists(manifestDirectory),
                 "112B-C5a: manifest source directory exists");
             var manifestSources = Directory.GetFiles(manifestDirectory, "*.cs");
@@ -236,9 +237,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase112ManifestFixtureUnchanged()
         {
-            var manifest = FoxRunManifestBuilder.Build(new[]
+            var manifest = TerunManifestBuilder.Build(new[]
             {
-                new FoxRunManifestMember(
+                new TerunManifestMember(
                     "Demo",
                     "RobotState",
                     "_batteryLevel",
@@ -250,19 +251,19 @@ namespace Unity.FoxgloveSDK.Tests
                     "/phase112/battery",
                     10f,
                     "",
-                    (int)FoxRunPolicy.FixedRate,
+                    (int)TerunPolicy.FixedRate,
                     0.001f)
             });
 
-            Check(manifest.Sections.FoxRun.ManifestHash == "b35e6b56c8dd0da65b5d32b0835f130ae577bba655eefca8eef4fb66ddfec116"
+            Check(manifest.Sections.Terun.ManifestHash == "b35e6b56c8dd0da65b5d32b0835f130ae577bba655eefca8eef4fb66ddfec116"
                   && manifest.GlobalManifestHash == "1f649388de6fd74a3fd3edf52d16e1afd9ca4566231e9f3c1fea755d1e6441ec",
                 "112B-D1: FixedRate fixture section and global manifest hashes are deterministic");
         }
 
         private static void VerifyDocs()
         {
-            var en = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/07_FoxRun_Zero_Code_Publishing.md");
-            var zh = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_FoxRun自动发布.md");
+            var en = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md");
+            var zh = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md");
             var research = ReadRepoText("docs/research-shared-emitter-architecture.md");
 
             foreach (var doc in new[] { en, zh, research })

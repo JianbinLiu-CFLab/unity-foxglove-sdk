@@ -114,9 +114,9 @@ jobs:
             exit 1
           }
           python -B Scripts/ros2forunity/interfaces/interface_digest.py --package-root $generatedPackage
-          python -B Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro humble --require-rmw rmw_fastrtps_cpp
-          python -B Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro jazzy --require-rmw rmw_fastrtps_cpp
-          python -B Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_fastrtps_cpp
+          python -B Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro humble --require-rmw rmw_fastrtps_cpp
+          python -B Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro jazzy --require-rmw rmw_fastrtps_cpp
+          python -B Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_fastrtps_cpp
 
       - name: Run Phase202 package-manager probes
         if: github.event.inputs.mode == 'resolution' || github.event.inputs.mode == 'all'

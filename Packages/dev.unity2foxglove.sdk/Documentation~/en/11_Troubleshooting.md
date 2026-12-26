@@ -1,6 +1,6 @@
 ## 1. Purpose
 
-Use this page when Unity, Foxglove, MCAP, FoxRun, or IL2CPP behavior does not match the expected guide results.
+Use this page when Unity, Foxglove, MCAP, Terun, or IL2CPP behavior does not match the expected guide results.
 
 ## 2. Workflow
 
@@ -131,15 +131,15 @@ If it times out:
 - Check Unity Console for handler errors.
 - Verify the GameObject that registers the service is enabled.
 
-## 9. FoxRun Topics Missing in Player
+## 9. Terun Topics Missing in Player
 
 Check the IL2CPP build log for:
 
 ```text
-[FoxrunBuildPreprocess] Generating FoxRun source files...
+[TerunBuildPreprocess] Generating Terun source files...
 ```
 
-If it is missing, the Player build did not run the FoxRun fallback generation step.
+If it is missing, the Player build did not run the Terun fallback generation step.
 
 ## 10. MCAP File Missing or Empty
 

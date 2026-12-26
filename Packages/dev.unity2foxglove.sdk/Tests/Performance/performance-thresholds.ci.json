@@ -21,7 +21,7 @@
       "maxGen1Collections": 2000,
       "maxGen2Collections": 2000
     },
-    "FoxRunStreamIngest": {
+    "TerunStreamIngest": {
       "maxElapsedMs": 600000,
       "minMessagesPerSecond": 0.0,
       "maxAllocatedBytesPerMessage": 8388608,
@@ -30,7 +30,7 @@
       "maxGen1Collections": 20,
       "maxGen2Collections": 50
     },
-    "FoxRunPublishPayload": {
+    "TerunPublishPayload": {
       "maxElapsedMs": 600000,
       "minMessagesPerSecond": 0.0,
       "maxAllocatedBytesPerMessage": 8388608,
@@ -48,7 +48,7 @@
       "maxGen1Collections": 20,
       "maxGen2Collections": 50
     },
-    "FoxRunStreamIngest.Default": {
+    "TerunStreamIngest.Default": {
       "maxElapsedMs": 600000,
       "minMessagesPerSecond": 0.0,
       "maxAllocatedBytesPerMessage": 8388608,
@@ -57,7 +57,7 @@
       "maxGen1Collections": 20,
       "maxGen2Collections": 50
     },
-    "FoxRunStreamIngest.Unbounded": {
+    "TerunStreamIngest.Unbounded": {
       "maxElapsedMs": 600000,
       "minMessagesPerSecond": 0.0,
       "maxAllocatedBytesPerMessage": 8388608,
@@ -66,7 +66,7 @@
       "maxGen1Collections": 20,
       "maxGen2Collections": 50
     },
-    "FoxRunPublishPayload.Json.1": {
+    "TerunPublishPayload.Json.1": {
       "maxElapsedMs": 600000,
       "minMessagesPerSecond": 0.0,
       "maxAllocatedBytesPerMessage": 8388608,
@@ -75,7 +75,7 @@
       "maxGen1Collections": 20,
       "maxGen2Collections": 50
     },
-    "FoxRunPublishPayload.Json.4": {
+    "TerunPublishPayload.Json.4": {
       "maxElapsedMs": 600000,
       "minMessagesPerSecond": 0.0,
       "maxAllocatedBytesPerMessage": 8388608,
@@ -84,7 +84,7 @@
       "maxGen1Collections": 20,
       "maxGen2Collections": 50
     },
-    "FoxRunPublishPayload.Protobuf.1": {
+    "TerunPublishPayload.Protobuf.1": {
       "maxElapsedMs": 600000,
       "minMessagesPerSecond": 0.0,
       "maxAllocatedBytesPerMessage": 8388608,
@@ -93,7 +93,7 @@
       "maxGen1Collections": 20,
       "maxGen2Collections": 50
     },
-    "FoxRunPublishPayload.Protobuf.4": {
+    "TerunPublishPayload.Protobuf.4": {
       "maxElapsedMs": 600000,
       "minMessagesPerSecond": 0.0,
       "maxAllocatedBytesPerMessage": 8388608,
@@ -102,7 +102,7 @@
       "maxGen1Collections": 20,
       "maxGen2Collections": 50
     },
-    "FoxRunPublishPayload.MessagePack.1": {
+    "TerunPublishPayload.MessagePack.1": {
       "maxElapsedMs": 600000,
       "minMessagesPerSecond": 0.0,
       "maxAllocatedBytesPerMessage": 8388608,
@@ -111,7 +111,7 @@
       "maxGen1Collections": 20,
       "maxGen2Collections": 50
     },
-    "FoxRunPublishPayload.MessagePack.4": {
+    "TerunPublishPayload.MessagePack.4": {
       "maxElapsedMs": 600000,
       "minMessagesPerSecond": 0.0,
       "maxAllocatedBytesPerMessage": 8388608,
@@ -169,7 +169,7 @@
           "maxGen1Collections": 2000,
           "maxGen2Collections": 2000
         },
-        "FoxRunStreamIngest": {
+        "TerunStreamIngest": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -178,7 +178,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 10
         },
-        "FoxRunPublishPayload": {
+        "TerunPublishPayload": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -196,7 +196,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 10
         },
-        "FoxRunStreamIngest.Default": {
+        "TerunStreamIngest.Default": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -205,7 +205,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 10
         },
-        "FoxRunStreamIngest.Unbounded": {
+        "TerunStreamIngest.Unbounded": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -214,7 +214,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 10
         },
-        "FoxRunPublishPayload.Json.1": {
+        "TerunPublishPayload.Json.1": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -223,7 +223,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 10
         },
-        "FoxRunPublishPayload.Json.4": {
+        "TerunPublishPayload.Json.4": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -232,7 +232,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 10
         },
-        "FoxRunPublishPayload.Protobuf.1": {
+        "TerunPublishPayload.Protobuf.1": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -241,7 +241,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 10
         },
-        "FoxRunPublishPayload.Protobuf.4": {
+        "TerunPublishPayload.Protobuf.4": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -250,7 +250,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 10
         },
-        "FoxRunPublishPayload.MessagePack.1": {
+        "TerunPublishPayload.MessagePack.1": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -259,7 +259,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 10
         },
-        "FoxRunPublishPayload.MessagePack.4": {
+        "TerunPublishPayload.MessagePack.4": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -317,7 +317,7 @@
           "maxGen1Collections": 2000,
           "maxGen2Collections": 2000
         },
-        "FoxRunStreamIngest": {
+        "TerunStreamIngest": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -326,7 +326,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 50
         },
-        "FoxRunPublishPayload": {
+        "TerunPublishPayload": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -344,7 +344,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 50
         },
-        "FoxRunStreamIngest.Default": {
+        "TerunStreamIngest.Default": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -353,7 +353,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 50
         },
-        "FoxRunStreamIngest.Unbounded": {
+        "TerunStreamIngest.Unbounded": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -362,7 +362,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 50
         },
-        "FoxRunPublishPayload.Json.1": {
+        "TerunPublishPayload.Json.1": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -371,7 +371,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 50
         },
-        "FoxRunPublishPayload.Json.4": {
+        "TerunPublishPayload.Json.4": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -380,7 +380,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 50
         },
-        "FoxRunPublishPayload.Protobuf.1": {
+        "TerunPublishPayload.Protobuf.1": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -389,7 +389,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 50
         },
-        "FoxRunPublishPayload.Protobuf.4": {
+        "TerunPublishPayload.Protobuf.4": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -398,7 +398,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 50
         },
-        "FoxRunPublishPayload.MessagePack.1": {
+        "TerunPublishPayload.MessagePack.1": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,
@@ -407,7 +407,7 @@
           "maxGen1Collections": 20,
           "maxGen2Collections": 50
         },
-        "FoxRunPublishPayload.MessagePack.4": {
+        "TerunPublishPayload.MessagePack.4": {
           "maxElapsedMs": 600000,
           "minMessagesPerSecond": 0.0,
           "maxAllocatedBytesPerMessage": 8388608,

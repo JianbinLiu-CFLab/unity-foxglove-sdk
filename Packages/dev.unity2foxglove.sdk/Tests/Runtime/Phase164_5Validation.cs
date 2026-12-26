@@ -16,7 +16,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyBroadcastPathsAvoidPerClientEncodingAndSnapshots();
-            // 164-5B, positive 164-5C/5D-2, and 164-5E-2 migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.WebSocketBatchSendQueueClearAndMonotonicClockContractsHold.
+            // 164-5B, positive 164-5C/5D-2, and 164-5E-2 migrated to TerunProviderDescriptorQosAndWebSocketStructuralContractTests.WebSocketBatchSendQueueClearAndMonotonicClockContractsHold.
             VerifyDataQueueClearUsesDataByteCounter();
             VerifyStatsAndMonotonicHotPaths();
             VerifyRegistry();

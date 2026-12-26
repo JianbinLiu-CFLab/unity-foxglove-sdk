@@ -317,10 +317,10 @@ python Scripts/smoke/websocket/topic_rate_probe.py --port 8765 --topic /tf --dur
 python Scripts/smoke/websocket/topic_rate_probe.py --url ws://127.0.0.1:8765 --topic /scene --target-hz 10
 ```
 
-For a local WSS endpoint configured with the example token `FoxRun`, use the same comparison target.
+For a local WSS endpoint configured with the example token `Terun`, use the same comparison target.
 
 ```bash
-python Scripts/smoke/websocket/topic_rate_probe.py --url wss://127.0.0.1:8765 --insecure --token FoxRun --topic /tf --target-hz 10
+python Scripts/smoke/websocket/topic_rate_probe.py --url wss://127.0.0.1:8765 --insecure --token Terun --topic /tf --target-hz 10
 ```
 
 ## Smoke: fetchAsset Client

@@ -6,18 +6,18 @@ using ROS2;
 using terun_interfaces_v1.msg;
 
 var runtime = Path.GetFullPath(args[0]);
-var foxRunPlugins = Path.GetFullPath(args[1]);
+var terunPlugins = Path.GetFullPath(args[1]);
 var servicePlugins = Path.GetFullPath(args[2]);
 var expectedRmw = args[3];
 var paths = (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator);
-if (paths.Contains(foxRunPlugins, StringComparer.OrdinalIgnoreCase) ||
+if (paths.Contains(terunPlugins, StringComparer.OrdinalIgnoreCase) ||
     paths.Contains(servicePlugins, StringComparer.OrdinalIgnoreCase))
 {
     throw new InvalidOperationException("An add-on directory is on PATH.");
 }
 
 GlobalVariables.RegisterNativeLibraryDirectory(runtime);
-GlobalVariables.RegisterNativeLibraryDirectory(foxRunPlugins);
+GlobalVariables.RegisterNativeLibraryDirectory(terunPlugins);
 GlobalVariables.RegisterNativeLibraryDirectory(servicePlugins);
 Ros2csLogger.LogLevel = LogLevel.WARNING;
 Ros2cs.Init();
@@ -31,10 +31,10 @@ try
     using var standard = node.CreatePublisher<std_msgs.msg.String>("/packaged_typesupport/standard");
     Console.WriteLine("Standard publisher constructed.");
 
-    using var publisher = node.CreatePublisher<Phase181State295C529AC988Envelope>("/packaged_typesupport/foxrun");
+    using var publisher = node.CreatePublisher<Phase181State295C529AC988Envelope>("/packaged_typesupport/terun");
     var received = false;
     using var subscription = node.CreateSubscription<Phase181State295C529AC988Envelope>(
-        "/packaged_typesupport/foxrun", message => received |= message.Terun_sequence == 42);
+        "/packaged_typesupport/terun", message => received |= message.Terun_sequence == 42);
     using var service = node.CreateService<AddTwoInts_Request, AddTwoInts_Response>("/packaged_typesupport/add",
         request => new AddTwoInts_Response { Sum = request.A + request.B });
     using var client = node.CreateClient<AddTwoInts_Request, AddTwoInts_Response>("/packaged_typesupport/add");
@@ -52,14 +52,14 @@ try
         Ros2cs.SpinOnce(node, 0.05);
     }
     if (!received || pending == null || !pending.IsCompleted)
-        throw new TimeoutException("The FoxRun message or service response was not received.");
+        throw new TimeoutException("The Terun message or service response was not received.");
     using var response = pending.GetAwaiter().GetResult();
     if (response.Sum != 9)
         throw new InvalidOperationException($"Expected a service result of 9, got {response.Sum}.");
 
-    NativeModules.RequireLoadedFrom(foxRunPlugins, "terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll");
+    NativeModules.RequireLoadedFrom(terunPlugins, "terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll");
     NativeModules.RequireLoadedFrom(servicePlugins, "example_interfaces__rosidl_typesupport_fastrtps_c.dll");
-    Console.WriteLine($"PASS {rmw}: FoxRun publish/subscribe and isolated service/client.");
+    Console.WriteLine($"PASS {rmw}: Terun publish/subscribe and isolated service/client.");
 }
 finally
 {

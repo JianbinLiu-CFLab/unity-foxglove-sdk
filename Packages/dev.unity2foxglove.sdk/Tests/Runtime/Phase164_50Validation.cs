@@ -15,7 +15,7 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("\n--- Phase 164-50 Tests ---");
             _passed = 0;
 
-            VerifyFoxServiceValidationReferenceCaches();
+            VerifyTerunServiceValidationReferenceCaches();
             VerifyBuildFallbackReflectionCaches();
             VerifyReflectionMemberScanAvoidsLinqAllocations();
             VerifySchemaBuilderUsesCompactMemoKeys();
@@ -24,14 +24,14 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("Phase 164-50: " + _passed + " checks passed.\n");
         }
 
-        private static void VerifyFoxServiceValidationReferenceCaches()
+        private static void VerifyTerunServiceValidationReferenceCaches()
         {
             foreach (var path in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDeclarativeRpcValidation.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoSerializationAnalyzerValidation.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceEditorSchemaPolishValidation.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoGraphWalkerConvergenceValidation.cs"
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceDeclarativeRpcValidation.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceDtoSerializationAnalyzerValidation.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceEditorSchemaPolishValidation.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceDtoGraphWalkerConvergenceValidation.cs"
             })
             {
                 var root = CSharpSyntaxTree.ParseText(Read(path)).GetRoot();
@@ -63,7 +63,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyBuildFallbackReflectionCaches()
         {
-            var generator = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunServiceValidator.cs");
+            var generator = Read("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs");
             var byRefLike = SourceMethod(generator, "private static bool IsByRefLike(Type type)");
             // Positive checks in 164-50B-1 migrated to RuntimeHarnessAndValidationCacheContractsTests.
             Check(!byRefLike.Contains("typeof(Type).GetProperty", StringComparison.Ordinal),
@@ -72,7 +72,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReflectionMemberScanAvoidsLinqAllocations()
         {
-            var members = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceDtoValidation/FoxServiceDtoReflectionMembers.cs");
+            var members = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs");
             var serializable = SourceMethod(members, "public static IEnumerable<MemberInfo> SerializableMembers(Type type)");
             var ignored = SourceMethod(members, "public static bool IsIgnored(MemberInfo member)");
             // Positive checks in 164-50C-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests.
@@ -90,8 +90,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySchemaBuilderUsesCompactMemoKeys()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceSchema/FoxServiceSchemaReflectionBuilder.cs");
-            var build = SourceMethod(source, "private static FoxServiceSchemaModel Build(");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceSchema/TerunServiceSchemaReflectionBuilder.cs");
+            var build = SourceMethod(source, "private static TerunServiceSchemaModel Build(");
             // Positive checks in 164-50D-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests.
             Check(!build.Contains("AssemblyQualifiedName", StringComparison.Ordinal),
                 "164-50D-1: reflection schema builder avoids AssemblyQualifiedName memo keys");

@@ -226,7 +226,7 @@ namespace Unity.FoxgloveSDK.Tests
             => path.Equals(
                 OptionalPackage
                 + "/Editor/SourceGenerators/analyzers/dotnet/cs/"
-                + "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll",
+                + "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
                 StringComparison.Ordinal);
 
         private static bool HasTextExtension(string path)

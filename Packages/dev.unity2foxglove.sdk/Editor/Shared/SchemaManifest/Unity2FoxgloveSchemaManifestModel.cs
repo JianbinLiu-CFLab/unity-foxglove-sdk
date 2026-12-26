@@ -49,16 +49,16 @@ namespace Unity.FoxgloveSDK.Editor
 
     public sealed class Unity2FoxgloveSchemaManifestSections
     {
-        public Unity2FoxgloveFoxRunSummarySection FoxRun { get; }
+        public Unity2FoxgloveTerunSummarySection Terun { get; }
         public Unity2FoxgloveProtobufRegistrySection ProtobufRegistry { get; }
         public Unity2FoxgloveSdkTypedPublishersSection SdkTypedPublishers { get; }
 
         public Unity2FoxgloveSchemaManifestSections(
-            Unity2FoxgloveFoxRunSummarySection foxRun,
+            Unity2FoxgloveTerunSummarySection terun,
             Unity2FoxgloveProtobufRegistrySection protobufRegistry,
             Unity2FoxgloveSdkTypedPublishersSection sdkTypedPublishers)
         {
-            FoxRun = foxRun ?? throw new ArgumentNullException(nameof(foxRun));
+            Terun = terun ?? throw new ArgumentNullException(nameof(terun));
             ProtobufRegistry = protobufRegistry ?? throw new ArgumentNullException(nameof(protobufRegistry));
             SdkTypedPublishers = sdkTypedPublishers ?? throw new ArgumentNullException(nameof(sdkTypedPublishers));
         }
@@ -66,22 +66,22 @@ namespace Unity.FoxgloveSDK.Editor
 
     public sealed class Unity2FoxgloveSchemaManifestSectionHashes
     {
-        public string FoxRun { get; }
+        public string Terun { get; }
         public string ProtobufRegistry { get; }
         public string SdkTypedPublishers { get; }
 
         public Unity2FoxgloveSchemaManifestSectionHashes(
-            string foxRun,
+            string terun,
             string protobufRegistry,
             string sdkTypedPublishers)
         {
-            FoxRun = foxRun ?? string.Empty;
+            Terun = terun ?? string.Empty;
             ProtobufRegistry = protobufRegistry ?? string.Empty;
             SdkTypedPublishers = sdkTypedPublishers ?? string.Empty;
         }
     }
 
-    public sealed class Unity2FoxgloveFoxRunSummarySection
+    public sealed class Unity2FoxgloveTerunSummarySection
     {
         public bool Present { get; }
         public int ManifestVersion { get; }
@@ -93,7 +93,7 @@ namespace Unity.FoxgloveSDK.Editor
         public int FieldCount { get; }
         public string Source { get; }
 
-        public Unity2FoxgloveFoxRunSummarySection(
+        public Unity2FoxgloveTerunSummarySection(
             bool present,
             int manifestVersion,
             int generatorMajorVersion,

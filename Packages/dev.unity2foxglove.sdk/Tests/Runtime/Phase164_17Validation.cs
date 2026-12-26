@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.Tests
             var reducer = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
             var prepare = PhaseValidationSourceHelpers.SourceMethod(reducer, "internal PointCloudFrame PrepareFrameForQoS");
 
-            // 164-17A-1, 164-17B-1, 164-17B-2, positive 164-17B-3/B-4/C-2, and 164-17D-2 migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.PointCloudSamplingReuseAndLaserScanCopyContractsHold.
+            // 164-17A-1, 164-17B-1, 164-17B-2, positive 164-17B-3/B-4/C-2, and 164-17D-2 migrated to TerunProviderDescriptorQosAndWebSocketStructuralContractTests.PointCloudSamplingReuseAndLaserScanCopyContractsHold.
             Check(!prepare.Contains("copy.Points.Capacity = Math.Min(pointCount, pointBudget);\r\n\r\n            if (useVoxelGrid)", StringComparison.Ordinal)
                   && !prepare.Contains("copy.Points.Capacity = Math.Min(pointCount, pointBudget);\n\n            if (useVoxelGrid)", StringComparison.Ordinal),
                 "164-17B-3: QoS reducer pre-sizes copied point lists after the final sampling path is known");

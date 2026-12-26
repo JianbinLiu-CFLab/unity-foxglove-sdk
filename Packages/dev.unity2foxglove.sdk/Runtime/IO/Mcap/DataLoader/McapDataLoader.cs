@@ -98,7 +98,7 @@ namespace Unity.FoxgloveSDK.IO
             McapDataLoaderInitializationBuilder.AddSummaryCounts(_initialization, _reader.Summary?.Statistics);
             AddSequentialFallbackProblems(_initialization);
             AddSchemaReferenceProblems(_initialization);
-            AddFoxRunSchemaMetadataProblems(_initialization);
+            AddTerunSchemaMetadataProblems(_initialization);
             return CloneInitialization(_initialization);
         }
 

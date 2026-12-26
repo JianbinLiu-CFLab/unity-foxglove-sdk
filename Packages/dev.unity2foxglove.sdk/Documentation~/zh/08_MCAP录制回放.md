@@ -153,11 +153,11 @@ MCAP 文件包含以下数据类型：
 
 播放 MCAP 时不需要 Unity 运行，Foxglove 独立读取和渲染。
 
-## FoxRun schema metadata
+## Terun schema metadata
 
-如果当前项目生成了 FoxRun runtime schema info，MCAP 录制会写入名为 `terun.schema` 的 metadata。它的 `value` 是紧凑 JSON，包含 `globalManifestHash`、FoxRun section 的 `manifestHash`、manifest/generator 版本、计数和每个 contract 的诊断 hash。
+如果当前项目生成了 Terun runtime schema info，MCAP 录制会写入名为 `terun.schema` 的 metadata。它的 `value` 是紧凑 JSON，包含 `globalManifestHash`、Terun section 的 `manifestHash`、manifest/generator 版本、计数和每个 contract 的诊断 hash。
 
-Unity replay 会在 MCAP 文件 load 完成后、正式 playback 前读取这条 metadata。recorded `globalManifestHash` 和当前 runtime `globalManifestHash` 不一致时，先由 FoxRun compatibility analyzer 分类为 `Exact`、`PolicyOnlyChange`、`BindingOnlyChange`、`BackwardCompatible`、`ForwardCompatible`、`Breaking` 或 `Unknown`，再由 schema identity mode 决定继续、告警或阻断。缺少 recorded metadata、缺少当前 schema info、或 recorded metadata malformed 只会 warning，以便旧 MCAP 文件还能回放。
+Unity replay 会在 MCAP 文件 load 完成后、正式 playback 前读取这条 metadata。recorded `globalManifestHash` 和当前 runtime `globalManifestHash` 不一致时，先由 Terun compatibility analyzer 分类为 `Exact`、`PolicyOnlyChange`、`BindingOnlyChange`、`BackwardCompatible`、`ForwardCompatible`、`Breaking` 或 `Unknown`，再由 schema identity mode 决定继续、告警或阻断。缺少 recorded metadata、缺少当前 schema info、或 recorded metadata malformed 只会 warning，以便旧 MCAP 文件还能回放。
 
 ## 严格验证与互操作门禁
 
@@ -194,13 +194,13 @@ python Scripts/mcap/conformance/run_phase121_conformance.py --release-blocking
 
 FoxgloveManager 的 MCAP Record & Replay 区域包含 **Schema Evidence** 设置。`Off` 会跳过 schema identity 检查，适合演示和早期调试；`Warn` 会报告 mismatch 但继续 replay 或 recording；`Compatible` 只允许 `Exact`、`PolicyOnlyChange` 和 `BackwardCompatible` 继续，其他分类阻断；`Strict` 要求 evidence 完整，并对所有非 `Exact` 分类阻断。
 
-默认 current evidence root 是 `Assets/Generated`，里面有 `FoxRun/` 和 `Unity2Foxglove/` 两组文件。启用 recording 且 identity mode 为 `Warn`、`Compatible` 或 `Strict` 时，SDK 会在 `.mcap` 旁边写入配对的 `.schema` 文件夹：
+默认 current evidence root 是 `Assets/Generated`，里面有 `Terun/` 和 `Unity2Foxglove/` 两组文件。启用 recording 且 identity mode 为 `Warn`、`Compatible` 或 `Strict` 时，SDK 会在 `.mcap` 旁边写入配对的 `.schema` 文件夹：
 
 ```text
 Recordings/session_20260521_135001_1234567Z.mcap
 Recordings/session_20260521_135001_1234567Z.schema/
   schema-evidence.json
-  FoxRun/
+  Terun/
   Unity2Foxglove/
 ```
 
@@ -212,7 +212,7 @@ Recordings/session_20260521_135001_1234567Z.schema/
 - `CreateIterator(query)`：按 topic、channel ID 和 log time 范围迭代原始消息。
 - `GetBackfill(query)`：按选中的 channel 返回请求时间点之前的 latest raw message。
 
-Phase 116 的 DataLoader 只暴露 raw serialized payload bytes，不解码 JSON、protobuf、CDR、image、point cloud 或 FoxRun payload。FoxRun schema metadata mismatch 在 DataLoader 中只是 diagnostic；严格 replay 仍然由 Phase 114 的 replay blocker 控制。
+Phase 116 的 DataLoader 只暴露 raw serialized payload bytes，不解码 JSON、protobuf、CDR、image、point cloud 或 Terun payload。Terun schema metadata mismatch 在 DataLoader 中只是 diagnostic；严格 replay 仍然由 Phase 114 的 replay blocker 控制。
 
 这不是 official Foxglove data-loader host ABI，也不包含 WASM bindings、remote data loading、HTTP range serving、Remote Access Gateway、multi-file timeline merge 或 typed payload views。
 

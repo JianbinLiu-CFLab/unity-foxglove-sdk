@@ -266,8 +266,8 @@ namespace Unity.FoxgloveSDK.Tests
                 var init = loader.Initialize();
                 Check(init.Channels.Count > 0 && loader.CreateIterator(new McapDataLoaderQuery()).Count() > 0,
                     "120-F5: McapDataLoader initializes and iterates " + name);
-                Check(init.Problems.Any(p => p.Code.StartsWith("FoxRunSchemaMetadata", StringComparison.Ordinal)),
-                    "120-F6: FoxRun schema-governance diagnostics remain visible for " + name);
+                Check(init.Problems.Any(p => p.Code.StartsWith("TerunSchemaMetadata", StringComparison.Ordinal)),
+                    "120-F6: Terun schema-governance diagnostics remain visible for " + name);
             }
 
             AddCore(name + "-local-readers", "passed", "Local readers opened generated fixture.");

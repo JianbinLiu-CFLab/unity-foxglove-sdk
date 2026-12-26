@@ -21,7 +21,7 @@ namespace Unity2Foxglove.Ros2Bridge
     /// </summary>
     /// <remarks>Phase192 source sections: RuntimeControl.cs, WorkerLoop.cs, ConnectionHandshake.cs, PreparationFlow.cs, Retirement.cs, DisposalAndDiagnostics.cs, ValueTypes.cs</remarks>
     internal sealed partial class Ros2BridgeWorkerLease :
-        Components.IFoxRunDetachedRetirementLease
+        Components.ITerunDetachedRetirementLease
     {
         internal const int MaxRuntimeDiagnosticChars = 512;
         private const string PreparationCapacityReason =
@@ -34,7 +34,7 @@ namespace Unity2Foxglove.Ros2Bridge
         private readonly bool _requiresSubscription;
         private readonly bool _enableDuplexSession;
         private readonly IRos2BridgeSink _ownedSink;
-        private readonly Components.FoxRunTransportRetirementReservation _retirement;
+        private readonly Components.TerunTransportRetirementReservation _retirement;
         private readonly string _workerIdentity;
         private readonly Ros2BridgeStatsSnapshot _initialStats;
         private readonly U2R2ProtocolLimits _protocolLimits =
@@ -87,7 +87,7 @@ namespace Unity2Foxglove.Ros2Bridge
             int reconnectIntervalMs,
             int sendTimeoutMs,
             IRos2BridgeSink ownedSink,
-            Components.FoxRunTransportRetirementReservation retirement,
+            Components.TerunTransportRetirementReservation retirement,
             string workerIdentity,
             bool requiresSubscription,
             bool enableDuplexSession,
@@ -210,7 +210,7 @@ namespace Unity2Foxglove.Ros2Bridge
         internal Ros2BridgePublisherReadiness PreparePublisher(
             string topic,
             string schemaName,
-            FoxRunResolvedQos qos,
+            TerunResolvedQos qos,
             out string reason)
         {
             try

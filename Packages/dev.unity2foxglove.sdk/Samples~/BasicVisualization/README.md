@@ -16,9 +16,9 @@ Use **Basic Visualization** when:
 
 - you just installed the package and want a fast first check;
 - you want a small scene to copy from;
-- you do not want Input System, URP sample assets, Parameters, Services, or FoxRun examples yet.
+- you do not want Input System, URP sample assets, Parameters, Services, or Terun examples yet.
 
-Use **Full Demo Visualization** instead when you want Parameters, Services, FoxRun, MCAP workflows, mouse controls, Input System, and URP sample assets.
+Use **Full Demo Visualization** instead when you want Parameters, Services, Terun, MCAP workflows, mouse controls, Input System, and URP sample assets.
 
 Use the repository `Unity2Foxglove/` project when you are contributing to the SDK or running release/manual acceptance workflows.
 
@@ -34,7 +34,7 @@ This sample intentionally does not demonstrate:
 
 - Parameters
 - Services
-- FoxRun
+- Terun
 - MCAP recording/replay
 - IL2CPP build validation
 
@@ -92,4 +92,4 @@ The exact panel arrangement depends on the imported Foxglove layout, but the top
 - If no topics appear, confirm the `FoxgloveManager` GameObject is enabled.
 - If `/unity/camera` is missing, confirm the Camera GameObject and camera publisher are enabled.
 - If 3D appears empty, set the 3D display frame to `unity_world`.
-- If you need Parameters, Services, FoxRun, or MCAP examples, import **Full Demo Visualization**.
+- If you need Parameters, Services, Terun, or MCAP examples, import **Full Demo Visualization**.

@@ -72,7 +72,7 @@ namespace Foxglove.Schemas
             Entry("foxglove.LinePrimitive", typeof(Foxglove.LinePrimitive), "visualization", false, "Scene primitive."),
             Entry("foxglove.LocationFix", typeof(Foxglove.LocationFix), "location", false, "Single geospatial fix."),
             Entry("foxglove.LocationFixes", typeof(Foxglove.LocationFixes), "location", false, "Batch geospatial fix message."),
-            Entry(FoxgloveSchemaDefinitions.LogSchemaName, typeof(Foxglove.Log), "debug", true, "Used by client log and FoxRun debug logging paths."),
+            Entry(FoxgloveSchemaDefinitions.LogSchemaName, typeof(Foxglove.Log), "debug", true, "Used by client log and Terun debug logging paths."),
             Entry("foxglove.ModelPrimitive", typeof(Foxglove.ModelPrimitive), "visualization", false, "Scene primitive for mesh/model references or inline data."),
             Entry("foxglove.Odometry", typeof(Foxglove.Odometry), "robot state", false, "Pose and velocity estimate."),
             Entry("foxglove.PackedElementField", typeof(Foxglove.PackedElementField), "layout", false, "Packed binary field descriptor."),

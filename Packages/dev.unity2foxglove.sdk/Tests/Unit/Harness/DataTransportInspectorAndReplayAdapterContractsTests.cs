@@ -20,15 +20,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void DataTransportInspectorDrawerAndProviderContractsHold()
         {
             var registryRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxRunTransportProviderDrawerRegistry.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Manager/TerunTransportProviderDrawerRegistry.cs");
             var iface = registryRoot.DescendantNodes().OfType<InterfaceDeclarationSyntax>()
-                .Single(i => i.Identifier.ValueText == "IFoxRunTransportProviderDrawer");
+                .Single(i => i.Identifier.ValueText == "ITerunTransportProviderDrawer");
             foreach (var (name, typeName) in new[]
             {
                 ("TransportId", "string"),
                 ("DisplayName", "string"),
                 ("Order", "int"),
-                ("Capabilities", "FoxRunTransportCapabilities")
+                ("Capabilities", "TerunTransportCapabilities")
             })
             {
                 var prop = iface.Members.OfType<PropertyDeclarationSyntax>()
@@ -39,11 +39,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
             var drawersField = registryRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "Drawers")
-                    && f.Declaration.Type.ToString().Contains("IFoxRunTransportProviderDrawer", StringComparison.Ordinal));
-            Assert.StartsWith("FoxRunEditorDefinitionRegistry<", drawersField.Declaration.Type.ToString(), StringComparison.Ordinal);
+                    && f.Declaration.Type.ToString().Contains("ITerunTransportProviderDrawer", StringComparison.Ordinal));
+            Assert.StartsWith("TerunEditorDefinitionRegistry<", drawersField.Declaration.Type.ToString(), StringComparison.Ordinal);
 
             var transportIdRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/FoxRunTransportId.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/TerunTransportId.cs");
             var wsConst = transportIdRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "Id"));
             Assert.True(P41InspHasExactMods(wsConst, SyntaxKind.PublicKeyword, SyntaxKind.ConstKeyword));
@@ -54,17 +54,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("foxglove.websocket", wsLit.Token.ValueText);
 
             var r2fuDrawer = P41InspParse(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs");
             Assert.Equal(
-                "FoxRunRos2TransportProvider.IdValue",
+                "TerunRos2TransportProvider.IdValue",
                 P41InspSingleProperty(r2fuDrawer, "TransportId").ExpressionBody?.Expression.ToString());
             var displayLit = P41InspSingleProperty(r2fuDrawer, "DisplayName").ExpressionBody?.Expression as LiteralExpressionSyntax;
             Assert.NotNull(displayLit);
             Assert.Equal("ROS 2 Native (R2FU)", displayLit.Token.ValueText);
             var capExpr = P41InspSingleProperty(r2fuDrawer, "Capabilities").ExpressionBody?.Expression.ToString();
             Assert.NotNull(capExpr);
-            Assert.Contains("FoxRunTransportCapabilities.Publish", capExpr, StringComparison.Ordinal);
-            Assert.Contains("FoxRunTransportCapabilities.Subscribe", capExpr, StringComparison.Ordinal);
+            Assert.Contains("TerunTransportCapabilities.Publish", capExpr, StringComparison.Ordinal);
+            Assert.Contains("TerunTransportCapabilities.Subscribe", capExpr, StringComparison.Ordinal);
 
             var publishDataRoot = P41InspParse(
                 "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
@@ -72,7 +72,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(P41InspHasExactMods(shouldEnsure, SyntaxKind.PrivateKeyword));
             Assert.Equal("bool", shouldEnsure.ReturnType.ToString());
             Assert.Equal(
-                new[] { "IFoxRunTransportProviderDrawer", "SerializedProperty", "SerializedProperty" },
+                new[] { "ITerunTransportProviderDrawer", "SerializedProperty", "SerializedProperty" },
                 shouldEnsure.ParameterList.Parameters.Select(p => p.Type?.ToString()));
             var guardIf = shouldEnsure.DescendantNodes().OfType<IfStatementSyntax>().First();
             Assert.Contains("serializedObject.isEditingMultipleObjects", guardIf.Condition.ToString(), StringComparison.Ordinal);
@@ -109,31 +109,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void DataTransportInspectorNeutralSerializationAndMigrationContractsHold()
         {
             var providersRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var publishField = providersRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
-                .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_foxRunPublishTransportIds"));
+                .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_terunPublishTransportIds"));
             Assert.True(P41InspHasExactMods(publishField, SyntaxKind.PrivateKeyword));
             Assert.Equal("string[]", publishField.Declaration.Type.ToString());
             Assert.Contains(publishField.AttributeLists.SelectMany(al => al.Attributes), a => a.Name.ToString() == "SerializeField");
 
             var subscribeField = providersRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
-                .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_foxRunSubscribeTransportId"));
+                .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_terunSubscribeTransportId"));
             Assert.True(P41InspHasExactMods(subscribeField, SyntaxKind.PrivateKeyword));
             Assert.Equal("string", subscribeField.Declaration.Type.ToString());
             Assert.Contains(subscribeField.AttributeLists.SelectMany(al => al.Attributes), a => a.Name.ToString() == "SerializeField");
 
-            var publishProp = P41InspSingleProperty(providersRoot, "ConfiguredFoxRunPublishTransportIds");
+            var publishProp = P41InspSingleProperty(providersRoot, "ConfiguredTerunPublishTransportIds");
             var publishConditional = publishProp.DescendantNodes().OfType<ConditionalExpressionSyntax>().Single();
             Assert.Contains(
                 publishConditional.Condition.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "FoxRunTransportSelection.TryCreate");
-            Assert.Equal("Array.Empty<FoxRunTransportId>()", publishConditional.WhenFalse.ToString());
+                inv => inv.Expression.ToString() == "TerunTransportSelection.TryCreate");
+            Assert.Equal("Array.Empty<TerunTransportId>()", publishConditional.WhenFalse.ToString());
 
-            var subscribeProp = P41InspSingleProperty(providersRoot, "ConfiguredFoxRunSubscribeTransportId");
+            var subscribeProp = P41InspSingleProperty(providersRoot, "ConfiguredTerunSubscribeTransportId");
             var subscribeConditional = subscribeProp.DescendantNodes().OfType<ConditionalExpressionSyntax>().Single();
             Assert.Contains(
                 subscribeConditional.Condition.DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "FoxRunTransportId.TryCreate");
+                inv => inv.Expression.ToString() == "TerunTransportId.TryCreate");
             Assert.Equal("default", subscribeConditional.WhenFalse.ToString());
 
             Assert.Contains(
@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lit.Token.ValueText == "Configured transport selection is invalid: ");
 
             var migrationRoot = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
             Assert.Contains(
                 migrationRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "CoordinateTransportPolicy.Migrate");
@@ -217,13 +217,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "IsDefaultProtobufCompatible");
 
             var validatorRules = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
             Assert.Contains(
                 validatorRules.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "AddError"
                     && inv.ArgumentList.Arguments.Count == 4
                     && inv.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax lit
-                    && lit.Token.ValueText == "FOXRUN006");
+                    && lit.Token.ValueText == "TERUN006");
 
             var diagRoot = P41InspParse(
                 "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
@@ -231,14 +231,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "UnsupportedCanonicalType"));
             var creation = unsupportedField.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().Single();
             Assert.Equal("DiagnosticDescriptor", creation.Type.ToString());
-            Assert.Equal("\"FOXRUN006\"", creation.ArgumentList.Arguments[0].Expression.ToString());
+            Assert.Equal("\"TERUN006\"", creation.ArgumentList.Arguments[0].Expression.ToString());
             Assert.Equal("DiagnosticSeverity.Error", creation.ArgumentList.Arguments[4].Expression.ToString());
 
             var codeGen = P41InspParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(
                 codeGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "FoxRunGenerationModelValidator.Validate");
+                inv => inv.Expression.ToString() == "TerunGenerationModelValidator.Validate");
         }
 
         private static CompilationUnitSyntax P41InspParse(string relativePath)

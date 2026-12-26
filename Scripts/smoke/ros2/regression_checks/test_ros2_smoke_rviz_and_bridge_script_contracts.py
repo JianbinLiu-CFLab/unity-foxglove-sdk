@@ -238,7 +238,7 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
 
     def test_bridge_build_and_capability_probe_script_contracts(self) -> None:
         """Verify bridge ROWS matrix entries, interface metadata, evidence fields, and probe mechanism."""
-        cfg_mod = _parse_module("Scripts/smoke/foxrun/phase186_bridge_build/configuration_and_authority.py")
+        cfg_mod = _parse_module("Scripts/smoke/terun/phase186_bridge_build/configuration_and_authority.py")
         rows_dict = _find_assign_value(cfg_mod, "ROWS")
         self.assertIsInstance(rows_dict, ast.Dict)
         expected_rows = {
@@ -270,15 +270,15 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
         )
         self.assertEqual(ast.literal_eval(_find_assign_value(cfg_mod, "STANDARD_SCHEMA_TYPE")), "foxglove_msgs/msg/Log")
 
-        ev_mod = _parse_module("Scripts/smoke/foxrun/phase186_bridge_build/build_evidence_contract.py")
+        ev_mod = _parse_module("Scripts/smoke/terun/phase186_bridge_build/build_evidence_contract.py")
         ev_strings = _string_constants(ev_mod)
         self.assertIn("NOT RUN", ev_strings)
         self.assertIn("generatedDuplexProbe", ev_strings)
 
-        row_mod = _parse_module("Scripts/smoke/foxrun/phase186_bridge_build/row_execution.py")
+        row_mod = _parse_module("Scripts/smoke/terun/phase186_bridge_build/row_execution.py")
         self.assertIn("generatedDuplexProbe", _string_constants(row_mod))
 
-        probe_mod = _parse_module("Scripts/smoke/foxrun/phase186_bridge_capability_probe/matrix_contracts.py")
+        probe_mod = _parse_module("Scripts/smoke/terun/phase186_bridge_capability_probe/matrix_contracts.py")
         self.assertEqual(
             ast.literal_eval(_find_assign_value(probe_mod, "SELECTED_MECHANISM")),
             "publisher_gid_take_serialized",

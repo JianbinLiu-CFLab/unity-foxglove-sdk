@@ -24,17 +24,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEditorSceneLoadAvoidsForcedGc()
         {
-            // 164-36A-1 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36A-1 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyRenderPipelineAvoidsOpaqueCopy()
         {
-            // 164-36B-1 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36B-1 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyBuildStrippingForUnusedLightingVariants()
         {
-            // 164-36C-1 and 164-36C-2 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36C-1 and 164-36C-2 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifySmokeScenesAvoidUnusedLightingWork()
@@ -55,14 +55,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDeferredMaterialExtractionBoundary()
         {
-            // 164-36E-1 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36E-1 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             Check(registry.Contains("\"--phase164-36\"", StringComparison.Ordinal), "164-36F-1: validation registry exposes Phase164-36");
-            // 164-36F-2 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36F-2 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static readonly string[] SmokeScenePaths =

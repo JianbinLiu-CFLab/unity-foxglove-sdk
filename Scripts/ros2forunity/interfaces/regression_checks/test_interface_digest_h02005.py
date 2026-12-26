@@ -1,6 +1,6 @@
 import unittest
-from Scripts.ros2forunity.interfaces.regression_checks.test_validate_foxrun_custom_typesupport_addon import _Fixture, _sha256
-from Scripts.ros2forunity.interfaces.foxrun_custom_typesupport_common import AddonValidationError, validate_addon
+from Scripts.ros2forunity.interfaces.regression_checks.test_validate_terun_custom_typesupport_addon import _Fixture, _sha256
+from Scripts.ros2forunity.interfaces.terun_custom_typesupport_common import AddonValidationError, validate_addon
 
 class H02005ManagedPayloadTests(unittest.TestCase):
     """Validate managed payload identity and fail-closed content checks."""

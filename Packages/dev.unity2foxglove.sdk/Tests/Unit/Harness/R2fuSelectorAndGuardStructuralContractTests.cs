@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SetupDrawerAndProviderIsolationContracts()
         {
             var setupDrawer = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityManagerSetupDrawer.cs", R2fuEditorSymbols);
-            Assert.Contains("IFoxRunManagerSetupDrawer", CollectIdentifiers(setupDrawer));
+            Assert.Contains("ITerunManagerSetupDrawer", CollectIdentifiers(setupDrawer));
             var exitCatch = setupDrawer.DescendantNodes().OfType<CatchClauseSyntax>()
                 .FirstOrDefault(c => c.Declaration != null
                     && c.Declaration.Type.ToString() == "Exception"
@@ -99,35 +99,35 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && isExpr.Right.ToString() == "ExitGUIException");
             AssertMemberAccess(setupDrawer, "MessageType", "Warning");
 
-            var drawerRegistry = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxRunTransportProviderDrawerRegistry.cs", null);
+            var drawerRegistry = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/TerunTransportProviderDrawerRegistry.cs", null);
             Assert.Contains(drawerRegistry.DescendantNodes().OfType<ClassDeclarationSyntax>(),
-                c => c.Identifier.ValueText == "FoxRunManagerSetupDrawerRegistry"
+                c => c.Identifier.ValueText == "TerunManagerSetupDrawerRegistry"
                     && c.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && c.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
 
             var dataTransport = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs", null);
             Assert.Contains(dataTransport.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "DrawFoxRunTransportProviderExtensions"
+                inv => inv.Expression.ToString() == "DrawTerunTransportProviderExtensions"
                     && inv.ArgumentList.Arguments.Count == 0);
 
-            var providerDrawer = ParseTree(AdapterPackage + "/Editor/Native/FoxRunR2fuProviderDrawer.cs", R2fuEditorSymbols);
+            var providerDrawer = ParseTree(AdapterPackage + "/Editor/Native/TerunR2fuProviderDrawer.cs", R2fuEditorSymbols);
             var providerIds = CollectIdentifiers(providerDrawer);
             foreach (var token in new[]
             {
-                "FoxRunRos2CustomTypesupportInspector",
+                "TerunRos2CustomTypesupportInspector",
                 "DrawCustomTypesupportPreflight",
-                "FoxRunRos2SubscriptionDiagnosticsInspector",
-                "DrawFoxRunNativeSubscriptionDiagnostics",
+                "TerunRos2SubscriptionDiagnosticsInspector",
+                "DrawTerunNativeSubscriptionDiagnostics",
             })
             {
                 Assert.Contains(token, providerIds);
             }
-            AssertMemberAccess(providerDrawer, "FoxRunTransportCapabilities", "Publish");
-            AssertMemberAccess(providerDrawer, "FoxRunTransportCapabilities", "Subscribe");
+            AssertMemberAccess(providerDrawer, "TerunTransportCapabilities", "Publish");
+            AssertMemberAccess(providerDrawer, "TerunTransportCapabilities", "Subscribe");
             Assert.Contains(providerDrawer.DescendantNodes().OfType<GenericNameSyntax>(),
                 g => g.Identifier.ValueText == "GetComponent"
                     && g.TypeArgumentList.Arguments.Count == 1
-                    && g.TypeArgumentList.Arguments[0].ToString() == "FoxRunRos2TransportProvider");
+                    && g.TypeArgumentList.Arguments[0].ToString() == "TerunRos2TransportProvider");
 
             var guard = ParseTree(AdapterPackage + "/Editor/Ros2ForUnityRuntimePlayModeGuard.cs", R2fuEditorSymbols);
             var guardIds = CollectIdentifiers(guard);

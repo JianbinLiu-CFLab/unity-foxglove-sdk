@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Schemas/Ros2Msg/Generated
-// Purpose: Manager-local FoxRun transport Provider for the ROS 2 sidecar.
+// Purpose: Manager-local Terun transport Provider for the ROS 2 sidecar.
 
 using System;
 using System.Collections.Generic;
@@ -37,14 +37,14 @@ namespace Unity2Foxglove.Ros2Bridge
         private void SynchronizeGeneratedSources(Session session)
         {
             var seen = new HashSet<
-                IFoxRunBridgeGeneratedSubscribeSource>();
+                ITerunBridgeGeneratedSubscribeSource>();
             var behaviours = FindObjectsByType<MonoBehaviour>(
                 FindObjectsInactive.Exclude,
                 FindObjectsSortMode.None);
             for (var index = 0; index < behaviours.Length; index++)
             {
                 if (!(behaviours[index]
-                      is IFoxRunBridgeGeneratedSubscribeSource source))
+                      is ITerunBridgeGeneratedSubscribeSource source))
                 {
                     continue;
                 }
@@ -85,14 +85,14 @@ namespace Unity2Foxglove.Ros2Bridge
                     {
                         _generatedSourceFailures[source] = bounded;
                         Debug.LogWarning(
-                            "[FoxRun] ROS2 Bridge generated subscription rejected: "
+                            "[Terun] ROS2 Bridge generated subscription rejected: "
                             + bounded);
                     }
                 }
             }
 
             var stale = new List<
-                IFoxRunBridgeGeneratedSubscribeSource>();
+                ITerunBridgeGeneratedSubscribeSource>();
             foreach (var pair in _generatedSources)
             {
                 if (!seen.Contains(pair.Key)
@@ -122,7 +122,7 @@ namespace Unity2Foxglove.Ros2Bridge
             if (_generatedSourceFailures.Count != 0)
             {
                 var staleFailures = new List<
-                    IFoxRunBridgeGeneratedSubscribeSource>();
+                    ITerunBridgeGeneratedSubscribeSource>();
                 foreach (var source in _generatedSourceFailures.Keys)
                 {
                     if (!seen.Contains(source)
@@ -160,7 +160,7 @@ namespace Unity2Foxglove.Ros2Bridge
         private static void LogGeneratedSourceCleanupFailure(
             Exception exception)
             => Debug.LogWarning(
-                "[FoxRun] ROS2 Bridge generated subscription cleanup failed: "
+                "[Terun] ROS2 Bridge generated subscription cleanup failed: "
                 + Bound(exception?.Message));
 
         private static bool IsHardGeneratedSourceFailure(string reason)

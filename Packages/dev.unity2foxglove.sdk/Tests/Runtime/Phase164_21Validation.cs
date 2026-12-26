@@ -22,16 +22,16 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPendingRegistrationsUseSetAndDrainBuffer()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var register = PhaseValidationSourceHelpers.SourceMethod(source, "public static void RegisterSource");
 
             Check(!register.Contains("Pending.Contains(source)", StringComparison.Ordinal),
-                "164-21A-2: FoxRun source registration avoids linear Pending.Contains lookup");
+                "164-21A-2: Terun source registration avoids linear Pending.Contains lookup");
         }
 
         private static void VerifySchedulerUsesCachedTopicMetadata()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var tryPublish = PhaseValidationSourceHelpers.SourceMethod(source, "private void TryPublishScheduled");
 
             Check(!tryPublish.Contains("source.FoxgloveLog_GetTopic(topicIndex)", StringComparison.Ordinal),
@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyUpdateUsesSingleMonoBehaviourCast()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update");
 
             Check(Count(update, "is MonoBehaviour") <= 1,

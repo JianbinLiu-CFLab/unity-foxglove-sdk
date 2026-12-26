@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Shared/FoxgloveSourceEmitter
-// Purpose: Emits direct, static Protobuf byte writers for FoxRun topic payloads.
+// Purpose: Emits direct, static Protobuf byte writers for Terun topic payloads.
 
 using System;
 using System.Collections.Generic;
@@ -16,16 +16,16 @@ namespace Unity.FoxgloveSDK.Editor
         private sealed class ObjectWriterShape
         {
             public ObjectWriterShape(
-                FoxRunTypeShape shape,
-                FoxRunProtobufTypeMetadata metadata)
+                TerunTypeShape shape,
+                TerunProtobufTypeMetadata metadata)
             {
                 Shape = shape ?? throw new ArgumentNullException(nameof(shape));
                 Metadata = metadata;
                 Identity = ObjectWriterIdentity(shape, metadata);
             }
 
-            public FoxRunTypeShape Shape { get; }
-            public FoxRunProtobufTypeMetadata Metadata { get; }
+            public TerunTypeShape Shape { get; }
+            public TerunProtobufTypeMetadata Metadata { get; }
             public string Identity { get; }
         }
 
@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.Editor
                         declaringType,
                         fields,
                         topicIndex,
-                        "__BuildFoxRunProtobuf_" + topicIndex,
+                        "__BuildTerunProtobuf_" + topicIndex,
                         useCapture: true,
                         originFingerprint: false,
                         pad,
@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.Editor
                         declaringType,
                         fields,
                         topicIndex,
-                        "__BuildFoxRunOriginFingerprint_" + topicIndex,
+                        "__BuildTerunOriginFingerprint_" + topicIndex,
                         useCapture: false,
                         originFingerprint: true,
                         pad,
@@ -117,8 +117,8 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine($"{pad}        var __payload = new global::System.Collections.Generic.List<byte>(64);");
             foreach (var field in fields.OrderBy(candidate => candidate.MemberName, StringComparer.Ordinal))
             {
-                var number = FoxRunProtobufFieldNumber.Resolve(
-                    FoxRunProtobufContractBuilder.BuildFieldIdentity(
+                var number = TerunProtobufFieldNumber.Resolve(
+                    TerunProtobufContractBuilder.BuildFieldIdentity(
                         declaringType,
                         field.Topic,
                         field.SchemaName,
@@ -126,7 +126,7 @@ namespace Unity.FoxgloveSDK.Editor
                     field.ProtobufFieldNumber);
                 var fieldIndex = fields.IndexOf(field);
                 var access = useCapture
-                    ? "__foxRunCapture_" + topicIndex + "_" + fieldIndex
+                    ? "__terunCapture_" + topicIndex + "_" + fieldIndex
                     : TypeExprEmitter.MemberAccess(field.MemberName);
                 var shape = originFingerprint
                     ? OriginFingerprintShape(field)
@@ -152,8 +152,8 @@ namespace Unity.FoxgloveSDK.Editor
         private static void EmitWriteField(
             StringBuilder sb,
             FoxgloveSourceEmitter.TopicMember field,
-            FoxRunTypeShape shape,
-            FoxRunProtobufTypeMetadata metadata,
+            TerunTypeShape shape,
+            TerunProtobufTypeMetadata metadata,
             int number,
             string access,
             string buffer,
@@ -194,15 +194,15 @@ namespace Unity.FoxgloveSDK.Editor
                 IsNullableValueType(field.TypeName));
         }
 
-        private static FoxRunTypeShape OriginFingerprintShape(
+        private static TerunTypeShape OriginFingerprintShape(
             FoxgloveSourceEmitter.TopicMember field)
             => field?.TypeShape;
 
         private static void EmitOptionalValue(
             StringBuilder sb,
             string canonicalType,
-            FoxRunTypeShape shape,
-            FoxRunProtobufTypeMetadata metadata,
+            TerunTypeShape shape,
+            TerunProtobufTypeMetadata metadata,
             int number,
             string access,
             string buffer,
@@ -243,43 +243,43 @@ namespace Unity.FoxgloveSDK.Editor
         private static void EmitValue(
             StringBuilder sb,
             string canonicalType,
-            FoxRunTypeShape shape,
-            FoxRunProtobufTypeMetadata metadata,
+            TerunTypeShape shape,
+            TerunProtobufTypeMetadata metadata,
             int number,
             string access,
             string buffer,
             string pad,
             IReadOnlyList<ObjectWriterShape> objectShapes)
         {
-            shape = FoxRunProtobufTypeShapeProjection.ProjectValue(shape);
-            if (shape != null && shape.Kind == FoxRunTypeShapeKind.Object)
+            shape = TerunProtobufTypeShapeProjection.ProjectValue(shape);
+            if (shape != null && shape.Kind == TerunTypeShapeKind.Object)
             {
                 var index = IndexOfObjectShape(objectShapes, shape, metadata);
-                if (index < 0) throw new InvalidOperationException("FoxRun Protobuf object writer shape was not registered.");
-                sb.AppendLine($"{pad}__WriteFoxRunProtobufObject_{index}({buffer}, {number}, {access});");
+                if (index < 0) throw new InvalidOperationException("Terun Protobuf object writer shape was not registered.");
+                sb.AppendLine($"{pad}__WriteTerunProtobufObject_{index}({buffer}, {number}, {access});");
                 return;
             }
-            if (shape != null && shape.Kind == FoxRunTypeShapeKind.Enum)
+            if (shape != null && shape.Kind == TerunTypeShapeKind.Enum)
             {
-                sb.AppendLine($"{pad}FoxRunProtobufWire.WriteInt32({buffer}, {number}, (int){access});");
+                sb.AppendLine($"{pad}TerunProtobufWire.WriteInt32({buffer}, {number}, (int){access});");
                 return;
             }
             var method = WriterMethod(shape?.CanonicalType ?? canonicalType);
-            if (method == null) throw new InvalidOperationException("FoxRun Protobuf emission does not support '" + canonicalType + "'.");
-            sb.AppendLine($"{pad}FoxRunProtobufWire.{method}({buffer}, {number}, {access});");
+            if (method == null) throw new InvalidOperationException("Terun Protobuf emission does not support '" + canonicalType + "'.");
+            sb.AppendLine($"{pad}TerunProtobufWire.{method}({buffer}, {number}, {access});");
         }
 
         private static void EmitObjectWriter(
             StringBuilder sb,
-            FoxRunTypeShape shape,
-            FoxRunProtobufTypeMetadata metadata,
+            TerunTypeShape shape,
+            TerunProtobufTypeMetadata metadata,
             int index,
             string pad,
             IReadOnlyList<ObjectWriterShape> objectShapes)
         {
             sb.AppendLine();
             var objectType = GlobalTypeName(shape.TypeName);
-            sb.AppendLine($"{pad}    private static void __WriteFoxRunProtobufObject_{index}(global::System.Collections.Generic.List<byte> __target, int __fieldNumber, {objectType} __value)");
+            sb.AppendLine($"{pad}    private static void __WriteTerunProtobufObject_{index}(global::System.Collections.Generic.List<byte> __target, int __fieldNumber, {objectType} __value)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        if ((object)__value == null) return;");
             sb.AppendLine($"{pad}        var __nested = new global::System.Collections.Generic.List<byte>(32);");
@@ -290,7 +290,7 @@ namespace Unity.FoxgloveSDK.Editor
                                    ?? IsOriginPresenceSentinel(shape, field);
                 var fieldIdentity = shape.TypeName + "|" + field.MemberName
                                     + (presenceOnly ? "|presence" : string.Empty);
-                var number = FoxRunProtobufFieldNumber.Resolve(
+                var number = TerunProtobufFieldNumber.Resolve(
                     fieldIdentity,
                     fieldMetadata?.FieldNumber ?? 0);
                 var access = "__value." + field.MemberName;
@@ -300,7 +300,7 @@ namespace Unity.FoxgloveSDK.Editor
                                     ?? field.IsNullable)
                         ? access + ".HasValue"
                         : "(object)" + access + " != null";
-                    sb.AppendLine($"{pad}        FoxRunProtobufWire.WriteBool(__nested, {number}, {presence});");
+                    sb.AppendLine($"{pad}        TerunProtobufWire.WriteBool(__nested, {number}, {presence});");
                     continue;
                 }
                 if (field.Repeated)
@@ -335,16 +335,16 @@ namespace Unity.FoxgloveSDK.Editor
                         field.IsNullable);
                 }
             }
-            sb.AppendLine($"{pad}        FoxRunProtobufWire.WriteBytes(__target, __fieldNumber, __nested);");
+            sb.AppendLine($"{pad}        TerunProtobufWire.WriteBytes(__target, __fieldNumber, __nested);");
             sb.AppendLine($"{pad}    }}");
         }
 
         private static bool IsOriginPresenceSentinel(
-            FoxRunTypeShape shape,
-            FoxRunTypeField candidate)
+            TerunTypeShape shape,
+            TerunTypeField candidate)
             => candidate != null
                && !candidate.CanAssign
-               && candidate.TypeShape?.Kind == FoxRunTypeShapeKind.Canonical
+               && candidate.TypeShape?.Kind == TerunTypeShapeKind.Canonical
                && string.Equals(
                    candidate.TypeShape.CanonicalType,
                    "bool",
@@ -356,19 +356,19 @@ namespace Unity.FoxgloveSDK.Editor
                        StringComparison.Ordinal)) > 1;
 
         private static void CollectObjects(
-            FoxRunTypeShape shape,
-            FoxRunProtobufTypeMetadata metadata,
+            TerunTypeShape shape,
+            TerunProtobufTypeMetadata metadata,
             ICollection<ObjectWriterShape> shapes)
         {
             if (shape == null)
                 return;
-            if (shape.Kind == FoxRunTypeShapeKind.Collection)
+            if (shape.Kind == TerunTypeShapeKind.Collection)
             {
                 CollectObjects(shape.ElementShape, metadata, shapes);
                 return;
             }
-            shape = FoxRunProtobufTypeShapeProjection.ProjectValue(shape);
-            if (shape.Kind != FoxRunTypeShapeKind.Object
+            shape = TerunProtobufTypeShapeProjection.ProjectValue(shape);
+            if (shape.Kind != TerunTypeShapeKind.Object
                 || IndexOfObjectShape(shapes, shape, metadata) >= 0)
                 return;
             shapes.Add(new ObjectWriterShape(shape, metadata));
@@ -382,15 +382,15 @@ namespace Unity.FoxgloveSDK.Editor
             }
         }
 
-        private static FoxRunTypeShape CollectionElementOrSelf(FoxRunTypeShape shape)
-            => shape != null && shape.Kind == FoxRunTypeShapeKind.Collection
+        private static TerunTypeShape CollectionElementOrSelf(TerunTypeShape shape)
+            => shape != null && shape.Kind == TerunTypeShapeKind.Collection
                 ? shape.ElementShape
                 : shape;
 
         private static int IndexOfObjectShape(
             IEnumerable<ObjectWriterShape> shapes,
-            FoxRunTypeShape shape,
-            FoxRunProtobufTypeMetadata metadata)
+            TerunTypeShape shape,
+            TerunProtobufTypeMetadata metadata)
         {
             var identity = ObjectWriterIdentity(shape, metadata);
             var index = 0;
@@ -409,9 +409,9 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         private static string ObjectWriterIdentity(
-            FoxRunTypeShape shape,
-            FoxRunProtobufTypeMetadata metadata)
-            => FoxRunProtobufObjectShapeIdentity.Build(shape, metadata);
+            TerunTypeShape shape,
+            TerunProtobufTypeMetadata metadata)
+            => TerunProtobufObjectShapeIdentity.Build(shape, metadata);
 
         private static string WriterMethod(string canonicalType)
         {
