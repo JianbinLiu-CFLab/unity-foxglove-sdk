@@ -14320,8 +14320,8 @@
       "validation_flag": "SourceTreeContains",
       "class": "READER",
       "base_signature": "2f197f3f64fbbf3cce7c8645e60b378f65488b32d00cc43482a4abd738b80cb5",
-      "head_signature": "8e5741d120128f85424aec50d7239288a3661d0e5b0da279e14fd170638bc6c1",
-      "reason": "Rewrite SourceTreeContains with Regex.IsMatch in VerifyWebSocketAndMcap.cs so zero-row file retains no scanned Contains call in Plan 230-P44.",
+      "head_signature": "9139e82b96ddc7f94be3a211e0c79ba3be79ad74edc7a0fc9a057747bba9d34b",
+      "reason": "Rewrite SourceTreeContains with Roslyn AST scanning across all preprocessor symbol combinations in VerifyWebSocketAndMcap.cs in Plan 230-P44.",
       "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests"
     }
   ],
