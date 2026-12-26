@@ -30,8 +30,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(comments.Any(c => HasOrdinalSubstring(c, "The returned list is owned and reused by this engine")));
             Assert.True(comments.Any(c => HasOrdinalSubstring(c, "Consume it")));
             Assert.True(comments.Any(c => HasOrdinalSubstring(c, "McapReader borrows the stream")));
-            Assert.Contains("reader borrows the supplied stream", reader, StringComparison.Ordinal);
-            Assert.Contains("public class McapReader : IDisposable", reader, StringComparison.Ordinal);
+            var readerRoot = CSharpSyntaxTree.ParseText(reader).GetRoot();
+            var readerComments = readerRoot.DescendantTrivia()
+                .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                    || t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                    || t.IsKind(SyntaxKind.MultiLineCommentTrivia))
+                .Select(t => t.ToFullString())
+                .ToArray();
+            Assert.True(readerComments.Any(c => HasOrdinalSubstring(c, "reader borrows the supplied stream")));
+            var readerClass = readerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
+                .Single(c => c.Identifier.ValueText == "McapReader");
+            Assert.True(readerClass.Modifiers.Any(SyntaxKind.PublicKeyword));
+            Assert.NotNull(readerClass.BaseList);
+            Assert.True(readerClass.BaseList.Types.Any(t => t.Type.ToString() == "IDisposable"));
 
             var conditionalCalls = root.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>().ToArray();
             var readerDispose = conditionalCalls.FirstOrDefault(c =>

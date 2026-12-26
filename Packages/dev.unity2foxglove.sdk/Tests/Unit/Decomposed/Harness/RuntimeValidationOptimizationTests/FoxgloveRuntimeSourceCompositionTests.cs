@@ -15,8 +15,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Tests;
 using Xunit;
-
-
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class FoxgloveRuntimeSourceCompositionTests
@@ -39,26 +37,86 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
                 Assert.True(sourceLines.Any(line => line.TrimStart().StartsWith(signature, StringComparison.Ordinal)));
             }
-
             [Fact]
             public void RequiredRepoTextReadsPythonFacadesWithTheirSections()
             {
                 var cases = new[]
                 {
-                    ("Scripts/schema/generate_ros2_cdr_serializers.py", "def capacity_hint_for_schema"),
-                    ("Scripts/schema/regression_checks/test_schema_tooling/schema_tests.py", "class SchemaToolingTests"),
-                    ("Scripts/mcap/conformance/run_phase121_conformance.py", "OFFICIAL_REPOSITORY_URL"),
-                    ("Scripts/smoke/ros2/phase128_rviz2_acceptance.py", "pixi"),
-                    ("Scripts/smoke/ros2/phase129_pointcloud2_acceptance.py", "pixi"),
-                    ("Scripts/smoke/ros2/phase130_markerarray_acceptance.py", "pixi"),
-                    ("Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py", "_ros2_windows_env"),
-                    ("Scripts/smoke/ros2/_ros2_windows_env.py", "ros2_opt_bin_paths"),
+                    ("Scripts/schema/generate_ros2_cdr_serializers.py", "def", "capacity_hint_for_schema"),
+                    ("Scripts/schema/regression_checks/test_schema_tooling/schema_tests.py", "class", "SchemaToolingTests"),
+                    ("Scripts/mcap/conformance/run_phase121_conformance.py", "name", "OFFICIAL_REPOSITORY_URL"),
+                    ("Scripts/smoke/ros2/phase128_rviz2_acceptance.py", "str", "pixi"),
+                    ("Scripts/smoke/ros2/phase129_pointcloud2_acceptance.py", "str", "pixi"),
+                    ("Scripts/smoke/ros2/phase130_markerarray_acceptance.py", "str", "pixi"),
+                    ("Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py", "import", "_ros2_windows_env"),
+                    ("Scripts/smoke/ros2/_ros2_windows_env.py", "def", "ros2_opt_bin_paths"),
                 };
 
-                foreach (var (facade, signature) in cases)
-                    Assert.Contains(signature, PhaseValidationSourceHelpers.ReadRequiredRepoText(facade), StringComparison.Ordinal);
-            }
+                var payload = Newtonsoft.Json.JsonConvert.SerializeObject(
+                    cases.Select(item => new
+                    {
+                        facade = item.Item1,
+                        kind = item.Item2,
+                        symbol = item.Item3,
+                        text = PhaseValidationSourceHelpers.ReadRequiredRepoText(item.Item1),
+                    }).ToArray());
 
+                const string script = @"
+import ast, json, re, sys
+items = json.loads(sys.stdin.read())
+for item in items:
+    src = re.sub(r'^[ \t]*from __future__ import [^\n]+', '', item['text'], flags=re.MULTILINE)
+    tree = ast.parse(src, filename=item['facade'])
+    kind = item['kind']
+    sym = item['symbol']
+    ok = False
+    for node in ast.walk(tree):
+        if kind == 'def' and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == sym:
+            ok = True
+            break
+        if kind == 'class' and isinstance(node, ast.ClassDef) and node.name == sym:
+            ok = True
+            break
+        if kind == 'name' and isinstance(node, ast.Name) and node.id == sym:
+            ok = True
+            break
+        if kind == 'import':
+            if isinstance(node, ast.alias) and sym in (node.name, node.asname or ''):
+                ok = True
+                break
+            if isinstance(node, ast.ImportFrom) and node.module and sym in node.module:
+                ok = True
+                break
+        if kind == 'str' and isinstance(node, ast.Constant) and isinstance(node.value, str) and sym in node.value:
+            ok = True
+            break
+    if not ok:
+        raise AssertionError(f'Missing Python AST {kind} {sym!r} in {item[""facade""]}')
+print('OK')
+";
+                var python = System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(
+                    System.Runtime.InteropServices.OSPlatform.Windows) ? "python" : "python3";
+                var psi = new System.Diagnostics.ProcessStartInfo(python)
+                {
+                    RedirectStandardInput = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                };
+                psi.ArgumentList.Add("-I");
+                psi.ArgumentList.Add("-c");
+                psi.ArgumentList.Add(script);
+                using var proc = System.Diagnostics.Process.Start(psi);
+                Assert.NotNull(proc);
+                proc.StandardInput.Write(payload);
+                proc.StandardInput.Close();
+                var stdout = proc.StandardOutput.ReadToEnd();
+                var stderr = proc.StandardError.ReadToEnd();
+                proc.WaitForExit();
+                Assert.True(proc.ExitCode == 0 && stdout.Trim() == "OK",
+                    $"Python AST verification failed (exit={proc.ExitCode}): stdout={stdout} stderr={stderr}");
+            }
             [Fact]
             public void SchemaGeneratorFacadeDoesNotHideSectionMarkers()
             {
@@ -71,38 +129,48 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("def writer_for_field", StringComparison.Ordinal)));
                 Assert.False(facadeLines.Any(l => l.TrimStart().StartsWith("def generate_serializers", StringComparison.Ordinal)));
 
-                var source = PhaseValidationSourceHelpers.ReadSplitPythonSource("Scripts/schema/generate_ros2_cdr_serializers.py");
-                Assert.Contains("def capacity_hint_for_schema", source, StringComparison.Ordinal);
-                Assert.Contains("def writer_for_field", source, StringComparison.Ordinal);
-                Assert.Contains("def generate_serializers", source, StringComparison.Ordinal);
+                var sourceLines = PhaseValidationSourceHelpers.ReadSplitPythonSource("Scripts/schema/generate_ros2_cdr_serializers.py")
+                    .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
+                Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def capacity_hint_for_schema", StringComparison.Ordinal)));
+                Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def writer_for_field", StringComparison.Ordinal)));
+                Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def generate_serializers", StringComparison.Ordinal)));
 
                 var sensor = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
-                Assert.Contains("Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py", sensor, StringComparison.Ordinal);
-                Assert.Contains("Scripts/schema/generate_ros2_cdr_serializers/serialization.py", sensor, StringComparison.Ordinal);
+                var sensorLits = CSharpSyntaxTree.ParseText(sensor).GetRoot()
+                    .DescendantNodes().OfType<LiteralExpressionSyntax>()
+                    .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
+                    .Select(l => l.Token.ValueText)
+                    .ToHashSet(StringComparer.Ordinal);
+                Assert.True(sensorLits.Any(v => string.Equals(v, "Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py", StringComparison.Ordinal)));
+                Assert.True(sensorLits.Any(v => string.Equals(v, "Scripts/schema/generate_ros2_cdr_serializers/serialization.py", StringComparison.Ordinal)));
                 Assert.DoesNotContain("Scripts/schema/generate_ros2_cdr_serializers.py\")", sensor, StringComparison.Ordinal);
             }
-
             [Fact]
             public void MessagePackInputDispatchEmitterCompositionPreservesDeclaredSections()
             {
                 const string facadePath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs";
                 var facade = TestSources.Text(facadePath);
                 var source = PhaseValidationSourceHelpers.ReadRequiredRepoText(facadePath);
-                foreach (var section in new[]
+                var facadeSections = ExtractDeclaredPhase192Sections(facade);
+                var composedSections = ExtractDeclaredPhase192Sections(source);
+                var expectedSections = new HashSet<string>(StringComparer.Ordinal)
                 {
                     "MessagePackInputDispatchEmitter.Core.cs",
                     "MessagePackInputDispatchEmitter.Readers.cs",
                     "MessagePackInputDispatchEmitter.Shapes.cs",
-                })
-                {
-                    Assert.Contains(section, facade, StringComparison.Ordinal);
-                    Assert.Contains(section, source, StringComparison.Ordinal);
-                }
+                };
+                Assert.True(expectedSections.IsSubsetOf(facadeSections), "Missing declared section in facade.");
+                Assert.True(expectedSections.IsSubsetOf(composedSections), "Missing declared section in composed source.");
 
-                Assert.Contains("IFoxgloveTransactionalInputSource", source, StringComparison.Ordinal);
-                Assert.Contains("FoxgloveMsgPackReader", source, StringComparison.Ordinal);
+                var sourceLits = CSharpSyntaxTree.ParseText(source).GetRoot()
+                    .DescendantTokens()
+                    .Where(t => t.IsKind(SyntaxKind.StringLiteralToken)
+                                || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
+                    .Select(t => t.ValueText)
+                    .ToList();
+                Assert.True(sourceLits.Any(l => Regex.IsMatch(l, @"\bIFoxgloveTransactionalInputSource\b")));
+                Assert.True(sourceLits.Any(l => Regex.IsMatch(l, @"\bFoxgloveMsgPackReader\b")));
             }
-
             [Fact]
             public void RuntimePythonReadersUseTheSplitAwareSourceEntryPoint()
             {
@@ -154,7 +222,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
             }
-
             private static HashSet<string> FindSplitAwareReaderMethods(string source)
             {
                 var names = new HashSet<string>(StringComparer.Ordinal);
@@ -183,11 +250,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     names.Add("ReadRepoText");
                 return names;
             }
-
             private static bool IsSplitAwareReader(string reader, HashSet<string> splitAwareReaders)
                 => reader is "ReadRequiredRepoText" or "ReadSplitPythonSource"
                     || splitAwareReaders.Contains(reader);
-
             private static string ResolvePythonPath(string source, string expression)
             {
                 var expressions = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -219,7 +284,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     ? resolved
                     : string.Empty;
             }
-
             private static string EvaluateStringExpression(
                 string expression,
                 IReadOnlyDictionary<string, string> values)
@@ -251,7 +315,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         .Replace("\\\\", "\\");
                 return values.TryGetValue(text, out var value) ? value : string.Empty;
             }
-
             private static List<string> SplitTopLevelExpression(string expression, char separator)
             {
                 var parts = new List<string>();
@@ -276,7 +339,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 parts.Add(expression[start..].Trim());
                 return parts;
             }
-
             private static bool IsGeneratedSourcePath(string root, string path)
             {
                 var relative = Path.GetRelativePath(root, path);
@@ -285,7 +347,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Any(segment => string.Equals(segment, "bin", StringComparison.OrdinalIgnoreCase)
                                     || string.Equals(segment, "obj", StringComparison.OrdinalIgnoreCase));
             }
-
             [Fact]
             public void GeneratedSourcePathFilterIsPlatformIndependent()
             {
@@ -295,7 +356,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.True(IsGeneratedSourcePath(root, Path.Combine(root, "Nested", "obj", "Generated.cs")));
                 Assert.False(IsGeneratedSourcePath(root, Path.Combine(root, "Runtime", "Source.cs")));
             }
-
             [Fact]
             public void FoxgloveRuntimeCompositionFailsClosedAndPreservesTrailingGateOrder()
             {
@@ -316,11 +376,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 var source = TestSources.Text(
                     "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-                var start = source.IndexOf("public void Start(", StringComparison.Ordinal);
-                var gate = source.IndexOf("ClientEventGenerationGate", StringComparison.Ordinal);
-                Assert.True(start >= 0 && gate > start, "ClientEventGenerationGate must remain after runtime methods.");
+                var runtimeTokens = CSharpSyntaxTree.ParseText(source).GetRoot().DescendantTokens().ToArray();
+                var startPos = -1;
+                for (var i = 0; i <= runtimeTokens.Length - 4; i++)
+                {
+                    if (runtimeTokens[i].IsKind(SyntaxKind.PublicKeyword)
+                        && runtimeTokens[i + 1].IsKind(SyntaxKind.VoidKeyword)
+                        && runtimeTokens[i + 2].IsKind(SyntaxKind.IdentifierToken)
+                        && runtimeTokens[i + 2].ValueText == "Start"
+                        && runtimeTokens[i + 3].IsKind(SyntaxKind.OpenParenToken))
+                    {
+                        startPos = runtimeTokens[i].SpanStart;
+                        break;
+                    }
+                }
+                var gateToken = runtimeTokens.First(t => t.IsKind(SyntaxKind.IdentifierToken) && t.ValueText == "ClientEventGenerationGate");
+                Assert.True(startPos >= 0 && gateToken.SpanStart > startPos, "ClientEventGenerationGate must remain after runtime methods.");
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionHubCompositionPreservesSplitMethods()
             {
@@ -330,16 +402,38 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols(
                     "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
                     "UNITY_EDITOR_WIN");
-                var diagnostics = CSharpSyntaxTree.ParseText(source, parseOptions)
+                var tree = CSharpSyntaxTree.ParseText(source, parseOptions);
+                var diagnostics = tree
                     .GetDiagnostics()
                     .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
                     .ToArray();
                 Assert.Empty(diagnostics);
                 Assert.Equal(1, Count(source, "private void Update()"));
                 Assert.Equal(1, Count(source, "private void BeginShutdown()"));
-                Assert.Contains("private void ScanAndReconcile()", source, StringComparison.Ordinal);
+                Assert.True(tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
+                    .Any(m => m.Modifiers.Any(SyntaxKind.PrivateKeyword)
+                              && m.ReturnType.ToString() == "void"
+                              && m.Identifier.ValueText == "ScanAndReconcile"
+                              && m.ParameterList.Parameters.Count == 0));
             }
-
+            private static HashSet<string> ExtractDeclaredPhase192Sections(string csharpSource)
+            {
+                var root = CSharpSyntaxTree.ParseText(csharpSource).GetRoot();
+                var result = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var trivia in root.DescendantTrivia())
+                {
+                    var match = Regex.Match(trivia.ToFullString(), @"Phase192 source sections:\s*([^<\r\n]+)");
+                    if (!match.Success)
+                        continue;
+                    foreach (var part in match.Groups[1].Value.Split(','))
+                    {
+                        var trimmed = part.Trim();
+                        if (trimmed.Length > 0)
+                            result.Add(trimmed);
+                    }
+                }
+                return result;
+            }
             [Fact]
             public void Ros2ForUnitySubscriptionHubCompositionFallsBackToMonolithicFacade()
             {
@@ -365,7 +459,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionHubCompositionRejectsMissingFragment()
             {
@@ -384,7 +477,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionHubCompositionRejectsUnexpectedFragment()
             {
@@ -416,7 +508,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionHubCompositionRejectsMalformedFragmentWrapper()
             {
@@ -447,7 +538,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2ForUnitySubscriptionBindingReaderRejectsUnexpectedFragment()
             {
@@ -477,7 +567,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void SharedRos2ForUnitySubscriptionHubHelperReadsMonolithicFacade()
             {
@@ -504,7 +593,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.True(symbols.Any(s => s == "UNITY2FOXGLOVE_ROS2_FOR_UNITY"));
                 Assert.True(symbols.Any(s => s == "UNITY_EDITOR_WIN"));
             }
-
             [Fact]
             public void Ros2CustomCdrEmitterCompositionIgnoresTrailingBlankLines()
             {
@@ -526,7 +614,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.True(helperRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                     .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("SearchOption.AllDirectories"))));
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsUnregisteredRootSiblingPartial()
             {
@@ -558,7 +645,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsUnregisteredRootPartialWithDifferentFileName()
             {
@@ -591,7 +677,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsConditionalRootPartial()
             {
@@ -624,7 +709,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsConjunctiveConditionalRootPartial()
             {
@@ -657,7 +741,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsNegatedConjunctiveConditionalRootPartial()
             {
@@ -690,7 +773,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2BridgeRuntimeCompositionRejectsMissingRegisteredFragment()
             {
@@ -724,7 +806,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2CustomCdrEmitterCompositionRejectsNestedDuplicateFragmentName()
             {
@@ -759,7 +840,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             [Fact]
             public void Ros2CustomCdrEmitterCompositionWithTrailingBlanksParses()
             {
@@ -811,7 +891,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     DeleteSourceFixture(root);
                 }
             }
-
             private static string CreateSourceFixture(string relativeRoot, params string[] relativeFiles)
             {
                 var repositoryRoot = PhaseValidationSourceHelpers.FindRequiredRepoRoot();
@@ -841,13 +920,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
                 return fixtureRoot;
             }
-
             private static void DeleteSourceFixture(string fixtureRoot)
             {
                 if (Directory.Exists(fixtureRoot))
                     Directory.Delete(fixtureRoot, true);
             }
-
             [Fact]
             public void RestoredSdkTestIdSetRemainsExplicit()
             {
@@ -909,7 +986,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             && m.Identifier.ValueText == methodName));
                 }
             }
-
             private static int Count(string source, string value)
                 => source.Split(new[] { value }, StringSplitOptions.None).Length - 1;
         }
