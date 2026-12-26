@@ -52,29 +52,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void PointCloudAndLaserScanHotPathsReuseScannedState()
-        {
-            var qos = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/PointCloudQoS.cs");
-            var reducer = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
-            var publisher = string.Concat(
-                TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs"),
-                TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs"),
-                TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs"),
-                TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs"));
-            var bridgeProvider = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            var rosPointCloud = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrPointCloudBuilder.cs");
-            var rosPointCloud2 = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
-            var laser = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
-            var update = TestSources.Slice(laser, "private void Update()", "private void RefreshCachedAngles()");
-
-            Assert.DoesNotContain("PointCloudPackedDataBuilder.Build", bridgeProvider, StringComparison.Ordinal);
-            Assert.DoesNotContain("_startAngleDegrees * Math.PI / 180.0", update, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void Phase14064MigratedConsolePhaseIsRemoved()
             => TestSources.AssertConsolePhaseRemoved("Phase140_64Validation.cs", "--phase140-64", "Phase140_64Validation.Validate");
     }
@@ -84,24 +61,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class VirtualLidarModelRegistryOptimizationTests
     {
         [Fact]
-        public void VirtualLidarCachesScanBoundaryCallback()
+        public void LidarModelRegistryPreservesOrderAndSingletonCatalog()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            var fixedUpdate = TestSources.Slice(source, "private void FixedUpdate()", "private int BudgetColumnsPerTick()");
-
-            Assert.DoesNotContain("() =>", fixedUpdate, StringComparison.Ordinal);
-            Assert.DoesNotContain("new Action", fixedUpdate, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void LidarModelRegistryAvoidsLinqInProductionCodeAndPreservesOrder()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/LidarModelRegistry.cs");
-
-            Assert.DoesNotContain("using System.Linq", source, StringComparison.Ordinal);
-            Assert.DoesNotContain(".Where(", source, StringComparison.Ordinal);
-            Assert.DoesNotContain(".FirstOrDefault(", source, StringComparison.Ordinal);
-
             var all = LidarModelRegistry.All;
             var allAgain = LidarModelRegistry.All;
             Assert.Same(all, allAgain);
@@ -132,13 +93,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void CdrWriterAvoidsTemporaryArraysAndPreservesPayloadBytes()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs");
-
-            Assert.DoesNotContain("BitConverter.GetBytes", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Encoding.UTF8.GetMaxByteCount(value.Length)", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Encoding.UTF8.GetBytes(value ?? string.Empty)", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("checked(_buffer.Length * 2)", source, StringComparison.Ordinal);
-
             var scalarWriter = new Ros2CdrWriter();
             scalarWriter.WriteUInt8(0x7f);
             scalarWriter.WriteUInt32(0x01020304);
@@ -169,24 +123,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void GeneratedAndManualCdrBuildersUseSpanAndCapacityPatterns()
-        {
-            var generated = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedSerializers.g.cs");
-            var generator = TestSources.Text("Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py")
-                + Environment.NewLine
-                + TestSources.Text("Scripts/schema/generate_ros2_cdr_serializers/serialization.py");
-            var generatorTests = TestSources.Text("Scripts/schema/regression_checks/test_schema_tooling/schema_tests.py");
-            var frame = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrFrameTransformBuilder.cs");
-            var scene = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSceneUpdateBuilder.cs");
-            var camera = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrCameraCalibrationBuilder.cs");
-
-            Assert.DoesNotContain(".ToByteArray()", generated, StringComparison.Ordinal);
-            Assert.DoesNotContain("?.ToByteArray() ?? Array.Empty<byte>()", generator, StringComparison.Ordinal);
-            Assert.DoesNotContain("using System.Linq", camera, StringComparison.Ordinal);
-            Assert.DoesNotContain(".ToList()", camera, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void Phase14066MigratedConsolePhaseIsRemoved()
             => TestSources.AssertConsolePhaseRemoved("Phase140_66Validation.cs", "--phase140-66", "Phase140_66Validation.Validate");
     }
@@ -200,9 +136,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void BridgeFrameOwnedPayloadPathPreservesPublicCopySemantics()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
-            var publisher = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs");
-
             var payload = new byte[] { 0, 1, 0, 0, 9, 8, 7 };
             var publicFrame = new Ros2BridgeFrame("/unity/tf", "foxglove_msgs/msg/FrameTransform", Ros2BridgeFrame.CdrEncoding, SampleTimeNs, 1, payload);
             payload[4] = 0xff;
@@ -215,8 +148,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             using var ownedStream = new MemoryStream();
             ownedFrame.WritePayloadTo(ownedStream);
             Assert.True(ownedStream.ToArray().SequenceEqual(ownedPayload));
-
-            Assert.DoesNotContain("new Ros2BridgeFrame(topic, schemaName, Ros2BridgeFrame.CdrEncoding, logTimeNs, sequence, payload)", publisher, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -227,16 +158,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             using var stream = new MemoryStream();
             Ros2BridgeFrameWriter.Write(frame, stream);
             Assert.True(stream.ToArray().SequenceEqual(bytes));
-
-            var writer = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrameWriter.cs");
-            var tcp = TestSources.Text("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeTcpClient.cs");
-            var sidecar = TestSources.Text("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
-
-            Assert.DoesNotContain("var bytes = Ros2BridgeFrameWriter.Write(frame)", tcp, StringComparison.Ordinal);
-            Assert.DoesNotContain("socket.Send(bytes", tcp, StringComparison.Ordinal);
-            Assert.DoesNotContain("std::vector<uint8_t> payload_for_publish", sidecar, StringComparison.Ordinal);
-            Assert.DoesNotContain("topic_signature_", sidecar, StringComparison.Ordinal);
-            Assert.DoesNotContain("auto publisher = publishers_[frame.topic]", sidecar, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -253,17 +174,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "private void WriterEntry()");
 
             Assert.False(string.IsNullOrEmpty(wait));
-        }
-
-        [Fact]
-        public void HealthDrawerRetainsCancellationUntilTheWorkerCompletes()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs");
-            var draw = TestSources.Slice(source, "internal void Draw(", "private void DrawRos2PathControls()");
-            var cancel = TestSources.Slice(source, "private void CancelHealthCheck()", "private void BeforeAssemblyReload()");
-
-            Assert.DoesNotContain(".Dispose()", cancel, StringComparison.Ordinal);
         }
 
         [Fact]

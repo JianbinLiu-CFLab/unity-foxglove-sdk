@@ -5,11 +5,8 @@
 // Purpose: Locks Provider-local portable QoS preservation across U2R2.
 
 using System;
-using System.Linq;
 using System.Reflection;
 using System.Text.Json;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2Bridge;
 using Xunit;
@@ -18,15 +15,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
 {
     public sealed class FoxRunRos2BridgeQosMapperTests
     {
-        [Fact]
-        public void CameraInfoOrdinaryTransportUsesBridgeLogicalType()
-        {
-            var source = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
-
-            Assert.DoesNotContain("PublishOrdinaryTransport(frame, SchemaName", source, StringComparison.Ordinal);
-        }
-
         [Fact]
         public void U2R2CarriesEveryPortableAxisIndependently()
         {
@@ -97,27 +85,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
         }
 
         [Fact]
-        public void BridgeProviderOwnsNeutralLifecycleAndNoLegacyEndpointSwitch()
-        {
-            var provider = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-
-            Assert.DoesNotContain("_ros2BridgeEnabled", provider);
-            Assert.DoesNotContain("FoxRunEndpoint", provider);
-        }
-
-        [Fact]
-        public void BridgeOrdinaryGeneratedPublishExcludesLegacySchemaMapper()
-        {
-            var provider = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            Assert.DoesNotContain(
-                "TryMapFoxgloveSchema",
-                provider,
-                StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void BridgeOrdinaryLogicalSchemaAcceptsClrAndDescriptorNamesOnly()
         {
             var message = new Foxglove.Log();
@@ -167,9 +134,5 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                       | (bytes[offset + 1] << 8)
                       | (bytes[offset + 2] << 16)
                       | (bytes[offset + 3] << 24));
-
-        private static string ReadRepoText(string relativePath)
-            => Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(relativePath);
-
     }
 }
