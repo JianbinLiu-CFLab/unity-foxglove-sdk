@@ -311,12 +311,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.ToString() == "X509KeyStorageFlags.Exportable");
 
             var frameCodec = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsFrameCodec.cs");
-            var stackAllocs = frameCodec.DescendantNodes().OfType<StackAllocArrayCreationExpressionSyntax>()
+            var readFrame3 = frameCodec.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "ReadFrame" && m.ParameterList.Parameters.Count == 3);
+            var readFrameStackAllocs = readFrame3.DescendantNodes().OfType<StackAllocArrayCreationExpressionSyntax>()
                 .Select(s => s.Type.ToString())
                 .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("byte[2]", stackAllocs);
-            Assert.Contains("byte[4]", stackAllocs);
-            Assert.Contains("byte[8]", stackAllocs);
+            Assert.Contains("byte[2]", readFrameStackAllocs);
+            Assert.DoesNotContain(readFrame3.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(),
+                a => a.Type.ToString() == "byte[2]");
+
+            var readFrameAfterHeader = P48SesFindMethod(new[] { frameCodec }, "ReadFrameAfterHeader");
+            var afterHeaderStackAllocs = readFrameAfterHeader.DescendantNodes().OfType<StackAllocArrayCreationExpressionSyntax>()
+                .Select(s => s.Type.ToString())
+                .ToHashSet(StringComparer.Ordinal);
+            Assert.Contains("byte[2]", afterHeaderStackAllocs);
+            Assert.Contains("byte[4]", afterHeaderStackAllocs);
+            Assert.Contains("byte[8]", afterHeaderStackAllocs);
+            var afterHeaderHeapAllocs = readFrameAfterHeader.DescendantNodes().OfType<ArrayCreationExpressionSyntax>()
+                .Select(a => a.Type.ToString())
+                .ToHashSet(StringComparer.Ordinal);
+            Assert.DoesNotContain("byte[2]", afterHeaderHeapAllocs);
+            Assert.DoesNotContain("byte[4]", afterHeaderHeapAllocs);
+            Assert.DoesNotContain("byte[8]", afterHeaderHeapAllocs);
 
             var assetRegistry = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
             Assert.Contains(assetRegistry.DescendantNodes().OfType<QualifiedNameSyntax>(),

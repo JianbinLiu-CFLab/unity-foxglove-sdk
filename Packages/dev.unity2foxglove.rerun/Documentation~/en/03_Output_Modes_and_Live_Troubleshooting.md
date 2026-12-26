@@ -5,7 +5,7 @@
 | Mode | `.rrd` file | Live Viewer | Behavior |
 |------|------------|-------------|----------|
 | FileOnly | Yes | No | Default. Saves to disk only. |
-| LiveOnly | No | Required | Live stream only. Fails if no Viewer is running. |
+| LiveOnly | No | Required | Live stream only. Keeps trying until a Viewer answers. |
 | FileAndLive | Yes | Optional | Both file and live. Live failure does not affect file output. |
 
 ## Live Transport Setup
@@ -13,7 +13,17 @@
 1. Install `YetAnotherHttpHandler` (see Prerequisites).
 2. Set `Output Mode` to `File And Live`.
 3. Enable `Auto Launch Viewer` or start `rerun` manually.
-4. Verify Console shows: `Using Cysharp YetAnotherHttpHandler for HTTP/2 live gRPC`.
+4. Enter Play Mode. `Live State` in the `RerunManager` Inspector changes to `Connected`.
+
+Starting never waits for the file or the Viewer: both are opened in the background, and rows logged in the meantime are queued. Stopping waits until the file is complete, at most 3 seconds.
+
+## The Local Viewer
+
+With `Auto Launch Viewer` on, the first start opens one Rerun Viewer on a free port of this computer. It stays open after recording stops, and the next start uses it again. Close its window when you no longer need it; the next start then opens a new one on the same port. Unity finds this Viewer only until Unity itself is closed: after a restart, the first start opens another one, and the old window stays open until you close it.
+
+- `Allow Attach To Existing Viewer`: first look for a Viewer that you started yourself at `Live Endpoint`. Without one, a Viewer is opened on the port of that endpoint. Turn it on if `Viewer Executable Path` is a script that ends while the Viewer keeps running: otherwise every start opens another Viewer.
+- `Auto Launch Viewer` off, or an endpoint on another computer: no program is started. The connection is tried again every `Reconnect Delay Ms` until the Viewer answers.
+- `Reconnect` off: the first failed or lost connection ends live output for this recording.
 
 ## Transport Health
 
@@ -35,9 +45,9 @@ The same data is available from `RerunManager.GetTransportStatsSnapshot()` (`Wri
 
 ## Live Transport Security & Backpressure
 
-- **Owned viewer & HTTP/2 readiness**: When `Auto Launch Viewer` is enabled on loopback, the launcher allocates an ephemeral loopback port for the owned Viewer process by default instead of attaching blindly to an unverified listener on port `9876`, using a single wall-clock startup deadline. Readiness checks verify HTTP/2 connection preface + `SETTINGS` framing (and optional TLS certificate SHA-256 pinning); note that stock local `rerun --port` CLI does not provide per-session application authentication, so HTTP/2 probing verifies protocol readiness rather than viewer application identity. Set `Allow Attach To Existing Viewer` only when attaching to a trusted already-running Viewer.
+- **Viewer readiness**: Readiness checks verify the HTTP/2 connection preface and `SETTINGS` frame (and the optional TLS certificate SHA-256 pin). The `rerun` command has no application authentication, so the check confirms the protocol, not which program answers. The Viewer that this package opens listens on the loopback address only. Use `Allow Attach To Existing Viewer` only for a Viewer you trust.
 - **Remote TLS & runtime credentials**: Non-loopback endpoints require `rerun+https://` by default (plaintext `rerun+http://` to remote hosts is rejected unless `Allow Insecure Remote Endpoint` is explicitly enabled). Optional Bearer credentials are runtime-only via `RerunManager.SetLiveAuthToken(...)` or the `UNITY2RERUN_LIVE_AUTH_TOKEN` environment variable (never serialized into `.unity` scenes or prefabs), alongside optional `Live Expected Server Cert Sha256` pinning.
-- **File-first failure boundary & byte backpressure**: In `FileAndLive` mode, live endpoint validation or viewer startup failures degrade cleanly to file-only `.rrd` recording without closing the `.rrd` stream. Live streaming enforces both message-count (`Max Live Queue Messages`) and retained-byte (`Max Live Queue Bytes`, `Max Live Single Message Bytes`) caps, omits RRD payloads and manifest construction in `LiveOnly` mode, drops RRD copies before live queuing, and cancels/reconnects stalled writes after `Live Write Timeout Ms` while tracking `WriteTimeoutCount`.
+- **Independent outputs and limited memory**: In `FileAndLive` mode a live problem never stops the `.rrd` file, and a file problem never stops live output. The live queue is limited by message count (`Max Live Queue Messages`) and by size (`Max Live Queue Bytes`, `Max Live Single Message Bytes`); a stalled write is cancelled after `Live Write Timeout Ms` and counted in `WriteTimeoutCount`. The file queue holds 8,192 messages and 128 MiB. Rows that do not fit are dropped and counted, and the Console reports it once.
 
 ## RRD Verification
 
@@ -57,12 +67,6 @@ rerun rrd stats path/to/file.rrd
 **Cause:** Unity's built-in HTTP stack does not support HTTP/2.
 
 **Fix:** Install `YetAnotherHttpHandler` in `Packages/manifest.json`.
-
-### Cysharp YetAnotherHttpHandler loaded, but Http2Only property was not found.
-
-**Cause:** Version/API mismatch between the SDK and `YetAnotherHttpHandler`, or stale compiled assemblies after changing the package.
-
-**Fix:** Use the validated `1.11.5` Git dependencies from Prerequisites, then let Unity recompile. If the warning persists, restart the Editor.
 
 ### Cancelled / No grpc-status found (on shutdown)
 

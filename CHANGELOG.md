@@ -51,6 +51,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The ROS2 Bridge copies a message fewer times while publishing it, so large point
   clouds and images cost Unity less frame rate. `Publish` still copies data that
   comes from other code.
+- The ROS2 Bridge sidecar decodes each published message once instead of three times
+  and holds fewer copies of it. A message of several MiB passes a few milliseconds
+  faster and needs less memory. Build the sidecar again to get the change.
 
 ### Fixed
 
@@ -76,6 +79,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The ROS2 Bridge sidecar now accepts messages up to the protocol limit of 64 MiB.
   It rejected everything above about 3.9 MiB, for example point clouds of a
   128-line LiDAR with 2048 columns. Build the sidecar again to get the fix.
+- With Unity on Windows and the ROS2 Bridge sidecar in WSL, a larger message, such as
+  a point cloud, no longer waits up to about 40 ms at the sidecar. Other topics, such
+  as `/clock`, waited behind it. Build the sidecar again to get the fix.
 - The SDK now depends on `com.unity.collections` 2.5.7. It named 2.5.5, which
   Unity never published, so Package Manager could not find it unless the Editor
   supplied its own version of the package.
