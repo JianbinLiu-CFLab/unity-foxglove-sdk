@@ -48,7 +48,10 @@ namespace Unity.RerunSDK.Unity.Publishers
         private readonly List<Color32> _colors = new();
         private readonly List<float> _radii = new();
         private bool _hasExplicitFrame;
-        private volatile bool _hasPublishedPoints;
+
+        private readonly object _shownGate = new object();
+        private RerunOutputs _showingPoints;
+        private bool _arePointsFromScript;
 
         private readonly RerunBackgroundRows _rows = new RerunBackgroundRows(Debug.LogException);
         private readonly ConcurrentBag<CloudBuffer> _freeBuffers = new ConcurrentBag<CloudBuffer>();
@@ -75,8 +78,9 @@ namespace Unity.RerunSDK.Unity.Publishers
 
         /// <summary>
         /// Publishes points in world space right away, independent of the publish rate. They stay at their place in the
-        /// world if an entity above has a pose. The arrays can be changed as soon as this returns. Points without a color use the default color; no points clear the cloud.
-        /// Returns false without a recording, or if earlier clouds are still being encoded.
+        /// world if an entity above has a pose. The arrays can be changed as soon as this returns. Points without a color
+        /// use the default color; no points clear the cloud. Returns false without a recording, or if earlier clouds are
+        /// still being encoded.
         /// </summary>
         public bool PublishPoints(ReadOnlySpan<Vector3> positions, ReadOnlySpan<Color32> colors = default)
         {
@@ -90,7 +94,7 @@ namespace Unity.RerunSDK.Unity.Publishers
             cloud.ColorCount = Mathf.Min(colors.Length, positions.Length);
             colors.Slice(0, cloud.ColorCount).CopyTo(cloud.Colors);
             cloud.RadiusCount = 0;
-            _rows.Run(() => EncodeAndWrite(row, entityPath, cloud));
+            EncodeInBackground(row, entityPath, cloud, RerunOutputs.All, true);
             return true;
         }
 
@@ -135,8 +139,8 @@ namespace Unity.RerunSDK.Unity.Publishers
             if (!_hasExplicitFrame)
                 BuildFromTransforms();
 
-            // One empty cloud removes the last points from the Viewer.
-            if (_positions.Count == 0 && !_hasPublishedPoints)
+            var outputs = _positions.Count > 0 ? RerunOutputs.All : OutputsToClear();
+            if (outputs == RerunOutputs.None)
             {
                 DoNotCountThisAttempt();
                 return;
@@ -144,16 +148,38 @@ namespace Unity.RerunSDK.Unity.Publishers
             if (!TryBeginCloud(manager, entityPath, _positions.Count, out var row, out var cloud))
                 return;
 
-            var isEmpty = _positions.Count == 0;
-            _hasPublishedPoints = !isEmpty;
             _positions.CopyTo(cloud.Positions);
             _colors.CopyTo(cloud.Colors);
             _radii.CopyTo(cloud.Radii);
             cloud.ColorCount = cloud.RadiusCount = _positions.Count;
+            EncodeInBackground(row, entityPath, cloud, outputs, false);
+        }
+
+        /// <summary>
+        /// The outputs that need one empty cloud to remove the last points. Points of a script stay until there is a frame.
+        /// </summary>
+        private RerunOutputs OutputsToClear()
+        {
+            lock (_shownGate)
+                return _arePointsFromScript && !_hasExplicitFrame ? RerunOutputs.None : _showingPoints;
+        }
+
+        private void EncodeInBackground(
+            RerunRow row, string entityPath, CloudBuffer cloud, RerunOutputs outputs, bool isFromScript)
+        {
+            var isEmpty = cloud.Count == 0;
+            lock (_shownGate)
+            {
+                _showingPoints = isEmpty ? RerunOutputs.None : RerunOutputs.All;
+                _arePointsFromScript = isFromScript && !isEmpty;
+            }
             _rows.Run(() =>
             {
-                // If the empty cloud did not fit into the queue, the next tick sends it again.
-                if (!EncodeAndWrite(row, entityPath, cloud) && isEmpty) _hasPublishedPoints = true;
+                var missed = outputs & ~EncodeAndWrite(row, entityPath, cloud, outputs) & row.Session.RunningOutputs;
+                // If an empty cloud did not fit into a queue, the next tick sends it there again.
+                if (isEmpty)
+                    lock (_shownGate)
+                        _showingPoints |= missed;
             });
         }
 
@@ -183,7 +209,7 @@ namespace Unity.RerunSDK.Unity.Publishers
             return true;
         }
 
-        private bool EncodeAndWrite(RerunRow row, string entityPath, CloudBuffer cloud)
+        private RerunOutputs EncodeAndWrite(RerunRow row, string entityPath, CloudBuffer cloud, RerunOutputs outputs)
         {
             // Runs in the background, one cloud after another.
             for (var i = 0; i < cloud.Count; i++)
@@ -199,10 +225,10 @@ namespace Unity.RerunSDK.Unity.Publishers
             }
 
             var count = _reduction.Reduce(cloud.Points, cloud.Count, cloud.VoxelSize, cloud.MaxPoints);
-            var isAccepted = row.Session.WritePointBatch(
-                entityPath, new ArraySegment<RerunPoint3D>(cloud.Points, 0, count), row.Timelines);
+            var accepted = row.Session.WritePointBatch(
+                entityPath, new ArraySegment<RerunPoint3D>(cloud.Points, 0, count), row.Timelines, outputs);
             _freeBuffers.Add(cloud);
-            return isAccepted;
+            return accepted;
         }
 
         /// <summary>One captured cloud. The buffers are used again for later clouds.</summary>

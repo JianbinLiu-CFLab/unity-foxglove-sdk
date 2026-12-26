@@ -84,8 +84,23 @@ public class EntityPathTests
     [InlineData("x\\u{zz}", "x\\\\u\\{zz\\}")]
     [InlineData("x\\u12", "x\\\\u12")]
     [InlineData("x\\u{", "x\\\\u\\{")]
+    [InlineData("x\\u{41}", "x\\\\u\\{41\\}")]
+    [InlineData("x\\u{000041}", "x\\\\u\\{000041\\}")]
+    [InlineData("x\\u{D83D}", "x\\\\u\\{D83D\\}")]
+    [InlineData("x\\u{110000}", "x\\\\u\\{110000\\}")]
     [InlineData("end\\", "end\\\\")]
     public void SpellingsOfOneEntityHaveTheSameCanonicalPath(string path, string expected)
+    {
+        Assert.Equal(expected, RerunEntityPath.Canonical(path));
+        Assert.Equal(expected, RerunEntityPath.Canonical(expected));
+    }
+
+    // The official library writes these characters like this, but does not read them again.
+    [Theory]
+    [InlineData("x\U0001F600", "x\\u{1F600}")]
+    [InlineData("x\\u{1F600}/b", "x\\u{1F600}/b")]
+    [InlineData("\\u{10FFFF}", "\\u{10FFFF}")]
+    public void LargeCodePointsKeepTheirCanonicalPath(string path, string expected)
     {
         Assert.Equal(expected, RerunEntityPath.Canonical(path));
         Assert.Equal(expected, RerunEntityPath.Canonical(expected));
@@ -97,6 +112,9 @@ public class EntityPathTests
     [InlineData("", "")]
     [InlineData("a/b\\/c", "a")]
     [InlineData("a/b\\\\/c", "a/b\\\\")]
+    [InlineData("\\/name", "")]
+    [InlineData("\\/name/part", "\\/name")]
+    [InlineData("\\\\/name", "\\\\")]
     public void SlashesInNamesDoNotEndTheParent(string path, string parent)
         => Assert.Equal(parent, RerunEntityPath.ParentOf(path));
 

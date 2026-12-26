@@ -32,8 +32,8 @@ Publishes a Transform's position and rotation to `world/<entity>`.
 
 Rerun combines the poses along an entity path: `world/Base/Arm` moves together with `world/Base`. The components for
 poses, boxes, cameras, point clouds and laser scans take this into account, so their objects and points appear at
-their place in the world wherever you put them. Use the same publish rate for data below a moving object. Between two
-publishes of that object, the Viewer moves everything below it only as far as the last pose.
+their place in the world wherever you put them. Data below a moving object can have its own rate, because it is placed
+by the last recorded pose of that object. Until it is published again, the Viewer moves it along with the object.
 
 For a robot or another hierarchy, turn on **Include Children** on the topmost object. One component then publishes all
 poses, captured at the same moment and written in the background. Entities below the target are named after their
