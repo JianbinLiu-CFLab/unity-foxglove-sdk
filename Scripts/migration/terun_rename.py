@@ -28,6 +28,7 @@ ROS2_RULES = (
     (rb"((?<![A-Za-z0-9_])|(?<=\\n))foxrun_(?=origin_id|sequence|stamp|has_|reserved|[\"' ])", b"terun_"),
     (rb"(?<![A-Za-z0-9_])Foxrun_(?=origin_id|sequence|stamp|has_)", b"Terun_"),
     (rb"(NamingPolicyVersion = )2;", rb"\g<1>3;"),
+    (rb"(\"namingPolicyVersion\":)2,", rb"\g<1>3,"),
     # The interface digest also covers these texts.
     (rb"Unity2Foxglove FoxRun(?= (?:Custom )?ROS2| interface| custom ROS2)", b"Terun"),
     (rb"(from|Static) FoxRun custom DTO", rb"\1 Terun custom DTO"),
@@ -37,6 +38,18 @@ ROS2_RULES = (
     (rb"Phase181NestedState3281D0E21244", b"Phase181NestedState52A71D0FF7A2"),
     (rb"state48_d288_ed82_f1", b"state295_c529_ac988"),
     (rb"state3281_d0_e21244", b"state52_a71_d0_ff7_a2"),
+    # The identity of the sample type holds the length of every name.
+    (rb"\b202:59:(?=Unity\.FoxgloveSDK\.Tests\.Terun)", b"201:58:"),
+    (rb"\b59:(?=Unity\.FoxgloveSDK\.Tests\.Terun)", b"58:"),
+    (rb"\b57:(?=Unity\.FoxgloveSDK\.Tests\.Terun)", b"56:"),
+    (rb"\b53:(?=Unity\.FoxgloveSDK\.Tests\.Terun)", b"52:"),
+    # The digests of the sample interface, its payload and its envelope.
+    (rb"b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5",
+     b"bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2"),
+    (rb"945f87ead6529f70b2b10404f2c249341cd14ef40b5fa1ca805d030ee797401b",
+     b"5510485fa4c4bedadd1672a8d9eface5a4f16a5be0f05861910e5231c995819b"),
+    (rb"5ea4122fbafab30832e8bdd69472864e8a0cf756489d3c48c147c4d66d4342d8",
+     b"e5503558018770869a00c35f1aa36418850ddc776da8aab7335fef1fde649442"),
 )
 ALL_RULES = ROS2_RULES + (
     (rb"unity2foxglove\.foxrun", b"terun"),
