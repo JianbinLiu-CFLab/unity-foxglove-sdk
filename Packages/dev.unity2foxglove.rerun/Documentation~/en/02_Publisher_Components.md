@@ -12,7 +12,7 @@ The central hub. One per scene, typically on a dedicated `Rerun` GameObject.
 | Output Mode | FileOnly / LiveOnly / FileAndLive |
 | Recording Directory | Folder for `.rrd` files. Empty = `Recordings` in the Unity project |
 | Recording Prefix | Start of the file name. The UTC start time is added to every file |
-| Default Publish Rate Hz | Rate for publishers that follow the Manager |
+| Default Publish Rate Hz | Rate for publishers that follow the Manager and for `[Terun]` values without `Hz` |
 | Recording Compression | `.rrd` file payload compression: None or Lz4. Live output remains uncompressed |
 | Record On Start | Start recording automatically on Play |
 | Write View Coordinates | Write `RIGHT_HAND_Y_UP` on `world` entity |

@@ -9,7 +9,7 @@ This repository contains two independent products. Each Unity project uses one o
 | Recordings | `.rrd` | `.mcap` |
 | Replay in Unity | Poses and boxes | Poses and more, see its manual |
 | Main component | `RerunManager` | `FoxgloveManager` |
-| Fields of a class | `[RerunLog]` | `[FoxRun]` |
+| Fields of a class | `[Terun]` | `[FoxRun]` |
 | Commands from the viewer to Unity | No. A local control page for demos only | Parameters, services and publishing |
 | Virtual lidar and IMU sensors | No. A script provides the data | Yes |
 | ROS 2 | No | With `dev.unity2foxglove.ros2bridge` or `dev.unity2foxglove.ros2forunity` |

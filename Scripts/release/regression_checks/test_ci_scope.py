@@ -367,9 +367,9 @@ class CiScopeTests(unittest.TestCase):
                     {f"{rerun}/Editor/{source}": "x"},
                     dict(unity_required=False, graphics_required=False, packaged_typesupport=False, distro_targets="none", rerun_modes=("rerun-only",), rerun_il2cpp="all"),
                 ) for source in (
-                    "RerunLogBuildPreprocess.cs", "RerunLogCodeGenerator.cs", "Shared/RerunSourceEmitter.cs",
-                    "SourceGenerators/src/RerunLogSourceGenerator.cs",
-                    "SourceGenerators/analyzers/dotnet/cs/RerunLogSourceGenerator.dll")),
+                    "TerunBuildPreprocess.cs", "TerunCodeGenerator.cs", "Shared/TerunSourceEmitter.cs",
+                    "SourceGenerators/src/TerunSourceGenerator.cs",
+                    "SourceGenerators/analyzers/dotnet/cs/TerunSourceGenerator.dll")),
                 (
                     "rerun inspector stays in the editor",
                     {f"{rerun}/Editor/RerunManagerEditor.cs": "x"},

@@ -150,16 +150,16 @@ The laser scan outline is emitted at the scan entity path with `_outline` append
 
 If the Inspector warns that both scan outputs are disabled, enable Publish Points or Publish Line Strip. If it warns about every-frame publishing, lower Publish Rate Hz before using larger point clouds or scans.
 
-## Generated `[RerunLog]` Data Is Missing
+## Data From `[Terun]` Is Missing
 
 Check:
 
-1. The annotated class is `partial`.
+1. The script is not part of an assembly definition (`.asmdef`).
 2. The scene has an active `RerunManager`.
-3. The component with the annotated fields is active in Play Mode.
-4. RateHz values are not so low that the sample ends before a publish tick.
+3. The component with `[Terun]` is active in Play Mode.
+4. The recording lasts longer than one second. `RerunManager` looks for new scripts once per second.
 
-The Generated RerunLog sample should emit `logs/generated`, `metrics/generated_fps`, and `world/generated_cube`.
+The Terun Attribute sample records `logs/terun`, `metrics/terun_fps` and `world/terun_cube`. [Terun attribute](06_Terun_Attribute.md#compiler-errors) explains the compiler errors.
 
 ## Sidecar Control URL Does Not Open
 

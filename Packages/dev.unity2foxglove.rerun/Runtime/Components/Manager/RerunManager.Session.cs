@@ -73,8 +73,8 @@ namespace Unity.RerunSDK.Unity
                     ReportOutputProblems();
                     return;
                 }
-                _generatedLogDiscoveryTimer = 0f;
-                DiscoverGeneratedLogSources();
+                _terunDiscoveryTimer = 0f;
+                DiscoverTerunSources();
                 Debug.Log($"[Rerun] Recording started mode={_outputMode}" + PathForLog());
             }
             catch (Exception ex)
@@ -93,7 +93,7 @@ namespace Unity.RerunSDK.Unity
         {
             if (!_sessionOpen) return;
             _sessionOpen = false;
-            _generatedLogTimers.Clear();
+            _terunTimers.Clear();
             _session.Stop(StopTimeoutMilliseconds - FinishBackgroundRows());
             ReportOutputProblems();
             Debug.Log("[Rerun] Recording stopped" + PathForLog());

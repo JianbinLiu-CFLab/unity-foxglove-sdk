@@ -16,7 +16,7 @@ python -B Scripts/release/run_rerun_integration_validation.py --modes rerun-only
 git diff --check
 ```
 
-The second command builds the `[RerunLog]` source generator and compares it with the DLL that Unity loads. If you changed the generator, run it with `--generator update` and commit the new DLL.
+The second command builds the `[Terun]` source generator and compares it with the DLL that Unity loads. If you changed the generator, run it with `--generator update` and commit the new DLL.
 
 The integration command needs Unity 6000.3.14f1 with Windows IL2CPP support, and the Rerun CLI. It creates a new Unity project that contains only this package, runs the EditMode tests, builds a Player and verifies the file that the Player recorded. Then it adds the Foxglove SDK, checks that Unity reports only the package conflict, removes the SDK and checks that the project compiles again.
 
@@ -100,18 +100,18 @@ Run this only when Cysharp `YetAnotherHttpHandler` is installed.
 
 Expected result: live output may reconnect or fail without breaking file output.
 
-### Generated RerunLog Smoke
+### Terun Attribute Smoke
 
 1. Add `RerunManager`.
-2. Add `RerunGeneratedLogSample` to a visible cube.
+2. Add `TerunSample` to a visible cube.
 3. Run Play Mode long enough for at least one publish tick.
 4. Open the generated `.rrd`.
 
 Expected streams:
 
-- `logs/generated`
-- `metrics/generated_fps`
-- `world/generated_cube`
+- `logs/terun`
+- `metrics/terun_fps`
+- `world/terun_cube`
 
 ### Interactive 3D Control Smoke
 
