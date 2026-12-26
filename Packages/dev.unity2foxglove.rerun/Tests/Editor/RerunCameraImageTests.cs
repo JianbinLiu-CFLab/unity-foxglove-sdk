@@ -217,7 +217,9 @@ namespace Unity.RerunSDK.Editor.Tests
             _images.PublishOnce();
             _recorder.StopRecording();
             Assert.AreEqual(before, _images.SkippedFrames);
-            LogAssert.NoUnexpectedReceived();
+            var picture = Track(new Texture2D(2, 2));
+            picture.LoadImage(PicturesIn(File.ReadAllBytes(_recorder.ResolvedOutputPath), JpegStart, JpegEnd).Last());
+            Assert.AreEqual(64, picture.width);
         }
 
         [Test]
