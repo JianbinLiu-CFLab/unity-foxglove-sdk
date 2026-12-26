@@ -85,7 +85,10 @@ namespace Unity.RerunSDK.Unity.Publishers
         {
             var cam = ResolveCamera();
             if (cam == null)
+            {
+                DoNotCountThisAttempt();
                 return;
+            }
 
             if (!SystemInfo.supportsAsyncGPUReadback)
             {
@@ -93,6 +96,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                     Debug.LogWarning("[Rerun] Camera images need a graphics device with asynchronous GPU readback. "
                         + "No images are published.");
                 _warnedNoReadback = true;
+                DoNotCountThisAttempt();
                 return;
             }
 

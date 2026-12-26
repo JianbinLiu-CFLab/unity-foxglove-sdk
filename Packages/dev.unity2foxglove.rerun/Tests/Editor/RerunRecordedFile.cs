@@ -80,9 +80,9 @@ namespace Unity.RerunSDK.Editor.Tests
             });
 
         /// Combines the poses along the path like the Viewer does.
-        internal static void AssertEndsUpAt(Dictionary<string, Matrix4x4> poses, Transform part)
+        internal static void AssertEndsUpAt(Dictionary<string, Matrix4x4> poses, Transform part, string path = null)
         {
-            var path = RerunEntityPath.FromGameObject(part.gameObject).Value;
+            path ??= RerunEntityPath.FromGameObject(part.gameObject).Value;
             Assert.IsTrue(poses.ContainsKey(path), path + " is not in " + string.Join(", ", poses.Keys));
             var pose = Matrix4x4.identity;
             for (var end = path.IndexOf('/'); end >= 0; end = path.IndexOf('/', end + 1))

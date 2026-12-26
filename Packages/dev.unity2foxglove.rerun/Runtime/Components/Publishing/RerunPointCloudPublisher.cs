@@ -142,7 +142,10 @@ namespace Unity.RerunSDK.Unity.Publishers
 
             // One empty cloud removes the last points from the Viewer.
             if (_positions.Count == 0 && !_hasPublishedPoints)
+            {
+                DoNotCountThisAttempt();
                 return;
+            }
             if (!TryBeginCloud(manager, _positions.Count, out var row, out var cloud))
                 return;
 
