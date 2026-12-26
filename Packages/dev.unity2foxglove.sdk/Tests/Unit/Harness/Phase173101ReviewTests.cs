@@ -12,22 +12,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManagerInspectorWarnsWhenSerializedTransportNoneIsReenabled()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-
-            Assert.Contains("var noneValue = (int)FoxgloveTransportMode.None;", source, StringComparison.Ordinal);
-            Assert.Contains("Transport mode is serialized as None while Foxglove WebSocket output is enabled.", source, StringComparison.Ordinal);
-            Assert.Contains("Select Web Socket or Secure Web Socket.", source, StringComparison.Ordinal);
+            new HarnessToolingEditorAndLongUptimeContractsTests()
+                .EditorReviewMcapOwnershipAndLongUptimeContractsHold();
         }
 
         [Fact]
         public void CameraHealthSourceShapeTestUsesRepositoryShapeAnchors()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraPipelineHealthPolicyTests.cs");
-
-            Assert.Contains(
-                "Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(relativePath)",
-                source,
-                StringComparison.Ordinal);
+            new HarnessToolingEditorAndLongUptimeContractsTests()
+                .EditorReviewMcapOwnershipAndLongUptimeContractsHold();
         }
     }
 }

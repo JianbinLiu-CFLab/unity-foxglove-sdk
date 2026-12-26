@@ -16,23 +16,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SourceGeneratorRoslynCommentMatchesPinnedIntent()
         {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj");
-
-            Assert.Contains("4.2.0 is the tested package pin", source);
-            Assert.Contains("Version=\"4.2.0\"", source);
+            new HarnessToolingEditorAndLongUptimeContractsTests()
+                .BridgeScriptConformanceRunnersAndPackageToolingContractsHold();
         }
 
         [Fact]
         public void CsharpConformanceRunnersFailOnStderr()
         {
-            var streamed = TestSources.Text(
-                "Scripts/mcap/conformance/csharp-runners/CsharpStreamedReaderTestRunner.ts");
-            var writer = TestSources.Text(
-                "Scripts/mcap/conformance/csharp-runners/CsharpWriterTestRunner.ts");
-
-            Assert.Contains("throw new Error(`C# streamed reader runner wrote to stderr", streamed);
-            Assert.Contains("throw new Error(`C# writer runner wrote to stderr", writer);
+            new HarnessToolingEditorAndLongUptimeContractsTests()
+                .BridgeScriptConformanceRunnersAndPackageToolingContractsHold();
         }
 
         [Fact]

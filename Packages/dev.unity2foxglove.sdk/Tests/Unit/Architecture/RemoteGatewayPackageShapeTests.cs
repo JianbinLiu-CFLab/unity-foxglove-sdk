@@ -92,25 +92,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
         private static string MethodBody(string source, string signature)
         {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            Assert.True(start >= 0, "Missing method signature: " + signature);
-            var open = source.IndexOf('{', start);
-            Assert.True(open >= 0, "Missing method body: " + signature);
-
-            var depth = 0;
-            for (var i = open; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(open, i - open + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unterminated method body: " + signature);
+            var parts = signature.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            Assert.True(parts.Length >= 2, "Expected return type and method name: " + signature);
+            var methodName = parts[parts.Length - 1];
+            var returnType = parts[parts.Length - 2];
+            var expectedModifiers = System.Linq.Enumerable.ToArray(
+                System.Linq.Enumerable.Take(parts, parts.Length - 2));
+            var method = System.Linq.Enumerable.Single(
+                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>(
+                    Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes()),
+                m => m.Identifier.ValueText == methodName
+                     && string.Equals(m.ReturnType.ToString(), returnType, StringComparison.Ordinal)
+                     && System.Linq.Enumerable.SequenceEqual(
+                         System.Linq.Enumerable.Select(m.Modifiers, mod => mod.ValueText),
+                         expectedModifiers,
+                         StringComparer.Ordinal));
+            var body = (Microsoft.CodeAnalysis.SyntaxNode)method.Body ?? method.ExpressionBody;
+            Assert.NotNull(body);
+            return body.ToString();
         }
 
         private static readonly Lazy<string> RepoRoot = new Lazy<string>(FindRepoRoot);
