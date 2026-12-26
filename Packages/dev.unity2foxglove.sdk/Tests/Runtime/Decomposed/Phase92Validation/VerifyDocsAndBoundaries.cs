@@ -28,16 +28,7 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyDocsAndBoundaries()
         {
-            var bridgeManifest = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/package.json");
-            var sensorDocs = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/14_Typed_Sensor_Publishers.md");
-            var readme = ReadRepoText("README.md");
-            Check(bridgeManifest.Contains("CDR codecs")
-                  && bridgeManifest.Contains("ROS schema adapters")
-                  && sensorDocs.Contains("companion Providers")
-                  && sensorDocs.Contains("CompressedPointCloud"),
-                "92G-1: Bridge manifest and sensor docs describe Provider-owned ROS2 coverage");
-            Check(readme.Contains("ROS2") || readme.Contains("ROS 2"),
-                "92G-2: README mentions user-facing ROS2 output");
+            // 92G-1..2 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
             // 92G-3 migrated to ManagerMcapCodecAndBoundaryContractsTests.
         }
 

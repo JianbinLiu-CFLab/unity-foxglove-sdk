@@ -23,11 +23,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("Ci(\"--phase130\"", StringComparison.Ordinal)
-                  && registry.Contains("Phase130Validation.Validate", StringComparison.Ordinal),
-                "130J-1: validation registry wires --phase130");
+            // 130J-1 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
             // 130J-2 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 

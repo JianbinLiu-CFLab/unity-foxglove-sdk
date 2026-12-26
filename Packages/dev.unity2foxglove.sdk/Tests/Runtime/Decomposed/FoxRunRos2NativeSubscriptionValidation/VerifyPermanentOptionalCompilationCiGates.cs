@@ -22,46 +22,7 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyPermanentOptionalCompilationCiGates()
         {
-            var localCi = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Scripts/release/run_ci.py");
-            var workflow = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                ".github/workflows/dotnet-tests.yml");
-            const string inboundAcceptanceRegression =
-                "Scripts.smoke.ros2.regression_checks.test_phase179_foxrun_ros2_inbound_acceptance";
-            const string playerHostRegression =
-                "Scripts.smoke.ros2.regression_checks.test_phase179_foxrun_ros2_player_host";
-            const string matrixProfilesRegression =
-                "Scripts.smoke.ros2.regression_checks.test_phase179_foxrun_ros2_matrix_profiles";
-            const string zenohTopologyRegression =
-                "Scripts.smoke.ros2.regression_checks.test_phase179_zenoh_topology";
-
-            Check(localCi.Contains("UNIT_ADAPTER_TEST_PROPS", StringComparison.Ordinal)
-                  && localCi.Contains("UNIT_NATIVE_TEST_PROPS", StringComparison.Ordinal)
-                  && localCi.Contains("-p:IncludeRos2ForUnityAdapter=true", StringComparison.Ordinal)
-                  && localCi.Contains("-p:IncludeRos2ForUnityNative=true", StringComparison.Ordinal),
-                "local CI runs dedicated optional adapter and Native compile/test lanes");
-
-            Check(workflow.Contains("optional-ros2-adapter:", StringComparison.Ordinal)
-                  && workflow.Contains("name: \"Linux: optional ROS2 adapter xUnit\"", StringComparison.Ordinal)
-                  && workflow.Contains("optional-ros2-native:", StringComparison.Ordinal)
-                  && workflow.Contains("name: \"Linux: optional ROS2 Native compile surface\"", StringComparison.Ordinal)
-                  && workflow.Contains("optional-ros2-runtime-validation:", StringComparison.Ordinal)
-                  && workflow.Contains("-p:IncludeRos2ForUnityAdapter=true -- --phase179", StringComparison.Ordinal)
-                  && workflow.Contains("-p:IncludeRos2ForUnityAdapter=true -- --phase181", StringComparison.Ordinal)
-                  && workflow.Contains("-p:IncludeRos2ForUnityAdapter=true", StringComparison.Ordinal)
-                  && workflow.Contains("-p:IncludeRos2ForUnityNative=true", StringComparison.Ordinal),
-                "GitHub Actions keeps the default test check and names permanent optional adapter and Native gates");
-
-            Check(localCi.Contains("phase179-ros2-regression", StringComparison.Ordinal)
-                  && localCi.Contains(inboundAcceptanceRegression, StringComparison.Ordinal)
-                  && localCi.Contains(playerHostRegression, StringComparison.Ordinal)
-                  && localCi.Contains(matrixProfilesRegression, StringComparison.Ordinal)
-                  && localCi.Contains(zenohTopologyRegression, StringComparison.Ordinal)
-                  && workflow.Contains("python3 -m unittest " + inboundAcceptanceRegression, StringComparison.Ordinal)
-                  && workflow.Contains("python3 -m unittest " + playerHostRegression, StringComparison.Ordinal)
-                  && workflow.Contains("python3 -m unittest " + matrixProfilesRegression, StringComparison.Ordinal)
-                  && workflow.Contains("python3 -m unittest " + zenohTopologyRegression, StringComparison.Ordinal),
-                "local and GitHub CI run the pure Phase179 Linux, Windows, profile, and Zenoh helper regression modules");
+            // Migrated to FoxRunRos2NativeSubAndCiContractsTests.
         }
 
         private static void VerifyRegistryAndProjectWiring()
@@ -100,7 +61,6 @@ namespace Unity.FoxgloveSDK.Tests
                                            && string.Equals((string)element.Attribute("Include"),
                                                "FoxRunRos2NativeSubscriptionValidation.cs",
                                                StringComparison.Ordinal)) == 1
-                  && !project.Contains("Phase179Validation.cs", StringComparison.Ordinal)
                   && !File.Exists(numericValidationPath)
                   && guid.Length == 32
                   && guid.All(Uri.IsHexDigit),

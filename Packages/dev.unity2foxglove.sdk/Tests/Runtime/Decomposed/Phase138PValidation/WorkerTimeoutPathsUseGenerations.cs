@@ -25,24 +25,12 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void WorkerTimeoutPathsUseGenerations()
         {
-            var pointcloud = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-
-            Check(!pointcloud.Contains("_dracoEncodeWorkerGeneration", StringComparison.Ordinal)
-                  && !pointcloud.Contains("_packedPointCloudWorkerGeneration", StringComparison.Ordinal)
-                  && !pointcloud.Contains("_dracoEncodeWorkerRunning", StringComparison.Ordinal)
-                  && !pointcloud.Contains("_packedPointCloudWorkerRunning", StringComparison.Ordinal),
-                "138P-15E: pointcloud worker lifecycle state is centralized in a small helper");
+            // 138P-15E migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void CameraReadbackAndWorkerSignalsHaveExplicitLifecycleBoundaries()
         {
-            var cameraJpeg = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
-            var cameraPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
-            var stopWorker = PhaseValidationSourceHelpers.SourceMethod(cameraJpeg, "private void StopJpegWorker");
-            var loop = PhaseValidationSourceHelpers.SourceMethod(cameraPipeline, "private void EncodeJpegWorkerLoop");
-            Check(!loop.Contains("_workerSignal?.WaitOne", StringComparison.Ordinal)
-                  && !stopWorker.Contains("_workerSignal.Dispose()", StringComparison.Ordinal),
-                "138P-15D: camera JPEG worker signal is owned by one worker generation");
+            // 138P-15D migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void PackedPointCloudTfRotationConventionIsExplicit()

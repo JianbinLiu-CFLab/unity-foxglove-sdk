@@ -114,13 +114,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(AllR2fuReferencesAreGuarded(script),
                 "130C-1: smoke script guards ROS2 For Unity and generated message references");
-            Check(!script.Contains("\"/clock\"", StringComparison.Ordinal),
-                "130C-2: smoke script does not publish /clock");
-            Check(!script.Contains("CreatePublisher<sensor_msgs.msg", StringComparison.Ordinal)
-                  && !script.Contains("QualityOfServiceProfile", StringComparison.Ordinal),
-                "130C-4: smoke script avoids sensor_msgs publishers and custom R2FU QoS");
-            Check(!script.Contains("(uint)sec", StringComparison.Ordinal),
-                "130C-5: smoke script avoids unsigned sec casts");
+            // 130C-2..5 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
         }
 
         private static void VerifyMarkerArrayBuilder()
@@ -164,9 +158,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var script = ReadRepoText(AcceptanceScriptPath);
 
-            Check(!script.Contains("\"run\", \"rviz2\"", StringComparison.Ordinal)
-                  && !script.Contains("env[\"ROS_AUTOMATIC_DISCOVERY_RANGE\"] = \"SUBNET\"", StringComparison.Ordinal),
-                "130F-6: helper avoids ros2 run rviz2 and forced SUBNET discovery");
+            // 130F-6 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
             Check(!ContainsAny(script, new[]
                   {
                       "def build_ros_env(",
@@ -188,41 +180,7 @@ namespace Unity.FoxgloveSDK.Tests
             var evidence = ReadRepoText(EvidenceTemplatePath);
             var combined = optionalReadme + "\n" + sampleReadme + "\n" + evidence;
 
-            Check(optionalReadme.Contains("RViz2 MarkerArray Acceptance", StringComparison.Ordinal)
-                  && optionalReadme.Contains("/markers", StringComparison.Ordinal)
-                  && optionalReadme.Contains("visualization_msgs/msg/MarkerArray", StringComparison.Ordinal),
-                "130G-1: optional package README mentions the MarkerArray acceptance kit");
-            Check(sampleReadme.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal)
-                  && sampleReadme.Contains("external ROS2 For Unity", StringComparison.OrdinalIgnoreCase)
-                  && sampleReadme.Contains("python Scripts\\smoke\\ros2\\phase130_markerarray_acceptance.py", StringComparison.Ordinal)
-                  && sampleReadme.Contains("--ros2-root ros2-windows\\ros2_jazzy", StringComparison.Ordinal)
-                  && sampleReadme.Contains("--rviz-config", StringComparison.Ordinal)
-                  && sampleReadme.Contains("ROS_AUTOMATIC_DISCOVERY_RANGE", StringComparison.Ordinal)
-                  && sampleReadme.Contains("ros2-script.py", StringComparison.Ordinal)
-                  && sampleReadme.Contains("/markers", StringComparison.Ordinal)
-                  && sampleReadme.Contains("/tf", StringComparison.Ordinal)
-                  && sampleReadme.Contains("frame_id = map", StringComparison.Ordinal)
-                  && !sampleReadme.Contains("\nros2 topic", StringComparison.Ordinal),
-                "130G-2: sample README documents fixed-frame markers, minimal TF, and the Windows helper path");
-            Check(sampleReadme.Contains("FNV-1a", StringComparison.Ordinal)
-                  && sampleReadme.Contains("DELETE", StringComparison.Ordinal)
-                  && sampleReadme.Contains("DELETEALL", StringComparison.Ordinal)
-                  && sampleReadme.Contains("lifetime is zero", StringComparison.OrdinalIgnoreCase)
-                  && sampleReadme.Contains("leave RViz2 clean", StringComparison.OrdinalIgnoreCase),
-                "130G-3: sample README documents marker ID, lifetime, and cleanup behavior");
-            Check(evidence.Contains("OS", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("Unity version", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("ROS2 distro", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("RMW implementation", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("runtime root", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("topic info -v /markers", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("topic info -v /tf", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("/markers echo", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("/tf echo", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("RViz2 MarkerArray observation", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("screenshot", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("verdict", StringComparison.OrdinalIgnoreCase),
-                "130G-4: evidence template captures CLI, runtime, RViz2, screenshot, and verdict evidence");
+            // 130G-1..4 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
             Check(!ContainsAny(combined, new[]
                   {
                       "supports arbitrary marker types",

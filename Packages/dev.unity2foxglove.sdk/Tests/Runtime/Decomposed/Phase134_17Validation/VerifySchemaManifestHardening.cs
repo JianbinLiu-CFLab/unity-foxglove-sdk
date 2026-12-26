@@ -36,10 +36,8 @@ namespace Unity.FoxgloveSDK.Tests
                     new[] { new Unity2FoxgloveSdkTypedPublisherEntry("Publisher", "typed", "family", "/topic", "foxglove.Log", true, true, false, false, string.Empty) }),
                 "134-17-H2: SDK typed publishers section validates entryCount consistency");
 
-            var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
             // Positive builder checks in 134-17-H3 and 134-17-H4 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
-            Check(!builder.Contains("SupportsRos2", StringComparison.Ordinal),
-                "134-17-H3: schema manifest builder avoids SupportsRos2 flags");
+            // Negative SupportsRos2 guard in 134-17-H3 migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static Diagnostic[] RunGeneratorDiagnostics(string source, string assemblyName)
