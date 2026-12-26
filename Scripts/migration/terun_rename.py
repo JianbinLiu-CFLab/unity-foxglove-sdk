@@ -94,6 +94,7 @@ IMPORT = re.compile(rb"^(.*?)(using )(?=Unity\.FoxgloveSDK\.Components;(\r?\n)?)
 KEEP_TEXT = re.compile(
     r"(^|/)CHANGELOG\.md$|^PAPER\.md$|^CITATION\.cff$|^docs/releases/|^docs/research-|^ROADMAP\.md$"
     r"|^Scripts/migration/|/OldNames/|/(TerunOldNames|TerunContractIdentity)\.cs$"
+    r"|/Tools~/foxrun_to_terun\.py$|/Documentation~/[a-z]+/16_[^/]*FoxRun[^/]*\.md$"
 )
 
 
