@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using Unity.RerunSDK.Core;
 
@@ -235,7 +236,24 @@ namespace Unity.RerunSDK.Editor
         private static string FormatFloat(float value)
             => value.ToString("0.0########", CultureInfo.InvariantCulture);
 
+        /// <summary>Replaces characters that a file name cannot have. The dots stay, so A.B_C and A_B.C have two files.</summary>
+        public static string FileNameOf(string typeFullName)
+            => string.Concat((typeFullName ?? string.Empty).Select(c => char.IsLetterOrDigit(c) || c == '.' ? c : '_'));
+
         private static string Escape(string value)
-            => (value ?? string.Empty).Replace("\\", "\\\\").Replace("\"", "\\\"");
+        {
+            var escaped = new StringBuilder();
+            foreach (var c in value ?? string.Empty)
+            {
+                // A line cannot end inside of a string. The two separators end a line too.
+                if (char.IsControl(c) || c == '\u2028' || c == '\u2029')
+                    escaped.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                else if (c == '\\' || c == '"')
+                    escaped.Append('\\').Append(c);
+                else
+                    escaped.Append(c);
+            }
+            return escaped.ToString();
+        }
     }
 }

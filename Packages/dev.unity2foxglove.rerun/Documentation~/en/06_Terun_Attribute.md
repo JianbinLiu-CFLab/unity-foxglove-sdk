@@ -41,8 +41,9 @@ public partial class PlayerDebug : MonoBehaviour
 
 ## Requirements
 
-- The class is `partial` and inherits `MonoBehaviour`, directly or through another class.
-- The script does not belong to an assembly definition (`.asmdef`). Player builds generate their code in `Assembly-CSharp`.
+- The class is `partial` and inherits `MonoBehaviour`, directly or through another class. It is not generic and not inside another class.
+- The field or property is not `static`. A property needs a `get`.
+- The script does not belong to an assembly definition (`.asmdef`). Player builds generate their code in `Assembly-CSharp`, and they stop with an explanation if a script belongs to another assembly. Scripts for the Editor and for tests are ignored.
 - A `RerunManager` in the scene is recording. It finds active scripts with `[Terun]` once per second.
 - If a class and its base class both use `[Terun]`, only the values of the derived class are recorded.
 - A [replay](13_Replay.md) does not know which object a `[Terun]` path belongs to. It finds the object if the path is its place in the hierarchy, like `world/Player`. Otherwise choose it in **Replay Targets**.
@@ -74,5 +75,8 @@ The generated members start with `Terun_`. Do not call them yourself.
 | `TERUN001` | Add `partial` to the class. |
 | `TERUN004` | Declare every field with `[Terun]` on its own, not `float _a, _b;`. |
 | `TERUN006` | The type is not supported. Record a `string`, a number, a `Transform` or a `GameObject`. |
+| `TERUN007` | Move the class out of the other class, or remove its type parameters. |
 | `TERUN008` | Correct the entity path. It must not be empty or contain `//`. |
+| `TERUN009` | `Hz` must be a finite number. Use `0` for every frame. |
+| `TERUN014` | Use a field or property that is not `static`. A property needs a `get` and no parameters. |
 | `TERUN023` | Use `[Terun]` only in a class that inherits `MonoBehaviour`. |

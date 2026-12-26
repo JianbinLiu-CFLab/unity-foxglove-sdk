@@ -68,14 +68,29 @@ namespace Unity.RerunSDK.Editor.Tests
             Assert.IsFalse(rows.ContainsKey("world/terun_target"));
         }
 
+        private static TypeBuilder NewScriptType(string assembly, Type parent)
+            => AssemblyBuilder.DefineDynamicAssembly(new AssemblyName(assembly), AssemblyBuilderAccess.Run)
+                .DefineDynamicModule(assembly).DefineType("Script", TypeAttributes.Public, parent);
+
         [Test]
         public void DerivedClassWithoutOwnValuesNeedsNoCode()
         {
-            var sample = SampleType();
-            var derived = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("TerunDerived"), AssemblyBuilderAccess.Run)
-                .DefineDynamicModule("TerunDerived").DefineType("DerivedTerunSample", TypeAttributes.Public, sample).CreateType();
+            var derived = NewScriptType("TerunDerived", SampleType()).CreateType();
 
-            CollectionAssert.DoesNotContain(TerunCodeGenerator.CollectTerunTypes().Keys, derived);
+            CollectionAssert.IsEmpty(TerunCodeGenerator.CollectTerunTypes(new[] { derived }));
+        }
+
+        [Test]
+        public void ScriptsOfOtherAssembliesAreExplained()
+        {
+            var script = NewScriptType("Game.Robots", typeof(MonoBehaviour));
+            script.SetCustomAttribute(new CustomAttributeBuilder(
+                typeof(TerunAttribute).GetConstructor(new[] { typeof(string) }), new object[] { "robot" }));
+            var type = script.CreateType();
+
+            var error = Assert.Throws<InvalidOperationException>(() => TerunCodeGenerator.CollectTerunTypes(new[] { type }));
+            StringAssert.Contains("'Game.Robots'", error.Message);
+            CollectionAssert.DoesNotContain(TerunCodeGenerator.CollectTerunTypes().Keys, type);
         }
 
         [Test]

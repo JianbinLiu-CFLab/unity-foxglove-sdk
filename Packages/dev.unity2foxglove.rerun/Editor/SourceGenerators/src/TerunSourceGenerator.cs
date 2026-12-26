@@ -41,8 +41,18 @@ namespace Unity.RerunSDK.SourceGenerators
             "TERUN006", "Unsupported Terun type",
             "Member '{0}' has the type '{1}', but [Terun] records only string, numbers, Transform and GameObject");
 
+        private static readonly DiagnosticDescriptor UnsupportedClass = Error(
+            "TERUN007", "Unsupported Terun class", "Class '{0}' uses [Terun], so it must not be generic or inside another class");
+
         private static readonly DiagnosticDescriptor InvalidEntityPath = Error(
             "TERUN008", "Invalid Terun path", "Entity path '{0}' is invalid: {1}");
+
+        private static readonly DiagnosticDescriptor InvalidHz = Error(
+            "TERUN009", "Invalid Terun rate", "Hz of [Terun(\"{0}\")] must be a finite number");
+
+        private static readonly DiagnosticDescriptor UnsupportedMember = Error(
+            "TERUN014", "Unsupported Terun member",
+            "[Terun] cannot record '{0}'. Use a field or a readable property that is not static and has no parameters.");
 
         private static readonly DiagnosticDescriptor InvalidAttributeTarget = Error(
             "TERUN023", "Invalid Terun target", "[Terun] works only in a class that inherits UnityEngine.MonoBehaviour");
@@ -69,7 +79,7 @@ namespace Unity.RerunSDK.SourceGenerators
         {
             if (node is FieldDeclarationSyntax field && field.AttributeLists.Count > 0)
                 return true;
-            if (node is PropertyDeclarationSyntax property && property.AttributeLists.Count > 0)
+            if (node is BasePropertyDeclarationSyntax property && property.AttributeLists.Count > 0)
                 return true;
             if (node is ClassDeclarationSyntax cls && cls.AttributeLists.Count > 0)
                 return true;
@@ -80,7 +90,7 @@ namespace Unity.RerunSDK.SourceGenerators
         {
             if (context.Node is FieldDeclarationSyntax field)
                 return ExtractField(context, field);
-            if (context.Node is PropertyDeclarationSyntax property)
+            if (context.Node is BasePropertyDeclarationSyntax property)
                 return ExtractProperty(context, property);
             if (context.Node is ClassDeclarationSyntax cls)
                 return ExtractClass(context, cls);
@@ -92,8 +102,7 @@ namespace Unity.RerunSDK.SourceGenerators
             if (!HasTerunAttribute(context.SemanticModel, field.AttributeLists))
                 return null;
 
-            var classDecl = field.FirstAncestorOrSelf<ClassDeclarationSyntax>();
-            if (classDecl == null)
+            if (field.Parent is not ClassDeclarationSyntax classDecl)
                 return DiagnosticOnly(field.GetLocation(), InvalidAttributeTarget);
 
             var result = CreateResult(context.SemanticModel, classDecl, field.GetLocation());
@@ -111,17 +120,16 @@ namespace Unity.RerunSDK.SourceGenerators
             if (symbol == null)
                 return result;
 
-            AddMemberEntries(result, symbol, variable.Identifier.Text, field.GetLocation());
+            AddMemberEntries(result, symbol, symbol.Type, variable.Identifier.Text, !symbol.IsStatic, field.GetLocation());
             return result;
         }
 
-        private static CandidateResult ExtractProperty(GeneratorSyntaxContext context, PropertyDeclarationSyntax property)
+        private static CandidateResult ExtractProperty(GeneratorSyntaxContext context, BasePropertyDeclarationSyntax property)
         {
             if (!HasTerunAttribute(context.SemanticModel, property.AttributeLists))
                 return null;
 
-            var classDecl = property.FirstAncestorOrSelf<ClassDeclarationSyntax>();
-            if (classDecl == null)
+            if (property.Parent is not ClassDeclarationSyntax classDecl)
                 return DiagnosticOnly(property.GetLocation(), InvalidAttributeTarget);
 
             var result = CreateResult(context.SemanticModel, classDecl, property.GetLocation());
@@ -132,7 +140,10 @@ namespace Unity.RerunSDK.SourceGenerators
             if (symbol == null)
                 return result;
 
-            AddMemberEntries(result, symbol, property.Identifier.Text, property.GetLocation());
+            // Only such a property can be read as this.Name.
+            var isReadable = !symbol.IsStatic && !symbol.IsIndexer && symbol.GetMethod != null && symbol.ExplicitInterfaceImplementations.IsEmpty;
+            var name = property is PropertyDeclarationSyntax named ? named.Identifier.Text : symbol.Name;
+            AddMemberEntries(result, symbol, symbol.Type, name, isReadable, property.GetLocation());
             return result;
         }
 
@@ -183,19 +194,28 @@ namespace Unity.RerunSDK.SourceGenerators
                 result.HasBlockingDiagnostics = true;
             }
 
+            if (classSymbol.IsGenericType || classSymbol.ContainingType != null)
+            {
+                result.Diagnostics.Add(Diagnostic.Create(UnsupportedClass, location, classSymbol.Name));
+                result.HasBlockingDiagnostics = true;
+            }
+
             return result;
         }
 
         private static void AddMemberEntries(
             CandidateResult result,
             ISymbol member,
+            ITypeSymbol type,
             string memberName,
+            bool isReadable,
             Location location)
         {
-            var type = member is IFieldSymbol field ? field.Type :
-                member is IPropertySymbol prop ? prop.Type : null;
-            if (type == null)
+            if (!isReadable)
+            {
+                result.Diagnostics.Add(Diagnostic.Create(UnsupportedMember, location, member.Name));
                 return;
+            }
 
             foreach (var attr in member.GetAttributes())
             {
@@ -224,6 +244,12 @@ namespace Unity.RerunSDK.SourceGenerators
                 ? attr.ConstructorArguments[0].Value as string
                 : null;
             var hz = GetNamedFloat(attr, "Hz", 10f);
+            if (float.IsNaN(hz) || float.IsInfinity(hz))
+            {
+                result.Diagnostics.Add(Diagnostic.Create(InvalidHz, location, entityPath ?? ""));
+                return;
+            }
+
             var level = kind == TerunSourceEmitter.LogKind.TextLog
                 ? GetNamedString(attr, "Level", "INFO")
                 : "INFO";
@@ -265,20 +291,12 @@ namespace Unity.RerunSDK.SourceGenerators
             foreach (var kv in grouped)
             {
                 var result = kv.Value;
-                try
-                {
-                    var source = TerunSourceEmitter.EmitClass(
-                        result.Namespace,
-                        result.ClassName,
-                        result.Entries,
-                        result.Accessibility);
-                    context.AddSource($"{Sanitize(result.FullTypeName)}_Terun.g.cs", source);
-                }
-                catch (Exception ex)
-                {
-                    context.ReportDiagnostic(Diagnostic.Create(
-                        InvalidAttributeTarget, Location.None, ex.Message));
-                }
+                var source = TerunSourceEmitter.EmitClass(
+                    result.Namespace,
+                    result.ClassName,
+                    result.Entries,
+                    result.Accessibility);
+                context.AddSource($"{TerunSourceEmitter.FileNameOf(result.FullTypeName)}_Terun.g.cs", source);
             }
         }
 
@@ -359,16 +377,6 @@ namespace Unity.RerunSDK.SourceGenerators
             return fallback;
         }
 
-        private static string Sanitize(string value)
-        {
-            var chars = value.ToCharArray();
-            for (var i = 0; i < chars.Length; i++)
-            {
-                if (!char.IsLetterOrDigit(chars[i]))
-                    chars[i] = '_';
-            }
-            return new string(chars);
-        }
         /// <summary>
         /// Provides Unity Editor support for Candidate Result.
         /// </summary>

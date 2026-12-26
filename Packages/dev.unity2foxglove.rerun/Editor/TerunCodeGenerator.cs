@@ -11,7 +11,9 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using Unity.RerunSDK.Unity;
+using UnityEditor.Compilation;
 using UnityEngine;
+using Assembly = System.Reflection.Assembly;
 
 namespace Unity.RerunSDK.Editor
 {
@@ -21,6 +23,7 @@ namespace Unity.RerunSDK.Editor
     public static class TerunCodeGenerator
     {
         private const string OutputDir = "Assets/Scripts/Generated/Terun";
+        private const string GeneratedAssembly = "Assembly-CSharp";
         /// <summary>
         /// Handles the GenerateSourceFiles workflow for this component.
         /// </summary>
@@ -55,7 +58,7 @@ namespace Unity.RerunSDK.Editor
                     kv.Value,
                     GetAccessibility(kv.Key),
                     wrapForPlayerFallback: true);
-                var fileName = Sanitize(kv.Key.FullName ?? kv.Key.Name) + "_Terun.g.cs";
+                var fileName = TerunSourceEmitter.FileNameOf(kv.Key.FullName) + "_Terun.g.cs";
                 var absolutePath = Path.Combine(absoluteOutputDir, fileName);
 
                 if (!File.Exists(absolutePath) || File.ReadAllText(absolutePath) != source)
@@ -71,35 +74,46 @@ namespace Unity.RerunSDK.Editor
             return generatedFiles;
         }
 
+        /// <summary>
+        /// Finds the scripts with [Terun] that a Player has. Scripts for the Editor and for tests do not count.
+        /// </summary>
         public static Dictionary<Type, List<TerunSourceEmitter.LogEntry>> CollectTerunTypes()
         {
+            var playerAssemblies = CompilationPipeline.GetAssemblies(AssembliesType.PlayerWithoutTestAssemblies)
+                .Select(assembly => assembly.name).ToHashSet();
+            return CollectTerunTypes(AppDomain.CurrentDomain.GetAssemblies()
+                .Where(assembly => playerAssemblies.Contains(assembly.GetName().Name)).SelectMany(TypesOf));
+        }
+
+        internal static Dictionary<Type, List<TerunSourceEmitter.LogEntry>> CollectTerunTypes(IEnumerable<Type> types)
+        {
             var result = new Dictionary<Type, List<TerunSourceEmitter.LogEntry>>();
-            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (var type in types.Where(type => type.IsClass && typeof(MonoBehaviour).IsAssignableFrom(type)))
             {
-                Type[] types;
-                try
-                {
-                    types = asm.GetTypes();
-                }
-                catch (ReflectionTypeLoadException ex)
-                {
-                    types = ex.Types.Where(t => t != null).ToArray();
-                }
-
-                foreach (var type in types)
-                {
-                    if (type == null || !type.IsClass)
-                        continue;
-                    if (!typeof(MonoBehaviour).IsAssignableFrom(type))
-                        continue;
-
-                    var entries = ScanType(type);
-                    if (entries.Count > 0)
-                        result[type] = entries;
-                }
+                var entries = ScanType(type);
+                if (entries.Count == 0)
+                    continue;
+                var assembly = type.Assembly.GetName().Name;
+                if (assembly != GeneratedAssembly)
+                    throw new InvalidOperationException(
+                        $"'{type}' uses [Terun], but it belongs to the assembly '{assembly}'. The code for Player builds is part of " +
+                        $"{GeneratedAssembly}. Move the script to a folder without an assembly definition (.asmdef), for example Assets/Scripts.");
+                result[type] = entries;
             }
 
             return result;
+        }
+
+        private static IEnumerable<Type> TypesOf(Assembly assembly)
+        {
+            try
+            {
+                return assembly.GetTypes();
+            }
+            catch (ReflectionTypeLoadException ex)
+            {
+                return ex.Types.Where(type => type != null);
+            }
         }
         /// <summary>
         /// Handles the EmitLinkXml workflow for this component.
@@ -213,17 +227,6 @@ namespace Unity.RerunSDK.Editor
 
         private static string GetAccessibility(Type type)
             => type.IsPublic || type.IsNestedPublic ? "public" : "internal";
-
-        private static string Sanitize(string value)
-        {
-            var chars = value.ToCharArray();
-            for (var i = 0; i < chars.Length; i++)
-            {
-                if (!char.IsLetterOrDigit(chars[i]))
-                    chars[i] = '_';
-            }
-            return new string(chars);
-        }
 
         private static string EscapeXml(string value)
             => value.Replace("&", "&amp;").Replace("\"", "&quot;")

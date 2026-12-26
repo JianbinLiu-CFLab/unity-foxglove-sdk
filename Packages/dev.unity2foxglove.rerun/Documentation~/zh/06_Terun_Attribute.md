@@ -41,8 +41,9 @@ public partial class PlayerDebug : MonoBehaviour
 
 ## 要求
 
-- 类是 `partial`，并且直接或间接继承 `MonoBehaviour`。
-- 脚本不属于 assembly definition（`.asmdef`）。打包时生成的代码在 `Assembly-CSharp` 中。
+- 类是 `partial`，并且直接或间接继承 `MonoBehaviour`。它不能是泛型类，也不能写在另一个类里面。
+- 字段或属性不是 `static`，属性要有 `get`。
+- 脚本不属于 assembly definition（`.asmdef`）。打包时生成的代码在 `Assembly-CSharp` 中，如果脚本属于别的程序集，打包会停止并说明原因。Editor 脚本和测试脚本会被忽略。
 - 场景里有正在录制的 `RerunManager`。它每秒查找一次启用中的 `[Terun]` 脚本。
 - 子类和父类都用了 `[Terun]` 时，只录子类的值。
 - 回放时，只有路径正好是物体在层级中的位置（例如 `world/Player`）才能自动找到物体。其他路径请在 **Replay Targets** 里指定。
@@ -74,5 +75,8 @@ public partial class PlayerDebug : MonoBehaviour
 | `TERUN001` | 给类加上 `partial`。 |
 | `TERUN004` | 每个带 `[Terun]` 的字段单独声明，不要写成 `float _a, _b;`。 |
 | `TERUN006` | 不支持这个类型。可以录 `string`、数值、`Transform` 和 `GameObject`。 |
+| `TERUN007` | 把类移到外层，或去掉类型参数。 |
 | `TERUN008` | 改正 entity path。它不能为空，也不能包含 `//`。 |
+| `TERUN009` | `Hz` 必须是有限的数。每帧录制请用 `0`。 |
+| `TERUN014` | 使用非 `static` 的字段或属性。属性要有 `get`，不能带参数。 |
 | `TERUN023` | `[Terun]` 只能用在继承 `MonoBehaviour` 的类里。 |

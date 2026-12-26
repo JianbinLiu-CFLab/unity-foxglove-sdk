@@ -85,9 +85,21 @@ public partial class Truck : Vehicle { [Terun(""load"")] public int Load = 9; }"
     [InlineData("TERUN004", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] string _a, _b; }")]
     [InlineData("TERUN006", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] bool _a; }")]
     [InlineData("TERUN006", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] System.DayOfWeek _a; }")]
+    [InlineData("TERUN007", "public partial class Bad<T> : UnityEngine.MonoBehaviour { [Terun(\"a\")] string _a; }")]
+    [InlineData("TERUN007", "public partial class Outer { public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] string _a; } }")]
+    [InlineData("TERUN007", "public partial class Outer<T> { [Terun(\"a\")] public partial class Bad : UnityEngine.MonoBehaviour {} }")]
     [InlineData("TERUN008", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a//b\")] string _a; }")]
     [InlineData("TERUN008", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"\")] string _a; }")]
+    [InlineData("TERUN009", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\", Hz = float.NaN)] string _a; }")]
+    [InlineData("TERUN009", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\", Hz = 1f / 0f)] string _a; }")]
+    [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] static string _a; }")]
+    [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] const string A = \"\"; }")]
+    [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] static string A => \"\"; }")]
+    [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] string A { set {} } }")]
+    [InlineData("TERUN014", "public partial class Bad : UnityEngine.MonoBehaviour { [Terun(\"a\")] string this[int i] => \"\"; }")]
+    [InlineData("TERUN014", "interface IA { int A { get; } } public partial class Bad : UnityEngine.MonoBehaviour, IA { [Terun(\"a\")] int IA.A => 1; }")]
     [InlineData("TERUN023", "public partial class Bad { [Terun(\"a\")] string _a; }")]
+    [InlineData("TERUN023", "public partial class Outer : UnityEngine.MonoBehaviour { struct Bad { [Terun(\"a\")] string _a; } }")]
     [InlineData("TERUN023", "[Terun(\"a\")] public partial class Bad {}")]
     public void WrongUseIsAnError(string id, string script)
     {
@@ -96,6 +108,29 @@ public partial class Truck : Vehicle { [Terun(""load"")] public int Load = 9; }"
         var error = Assert.Single(diagnostics, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Equal(id, error.Id);
         Assert.NotEqual(Location.None, error.Location);
+    }
+
+    [Fact]
+    public void EveryCharacterOfAnOptionIsKept()
+    {
+        var entries = EntriesOf(@"
+public partial class Signs : UnityEngine.MonoBehaviour
+{
+    [Unity.RerunSDK.Unity.Terun(""a"", Level = ""\""\\\r\n\t\0\u0085\u2028\u2029"")] public string Value;
+}", "Signs");
+
+        Assert.Equal(new[] { "a TextLog 10 \"\\\r\n\t\0\u0085\u2028\u2029" }, entries);
+    }
+
+    [Fact]
+    public void ClassesWithSimilarNamesAreBothRecorded()
+    {
+        const string script = @"
+namespace A { public partial class B_C : UnityEngine.MonoBehaviour { [Unity.RerunSDK.Unity.Terun(""first"")] public int Value = 1; } }
+namespace A_B { public partial class C : UnityEngine.MonoBehaviour { [Unity.RerunSDK.Unity.Terun(""second"")] public int Value = 2; } }";
+
+        Assert.Equal(new[] { "first = 1" }, PublishEverything(script, "A.B_C"));
+        Assert.Equal(new[] { "second = 2" }, PublishEverything(script, "A_B.C"));
     }
 
     [Fact]
