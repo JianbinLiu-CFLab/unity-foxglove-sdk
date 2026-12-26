@@ -186,16 +186,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyCameraPublisherSource()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var factorySource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarOptionsFactory.cs");
             var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
+            // 76D-2..76D-6 source checks migrated to CameraVideoAndPointCloudContractsTests.
             Check(!string.IsNullOrEmpty(source), "76D-1: FoxgloveCameraPublisher source exists");
-            Check(sessionSource.Contains("CameraVideoCodec.H265"), "76D-2: camera routes H.265 video codec");
-            Check(sessionSource.Contains("FfmpegH265EncoderSidecar"), "76D-3: camera integrates H.265 FFmpeg sidecar");
-            Check(sessionSource.Contains("CameraVideoSidecarOptionsFactory.CreateH265Options(")
-                  && factorySource.Contains("FfmpegH265EncoderOptions"),
-                "76D-4: camera creates H.265 FFmpeg options through factory");
-            Check(sessionSource.Contains("CameraCompressedVideoBuilder.H265Format"), "76D-5: camera publishes format=h265");
-            Check(sessionSource.Contains("profile.VideoFormat"), "76D-6: camera serializes video using resolved profile format");
 
             // 76D-7..10 are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherDemandPreflightAndVideoFailureOrderContracts.
             var sidecarStart = PhaseValidationSourceHelpers.SourceMethod(sessionSource, "public bool EnsureStarted");
@@ -205,19 +198,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEditorAndDocs()
         {
-            var editorSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            Check(!string.IsNullOrEmpty(editorSource), "76E-1: dedicated camera publisher editor exists");
-            var profileSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraOutputMode.cs");
-            Check(editorSource.Contains("BuildCameraOutputModeLabels")
-                  && profileSource.Contains("\"H.265 / HEVC (FFmpeg)\""),
-                "76E-2: editor exposes H.265 / HEVC output label");
-            Check(editorSource.Contains("CameraOutputMode.H265Ffmpeg"),
-                "76E-3: editor handles H.265 mode explicitly");
-            Check(editorSource.Contains("H.265/HEVC playback depends on platform decoder support"),
-                "76E-4: editor warns that HEVC playback depends on platform decoder support");
-            Check(editorSource.Contains("Check FFmpeg") && editorSource.Contains("Reveal Folder"),
-                "76E-5: editor keeps FFmpeg check and reveal actions for video modes");
-
+            // 76E-2..76E-5 source checks migrated to CameraVideoAndPointCloudContractsTests.
             var docs = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md");
             Check(docs.Contains("H.265") && docs.Contains("HEVC"),
                 "76E-6: Inspector reference documents H.265/HEVC mode");

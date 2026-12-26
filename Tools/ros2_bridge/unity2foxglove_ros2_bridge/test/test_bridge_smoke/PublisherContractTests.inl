@@ -546,3 +546,231 @@ TEST(
   }
   context->shutdown("phase184 bridge typesupport test complete");
 }
+
+// Counts blocks that can hold a whole message. Zero turns the counter off.
+std::atomic<size_t> large_block_size{0};
+std::atomic<int> large_blocks{0};
+
+// Without inlining, because GCC would report free() as a mismatch for new.
+[[gnu::noinline]] void * operator new(size_t size)
+{
+  const auto large = large_block_size.load(std::memory_order_relaxed);
+  if (large != 0U && size >= large) {
+    ++large_blocks;
+  }
+  if (void * const block = std::malloc(size == 0U ? 1U : size)) {
+    return block;
+  }
+  throw std::bad_alloc();
+}
+
+[[gnu::noinline]] void operator delete(void * block) noexcept {std::free(block);}
+[[gnu::noinline]] void operator delete(void * block, size_t) noexcept {std::free(block);}
+
+struct LargeBlockCounter
+{
+  explicit LargeBlockCounter(size_t size)
+  {
+    large_blocks = 0;
+    large_block_size = size;
+  }
+  ~LargeBlockCounter() {large_block_size = 0U;}
+};
+
+// A whole session with a client that sends publish requests for one topic.
+struct PublishSession
+{
+  static constexpr size_t kLargePayloadBytes = 4U * 1024U * 1024U;
+
+  explicit PublishSession(PayloadFormat payload_format)
+  : format(payload_format)
+  {
+    configure_client_timeouts(client.get());
+    configure_client_timeouts(server.get());
+    // Reserved here, so that the copy test does not count this block.
+    published.reserve(kLargePayloadBytes);
+    thread = std::thread([this]() {serve();});
+  }
+
+  void serve()
+  {
+    try {
+      process_owned_client(
+        server.get(),
+        authority,
+        [this]() {
+          return std::make_unique<BridgeNode>(
+            format,
+            [this](const std::string &, const std::string &, const rclcpp::QoS &) {
+              return [this](const rclcpp::SerializedMessage & message) {
+                       const auto & bytes = message.get_rcl_serialized_message();
+                       published.assign(
+                         bytes.buffer, bytes.buffer + bytes.buffer_length);
+                       ++publish_count;
+                     };
+            });
+        },
+        rclcpp::get_logger("publish_session_test"),
+        []() {return true;});
+    } catch (const u2r2::ProtocolError & error) {
+      error_code = error.code();
+    } catch (const std::exception & error) {
+      error_code = error.what();
+    }
+  }
+
+  std::vector<uint8_t> exchange(const std::vector<uint8_t> & request)
+  {
+    write_all(client.get(), request);
+    return ReadSocketWireFrame(client.get());
+  }
+
+  void prepare()
+  {
+    const auto hello_ack = u2r2::parse_v2(
+      u2r2::decode_frame(
+        exchange(
+          u2r2::encode_frame(
+            {
+              {"op", "hello"},
+              {"protocolVersion", 2},
+              {"requestId", 1},
+              {"clientName", "publish-session"},
+              {"capabilities", nlohmann::json::array({"publish"})},
+            },
+            {}))));
+    ASSERT_EQ(u2r2::Operation::HelloAck, hello_ack.operation);
+    header = {
+      {"op", "prepare_publisher"},
+      {"protocolVersion", 2},
+      {"requestId", 2},
+      {"sessionId", hello_ack.session_id},
+      {"connectionGeneration", hello_ack.connection_generation},
+      {"topic", "/publish_session"},
+      {"schemaName", "std_msgs/msg/String"},
+      {"encoding", "cdr"},
+      {"qos", {
+          {"profile", "default"},
+          {"reliability", "reliable"},
+          {"durability", "volatile"},
+          {"history", "keep_last"},
+          {"depth", 10},
+        }},
+    };
+    ASSERT_EQ(
+      "ok",
+      u2r2::parse_v2(
+        u2r2::decode_frame(exchange(u2r2::encode_frame(header, {})))).status);
+    header["op"] = "publish";
+    header["requestId"] = 3;
+    header["messageId"] = 1;
+    header["sequence"] = 1;
+    header["logTimeNs"] = 1;
+  }
+
+  // Returns the error that ended the session.
+  std::string finish()
+  {
+    EXPECT_EQ(0, ShutdownSocketWrite(client.get()));
+    thread.join();
+    return error_code;
+  }
+
+  PayloadFormat format;
+  std::array<SocketHandle, 2> sockets = MakeConnectedSocketPair();
+  ScopedFd client{sockets[0]};
+  ScopedFd server{sockets[1]};
+  bridge_runtime::ProcessConnectionAuthority authority{
+    u2r2::ProtocolLimits::defaults()};
+  nlohmann::json header;
+  std::atomic<int> publish_count{0};
+  // The session thread writes these two, so read them only after finish().
+  std::vector<uint8_t> published;
+  std::string error_code;
+  std::thread thread;
+  SocketThreadJoiner joiner{client.get(), thread};
+};
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  OwnedV2PublishKeepsLargePayloadIntactWithFewCopies)
+{
+  std::vector<uint8_t> payload(PublishSession::kLargePayloadBytes);
+  for (size_t index = 4U; index < payload.size(); ++index) {
+    payload[index] = static_cast<uint8_t>(index * 31U >> 3U);
+  }
+  payload[1] = 1U;
+  PublishSession session(PayloadFormat::CdrWithEncapsulation);
+  ASSERT_NO_FATAL_FAILURE(session.prepare());
+  const auto request = u2r2::encode_frame(session.header, payload);
+  std::vector<uint8_t> response;
+  {
+    const LargeBlockCounter counter(payload.size());
+    response = session.exchange(request);
+  }
+  EXPECT_EQ("ok", u2r2::parse_v2(u2r2::decode_frame(response)).status);
+  // One each for the received frame, the decoded frame and the replay store.
+  // The message for ROS 2 is not counted, because rcl allocates it with malloc.
+  EXPECT_GE(large_blocks.load(), 1);
+  EXPECT_LE(large_blocks.load(), 3);
+
+  // The replay store still holds the whole request.
+  EXPECT_EQ(response, session.exchange(request));
+  EXPECT_EQ(1, session.publish_count.load());
+
+  EXPECT_EQ("", session.finish());
+  EXPECT_TRUE(session.published == payload);
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  OwnedV2PublishWithTheSameRequestIdAndOtherPayloadIsAConflict)
+{
+  PublishSession session(PayloadFormat::CdrWithEncapsulation);
+  ASSERT_NO_FATAL_FAILURE(session.prepare());
+  std::vector<uint8_t> payload{0x00, 0x01, 0x00, 0x00, 0x01};
+  const auto first = u2r2::parse_v2(
+    u2r2::decode_frame(
+      session.exchange(u2r2::encode_frame(session.header, payload))));
+  EXPECT_EQ("ok", first.status);
+
+  payload.back() = 0x02;
+  const auto second = u2r2::parse_v2(
+    u2r2::decode_frame(
+      session.exchange(u2r2::encode_frame(session.header, payload))));
+  EXPECT_EQ(u2r2::Operation::Fault, second.operation);
+  EXPECT_EQ("request_id_conflict", second.error_code);
+  EXPECT_EQ("request_id_conflict", session.finish());
+  EXPECT_EQ(1, session.publish_count.load());
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  OwnedV2PublishWithoutPayloadEndsTheSessionWithoutPublishing)
+{
+  PublishSession session(PayloadFormat::CdrWithEncapsulation);
+  ASSERT_NO_FATAL_FAILURE(session.prepare());
+  write_all(session.client.get(), u2r2::encode_frame(session.header, {}));
+  EXPECT_EQ("invalid_frame", session.finish());
+  EXPECT_EQ(0, session.publish_count.load());
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  OwnedV2PublishAddsTheCdrHeaderToABodyOnlyPayload)
+{
+  PublishSession session(PayloadFormat::CdrBodyOnly);
+  ASSERT_NO_FATAL_FAILURE(session.prepare());
+  const std::vector<uint8_t> body{
+    0x06, 0x00, 0x00, 0x00, 'h', 'e', 'l', 'l', 'o', 0x00};
+  const auto request = u2r2::encode_frame(session.header, body);
+  const auto response = session.exchange(request);
+  EXPECT_EQ("ok", u2r2::parse_v2(u2r2::decode_frame(response)).status);
+  EXPECT_EQ(response, session.exchange(request));
+  EXPECT_EQ(1, session.publish_count.load());
+
+  EXPECT_EQ("", session.finish());
+  std::vector<uint8_t> expected{0x00, 0x01, 0x00, 0x00};
+  expected.insert(expected.end(), body.begin(), body.end());
+  EXPECT_EQ(expected, session.published);
+}
