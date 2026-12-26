@@ -22,6 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
     {
         public PhaseRegistryEntry(
             string kind,
+            string category,
             string flag,
             string description,
             string targetMethodExpression,
@@ -30,6 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             IReadOnlyList<string> aliases)
         {
             Kind = kind;
+            Category = category;
             Flag = flag;
             Description = description;
             TargetMethodExpression = targetMethodExpression;
@@ -39,6 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         }
 
         public string Kind { get; }
+        public string Category { get; }
         public string Flag { get; }
         public string Description { get; }
         public string TargetMethodExpression { get; }
@@ -119,6 +122,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 var evidenceFlags = (evidenceObj?.ToString() ?? string.Empty)
                     .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
                     .Select(s => s.Trim())
+                    .OrderBy(s => s, StringComparer.Ordinal)
                     .ToArray();
                 var runDelegate = itemType.GetProperty("Run")?.GetValue(item) as Delegate;
                 var targetExpr = runDelegate != null && runDelegate.Method.DeclaringType != null
@@ -126,8 +130,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                     : string.Empty;
                 var aliases = (itemType.GetProperty("Aliases")?.GetValue(item) as IEnumerable<string>)?.ToArray()
                     ?? Array.Empty<string>();
+                var kind = MapCategoryToKind(category, flag);
 
                 results.Add(new PhaseRegistryEntry(
+                    kind,
                     category,
                     flag,
                     name,
@@ -198,6 +204,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 string description;
                 string targetExpr;
                 bool defaultInclude;
+                string category = MapKindToCategory(kind);
                 if (string.Equals(kind, "DefaultOnly", StringComparison.Ordinal))
                 {
                     flag = string.Empty;
@@ -210,11 +217,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                     flag = ReadStringLiteral(positional.ElementAtOrDefault(0));
                     description = ReadStringLiteral(positional.ElementAtOrDefault(1));
                     targetExpr = positional.ElementAtOrDefault(2)?.ToString() ?? string.Empty;
-                    defaultInclude = string.Equals(kind, "Ci", StringComparison.Ordinal);
-                    if (named.TryGetValue("includeInDefault", out var incExpr))
-                        defaultInclude = ReadBoolLiteral(incExpr, defaultInclude);
-                    else if (positional.Count > 3 && positional[3] is LiteralExpressionSyntax boolLit)
-                        defaultInclude = ReadBoolLiteral(boolLit, defaultInclude);
+                    defaultInclude = string.Equals(kind, "Ci", StringComparison.Ordinal)
+                        || string.Equals(kind, "Local", StringComparison.Ordinal);
+                    if (string.Equals(kind, "Ci", StringComparison.Ordinal))
+                    {
+                        if (named.TryGetValue("includeInDefault", out var incExpr))
+                            defaultInclude = ReadBoolLiteral(incExpr, defaultInclude);
+                        else if (positional.Count > 3 && positional[3] is LiteralExpressionSyntax boolLit)
+                            defaultInclude = ReadBoolLiteral(boolLit, defaultInclude);
+                    }
                 }
 
                 var evidenceFlags = named.TryGetValue("evidence", out var evidenceExpr)
@@ -224,6 +235,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 
                 entries.Add(new PhaseRegistryEntry(
                     kind,
+                    category,
                     flag,
                     description,
                     targetExpr,
@@ -254,11 +266,34 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             return fallback;
         }
 
+        private static string MapKindToCategory(string kind)
+        {
+            if (string.Equals(kind, "Ci", StringComparison.Ordinal)
+                || string.Equals(kind, "DefaultOnly", StringComparison.Ordinal))
+                return "CiSafe";
+            if (string.Equals(kind, "Local", StringComparison.Ordinal))
+                return "LocalEvidence";
+            if (string.Equals(kind, "Manual", StringComparison.Ordinal))
+                return "ManualSmoke";
+            throw new InvalidOperationException("Unknown PhaseValidationRegistry factory kind: " + kind);
+        }
+
+        private static string MapCategoryToKind(string category, string flag)
+        {
+            if (string.Equals(category, "CiSafe", StringComparison.Ordinal))
+                return string.IsNullOrEmpty(flag) ? "DefaultOnly" : "Ci";
+            if (string.Equals(category, "LocalEvidence", StringComparison.Ordinal))
+                return "Local";
+            if (string.Equals(category, "ManualSmoke", StringComparison.Ordinal))
+                return "Manual";
+            throw new InvalidOperationException("Unknown PhaseValidationRegistry category: " + category);
+        }
+
         private static IReadOnlyList<string> ExtractEvidenceFlags(ExpressionSyntax expr)
         {
             var flags = new List<string>();
             CollectEvidenceFlags(expr, flags);
-            return flags;
+            return flags.OrderBy(f => f, StringComparer.Ordinal).ToArray();
         }
 
         private static void CollectEvidenceFlags(ExpressionSyntax expr, List<string> flags)

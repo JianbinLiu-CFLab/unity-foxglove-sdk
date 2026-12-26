@@ -176,7 +176,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
     }
 
     /// <summary>
-    /// Zero-dependency YAML parser tailored for GitHub Actions workflows and Unity YAML assets.
+    /// Fail-closed YAML parser for the repository subset used by GitHub Actions workflows and Unity
+    /// multi-document YAML assets (block mappings/sequences, single-line flow mappings/sequences,
+    /// block scalars <c>|</c>/<c>&gt;</c> with chomping/indent indicators, and Unity <c>--- !u!</c> headers).
+    /// Explicitly rejects unsupported YAML features (anchors/aliases, merge keys <c>&lt;&lt;</c>,
+    /// explicit complex keys <c>?</c>, multi-line or unclosed flow collections, and malformed entries)
+    /// with <see cref="FormatException"/> instead of returning partial results.
     /// </summary>
     internal static class StructuredYamlContract
     {
@@ -194,7 +199,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 foreach (var entry in jobsMap.Entries)
                 {
                     if (!(entry.Value is StructuredYamlMapping jobNode))
-                        continue;
+                        throw new FormatException("GitHub workflow job '" + entry.Key + "' must be a YAML mapping.");
                     var steps = new List<GitHubWorkflowStep>();
                     var stepsSeq = jobNode.GetSequence("steps");
                     if (stepsSeq != null)
@@ -202,7 +207,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                         foreach (var item in stepsSeq.Items)
                         {
                             if (!(item is StructuredYamlMapping stepMap))
-                                continue;
+                                throw new FormatException("GitHub workflow step in job '" + entry.Key + "' must be a YAML mapping.");
                             steps.Add(new GitHubWorkflowStep(
                                 stepMap.GetScalar("id") ?? string.Empty,
                                 stepMap.GetScalar("name") ?? string.Empty,
@@ -369,21 +374,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 if (trimmed.StartsWith("- ", StringComparison.Ordinal) || string.Equals(trimmed, "-", StringComparison.Ordinal))
                     break;
 
+                if (trimmed.StartsWith("? ", StringComparison.Ordinal) || string.Equals(trimmed, "?", StringComparison.Ordinal))
+                    throw new FormatException("Unsupported YAML explicit complex key: '" + trimmed + "'.");
+
                 if (!TrySplitMappingKeyValue(trimmed, out var key, out var valuePart))
-                {
-                    index++;
-                    continue;
-                }
+                    throw new FormatException("Malformed YAML mapping line: '" + trimmed + "'.");
+                if (string.Equals(key, "<<", StringComparison.Ordinal))
+                    throw new FormatException("Unsupported YAML merge key '<<' is outside the supported YAML subset.");
 
                 index++;
+                var effectiveValue = StripUnquotedInlineComment(valuePart).Trim();
                 StructuredYamlNode valueNode;
-                if (IsBlockScalarHeader(valuePart))
+                if (TryParseBlockScalarHeader(effectiveValue, out var blockStyle, out var blockChomp, out var explicitIndent))
                 {
-                    valueNode = new StructuredYamlScalar(ReadBlockScalar(lines, ref index, indent));
+                    valueNode = new StructuredYamlScalar(ReadBlockScalar(lines, ref index, indent, blockStyle, blockChomp, explicitIndent));
                 }
-                else if (valuePart.Length > 0)
+                else if (effectiveValue.Length > 0)
                 {
-                    valueNode = ParseInlineValue(valuePart);
+                    valueNode = ParseInlineValue(effectiveValue);
                 }
                 else
                 {
@@ -455,15 +463,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 
                 if (TrySplitMappingKeyValue(afterDash, out var firstKey, out var firstValue))
                 {
+                    if (string.Equals(firstKey, "<<", StringComparison.Ordinal))
+                        throw new FormatException("Unsupported YAML merge key '<<' is outside the supported YAML subset.");
                     var mapEntries = new List<KeyValuePair<string, StructuredYamlNode>>();
+                    var effectiveFirstValue = StripUnquotedInlineComment(firstValue).Trim();
                     StructuredYamlNode firstNode;
-                    if (IsBlockScalarHeader(firstValue))
+                    if (TryParseBlockScalarHeader(effectiveFirstValue, out var blockStyle, out var blockChomp, out var explicitIndent))
                     {
-                        firstNode = new StructuredYamlScalar(ReadBlockScalar(lines, ref index, itemIndent));
+                        firstNode = new StructuredYamlScalar(ReadBlockScalar(lines, ref index, itemIndent, blockStyle, blockChomp, explicitIndent));
                     }
-                    else if (firstValue.Length > 0)
+                    else if (effectiveFirstValue.Length > 0)
                     {
-                        firstNode = ParseInlineValue(firstValue);
+                        firstNode = ParseInlineValue(effectiveFirstValue);
                     }
                     else
                     {
@@ -499,10 +510,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         private static StructuredYamlNode ParseInlineValue(string rawValue)
         {
             var cleaned = StripUnquotedInlineComment(rawValue).Trim();
-            if (cleaned.Length >= 2 && cleaned[0] == '{' && cleaned[cleaned.Length - 1] == '}')
+            if (cleaned.Length > 0 && (cleaned[0] == '&' || cleaned[0] == '*'))
+                throw new FormatException("Unsupported YAML anchor/alias expression: '" + cleaned + "'.");
+            if (cleaned.Length > 0 && cleaned[0] == '{')
+            {
+                if (cleaned.Length < 2 || cleaned[cleaned.Length - 1] != '}')
+                    throw new FormatException("Unsupported multi-line or unclosed YAML flow mapping: '" + cleaned + "'.");
                 return ParseFlowMapping(cleaned);
-            if (cleaned.Length >= 2 && cleaned[0] == '[' && cleaned[cleaned.Length - 1] == ']')
+            }
+            if (cleaned.Length > 0 && cleaned[0] == '[')
+            {
+                if (cleaned.Length < 2 || cleaned[cleaned.Length - 1] != ']')
+                    throw new FormatException("Unsupported multi-line or unclosed YAML flow sequence: '" + cleaned + "'.");
                 return ParseFlowSequence(cleaned);
+            }
             return new StructuredYamlScalar(UnquoteScalar(cleaned));
         }
 
@@ -515,8 +536,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 
             foreach (var segment in SplitFlowElements(inner))
             {
-                if (TrySplitMappingKeyValue(segment.Trim(), out var key, out var val))
-                    entries.Add(new KeyValuePair<string, StructuredYamlNode>(key, ParseInlineValue(val)));
+                var trimmedSegment = segment.Trim();
+                if (!TrySplitMappingKeyValue(trimmedSegment, out var key, out var val))
+                    throw new FormatException("Malformed YAML flow mapping entry: '" + trimmedSegment + "'.");
+                if (string.Equals(key, "<<", StringComparison.Ordinal))
+                    throw new FormatException("Unsupported YAML merge key '<<' is outside the supported YAML subset.");
+                entries.Add(new KeyValuePair<string, StructuredYamlNode>(key, ParseInlineValue(val)));
             }
             return new StructuredYamlMapping(entries);
         }
@@ -550,13 +575,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 }
                 if (ch == '\'' || ch == '"') { quote = ch; continue; }
                 if (ch == '{' || ch == '[') depth++;
-                else if (ch == '}' || ch == ']') depth--;
+                else if (ch == '}' || ch == ']')
+                {
+                    depth--;
+                    if (depth < 0)
+                        throw new FormatException("Unbalanced YAML flow collection delimiter in: '" + inner + "'.");
+                }
                 else if (ch == ',' && depth == 0)
                 {
                     result.Add(inner.Substring(start, i - start));
                     start = i + 1;
                 }
             }
+            if (quote != '\0' || depth != 0)
+                throw new FormatException("Unclosed YAML flow collection or quote in: '" + inner + "'.");
             result.Add(inner.Substring(start));
             return result;
         }
@@ -586,26 +618,64 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             return false;
         }
 
-        private static bool IsBlockScalarHeader(string valuePart)
+        private static bool TryParseBlockScalarHeader(
+            string valuePart,
+            out char style,
+            out char chomp,
+            out int explicitIndent)
         {
-            return string.Equals(valuePart, "|", StringComparison.Ordinal)
-                || string.Equals(valuePart, "|-", StringComparison.Ordinal)
-                || string.Equals(valuePart, "|+", StringComparison.Ordinal)
-                || string.Equals(valuePart, ">", StringComparison.Ordinal)
-                || string.Equals(valuePart, ">-", StringComparison.Ordinal)
-                || string.Equals(valuePart, ">+", StringComparison.Ordinal);
+            style = '\0';
+            chomp = '\0';
+            explicitIndent = -1;
+            if (string.IsNullOrEmpty(valuePart))
+                return false;
+
+            var first = valuePart[0];
+            if (first != '|' && first != '>')
+                return false;
+
+            var header = StripUnquotedInlineComment(valuePart).Trim();
+            if (header.Length == 0 || (header[0] != '|' && header[0] != '>'))
+                return false;
+
+            style = header[0];
+            for (var i = 1; i < header.Length; i++)
+            {
+                var ch = header[i];
+                if ((ch == '-' || ch == '+') && chomp == '\0')
+                {
+                    chomp = ch;
+                }
+                else if (ch >= '1' && ch <= '9' && explicitIndent < 0)
+                {
+                    explicitIndent = ch - '0';
+                }
+                else
+                {
+                    throw new FormatException("Unsupported YAML block scalar header: '" + valuePart + "'.");
+                }
+            }
+
+            return true;
         }
 
-        private static string ReadBlockScalar(IReadOnlyList<string> lines, ref int index, int parentIndent)
+        private static string ReadBlockScalar(
+            IReadOnlyList<string> lines,
+            ref int index,
+            int parentIndent,
+            char style,
+            char chomp,
+            int explicitIndent)
         {
-            var sb = new StringBuilder();
-            var contentIndent = -1;
+            var rawLines = new List<string>();
+            var contentIndent = explicitIndent > 0 ? parentIndent + explicitIndent : -1;
+
             while (index < lines.Count)
             {
                 var line = lines[index] ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(line))
                 {
-                    sb.Append('\n');
+                    rawLines.Add(string.Empty);
                     index++;
                     continue;
                 }
@@ -615,14 +685,91 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                     break;
                 if (contentIndent < 0)
                     contentIndent = indent;
+                if (indent < contentIndent)
+                    break;
 
-                var sliceStart = Math.Min(contentIndent, line.Length);
-                sb.Append(line.Substring(sliceStart));
-                sb.Append('\n');
+                rawLines.Add(line.Substring(contentIndent));
                 index++;
             }
 
-            return sb.ToString().TrimEnd('\n');
+            var trailingBlankCount = 0;
+            while (rawLines.Count > 0 && rawLines[rawLines.Count - 1].Length == 0)
+            {
+                trailingBlankCount++;
+                rawLines.RemoveAt(rawLines.Count - 1);
+            }
+
+            if (rawLines.Count == 0)
+                return chomp == '+' && trailingBlankCount > 0 ? new string('\n', trailingBlankCount) : string.Empty;
+
+            var sb = new StringBuilder();
+            if (style == '|')
+            {
+                for (var i = 0; i < rawLines.Count; i++)
+                {
+                    if (i > 0)
+                        sb.Append('\n');
+                    sb.Append(rawLines[i]);
+                }
+            }
+            else
+            {
+                var pendingBlanks = 0;
+                var prevWasMoreIndented = false;
+                var hasEmittedContent = false;
+                for (var i = 0; i < rawLines.Count; i++)
+                {
+                    var current = rawLines[i];
+                    if (current.Length == 0)
+                    {
+                        pendingBlanks++;
+                        continue;
+                    }
+
+                    var isMoreIndented = current[0] == ' ' || current[0] == '\t';
+                    if (hasEmittedContent)
+                    {
+                        if (prevWasMoreIndented || isMoreIndented)
+                        {
+                            sb.Append('\n');
+                            for (var b = 0; b < pendingBlanks; b++)
+                                sb.Append('\n');
+                        }
+                        else if (pendingBlanks > 0)
+                        {
+                            for (var b = 0; b < pendingBlanks; b++)
+                                sb.Append('\n');
+                        }
+                        else
+                        {
+                            sb.Append(' ');
+                        }
+                    }
+                    else if (pendingBlanks > 0)
+                    {
+                        for (var b = 0; b < pendingBlanks; b++)
+                            sb.Append('\n');
+                    }
+
+                    sb.Append(current);
+                    hasEmittedContent = true;
+                    prevWasMoreIndented = isMoreIndented;
+                    pendingBlanks = 0;
+                }
+            }
+
+            if (chomp == '+')
+            {
+                sb.Append('\n');
+                for (var b = 0; b < trailingBlankCount; b++)
+                    sb.Append('\n');
+            }
+            else if (chomp != '-')
+            {
+                sb.Append('\n');
+            }
+
+            return sb.ToString();
         }
 
         private static void SkipBlankAndCommentLines(IReadOnlyList<string> lines, ref int index)
