@@ -4,7 +4,6 @@
 // Module: Runtime/Components/Manager
 // Purpose: Owns Unity lifecycle callbacks for the Rerun manager component.
 
-using Unity.RerunSDK.Encoding;
 using UnityEngine;
 
 namespace Unity.RerunSDK.Unity
@@ -17,7 +16,6 @@ namespace Unity.RerunSDK.Unity
                 Application.runInBackground = true;
 
             MigrateLegacyOutputPath();
-            _encoder = new ManagedRerunEncoder(_recordingCompression);
         }
 
         private void OnValidate()
@@ -25,21 +23,34 @@ namespace Unity.RerunSDK.Unity
             MigrateLegacyOutputPath();
         }
 
+        private void OnEnable()
+        {
+            if (_startedOnce && _recordOnStart)
+                StartRecording();
+        }
+
         private void Start()
         {
+            _startedOnce = true;
             if (_recordOnStart)
                 StartRecording();
         }
 
         private void Update()
         {
+            ReportOutputProblems();
             DiscoverGeneratedLogSourcesIfDue();
             DriveGeneratedLogSources();
         }
 
+        private void OnDisable()
+        {
+            StopRecording();
+        }
+
         private void OnDestroy()
         {
-            if (IsRecording) StopRecording();
+            StopRecording();
         }
     }
 }

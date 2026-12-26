@@ -39,6 +39,7 @@ namespace Unity.RerunSDK.Transport.Grpc
         public const long DefaultMaxQueueBytes = 16 * 1024 * 1024;
         public const long DefaultMaxSingleMessageBytes = 4 * 1024 * 1024;
         public const int DefaultWriteTimeoutMs = 3000;
+        internal const string AuthTokenVariable = "UNITY2RERUN_LIVE_AUTH_TOKEN";
 
         /// <summary>
         /// Minimal stream abstraction allowing deterministic behavioral tests for write deadlines and stalled peers.
@@ -50,7 +51,10 @@ namespace Unity.RerunSDK.Transport.Grpc
             Task ResponseAsync { get; }
         }
 
-        private readonly RerunGrpcEndpoint _endpoint;
+        private const int UnconnectedStopGraceMs = 250;
+
+        private RerunGrpcEndpoint _endpoint;
+        private readonly Func<CancellationToken, RerunGrpcEndpoint>? _prepareEndpoint;
         private readonly int _connectTimeoutMs;
         private readonly int _reconnectDelayMs;
         private readonly int _writeTimeoutMs;
@@ -74,11 +78,14 @@ namespace Unity.RerunSDK.Transport.Grpc
         private AsyncClientStreamingCall<RerunSdkComms.WriteMessagesRequest, RerunSdkComms.WriteMessagesResponse>? _call;
 
         private EncodedRerunMessage _lastStoreInfo;
+        private EncodedRerunMessage _openingMessage;
+        private bool _hasOpeningMessage;
         private EncodedRerunMessage _pendingStoreInfo;
         private bool _hasStoreInfo;
         private bool _hasPendingStoreInfo;
 
         private Task? _backgroundTask;
+        private Task? _prepareTask;
         private long _droppedCount;
         private long _writeTimeoutCount;
         private long _sentStoreInfoCount;
@@ -89,6 +96,8 @@ namespace Unity.RerunSDK.Transport.Grpc
         private int _isRunning;
         private int _liveState = (int)RerunLiveState.Disconnected;
         private string _lastError = "";
+        private string _lastWarning = "";
+        private bool _connected;
         private volatile bool _stopRequested;
         private volatile bool _disposed;
 
@@ -109,13 +118,15 @@ namespace Unity.RerunSDK.Transport.Grpc
             string? authToken = null,
             string? expectedServerCertSha256 = null,
             bool allowInsecureRemote = false,
-            bool reconnect = true)
+            bool reconnect = true,
+            Func<CancellationToken, RerunGrpcEndpoint>? prepareEndpoint = null)
         {
             endpoint.ValidateTransportSecurity(allowInsecureRemote);
 
             _maxQueueMessages = Math.Max(1, maxQueueMessages);
             _reconnect = reconnect;
             _endpoint = endpoint;
+            _prepareEndpoint = prepareEndpoint;
             _connectTimeoutMs = Math.Max(50, connectTimeoutMs);
             _reconnectDelayMs = Math.Max(50, reconnectDelayMs);
             _writeTimeoutMs = Math.Max(50, writeTimeoutMs);
@@ -151,19 +162,6 @@ namespace Unity.RerunSDK.Transport.Grpc
                     return false;
                 return estimatedBytes <= _maxQueueBytes - _queuedDataBytes;
             }
-        }
-
-        /// <summary>
-        /// Checks pre-encode payload admission and records a drop when rejecting an oversized or over-budget live frame.
-        /// </summary>
-        internal bool ShouldAcceptBeforeEncode(long estimatedBytes)
-        {
-            if (CanAcceptPayloadSize(estimatedBytes))
-                return true;
-
-            if (!_disposed && estimatedBytes > 0)
-                Interlocked.Increment(ref _droppedCount);
-            return false;
         }
 
         /// Fire-and-forget write. Drops on full count/byte queue or oversized message; never blocks the caller.
@@ -251,20 +249,68 @@ namespace Unity.RerunSDK.Transport.Grpc
             }
         }
 
+        /// <summary>
+        /// Sets a static message that every new stream receives right after StoreInfo. Call before <see cref="Start"/>.
+        /// </summary>
+        internal void SetOpeningMessage(EncodedRerunMessage message)
+        {
+            _openingMessage = message.WithoutRrdPayload();
+            _hasOpeningMessage = true;
+        }
+
         /// Start connecting in the background.
         public void Start()
         {
             if (_backgroundTask != null) return;
             Volatile.Write(ref _isRunning, 1);
-            SetLiveState(RerunLiveState.Connecting);
-            LogInfo($"[RerunGrpcClient] Starting live stream loop to {_endpoint.GrpcAddress}");
+            SetLiveState(_prepareEndpoint == null ? RerunLiveState.Connecting : RerunLiveState.LaunchingViewer);
             _backgroundTask = Task.Run(() => RunLoop(_shutdownCts.Token));
+        }
+
+        private async Task<bool> PrepareAsync(CancellationToken ct)
+        {
+            var missing = CustomStreamFactory == null
+                ? RerunGrpcHttpHandler.MissingReason(_endpoint, _expectedServerCertSha256)
+                : null;
+            if (missing != null)
+            {
+                Volatile.Write(ref _lastError, missing);
+                return false;
+            }
+            if (_prepareEndpoint == null)
+                return true;
+            try
+            {
+                var prepare = Task.Factory.StartNew(
+                    () => _prepareEndpoint(ct), ct, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+                _prepareTask = prepare;
+                if (!await WaitForTask(prepare, ct).ConfigureAwait(false))
+                {
+                    ObserveFault(prepare);
+                    return false;
+                }
+                _endpoint = await prepare.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Volatile.Write(ref _lastError, ex.Message);
+                return false;
+            }
+            SetLiveState(RerunLiveState.Connecting);
+            return true;
         }
 
         private async Task RunLoop(CancellationToken ct)
         {
             try
             {
+                if (!await PrepareAsync(ct).ConfigureAwait(false))
+                    return;
+                LogInfo($"[RerunGrpcClient] Starting live stream loop to {_endpoint.GrpcAddress}");
                 while (!ct.IsCancellationRequested)
                 {
                     try
@@ -276,16 +322,20 @@ namespace Unity.RerunSDK.Transport.Grpc
                     catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }
                     catch (Exception ex)
                     {
-                        RecordLastError(ex);
+                        if (_stopRequested && IsExpectedShutdownException(ex))
+                        {
+                            LogInfo($"[RerunGrpcClient] Live stream closed during shutdown ({ex.GetType().Name})");
+                            break;
+                        }
+
+                        if (_connected)
+                            RecordLastError(ex);
+                        else
+                            Volatile.Write(ref _lastError, $"Could not reach the Rerun Viewer at {_endpoint.GrpcAddress} "
+                                + $"({(ex is RpcException failure ? failure.Status.Detail : ex.Message)}).");
 
                         if (_stopRequested)
                         {
-                            if (IsExpectedShutdownException(ex))
-                            {
-                                LogInfo($"[RerunGrpcClient] Live stream closed during shutdown ({ex.GetType().Name})");
-                                break;
-                            }
-
                             var stopExtra = ex is RpcException stopRpc
                                 ? $", StatusCode={stopRpc.StatusCode}, Detail={stopRpc.Status.Detail}"
                                 : "";
@@ -298,10 +348,9 @@ namespace Unity.RerunSDK.Transport.Grpc
                         Interlocked.Increment(ref _reconnectCount);
                         SetLiveState(RerunLiveState.Reconnecting);
 
-                        var extra = ex is RpcException rpc
-                            ? $", StatusCode={rpc.StatusCode}, Detail={rpc.Status.Detail}"
-                            : "";
-                        LogWarning($"[RerunGrpcClient] Stream ended: {ex.GetType().Name}: {ex.Message}{extra}, reconnecting in {_reconnectDelayMs}ms");
+                        if (_lastError != _lastWarning)
+                            LogWarning($"[RerunGrpcClient] {_lastError} Trying again every {_reconnectDelayMs} ms.");
+                        _lastWarning = _lastError;
                     }
 
                     if (!_reconnect || _stopRequested)
@@ -318,8 +367,25 @@ namespace Unity.RerunSDK.Transport.Grpc
             }
         }
 
+        /// <summary>
+        /// Fails when nothing answers. YetAnotherHttpHandler accepts writes before it is connected and would lose them.
+        /// </summary>
+        private async Task WaitForViewerAnswerAsync(CancellationToken ct)
+        {
+            var endpoint = _endpoint;
+            // Unity cannot run the full check over TLS, so only the port is checked there.
+            var answer = Task.Run(() => endpoint.IsSecure
+                ? RerunGrpcViewerProbe.IsPortOpenStatic(endpoint.GrpcAddress, _connectTimeoutMs)
+                : RerunGrpcViewerProbe.IsViewerListening(endpoint.GrpcAddress, _connectTimeoutMs));
+            if (!await WaitForTask(answer, ct).ConfigureAwait(false))
+                ct.ThrowIfCancellationRequested();
+            if (!await answer.ConfigureAwait(false))
+                throw new TimeoutException("no Viewer answered");
+        }
+
         private async Task ConnectAndStream(CancellationToken ct)
         {
+            _connected = false;
             GrpcChannel? channel = null;
             AsyncClientStreamingCall<RerunSdkComms.WriteMessagesRequest, RerunSdkComms.WriteMessagesResponse>? call = null;
             IWriteStreamAdapter? streamAdapter = null;
@@ -334,6 +400,7 @@ namespace Unity.RerunSDK.Transport.Grpc
                 }
                 else
                 {
+                    await WaitForViewerAnswerAsync(ct).ConfigureAwait(false);
                     channel = GrpcChannel.ForAddress(
                         _endpoint.GrpcAddress,
                         CreateChannelOptionsForEndpoint(_endpoint, _expectedServerCertSha256));
@@ -361,17 +428,18 @@ namespace Unity.RerunSDK.Transport.Grpc
                     if (!await WriteWithDeadlineAsync(streamAdapter, storeInfo, _connectTimeoutMs, streamCts, ct).ConfigureAwait(false))
                     {
                         Interlocked.Increment(ref _writeTimeoutCount);
-                        RecordLastError(new TimeoutException($"StoreInfo replay timed out after {_connectTimeoutMs}ms."));
-                        LogWarning("[RerunGrpcClient] StoreInfo replay timed out");
-                        if (_reconnect)
-                            Interlocked.Increment(ref _reconnectCount);
-                        SetLiveState(_reconnect ? RerunLiveState.Reconnecting : RerunLiveState.Failed);
-                        return;
+                        throw new TimeoutException($"no answer within {_connectTimeoutMs} ms");
                     }
                     LogSent(storeInfo);
                 }
-                Volatile.Write(ref _lastError, "");
-                SetLiveState(RerunLiveState.Connected);
+                if (_hasOpeningMessage
+                    && !await WriteWithDeadlineAsync(streamAdapter, _openingMessage, _connectTimeoutMs, streamCts, ct)
+                        .ConfigureAwait(false))
+                {
+                    Interlocked.Increment(ref _writeTimeoutCount);
+                    throw new TimeoutException($"no answer within {_connectTimeoutMs} ms");
+                }
+                MarkConnected();
                 LogInfo($"[RerunGrpcClient] WriteMessages stream opened to {_endpoint.GrpcAddress}");
 
                 // Drain prioritized StoreInfo control messages and bounded data messages with per-write deadlines.
@@ -451,7 +519,8 @@ namespace Unity.RerunSDK.Transport.Grpc
             {
                 if (!await WaitForTask(writeTask, writeTimeoutCts.Token).ConfigureAwait(false))
                 {
-                    ObserveFaultedWrite(writeTask);
+                    ObserveFault(writeTask);
+                    shutdownToken.ThrowIfCancellationRequested();
                     // Cancel the stalled stream so the peer cannot retain the active call indefinitely.
                     try { streamCts.Cancel(); }
                     catch { /* best-effort */ }
@@ -468,13 +537,23 @@ namespace Unity.RerunSDK.Transport.Grpc
             }
         }
 
-        private static void ObserveFaultedWrite(Task task)
+        private static void ObserveFault(Task task)
         {
             _ = task.ContinueWith(
                 static t => _ = t.Exception,
                 CancellationToken.None,
                 TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
                 TaskScheduler.Default);
+        }
+
+        /// <summary>
+        /// Returns the token set in code, or the one from the environment. Tokens are never stored in scenes.
+        /// </summary>
+        internal static string? ResolveAuthToken(string? token, Func<string, string?>? readVariable = null)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+                token = (readVariable ?? Environment.GetEnvironmentVariable)(AuthTokenVariable);
+            return string.IsNullOrWhiteSpace(token) ? null : token!.Trim();
         }
 
         internal Metadata? BuildCallMetadata()
@@ -547,6 +626,19 @@ namespace Unity.RerunSDK.Transport.Grpc
                 writeTimeoutCount: Interlocked.Read(ref _writeTimeoutCount));
         }
 
+        private void MarkConnected()
+        {
+            lock (_queueGate)
+            {
+                Volatile.Write(ref _lastError, "");
+                _lastWarning = "";
+                _connected = true;
+                SetLiveState(RerunLiveState.Connected);
+                if (_stopRequested)
+                    _shutdownCts.CancelAfter(Timeout.Infinite);
+            }
+        }
+
         private void SetLiveState(RerunLiveState state)
         {
             Volatile.Write(ref _liveState, (int)state);
@@ -573,92 +665,8 @@ namespace Unity.RerunSDK.Transport.Grpc
             return new GrpcChannelOptions
             {
                 Credentials = endpoint.IsSecure ? ChannelCredentials.SecureSsl : ChannelCredentials.Insecure,
-                HttpHandler = CreateHttpHandler(endpoint.IsSecure, expectedServerCertSha256)
+                HttpHandler = RerunGrpcHttpHandler.For(endpoint, expectedServerCertSha256)
             };
-        }
-
-        private static HttpMessageHandler CreateHttpHandler(bool isSecure, string? expectedServerCertSha256)
-        {
-#if UNITY_5_3_OR_NEWER
-            if (!isSecure || string.IsNullOrWhiteSpace(expectedServerCertSha256))
-            {
-                var cysharpHandler = TryCreateCysharpHttp2Handler();
-                if (cysharpHandler != null)
-                    return cysharpHandler;
-
-                LogWarning("[RerunGrpcClient] Cysharp YetAnotherHttpHandler was not found; falling back to HttpClientHandler. Unity live Grpc may downgrade to HTTP/1.1.");
-            }
-
-            var handler = new HttpClientHandler();
-            if (isSecure && !string.IsNullOrWhiteSpace(expectedServerCertSha256))
-            {
-                var pin = expectedServerCertSha256;
-                handler.ServerCertificateCustomValidationCallback =
-                    (_, cert, _, _) => RerunGrpcViewerProbe.VerifyCertificatePin(cert, pin);
-            }
-            return handler;
-#else
-            var socketsHandler = new SocketsHttpHandler
-            {
-                EnableMultipleHttp2Connections = true
-            };
-            if (isSecure && !string.IsNullOrWhiteSpace(expectedServerCertSha256))
-            {
-                var pin = expectedServerCertSha256;
-                socketsHandler.SslOptions.RemoteCertificateValidationCallback =
-                    (_, cert, _, _) => RerunGrpcViewerProbe.VerifyCertificatePin(cert, pin);
-            }
-            return socketsHandler;
-#endif
-        }
-
-        private static HttpMessageHandler? TryCreateCysharpHttp2Handler()
-        {
-            var handlerType = FindLoadedType("Cysharp.Net.Http.YetAnotherHttpHandler");
-            if (handlerType == null || !typeof(HttpMessageHandler).IsAssignableFrom(handlerType))
-                return null;
-
-            try
-            {
-                var handler = (HttpMessageHandler?)Activator.CreateInstance(handlerType);
-                if (handler == null)
-                    return null;
-
-                var http2Only = handlerType.GetProperty("Http2Only");
-                if (http2Only != null && http2Only.CanWrite &&
-                    (http2Only.PropertyType == typeof(bool) || http2Only.PropertyType == typeof(bool?)))
-                {
-                    http2Only.SetValue(handler, true);
-                }
-                else
-                {
-                    LogWarning("[RerunGrpcClient] Cysharp YetAnotherHttpHandler loaded, but Http2Only property was not found.");
-                }
-
-                LogInfo("[RerunGrpcClient] Using Cysharp YetAnotherHttpHandler for HTTP/2 live Grpc");
-                return handler;
-            }
-            catch (Exception ex)
-            {
-                LogWarning($"[RerunGrpcClient] Failed to create Cysharp YetAnotherHttpHandler: {ex.GetType().Name}: {ex.Message}");
-                return null;
-            }
-        }
-
-        private static Type? FindLoadedType(string fullName)
-        {
-            var type = Type.GetType(fullName);
-            if (type != null)
-                return type;
-
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                type = assembly.GetType(fullName, throwOnError: false);
-                if (type != null)
-                    return type;
-            }
-
-            return null;
         }
 
         private static async Task<bool> WaitForTask(Task task, CancellationToken timeoutToken)
@@ -693,6 +701,11 @@ namespace Unity.RerunSDK.Transport.Grpc
                 _stopRequested = true;
                 _sendQueue.Writer.TryComplete();
                 _messageSignal.Release();
+                var state = (RerunLiveState)Volatile.Read(ref _liveState);
+                if (state == RerunLiveState.LaunchingViewer)
+                    _shutdownCts.CancelAfter(1);
+                else if (state != RerunLiveState.Connected)
+                    _shutdownCts.CancelAfter(UnconnectedStopGraceMs);
             }
         }
 
@@ -728,8 +741,12 @@ namespace Unity.RerunSDK.Transport.Grpc
 
         private void ReleaseSignals()
         {
-            _shutdownCts.Dispose();
             _messageSignal.Dispose();
+            // A preparation step that is still running keeps using the token.
+            if (_prepareTask != null && !_prepareTask.IsCompleted)
+                _ = _prepareTask.ContinueWith(_ => _shutdownCts.Dispose(), TaskScheduler.Default);
+            else
+                _shutdownCts.Dispose();
         }
 
         private sealed class GrpcCallWriteStreamAdapter : IWriteStreamAdapter
