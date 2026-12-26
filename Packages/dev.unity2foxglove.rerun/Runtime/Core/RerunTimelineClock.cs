@@ -19,6 +19,7 @@ namespace Unity.RerunSDK.Core
 
         private readonly object _gate = new object();
         private readonly Dictionary<string, (long Value, RerunTimelineKind Kind)> _user = new();
+        private readonly Dictionary<string, long> _latest = new();
         private long _tick;
         private int _frame;
         private double _fixedTime;
@@ -44,10 +45,16 @@ namespace Unity.RerunSDK.Core
             }
         }
 
-        internal void Set(string name, long value, RerunTimelineKind kind)
+        /// <summary>Returns false if the timeline was already further in this recording.</summary>
+        internal bool Set(string name, long value, RerunTimelineKind kind)
         {
             lock (_gate)
+            {
                 _user[name] = (value, kind);
+                if (_latest.TryGetValue(name, out var latest) && value < latest) return false;
+                _latest[name] = value;
+                return true;
+            }
         }
 
         internal long Get(string name)
@@ -65,8 +72,16 @@ namespace Unity.RerunSDK.Core
         internal void ResetAll()
         {
             lock (_gate)
+                _user.Clear();
+        }
+
+        /// <summary>Begins a new recording.</summary>
+        internal void Restart()
+        {
+            lock (_gate)
             {
                 _user.Clear();
+                _latest.Clear();
                 _tick = 0;
             }
         }
