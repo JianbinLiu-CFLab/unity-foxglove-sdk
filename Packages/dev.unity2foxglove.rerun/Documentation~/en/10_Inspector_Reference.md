@@ -20,32 +20,69 @@ Preflight never chooses between multiple managers. If a scene has more than one 
 
 ## RerunManager
 
+The Inspector starts with the state of the recording. The settings follow in sections that open and close with a click. Settings of an output that `Output Mode` does not use are hidden.
+
+### Status Summary
+
+| Item | Meaning |
+| --- | --- |
+| RRD Recording | State of the `.rrd` file: `Off`, `Recording`, `Stopped` or `Failed`. It is `Off` when `Output Mode` is `LiveOnly`. |
+| Live | `Off`, or the state of the connection, for example `Launching Viewer` or `Connected`. |
+| File | The current or last `.rrd` file. Point at it to see the full path. |
+| Error box | What went wrong and what to do about it. Shown only when there is a problem. |
+| Open Rerun Viewer | Opens the Viewer on this computer, or finds the one that is already open. It also works with Auto Launch Viewer off. When it is disabled, the reason is shown below the buttons. |
+| Open Folder | Shows the last recording in the file manager, or opens the recording folder. Disabled while the folder does not exist. |
+| Start / Stop | Starts or stops recording. Play Mode only. |
+
+### Output & Security
+
 | Field | Meaning | Notes |
 | --- | --- | --- |
 | Application Id | Application name shown in Rerun Viewer. | Defaults to `unity_app`. |
 | Output Mode | Selects file output, live output, or both. | `FileOnly` is the dependency-light default. |
-| Recording Directory | Folder for `.rrd` files. | Empty means `Recordings` in the Unity project. Relative folders start at the project; `{PERSISTENT}` and `{TIMESTAMP}` are replaced. |
-| Recording Prefix | Start of the file name. | The UTC start time is added, for example `unity_recording_20261225_143000_1234567Z.rrd`. If that file already exists, a number is added. |
-| Recording Compression | Compression for file recording. | Applies to `.rrd` Arrow payloads only; live gRPC remains uncompressed. |
 | Record On Start | Starts recording automatically when the component starts. | Disable if code or UI should call `StartRecording()`. Disabling the component stops recording; enabling it again starts a new file. |
-| Run In Background | Keeps Unity updating while another app has focus. | Recommended when using Rerun Viewer or the sidecar panel. |
-| Default Publish Rate Hz | Rate for publishers whose Publish Rate Source is Use Manager Default. | `0` or negative means every frame. |
-| Write View Coordinates | Writes the world coordinate convention at recording start. | Keep enabled unless you intentionally manage coordinates yourself. |
 | Live Endpoint | Rerun gRPC endpoint. | Default is `rerun+http://127.0.0.1:9876/proxy`. Non-loopback endpoints require `rerun+https://` by default. |
+| Reconnect | Keeps trying after a failed or lost connection. | When off, the first failure ends live output for this recording. |
 | Auto Launch Viewer | Opens one Rerun Viewer on this computer and uses it for every recording. | The Viewer stays open after recording stops. |
 | Viewer Executable Path | Full path to the `rerun` executable. | Leave empty to auto-detect from PATH. |
 | Allow Attach To Existing Viewer | First looks for a Viewer that you started yourself at Live Endpoint. | Disabled by default. |
 | Allow Insecure Remote Endpoint | Permits plaintext `rerun+http://` for non-loopback hosts. | Disabled by default; prefer `rerun+https://`. |
 | Live Expected Server Cert Sha256 | Optional 64-character hex SHA-256 certificate pin for `rerun+https://` peers. | Applies only to TLS endpoints. Bearer tokens remain runtime-only via `SetLiveAuthToken(...)` or `UNITY2RERUN_LIVE_AUTH_TOKEN` and are never serialized. |
+
+**Connection Limits**, inside this section:
+
+| Field | Meaning | Notes |
+| --- | --- | --- |
 | Connect Timeout Ms | Live connection timeout. | Increase on slow machines. |
-| Reconnect | Keeps trying after a failed or lost connection. | When off, the first failure ends live output for this recording. |
 | Reconnect Delay Ms | Delay between live reconnect attempts. | Used after live transport failures. |
 | Live Write Timeout Ms | Per-message live gRPC write deadline before cancelling and reconnecting. | Defaults to `3000` ms. |
 | Max Live Queue Messages | Live queue message count limit before dropping. | File output is not dropped by this queue. |
 | Max Live Queue Bytes | Maximum retained live queue payload bytes before dropping. | Defaults to `16 MiB`. |
 | Max Live Single Message Bytes | Maximum single live message byte size before dropping. | Defaults to `4 MiB`; must not exceed `Max Live Queue Bytes`. |
 
-During Play Mode, the custom Inspector also shows status and transport health: recording state, live state, resolved output path, live support/running flags, queue depth, queued bytes, dropped count, write timeout count, reconnect count, sent StoreInfo count, sent data count, last error, sidecar control URL, command count, and an **Open Authorized Control Panel** shortcut when the sidecar is running.
+### Publish Data
+
+| Field | Meaning | Notes |
+| --- | --- | --- |
+| Default Publish Rate Hz | Rate for publishers whose Publish Rate Source is Use Manager Default. | `0` or negative means every frame. |
+| Run In Background | Keeps Unity updating while another app has focus. | Recommended when using Rerun Viewer or the sidecar panel. |
+| Write View Coordinates | Writes the world coordinate convention at recording start. | Keep enabled unless you intentionally manage coordinates yourself. |
+
+### RRD Recording
+
+| Field | Meaning | Notes |
+| --- | --- | --- |
+| Recording Prefix | Start of the file name. | The UTC start time is added, for example `unity_recording_20261225_143000_1234567Z.rrd`. If that file already exists, a number is added. |
+| Recording Directory | Folder for `.rrd` files. | Empty means `Recordings` in the Unity project. Relative folders start at the project; `{PERSISTENT}` and `{TIMESTAMP}` are replaced. |
+| Recording Compression | Compression for file recording. | Applies to `.rrd` Arrow payloads only; live gRPC remains uncompressed. |
+
+### Control
+
+In Play Mode: the address and command count of the control page, and **Open Authorized Control Panel** while it is running.
+
+### Diagnostics
+
+In Play Mode: queued, written and dropped messages of the `.rrd` file; queued, sent and dropped messages, reconnects and write timeouts of the live connection; and the last error of each output.
 
 Edit Mode Preflight checks include blank Application Id, a recording folder inside the package, a recording prefix that cannot be a file name, invalid live endpoint, non-loopback plaintext `rerun+http://` rejection risk, invalid TLS certificate SHA-256 pin format or non-HTTPS pin mismatch, invalid Viewer executable path, invalid live numeric/byte/timeout settings, and Run In Background being disabled for live or sidecar workflows.
 
@@ -57,7 +94,7 @@ All `RerunPublisherBase` publishers share these fields:
 | --- | --- | --- |
 | Manager | Target `RerunManager`. | Leave empty to auto-detect one in the scene. |
 | Entity Path | Rerun entity path. | Leave empty to derive from the GameObject hierarchy where supported. |
-| Publish Rate Source | Follows the Manager's Default Publish Rate Hz, or uses the rate of this component. | Components added in the Editor follow the Manager. Components from older scenes, and components a script adds at runtime, use their own rate. In a script, set `PublishRateSource` to `UseManagerDefault` to follow the Manager. |
+| Publish Rate Source | Follows the Manager's Default Publish Rate Hz, or uses the rate of this component. | Components added in the Editor follow the Manager. Components a script adds at runtime use their own rate. In a script, set `PublishRateSource` to `UseManagerDefault` to follow the Manager. |
 | Publish Rate Hz | Publish cadence. | `0` or negative means every frame. Setting it from code selects Override Local. |
 | Publish On Enable | Starts publishing when enabled. | Disable for manual `PublishOnce()` workflows. |
 | Warn If Manager Missing | Logs a warning if no manager is found. | Useful while setting up scenes. |

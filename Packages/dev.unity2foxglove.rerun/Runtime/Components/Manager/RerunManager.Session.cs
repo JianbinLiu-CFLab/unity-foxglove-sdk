@@ -57,7 +57,6 @@ namespace Unity.RerunSDK.Unity
             _timelines.ResetAll();
             try
             {
-                MigrateLegacyOutputPath();
                 _session = new RerunOutputSession(CreateSessionOptions());
                 _sessionOpen = IsRecording;
                 if (!_sessionOpen)

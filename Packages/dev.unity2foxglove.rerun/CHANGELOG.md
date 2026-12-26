@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   publishers. Publishers added in the Editor follow the Manager. Publishers a script
   adds at runtime use their own rate until `PublishRateSource` is `UseManagerDefault`.
 - `Reconnect` on `RerunManager`, `LastError` and `GetRecordingDiagnostics()`.
+- The `RerunManager` Inspector is grouped like the `FoxgloveManager` Inspector. It starts
+  with the state of the recording and explains problems. **Open Rerun Viewer** and
+  **Open Folder** work with the mouse only.
 - `log_tick` and `source_time` timelines. Rows logged in the same frame share
   their `source_time`.
 - Optional LZ4 compression for `.rrd` file Arrow payloads through `RerunManager.RecordingCompression`.
@@ -26,9 +29,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - `RerunManager` opens files, Viewers and connections in the background. Play Mode
   no longer waits for the Viewer, and file and live output no longer stop each other.
-- New `RerunManager` components record to `Recordings` in the Unity project.
-  Components from older scenes keep their folder; `Output Path` is converted
-  automatically, and fixed file names now get the start time too.
+- `RerunManager` records to `Recordings` in the Unity project, unless `Recording Directory`
+  names another folder.
 - The automatically opened Viewer stays open after recording stops and is used again.
 - Disabling `RerunManager` stops recording. Enabling it again starts a new file when
   `Record On Start` is on.
