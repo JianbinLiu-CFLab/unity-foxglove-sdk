@@ -51,6 +51,15 @@ namespace Unity.FoxgloveSDK.Tests
                 "164-38D-2: follow payload avoids timeline bound object spreads");
             Check(!renderTail.Contains("const minIntervalMs = 1000 / state.maxHz", StringComparison.Ordinal),
                 "164-38D-3: extension avoids recomputing cursor interval inside render frames");
+            var sameLineProbe = Slice(
+                "context.onRender = (renderState, done) => { const minIntervalMs = 1000 / state.maxHz; }; return () => {};",
+                "context.onRender = (renderState, done) =>",
+                "return () =>");
+            Check(string.Equals(
+                    sameLineProbe,
+                    "context.onRender = (renderState, done) => { const minIntervalMs = 1000 / state.maxHz; }; ",
+                    StringComparison.Ordinal),
+                "164-38D-3b: Slice preserves exact character boundaries when end token shares a line");
         }
 
         private static void VerifyRegistry()
@@ -61,59 +70,206 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string SourceFunction(string source, string signature)
         {
-            var lines = source.Replace("\r\n", "\n").Split('\n');
-            var startLine = -1;
-            for (var i = 0; i < lines.Length; i++)
+            var normalized = source.Replace("\r\n", "\n");
+            var start = -1;
+            var prevNonWs = '\0';
+            for (var i = 0; i < normalized.Length; )
             {
-                if (LineContainsToken(lines[i], signature))
+                var c = normalized[i];
+                var next = i + 1 < normalized.Length ? normalized[i + 1] : '\0';
+                if (c == '/' && next == '/')
                 {
-                    startLine = i;
+                    i += 2;
+                    while (i < normalized.Length && normalized[i] != '\n') i++;
+                    continue;
+                }
+                if (c == '/' && next == '*')
+                {
+                    i += 2;
+                    while (i + 1 < normalized.Length && !(normalized[i] == '*' && normalized[i + 1] == '/')) i++;
+                    i = Math.Min(i + 2, normalized.Length);
+                    continue;
+                }
+                if (c == '\'' || c == '"' || c == '`')
+                {
+                    var q = c;
+                    i++;
+                    while (i < normalized.Length && normalized[i] != q)
+                    {
+                        if (normalized[i] == '\\' && i + 1 < normalized.Length) i += 2;
+                        else i++;
+                    }
+                    if (i < normalized.Length) i++;
+                    prevNonWs = q;
+                    continue;
+                }
+                if (c == '/' && (prevNonWs == '\0' || prevNonWs == '(' || prevNonWs == ',' || prevNonWs == '='
+                    || prevNonWs == ':' || prevNonWs == ';' || prevNonWs == '[' || prevNonWs == '{'
+                    || prevNonWs == '!' || prevNonWs == '&' || prevNonWs == '|' || prevNonWs == '?'))
+                {
+                    i++;
+                    var inClass = false;
+                    while (i < normalized.Length && normalized[i] != '\n')
+                    {
+                        if (normalized[i] == '\\' && i + 1 < normalized.Length) { i += 2; continue; }
+                        if (normalized[i] == '[') inClass = true;
+                        else if (normalized[i] == ']') inClass = false;
+                        else if (normalized[i] == '/' && !inClass) { i++; break; }
+                        i++;
+                    }
+                    prevNonWs = '/';
+                    continue;
+                }
+                if (i + signature.Length <= normalized.Length
+                    && string.CompareOrdinal(normalized, i, signature, 0, signature.Length) == 0)
+                {
+                    start = i;
                     break;
                 }
+                if (!char.IsWhiteSpace(c)) prevNonWs = c;
+                i++;
             }
-            if (startLine < 0)
+            if (start < 0)
                 throw new Exception("[FAIL] missing function: " + signature);
 
-            var endLine = lines.Length;
-            for (var i = startLine + 1; i < lines.Length; i++)
+            var scan = start + signature.Length;
+            while (scan < normalized.Length && normalized[scan] != '(')
+                scan++;
+            if (scan >= normalized.Length)
+                throw new Exception("[FAIL] missing parameter list for function: " + signature);
+
+            var parenDepth = 0;
+            while (scan < normalized.Length)
             {
-                if (LineHasPrefix(lines[i], "function ") || LineHasPrefix(lines[i], "export function "))
+                var c = normalized[scan];
+                if (c == '\'' || c == '"' || c == '`')
                 {
-                    endLine = i;
-                    break;
+                    var q = c;
+                    scan++;
+                    while (scan < normalized.Length && normalized[scan] != q)
+                    {
+                        if (normalized[scan] == '\\' && scan + 1 < normalized.Length) scan += 2;
+                        else scan++;
+                    }
+                    if (scan < normalized.Length) scan++;
+                    continue;
                 }
+                if (c == '(') parenDepth++;
+                else if (c == ')')
+                {
+                    parenDepth--;
+                    scan++;
+                    if (parenDepth == 0) break;
+                    continue;
+                }
+                scan++;
             }
-            return string.Join("\n", lines, startLine, endLine - startLine);
+
+            while (scan < normalized.Length)
+            {
+                while (scan < normalized.Length && normalized[scan] != '{')
+                    scan++;
+                if (scan >= normalized.Length)
+                    throw new Exception("[FAIL] missing body for function: " + signature);
+                var closeBrace = FindMatchingBrace(normalized, scan);
+                if (closeBrace < 0)
+                    throw new Exception("[FAIL] unterminated body for function: " + signature);
+
+                var after = closeBrace + 1;
+                while (after < normalized.Length && char.IsWhiteSpace(normalized[after]))
+                    after++;
+                if (after < normalized.Length
+                    && (normalized[after] == '{' || normalized[after] == '|' || normalized[after] == '&' || normalized[after] == '['))
+                {
+                    scan = after;
+                    continue;
+                }
+
+                return normalized.Substring(start, closeBrace - start + 1);
+            }
+
+            throw new Exception("[FAIL] missing body for function: " + signature);
         }
 
         private static string Slice(string source, string startToken, string endToken)
         {
-            var lines = source.Replace("\r\n", "\n").Split('\n');
-            var startLine = -1;
-            for (var i = 0; i < lines.Length; i++)
+            var normalized = source.Replace("\r\n", "\n");
+            var start = -1;
+            var end = -1;
+            var prevNonWs = '\0';
+            for (var i = 0; i < normalized.Length; )
             {
-                if (LineContainsToken(lines[i], startToken))
+                var c = normalized[i];
+                var next = i + 1 < normalized.Length ? normalized[i + 1] : '\0';
+                if (c == '/' && next == '/')
                 {
-                    startLine = i;
+                    i += 2;
+                    while (i < normalized.Length && normalized[i] != '\n') i++;
+                    continue;
+                }
+                if (c == '/' && next == '*')
+                {
+                    i += 2;
+                    while (i + 1 < normalized.Length && !(normalized[i] == '*' && normalized[i + 1] == '/')) i++;
+                    i = Math.Min(i + 2, normalized.Length);
+                    continue;
+                }
+                if (c == '\'' || c == '"' || c == '`')
+                {
+                    var q = c;
+                    i++;
+                    while (i < normalized.Length && normalized[i] != q)
+                    {
+                        if (normalized[i] == '\\' && i + 1 < normalized.Length) i += 2;
+                        else i++;
+                    }
+                    if (i < normalized.Length) i++;
+                    prevNonWs = q;
+                    continue;
+                }
+                if (c == '/' && (prevNonWs == '\0' || prevNonWs == '(' || prevNonWs == ',' || prevNonWs == '='
+                    || prevNonWs == ':' || prevNonWs == ';' || prevNonWs == '[' || prevNonWs == '{'
+                    || prevNonWs == '!' || prevNonWs == '&' || prevNonWs == '|' || prevNonWs == '?'))
+                {
+                    i++;
+                    var inClass = false;
+                    while (i < normalized.Length && normalized[i] != '\n')
+                    {
+                        if (normalized[i] == '\\' && i + 1 < normalized.Length) { i += 2; continue; }
+                        if (normalized[i] == '[') inClass = true;
+                        else if (normalized[i] == ']') inClass = false;
+                        else if (normalized[i] == '/' && !inClass) { i++; break; }
+                        i++;
+                    }
+                    prevNonWs = '/';
+                    continue;
+                }
+                if (start < 0)
+                {
+                    if (i + startToken.Length <= normalized.Length
+                        && string.CompareOrdinal(normalized, i, startToken, 0, startToken.Length) == 0)
+                    {
+                        start = i;
+                        i += startToken.Length;
+                        prevNonWs = startToken[startToken.Length - 1];
+                        continue;
+                    }
+                }
+                else if (i + endToken.Length <= normalized.Length
+                         && string.CompareOrdinal(normalized, i, endToken, 0, endToken.Length) == 0)
+                {
+                    end = i;
                     break;
                 }
+                if (!char.IsWhiteSpace(c)) prevNonWs = c;
+                i++;
             }
-            if (startLine < 0)
+            if (start < 0)
                 throw new Exception("[FAIL] missing start token: " + startToken);
-
-            var endLine = -1;
-            for (var i = startLine + 1; i < lines.Length; i++)
-            {
-                if (LineContainsToken(lines[i], endToken))
-                {
-                    endLine = i;
-                    break;
-                }
-            }
-            if (endLine < 0)
+            if (end < 0)
                 throw new Exception("[FAIL] missing end token: " + endToken);
 
-            return string.Join("\n", lines, startLine, endLine - startLine);
+            return normalized.Substring(start, end - start);
         }
 
         private static string ExtractReturnedObjectLiteral(string source)
@@ -131,23 +287,6 @@ namespace Unity.FoxgloveSDK.Tests
             if (closeBrace < 0)
                 throw new Exception("[FAIL] unterminated returned follow payload object");
             return normalized.Substring(openBrace, closeBrace - openBrace + 1);
-        }
-
-        private static bool LineHasPrefix(string line, string prefix)
-            => line.Length >= prefix.Length
-               && string.Equals(line.Substring(0, prefix.Length), prefix, StringComparison.Ordinal);
-
-        private static bool LineContainsToken(string line, string token)
-        {
-            if (token.Length == 0 || line.Length < token.Length)
-                return false;
-            var limit = line.Length - token.Length;
-            for (var i = 0; i <= limit; i++)
-            {
-                if (string.Equals(line.Substring(i, token.Length), token, StringComparison.Ordinal))
-                    return true;
-            }
-            return false;
         }
 
         private static int FindMatchingBrace(string source, int openBrace)
