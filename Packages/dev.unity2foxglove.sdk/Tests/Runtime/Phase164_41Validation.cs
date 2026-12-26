@@ -47,11 +47,31 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string PythonFunction(string source, string signature)
         {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
+            var lines = source.Replace("\r\n", "\n").Split('\n');
+            var startLine = -1;
+            for (var i = 0; i < lines.Length; i++)
+            {
+                if (lines[i].Length >= signature.Length
+                    && string.Equals(lines[i].Substring(0, signature.Length), signature, StringComparison.Ordinal))
+                {
+                    startLine = i;
+                    break;
+                }
+            }
+            if (startLine < 0)
                 throw new Exception("[FAIL] missing Python function: " + signature);
-            var next = source.IndexOf("\n    def ", start + signature.Length, StringComparison.Ordinal);
-            return next < 0 ? source.Substring(start) : source.Substring(start, next - start);
+
+            var endLine = lines.Length;
+            for (var i = startLine + 1; i < lines.Length; i++)
+            {
+                if (lines[i].Length >= 8
+                    && string.Equals(lines[i].Substring(0, 8), "    def ", StringComparison.Ordinal))
+                {
+                    endLine = i;
+                    break;
+                }
+            }
+            return string.Join("\n", lines, startLine, endLine - startLine);
         }
 
         private static string Read(string relativePath)

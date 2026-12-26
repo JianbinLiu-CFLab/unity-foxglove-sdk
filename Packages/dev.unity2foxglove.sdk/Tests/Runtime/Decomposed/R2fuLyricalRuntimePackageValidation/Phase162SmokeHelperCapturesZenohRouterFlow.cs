@@ -48,13 +48,18 @@ namespace Unity.FoxgloveSDK.Tests
             var runtimeSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var componentSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs");
 
-            var constructor = ExtractMethod(runtimeSource, "internal ROS2ForUnity()");
-            var windowsBlockStart = constructor.IndexOf("if (GetOS() == Platform.Windows)", StringComparison.Ordinal);
-            var windowsBlockEnd = constructor.IndexOf("} else {", windowsBlockStart, StringComparison.Ordinal);
-            var windowsBlock = windowsBlockStart >= 0 && windowsBlockEnd > windowsBlockStart
-                ? constructor.Substring(windowsBlockStart, windowsBlockEnd - windowsBlockStart)
-                : string.Empty;
-            Check(!windowsBlock.Contains("SetStandaloneRosDistro(currentRos2Version)", StringComparison.Ordinal)
+            var parsedRuntime = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(runtimeSource).GetRoot();
+            var ctorNode = System.Linq.Enumerable.FirstOrDefault(
+                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.ConstructorDeclarationSyntax>(parsedRuntime.DescendantNodes()),
+                c => c.Identifier.ValueText == "ROS2ForUnity");
+            var windowsIf = ctorNode == null
+                ? null
+                : System.Linq.Enumerable.FirstOrDefault(
+                    System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.IfStatementSyntax>(ctorNode.DescendantNodes()),
+                    s => s.Condition.ToString() == "GetOS() == Platform.Windows" && s.Else != null);
+            var windowsBlock = windowsIf?.Statement.ToFullString() ?? string.Empty;
+            Check(windowsIf != null
+                  && !windowsBlock.Contains("SetStandaloneRosDistro(currentRos2Version)", StringComparison.Ordinal)
                   && !windowsBlock.Contains("SetStandalonePrefixPath();", StringComparison.Ordinal)
                   && !windowsBlock.Contains("SetStandaloneRmwImplementation();", StringComparison.Ordinal)
                   && !windowsBlock.Contains("SetStandaloneRcutilsConsoleMode();", StringComparison.Ordinal),

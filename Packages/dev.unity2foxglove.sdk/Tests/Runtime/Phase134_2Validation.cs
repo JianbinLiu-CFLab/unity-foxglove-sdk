@@ -218,13 +218,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-2F-1: fetchAsset uses bounded read-time enforcement instead of naked File.ReadAllBytes");
             Check(!serviceRegistry.Contains("var id = Register(descriptor);", StringComparison.Ordinal),
                 "134-2F-3: service descriptor and handler registration share a single critical section");
-            var foreachIndex = parameterStore.IndexOf("foreach (var name in names)", StringComparison.Ordinal);
-            var getWireIndex = parameterStore.IndexOf("GetWireParameters", StringComparison.Ordinal);
-            var lockIndex = getWireIndex >= 0
-                ? parameterStore.IndexOf("lock (_lock)", getWireIndex, StringComparison.Ordinal)
-                : -1;
-            Check(foreachIndex >= 0 && lockIndex >= 0 && foreachIndex < lockIndex,
-                "134-2F-4: parameter name enumeration is materialized before taking the parameter store lock");
+            // 134-2F-4 migrated to ManagerMcapCodecAndBoundaryContractsTests.
         }
 
         private static void VerifyAtomicBudgetRejectionIsDocumented()

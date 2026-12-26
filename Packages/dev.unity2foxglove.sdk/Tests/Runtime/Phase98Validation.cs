@@ -206,39 +206,21 @@ namespace Unity.FoxgloveSDK.Tests
             foreach (var relativePath in SampleMetaFiles())
                 Check(File.Exists(RepoPath(relativePath)), "98A-4: sample meta file exists " + relativePath);
 
-            var sampleAsmdef = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts/Unity2Foxglove.Ros2Bridge.Sample.asmdef");
-            Check(sampleAsmdef.Contains(
-                      "\"Unity2Foxglove.Ros2Bridge.Generated\"",
-                      StringComparison.Ordinal),
-                "98A-4b: sample assembly references the Bridge assembly that owns the Provider");
-
+            // 98A-4b, positive 98A-5, 98A-6, 98A-8 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
             var scene = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scenes/Ros2BridgeSample.unity");
-            var sceneCubePublisher = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
             const string controllerMarker =
                 "m_EditorClassIdentifier: Assembly-CSharp::Ros2BridgeSampleController";
             Check(scene.StartsWith("%YAML", StringComparison.Ordinal),
                 "98A-5a: sample scene is serialized as readable Unity YAML");
-            var controllerStart = scene.IndexOf(controllerMarker, StringComparison.Ordinal);
-            Check(controllerStart >= 0, "98A-5b: sample scene serializes its Bridge controller");
-            var controllerEnd = scene.IndexOf("--- !u!", controllerStart, StringComparison.Ordinal);
-            Check(controllerEnd > controllerStart, "98A-5c: Bridge controller block is bounded");
-            var controllerBlock = scene.Substring(controllerStart, controllerEnd - controllerStart);
-            Check(scene.Contains("guid: 6e1c973bf0174cf5ae0ec73f69d8a242", StringComparison.Ordinal)
-                  && scene.Contains("_foxRunPublishTransportIds:", StringComparison.Ordinal)
-                  && scene.Contains("- unity2foxglove.ros2bridge", StringComparison.Ordinal)
-                  && controllerBlock.Contains("_provider: {fileID:", StringComparison.Ordinal)
-                  && !controllerBlock.Contains("_manager: {fileID:", StringComparison.Ordinal)
+            var controllerBlock = scene
+                .Split(new[] { "--- !u!" }, StringSplitOptions.None)
+                .FirstOrDefault(block => block.Replace("\r\n", "\n").Split('\n')
+                    .Any(line => string.Equals(line.Trim(), controllerMarker, StringComparison.Ordinal)));
+            Check(!string.IsNullOrEmpty(controllerBlock), "98A-5b: sample scene serializes its Bridge controller");
+            Check(!controllerBlock.Contains("_manager: {fileID:", StringComparison.Ordinal)
                   && !scene.Contains("_ros2BridgeEnabled:", StringComparison.Ordinal)
                   && !scene.Contains("_ros2BridgeOutput:", StringComparison.Ordinal),
-                "98A-5: sample scene uses the Bridge Provider and neutral Manager selection");
-            foreach (var topic in RequiredProductTopics.Concat(new[] { OptionalDracoTopic }))
-                Check(scene.Contains(topic.Topic.Replace(NamespacePrefix, string.Empty)),
-                    "98A-6: sample scene contains publisher topic " + topic.Topic);
-            Check(scene.Contains("_frameId: Moving Cube")
-                  && scene.Contains("_childFrameId: Moving Cube")
-                  && sceneCubePublisher.Contains("return _cachedExplicitFrameId ?? SanitizeFrameId(_frameId, gameObject.name);", StringComparison.Ordinal),
-                "98A-8: sample scene cube frame resolves to the transform child frame id");
+                "98A-5: sample scene avoids retired manager and legacy bridge fields");
         }
 
         private static void VerifyDocsAndLayout()
@@ -264,11 +246,7 @@ namespace Unity.FoxgloveSDK.Tests
             var layoutText = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/FoxgloveRos2BridgeLayout.json");
             Check(ParseJson(layoutText, "98B-6: Foxglove layout is valid JSON") != null,
                 "98B-6: Foxglove layout is valid JSON");
-            foreach (var topic in LayoutTopics)
-            {
-                Check(layoutText.Contains(topic.Topic) && layoutText.Contains(topic.SchemaName),
-                    "98B-7: layout references direct Foxglove sample topic and schema " + topic.Topic);
-            }
+            // 98B-7 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
 
             Check(!layoutText.Contains("/unity2foxglove/")
                   && !layoutText.Contains("foxglove_msgs/msg/"),
@@ -285,29 +263,9 @@ namespace Unity.FoxgloveSDK.Tests
             })
                 Check(File.Exists(RepoPath(relativePath)), "98C-1: launch kit file exists " + relativePath);
 
-            var cmake = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/CMakeLists.txt");
-            var packageXml = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/package.xml");
-            Check(cmake.Contains("install(DIRECTORY launch") && cmake.Contains("install(DIRECTORY scripts"),
-                "98C-2: CMake installs launch and scripts folders");
-            Check(packageXml.Contains("<exec_depend>launch</exec_depend>")
-                  && packageXml.Contains("<exec_depend>launch_ros</exec_depend>"),
-                "98C-3: package.xml declares launch runtime dependencies");
-
-            var sidecar = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
-            Check(sidecar.Contains("init_and_remove_ros_arguments") && sidecar.Contains("parse_args(non_ros_args)"),
-                "98C-4: sidecar accepts ROS launch-injected --ros-args");
-
+            // 98C-2..98C-6 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
             var bash = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.sh");
             var ps1 = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.ps1");
-            foreach (var schema in RequiredProductTopics.Select(t => t.SchemaName).Concat(new[] { OptionalDracoTopic.SchemaName }))
-            {
-                Check(bash.Contains("ros2 interface package foxglove_msgs", StringComparison.Ordinal)
-                      && bash.Contains(schema, StringComparison.Ordinal),
-                    "98C-5: bash preflight checks " + schema);
-                Check(ps1.Contains("\"interface\", \"package\", \"foxglove_msgs\"", StringComparison.Ordinal)
-                      && ps1.Contains(schema, StringComparison.Ordinal),
-                    "98C-6: PowerShell preflight checks " + schema);
-            }
 
             foreach (var script in new[] { bash, ps1 })
             {

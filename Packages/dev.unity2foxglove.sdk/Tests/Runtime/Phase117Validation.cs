@@ -41,32 +41,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublicParitySurface()
         {
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Writer/McapWriter.cs");
-            foreach (var required in new[]
-            {
-                "WriteHeader",
-                "WriteSchema",
-                "WriteChannel",
-                "WriteMessage",
-                "WriteChunk",
-                "WriteMessageIndex",
-                "WriteChunkIndex",
-                "WriteAttachment",
-                "WriteMetadata",
-                "WriteStatistics",
-                "WriteSummaryOffset",
-                "WriteDataEnd",
-                "WriteFooter"
-            })
-            {
-                Check(writer.Contains(required, StringComparison.Ordinal),
-                    "117-A1: public MCAP writer exposes " + required);
-            }
-
-            var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
-            Check(reader.Contains("DefaultRecordSizeLimit", StringComparison.Ordinal)
-                  && reader.Contains("MCAP opcode 0x00 is invalid", StringComparison.Ordinal),
-                "117-A2: public MCAP reader enforces record-size and invalid-opcode guards");
+            // 117-A1 and 117-A2 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static void VerifySummarylessDirectMessages()
@@ -150,12 +125,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(validationRegistry.Contains("--phase117", StringComparison.Ordinal)
                   && validationRegistry.Contains("Phase117Validation.Validate", StringComparison.Ordinal),
                 "117-G1: validation registry wires --phase117");
-            Check(project.Contains("Phase117Validation.cs", StringComparison.Ordinal),
-                "117-G2: runtime test project compiles Phase117Validation");
+            // 117-G2 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static MemoryStream CreateDirectMcap(bool includeSummary, bool includeDataEnd, bool includeUnknownRecords)

@@ -95,6 +95,47 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void BoxFollowsTheClosestPoseAlongItsPath()
+        {
+            PublishPosesFrom(PosesFrom.AnObjectAboveWithChildren);
+            var box = PublisherAt<RerunBoxPublisher>(_part);
+            box.EntityPath = "world/Vehicle/Mount/Part/Box";
+            box.PublishOnce();
+            box.EntityPath = "world/Vehicle/Mount/Box";
+            box.PublishOnce();
+            FinishMoreRows();
+
+            var poses = RerunRecordedPoses.In(_moreRecorder.ResolvedOutputPath);
+            RerunRecordedPoses.AssertEndsUpAt(poses, _part, "world/Vehicle/Mount/Part/Box");
+            RerunRecordedPoses.AssertEndsUpAt(poses, _part, "world/Vehicle/Mount/Box");
+        }
+
+        [Test]
+        public void BoxFollowsPosesFromAPublisherOnAnotherObject([Values] bool ofTheBox)
+        {
+            var poses = PublisherAt<RerunTransformPublisher>(_moreRecorder.transform);
+            poses.Target = ofTheBox ? _part : _vehicle;
+            poses.PublishOnce();
+            PublisherAt<RerunBoxPublisher>(_part).PublishOnce();
+            FinishMoreRows();
+
+            RerunRecordedPoses.AssertEndsUpAt(RerunRecordedPoses.In(_moreRecorder.ResolvedOutputPath), _part);
+        }
+
+        [Test]
+        public void BoxOfAnInactiveObjectHasItsOwnPose()
+        {
+            _part.parent.gameObject.SetActive(false);
+            PublishPosesFrom(PosesFrom.AnObjectAboveWithChildren);
+            var box = PublisherAt<RerunBoxPublisher>(_vehicle);
+            box.Target = _part;
+            box.PublishOnce();
+            FinishMoreRows();
+
+            RerunRecordedPoses.AssertEndsUpAt(RerunRecordedPoses.In(_moreRecorder.ResolvedOutputPath), _part);
+        }
+
+        [Test]
         public void CameraFrustumFollowsItsCamera([Values] PosesFrom source)
         {
             PublishPosesFrom(source);
@@ -219,6 +260,17 @@ namespace Unity.RerunSDK.Editor.Tests
                     Assert.IsTrue(values.All(value => value > 0 && value < 1e6), name + ": " + string.Join(", ", values));
                 }
             }
+        }
+
+        [Test]
+        public void SystemInfoPathMayEndWithASlash()
+        {
+            var info = PublisherAt<RerunSystemInfoPublisher>(_vehicle);
+            info.EntityPath = "system/";
+            info.PublishOnce();
+            var paths = FinishMoreRows().Select(row => row.Path).ToList();
+
+            CollectionAssert.IsSubsetOf(new[] { "system/info", "system/fps", "system/gc_memory_mb" }, paths);
         }
 
         [Test]

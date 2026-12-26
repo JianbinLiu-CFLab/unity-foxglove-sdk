@@ -63,7 +63,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void CameraPublisherDelegatesJpegPipelineLifecycle()
         {
             var pipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
-            var queueLockCount = CountOccurrences(pipeline, "lock (_queueGate)");
+            var tree = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(pipeline).GetRoot();
+            var queueLockCount = System.Linq.Enumerable.Count(
+                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.LockStatementSyntax>(tree.DescendantNodes()),
+                l => l.Expression.ToString() == "_queueGate");
             Check(queueLockCount >= 4,
                 "architecture guard: 138Q-5D4: camera JPEG queue migration and worker admission share one synchronization gate");
         }
