@@ -21,6 +21,7 @@ namespace Unity.RerunSDK.Core
         private readonly Dictionary<string, (long Value, RerunTimelineKind Kind)> _user = new();
         private readonly Dictionary<string, long> _latest = new();
         private long _tick;
+        private int _started;
         private int _frame;
         private double _fixedTime;
         private long _frameTimeNs;
@@ -50,6 +51,7 @@ namespace Unity.RerunSDK.Core
         {
             lock (_gate)
             {
+                if (!_user.ContainsKey(name)) _started++;
                 _user[name] = (value, kind);
                 if (_latest.TryGetValue(name, out var latest) && value < latest) return false;
                 _latest[name] = value;
@@ -86,6 +88,16 @@ namespace Unity.RerunSDK.Core
             }
         }
 
+        /// <summary>How often a script has started a timeline, also after a reset.</summary>
+        internal int Started
+        {
+            get
+            {
+                lock (_gate)
+                    return _started;
+            }
+        }
+
         internal static bool IsBuiltInTimeline(string name)
             => name == "log_tick" || name == "log_time" || name == "source_time";
 
@@ -111,7 +123,8 @@ namespace Unity.RerunSDK.Core
             var snapshot = new RerunTimelineSnapshot();
             lock (_gate)
             {
-                snapshot.Set("log_tick", ++_tick, RerunTimelineKind.Sequence);
+                snapshot.CaptureOrder = ++_tick;
+                snapshot.Set("log_tick", _tick, RerunTimelineKind.Sequence);
                 snapshot.Set("log_time", UtcNowNs(), RerunTimelineKind.TimestampNs);
                 if (sourceTimeNs.HasValue)
                     snapshot.Set("source_time", sourceTimeNs.Value, RerunTimelineKind.TimestampNs);

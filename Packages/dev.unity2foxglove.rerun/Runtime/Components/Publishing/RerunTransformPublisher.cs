@@ -75,14 +75,6 @@ namespace Unity.RerunSDK.Unity
             var parts = new List<PartPose>(_lastPoseCount);
             foreach (var (to, pose) in poses) parts.Add(new PartPose(entityPath, pose, to));
             AddChildren(parts, entityPath, t);
-            for (var i = 0; i < parts.Count; i++)
-            {
-                if (string.IsNullOrWhiteSpace(parts[i].Path))
-                {
-                    manager.RunningSession?.RejectInvalidRow("Entity path and timeline snapshot are required.");
-                    return;
-                }
-            }
 
             // Encoding one pose takes a fraction of a millisecond, so a robot with many parts goes to the background.
             if (!manager.TryBeginRow(_rows, out var row))
@@ -99,7 +91,7 @@ namespace Unity.RerunSDK.Unity
                 return;
             }
 
-            var order = row.Timelines.GetLogTick();
+            var order = row.Timelines.CaptureOrder;
             for (var i = 0; i < parts.Count; i++)
             {
                 var part = parts[i];

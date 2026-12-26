@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Unity.RerunSDK.Core
 {
@@ -45,14 +46,41 @@ namespace Unity.RerunSDK.Core
             internal PoseEntry Previous { get; set; }
         }
 
+        /// <summary>
+        /// The latest clears, so that a row captured before a clear does not come back if it is recorded after it. Such a row
+        /// is only moments late, so older clears are forgotten and a long recording does not need more and more memory.
+        /// </summary>
+        private sealed class RecentClears
+        {
+            private const int Limit = 1024;
+
+            private readonly Dictionary<string, long> _exact = new Dictionary<string, long>(StringComparer.Ordinal);
+            private readonly Dictionary<string, long> _recursive = new Dictionary<string, long>(StringComparer.Ordinal);
+
+            internal void Add(string path, bool recursive, long order)
+            {
+                var clears = recursive ? _recursive : _exact;
+                if (!clears.TryGetValue(path, out var earlier) || order > earlier) clears[path] = order;
+                if (clears.Count <= Limit) return;
+                foreach (var old in clears.OrderBy(clear => clear.Value).Take(Limit / 2).ToList()) clears.Remove(old.Key);
+            }
+
+            internal bool Cover(string path, long order)
+            {
+                if (_exact.TryGetValue(path, out var exact) && exact >= order) return true;
+                for (var current = path; ; current = RerunEntityPath.ParentOf(current))
+                {
+                    if (_recursive.TryGetValue(current, out var recursive) && recursive >= order) return true;
+                    if (current.Length == 0) return false;
+                }
+            }
+        }
+
         private sealed class TemporalPoseMap
         {
             private readonly Dictionary<string, PoseEntry> _entries =
                 new Dictionary<string, PoseEntry>(StringComparer.Ordinal);
-            private readonly Dictionary<string, long> _clearedExact =
-                new Dictionary<string, long>(StringComparer.Ordinal);
-            private readonly Dictionary<string, long> _clearedRecursive =
-                new Dictionary<string, long>(StringComparer.Ordinal);
+            private readonly RecentClears _clears = new RecentClears();
 
             internal bool TryGetPose(string path, out RerunPose3D pose)
             {
@@ -67,7 +95,7 @@ namespace Unity.RerunSDK.Core
 
             internal void Add(string path, RerunPose3D pose, PoseSequence seq, bool isPending)
             {
-                if (IsClearedAt(_clearedExact, _clearedRecursive, path, seq.Order)) return;
+                if (_clears.Cover(path, seq.Order)) return;
                 if (!_entries.TryGetValue(path, out var head))
                 {
                     _entries[path] = new PoseEntry(pose, seq, isPending, null);
@@ -138,9 +166,7 @@ namespace Unity.RerunSDK.Core
 
             internal void Remove(string cleared, bool recursive, long order)
             {
-                var tombstones = recursive ? _clearedRecursive : _clearedExact;
-                if (!tombstones.TryGetValue(cleared, out var existing) || order > existing)
-                    tombstones[cleared] = order;
+                _clears.Add(cleared, recursive, order);
 
                 List<string> toRemove = null;
                 foreach (var kv in _entries)
@@ -175,25 +201,20 @@ namespace Unity.RerunSDK.Core
         {
             private readonly Dictionary<string, long> _latest =
                 new Dictionary<string, long>(StringComparer.Ordinal);
-            private readonly Dictionary<string, long> _clearedExact =
-                new Dictionary<string, long>(StringComparer.Ordinal);
-            private readonly Dictionary<string, long> _clearedRecursive =
-                new Dictionary<string, long>(StringComparer.Ordinal);
+            private readonly RecentClears _clears = new RecentClears();
 
-            internal bool Has(string path) => _latest.ContainsKey(path);
+            internal bool TryGetLatest(string path, out long order) => _latest.TryGetValue(path, out order);
 
             internal void Mark(string path, long order)
             {
-                if (IsClearedAt(_clearedExact, _clearedRecursive, path, order)) return;
+                if (_clears.Cover(path, order)) return;
                 if (!_latest.TryGetValue(path, out var existing) || order > existing)
                     _latest[path] = order;
             }
 
             internal void Remove(string cleared, bool recursive, long order)
             {
-                var tombstones = recursive ? _clearedRecursive : _clearedExact;
-                if (!tombstones.TryGetValue(cleared, out var existing) || order > existing)
-                    tombstones[cleared] = order;
+                _clears.Add(cleared, recursive, order);
 
                 List<string> toRemove = null;
                 foreach (var kv in _latest)

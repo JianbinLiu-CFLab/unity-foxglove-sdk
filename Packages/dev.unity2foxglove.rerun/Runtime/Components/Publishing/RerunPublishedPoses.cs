@@ -33,10 +33,13 @@ namespace Unity.RerunSDK.Unity
 
         /// <summary>The enabled components of a Manager that write the pose of an object.</summary>
         internal static IEnumerable<RerunPublisherBase> PublishersOf(RerunManager manager)
+            => EnabledPublishersOf(manager).Where(publisher => publisher.PosedObject != null);
+
+        private static IEnumerable<RerunPublisherBase> EnabledPublishersOf(RerunManager manager)
         {
             var found = RerunPublisherBase.FindManager();
             return UnityEngine.Object.FindObjectsByType<RerunPublisherBase>(FindObjectsSortMode.None)
-                .Where(publisher => publisher.isActiveAndEnabled && publisher.PosedObject != null
+                .Where(publisher => publisher.isActiveAndEnabled
                     && (publisher.Manager != null ? publisher.Manager : found) == manager);
         }
 
@@ -113,7 +116,7 @@ namespace Unity.RerunSDK.Unity
             RerunTimelineSnapshot timelines)
         {
             if (session == null || takenBy == RerunOutputs.None) return;
-            session.PoseCache.Remove(entityPath, recursive, takenBy, timelines, timelines?.GetLogTick() ?? 0);
+            session.PoseCache.Remove(entityPath, recursive, takenBy, timelines, timelines?.CaptureOrder ?? 0);
         }
 
         internal void RecordPinhole(
@@ -124,7 +127,7 @@ namespace Unity.RerunSDK.Unity
             bool isStatic)
         {
             if (session == null || takenBy == RerunOutputs.None) return;
-            session.PoseCache.RecordPinhole(entityPath, takenBy, timelines, isStatic, timelines?.GetLogTick() ?? 0);
+            session.PoseCache.RecordPinhole(entityPath, takenBy, timelines, isStatic, timelines?.CaptureOrder ?? 0);
         }
 
         /// <summary>The poses that put an object to its place in the world when they are written to this entity.</summary>
@@ -166,23 +169,8 @@ namespace Unity.RerunSDK.Unity
             _publishDepth++;
             try
             {
-                PublishPosesOfCore(RerunEntityPath.ParentOf(path));
-
-                FindAutomaticPublishers();
-                _pinholes.TryGetValue(path, out var pinhole);
-                if (_automatic.TryGetValue(path, out var published)
-                    && published.Publisher != null
-                    && published.Publisher != pinhole
-                    && _inProgress.Add(published.Publisher))
-                {
-                    published.Publisher.PublishIfDue(isNeeded: NeedsPose(path));
-                }
-
-                if (pinhole != null && _inProgress.Add(pinhole))
-                {
-                    var needsPose = pinhole.PosedObject != null && NeedsPose(path);
-                    pinhole.PublishIfDue(isNeeded: needsPose || !HasPinhole(path));
-                }
+                PublishPosesOfCore(path);
+                if (_pinholes.TryGetValue(path, out var pinhole)) PublishOnceIfDue(pinhole, NeedsPinhole(path));
             }
             finally
             {
@@ -200,13 +188,16 @@ namespace Unity.RerunSDK.Unity
                 : session.PoseCache.OutputsWithConsistentPose(path, _manager.ActiveUserTimelines());
         }
 
-        private bool NeedsPose(string path) => OutputsWith(path) == RerunOutputs.None;
+        /// An output without room would only refuse the row, while the other one got it again and again.
+        private RerunOutputs OutputsWithRoom => _manager.RunningSession?.OutputsWithRoom ?? RerunOutputs.None;
 
-        private bool HasPinhole(string path)
+        private bool NeedsPose(string path) => (OutputsWithRoom & ~OutputsWith(path)) != RerunOutputs.None;
+
+        private bool NeedsPinhole(string path)
         {
             var session = _manager.RunningSession;
             return session != null
-                && session.PoseCache.HasConsistentPinhole(path, session.RunningOutputs, _manager.ActiveUserTimelines());
+                && !session.PoseCache.HasConsistentPinhole(path, OutputsWithRoom, _manager.ActiveUserTimelines());
         }
 
         /// <summary>
@@ -265,11 +256,14 @@ namespace Unity.RerunSDK.Unity
             if (path.Length == 0) return;
             PublishPosesOfCore(RerunEntityPath.ParentOf(path));
             FindAutomaticPublishers();
-            if (!_automatic.TryGetValue(path, out var published)
-                || published.Publisher == null
-                || !_inProgress.Add(published.Publisher))
-                return;
-            published.Publisher.PublishIfDue(isNeeded: NeedsPose(path));
+            if (_automatic.TryGetValue(path, out var published) && published.Publisher != null)
+                PublishOnceIfDue(published.Publisher, NeedsPose(path));
+        }
+
+        /// A component that publishes a hierarchy is asked for each part, until one of them is due.
+        private void PublishOnceIfDue(RerunPublisherBase publisher, bool isNeeded)
+        {
+            if (_inProgress.Add(publisher) && !publisher.PublishIfDue(isNeeded)) _inProgress.Remove(publisher);
         }
 
         private void FindAutomaticPublishers()
@@ -278,18 +272,17 @@ namespace Unity.RerunSDK.Unity
             _automaticFrame = Time.frameCount;
             _automatic.Clear();
             _pinholes.Clear();
-            var found = RerunPublisherBase.FindManager();
-            foreach (var publisher in UnityEngine.Object.FindObjectsByType<RerunPublisherBase>(FindObjectsSortMode.None))
+            foreach (var publisher in EnabledPublishersOf(_manager))
             {
-                if (!publisher.isActiveAndEnabled || !publisher.PublishesAutomatically) continue;
-                if ((publisher.Manager != null ? publisher.Manager : found) != _manager) continue;
+                var posed = publisher.PosedObject;
+                var pinhole = publisher as RerunPinholeCameraPublisher;
+                if (!publisher.PublishesAutomatically || (posed == null && pinhole == null)) continue;
                 var path = publisher.CanonicalEntityPath();
                 if (path == null) continue;
-                if (publisher is RerunPinholeCameraPublisher pinhole)
-                    _pinholes.TryAdd(path, pinhole);
-                if (publisher.PosedObject == null) continue;
-                if (publisher is RerunTransformPublisher transforms) AddTransforms(path, transforms, transforms.PosedObject);
-                else _automatic.TryAdd(path, new PublishedObject(publisher, publisher.PosedObject));
+                if (pinhole != null) _pinholes.TryAdd(path, pinhole);
+                if (posed == null) continue;
+                if (publisher is RerunTransformPublisher transforms) AddTransforms(path, transforms, posed);
+                else _automatic.TryAdd(path, new PublishedObject(publisher, posed));
             }
         }
 

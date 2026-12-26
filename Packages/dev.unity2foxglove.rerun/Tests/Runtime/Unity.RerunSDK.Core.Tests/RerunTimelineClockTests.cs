@@ -40,6 +40,31 @@ public sealed class RerunTimelineClockTests
     }
 
     [Fact]
+    public void AScriptCannotChangeTheOrderOfTheRows()
+    {
+        var clock = new RerunTimelineClock();
+        var first = clock.Capture();
+        clock.Set("log_tick", 100, RerunTimelineKind.Sequence);
+        var second = clock.Capture();
+        var third = clock.Capture().Clone();
+
+        Assert.Equal(new[] { 1L, 100L, 100L }, new[] { first, second, third }.Select(row => row.GetLogTick()));
+        Assert.Equal(new[] { 1L, 2L, 3L }, new[] { first, second, third }.Select(row => row.CaptureOrder));
+    }
+
+    [Fact]
+    public void ATimelineStartsOnceUntilItIsReset()
+    {
+        var clock = new RerunTimelineClock();
+        clock.Set("step", 1, RerunTimelineKind.Sequence);
+        clock.Set("step", 2, RerunTimelineKind.Sequence);
+        Assert.Equal(1, clock.Started);
+        clock.Reset("step");
+        clock.Set("step", 3, RerunTimelineKind.Sequence);
+        Assert.Equal(2, clock.Started);
+    }
+
+    [Fact]
     public void OnlyANewRecordingRestartsTheTick()
     {
         var clock = new RerunTimelineClock();

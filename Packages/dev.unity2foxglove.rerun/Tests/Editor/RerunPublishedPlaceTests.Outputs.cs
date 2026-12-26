@@ -368,7 +368,7 @@ namespace Unity.RerunSDK.Editor.Tests
                 var expected = new[] { new Vector3(25f, 1f, 2f) };
 
                 _placeRecorder.SetTimeSequence("step", 0);
-                parent.PublishOnce();
+                parent.PublishIfDue(isNeeded: false);
                 _placeRecorder.ResetTime("step");
                 MoveTheCart();
                 parent.PublishOnce();
@@ -458,6 +458,7 @@ namespace Unity.RerunSDK.Editor.Tests
 
             // Simulate a late-completing pose arriving after a newer clear.
             var clearTime = RerunTimelineSnapshot.Create(30, logTick: 3);
+            clearTime.CaptureOrder = 3;
             _placeRecorder.Poses.Remove(currentSession, "world", recursive: true, RerunOutputs.File, clearTime);
             _placeRecorder.Poses.Add(currentSession, "world/robot", newer, RerunOutputs.File, newerTime, false, 2);
             Assert.AreEqual(Pose.identity, _placeRecorder.Poses.PlacesOf("world/robot/cloud").Single().Place);

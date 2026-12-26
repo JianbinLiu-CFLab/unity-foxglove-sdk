@@ -7,6 +7,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Encoding;
 using UnityEngine;
@@ -18,6 +19,8 @@ namespace Unity.RerunSDK.Unity
         // -- Logging API --
         // Methods with isStatic can write data that belongs to no time, such as a map or a fixed sensor pose. The
         // Viewer shows it at every time and ignores rows with a time for the same component of that entity.
+
+        private int _clears;
 
         private RerunTimelineSnapshot TimelinesFor(bool isStatic)
             => isStatic ? new RerunTimelineSnapshot() : CaptureTimelines();
@@ -55,6 +58,7 @@ namespace Unity.RerunSDK.Unity
             var timelines = CaptureTimelines();
             var takenBy = session.WriteClear(entityPath, recursive, timelines, to);
             Poses.Remove(session, entityPath, recursive, takenBy, timelines);
+            Interlocked.Increment(ref _clears);
             return takenBy;
         }
         /// <summary>
@@ -80,7 +84,7 @@ namespace Unity.RerunSDK.Unity
             var rotation = RerunCoordinateConverter.ToRerunRotation(pose.rotation);
             var takenBy = session.WritePose(entityPath, position.x, position.y, position.z,
                 rotation.x, rotation.y, rotation.z, rotation.w, timelines, out var commitOrder, to: to);
-            Poses.Add(session, entityPath, pose, takenBy, timelines, isStatic, isStatic ? commitOrder : timelines.GetLogTick());
+            Poses.Add(session, entityPath, pose, takenBy, timelines, isStatic, isStatic ? commitOrder : timelines.CaptureOrder);
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.

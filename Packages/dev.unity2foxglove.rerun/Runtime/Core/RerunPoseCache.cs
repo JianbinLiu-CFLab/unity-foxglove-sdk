@@ -131,18 +131,15 @@ namespace Unity.RerunSDK.Core
             }
         }
 
-        /// <summary>Returns whether every running output has a pinhole on <paramref name="canonicalPath"/> for all active timelines.</summary>
+        /// <summary>Returns whether the latest pinhole on <paramref name="canonicalPath"/> is on all active timelines.</summary>
         internal bool HasConsistentPinhole(
-            string canonicalPath, RerunOutputs runningOutputs, IReadOnlyList<string> activeUserTimelines)
+            string canonicalPath, RerunOutputs outputs, IReadOnlyList<string> activeUserTimelines)
         {
-            if (runningOutputs == RerunOutputs.None) return true;
             lock (_gate)
             {
-                if ((runningOutputs & RerunOutputs.File) != 0
-                    && !_file.HasConsistentPinhole(canonicalPath, activeUserTimelines))
+                if ((outputs & RerunOutputs.File) != 0 && !_file.HasConsistentPinhole(canonicalPath, activeUserTimelines))
                     return false;
-                if ((runningOutputs & RerunOutputs.Live) != 0
-                    && !_live.HasConsistentPinhole(canonicalPath, activeUserTimelines))
+                if ((outputs & RerunOutputs.Live) != 0 && !_live.HasConsistentPinhole(canonicalPath, activeUserTimelines))
                     return false;
                 return true;
             }
@@ -182,7 +179,7 @@ namespace Unity.RerunSDK.Core
                 }
             }
 
-            if (runningOutputs == RerunOutputs.All && !inFile.AlmostEquals(inViewer))
+            if (runningOutputs == RerunOutputs.All && !inFile.Equals(inViewer))
                 return new[] { (RerunOutputs.File, inFile), (RerunOutputs.Live, inViewer) };
             return new[] { (RerunOutputs.All, runningOutputs == RerunOutputs.Live ? inViewer : inFile) };
         }
@@ -206,22 +203,6 @@ namespace Unity.RerunSDK.Core
                 result.Add(entry.Name);
             }
             return result;
-        }
-
-        private static bool IsClearedAt(
-            Dictionary<string, long> clearedExact,
-            Dictionary<string, long> clearedRecursive,
-            string path,
-            long order)
-        {
-            if (clearedExact.TryGetValue(path, out var exact) && exact >= order)
-                return true;
-            for (var current = path; ; current = RerunEntityPath.ParentOf(current))
-            {
-                if (clearedRecursive.TryGetValue(current, out var rec) && rec >= order)
-                    return true;
-                if (current.Length == 0) return false;
-            }
         }
 
         private static bool IsSameOrDescendant(string path, string cleared)
@@ -309,7 +290,7 @@ namespace Unity.RerunSDK.Core
                 {
                     if (!_timelinePoses.TryGetValue(activeUserTimelines[i], out var map)
                         || !map.TryGetPose(path, out var onTimeline)
-                        || !onTimeline.AlmostEquals(builtIn))
+                        || !onTimeline.Equals(builtIn))
                         return false;
                 }
                 return true;
@@ -318,11 +299,13 @@ namespace Unity.RerunSDK.Core
             internal bool HasConsistentPinhole(string path, IReadOnlyList<string> activeUserTimelines)
             {
                 if (_staticPinholes.Contains(path)) return true;
-                if (!_builtInPinholes.Has(path)) return false;
+                if (!_builtInPinholes.TryGetLatest(path, out var latest)) return false;
                 if (activeUserTimelines == null) return true;
                 for (var i = 0; i < activeUserTimelines.Count; i++)
                 {
-                    if (!_timelinePinholes.TryGetValue(activeUserTimelines[i], out var map) || !map.Has(path))
+                    if (!_timelinePinholes.TryGetValue(activeUserTimelines[i], out var map)
+                        || !map.TryGetLatest(path, out var onTimeline)
+                        || onTimeline != latest)
                         return false;
                 }
                 return true;

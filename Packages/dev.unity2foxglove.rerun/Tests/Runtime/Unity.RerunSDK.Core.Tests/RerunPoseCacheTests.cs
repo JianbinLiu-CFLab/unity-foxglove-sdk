@@ -226,6 +226,51 @@ public sealed class RerunPoseCacheTests
     }
 
     [Fact]
+    public void ALensOfAnEarlierRowIsNotTheLensOfTheLatestOne()
+    {
+        var cache = new RerunPoseCache();
+        var step = new[] { "step" };
+        cache.RecordPinhole("world/cam", RerunOutputs.File, SnapshotWith(1, ("step", 0)), isStatic: false, order: 1);
+        Assert.True(cache.HasConsistentPinhole("world/cam", RerunOutputs.File, step));
+
+        cache.RecordPinhole("world/cam", RerunOutputs.File, SnapshotWith(2), isStatic: false, order: 2);
+        Assert.False(cache.HasConsistentPinhole("world/cam", RerunOutputs.File, step));
+
+        cache.RecordPinhole("world/cam", RerunOutputs.File, SnapshotWith(3, ("step", 1)), isStatic: false, order: 3);
+        Assert.True(cache.HasConsistentPinhole("world/cam", RerunOutputs.File, step));
+    }
+
+    [Fact]
+    public void ManyClearsNeedNoMoreMemoryAndTheLatestOnesStillCount()
+    {
+        var cache = new RerunPoseCache();
+        const int clears = 5000;
+        for (var i = 1; i <= clears; i++)
+            cache.Remove("world/" + i, recursive: i % 2 == 0, RerunOutputs.File, SnapshotWith(i), order: i);
+
+        cache.Add("world/" + clears, MakeTranslation(1f), RerunOutputs.File, SnapshotWith(clears - 1), false, clears - 1);
+        cache.Add("world/" + (clears - 1), MakeTranslation(1f), RerunOutputs.File, SnapshotWith(1), false, 1);
+        Assert.Equal(RerunPose3D.Identity, cache.PlaceOn(RerunOutputs.File, "world/" + clears));
+        Assert.Equal(RerunPose3D.Identity, cache.PlaceOn(RerunOutputs.File, "world/" + (clears - 1)));
+
+        cache.Add("world/1", MakeTranslation(1f), RerunOutputs.File, SnapshotWith(1), false, 1);
+        Assert.Equal(MakeTranslation(1f), cache.PlaceOn(RerunOutputs.File, "world/1"));
+    }
+
+    [Fact]
+    public void ASmallTurnIsAnotherPose()
+    {
+        var cache = new RerunPoseCache();
+        var turned = new RerunPose3D(0f, 0f, 0f, 0f, 0.001f, 0f, 0.9999995f);
+        cache.Add("world/robot", MakeTranslation(0f), RerunOutputs.File, SnapshotWith(1, ("step", 0)), false, 1);
+        cache.Add("world/robot", turned, RerunOutputs.File, SnapshotWith(2), false, 2);
+        cache.Add("world/robot", MakeTranslation(0f), RerunOutputs.Live, SnapshotWith(3), false, 3);
+
+        Assert.Equal(RerunOutputs.None, cache.OutputsWithConsistentPose("world/robot", new[] { "step" }));
+        Assert.Equal(2, cache.ResolvePlaces("world/robot", RerunOutputs.All, Array.Empty<string>(), out _).Length);
+    }
+
+    [Fact]
     public void ConcurrentOutOfOrderPoseUpdatesConvergeToHighestCaptureOrder()
     {
         var cache = new RerunPoseCache();
@@ -236,7 +281,7 @@ public sealed class RerunPoseCacheTests
         Parallel.For(0, totalWrites, _ =>
         {
             var snap = clock.Capture(1000L);
-            var tick = snap.GetLogTick();
+            var tick = snap.CaptureOrder;
             captures.Add((tick, snap));
         });
 

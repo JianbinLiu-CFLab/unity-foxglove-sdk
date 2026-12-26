@@ -51,6 +51,9 @@ namespace Unity.RerunSDK.Unity
 
         internal string[] ActiveUserTimelines() => _timelines.ActiveUserTimelines();
 
+        /// <summary>Changes whenever poses that are already recorded may be missing, on a new timeline or after a clear.</summary>
+        internal int PoseChanges => _timelines.Started + Volatile.Read(ref _clears);
+
         /// <summary>
         /// Captures the timelines of one row. Rows logged in the same frame share their source_time.
         /// </summary>
