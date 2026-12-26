@@ -52,10 +52,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTypeIdentityContract()
         {
-            var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
-            Check(!model.Contains("RawTypeName,\r\n                Topic", StringComparison.Ordinal)
-                  && !model.Contains("RawTypeName,\n                Topic", StringComparison.Ordinal),
-                "115F-A3: ToTopicMember uses emission type, not raw observed type");
+            // 115F-A3 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         private static void VerifyReaderAndRoundTripCoverage()
@@ -240,11 +237,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(Count(compactGenerator, "FoxRunRoslynGenerationModelLowerer.Lower(") == 1,
                 "115F-D1: Roslyn source generator lowers once for descriptor and source emission");
 
-            var emitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs");
-            Check(!emitter.Contains("public static string EmitClass(string ns, string className, IReadOnlyList<TopicMember> members)", StringComparison.Ordinal),
-                "115F-D3: legacy TopicMember emitter overload is not public production API");
-            Check(!emitter.Contains("RawObservedTypeName", StringComparison.Ordinal),
-                "115F-D4: emitter does not consume raw observed type names");
+            // 115F-D3 and 115F-D4 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
 
             var buildTime = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
             Check(Count(buildTime, "FoxRunReflectionGenerationModelLowerer.Lower") <= 1,

@@ -33,25 +33,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyProbePublisher()
         {
-            var source = ReadRepoText("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbePublisher.cs");
-            Check(!source.Contains("AsyncGPUReadback.WaitAllRequests()", StringComparison.Ordinal),
-                "134-25A-1: experimental OpenH264 probe does not wait for global GPU readback requests");
-            Check(!source.Contains("_cleanupWhenReadbacksDrain", StringComparison.Ordinal),
-                "134-25A-3: experimental OpenH264 probe cleans up capture resources without readback-drain waits");
-            Check(!source.Contains("new byte[width * height * 3 / 2]", StringComparison.Ordinal),
-                "134-25A-5: experimental OpenH264 probe computes checked frame size before allocation");
-            Check(!source.Contains("EnsureCaptureResources();", StringComparison.Ordinal),
-                "134-25A-6: experimental OpenH264 probe validates dimensions before creating capture resources");
-            Check(!source.Contains("ComputeY(", StringComparison.Ordinal)
-                  && !source.Contains("GetVerticallyFlippedRgbIndex", StringComparison.Ordinal),
-                "134-25A-7: experimental OpenH264 probe delegates RGB24-to-I420 conversion to the shared SDK converter");
+            // 134-25A-1, A-3, A-5, A-6, and A-7 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void VerifyProbeSidecarOptions()
         {
-            var source = ReadRepoText("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecar.cs");
-            Check(!source.Contains("Width * Height * 3 / 2", StringComparison.Ordinal),
-                "134-25B-4: experimental OpenH264 sidecar no longer exposes unchecked int frame-size math");
+            // 134-25B-4 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

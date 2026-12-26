@@ -48,59 +48,32 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase109ContextUsesRequestedNodeName()
         {
-            var source = ReadRepoFile(ManualContextPath);
-
-            Check(!source.Contains("_ros2Unity.CreateNode(\"unity2foxglove_phase109\")", StringComparison.Ordinal),
-                "134-24-A4: Phase109 manual facade no longer hard-codes the native node name");
+            // 134-24-A4 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void VerifyPhase109EndpointCreationIsIdempotent()
         {
-            var source = ReadRepoFile(Phase109SmokePath);
-
-            Check(!source.Contains("_previousRunInBackground", StringComparison.Ordinal),
-                "134-24-B4: Phase109 smoke restores runInBackground without clobbering newer owners");
+            // 134-24-B4 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void VerifyPhase110BatchAvoidsSmokePrivateFields()
         {
-            var batch = ReadRepoFile(Phase110BatchPath);
-
-            Check(!batch.Contains("GetPrivateField", StringComparison.Ordinal)
-                  && !batch.Contains("SetPrivateField", StringComparison.Ordinal),
-                "134-24-C5: Phase110 batch no longer reflects smoke private fields");
+            // 134-24-C5 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void VerifyPhase125FixtureNamesAreUtcUnique()
         {
-            var source = ReadRepoFile(Phase125ManualPath);
-
-            Check(!source.Contains("DateTime.Now.ToString(\"yyyyMMdd_HHmmss\")", StringComparison.Ordinal),
-                "134-24-D2: Phase125 manual fixtures avoid local-time second-resolution filenames");
+            // 134-24-D2 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void VerifyPhase127ReceiveCountersAreSynchronized()
         {
-            var source = ReadRepoFile(Phase127SmokePath);
-
-            Check(!source.Contains("_previousRunInBackground", StringComparison.Ordinal),
-                "134-24-E5: Phase127 manual acceptance restores runInBackground without clobbering newer owners");
+            // 134-24-E5 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void VerifyFullDemoUsesManagerFacadeAndBoundedLogging()
         {
-            var source = ReadRepoFile(FullDemoSetupPath);
-
-            Check(!source.Contains("_resetSvcId", StringComparison.Ordinal)
-                  && !source.Contains("RegisterService(new Unity.FoxgloveSDK.Protocol.ServiceDescriptor", StringComparison.Ordinal),
-                "134-24-F4: Full Demo reset service uses declarative FoxService registration");
-            Check(!source.Contains("Encoding.UTF8.GetString(payload)", StringComparison.Ordinal),
-                "134-24-F6: Full Demo avoids unbounded raw UTF-8 payload logging");
-            Check(!source.Contains("catch { }", StringComparison.Ordinal),
-                "134-24-F7: Full Demo reports invalid scale values instead of swallowing them");
-            Check(!source.Contains("FindGameObjectWithTag(\"Player\")", StringComparison.Ordinal)
-                  && !source.Contains("Player-tagged fallback object", StringComparison.Ordinal),
-                "134-24-F8: Full Demo stays inside its explicit Cube/name lookup boundary");
+            // 134-24-F4, F6, F7, and F8 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static string ReadRepoFile(string relativePath)

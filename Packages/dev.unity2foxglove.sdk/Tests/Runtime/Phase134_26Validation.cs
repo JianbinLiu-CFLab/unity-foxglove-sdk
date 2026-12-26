@@ -38,30 +38,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyContextStatusReads()
         {
-            var context = ReadRepoText(ContextPath);
-            var parsed = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(
-                context,
-                Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default.WithPreprocessorSymbols(
-                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN")).GetRoot();
-            var statusBlocks = System.Linq.Enumerable.ToList(
-                System.Linq.Enumerable.Select(
-                    new[] { "IsAvailable", "Status", "StatusMessage" },
-                    name => System.Linq.Enumerable.FirstOrDefault(
-                        System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.PropertyDeclarationSyntax>(parsed.DescendantNodes()),
-                        p => p.Identifier.ValueText == name)?.ToFullString() ?? string.Empty));
-            var statusBlock = string.Join("\n", statusBlocks);
-            Check(System.Linq.Enumerable.All(statusBlocks, block => block.Length > 0)
-                  && !statusBlock.Contains("TryEnsureReady()", StringComparison.Ordinal)
-                  && !statusBlock.Contains("AddComponent<ROS2UnityComponent>()", StringComparison.Ordinal),
-                "134-26C-1: Phase110 context status reads do not initialize runtime");
+            // 134-26C-1 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void VerifyPhase128SetupGuard()
         {
-            var source = ReadRepoText(Phase128SmokePath);
-            Check(source.Length > 0
-                  && !source.Contains("runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal),
-                "134-26D-3: Phase128 package-runtime diagnostic classification avoids hardcoded distro paths");
+            // 134-26D-3 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)
