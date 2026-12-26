@@ -10196,7 +10196,7 @@
       "validation_flag": "<unit>",
       "class": "HARNESS",
       "base_signature": "e6903ef0165d38054d1d1becc058cdec0848838b8da9fcc18838facd60c19cc7",
-      "head_signature": "41711d6524a5813cdbac2bf884e0fdce4171d85d5943f0f7ccdea001b7c83e18",
+      "head_signature": "35f8cdd6d9b36e11d32c266c30167efa741663bb5c8b9f9bdaa4e3b2f7574e1f",
       "reason": "Update harness signature for RemoteTimelineOptimizationTests.cs after retiring 3 Class C checks in Plan 230-P49.",
       "replacement": "HarnessToolingEditorAndLongUptimeContractsTests"
     },
@@ -15617,7 +15617,7 @@
       "validation_flag": "TokenizeTypeScript",
       "class": "HELPER",
       "base_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "head_signature": "ea97b94f2c153f0278a203372b227b8e2c14109de3a3b9b5de66d4b137d88f0d",
+      "head_signature": "f0f841981da236ae8d7576d5da37cc16729860aff22a56113c13b32b11e1cfb3",
       "reason": "Add TypeScript lexical tokenizer TokenizeTypeScript in RemoteTimelineOptimizationTests.cs replacing raw FindOrdinal/FindChar scanning in Plan 230-P49.",
       "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
     }
