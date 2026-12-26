@@ -30,6 +30,17 @@ for i in range(6):
     if i == 4:
         rec.log('world/points', rr.Clear(recursive=True))
 rec.log('world/cam', rr.EncodedImage(contents=bytes(range(16)), media_type='image/png'))
+
+# Rows that change only one of two components.
+sparse = {'rerun:kind': 'data', 'rerun:entity_path': '/world/sparse'}
+text = {**sparse, 'rerun:archetype': 'rerun.archetypes.TextLog', 'rerun:component': 'TextLog:text', 'rerun:component_type': 'rerun.components.Text'}
+level = {**text, 'rerun:component': 'TextLog:level', 'rerun:component_type': 'rerun.components.TextLogLevel'}
+rec.send_record_batch(pa.record_batch(
+    [pa.array([20, 21, 22, 23]), pa.array([['a'], None, ['c'], None]), pa.array([None, ['INFO'], None, None], pa.list_(pa.string()))],
+    schema=pa.schema([
+        pa.field('frame', pa.int64(), metadata={'rerun:kind': 'index', 'rerun:index_name': 'frame'}),
+        pa.field('TextLog:text', pa.list_(pa.string()), metadata=text),
+        pa.field('TextLog:level', pa.list_(pa.string()), metadata=level)])))
 rec.flush()
 rec.disconnect()
 

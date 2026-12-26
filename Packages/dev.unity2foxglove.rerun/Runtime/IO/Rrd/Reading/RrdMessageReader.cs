@@ -249,7 +249,7 @@ namespace Unity.RerunSDK.IO.Rrd
                     case "index":
                         timelines.Add(TimesOf(column.MetadataOf("rerun:index_name") ?? column.Name, column.Values!));
                         break;
-                    case "data" when column.Values == null:
+                    case "data" when !(column.Values is ListArray):
                         unsupported.Add(column.Name);
                         break;
                     case "data":
@@ -260,7 +260,8 @@ namespace Unity.RerunSDK.IO.Rrd
             }
             return new RrdChunk(message.StoreId.RecordingId, message.StoreId.ApplicationId?.Id ?? string.Empty,
                 PathOf(path), new RerunTuid(message.ChunkId.TimeNs, message.ChunkId.Inc), timelines.Count == 0,
-                rowIds ?? throw new InvalidDataException("The chunk has no row IDs."), timelines, columns, unsupported);
+                rowIds ?? throw new InvalidDataException("The chunk has no row IDs."), timelines, columns, unsupported,
+                message.Compression == Compression.Lz4 ? (long)message.UncompressedSize : message.Payload.Length);
         }
 
         /// <summary>The spelling of the official library, because this package writes a path as it was given.</summary>
@@ -277,15 +278,17 @@ namespace Unity.RerunSDK.IO.Rrd
             return tuids;
         }
 
+        internal static RerunTimelineKind KindOf(string timeline, IArrowArray values) => values.Data.DataType switch
+        {
+            Int64Type _ => RerunTimelineKind.Sequence,
+            TimestampType type when type.Unit == TimeUnit.Nanosecond => RerunTimelineKind.TimestampNs,
+            DurationType type when type.Unit == TimeUnit.Nanosecond => RerunTimelineKind.DurationNs,
+            var type => throw new InvalidDataException($"Timeline {timeline} has the type {type.Name}.")
+        };
+
         private static RrdTimeColumn TimesOf(string name, IArrowArray values)
         {
-            var kind = values.Data.DataType switch
-            {
-                Int64Type _ => RerunTimelineKind.Sequence,
-                TimestampType type when type.Unit == TimeUnit.Nanosecond => RerunTimelineKind.TimestampNs,
-                DurationType type when type.Unit == TimeUnit.Nanosecond => RerunTimelineKind.DurationNs,
-                var type => throw new InvalidDataException($"Timeline {name} has the type {type.Name}.")
-            };
+            var kind = KindOf(name, values);
             if (values.NullCount != 0) throw new InvalidDataException($"Timeline {name} has rows without a time.");
             return new RrdTimeColumn(name, kind, ((PrimitiveArray<long>)values).Values.ToArray());
         }

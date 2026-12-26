@@ -56,6 +56,23 @@ public class RrdForgedFileTests
         Assert.Equal(new[] { "/a", "/b", "/c" }, reader.Chunks.Select(chunk => reader.Read(chunk).EntityPath));
     }
 
+    [Fact]
+    public void IndexColumnsNeedATimeline()
+    {
+        var newFile = WithIndex(ThreeScalars(), index =>
+        {
+            var table = index.Manifests[0].Data.Payload.ToByteArray();
+            for (var place = table.AsSpan().IndexOf("rerun:index\0"u8); place >= 0; place = table.AsSpan().IndexOf("rerun:index\0"u8))
+                table[place] = (byte)'R';
+            index.Manifests[0].Data.Payload = ByteString.CopyFrom(table);
+        });
+
+        using var reader = RrdIndexedReader.Open(new MemoryStream(newFile));
+        Assert.False(reader.HasIndex);
+        Assert.Contains("damaged", Assert.Single(reader.Warnings));
+        Assert.All(reader.Chunks, chunk => Assert.NotNull(Assert.Single(chunk.Columns).TimesOn("frame")));
+    }
+
     [Theory]
     [InlineData(10)]
     [InlineData(2000)]
@@ -229,15 +246,20 @@ public class RrdForgedFileTests
         Assert.Contains("another chunk", error.Message);
     }
 
-    /// <summary>Replaces the lists of chunks in the index. Its checksum fits again.</summary>
-    private static byte[] WithLists(byte[] file, Func<List<RrdManifest>, IEnumerable<RrdManifest>> change)
+    private static byte[] WithLists(byte[] file, Func<List<RrdManifest>, IEnumerable<RrdManifest>> change) => WithIndex(file, index =>
+    {
+        var changed = change(index.Manifests.ToList()).ToList();
+        index.Manifests.Clear();
+        index.Manifests.AddRange(changed);
+    });
+
+    /// <summary>Changes the index and corrects its size and checksum.</summary>
+    private static byte[] WithIndex(byte[] file, Action<RrdFooter> change)
     {
         var entry = file.AsSpan(IndexEntryOf(file), RrdFileIndex.EntrySize);
         var (offset, size) = ((int)BinaryPrimitives.ReadInt64LittleEndian(entry), (int)BinaryPrimitives.ReadInt64LittleEndian(entry[8..]));
         var index = RrdFooter.Parser.ParseFrom(file, offset, size);
-        var changed = change(index.Manifests.ToList()).ToList();
-        index.Manifests.Clear();
-        index.Manifests.AddRange(changed);
+        change(index);
 
         var content = index.ToByteArray();
         var newEntry = new byte[RrdFileIndex.EntrySize];

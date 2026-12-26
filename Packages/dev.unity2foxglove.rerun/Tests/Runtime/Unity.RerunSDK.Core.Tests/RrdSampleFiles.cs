@@ -87,7 +87,7 @@ internal static class RrdSampleFiles
     internal static string TextOf(IArrowArray values)
         => "[" + string.Join(",", Enumerable.Range(0, values.Length).Select(i => ItemText(values, i))) + "]";
 
-    private static string ItemText(IArrowArray values, int index)
+    internal static string ItemText(IArrowArray values, int index)
     {
         if (values.IsNull(index)) return "null";
         var invariant = CultureInfo.InvariantCulture;

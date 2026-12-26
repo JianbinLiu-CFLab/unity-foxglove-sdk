@@ -33,6 +33,8 @@ namespace Unity.RerunSDK.IO.Rrd
 
         internal IReadOnlyList<string> Warnings { get; }
 
+        internal RrdReadOptions Options => _messages.Options;
+
         /// <summary>False if the chunks were listed by reading the whole file.</summary>
         internal bool HasIndex { get; }
 
@@ -89,7 +91,7 @@ namespace Unity.RerunSDK.IO.Rrd
             var reader = new RrdStreamingReader(messages);
             var chunks = new List<RrdChunkEntry>();
             while (reader.TryRead(out var chunk, out var place))
-                chunks.Add(new RrdChunkEntry(chunk.EntityPath, chunk.ChunkId, chunk.IsStatic, chunk.RowCount, place.Offset, place.Size));
+                chunks.Add(RrdChunkEntry.Of(chunk, place.Offset, place.Size));
             warnings.AddRange(reader.Warnings);
             return chunks;
         }

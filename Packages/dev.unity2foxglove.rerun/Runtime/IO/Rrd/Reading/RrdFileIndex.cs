@@ -14,32 +14,12 @@ using Apache.Arrow;
 using Apache.Arrow.Arrays;
 using Rerun.Common.V1Alpha1;
 using Rerun.LogMsg.V1Alpha1;
+using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Encoding;
 using Unity.RerunSDK.Util;
 
 namespace Unity.RerunSDK.IO.Rrd
 {
-    /// <summary>Where a chunk is and what the index says about it.</summary>
-    internal sealed class RrdChunkEntry
-    {
-        internal RrdChunkEntry(string entityPath, RerunTuid chunkId, bool isStatic, long rowCount, long offset, long size)
-        {
-            EntityPath = entityPath;
-            ChunkId = chunkId;
-            IsStatic = isStatic;
-            RowCount = rowCount;
-            Offset = offset;
-            Size = size;
-        }
-
-        internal string EntityPath { get; }
-        internal RerunTuid ChunkId { get; }
-        internal bool IsStatic { get; }
-        internal long RowCount { get; }
-        internal long Offset { get; }
-        internal long Size { get; }
-    }
-
     internal static class RrdFileIndex
     {
         /// <summary>Offset, size and checksum of one index.</summary>
@@ -138,7 +118,7 @@ namespace Unity.RerunSDK.IO.Rrd
         private static RrdChunkEntry WithPathOfChunk(RrdMessageReader file, RrdChunkEntry listed)
             => listed.EntityPath.Contains(@"\\u\{")
                 ? new RrdChunkEntry(file.DecodeChunk(file.ReadArrowMessage(listed.Offset, listed.Size), listed.Offset).EntityPath,
-                    listed.ChunkId, listed.IsStatic, listed.RowCount, listed.Offset, listed.Size)
+                    listed.ChunkId, listed.IsStatic, listed.RowCount, listed.Offset, listed.Size, listed.Columns)
                 : listed;
 
         private static void SkipOtherMessages(RrdMessageReader file, long position, long end)
@@ -168,11 +148,56 @@ namespace Unity.RerunSDK.IO.Rrd
                 var rows = table.Column<UInt64Array>("chunk_num_rows");
                 var offsets = table.Column<UInt64Array>("chunk_byte_offset");
                 var sizes = table.Column<UInt64Array>("chunk_byte_size");
+                var components = IndexedComponent.AllOf(table);
                 return Enumerable.Range(0, table.RowCount).Select(i => new RrdChunkEntry(
                     RrdMessageReader.PathOf(paths.GetString(i)), ids[i],
                     isStatic.GetValue(i)!.Value, checked((long)rows.GetValue(i)!.Value),
-                    checked((long)offsets.GetValue(i)!.Value), checked((long)sizes.GetValue(i)!.Value))).ToList();
+                    checked((long)offsets.GetValue(i)!.Value), checked((long)sizes.GetValue(i)!.Value),
+                    components.Select(component => component.EntryAt(i, checked((long)rows.GetValue(i)!.Value)))
+                        .Where(entry => entry != null).Select(entry => entry!).ToArray())).ToList();
             });
+        }
+
+        /// <summary>The columns of the index about one component. Every row of the index is one chunk.</summary>
+        private sealed class IndexedComponent
+        {
+            private readonly RrdArrowColumn _names;
+            private readonly BooleanArray? _isStatic;
+            private readonly List<(string Name, RerunTimelineKind Kind, PrimitiveArray<long> First, PrimitiveArray<long> Last, UInt64Array Rows)>
+                _timelines = new List<(string, RerunTimelineKind, PrimitiveArray<long>, PrimitiveArray<long>, UInt64Array)>();
+
+            private IndexedComponent(IEnumerable<RrdArrowColumn> columns)
+            {
+                foreach (var timeline in columns.GroupBy(column => column.MetadataOf("rerun:index")))
+                {
+                    // The names end with :start, :end, :num_rows or :has_static_data.
+                    var parts = timeline.ToDictionary(column => column.Name.Substring(column.Name.LastIndexOf(':') + 1));
+                    if (timeline.Key == null) throw new InvalidDataException("A column of the index has no timeline.");
+                    if (timeline.Key == "rerun:static") _isStatic = (BooleanArray)parts["has_static_data"].Values!;
+                    else
+                        _timelines.Add((timeline.Key, RrdMessageReader.KindOf(timeline.Key, parts["start"].Values!),
+                            (PrimitiveArray<long>)parts["start"].Values!, (PrimitiveArray<long>)parts["end"].Values!,
+                            (UInt64Array)parts["num_rows"].Values!));
+                }
+                _names = columns.First();
+            }
+
+            internal static List<IndexedComponent> AllOf(RrdArrowTable table)
+                => table.Columns.Where(column => column.MetadataOf("rerun:component") != null)
+                    .GroupBy(column => column.MetadataOf("rerun:component")).Select(columns => new IndexedComponent(columns)).ToList();
+
+            /// <summary>Returns null if the chunk has no value of this component.</summary>
+            internal RrdColumnEntry? EntryAt(int chunk, long rowsOfChunk)
+            {
+                var isStatic = _isStatic?.GetValue(chunk) == true;
+                var times = _timelines.Where(timeline => !isStatic && timeline.Rows.GetValue(chunk) > 0).ToList();
+                if (!isStatic && times.Count == 0) return null;
+                return new RrdColumnEntry(_names.MetadataOf("rerun:component")!, _names.MetadataOf("rerun:archetype"),
+                    _names.MetadataOf("rerun:component_type"), isStatic,
+                    isStatic ? rowsOfChunk : checked((long)times[0].Rows.GetValue(chunk)!.Value),
+                    times.Select(timeline => new RrdTimeRange(timeline.Name, timeline.Kind,
+                        timeline.First.GetValue(chunk)!.Value, timeline.Last.GetValue(chunk)!.Value)).ToArray());
+            }
         }
     }
 }
