@@ -487,12 +487,12 @@ jobs:
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
             "base_revision": "e6c03f8f662d7d0a4df0275a78a57a5ef29934d3",
-            "checker_sha256": "30a1a389f67b106e9357e5949cde26cf8bd0e63ab148b6d4948ffe24d7537300",
+            "checker_sha256": "b420404b87247a4caa239943aaed35a09e73e996f9fb26997fa9d2b91d00d4e3",
             "base_inventory_sha256": "f4b9c2be3c7049098464d92e2a658b09d9a19f8db8c228b742f5b975bae170b3",
             "current_inventory_sha256": "f4b9c2be3c7049098464d92e2a658b09d9a19f8db8c228b742f5b975bae170b3",
             "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "scope": "versioned-parser-maintenance",
-            "reason": "Reviewed parser maintenance (Plan 233A): extend behavior_tests ratchet contract to Class A and B, support dynamic zero-row HARNESS_BLOB transitions, and generalize approved runtime retirement across multi-line Ci/Local registry entries, csproj Compile elements, and Decomposed companions without changing parser inventory rows."
+            "reason": "Reviewed parser maintenance (Plan 233A): freeze finite-state trusted-base contract (A/B/C REPLACE, dynamic ZERO_ROW HARNESS_BLOB, explicit RETIRE and helper removal, explicit RENAME with exact Registry/project SHA-256 evidence) and fail closed without heuristic rename exemptions or parser inventory changes."
           }
           MIGRATION_APPROVAL
           elif [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
