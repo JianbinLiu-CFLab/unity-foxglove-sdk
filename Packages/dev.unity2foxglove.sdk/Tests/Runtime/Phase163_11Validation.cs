@@ -94,28 +94,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SourceShapeGuards()
         {
-            var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs");
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
-            var replay = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-
-            Check(server.Contains("ContinueWith(_ => DisposeStopSource(), TaskScheduler.Default", StringComparison.Ordinal)
-                  && server.Contains("private void DisposeStopSource()", StringComparison.Ordinal),
-                "163-11E-2: remote HTTP dispose defers CTS disposal until loop completion when needed");
-            Check(registry.Contains("BuiltInFactories = CreateBuiltInFactoriesLazy()", StringComparison.Ordinal)
-                  && registry.Contains("GetBuiltInFactories()", StringComparison.Ordinal),
-                "163-11E-3: decoder registry refreshes built-in factories on Unity runtime reload");
-            Check(replay.Contains("Instances are not thread-safe", StringComparison.Ordinal)
-                  && replay.Contains("pathological files with very large same-timestamp groups", StringComparison.Ordinal),
-                "163-11E-4: replay engine documents single-thread and soft-cap contracts");
+            // 163-11E-2..4 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 163-11F-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("Phase163_11Validation.cs", StringComparison.Ordinal),
-                "163-11F-1: runtime test project compiles Phase163_11Validation");
             Check(registry.Contains("--phase163-11", StringComparison.Ordinal)
                   && registry.Contains("Phase163_11Validation.Validate", StringComparison.Ordinal),
                 "163-11F-2: validation registry exposes --phase163-11");

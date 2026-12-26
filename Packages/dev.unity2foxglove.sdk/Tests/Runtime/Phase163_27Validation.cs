@@ -45,8 +45,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void RuntimeSelectorInspectorAvoidsFalseSelectionAndExtraManifestReads()
         {
             var inspector = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs");
-            var drawRestartStatus = ExtractMethod(inspector, "DrawRestartStatus");
-            var switchAndResolve = ExtractMethod(inspector, "SwitchAndResolve");
+            var drawRestartStatus = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
+                inspector, "private static void DrawRestartStatus", "UNITY_EDITOR");
+            var switchAndResolve = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
+                inspector, "private static void SwitchAndResolve", "UNITY_EDITOR");
 
             Check(drawRestartStatus.Length > 0 && !drawRestartStatus.Contains("GetStatus(projectDirectory)", StringComparison.Ordinal),
                 "163-27C-2: restart status reuses the Inspector status snapshot instead of rereading manifest.json");
@@ -78,48 +80,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.Contains("--phase163-27", StringComparison.Ordinal)
                   && registry.Contains("Phase163_27Validation.Validate", StringComparison.Ordinal),
                 "163-27G-2: validation registry exposes --phase163-27");
-        }
-
-        private static string ExtractMethod(string source, string methodName)
-        {
-            var signature = source.IndexOf("private static", StringComparison.Ordinal);
-            while (signature >= 0)
-            {
-                var nameIndex = source.IndexOf(methodName, signature, StringComparison.Ordinal);
-                if (nameIndex >= 0)
-                {
-                    var openParen = source.IndexOf('(', nameIndex);
-                    var nextBrace = source.IndexOf('{', signature);
-                    if (openParen >= 0 && nextBrace >= 0 && openParen < nextBrace)
-                        break;
-                }
-
-                signature = source.IndexOf("private static", signature + 1, StringComparison.Ordinal);
-            }
-
-            if (signature < 0)
-                signature = source.IndexOf("public static", StringComparison.Ordinal);
-            if (signature < 0)
-                return string.Empty;
-
-            var bodyStart = source.IndexOf('{', signature);
-            if (bodyStart < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = bodyStart; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(bodyStart, i - bodyStart + 1);
-                }
-            }
-
-            return source.Substring(bodyStart);
         }
 
         private static string ReadRepoText(string relativePath)

@@ -32,10 +32,7 @@ namespace Unity.FoxgloveSDK.Tests
             PlaybackRequestDecoderRejectsOversizedUintBeforeCast();
             FixedRateSchedulerUsesExactRateChangeDetection();
             TimeUtilNeverFallsBackToZeroAfterInitialization();
-            RuntimeReplaySuppressionIsDiagnosed();
-            OptionalProtobufSchemaShapeFailuresAreDiagnosed();
             TickCoordinatorSceneSnapshotHasNoUnusedWallClockParameter();
-            Ros2ClockDisposeGuardIsConsistentAcrossRuntimePackages();
             CameraPublishOrderDocumentsEqualTimestampDrop();
             PhaseRegistryWiresPhase163_6();
 
@@ -133,66 +130,39 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!BinaryEncoding.TryDecodePlaybackControlRequest(frame, out _, out _, out _, out _, out var requestId)
                   && requestId == null,
                 "163-6D-1: playback request decoder rejects oversized uint request ids before casting");
-
-            var binaryEncoding = Read("Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs");
-            var cappedLengthGuardIndex = binaryEncoding.IndexOf(
-                "if (idLen > MaxPlaybackRequestIdBytes) return false;",
-                StringComparison.Ordinal);
-            var lengthCastIndex = binaryEncoding.IndexOf("var idLenInt = (int)idLen;", StringComparison.Ordinal);
-            Check(binaryEncoding.Contains("if (idLen > int.MaxValue) return false;", StringComparison.Ordinal)
-                  && cappedLengthGuardIndex >= 0
-                  && cappedLengthGuardIndex < lengthCastIndex,
-                "163-6D-2: playback request id cap is checked before the uint-to-int cast");
+            // 163-6D-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
         }
 
         private static void FixedRateSchedulerUsesExactRateChangeDetection()
         {
             var scheduler = Read("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/FixedRatePublishScheduler.cs");
-            Check(!scheduler.Contains("float.Epsilon", StringComparison.Ordinal)
-                  && scheduler.Contains("state.LastRateHz != rateHz", StringComparison.Ordinal),
-                "163-6E: fixed-rate scheduler uses exact configured-rate change detection");
+            // Positive check in 163-6E migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!scheduler.Contains("float.Epsilon", StringComparison.Ordinal),
+                "163-6E: fixed-rate scheduler avoids float.Epsilon rate comparison");
         }
 
         private static void TimeUtilNeverFallsBackToZeroAfterInitialization()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs");
-            Check(source.Contains("private static long LastUnixNs;", StringComparison.Ordinal)
-                  && source.Contains("Interlocked.CompareExchange(ref LastUnixNs", StringComparison.Ordinal)
-                  && !source.Contains("return result > 0 ? (ulong)result : 0UL;", StringComparison.Ordinal),
+            // Positive checks in 163-6F migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!source.Contains("return result > 0 ? (ulong)result : 0UL;", StringComparison.Ordinal),
                 "163-6F: FoxgloveTimeUtil clamps to the last process timestamp instead of zero");
             Check(FoxgloveTimeUtil.NowUnixTimeNs() > 0UL,
                 "163-6F-2: FoxgloveTimeUtil returns a positive initialized timestamp");
         }
 
-        private static void RuntimeReplaySuppressionIsDiagnosed()
-        {
-            // 163-6G is covered behaviorally by ManagedWebSocketAndRuntimeContractTests.
-        }
-
-        private static void OptionalProtobufSchemaShapeFailuresAreDiagnosed()
-        {
-            // 163-6H is covered by VideoSidecarPipelineAndSmokeLoaderContractTests.OptionalProtobufSchemaShapeDiagnosisAndRos2ClockAtomicDisposeContracts.
-        }
-
         private static void TickCoordinatorSceneSnapshotHasNoUnusedWallClockParameter()
         {
             var coordinator = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs");
-            Check(coordinator.Contains("TryConsumeReplaySceneSnapshot(out var sceneSnapshotTimeNs)", StringComparison.Ordinal)
-                  && coordinator.Contains("private bool TryConsumeReplaySceneSnapshot(out ulong timeNs)", StringComparison.Ordinal)
-                  && !coordinator.Contains("TryConsumeReplaySceneSnapshot(out ulong timeNs, IFoxgloveClock wallClock)", StringComparison.Ordinal),
+            // Positive checks in 163-6I migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!coordinator.Contains("TryConsumeReplaySceneSnapshot(out ulong timeNs, IFoxgloveClock wallClock)", StringComparison.Ordinal),
                 "163-6I: replay scene snapshot consumption no longer carries an unused wall-clock parameter");
-        }
-
-        private static void Ros2ClockDisposeGuardIsConsistentAcrossRuntimePackages()
-        {
-            // 163-6J is covered across humble/jazzy/lyrical by VideoSidecarPipelineAndSmokeLoaderContractTests.OptionalProtobufSchemaShapeDiagnosisAndRos2ClockAtomicDisposeContracts.
         }
 
         private static void CameraPublishOrderDocumentsEqualTimestampDrop()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/CameraJpegPublishOrderPolicy.cs");
-            Check(!CameraJpegPublishOrderPolicy.ShouldPublish(100UL, 100UL)
-                  && source.Contains("Equal timestamps are treated", StringComparison.Ordinal),
+            // Doc-comment check in 163-6K migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!CameraJpegPublishOrderPolicy.ShouldPublish(100UL, 100UL),
                 "163-6K: equal camera capture timestamps remain an intentional duplicate/stale drop");
         }
 

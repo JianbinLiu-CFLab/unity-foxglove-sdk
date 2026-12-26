@@ -23,6 +23,7 @@ namespace Unity.RerunSDK.Editor
     {
         // Shared by all Inspectors, so that selecting another object does not lose a running start.
         private static Task<string> _openingViewer;
+        private static UnityEngine.Object _openedFor;
         private static readonly CancellationTokenSource BeforeReload = new CancellationTokenSource();
 
         static RerunManagerEditor()
@@ -57,7 +58,9 @@ namespace Unity.RerunSDK.Editor
             EditorGUILayout.Space();
             RerunInspectorGui.DrawManagerPreflight(serializedObject, manager);
             DrawSections(manager);
-            serializedObject.ApplyModifiedProperties();
+            // The answer of the Viewer belongs to the settings that were used to open it.
+            if (serializedObject.ApplyModifiedProperties() && !IsOpeningViewer)
+                _openedFor = null;
         }
 
         private void ReadStatus(RerunManager manager)
@@ -65,7 +68,7 @@ namespace Unity.RerunSDK.Editor
             _status = RerunManagerStatus.From(manager, serializedObject);
             _openingShown = IsOpeningViewer;
             _note = !_status.CanOpenViewer ? _status.ViewerHint
-                : _openingViewer != null && _openingViewer.Status == TaskStatus.RanToCompletion
+                : _openedFor == manager && _openingViewer.Status == TaskStatus.RanToCompletion
                     ? _openingViewer.Result
                     : string.Empty;
         }
@@ -80,7 +83,7 @@ namespace Unity.RerunSDK.Editor
                 EditorGUILayout.LabelField("Live", status.Live);
                 if (status.File.Length > 0)
                     EditorGUILayout.LabelField(
-                        new GUIContent("File"), new GUIContent(Path.GetFileName(status.File), status.File));
+                        new GUIContent("File"), new GUIContent(status.FileName, status.File));
                 if (status.Problem.Length > 0)
                     EditorGUILayout.HelpBox(status.Problem, MessageType.Error);
 
@@ -121,6 +124,7 @@ namespace Unity.RerunSDK.Editor
         {
             serializedObject.ApplyModifiedProperties();
             _openingViewer = OpenViewerAsync(manager.CreateViewerRequest(openedByUser: true), BeforeReload.Token);
+            _openedFor = manager;
         }
 
         /// <summary>

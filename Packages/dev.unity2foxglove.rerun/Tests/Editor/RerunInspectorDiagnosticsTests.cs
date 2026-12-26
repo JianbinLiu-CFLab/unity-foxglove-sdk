@@ -209,6 +209,7 @@ namespace Unity.RerunSDK.Editor.Tests
             new GameObject("Control").AddComponent<RerunInteractiveControlBridge>();
 
             var serialized = new SerializedObject(manager);
+            serialized.FindProperty("_outputMode").intValue = (int)RerunOutputMode.FileAndLive;
             serialized.FindProperty("_viewerExecutablePath").stringValue = "Z:/definitely/missing/rerun.exe";
             serialized.FindProperty("_connectTimeoutMs").intValue = 0;
             serialized.FindProperty("_maxLiveQueueBytes").longValue = 1024;

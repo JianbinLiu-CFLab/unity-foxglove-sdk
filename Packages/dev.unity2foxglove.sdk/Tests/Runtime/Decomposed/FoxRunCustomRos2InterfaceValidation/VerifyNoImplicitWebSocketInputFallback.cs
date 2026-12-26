@@ -43,22 +43,8 @@ namespace Unity.FoxgloveSDK.Tests
             string r2fuDiagnostics,
             string r2fuUnshippedLedger)
         {
-            var expectedIds = new[]
-            {
-                "FOXR2F008",
-                "FOXR2F009",
-                "FOXR2F010",
-                "FOXR2F011",
-                "FOXR2F012",
-                "FOXR2F013",
-            };
-            Check(expectedIds.All(id =>
-                      r2fuDiagnostics.Contains("\"" + id + "\"", StringComparison.Ordinal))
-                  && expectedIds.All(id =>
-                      r2fuUnshippedLedger.Contains(
-                          id + " | FoxRun.R2FU |",
-                          StringComparison.Ordinal))
-                  && !r2fuUnshippedLedger.Contains("FOXRUN", StringComparison.Ordinal)
+            // Positive FOXR2F008..013 literal and R2FU unshipped ledger checks migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            Check(!r2fuUnshippedLedger.Contains("FOXRUN", StringComparison.Ordinal)
                   && !diagnostics.Contains("\"FOXRUN402\"", StringComparison.Ordinal)
                   && !diagnostics.Contains("\"FOXRUN606\"", StringComparison.Ordinal)
                   && !diagnostics.Contains("\"FOXRUN607\"", StringComparison.Ordinal)
@@ -106,13 +92,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !interfacePreflight.Contains("RMW_IMPLEMENTATION", StringComparison.Ordinal),
                 "181B-4: R2FU source preflight remains independent of RMW selection and native loading");
 
-            var staticRosPackageName = ReadRequiredJsonString(staticLock, "rosPackageName");
-            Check(staticPackageJson.Contains("\"name\": \"dev.unity2foxglove.foxrun.ros2.interfaces\"", StringComparison.Ordinal)
-                  && staticLock.Contains("\"lockSchemaVersion\":1", StringComparison.Ordinal)
-                  && staticLock.Contains("\"interfaceDigest\":\"", StringComparison.Ordinal)
-                  && staticCmake.Contains("project(" + staticRosPackageName + ")", StringComparison.Ordinal)
-                  && staticCmake.Contains("rosidl_generate_interfaces", StringComparison.Ordinal),
-                "181B-6: tracked static UPM package CMake identity follows the lock-selected portable ROS package revision");
+            // 181B-6 (including coupled staticPackageJson name check) migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
 
             Check(!sourceGeneratorProject.Contains("FoxRunRos2InterfaceDigest.cs", StringComparison.Ordinal)
                   && !sourceGeneratorProject.Contains("FoxRunRos2InterfaceLock.cs", StringComparison.Ordinal)

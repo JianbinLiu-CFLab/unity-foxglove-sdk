@@ -79,25 +79,18 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyMediaFoundationOutputQueueCapacityIsCached()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            var start = PhaseValidationSourceHelpers.SourceMethod(source, "public bool Start");
             var enqueue = PhaseValidationSourceHelpers.SourceMethod(source, "private void EnqueueAccessUnit");
-            var stop = PhaseValidationSourceHelpers.SourceMethod(source, "private void Stop");
 
-            Check(source.Contains("private int _maxOutputQueue = 4;", StringComparison.Ordinal)
-                  && start.Contains("_maxOutputQueue = Math.Max(1, _options.MaxOutputQueue);", StringComparison.Ordinal)
-                  && stop.Contains("_maxOutputQueue = 4;", StringComparison.Ordinal),
-                "164-16C-1: Media Foundation sidecar resolves output queue capacity once per session");
-            Check(enqueue.Contains("if (_outputCount >= _maxOutputQueue)", StringComparison.Ordinal)
-                  && !enqueue.Contains("_options?.MaxOutputQueue", StringComparison.Ordinal),
+            // 164-16C-1 and positive check in 164-16C-2 migrated to SensorLidarCameraAndImuBridgeContractsTests.
+            Check(!enqueue.Contains("_options?.MaxOutputQueue", StringComparison.Ordinal),
                 "164-16C-2: Media Foundation output enqueue avoids repeated option lookup inside the lock");
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-16\"", StringComparison.Ordinal), "164-16D-1: validation registry exposes Phase164-16");
-            Check(project.Contains("Phase164_16Validation.cs", StringComparison.Ordinal), "164-16D-2: runtime validation project compiles Phase164-16");
+            // 164-16D-2 migrated to SensorLidarCameraAndImuBridgeContractsTests.
         }
 
         private static string Read(string relativePath)

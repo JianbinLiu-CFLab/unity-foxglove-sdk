@@ -34,8 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyModeProfile();
             VerifyH264AccessUnitNormalizer();
             VerifyMediaFoundationOptionsAndSidecar();
-            VerifyCameraIntegrationSource();
-            VerifyInspectorUxSource();
+            // 82D-1..82D-3, 82D-7, and 82E-1..82E-4 source checks migrated to CameraVideoAndPointCloudContractsTests.
 
             Console.WriteLine($"Phase 82: {_passed} checks passed.");
         }
@@ -341,13 +340,10 @@ namespace Unity.FoxgloveSDK.Tests
 
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
             VerifyMediaFoundationGuidTable(sidecarType);
-            CheckOrdered(source, "SetOutputType", "SetInputType",
-                "82C-16: MediaFoundation sidecar configures output type before input type");
+            // 82C-16 and 82C-29 ordering checks migrated to CameraVideoAndPointCloudContractsTests.MediaFoundationAndH265CameraVideoContractsHold.
             Check(!source.Contains("extern int MFSetAttributeSize") && !source.Contains("extern int MFSetAttributeRatio"),
                 "82C-19: Media Foundation inline attribute helpers are not P/Invoked");
             // 82C-22..24 are covered via reflection by CameraPublisherVideoAndSensorContractTests.MediaFoundationComInteropLayoutAndMarshalingContracts.
-            CheckOrdered(source, "ConfigureLowLatencyEncoderOptions(options)", "SetOutputType",
-                "82C-29: Media Foundation low-latency codec settings are attempted before SetOutputType");
         }
     }
 }

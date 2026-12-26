@@ -155,7 +155,9 @@ namespace Unity.RerunSDK.Editor
         /// </summary>
         internal static bool TryReadPublishRate(SerializedObject serializedObject, out float publishRateHz)
         {
-            publishRateHz = RerunInspectorDiagnostics.FloatValue(serializedObject, "_publishRateHz");
+            var publisher = (RerunPublisherBase)serializedObject.targetObject;
+            publishRateHz = publisher.LimitPublishRate(
+                RerunInspectorDiagnostics.FloatValue(serializedObject, "_publishRateHz"));
             if (!FollowsManagerRate(serializedObject))
                 return true;
 
@@ -168,7 +170,7 @@ namespace Unity.RerunSDK.Editor
                 manager = managers[0];
             }
 
-            publishRateHz = manager.DefaultPublishRateHz;
+            publishRateHz = publisher.LimitPublishRate(manager.DefaultPublishRateHz);
             return true;
         }
 

@@ -28,29 +28,22 @@ namespace Unity.FoxgloveSDK.Tests
             var addSingle = SourceMethod(subscriptions, "AddSubscription(uint clientId, uint subscriptionId, uint channelId)");
             var removeClient = SourceMethod(clientPublish, "RemoveClient(uint clientId)");
             var broadcast = SourceMethod(graph, "BroadcastUpdate()");
-            var publishJson = SourceMethod(session, "PublishJson(uint channelId, object message, ulong logTimeNs)");
 
+            // Positive checks in 164-46A-1..4 and 164-46C-2 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
             Check(!trySingle.Contains("new[]", StringComparison.Ordinal)
-                  && !addSingle.Contains("new[]", StringComparison.Ordinal)
-                  && subscriptions.Contains("TryAddSubscriptionLocked", StringComparison.Ordinal),
+                  && !addSingle.Contains("new[]", StringComparison.Ordinal),
                 "164-46A-1: single subscription add path avoids wrapper-array allocation");
-            Check(removeClient.Contains("_clientChannelRemovalScratch", StringComparison.Ordinal)
-                  && !removeClient.Contains(".Where(", StringComparison.Ordinal)
+            Check(!removeClient.Contains(".Where(", StringComparison.Ordinal)
                   && !removeClient.Contains(".ToList(", StringComparison.Ordinal),
-                "164-46A-2: client-published channel removal uses a reusable scratch list instead of LINQ");
-            Check(broadcast.Contains("_graph.CopySubscribersTo(_subscriberScratch)", StringComparison.Ordinal)
-                  && !broadcast.Contains("_graph.GetSubscribers()", StringComparison.Ordinal),
-                "164-46A-3: graph broadcasts reuse subscriber scratch instead of allocating subscriber snapshots");
-            Check(publishJson.Contains("JsonSerializerCache.Value.Serialize(jsonWriter, message)", StringComparison.Ordinal),
-                "164-46A-4: JSON publish path reuses the cached serializer");
+                "164-46A-2: client-published channel removal avoids LINQ allocations");
+            Check(!broadcast.Contains("_graph.GetSubscribers()", StringComparison.Ordinal),
+                "164-46A-3: graph broadcasts avoid allocating subscriber snapshots");
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-46\"", StringComparison.Ordinal), "164-46C-1: validation registry exposes Phase164-46");
-            Check(project.Contains("Phase164_46Validation.cs", StringComparison.Ordinal), "164-46C-2: runtime validation project compiles Phase164-46");
         }
 
         private static string SourceMethod(string source, string signature)

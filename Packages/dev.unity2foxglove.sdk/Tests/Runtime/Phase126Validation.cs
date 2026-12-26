@@ -44,10 +44,7 @@ namespace Unity.FoxgloveSDK.Tests
                 ValidationEvidence.None,
                 (combined, item) => combined | item.Evidence);
 
-            Check(program.Contains("--all-ci-safe", StringComparison.Ordinal)
-                  && program.Contains("RunAllCiSafeValidations", StringComparison.Ordinal)
-                  && registrySource.Contains("CiSafeValidations", StringComparison.Ordinal),
-                "126B-1b: the runner exposes an explicit all-CI-safe registry gate");
+            // 126B-1b migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
             var parsedKnown = global::Program.ParseCiSafeKnownFailures("--a  # first\r\n\n# comment only\n--b\n");
             var ratchetProblems = global::Program.EvaluateCiSafeRatchet(
                 new[] { "--a", "--b", "--c" },

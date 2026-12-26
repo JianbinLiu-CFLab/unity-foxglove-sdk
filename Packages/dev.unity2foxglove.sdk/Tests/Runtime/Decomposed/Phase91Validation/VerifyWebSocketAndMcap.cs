@@ -103,12 +103,21 @@ namespace Unity.FoxgloveSDK.Tests
                 "91G-1: Phase91 does not add publisher or global CDR output modes");
             Check(SourceTreeAvoids(publishersRoot, "PublishRos2Cdr"),
                 "91G-2: product publishers do not call the low-level ROS2 CDR helper directly");
-            Check(bridgeCodecs.Contains("RegisterRos2MsgSchemaChannel")
-                  && bridgeCodecs.Contains("runtime.RegisterSchemaChannel")
-                  && bridgeCodecs.Contains("session.RegisterSchemaChannel")
-                  && bridgeCodecs.Contains("MessageEncoding")
-                  && bridgeCodecs.Contains("SchemaEncoding"),
-                "91G-3: Bridge package owns explicit ros2msg CDR channel helpers");
+            Check(
+                SyntaxTreeContainsIdentifiers(
+                    "#if UNITY_5_3_OR_NEWER && UNITY_STANDALONE_WIN && !UNITY_EDITOR\nclass C { void M() { session.PublishRos2Cdr(channelId, payload); } }\n#endif",
+                    "PublishRos2Cdr")
+                && SyntaxTreeContainsIdentifiers(
+                    "#if UNITY_5_3_OR_NEWER\n#if UNITY_STANDALONE_WIN && !UNITY_EDITOR\nclass C { void M() { var e = GlobalEncoding.Cdr; } }\n#endif\n#endif",
+                    "PublisherEffectiveEncoding.Cdr", "GlobalEncoding.Cdr")
+                && SyntaxTreeContainsIdentifiers(
+                    "#if UNITY_EDITOR\nclass C {}\n#elif UNITY_5_3_OR_NEWER && !UNITY_SERVER\nclass C { void M() { var e = PublisherEffectiveEncoding.Cdr; } }\n#endif",
+                    "PublisherEffectiveEncoding.Cdr", "GlobalEncoding.Cdr")
+                && !SyntaxTreeContainsIdentifiers(
+                    "#if UNITY_5_3_OR_NEWER && !UNITY_EDITOR\n// session.PublishRos2Cdr(channelId, payload);\nclass C { void M() { var s = \"GlobalEncoding.Cdr\"; } }\n#endif",
+                    "PublishRos2Cdr", "PublisherEffectiveEncoding.Cdr", "GlobalEncoding.Cdr"),
+                "91G-2b: AST boundary scanner covers compound &&, !, #elif, and nested #if branches while ignoring comments and strings");
+            // 91G-3 migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
             var publishRos2CdrSignatures = new[]
             {
                 "public static void PublishRos2Cdr( this FoxgloveRuntime runtime, uint channelId, byte[] payload)",
@@ -121,8 +130,19 @@ namespace Unity.FoxgloveSDK.Tests
                 .ToArray();
             Check(publishRos2CdrMethods.Length == publishRos2CdrSignatures.Length
                   && publishRos2CdrMethods.All(method =>
-                      method.Contains("Validate(payload);", StringComparison.Ordinal)
-                      && !method.Contains("payload ??=", StringComparison.Ordinal)),
+                  {
+                      var root = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText("class C { " + method + " }").GetRoot();
+                      var hasValidate = root.DescendantNodes()
+                          .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.InvocationExpressionSyntax>()
+                          .Any(inv => inv.Expression.ToString().EndsWith("Validate", StringComparison.Ordinal)
+                                      && inv.ArgumentList.Arguments.Count == 1
+                                      && inv.ArgumentList.Arguments[0].Expression.ToString() == "payload");
+                      var hasCoalesceAssign = root.DescendantNodes()
+                          .OfType<Microsoft.CodeAnalysis.CSharp.Syntax.AssignmentExpressionSyntax>()
+                          .Any(a => a.Kind() == Microsoft.CodeAnalysis.CSharp.SyntaxKind.CoalesceAssignmentExpression
+                                    && a.Left.ToString() == "payload");
+                      return hasValidate && !hasCoalesceAssign;
+                  }),
                 "91G-4: every Bridge-owned PublishRos2Cdr overload validates payload without null-coalescing to empty");
         }
 
@@ -259,12 +279,169 @@ namespace Unity.FoxgloveSDK.Tests
             return PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
         }
 
+        private static List<string[]> EnumeratePreprocessorSymbolCombinations(string source)
+        {
+            const int maxExactSymbols = 8;
+            const int maxComponentSymbols = 12;
+
+            var initialRoot = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source).GetRoot();
+            var blocks = new List<HashSet<string>>();
+            HashSet<string> currentBlock = null;
+            var depth = 0;
+
+            static void CollectConditionSymbols(Microsoft.CodeAnalysis.CSharp.Syntax.ExpressionSyntax condition, HashSet<string> target)
+            {
+                if (condition == null)
+                    return;
+                foreach (var id in condition.DescendantNodesAndSelf().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.IdentifierNameSyntax>())
+                {
+                    var name = id.Identifier.ValueText;
+                    if (!string.Equals(name, "true", StringComparison.Ordinal)
+                        && !string.Equals(name, "false", StringComparison.Ordinal))
+                        target.Add(name);
+                }
+            }
+
+            foreach (var trivia in initialRoot.DescendantTrivia(descendIntoTrivia: true))
+            {
+                var structure = trivia.GetStructure();
+                if (structure is Microsoft.CodeAnalysis.CSharp.Syntax.IfDirectiveTriviaSyntax ifDir)
+                {
+                    if (depth == 0)
+                        currentBlock = new HashSet<string>(StringComparer.Ordinal);
+                    depth++;
+                    CollectConditionSymbols(ifDir.Condition, currentBlock);
+                }
+                else if (structure is Microsoft.CodeAnalysis.CSharp.Syntax.ElifDirectiveTriviaSyntax elifDir)
+                {
+                    currentBlock ??= new HashSet<string>(StringComparer.Ordinal);
+                    CollectConditionSymbols(elifDir.Condition, currentBlock);
+                }
+                else if (structure is Microsoft.CodeAnalysis.CSharp.Syntax.EndIfDirectiveTriviaSyntax)
+                {
+                    if (depth > 0)
+                        depth--;
+                    if (depth == 0 && currentBlock != null)
+                    {
+                        if (currentBlock.Count > 0)
+                            blocks.Add(currentBlock);
+                        currentBlock = null;
+                    }
+                }
+            }
+
+            if (currentBlock != null && currentBlock.Count > 0)
+                blocks.Add(currentBlock);
+
+            var allSymbols = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var block in blocks)
+                allSymbols.UnionWith(block);
+
+            if (allSymbols.Count == 0)
+                return new List<string[]> { Array.Empty<string>() };
+
+            var components = new List<string[]>();
+            if (allSymbols.Count <= maxExactSymbols)
+            {
+                components.Add(allSymbols.OrderBy(s => s, StringComparer.Ordinal).ToArray());
+            }
+            else
+            {
+                var merged = new List<HashSet<string>>();
+                foreach (var block in blocks)
+                {
+                    var combined = new HashSet<string>(block, StringComparer.Ordinal);
+                    for (var i = merged.Count - 1; i >= 0; i--)
+                    {
+                        if (merged[i].Overlaps(combined))
+                        {
+                            combined.UnionWith(merged[i]);
+                            merged.RemoveAt(i);
+                        }
+                    }
+                    merged.Add(combined);
+                }
+
+                foreach (var comp in merged)
+                {
+                    if (comp.Count > maxComponentSymbols)
+                    {
+                        throw new InvalidOperationException(
+                            "Preprocessor directive block exceeds fail-closed symbol enumeration cap ("
+                            + comp.Count + " > " + maxComponentSymbols + ").");
+                    }
+                    components.Add(comp.OrderBy(s => s, StringComparer.Ordinal).ToArray());
+                }
+            }
+
+            var maxCombinations = components.Max(c => 1 << c.Length);
+            var result = new List<string[]>(maxCombinations);
+            var active = new List<string>();
+            for (var index = 0; index < maxCombinations; index++)
+            {
+                active.Clear();
+                foreach (var comp in components)
+                {
+                    var mask = index & ((1 << comp.Length) - 1);
+                    for (var bit = 0; bit < comp.Length; bit++)
+                    {
+                        if ((mask & (1 << bit)) != 0)
+                            active.Add(comp[bit]);
+                    }
+                }
+                result.Add(active.Count == 0 ? Array.Empty<string>() : active.ToArray());
+            }
+
+            return result;
+        }
+
+        private static bool SyntaxTreeContainsIdentifiers(string source, params string[] needles)
+        {
+            foreach (var symbolSet in EnumeratePreprocessorSymbolCombinations(source))
+            {
+                var options = symbolSet.Length == 0
+                    ? Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default
+                    : Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default.WithPreprocessorSymbols(symbolSet);
+                var syntaxRoot = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree
+                    .ParseText(source, options)
+                    .GetRoot();
+                foreach (var node in syntaxRoot.DescendantNodes())
+                {
+                    if (node is Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax memberAccess)
+                    {
+                        var text = memberAccess.ToString();
+                        if (needles.Any(needle => string.Equals(text, needle, StringComparison.Ordinal)))
+                            return true;
+                        var right = memberAccess.Name.Identifier.ValueText;
+                        string left = null;
+                        if (memberAccess.Expression is Microsoft.CodeAnalysis.CSharp.Syntax.IdentifierNameSyntax leftId)
+                            left = leftId.Identifier.ValueText;
+                        else if (memberAccess.Expression is Microsoft.CodeAnalysis.CSharp.Syntax.MemberAccessExpressionSyntax leftMa)
+                            left = leftMa.Name.Identifier.ValueText;
+                        if (left != null)
+                        {
+                            var dotted = left + "." + right;
+                            if (needles.Any(needle => string.Equals(dotted, needle, StringComparison.Ordinal)))
+                                return true;
+                        }
+                    }
+                    else if (node is Microsoft.CodeAnalysis.CSharp.Syntax.IdentifierNameSyntax identifier)
+                    {
+                        var text = identifier.Identifier.ValueText;
+                        if (needles.Any(needle => string.Equals(text, needle, StringComparison.Ordinal)))
+                            return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
         private static bool SourceTreeContains(string root, params string[] needles)
         {
             foreach (var path in Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories))
             {
-                var text = File.ReadAllText(path);
-                if (needles.Any(needle => text.Contains(needle, StringComparison.Ordinal)))
+                if (SyntaxTreeContainsIdentifiers(File.ReadAllText(path), needles))
                     return true;
             }
 

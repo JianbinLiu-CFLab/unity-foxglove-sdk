@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.RerunSDK.Unity;
 using Unity.RerunSDK.Unity.Publishers;
 using UnityEngine;
@@ -18,14 +19,16 @@ namespace Unity.RerunSDK.Editor
         internal static void AddPoseMessages(
             RerunTransformPublisher publisher, string entityPath, List<RerunInspectorDiagnostic> diagnostics)
         {
-            var target = publisher.Target != null ? publisher.Target : publisher.transform;
+            var target = publisher.PublishedObject;
             if (publisher.IncludeChildren)
                 AddSharedNameMessage(target, diagnostics);
 
             var parentIsPublished = false;
+            var publishers = RerunPublishedPoses.EnabledPublishers().ToList();
             for (var above = target.parent; above != null; above = above.parent)
             {
-                if (!RerunPublishedPoses.TryGetPublisher(above, out var other)
+                var other = publishers.Find(candidate => candidate.PublishedObject == above);
+                if (other == null
                     || !entityPath.StartsWith(other.ResolveEntityPath() + "/", StringComparison.Ordinal))
                     continue;
 

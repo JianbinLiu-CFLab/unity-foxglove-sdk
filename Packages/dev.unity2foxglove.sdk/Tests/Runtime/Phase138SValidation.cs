@@ -70,7 +70,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void UpdatePublishesNativeFrameFromDequeuedSample()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var update = ExtractMethod(source, "private void Update()");
+            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update()");
             Check(!update.Contains("_queue.Dequeue()", StringComparison.Ordinal),
                 "architecture guard: 138S-3B: VirtualImu uses the queue's non-throwing drain contract");
             Check(!update.Contains("_publishImuNative", StringComparison.Ordinal),
@@ -116,65 +116,6 @@ namespace Unity.FoxgloveSDK.Tests
                 return "";
             var end = registry.IndexOf(");", start, StringComparison.Ordinal);
             return end < start ? registry.Substring(start) : registry.Substring(start, end - start + 2);
-        }
-
-        private static bool ContainsSignature(string source, string signature)
-            => source.Contains(signature, StringComparison.Ordinal);
-
-        private static string ExtractMethod(string source, string signature)
-        {
-            var index = source.IndexOf(signature, StringComparison.Ordinal);
-            if (index < 0)
-                return "";
-
-            var brace = source.IndexOf('{', index);
-            if (brace < 0)
-                return "";
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(index, i - index + 1);
-                }
-            }
-
-            return "";
-        }
-
-        private static string ExtractProperty(string source, string signature)
-        {
-            var index = source.IndexOf(signature, StringComparison.Ordinal);
-            if (index < 0)
-                return "";
-
-            var semicolon = source.IndexOf(';', index + signature.Length);
-            var brace = source.IndexOf('{', index + signature.Length);
-            if (semicolon >= 0 && (brace < 0 || semicolon < brace))
-                return source.Substring(index, semicolon - index + 1);
-
-            if (brace < 0)
-                return "";
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(index, i - index + 1);
-                }
-            }
-
-            return "";
         }
 
         private static void Check(bool condition, string label)

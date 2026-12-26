@@ -25,6 +25,9 @@ namespace Unity.RerunSDK.IO.Rrd
         /// <summary>Offset, size and checksum of one index.</summary>
         internal const int EntrySize = 20;
 
+        /// <summary>The official library and this package write one.</summary>
+        internal const int MaximumEntries = 64;
+
         /// <summary>Returns the number of index entries that end at the position, or 0 if there is no end mark.</summary>
         internal static uint EntriesAt(RrdMessageReader file, long position)
         {
@@ -42,7 +45,7 @@ namespace Unity.RerunSDK.IO.Rrd
             var count = tail < RrdConstants.StreamHeaderSize ? 0 : EntriesAt(file, tail);
             if (count == 0) return null;
             var start = tail - (long)count * EntrySize;
-            if (start < RrdConstants.StreamHeaderSize) throw new InvalidDataException("The index is damaged.");
+            if (count > MaximumEntries || start < RrdConstants.StreamHeaderSize) throw new InvalidDataException("The index is damaged.");
 
             var recordings = new List<(StoreId Store, List<RrdChunkEntry> Chunks)>();
             var end = 0L;
@@ -52,6 +55,7 @@ namespace Unity.RerunSDK.IO.Rrd
                 file.ReadAt(position, entry, EntrySize);
                 var offset = BinaryPrimitives.ReadInt64LittleEndian(entry);
                 var size = BinaryPrimitives.ReadInt64LittleEndian(System.MemoryExtensions.AsSpan(entry, 8));
+                if (offset < end) throw new InvalidDataException("The index is damaged.");
                 var content = file.ReadContent(offset, size, file.Options.MaximumFooterBytes);
                 if (XxHash32.Compute(content, RrdConstants.StreamFooterCrcSeed)
                     != BinaryPrimitives.ReadUInt32LittleEndian(System.MemoryExtensions.AsSpan(entry, 16)))
@@ -69,7 +73,8 @@ namespace Unity.RerunSDK.IO.Rrd
             var first = recordings.OrderBy(recording => recording.Chunks[0].Offset).First();
             foreach (var other in recordings.Where(recording => !recording.Store.Equals(first.Store)))
                 otherRecordings.Add(other.Store.RecordingId);
-            return first.Chunks;
+            return recordings.Where(recording => recording.Store.Equals(first.Store)).SelectMany(recording => recording.Chunks)
+                .OrderBy(chunk => chunk.Offset).ToList();
         }
 
         private static List<RrdChunkEntry> ChunksOf(RrdMessageReader file, RrdManifest manifest, long offset)

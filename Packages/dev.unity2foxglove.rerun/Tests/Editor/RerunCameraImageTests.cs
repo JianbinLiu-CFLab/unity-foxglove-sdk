@@ -15,6 +15,7 @@ using Unity.RerunSDK.Unity.Publishers;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.TestTools;
 
 namespace Unity.RerunSDK.Editor.Tests
 {
@@ -189,6 +190,34 @@ namespace Unity.RerunSDK.Editor.Tests
             Assert.AreEqual(0, PicturesIn(file, JpegStart, JpegEnd).Count);
             var warning = System.Text.Encoding.UTF8.GetBytes("Dropped encoded image frame");
             Assert.GreaterOrEqual(IndexOfBytes(file, warning, 0), 0);
+        }
+
+        [Test]
+        public void ImagesThatAreTooLargeForTheGraphicsDeviceDoNotBlockLaterOnes()
+        {
+            _recorder.StartRecording();
+            LogAssert.ignoreFailingMessages = true;
+            _images.Width = SystemInfo.maxTextureSize + 1;
+            for (var i = 0; i < 4; i++)
+            {
+                try
+                {
+                    _images.PublishOnce();
+                }
+                catch (Exception error) when (!(error is AssertionException))
+                {
+                    TestContext.WriteLine(error.Message);
+                }
+                AsyncGPUReadback.WaitAllRequests();
+            }
+            LogAssert.ignoreFailingMessages = false;
+
+            _images.Width = 64;
+            var before = _images.SkippedFrames;
+            _images.PublishOnce();
+            _recorder.StopRecording();
+            Assert.AreEqual(before, _images.SkippedFrames);
+            LogAssert.NoUnexpectedReceived();
         }
 
         [Test]

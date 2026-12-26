@@ -39,6 +39,8 @@ namespace Unity.RerunSDK.Unity
             set => _target = value;
         }
 
+        internal Transform PublishedObject => _target != null ? _target : transform;
+
         /// <summary>Publishes the pose relative to the parent object, which must publish its pose too.</summary>
         public bool UseLocalTransform
         {
@@ -55,7 +57,7 @@ namespace Unity.RerunSDK.Unity
 
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
-            var t = _target != null ? _target : transform;
+            var t = PublishedObject;
             var parent = _useLocalTransform ? t.parent : null;
             if (!_includeChildren)
             {
