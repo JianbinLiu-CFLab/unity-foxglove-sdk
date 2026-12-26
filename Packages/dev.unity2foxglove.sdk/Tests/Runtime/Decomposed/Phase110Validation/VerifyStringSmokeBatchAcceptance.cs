@@ -24,20 +24,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyStringSmokeRos2AcceptanceScript()
         {
-            var script = ReadRepoText(StringSmokeRos2ScriptPath);
-
             // Positive checks (110-K1..K4) migrated to test_ros2_smoke_rviz_and_bridge_script_contracts.py.
-            Check(!script.Contains("--no-daemon\",\n            \"--times", StringComparison.Ordinal),
-                "110-K4: Python manual acceptance script publishes inbound messages without ros2 pub --no-daemon");
+            // Negative 110-K4 check migrated to R2fuExternalAdapterAndPointCloudAcceptanceContractsTests.
         }
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase110", StringComparison.Ordinal)
-                  && registry.Contains("Phase110Validation.Validate", StringComparison.Ordinal),
-                "110-L1: registry wires --phase110");
+            // 110-L1 migrated to R2fuExternalAdapterAndPointCloudAcceptanceContractsTests.
         }
 
         private static bool AllR2fuReferencesAreGuarded(string text, out string error)

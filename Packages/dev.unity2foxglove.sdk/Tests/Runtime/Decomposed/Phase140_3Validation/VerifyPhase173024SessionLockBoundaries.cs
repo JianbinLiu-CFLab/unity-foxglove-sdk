@@ -23,13 +23,8 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyPhase173_024SessionLockBoundaries()
         {
-            var publishing = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Publishing.cs");
-            var copy = PhaseValidationSourceHelpers.SourceMethod(publishing, "private List<(uint clientId, uint subscriptionId)> CopySubscribersForPublish");
-
             // Positive session scratch/lock/disposal/broadcast contracts migrated to SessionReplayAndTransportSecurityContractsTests.
-            Check(!copy.Contains("SendBinary", StringComparison.Ordinal)
-                  && !copy.Contains("SendDataBinary", StringComparison.Ordinal),
-                "173-024A: FoxgloveSession CopySubscribersForPublish never performs transport sends under the subscriber scratch lock");
+            // 173-024A migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
 
         private static ReplayMessageContext NewTestContext(string topic, string message = "phase140_3")
