@@ -258,6 +258,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         lit.IsKind(SyntaxKind.StringLiteralExpression)
                         && lit.Token.ValueText.IndexOf(
                             "git unavailable; skipping tracked private workspace boundary checks",
+                            StringComparison.Ordinal) >= 0)
+                    || root.DescendantNodes().OfType<InterpolatedStringTextSyntax>().Any(text =>
+                        text.TextToken.ValueText.IndexOf(
+                            "git unavailable; skipping tracked private workspace boundary checks",
                             StringComparison.Ordinal) >= 0),
                     "Phase16Validation must fail closed when git is unavailable.");
             }

@@ -127,9 +127,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var pcEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
             var pcEditorLiterals = pcEditorRoots
-                .SelectMany(r => r.DescendantNodes().OfType<LiteralExpressionSyntax>())
-                .Where(lit => lit.IsKind(SyntaxKind.StringLiteralExpression))
-                .Select(lit => lit.Token.ValueText)
+                .SelectMany(r => r.DescendantNodes().OfType<LiteralExpressionSyntax>()
+                    .Where(lit => lit.IsKind(SyntaxKind.StringLiteralExpression))
+                    .Select(lit => lit.Token.ValueText)
+                    .Concat(r.DescendantNodes().OfType<InterpolatedStringTextSyntax>()
+                        .Select(text => text.TextToken.ValueText)))
                 .ToArray();
             var demoReadme = MarkdownContractDocument.LoadRepositoryFile(
                 "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/README.md");
@@ -153,14 +155,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(demoScriptPath);
                 RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(roots, "_nativeDracoPublishRateHz");
-                foreach (var root in roots)
-                {
-                    Assert.False(
-                        root.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
-                            lit.IsKind(SyntaxKind.StringLiteralExpression)
-                            && string.Equals(lit.Token.ValueText, "_nativeDracoPublishRateHz", StringComparison.Ordinal)),
-                        demoScriptPath + " must not reference legacy _nativeDracoPublishRateHz.");
-                }
+                B1aS138AssertNoStringOrInterpolatedFragment(
+                    roots,
+                    new[] { "_nativeDracoPublishRateHz" },
+                    demoScriptPath + " must not reference legacy _nativeDracoPublishRateHz.");
             }
 
             var smokeSceneDocs = StructuredYamlContract.LoadUnityYamlDocuments(
@@ -197,18 +195,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "PrefixLabel",
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
                     && string.Equals(ma.Expression.ToString(), "EditorGUILayout", StringComparison.Ordinal));
-            var forbiddenImuLabels = new HashSet<string>(StringComparer.Ordinal)
-            {
-                "Publish On Start", "Enable Noise", "Noise (future)",
-            };
-            foreach (var root in imuEditorRoots)
-            {
-                Assert.False(
-                    root.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
-                        lit.IsKind(SyntaxKind.StringLiteralExpression)
-                        && forbiddenImuLabels.Any(f => lit.Token.ValueText.IndexOf(f, StringComparison.Ordinal) >= 0)),
-                    "VirtualImuEditor must not render legacy Publish On Start or Noise controls.");
-            }
+            B1aS138AssertNoStringOrInterpolatedFragment(
+                imuEditorRoots,
+                new[] { "Publish On Start", "Enable Noise", "Noise (future)" },
+                "VirtualImuEditor must not render legacy Publish On Start or Noise controls.");
 
             var imuRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
@@ -301,8 +291,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            Assert.Equal("Phase138IValidation.Validate",
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138i").TargetMethodExpression);
+            var entry138i = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138i");
+            Assert.Equal("Ci", entry138i.Kind);
+            Assert.Equal("Phase138IValidation.Validate", entry138i.TargetMethodExpression);
             var entry138s = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138s");
             Assert.Equal("Ci", entry138s.Kind);
             Assert.Equal("Phase138SValidation.Validate", entry138s.TargetMethodExpression);
@@ -349,6 +340,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .GetCompilationUnitRoot();
             Assert.ThrowsAny<Exception>(() =>
                 B1aS138AssertNoStringOrInterpolatedFragment(new[] { interpUi }, new[] { "ROS2", "DDS" }, "forbidden"));
+
+            var interpImuUi = CSharpSyntaxTree.ParseText(
+                "class E { void Draw() { EditorGUILayout.LabelField($\"Publish On Start {1}\"); } }")
+                .GetCompilationUnitRoot();
+            Assert.ThrowsAny<Exception>(() =>
+                B1aS138AssertNoStringOrInterpolatedFragment(
+                    new[] { interpImuUi },
+                    new[] { "Publish On Start", "Enable Noise", "Noise (future)" },
+                    "forbidden"));
         }
 
         private static void B1aS138AssertNoStringOrInterpolatedFragment(
