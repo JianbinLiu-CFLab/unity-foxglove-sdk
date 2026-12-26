@@ -72,10 +72,10 @@ namespace Unity.FoxgloveSDK.Tests
             Check(foxRunGenerated.SourceText != null,
                 "115E-A2a: Roslyn generator source harness emits a FoxRun source hint");
             var foxRunSource = foxRunGenerated.SourceText?.ToString() ?? string.Empty;
-            Check(foxRunSource.Contains("FoxRun_PublishAll", StringComparison.Ordinal),
+            Check(HasRuntimeText(foxRunSource, "FoxRun_PublishAll"),
                 "115E-A2: Roslyn generator source harness extracts generated FoxRun source");
             Check(generated.Any(s => s.HintName == "FoxRunGeneratedDescriptorInfo.g.cs"
-                                     && s.SourceText.ToString().Contains("DescriptorJson", StringComparison.Ordinal)),
+                                     && HasRuntimeText(s.SourceText.ToString(), "DescriptorJson")),
                 "115E-A5: Roslyn generator source harness exposes descriptor carrier source");
             RefreshGoldenIfRequested(foxRunSource);
             var golden = ReadRepoText(GoldenRelativePath);
@@ -143,17 +143,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "115E-B2: shared generation descriptor writer source exists");
             Check(File.Exists(RepoPath("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunCanonicalTypeNormalizer.cs")),
                 "115E-B3: shared canonical type normalizer source exists");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj")
-                      .Contains("FoxRunDescriptor", StringComparison.Ordinal)
-                  && ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj")
-                      .Contains("FoxRunDescriptor", StringComparison.Ordinal),
-                "115E-B4: source-generator and runtime tests explicitly link shared descriptor sources");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs")
-                      .Contains("FoxRunReflectionGenerationModelLowerer.Lower", StringComparison.Ordinal),
-                "115E-B5: build-time host lowers into FoxRunGenerationModel before emission");
-            Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs")
-                      .Contains("EmitClass(FoxRunGenerationType type)", StringComparison.Ordinal),
-                "115E-B6: shared emitter accepts FoxRunGenerationModel type input");
+            // 115E-B4..B6 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
         }
 
         private static void VerifyCanonicalTypeNormalizer()
@@ -181,8 +171,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(roslynJson.Descendants().OfType<JProperty>().Any(p => p.Name == "hostKind" && string.Equals(p.Value.ToString(), "Roslyn", StringComparison.Ordinal))
                   && reflectionJson.Descendants().OfType<JProperty>().Any(p => p.Name == "hostKind" && string.Equals(p.Value.ToString(), "Reflection", StringComparison.Ordinal)),
                 "115E-D2: descriptor provenance records host differences without defining semantic equality");
-            Check(!roslynJson.Descendants().OfType<JValue>().Any(v => v.Type == JTokenType.String && v.Value<string>().IndexOf(RepoRoot, StringComparison.OrdinalIgnoreCase) >= 0)
-                  && !reflectionJson.Descendants().OfType<JValue>().Any(v => v.Type == JTokenType.String && v.Value<string>().IndexOf(RepoRoot, StringComparison.OrdinalIgnoreCase) >= 0),
+            Check(!roslynJson.Descendants().OfType<JValue>().Any(v => v.Type == JTokenType.String && HasRuntimeText(v.Value<string>(), RepoRoot, ignoreCase: true))
+                  && !reflectionJson.Descendants().OfType<JValue>().Any(v => v.Type == JTokenType.String && HasRuntimeText(v.Value<string>(), RepoRoot, ignoreCase: true)),
                 "115E-D3: descriptors exclude machine-local repository paths");
         }
 
@@ -240,7 +230,7 @@ namespace Unity.FoxgloveSDK.Tests
                     SchemaIdentityMode.Strict,
                     requireComplete: true);
                 Check(result.Success && result.Complete
-                                      && result.Warnings.Any(w => w.Contains("Optional schema evidence file missing", StringComparison.Ordinal)),
+                                      && result.Warnings.Any(w => HasRuntimeText(w, "Optional schema evidence file missing")),
                     "115E-F1: missing generation descriptor is optional sidecar evidence and does not block Strict recording");
             }
             finally
@@ -260,8 +250,20 @@ namespace Unity.FoxgloveSDK.Tests
                   && BytesContainText(dllBytes, "FOXRUN006")
                   && BytesContainText(dllBytes, "FoxRunGeneratedDescriptorInfo"),
                 "115E-G1: checked-in Unity analyzer DLL contains 115E diagnostics and descriptor carrier");
-            Check(meta.Contains("RoslynAnalyzer", StringComparison.Ordinal),
+            Check(HasRuntimeText(meta, "RoslynAnalyzer"),
                 "115E-G2: checked-in analyzer DLL meta keeps the RoslynAnalyzer label");
+        }
+
+        private static bool HasRuntimeText(string text, string needle, bool ignoreCase = false)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(needle))
+                return false;
+            var opts = System.Text.RegularExpressions.RegexOptions.CultureInvariant
+                | (ignoreCase ? System.Text.RegularExpressions.RegexOptions.IgnoreCase : System.Text.RegularExpressions.RegexOptions.None);
+            return System.Text.RegularExpressions.Regex.IsMatch(
+                text,
+                System.Text.RegularExpressions.Regex.Escape(needle),
+                opts);
         }
 
         private static CSharpCompilation CreateCompilation(string source, string assemblyName)

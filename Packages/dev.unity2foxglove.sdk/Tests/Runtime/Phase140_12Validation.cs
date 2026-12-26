@@ -78,11 +78,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void DefaultSchemaRegistrySerializesDictionaryAccess()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Registry/ISchemaRegistry.cs");
-
-            Check(source.Contains("private readonly object _gate", StringComparison.Ordinal)
-                  && source.Contains("lock (_gate)", StringComparison.Ordinal),
-                "140-12D-1: DefaultSchemaRegistry serializes dictionary access");
+            // 140-12D-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static void PointCloud2RowStepOverflowHasClearArgumentError()
@@ -110,11 +106,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RawImageJsonOmissionIsDocumented()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Registry/FoxgloveSchemaDefinitions.cs");
-
-            Check(source.Contains("RawImage is intentionally omitted", StringComparison.Ordinal)
-                  && source.Contains("protobuf-only", StringComparison.Ordinal),
-                "140-12F-1: RawImage JSON schema omission is documented beside core JSON schema registration");
+            // 140-12F-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static void NativePointCloudLayoutsAreCachedAndReadOnly()
@@ -162,9 +154,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RawImageRgb8UsesFastPath()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Camera/SensorRawImageFrame.cs");
-            Check(source.Contains("string.Equals(encoding, \"rgb8\", StringComparison.Ordinal)", StringComparison.Ordinal),
-                "140-12H-5: exact rgb8 camera frames bypass string normalization");
+            // 140-12H-5 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static void RawImageEncodingBehaviorIsPreserved()
@@ -176,11 +166,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 140-12G-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("Phase140_12Validation.cs", StringComparison.Ordinal),
-                "140-12G-1: test project compiles Phase140_12Validation");
             Check(registry.Contains("--phase140-12", StringComparison.Ordinal)
                   && registry.Contains("Phase140_12Validation.Validate", StringComparison.Ordinal),
                 "140-12G-2: validation registry exposes --phase140-12");

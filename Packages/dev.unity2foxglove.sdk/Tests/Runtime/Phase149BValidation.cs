@@ -251,13 +251,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifySourceShape()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Recording/McapAmendmentWriter.cs");
-            Check(source.Contains("DataEndOffset", StringComparison.Ordinal)
-                    && source.Contains("File.Replace", StringComparison.Ordinal)
-                    && source.Contains("Flush(true)", StringComparison.Ordinal)
-                    && !source.Contains("SetLength", StringComparison.Ordinal),
-                "149B-21: amendment writes a durable temp file before replacing the original");
-            Check(source.Contains("WriteDataEnd", StringComparison.Ordinal),
-                "149B-22: amendment writes a fresh data-end record");
+            // Positive amendment checks in 149B-21 and 149B-22 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
+            Check(!source.Contains("SetLength", StringComparison.Ordinal),
+                "149B-21: amendment avoids in-place SetLength truncation");
         }
 
         private static void VerifyValidationRegistryEntry()
