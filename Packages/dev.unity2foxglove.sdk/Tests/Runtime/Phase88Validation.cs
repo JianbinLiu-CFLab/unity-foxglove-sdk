@@ -36,11 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Unity2Foxglove/Assets/Scripts/PointCloud/Phase88PointCloudFanoutSource.cs");
             Check(!string.IsNullOrEmpty(source),
                 "88C-1: Phase88 fanout smoke source exists");
-            Check(!source.Contains("Intensity =")
-                  && !source.Contains("Ring ="),
-                "88C-3: fanout source is deterministic 1000-point XYZ-only evidence input");
-            Check(!source.Contains("GetComponent<FoxglovePointCloudPublisher>()"),
-                "88C-4: fanout source avoids ambiguous inherited component lookup");
+            // 88C-3 and 88C-4 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifyEvidenceTemplate()
@@ -48,22 +44,7 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Scripts/smoke/mcap/phase88_draco_evidence_template.md");
             Check(!string.IsNullOrEmpty(source),
                 "88D-1: tracked Phase88 evidence template exists");
-            Check(source.Contains("Final Verdict")
-                  && source.Contains("GREEN")
-                  && source.Contains("YELLOW")
-                  && source.Contains("RED")
-                  && source.Contains("BLOCKED"),
-                "88D-2: evidence template records verdict states without requiring a private note path");
-            Check(source.Contains("git status --short --branch")
-                  && source.Contains("Draco Source")
-                  && source.Contains("Raw Probe Output")
-                  && source.Contains("Compressed Probe Output")
-                  && source.Contains("MCAP Byte-Level Inspection")
-                  && source.Contains("Synchronous Native Plugin Caveat"),
-                "88D-3: evidence template covers required Phase88 evidence headings");
-            Check(source.Contains("same generated PointCloudFrame")
-                  && source.Contains("parameter-equivalent"),
-                "88D-4: evidence template records same-frame versus parameter-equivalent input");
+            // 88D-2..88D-4 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifyNoBundledDracoArtifacts()

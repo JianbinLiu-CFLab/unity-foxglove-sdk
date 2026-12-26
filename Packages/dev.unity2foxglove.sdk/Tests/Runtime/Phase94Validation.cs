@@ -241,18 +241,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceBoundaries()
         {
-            var readme = ReadRepoText("README.md");
-            var sidecarReadme = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md");
-            // 94F-1, 94F-4, 94F-5, 94F-6 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
-            Check(sidecarReadme.Contains("Phase 94 Gate B")
-                  && sidecarReadme.Contains("/unity/tf")
-                  && sidecarReadme.Contains("/unity/laser_scan")
-                  && sidecarReadme.Contains("/unity/point_cloud"),
-                "94F-2: sidecar docs preserve the Phase94 three-sample bridge boundary");
-            Check(readme.Contains("Unity2Foxglove does not require ROS") || readme.Contains("does not require ROS"),
-                "94F-3: README keeps no-ROS default positioning");
-            Check(sidecarReadme.Contains("ros2 interface show") && sidecarReadme.Contains("nlohmann-json3-dev"),
-                "94F-7: sidecar README documents ROS2 preflight and JSON dependency");
+            // 94F-1, 94F-4, 94F-5, 94F-6 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests;
+            // 94F-2, 94F-3, and 94F-7 migrated to RuntimePhase94To95LyricalAndRemoteGatewayContractsTests.
         }
 
         private static IReadOnlyList<BridgeSample> BuildGateBSamples()
