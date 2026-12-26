@@ -95,8 +95,8 @@ public sealed class RerunClearAndStaticTests
         try
         {
             using var output = new RerunOutputSession(new RerunOutputSessionOptions { RrdPath = file });
-            Assert.False(output.WriteClear(path, false, RerunTimelineSnapshot.Create(1, 1)));
-            Assert.True(output.WriteClear("world", false, RerunTimelineSnapshot.Create(1, 1)));
+            Assert.Equal(RerunOutputs.None, output.WriteClear(path, false, RerunTimelineSnapshot.Create(1, 1)));
+            Assert.Equal(RerunOutputs.File, output.WriteClear("world", false, RerunTimelineSnapshot.Create(1, 1)));
         }
         finally { File.Delete(file); }
     }

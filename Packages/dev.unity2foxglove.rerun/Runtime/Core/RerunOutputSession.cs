@@ -306,8 +306,10 @@ namespace Unity.RerunSDK.Core
 
         public void Dispose() => Stop();
 
+        private bool FileTakesRows => HasFile && !_fileFailed && !_signalDisposed;
+
         private bool FileFits(long bytes)
-            => HasFile && !_fileFailed && !_signalDisposed && _queue.Count + _mergingRows < _options.MaximumQueueMessages
+            => FileTakesRows && _queue.Count + _mergingRows < _options.MaximumQueueMessages
                 && bytes <= _options.MaximumQueueBytes - _queueBytes - _mergingBytes;
 
         private bool CanEnqueue(long estimate, out bool file, out bool live, RerunOutputs to = RerunOutputs.All)
@@ -325,9 +327,13 @@ namespace Unity.RerunSDK.Core
         private bool Enqueue(Func<EncodedRerunMessage> encode, long estimate)
             => Enqueue(encode, estimate, RerunOutputs.All) != RerunOutputs.None;
 
-        private RerunOutputs Enqueue(Func<EncodedRerunMessage> encode, long estimate, RerunOutputs to)
+        /// <param name="isPromised">The outputs said yes to this row before, so their limits do not apply.</param>
+        private RerunOutputs Enqueue(
+            Func<EncodedRerunMessage> encode, long estimate, RerunOutputs to, bool isPromised = false)
         {
-            if (!CanEnqueue(estimate, out var file, out var live, to)) return RerunOutputs.None;
+            var file = isPromised;
+            var live = isPromised;
+            if (!isPromised && !CanEnqueue(estimate, out file, out live, to)) return RerunOutputs.None;
             EncodedRerunMessage message;
             try
             {
@@ -336,26 +342,21 @@ namespace Unity.RerunSDK.Core
             catch (Exception exception)
             {
                 RecordEncodingFault(exception);
-                Reject(exception?.Message ?? "Unknown Rerun encoding fault.", to);
-                return RerunOutputs.None;
+                return Refuse(exception?.Message ?? "Unknown Rerun encoding fault.", to);
             }
 
             var bytes = message.Row?.Bytes ?? message.RrdPayload?.LongLength ?? 0;
             lock (_queueGate)
             {
-                if (!_accepting)
-                {
-                    Reject("Rerun output session is unavailable.", to);
-                    return RerunOutputs.None;
-                }
+                if (!_accepting) return Refuse("Rerun output session is unavailable.", to);
                 var accepted = RerunOutputs.None;
                 if (HasLive && (to & RerunOutputs.Live) != 0)
                 {
                     if (!live) RejectLive();
-                    else if (_live.TryWrite(message)) accepted = RerunOutputs.Live;
+                    else if (_live.TryWrite(message, isPromised)) accepted = RerunOutputs.Live;
                 }
                 if (!HasFile || (to & RerunOutputs.File) == 0) return accepted;
-                if (!file || !FileFits(bytes))
+                if (!file || !(isPromised ? FileTakesRows : FileFits(bytes)))
                 {
                     Interlocked.Increment(ref _dropped);
                     if (!_fileFailed) _lastError = "Rerun output queue capacity was exceeded.";
@@ -376,6 +377,12 @@ namespace Unity.RerunSDK.Core
         {
             if (_live != null) _live.RejectData();
             else Interlocked.Increment(ref _liveUnavailable);
+        }
+
+        private RerunOutputs Refuse(string reason, RerunOutputs to)
+        {
+            Reject(reason, to);
+            return RerunOutputs.None;
         }
 
         private bool Reject(string reason, RerunOutputs to = RerunOutputs.All)
