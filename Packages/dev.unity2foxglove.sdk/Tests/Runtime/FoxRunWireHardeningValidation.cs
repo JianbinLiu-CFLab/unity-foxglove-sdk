@@ -48,20 +48,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPanelBehaviorCiWiring()
         {
-            var runCi = ReadRepoText("Scripts/release/run_ci.py");
-            var workflow = ReadRepoText(".github/workflows/dotnet-tests.yml");
-
-            Check(runCi.Contains("CiJob(\"foxrun-publish-panel\"", StringComparison.Ordinal)
-                  && runCi.Contains("args.only in (None, \"foxrun-publish-panel\")", StringComparison.Ordinal)
-                  && runCi.Contains("foxrun_publish_panel_npm(\"ci\")", StringComparison.Ordinal)
-                  && runCi.Contains("foxrun_publish_panel_npm(\"run\", \"typecheck\")", StringComparison.Ordinal)
-                  && runCi.Contains("foxrun_publish_panel_npm(\"test\")", StringComparison.Ordinal)
-                  && workflow.Contains("- name: Run FoxRun publish panel behavior tests", StringComparison.Ordinal)
-                  && workflow.Contains("working-directory: Tools/foxglove-extensions/foxrun-publish-panel", StringComparison.Ordinal)
-                  && workflow.Contains("npm ci", StringComparison.Ordinal)
-                  && workflow.Contains("npm run typecheck", StringComparison.Ordinal)
-                  && workflow.Contains("npm test", StringComparison.Ordinal),
-                "182S-3: local and remote CI run the panel lockfile install, typecheck, and Vitest behavior commands");
+            // 182S-3 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
         }
 
         private static string ReadRepoText(string relativePath)
