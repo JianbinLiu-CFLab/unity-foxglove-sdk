@@ -106,7 +106,7 @@ namespace Unity.RerunSDK.Unity.Publishers
             Profiler.BeginSample("RerunCameraImagePublisher.Capture");
             try
             {
-                Capture(cam, row, entityPath);
+                Capture(manager, cam, row, entityPath);
             }
             finally
             {
@@ -143,7 +143,7 @@ namespace Unity.RerunSDK.Unity.Publishers
             return cam != null ? cam.gameObject : self;
         }
 
-        private void Capture(Camera cam, RerunRow row, string entityPath)
+        private void Capture(RerunManager manager, Camera cam, RerunRow row, string entityPath)
         {
             // Changes made to the component while the image is on its way belong to the next image.
             var width = Mathf.Max(1, _width);
@@ -159,7 +159,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                 target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
                 cam.targetTexture = target;
                 cam.Render();
-                AsyncGPUReadback.Request(target, 0, TextureFormat.RGBA32, image =>
+                manager.TrackReadback(AsyncGPUReadback.Request(target, 0, TextureFormat.RGBA32, image =>
                 {
                     RenderTexture.ReleaseTemporary(target);
                     byte[] pixels = null;
@@ -176,7 +176,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                     if (pixels != null)
                         _rows.Run(() => EncodeAndWrite(
                             row, entityPath, pixels, imageWidth, imageHeight, format, quality, maxBytes));
-                });
+                }));
             }
             catch
             {

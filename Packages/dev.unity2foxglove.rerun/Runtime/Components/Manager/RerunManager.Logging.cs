@@ -44,9 +44,15 @@ namespace Unity.RerunSDK.Unity
         /// Empties the entity from now on and, if recursive, everything below it. Earlier times keep their data.
         /// Static rows are not affected.
         /// </summary>
-        public void LogClear(string entityPath, bool recursive = false)
+        public void LogClear(string entityPath, bool recursive = false) => TryLogClear(entityPath, recursive);
+
+        /// <summary>Returns false if the output did not take the row.</summary>
+        internal bool TryLogClear(string entityPath, bool recursive = false)
         {
-            RunningSession?.WriteClear(entityPath, recursive, CaptureTimelines());
+            var session = RunningSession;
+            if (session == null || !session.WriteClear(entityPath, recursive, CaptureTimelines())) return false;
+            Poses.Remove(entityPath, recursive);
+            return true;
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
@@ -57,7 +63,7 @@ namespace Unity.RerunSDK.Unity
             LogTransform(entityPath, transform.position, transform.rotation, isStatic);
         }
         /// <summary>
-        /// Logs the requested data under a Rerun entity path.
+        /// Writes a pose. Rerun combines it with the poses of the entities above.
         /// </summary>
         public void LogTransform(string entityPath, Vector3 position, Quaternion rotation, bool isStatic = false)
         {
@@ -65,8 +71,9 @@ namespace Unity.RerunSDK.Unity
             if (session == null) return;
             var pos = RerunCoordinateConverter.ToRerunPosition(position);
             var rot = RerunCoordinateConverter.ToRerunRotation(rotation);
-            session.WriteTransform3D(
-                entityPath, pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, rot.w, TimelinesFor(isStatic));
+            if (session.WriteTransform3D(
+                entityPath, pos.x, pos.y, pos.z, rot.x, rot.y, rot.z, rot.w, TimelinesFor(isStatic)))
+                Poses.Add(entityPath, new Pose(position, rotation), isStatic);
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
@@ -205,10 +212,14 @@ namespace Unity.RerunSDK.Unity
             IReadOnlyList<Color> colors = null,
             IReadOnlyList<float> radii = null,
             bool isStatic = false)
+            => TryLogPoints3D(entityPath, positions, colors, radii, isStatic);
+
+        /// <summary>Returns false if the output did not take the row.</summary>
+        internal bool TryLogPoints3D(string entityPath, IReadOnlyList<Vector3> positions, IReadOnlyList<Color> colors,
+            IReadOnlyList<float> radii, bool isStatic = false)
         {
             var session = RunningSession;
-            if (session == null) return;
-            if (positions == null) return;
+            if (session == null || positions == null) return false;
             if (colors != null && colors.Count != positions.Count && !_warnedPoints3DColorLengthMismatch)
             {
                 Debug.LogWarning($"[Rerun] LogPoints3D('{entityPath}') colors count {colors.Count} does not match point count {positions.Count}; missing colors use cyan.");
@@ -221,7 +232,7 @@ namespace Unity.RerunSDK.Unity
                 _warnedPoints3DRadiusLengthMismatch = true;
             }
 
-            session.WritePoints3D(
+            return session.WritePoints3D(
                 entityPath, new UnityPoints(positions, colors, radii, Color.cyan, 0.03f), TimelinesFor(isStatic));
         }
 

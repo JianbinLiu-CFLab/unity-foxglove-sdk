@@ -85,29 +85,33 @@ namespace Unity.RerunSDK.Editor.Tests
         }
     }
 
-    /// <summary>The poses in a recording with one pose per entity.</summary>
+    /// <summary>The last pose of every entity in a recording.</summary>
     internal static class RerunRecordedPoses
     {
         internal static Dictionary<string, Matrix4x4> In(string file) => RerunRecordedRow.RowsIn(file)
             .Where(row => row.HasColumn("Transform3D:translation"))
-            .ToDictionary(row => row.Path, row =>
+            .GroupBy(row => row.Path).ToDictionary(rows => rows.Key, rows =>
             {
+                var row = rows.Last();
                 var t = row.VectorOf("Transform3D:translation");
                 var q = row.VectorOf("Transform3D:quaternion");
                 return Matrix4x4.TRS(new Vector3(t[0], t[1], t[2]), new Quaternion(q[0], q[1], q[2], q[3]), Vector3.one);
             });
 
         /// Combines the poses along the path like the Viewer does.
+        internal static Matrix4x4 PlaceOf(Dictionary<string, Matrix4x4> poses, string path)
+        {
+            var place = Matrix4x4.identity;
+            for (var end = path.IndexOf('/'); end >= 0; end = path.IndexOf('/', end + 1))
+                if (poses.TryGetValue(path.Substring(0, end), out var above)) place *= above;
+            return poses.TryGetValue(path, out var pose) ? place * pose : place;
+        }
+
         internal static void AssertEndsUpAt(Dictionary<string, Matrix4x4> poses, Transform part, string path = null)
         {
             path ??= RerunEntityPath.FromGameObject(part.gameObject).Value;
             Assert.IsTrue(poses.ContainsKey(path), path + " is not in " + string.Join(", ", poses.Keys));
-            var pose = Matrix4x4.identity;
-            for (var end = path.IndexOf('/'); end >= 0; end = path.IndexOf('/', end + 1))
-                if (poses.TryGetValue(path.Substring(0, end), out var parentPose))
-                    pose *= parentPose;
-            pose *= poses[path];
-
+            var pose = PlaceOf(poses, path);
             Assert.Less(Vector3.Distance(RerunCoordinateConverter.ToRerunPosition(part.position), pose.GetColumn(3)), 1e-4f);
             Assert.Less(Quaternion.Angle(RerunCoordinateConverter.ToRerunRotation(part.rotation), pose.rotation), 0.05f);
         }

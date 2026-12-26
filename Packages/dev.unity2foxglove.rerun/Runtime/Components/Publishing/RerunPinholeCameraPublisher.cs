@@ -88,7 +88,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                 Mathf.Max(0f, _lineWidth)));
 
             if (_publishCameraPose)
-                RerunPublishedPoses.WriteIfMissing(manager, entityPath, cam.transform);
+                manager.Poses.WriteIfMissing(entityPath, cam.transform);
         }
 
         protected override GameObject ResolveDefaultEntityPathGameObject()

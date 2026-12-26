@@ -83,6 +83,20 @@ public class RrdReaderTests
         Assert.Equal(streamed.Select(TextOf).Reverse(), reader.Chunks.Reverse().Select(entry => TextOf(reader.Read(entry))));
     }
 
+    [Fact]
+    public void SpellingsOfOneEntityAreEqual()
+    {
+        var file = RecordingOf((encoder, write) =>
+        {
+            foreach (var path in new[] { "arm left/joint", "/arm\\ left//joint/", "arm\\u{20}left/joint" })
+                write(encoder.EncodeScalarMessage("rec", "app", path, 1, FrameTime(1)));
+        });
+        Assert.All(StreamedChunks(file), chunk => Assert.Equal("/arm\\ left/joint", chunk.EntityPath));
+        using var reader = RrdIndexedReader.Open(new MemoryStream(file));
+        Assert.True(reader.HasIndex);
+        Assert.All(reader.Chunks, entry => Assert.Equal("/arm\\ left/joint", reader.Read(entry).EntityPath));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

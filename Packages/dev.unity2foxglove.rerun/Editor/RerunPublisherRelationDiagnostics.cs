@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Unity;
 using Unity.RerunSDK.Unity.Publishers;
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace Unity.RerunSDK.Editor
 {
     internal static class RerunPublisherRelationDiagnostics
     {
-        /// <summary>Rerun combines the poses along an entity path, so a pose depends on the objects above it.</summary>
+        /// <summary>Rerun combines the poses along an entity path, so a local pose needs the objects above it.</summary>
         internal static void AddPoseMessages(
             RerunTransformPublisher publisher, string entityPath, List<RerunInspectorDiagnostic> diagnostics)
         {
@@ -24,28 +25,20 @@ namespace Unity.RerunSDK.Editor
                 AddSharedNameMessage(target, diagnostics);
 
             var parentIsPublished = false;
-            var publishers = RerunPublishedPoses.EnabledPublishers().ToList();
+            var manager = publisher.Manager != null ? publisher.Manager : RerunPublisherBase.FindManager();
+            var publishers = RerunPublishedPoses.PublishersOf(manager).ToList();
+            entityPath = RerunEntityPath.Canonical(entityPath);
             for (var above = target.parent; above != null; above = above.parent)
             {
-                var other = publishers.Find(candidate => candidate.PosedObject == above);
-                if (other == null
-                    || !entityPath.StartsWith(other.ResolveEntityPath() + "/", StringComparison.Ordinal))
-                    continue;
-
-                if (other.IncludeChildren)
+                var others = publishers.FindAll(candidate => candidate.PosedObject == above
+                    && entityPath.StartsWith(candidate.CanonicalEntityPath() + "/", StringComparison.Ordinal));
+                if (others.Any(other => other is RerunTransformPublisher { IncludeChildren: true }))
                 {
                     Warn(diagnostics, $"'{above.name}' already publishes this object with Include Children. "
                         + "Remove this component.");
                     return;
                 }
-                if (!publisher.UseLocalTransform)
-                {
-                    Warn(diagnostics, $"'{above.name}' publishes its pose too. Rerun combines both, so this object "
-                        + $"appears at the wrong place. Turn on Include Children on '{above.name}' and remove this "
-                        + "component, or turn on Use Local Transform on every object below it.");
-                    return;
-                }
-                parentIsPublished |= above == target.parent;
+                parentIsPublished |= above == target.parent && others.Count > 0;
             }
 
             if (publisher.UseLocalTransform && target.parent != null && !parentIsPublished)
@@ -60,7 +53,7 @@ namespace Unity.RerunSDK.Editor
                 || !publisher.TryGetComponent<RerunPinholeCameraPublisher>(out var pinhole)
                 || !image.enabled || !pinhole.enabled
                 || image.Width == pinhole.Width && image.Height == pinhole.Height
-                || image.ResolveEntityPath() != pinhole.ResolveEntityPath())
+                || image.CanonicalEntityPath() != pinhole.CanonicalEntityPath())
                 return;
             Warn(diagnostics, $"The image is {image.Width} x {image.Height}, but the pinhole is {pinhole.Width} x "
                 + $"{pinhole.Height}. Use the same size, or the image does not fit into the camera frustum.");
