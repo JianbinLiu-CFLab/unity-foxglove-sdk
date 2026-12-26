@@ -19,20 +19,16 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyReleaseValidatorAcceptsV1SampleSet()
         {
-            var script = ReadRepoText("Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py");
-            Check(script.Contains("RViz2 MarkerArray Acceptance", StringComparison.Ordinal),
-                "130H-1: release validator accepts External Adapter and RViz2 v1 sample set");
+            // 130H-1 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
         private static void VerifyValidationWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("Ci(\"--phase130\"", StringComparison.Ordinal)
                   && registry.Contains("Phase130Validation.Validate", StringComparison.Ordinal),
                 "130J-1: validation registry wires --phase130");
-            Check(project.Contains("Phase130Validation.cs", StringComparison.Ordinal),
-                "130J-2: test project compiles Phase130Validation");
+            // 130J-2 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 
         private static IEnumerable<string> CoreProductionForbiddenTokens()

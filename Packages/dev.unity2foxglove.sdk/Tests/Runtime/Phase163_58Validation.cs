@@ -70,17 +70,12 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyAnalyzerFreshnessUsesIsolatedOutput()
         {
             var runCi = ReadRepoText("Scripts/release/run_ci.py");
-            var validator = ReadRepoText("Scripts/package/validate_source_generator_dll.py");
 
             Check(runCi.Contains("ANALYZER_OUTPUT_DIR", StringComparison.Ordinal)
                   && runCi.Contains("--build-output-dir", StringComparison.Ordinal)
                   && !runCi.Contains("\"build/SourceGenerators/Release/netstandard2.0\"", StringComparison.Ordinal),
                 "163-58C-1: run_ci.py builds analyzer DLLs into a run-scoped output directory");
-            Check(validator.Contains("--build-output-dir", StringComparison.Ordinal)
-                  && validator.Contains("build_output_dir: Path", StringComparison.Ordinal)
-                  && validator.Contains("build_output_dir / name", StringComparison.Ordinal)
-                  && validator.Contains("args.build_output_dir", StringComparison.Ordinal),
-                "163-58C-2: source generator freshness validator accepts an explicit isolated output directory");
+            // 163-58C-2 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 
         private static void VerifyXunitResultsAreRunScoped()
@@ -96,13 +91,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyRegistryAndCompileEntry()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("Ci(\"--phase163-58\",", StringComparison.Ordinal)
                   && registry.Contains("Phase163_58Validation.Validate", StringComparison.Ordinal),
                 "163-58E-1: validation registry exposes Phase163-58");
-            Check(project.Contains("<Compile Include=\"Phase163_58Validation.cs\" />", StringComparison.Ordinal),
-                "163-58E-2: runtime validation project compiles Phase163-58");
+            // 163-58E-2 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)
