@@ -6,7 +6,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -22,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// Verifies Plan 233-B1d Roslyn AST, JSON, C++ lexical, MSBuild XML, and reflection registry contracts
     /// migrated from Phase93, Phase97, R2fuJazzyRuntimeRefresh, SystemInfoPublisher, and ValidationNamingGuards validations.
     /// </summary>
-    public sealed class RuntimePhase93To97AndJazzySystemInfoNamingContractsTests
+    public sealed class RuntimeJazzySystemInfoAndNamingContractsTests
     {
         private const string ManagerPublishingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs";
         private const string ManagerServerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs";
@@ -71,7 +70,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains("ROS schema adapters", desc, StringComparison.Ordinal);
             }
 
-            var cppReport = B1dJsRunPythonReport(
+            var cppReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
                 "import json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "src = (root / 'Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/PublisherRuntime.inl').read_text(encoding='utf-8').replace('\\r\\n', '\\n')\n"
@@ -277,49 +276,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file));
             Assert.NotEmpty(roots);
             return roots;
-        }
-
-        private static string B1dJsRunPythonReport(string script)
-        {
-            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
-            var candidates = OperatingSystem.IsWindows()
-                ? new[] { "python", "python3" }
-                : new[] { "python3", "python" };
-            foreach (var candidate in candidates)
-            {
-                try
-                {
-                    var psi = new ProcessStartInfo
-                    {
-                        FileName = candidate,
-                        UseShellExecute = false,
-                        RedirectStandardOutput = true,
-                        RedirectStandardError = true,
-                        CreateNoWindow = true,
-                    };
-                    psi.ArgumentList.Add("-c");
-                    psi.ArgumentList.Add(script);
-                    psi.ArgumentList.Add(repoRoot);
-                    using (var proc = Process.Start(psi))
-                    {
-                        if (proc == null)
-                            continue;
-                        var stdout = proc.StandardOutput.ReadToEnd();
-                        var stderr = proc.StandardError.ReadToEnd();
-                        proc.WaitForExit(30000);
-                        if (proc.ExitCode == 0)
-                            return stdout.Trim();
-                        if (proc.ExitCode == 9009)
-                            continue;
-                        throw new InvalidOperationException("Python probe failed: " + stderr);
-                    }
-                }
-                catch (System.ComponentModel.Win32Exception)
-                {
-                }
-            }
-
-            throw new InvalidOperationException("Unable to locate Python interpreter for probe.");
         }
     }
 }
