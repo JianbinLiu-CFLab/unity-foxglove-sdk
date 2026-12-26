@@ -56,10 +56,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void DescriptorSubsetsKeepDeterministicOrder()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
-
-            Check(!source.Contains("neededFiles.OrderBy", StringComparison.Ordinal),
-                "140-13B-1: protobuf descriptor subsets keep deterministic dependency-first ordering with explicit DFS stack");
+            // 140-13B-1 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void LegacyVideoRenderTextureIsDestroyed()
@@ -77,10 +74,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void DeadJpegQueueMethodIsRemoved()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
-
-            Check(!source.Contains("EnsureJpegQueues", StringComparison.Ordinal),
-                "140-13G-1: dead JPEG queue initialization helper is removed");
+            // 140-13G-1 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void LaserScanWrappedAnglesAreDocumented()
@@ -90,31 +84,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PointCloudPackedDataAvoidsMemoryStreamCopy()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-            var pack = PhaseValidationSourceHelpers.SourceMethod(source, "private static byte[] Pack(PointCloudFrame frame, PointCloudLayout layout, bool usePool)");
-
-            // Positive 140-13H-2 and 140-13H-2B migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.ProtobufBuildersAndTypedPublisherContractsHold.
-            Check(!pack.Contains("ToArray()", StringComparison.Ordinal),
-                "140-13H-2: point-cloud packed data writes into its final byte array without MemoryStream copy");
+            // 140-13H-2 and 140-13H-2B migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests and McapConformanceDataLoaderSessionAndSensorStructuralContractTests.
         }
 
         private static void LaserScanProtobufAvoidsListMaterialization()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/LaserScanMessageBuilder.cs");
-            var createProtobuf = PhaseValidationSourceHelpers.SourceMethod(source, "public static Foxglove.LaserScan CreateProtobuf");
-
-            Check(!createProtobuf.Contains("ToRequiredList", StringComparison.Ordinal)
-                  && !createProtobuf.Contains("ToListOrEmpty", StringComparison.Ordinal),
-                "140-13H-3: LaserScan protobuf path avoids extra List materialization before RepeatedField copy");
+            // 140-13H-3 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void CameraCalibrationProtobufAvoidsListMaterialization()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/CameraCalibrationMessageBuilder.cs");
-            var createProtobuf = PhaseValidationSourceHelpers.SourceMethod(source, "public static Foxglove.CameraCalibration CreateProtobuf");
-
-            Check(!createProtobuf.Contains("ToListOrEmpty", StringComparison.Ordinal),
-                "140-13H-4: CameraCalibration protobuf path avoids extra List materialization before RepeatedField copy");
+            // 140-13H-4 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void ProtobufDecoderFactoryCachesParsers()
@@ -124,21 +104,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ImuBuilderComputesNestedMessageLengths()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
-
-            Check(!source.Contains("WriteLength(27)", StringComparison.Ordinal)
-                  && !source.Contains("WriteLength(36)", StringComparison.Ordinal),
-                "140-13J-1: IMU builder computes nested message payload lengths");
+            // 140-13J-1 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            // 140-13K-1 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.ProtobufBuildersAndTypedPublisherContractsHold.
-            Check(registry.Contains("--phase140-13", StringComparison.Ordinal)
-                  && registry.Contains("Phase140_13Validation.Validate", StringComparison.Ordinal),
-                "140-13K-2: validation registry exposes --phase140-13");
+            // 140-13K-1 and 140-13K-2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests and RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static int CountOccurrences(string text, string value)

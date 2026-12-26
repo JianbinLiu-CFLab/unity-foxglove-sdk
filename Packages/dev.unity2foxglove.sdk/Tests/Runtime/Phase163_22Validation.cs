@@ -311,14 +311,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
+            // Source registry string checks migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
             var defaultFlags = PhaseValidationRegistry.DefaultValidations(false)
                 .Select(item => item.Flag)
                 .ToHashSet(StringComparer.Ordinal);
 
-            Check(registry.Contains("--phase163-22", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_22Validation.Validate", StringComparison.Ordinal)
-                  && defaultFlags.Contains("--phase163-22"),
+            Check(defaultFlags.Contains("--phase163-22"),
                 "163-22H-2: validation registry exposes --phase163-22 in the default lane");
         }
 

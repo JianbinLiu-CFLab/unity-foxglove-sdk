@@ -137,12 +137,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            // 163-13G-1 migrated to SensorLidarCameraAndImuBridgeContractsTests.
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-13", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_13Validation.Validate", StringComparison.Ordinal),
-                "163-13G-2: validation registry exposes --phase163-13");
+            // 163-13G-1 and 163-13G-2 migrated to SensorLidarCameraAndImuBridgeContractsTests and RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static bool Throws<TException>(Action action)

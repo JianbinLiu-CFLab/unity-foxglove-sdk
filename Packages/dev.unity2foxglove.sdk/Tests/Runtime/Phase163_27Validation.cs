@@ -32,10 +32,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimeSelectionKeepsManifestWritesStable()
         {
-            var selection = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
-
-            Check(!selection.Contains("string.Join(Environment.NewLine, lines)", StringComparison.Ordinal),
-                "163-27A-2: runtime package switching avoids line-joined manifest serialization");
+            // 163-27A-2 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void RuntimeSelectionDetectsZenohAcrossPluginLayouts()
@@ -44,16 +41,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimeSelectorInspectorAvoidsFalseSelectionAndExtraManifestReads()
         {
-            var inspector = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs");
-            var drawRestartStatus = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
-                inspector, "private static void DrawRestartStatus", "UNITY_EDITOR");
-            var switchAndResolve = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
-                inspector, "private static void SwitchAndResolve", "UNITY_EDITOR");
-
-            Check(drawRestartStatus.Length > 0 && !drawRestartStatus.Contains("GetStatus(projectDirectory)", StringComparison.Ordinal),
-                "163-27C-2: restart status reuses the Inspector status snapshot instead of rereading manifest.json");
-            Check(switchAndResolve.Length > 0 && !switchAndResolve.Contains("EditorGUILayout.HelpBox", StringComparison.Ordinal),
-                "163-27C-3: runtime resolve handler avoids inline HelpBox calls");
+            // 163-27C-2 and 163-27C-3 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void PlayModeGuardClearsCompilationState()
@@ -66,20 +54,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ProviderSelectorDependencyMatchesAsmdef()
         {
-            var setupDrawer = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs");
-
-            Check(!setupDrawer.Contains("Type.GetType", StringComparison.Ordinal),
-                "163-27F-1: R2FU setup drawer avoids Type.GetType reflection");
+            // 163-27F-1 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-27", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_27Validation.Validate", StringComparison.Ordinal),
-                "163-27G-2: validation registry exposes --phase163-27");
+            // 163-27G-2 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

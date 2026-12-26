@@ -41,26 +41,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VirtualImuUsesLocalRateOverride()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            Check(!source.Contains("Time.fixedDeltaTime =", StringComparison.Ordinal),
-                "architecture guard: 140-17B-1: VirtualImu keeps the configured sampling-rate override local and never writes global physics state");
+            // 140-17B-1 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void VirtualImuLocalRateOverrideHasNoStaticState()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            Check(!source.Contains("ResetStaticPhysicsOverrideState", StringComparison.Ordinal)
-                  && !source.Contains("_fixedDeltaOverrideUsers", StringComparison.Ordinal),
-                "architecture guard: 140-17B-3: VirtualImu has no process-wide physics override state to leak across domain reload");
+            // 140-17B-3 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void VirtualImuReenableResetsState()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var onEnable = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnEnable()");
-            Check(!onEnable.Contains("ApplyGlobalPhysicsRateOverride", StringComparison.Ordinal)
-                  && !source.Contains("Time.fixedDeltaTime =", StringComparison.Ordinal),
-                "architecture guard: 140-17C-2: VirtualImu re-enable does not reacquire or restore a global physics-rate lease");
+            // 140-17C-2 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void RosettePositiveElevationUsesYUpSensorFrame()
@@ -128,29 +119,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void DeadSerializedSensorFieldsAreRemoved()
         {
-            var lidar = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            var lidarEditor = Read("Packages/dev.unity2foxglove.sdk/Editor/Sensors/VirtualLidarEditor.cs");
-            var imu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-
-            Check(!lidar.Contains("_scanSubSteps", StringComparison.Ordinal)
-                  && !lidarEditor.Contains("_scanSubSteps", StringComparison.Ordinal)
-                  && !imu.Contains("_publishOnStart", StringComparison.Ordinal)
-                  && !imu.Contains("_enableNoise", StringComparison.Ordinal),
-                "architecture guard: 140-17F-1: dead serialized sensor fields are removed instead of silently ignored");
+            // 140-17F-1 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void VirtualLidarScanFramePublisherHasNoSelfReferencingUsing()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanFramePublisher.cs");
-            Check(!source.Contains("using Unity.FoxgloveSDK.Components;", StringComparison.Ordinal),
-                "architecture guard: 140-17I-1: VirtualLidarScanFramePublisher has no self-referencing namespace using");
+            // 140-17I-1 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("Ci(\"--phase140-17\", \"Phase 140-17: regression coverage for virtual LiDAR and IMU sensor lifecycle fixes\", Phase140_17Validation.Validate", StringComparison.Ordinal),
-                "architecture guard: 140-17K-2: validation registry exposes --phase140-17");
+            // 140-17K-2 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static string Read(string path)
