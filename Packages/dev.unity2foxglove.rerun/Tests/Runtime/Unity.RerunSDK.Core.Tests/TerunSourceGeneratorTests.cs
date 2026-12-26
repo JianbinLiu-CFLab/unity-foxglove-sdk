@@ -19,7 +19,7 @@ public class TerunSourceGeneratorTests
     private const string Player = @"
 namespace Game
 {
-    using Unity.RerunSDK.Unity;
+    using Terun;
     using UnityEngine;
 
     public class BasePlayer : MonoBehaviour {}
@@ -62,9 +62,9 @@ namespace Game
         Assert.Equal(
             new[]
             {
-                "/logs/status TextLog 1 WARN", "metrics/count Scalar 10 INFO", "metrics/speed Scalar 10 INFO",
-                "world/lost Transform3D 10 INFO", "world/player Transform3D 30 INFO", "world/target Transform3D 10 INFO",
-                "world/wheel Transform3D 10 INFO",
+                "/logs/status TextLog 1 WARN", "metrics/count Scalar -1 INFO", "metrics/speed Scalar -1 INFO",
+                "world/lost Transform3D -1 INFO", "world/player Transform3D 30 INFO", "world/target Transform3D -1 INFO",
+                "world/wheel Transform3D -1 INFO",
             },
             entries.OrderBy(entry => entry, StringComparer.Ordinal));
     }
@@ -73,7 +73,7 @@ namespace Game
     public void DerivedClassRecordsOnlyItsOwnValues()
     {
         var recorded = PublishEverything(@"
-using Unity.RerunSDK.Unity;
+using Terun;
 public partial class Vehicle : UnityEngine.MonoBehaviour { [Terun(""wheels"")] public int Wheels = 4; }
 public partial class Truck : Vehicle { [Terun(""load"")] public int Load = 9; }", "Truck");
 
@@ -106,7 +106,7 @@ public partial class Truck : Vehicle { [Terun(""load"")] public int Load = 9; }"
     [InlineData("TERUN023", "[Terun(\"a\")] public partial class Bad {}")]
     public void WrongUseIsAnError(string id, string script)
     {
-        var (diagnostics, _) = Generate("using Unity.RerunSDK.Unity;\n" + script);
+        var (diagnostics, _) = Generate("using Terun;\n" + script);
 
         var error = Assert.Single(diagnostics, diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
         Assert.Equal(id, error.Id);
@@ -119,18 +119,18 @@ public partial class Truck : Vehicle { [Terun(""load"")] public int Load = 9; }"
         var entries = EntriesOf(@"
 public partial class Signs : UnityEngine.MonoBehaviour
 {
-    [Unity.RerunSDK.Unity.Terun(""a"", Level = ""\""\\\r\n\t\0\u0085\u2028\u2029"")] public string Value;
+    [Terun.Terun(""a"", Level = ""\""\\\r\n\t\0\u0085\u2028\u2029"")] public string Value;
 }", "Signs");
 
-        Assert.Equal(new[] { "a TextLog 10 \"\\\r\n\t\0\u0085\u2028\u2029" }, entries);
+        Assert.Equal(new[] { "a TextLog -1 \"\\\r\n\t\0\u0085\u2028\u2029" }, entries);
     }
 
     [Fact]
     public void ClassesWithSimilarNamesAreBothRecorded()
     {
         const string script = @"
-namespace A { public partial class B_C : UnityEngine.MonoBehaviour { [Unity.RerunSDK.Unity.Terun(""first"")] public int Value = 1; } }
-namespace A_B { public partial class C : UnityEngine.MonoBehaviour { [Unity.RerunSDK.Unity.Terun(""second"")] public int Value = 2; } }";
+namespace A { public partial class B_C : UnityEngine.MonoBehaviour { [Terun.Terun(""first"")] public int Value = 1; } }
+namespace A_B { public partial class C : UnityEngine.MonoBehaviour { [Terun.Terun(""second"")] public int Value = 2; } }";
 
         Assert.Equal(new[] { "first = 1" }, PublishEverything(script, "A.B_C"));
         Assert.Equal(new[] { "second = 2" }, PublishEverything(script, "A_B.C"));
@@ -140,8 +140,8 @@ namespace A_B { public partial class C : UnityEngine.MonoBehaviour { [Unity.Reru
     public void ClassesThatDifferOnlyInCaseAreBothRecorded()
     {
         const string script = @"
-public partial class Robot : UnityEngine.MonoBehaviour { [Unity.RerunSDK.Unity.Terun(""first"")] public int Value = 1; }
-public partial class ROBOT : UnityEngine.MonoBehaviour { [Unity.RerunSDK.Unity.Terun(""second"")] public int Value = 2; }";
+public partial class Robot : UnityEngine.MonoBehaviour { [Terun.Terun(""first"")] public int Value = 1; }
+public partial class ROBOT : UnityEngine.MonoBehaviour { [Terun.Terun(""second"")] public int Value = 2; }";
 
         Assert.Equal(new[] { "first = 1" }, PublishEverything(script, "Robot"));
         Assert.Equal(new[] { "second = 2" }, PublishEverything(script, "ROBOT"));
@@ -151,7 +151,7 @@ public partial class ROBOT : UnityEngine.MonoBehaviour { [Unity.RerunSDK.Unity.T
     public void AttributeCanHaveAnotherNameInTheScript()
     {
         var recorded = PublishEverything(@"
-using Record = Unity.RerunSDK.Unity.TerunAttribute;
+using Record = Terun.TerunAttribute;
 [Record(""pose"")] public partial class Renamed : UnityEngine.MonoBehaviour
 {
     [Record(""field"")] public int Value = 1;
@@ -165,7 +165,7 @@ using Record = Unity.RerunSDK.Unity.TerunAttribute;
     public void AttributeOnTheFieldOfAPropertyRecordsTheProperty()
     {
         var recorded = PublishEverything(@"
-using Unity.RerunSDK.Unity;
+using Terun;
 public partial class Hidden : UnityEngine.MonoBehaviour
 {
     [field: Terun(""speed"")] public float Speed { get; private set; } = 3;
@@ -185,15 +185,28 @@ namespace @event.@new
 {
     public partial class @class : UnityEngine.MonoBehaviour
     {
-        [Unity.RerunSDK.Unity.Terun(""field"")] public int @int = 1;
-        [Unity.RerunSDK.Unity.Terun(""property"")] public string @string => ""text"";
-        [Unity.RerunSDK.Unity.Terun(""object"")] public UnityEngine.GameObject @object = new UnityEngine.GameObject();
-        [Unity.RerunSDK.Unity.Terun(""pose"")] public UnityEngine.Transform @this = new UnityEngine.Transform();
+        [Terun.Terun(""field"")] public int @int = 1;
+        [Terun.Terun(""property"")] public string @string => ""text"";
+        [Terun.Terun(""object"")] public UnityEngine.GameObject @object = new UnityEngine.GameObject();
+        [Terun.Terun(""pose"")] public UnityEngine.Transform @this = new UnityEngine.Transform();
     }
 }", "event.new.class");
 
         Assert.Equal(new[] { "field = 1", "text property = text INFO", "transform object = own", "transform pose = own" },
             recorded.OrderBy(row => row, StringComparer.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("Terun", "Terun.")]
+    [InlineData("Unity.RerunSDK.Unity", "Terun.")]
+    [InlineData("Game.Terun", "global::Terun.")]
+    public void ScriptCanBeInANamespaceWithASimilarName(string ns, string qualifier)
+    {
+        var entries = EntriesOf(
+            $"namespace {ns} {{ public partial class Robot : UnityEngine.MonoBehaviour {{ [{qualifier}Terun(\"a\")] public int Value; }} }}",
+            ns + ".Robot");
+
+        Assert.Single(entries);
     }
 
     [Fact]
@@ -212,7 +225,7 @@ public sealed class TerunLikeAttribute : System.Attribute {}
     {
         var entries = EntriesOf(@"
 public sealed class MyTerunAttribute : System.Attribute {}
-public partial class Both : UnityEngine.MonoBehaviour { [MyTerun, Unity.RerunSDK.Unity.Terun(""a"")] public int Value; }", "Both");
+public partial class Both : UnityEngine.MonoBehaviour { [MyTerun, Terun.Terun(""a"")] public int Value; }", "Both");
 
         Assert.Single(entries);
     }
@@ -274,10 +287,8 @@ namespace UnityEngine
     namespace Scripting { public sealed class PreserveAttribute : System.Attribute {} }
 }
 
-namespace Unity.RerunSDK.Unity
+namespace Terun
 {
-    using System.Globalization;
-
     [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Field | System.AttributeTargets.Property)]
     public sealed class TerunAttribute : System.Attribute
     {
@@ -285,6 +296,11 @@ namespace Unity.RerunSDK.Unity
         public float Hz { get; set; }
         public string Level { get; set; }
     }
+}
+
+namespace Unity.RerunSDK.Unity
+{
+    using System.Globalization;
 
     public enum TerunKind { TextLog, Scalar, Transform3D }
 

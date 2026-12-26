@@ -3,7 +3,7 @@
 在脚本的字段上加 `[Terun]`，它的值就会自动录制，不需要调用 `RerunManager`。只有这一个特性，录成什么由值的类型决定。
 
 ```csharp
-using Unity.RerunSDK.Unity;
+using Terun;
 using UnityEngine;
 
 [Terun("world/player", Hz = 30f)]
@@ -36,7 +36,7 @@ public partial class PlayerDebug : MonoBehaviour
 | 参数 | 含义 | 默认值 |
 |---|---|---|
 | Entity path | 在 Viewer 里的位置。`a/b` 和 `/a/b` 相同 | 必填 |
-| `Hz` | 每秒录几次。`0` 表示每帧 | `10` |
+| `Hz` | 每秒录几次。`0` 表示每帧 | `RerunManager` 的默认发布频率 |
 | `Level` | 文字日志的级别，例如 `"WARN"`。其他类型不使用 | `"INFO"` |
 
 ## 要求

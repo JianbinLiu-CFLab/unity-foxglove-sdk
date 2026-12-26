@@ -56,6 +56,9 @@ namespace Unity.RerunSDK.Unity
             }
         }
 
+        /// <summary>A value without its own rate has a negative one and follows this Manager.</summary>
+        internal float TerunRateOf(float hz) => hz < 0f ? _defaultPublishRateHz : hz;
+
         private void DriveTerunSources()
         {
             if (!IsRecording || TerunSources.Count == 0)
@@ -121,7 +124,8 @@ namespace Unity.RerunSDK.Unity
                         continue;
                     }
 
-                    timers[i] = entry.Hz > 0f ? 1f / entry.Hz : 0f;
+                    var rate = TerunRateOf(entry.Hz);
+                    timers[i] = rate > 0f ? 1f / rate : 0f;
 
                     try
                     {

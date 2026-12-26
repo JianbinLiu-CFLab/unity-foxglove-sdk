@@ -24,7 +24,7 @@ namespace Unity.RerunSDK.SourceGenerators
     public sealed class TerunSourceGenerator : IIncrementalGenerator
     {
         // Fully-qualified metadata names used to match Unity runtime attributes without loading Unity.
-        private const string TerunAttributeName = "Unity.RerunSDK.Unity.TerunAttribute";
+        private const string TerunAttributeName = "Terun.TerunAttribute";
         private const string MonoBehaviourName = "UnityEngine.MonoBehaviour";
         private const string TransformName = "UnityEngine.Transform";
         private static readonly SymbolDisplayFormat FullTypeNames = new(
@@ -245,7 +245,7 @@ namespace Unity.RerunSDK.SourceGenerators
             var entityPath = attr.ConstructorArguments.Length > 0
                 ? attr.ConstructorArguments[0].Value as string
                 : null;
-            var hz = GetNamedFloat(attr, "Hz", 10f);
+            var hz = GetNamedFloat(attr, "Hz", -1f);
             if (float.IsNaN(hz) || float.IsInfinity(hz))
             {
                 result.Diagnostics.Add(Diagnostic.Create(InvalidHz, location, entityPath ?? ""));

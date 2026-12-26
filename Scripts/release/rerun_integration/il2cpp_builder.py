@@ -26,6 +26,7 @@ _RERUN_SCENE = """        var host = new GameObject("RerunIl2CppHost");
 """
 
 _CAPTURE_PLAYER = """using System.Collections;
+using Terun;
 using Unity.RerunSDK.Unity;
 using UnityEngine;
 

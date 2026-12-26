@@ -10,6 +10,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using NUnit.Framework;
+using Terun;
 using Unity.RerunSDK.Unity;
 using UnityEditor;
 using UnityEngine;
@@ -66,6 +67,18 @@ namespace Unity.RerunSDK.Editor.Tests
             Assert.AreEqual(0, rows["metrics/terun_fps"].NumberOf("Scalars:scalars"));
             Assert.AreEqual(new[] { 1f, 2f, -3f }, rows["world/terun_cube"].VectorOf("Transform3D:translation"));
             Assert.IsFalse(rows.ContainsKey("world/terun_target"));
+        }
+
+        [Test]
+        public void ValueWithoutARateFollowsTheManager()
+        {
+            _host = new GameObject("TerunHost");
+            var manager = _host.AddComponent<RerunManager>();
+            manager.DefaultPublishRateHz = 25f;
+
+            Assert.AreEqual(25f, manager.TerunRateOf(new TerunAttribute("speed").Hz));
+            Assert.AreEqual(4f, manager.TerunRateOf(4f));
+            Assert.AreEqual(0f, manager.TerunRateOf(0f));
         }
 
         private static TypeBuilder NewScriptType(string assembly, Type parent)

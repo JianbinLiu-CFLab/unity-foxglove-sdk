@@ -3,7 +3,7 @@
 `[Terun]` records a value of your script without a call to `RerunManager`. There is one attribute for everything. The type of the value decides what is recorded.
 
 ```csharp
-using Unity.RerunSDK.Unity;
+using Terun;
 using UnityEngine;
 
 [Terun("world/player", Hz = 30f)]
@@ -36,7 +36,7 @@ public partial class PlayerDebug : MonoBehaviour
 | Option | Meaning | Default |
 |---|---|---|
 | Entity path | Where the value appears in the Viewer. `a/b` and `/a/b` are the same. | Required |
-| `Hz` | How often the value is recorded per second. `0` means every frame. | `10` |
+| `Hz` | How often the value is recorded per second. `0` means every frame. | The default publish rate of the `RerunManager` |
 | `Level` | Level of a text log, for example `"WARN"`. Other values do not use it. | `"INFO"` |
 
 ## Requirements

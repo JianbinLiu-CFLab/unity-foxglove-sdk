@@ -6,7 +6,7 @@
 
 using System;
 
-namespace Unity.RerunSDK.Unity
+namespace Terun
 {
     /// <summary>
     /// Records a field or property of a <c>partial</c> MonoBehaviour. The type decides how: a string becomes a text log,
@@ -19,8 +19,11 @@ namespace Unity.RerunSDK.Unity
 
         public string EntityPath { get; }
 
-        /// <summary>How often the value is recorded per second. 0 means every frame.</summary>
-        public float Hz { get; set; } = 10f;
+        /// <summary>
+        /// How often the value is recorded per second. 0 means every frame. Without it, the value follows the default
+        /// publish rate of the Manager.
+        /// </summary>
+        public float Hz { get; set; } = -1f;
 
         /// <summary>The level of a text log. Other values do not use it.</summary>
         public string Level { get; set; } = "INFO";

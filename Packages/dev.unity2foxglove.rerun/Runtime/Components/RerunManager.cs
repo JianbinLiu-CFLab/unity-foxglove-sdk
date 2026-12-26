@@ -32,7 +32,7 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Start of the .rrd file name. The UTC start time is added to every file.")]
         private string _recordingPrefix = RerunRecordingPath.DefaultPrefix;
 
-        [SerializeField, Tooltip("Publish rate in Hz for publishers that follow the Manager. 0 or negative = every frame.")]
+        [SerializeField, Tooltip("Publish rate in Hz for publishers that follow the Manager and for [Terun] values without their own rate. 0 or negative = every frame.")]
         private float _defaultPublishRateHz = 10f;
 
         [SerializeField, Tooltip("Compression for .rrd file recording only. Live gRPC output remains uncompressed.")]
@@ -153,7 +153,7 @@ namespace Unity.RerunSDK.Unity
             }
         }
 
-        /// <summary>Publish rate in Hz for publishers that follow the Manager.</summary>
+        /// <summary>Publish rate in Hz for publishers and [Terun] values that follow the Manager.</summary>
         public float DefaultPublishRateHz
         {
             get => _defaultPublishRateHz;

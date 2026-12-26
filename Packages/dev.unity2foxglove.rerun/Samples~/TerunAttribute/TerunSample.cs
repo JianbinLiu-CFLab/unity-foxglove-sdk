@@ -4,7 +4,7 @@
 // Module: Samples~/TerunAttribute
 // Purpose: Records a pose, a text, a number and the pose of another object without calling RerunManager.
 
-using Unity.RerunSDK.Unity;
+using Terun;
 using UnityEngine;
 
 namespace Unity.RerunSDK.Samples

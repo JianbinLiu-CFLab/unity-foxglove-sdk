@@ -12,7 +12,7 @@ Publisher 组件让你通过 Unity Inspector 录制 Rerun 数据——无需编�
 | Output Mode | FileOnly / LiveOnly / FileAndLive |
 | Recording Directory | 存放 `.rrd` 的文件夹。为空时使用 Unity 工程里的 `Recordings` |
 | Recording Prefix | 文件名的开头。每个文件都会加上 UTC 开始时间 |
-| Default Publish Rate Hz | 跟随 Manager 的发布组件使用的频率 |
+| Default Publish Rate Hz | 跟随 Manager 的发布组件，以及没写 `Hz` 的 `[Terun]` 使用的频率 |
 | Record On Start | 自动在 Play 时开始录制 |
 | Write View Coordinates | 在 `world` entity 上写入 `RIGHT_HAND_Y_UP` |
 
