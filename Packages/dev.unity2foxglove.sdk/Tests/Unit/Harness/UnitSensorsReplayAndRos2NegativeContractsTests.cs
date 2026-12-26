@@ -62,14 +62,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .SelectMany(root => RoslynNegativeContractAssert.FindMethodsByName(root, "ListenLoop"))
                 .ToArray();
             Assert.NotEmpty(listenLoops);
-            RoslynNegativeContractAssert.AssertNoTypeReference(listenLoops, "_listener");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(listenLoops, "_listener");
 
             var handleMethods = endpointRoots
                 .SelectMany(root => RoslynNegativeContractAssert.FindMethodsByName(root, "Handle"))
                 .ToArray();
             Assert.NotEmpty(handleMethods);
-            RoslynNegativeContractAssert.AssertNoTypeReference(handleMethods, "_options");
-            RoslynNegativeContractAssert.AssertNoTypeReference(handleMethods, "_queue");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(handleMethods, "_options");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(handleMethods, "_queue");
 
             var unitCsproj = StructuredConfigContract.LoadXmlDocument(
                 "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
@@ -126,7 +126,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var managerDiagRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(managerDiagRoots, "CameraPublishDiagnostics");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(managerDiagRoots, "CameraPublishDiagnostics");
 
             var camDiagRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs");
@@ -175,8 +175,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var healthPolicyRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Utilities/CameraPipelineHealthPolicy.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(healthPolicyRoots, "CadenceAllowed");
-            RoslynNegativeContractAssert.AssertNoTypeReference(healthPolicyRoots, "CadenceBudget");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(healthPolicyRoots, "CadenceAllowed");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(healthPolicyRoots, "CadenceBudget");
 
             var openH264ProtoRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/ProtocolAndOutput.cs");
@@ -198,7 +198,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      })
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(orientationPath);
-                RoslynNegativeContractAssert.AssertNoTypeReference(roots, "FlipRgb24Rows");
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(roots, "FlipRgb24Rows");
                 foreach (var root in roots)
                     Assert.Empty(RoslynNegativeContractAssert.FindMethodsByName(root, "FlipRgb24Rows"));
             }
@@ -287,7 +287,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var openH264Roots = U3SrParseDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(openH264Roots, "WriteProtocolHeaderAsync");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(openH264Roots, "WriteProtocolHeaderAsync");
             foreach (var root in openH264Roots)
                 Assert.Empty(RoslynNegativeContractAssert.FindMethodsByName(root, "WriteProtocolHeaderAsync"));
 
@@ -365,7 +365,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var dracoPublisherRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(
                 pointCloudCoreRoots.Concat(dracoPublisherRoots).Concat(workerRoots),
                 "DracoPointCloudEncoderSidecar");
         }
