@@ -28,6 +28,9 @@ ROS2_RULES = (
     (rb"((?<![A-Za-z0-9_])|(?<=\\n))foxrun_(?=origin_id|sequence|stamp|has_|reserved|[\"' ])", b"terun_"),
     (rb"(?<![A-Za-z0-9_])Foxrun_(?=origin_id|sequence|stamp|has_)", b"Terun_"),
     (rb"(NamingPolicyVersion = )2;", rb"\g<1>3;"),
+    # The interface digest also covers these texts.
+    (rb"Unity2Foxglove FoxRun(?= (?:Custom )?ROS2| interface| custom ROS2)", b"Terun"),
+    (rb"(from|Static) FoxRun custom DTO", rb"\1 Terun custom DTO"),
     # The hash in these message names comes from the namespace of the sample type.
     (rb"Unity\.FoxgloveSDK\.Tests\.FoxRun\.Fixtures", b"Unity.FoxgloveSDK.Tests.Terun.Fixtures"),
     (rb"Phase181State48D288ED82F1", b"Phase181State295C529AC988"),
