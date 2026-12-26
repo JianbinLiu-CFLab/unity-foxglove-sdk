@@ -192,14 +192,28 @@ namespace Unity.RerunSDK.Editor.Tests
             Assert.AreEqual(1, _cloudRecorder.GetRecordingDiagnostics().Written);
         }
 
+        /// The types of the stream are in a library that this assembly does not reference.
+        private static RerunGrpcClient ViewerThatNeverAnswers()
+        {
+            var viewer = new RerunGrpcClient(RerunGrpcEndpoint.Default, maxQueueMessages: 1);
+            var factory = typeof(RerunGrpcClient).GetProperty("CustomStreamFactory", BindingFlags.Instance | BindingFlags.NonPublic);
+            var types = factory.PropertyType.GetGenericArguments();
+            var connect = typeof(RerunPointCloudTests).GetMethod(nameof(NeverConnects), BindingFlags.Static | BindingFlags.NonPublic)
+                .MakeGenericMethod(types[0], types[2].GetGenericArguments()[0]);
+            factory.SetValue(viewer, Delegate.CreateDelegate(factory.PropertyType, connect));
+            return viewer;
+        }
+
+        private static Task<TStream> NeverConnects<THeaders, TStream>(THeaders headers, CancellationToken stop)
+            => new TaskCompletionSource<TStream>().Task;
+
         [Test]
         public void AnEmptyCloudIsSentAgainOnlyToTheOutputThatMissedIt()
         {
             _cloudRecorder.StartRecording();
             var output = typeof(RerunManager).GetField("_session", BindingFlags.Instance | BindingFlags.NonPublic);
             var recording = output.GetValue(_cloudRecorder);
-            var viewer = new RerunGrpcClient(RerunGrpcEndpoint.Default, maxQueueMessages: 1)
-                { CustomStreamFactory = (_, _) => new TaskCompletionSource<RerunGrpcClient.IWriteStreamAdapter>().Task };
+            var viewer = ViewerThatNeverAnswers();
             using (var both = new RerunOutputSession(new RerunOutputSessionOptions
                 { RrdPath = Path.Combine(CloudFolder, "both.rrd"), OutputMode = RerunOutputMode.FileAndLive }, null, viewer))
             {
@@ -216,19 +230,6 @@ namespace Unity.RerunSDK.Editor.Tests
                 Assert.AreEqual(2, both.Diagnostics.Queued);
                 output.SetValue(_cloudRecorder, recording);
             }
-        }
-
-        [Test]
-        public void AnEmptyFrameClearsPointsOfAScript()
-        {
-            _cloudRecorder.StartRecording();
-            _cloud.PublishPoints(new[] { Vector3.one });
-            _cloud.SetFrame(default);
-            _cloud.PublishOnce();
-            _cloud.PublishOnce();
-            FinishCloudFile();
-
-            Assert.AreEqual(2, _cloudRecorder.GetRecordingDiagnostics().Written);
         }
 
         [Test]

@@ -57,14 +57,19 @@ namespace Unity.RerunSDK.Unity
         }
 
         /// <summary>
-        /// Waits for the images of this Manager only. OpenGL returns an image only when Unity waits for it without a time
-        /// limit: neither updates nor fences show within one call that it is ready. Metal was not tested, so it waits the same
-        /// way. Both start no further wait when the time is up.
+        /// Waits for the images of this Manager only, and returns false when the time is up. OpenGL returns an image only when
+        /// Unity waits without a time limit until the graphics card has finished everything. Metal was not tested, so it waits
+        /// the same way. If that takes too long, another thread completes the file during the wait.
         /// </summary>
-        private void FinishReadbacks(Stopwatch clock)
+        private bool FinishReadbacks(Stopwatch clock)
         {
             var hasLimit = SystemInfo.graphicsDeviceType is GraphicsDeviceType.Direct3D11 or GraphicsDeviceType.Direct3D12
                 or GraphicsDeviceType.Vulkan;
+            var session = _session;
+            using var limit = hasLimit || _readbacks.TrueForAll(image => image.done)
+                ? null
+                : new Timer(_ => session.Stop(StopTimeoutMilliseconds - BackgroundRowsTimeoutMilliseconds), null,
+                    BackgroundRowsTimeoutMilliseconds, Timeout.Infinite);
             foreach (var image in _readbacks)
             {
                 if (!hasLimit && !image.done && clock.ElapsedMilliseconds < BackgroundRowsTimeoutMilliseconds)
@@ -78,14 +83,14 @@ namespace Unity.RerunSDK.Unity
                 }
             }
             _readbacks.Clear();
+            return clock.ElapsedMilliseconds < BackgroundRowsTimeoutMilliseconds;
         }
 
         /// <summary>Waits for the captured rows and returns the time used in milliseconds.</summary>
         private int FinishBackgroundRows()
         {
             var clock = Stopwatch.StartNew();
-            var finished = true;
-            FinishReadbacks(clock);
+            var finished = FinishReadbacks(clock);
             foreach (var rows in _backgroundRows)
                 finished &= rows.WaitForAll(
                     (int)Math.Max(0L, BackgroundRowsTimeoutMilliseconds - clock.ElapsedMilliseconds));
