@@ -105,12 +105,21 @@ namespace Unity.RerunSDK.IO.Rrd
                 var store = file.StoreOfChunk(chunk.Offset, chunk.Size);
                 if (store.Kind != StoreKind.Recording) continue;
                 recording ??= store;
-                if (store.Equals(recording)) selected.Add(chunk);
+                if (store.Equals(recording)) selected.Add(WithPathOfChunk(file, chunk));
                 else otherRecordings.Add(store.RecordingId);
             }
             SkipOtherMessages(file, position, end);
             return selected;
         }
+
+        /// <summary>
+        /// Rerun 0.31.4 escapes characters above U+FFFF, like emojis, twice in the index: /a\u{1F600} is listed as /a\\u\{1F600\}.
+        /// </summary>
+        private static RrdChunkEntry WithPathOfChunk(RrdMessageReader file, RrdChunkEntry listed)
+            => listed.EntityPath.Contains(@"\\u\{")
+                ? new RrdChunkEntry(file.DecodeChunk(file.ReadArrowMessage(listed.Offset, listed.Size), listed.Offset).EntityPath,
+                    listed.ChunkId, listed.IsStatic, listed.RowCount, listed.Offset, listed.Size)
+                : listed;
 
         private static void SkipOtherMessages(RrdMessageReader file, long position, long end)
         {
