@@ -72,11 +72,23 @@ ALL_RULES = ROS2_RULES + (
 )
 STAGES = {"ros2": ROS2_RULES, "all": ALL_RULES}
 
+# The types that users write in their own code live in the namespace Terun.
+ATTRIBUTES = rb"Terun(?:Message|Field|Service)?"
+USER_TYPES = (
+    rb"(?:" + ATTRIBUTES + rb"Attribute|Terun(?:Encoding|Flow|Policy|Delivery(?:Reliability|Durability|History)"
+    rb"|Stream(?:Sample|Options|OverflowPolicy|Stats)?))\b"
+)
+USES_USER_TYPE = re.compile(rb"(?<![\w.])" + USER_TYPES + rb"|\[(?:\w+: *)?" + ATTRIBUTES + rb"[ \](,]")
+OLD_NAMESPACE = rb"Unity\.FoxgloveSDK\.Components\."
+IMPORT = re.compile(rb"^(.*?)(using )(?=Unity\.FoxgloveSDK\.Components;(\r?\n)?)", re.MULTILINE)
+
 # Published history keeps the old name, and so do the tools that know both names.
 KEEP = re.compile(
     r"(^|/)CHANGELOG\.md$|^PAPER\.md$|^CITATION\.cff$|^docs/releases/|^docs/research-|^ROADMAP\.md$"
     r"|^Scripts/migration/"
 )
+# These files move with their folder, but their text holds the names of version 1.9 on purpose.
+KEEP_TEXT = re.compile(r"/OldNames/|/(TerunOldNames|TerunContractIdentity)\.cs$")
 
 
 def git(root: Path, *arguments: str) -> bytes:
@@ -93,6 +105,25 @@ def substitute(rules: tuple, data: bytes) -> bytes:
     return data
 
 
+def import_user_types(path: str, data: bytes) -> bytes:
+    """Write the user types with the namespace Terun."""
+
+    if not path.endswith((".cs", ".cs.txt", ".md", ".py")):
+        return data
+    data = re.sub(rb"(using static |using \w+ = |\")" + OLD_NAMESPACE + rb"(?=" + USER_TYPES + rb")", rb"\1Terun.", data)
+    data = re.sub(rb"(?<![\w.])(?:(?:global::)?Unity\.FoxgloveSDK\.)?Components\.(?=" + USER_TYPES + rb")", b"global::Terun.", data)
+    code = re.sub(rb"(?m)(?<!/)//(?!/).*$", b"", data)
+    if not USES_USER_TYPE.search(code):
+        return data
+    data, count = IMPORT.subn(
+        lambda match: match[1] + b"using Terun;" + (match[3] + match[1] if match[3] else b" ") + match[2], data)
+    if count or not path.endswith(".cs"):
+        return data
+    end = b"\r\n" if b"\r\n" in data else b"\n"
+    first = re.search(rb"(?m)^(?!using System)(?:using |namespace |\[assembly|public |internal )", data)
+    return data[:first.start()] + b"using Terun;" + end + (b"" if data[first.start():].startswith(b"using ") else end) + data[first.start():]
+
+
 def on_disk(root: Path, path: str) -> str:
     """Return a path that also works beyond the old limit of 260 characters."""
 
@@ -100,9 +131,10 @@ def on_disk(root: Path, path: str) -> str:
     return "\\\\?\\" + full if os.name == "nt" else full
 
 
-def plan(root: Path, rules: tuple) -> tuple[dict[str, bytes], dict[str, str]]:
+def plan(root: Path, stage: str) -> tuple[dict[str, bytes], dict[str, str]]:
     """Return the new contents and the new paths, both by old path."""
 
+    rules = STAGES[stage]
     tracked = [name for name in git(root, "ls-files", "-z").decode("utf-8").split("\0") if name]
     contents: dict[str, bytes] = {}
     moves: dict[str, str] = {}
@@ -112,11 +144,15 @@ def plan(root: Path, rules: tuple) -> tuple[dict[str, bytes], dict[str, str]]:
         target = substitute(rules, path.encode("utf-8")).decode("utf-8")
         if target != path:
             moves[path] = target
+        if KEEP_TEXT.search(path):
+            continue
         with open(on_disk(root, path), "rb") as stream:
             data = stream.read()
         if b"\0" in data[:8192]:
             continue
         changed = substitute(rules, data)
+        if stage == "all" and not path.startswith("Packages/dev.unity2foxglove.rerun/"):
+            changed = import_user_types(path, changed)
         if changed != data:
             contents[path] = changed
     if len({moves.get(path, path).lower() for path in tracked}) != len(tracked):
@@ -155,7 +191,7 @@ def main() -> int:
     arguments = parser.parse_args()
     if arguments.apply and git(arguments.root, "status", "--porcelain", "--untracked-files=no"):
         raise SystemExit("The checkout has changes. Commit them first.")
-    contents, moves = plan(arguments.root, STAGES[arguments.stage])
+    contents, moves = plan(arguments.root, arguments.stage)
     print(f"{len(contents)} files change, {len(moves)} files move")
     if arguments.apply:
         apply(arguments.root, contents, moves)
