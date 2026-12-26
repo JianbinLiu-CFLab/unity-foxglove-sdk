@@ -156,9 +156,17 @@ namespace Unity.RerunSDK.Unity.Publishers
             if (!manager.TryBeginRow(_rows, out row))
                 return false;
 
-            if (!_freeBuffers.TryTake(out cloud))
-                cloud = new CloudBuffer();
-            cloud.Reserve(count);
+            try
+            {
+                if (!_freeBuffers.TryTake(out cloud))
+                    cloud = new CloudBuffer();
+                cloud.Reserve(count);
+            }
+            catch
+            {
+                _rows.Cancel();
+                throw;
+            }
             cloud.DefaultColor = _defaultColor;
             cloud.DefaultRadius = Mathf.Max(0f, _defaultRadius);
             cloud.VoxelSize = _voxelSizeMeters;
