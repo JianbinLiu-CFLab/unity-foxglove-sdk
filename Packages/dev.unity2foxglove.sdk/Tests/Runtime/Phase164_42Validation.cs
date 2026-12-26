@@ -11,15 +11,10 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("\n--- Phase 164-42 Tests ---");
             _passed = 0;
 
-            VerifyRos2OptVendorPathCache();
+            // 164-42A-1..4 migrated to CursorBridgeAndPublishPanelContractsTests (sdk-xunit).
             VerifyRegistry();
 
             Console.WriteLine("Phase 164-42: " + _passed + " checks passed.\n");
-        }
-
-        private static void VerifyRos2OptVendorPathCache()
-        {
-            // 164-42A-1..4 migrated to CursorBridgeAndPublishPanelContractsTests.
         }
 
         private static void VerifyRegistry()
