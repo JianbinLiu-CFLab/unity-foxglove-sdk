@@ -845,10 +845,30 @@
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
       "validation_flag": "",
       "class": "A",
-      "reason": "Exercise the installed sensor rate, frame owner, cleanup warning and repeated teardown on all distros.",
-      "replacement": "SensorRos2OptimizationTests RC compatibility A",
-      "base_signature": "19cf4d985191ff98453f7a3963005462c2d3700d51953cadfe3aab4b4693d836",
-      "head_signature": "c658df464812136f0143ba0e2392c8242f08f5fb90f0597340d8a6d7d9fc278a"
+      "base_signature": "c658df464812136f0143ba0e2392c8242f08f5fb90f0597340d8a6d7d9fc278a",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U4: replace 22 Class A sensor, CDR, TCP, sidecar, and health-drawer source-text assertions with Roslyn AST, Python AST, and C++ token negative contracts.",
+      "replacement": "BridgeAndSensorNegativeContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BridgeAndSensorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.PointCloudLaserScanAndVirtualLidarNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "67dd4cbd9082c2f13f66c06d151a185ea1749c35d2800780a46b5663536307f3"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BridgeAndSensorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.Ros2CdrWriterGeneratorAndCameraCalibrationNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "67dd4cbd9082c2f13f66c06d151a185ea1749c35d2800780a46b5663536307f3"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BridgeAndSensorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.Ros2BridgePublisherTcpSidecarAndHealthDrawerNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "67dd4cbd9082c2f13f66c06d151a185ea1749c35d2800780a46b5663536307f3"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
@@ -947,10 +967,10 @@
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "7f68480d06877ea9e998faacff2839ff487fb54f8b6c6ef24d8e16ffb0bbec74",
-      "head_signature": "6601a39acf01f7c62999b2022f6578c1dc9fdf5ea160f458d250c2c602b3122d",
-      "reason": "Update harness signature for SensorRos2OptimizationTests.cs after retiring 82 Class C checks in Plan 230-P27.",
-      "replacement": "SensorCdrAndBridgeContractsTests"
+      "base_signature": "6601a39acf01f7c62999b2022f6578c1dc9fdf5ea160f458d250c2c602b3122d",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U4: replace 22 Class A sensor, CDR, TCP, sidecar, and health-drawer source-text assertions with Roslyn AST, Python AST, and C++ token negative contracts.",
+      "replacement": "BridgeAndSensorNegativeContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs",
@@ -9360,10 +9380,10 @@
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/FoxRun/FoxRunRos2BridgeQosMapperTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "13135b4ff9fcfc899406ce54a6149c3bcb3f385cc98a16a0a3bdc7882907a58c",
-      "head_signature": "7403c37706a51fe60c02412aac78890bdae7ad39879ff66ea1eaeeb35a24c2f3",
-      "reason": "Update harness signature for FoxRunRos2BridgeQosMapperTests.cs after retiring 5 Class C checks in Plan 230-P36.",
-      "replacement": "ReviewBridgeAndOwnershipContractsTests"
+      "base_signature": "7403c37706a51fe60c02412aac78890bdae7ad39879ff66ea1eaeeb35a24c2f3",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U4: replace 4 Class A Ros2Bridge provider and CameraInfo source-text assertions with multi-profile Roslyn AST negative contracts.",
+      "replacement": "BridgeAndSensorNegativeContractsTests.CameraInfoAndBridgeProviderNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/FoxRun/LongUptimeScanTimerTests.cs",
@@ -15884,6 +15904,50 @@
       "head_signature": "f0f841981da236ae8d7576d5da37cc16729860aff22a56113c13b32b11e1cfb3",
       "reason": "Add TypeScript lexical tokenizer TokenizeTypeScript in RemoteTimelineOptimizationTests.cs replacing raw FindOrdinal/FindChar scanning in Plan 230-P49.",
       "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/FoxRun/FoxRunRos2BridgeQosMapperTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "82266e7abe5c2888058fde6bf89f7ccc10cf378365c2ebadefe3bbc132dfe117",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U4: replace 4 Class A Ros2Bridge provider and CameraInfo source-text assertions with multi-profile Roslyn AST negative contracts.",
+      "replacement": "BridgeAndSensorNegativeContractsTests.CameraInfoAndBridgeProviderNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/BridgeAndSensorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.CameraInfoAndBridgeProviderNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "67dd4cbd9082c2f13f66c06d151a185ea1749c35d2800780a46b5663536307f3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/FoxRun/FoxRunRos2BridgeQosMapperTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "32caf1b94b3a4c11684dd8fe6313eaec36f7603d",
+      "head_signature": "d16ae6a7f3b7457ce1ebbe7d0fcdb0a5c5fb1405",
+      "reason": "Plan 233-U4: replace 4 Class A Ros2Bridge provider and CameraInfo source-text assertions with multi-profile Roslyn AST negative contracts.",
+      "replacement": "BridgeAndSensorNegativeContractsTests.CameraInfoAndBridgeProviderNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/FoxRun/FoxRunRos2BridgeQosMapperTests.cs",
+      "validation_flag": "ReadRepoText",
+      "class": "READER",
+      "base_signature": "e95adc50934866aa4e6408384be9a9ab0bc64788517828111dfaca0d8ea4e9aa",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Remove unused source-text reader helper ReadRepoText after migrating assertions to structured contracts.",
+      "replacement": "BridgeAndSensorNegativeContractsTests.CameraInfoAndBridgeProviderNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "63e33173dfc5e7aa1f812d8b4622bb3d10bc7b83",
+      "head_signature": "cf1e69f87c3a4084369e165ecc581a4cb70fe097",
+      "reason": "Plan 233-U4: replace 22 Class A sensor, CDR, TCP, sidecar, and health-drawer source-text assertions with Roslyn AST, Python AST, and C++ token negative contracts.",
+      "replacement": "BridgeAndSensorNegativeContractsTests"
     }
   ],
   "required_behavior_runs": {
@@ -16641,7 +16705,11 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.SplitPythonAndDecomposedCsharpSourceCompositionContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.BridgeScriptConformanceRunnersAndPackageToolingContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.CameraInfoAndBridgeProviderNegativeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.PointCloudLaserScanAndVirtualLidarNegativeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.Ros2CdrWriterGeneratorAndCameraCalibrationNegativeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.BridgeAndSensorNegativeContractsTests.Ros2BridgePublisherTcpSidecarAndHealthDrawerNegativeContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
