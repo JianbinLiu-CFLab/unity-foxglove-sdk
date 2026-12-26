@@ -13,6 +13,7 @@ fields, nodes and digests. ``all`` changes everything that is left.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import re
@@ -65,17 +66,34 @@ ALL_RULES = ROS2_RULES + (
     (rb"UNITY2FOXGLOVE_FOXRUN_", b"TERUN_"),
     (rb"Unity2Foxglove\.FoxRun\.CustomRos2Typesupport", b"Terun.CustomRos2Typesupport"),
     (rb"FoxService", b"TerunService"),
+    (rb"foxService", b"terunService"),
+    (rb"FOXSERVICE", b"TERUNSERVICE"),
     (rb"FOXDT", b"TERUNDT"),
     (rb"FOXRUN", b"TERUN"),
     (rb"FoxRun|Foxrun", b"Terun"),
     (rb"foxRun|foxrun|fox_run", b"terun"),
+    (rb"foxdt", b"terundt"),
+    (rb"Foxdt", b"Terundt"),
 )
 STAGES = {"ros2": ROS2_RULES, "all": ALL_RULES}
 
-# Published history keeps the old name, and so do the tools that know both names.
-KEEP = re.compile(
+# The types that users write in their own code live in the namespace Terun.
+ATTRIBUTES = rb"Terun(?:Message|Field|Service)?"
+USER_TYPES = (
+    rb"(?:" + ATTRIBUTES + rb"Attribute|Terun(?:Encoding|Flow|Policy|Delivery(?:Reliability|Durability|History)"
+    rb"|Stream(?:Sample|Options|OverflowPolicy|Stats)?))\b"
+)
+USES_USER_TYPE = re.compile(rb"(?<![\w.])" + USER_TYPES + rb"|\[(?:\w+: *)?" + ATTRIBUTES + rb"[ \](,]")
+TEXT_IN_CODE = re.compile(
+    rb"//[^\r\n]*|/\*.*?\*/|\$?@\$?\"(?:[^\"]|\"\")*\"|\"(?:\\.|[^\"\\\r\n])*\"|'(?:\\.|[^'\\\r\n])+'", re.DOTALL)
+OLD_NAMESPACE = rb"Unity\.FoxgloveSDK\.Components\."
+IMPORT = re.compile(rb"^(.*?)(using )(?=Unity\.FoxgloveSDK\.Components;(\r?\n)?)", re.MULTILINE)
+
+# Published history keeps the old name, and so does the code that knows both names.
+# These files still move with their folder.
+KEEP_TEXT = re.compile(
     r"(^|/)CHANGELOG\.md$|^PAPER\.md$|^CITATION\.cff$|^docs/releases/|^docs/research-|^ROADMAP\.md$"
-    r"|^Scripts/migration/"
+    r"|^Scripts/migration/|/OldNames/|/(TerunOldNames|TerunContractIdentity)\.cs$"
 )
 
 
@@ -93,6 +111,50 @@ def substitute(rules: tuple, data: bytes) -> bytes:
     return data
 
 
+def update_sorted_list(path: str, data: bytes) -> bytes:
+    """Keep the list of delegate targets, which the analyzer reads in ordinal order, valid."""
+
+    if path != "Scripts/validation/source_text_delegate_targets.tsv":
+        return data
+    data = re.sub(OLD_NAMESPACE + rb"(?=" + USER_TYPES + rb")", b"Terun.", data)
+    return b"".join(sorted(data.splitlines(keepends=True)))
+
+
+def import_user_types(path: str, data: bytes) -> bytes:
+    """Write the user types with the namespace Terun."""
+
+    if not path.endswith((".cs", ".cs.txt", ".md", ".py")):
+        return data
+    data = re.sub(rb"(using static |using \w+ = |\")" + OLD_NAMESPACE + rb"(?=" + USER_TYPES + rb")", rb"\1Terun.", data)
+    data = re.sub(rb"(?<![\w.])(?:(?:global::)?Unity\.FoxgloveSDK\.)?Components\.(?=" + USER_TYPES + rb")", b"global::Terun.", data)
+    # Code can use a type itself, and it can contain a program that uses the type as a text.
+    texts = [match.span() for match in TEXT_IN_CODE.finditer(data)] if path.endswith(".cs") else []
+    in_code = bool(USES_USER_TYPE.search(TEXT_IN_CODE.sub(b" ", data) if texts else data))
+    in_text = bool(USES_USER_TYPE.search(re.sub(rb"(?m)(?<!/)//(?!/).*$", b"", data)))
+
+    def add(match: re.Match) -> bytes:
+        """Return the import of the old namespace with the new import before it."""
+
+        inside = any(start < match.start(2) < end for start, end in texts)
+        if not (in_text if inside else in_code):
+            return match[0]
+        if (match.string[:match.start()] + match[1]).rstrip().endswith(b"using Terun;"):
+            return match[0]
+        indent = match[1] if match[1].isspace() else b""
+        return match[1] + b"using Terun;" + (match[3] + indent if match[3] else b" ") + match[2]
+
+    data = IMPORT.sub(add, data)
+    if not in_code or not path.endswith(".cs") or re.search(rb"(?m)^\s*using Terun;", TEXT_IN_CODE.sub(b" ", data)):
+        return data
+    end = b"\r\n" if b"\r\n" in data else b"\n"
+    system = list(re.finditer(rb"(?m)^using System[\w.]*;\r?\n", data))
+    if system:
+        return data[:system[-1].end()] + b"using Terun;" + end + data[system[-1].end():]
+    first = re.search(rb"(?m)^(?:using |namespace |\[assembly|public |internal )", data)
+    gap = b"" if first[0] == b"using " else end
+    return data[:first.start()] + b"using Terun;" + end + gap + data[first.start():]
+
+
 def on_disk(root: Path, path: str) -> str:
     """Return a path that also works beyond the old limit of 260 characters."""
 
@@ -100,23 +162,27 @@ def on_disk(root: Path, path: str) -> str:
     return "\\\\?\\" + full if os.name == "nt" else full
 
 
-def plan(root: Path, rules: tuple) -> tuple[dict[str, bytes], dict[str, str]]:
+def plan(root: Path, stage: str) -> tuple[dict[str, bytes], dict[str, str]]:
     """Return the new contents and the new paths, both by old path."""
 
+    rules = STAGES[stage]
     tracked = [name for name in git(root, "ls-files", "-z").decode("utf-8").split("\0") if name]
+    with ThreadPoolExecutor() as pool:
+        texts = dict(zip(tracked, pool.map(lambda path: Path(on_disk(root, path)).read_bytes(), tracked)))
     contents: dict[str, bytes] = {}
     moves: dict[str, str] = {}
     for path in tracked:
-        if KEEP.search(path):
-            continue
         target = substitute(rules, path.encode("utf-8")).decode("utf-8")
         if target != path:
             moves[path] = target
-        with open(on_disk(root, path), "rb") as stream:
-            data = stream.read()
+        if KEEP_TEXT.search(path):
+            continue
+        data = texts[path]
         if b"\0" in data[:8192]:
             continue
         changed = substitute(rules, data)
+        if stage == "all" and not path.startswith("Packages/dev.unity2foxglove.rerun/"):
+            changed = update_sorted_list(path, import_user_types(path, changed))
         if changed != data:
             contents[path] = changed
     if len({moves.get(path, path).lower() for path in tracked}) != len(tracked):
@@ -155,7 +221,7 @@ def main() -> int:
     arguments = parser.parse_args()
     if arguments.apply and git(arguments.root, "status", "--porcelain", "--untracked-files=no"):
         raise SystemExit("The checkout has changes. Commit them first.")
-    contents, moves = plan(arguments.root, STAGES[arguments.stage])
+    contents, moves = plan(arguments.root, arguments.stage)
     print(f"{len(contents)} files change, {len(moves)} files move")
     if arguments.apply:
         apply(arguments.root, contents, moves)
