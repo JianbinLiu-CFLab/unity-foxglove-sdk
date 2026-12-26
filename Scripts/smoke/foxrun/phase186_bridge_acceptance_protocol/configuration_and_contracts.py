@@ -28,8 +28,8 @@ from typing import Any, Mapping
 RUN_CONFIG_SCHEMA_VERSION = 3
 TERMINAL_SCHEMA_VERSION = 1
 INTERFACE_TYPE = (
-    "unity2foxglove_foxrun_interfaces_v1/msg/"
-    "Phase181State48D288ED82F1Envelope"
+    "terun_interfaces_v1/msg/"
+    "Phase181State295C529AC988Envelope"
 )
 INTERFACE_DIGEST = (
     "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5"

@@ -8,12 +8,12 @@ class _Fixture:
         self._temporary = temporary_directory("typesupport-validate-")
         self.root = Path(self._temporary.name)
         self.distro = distro
-        self.static = self.root / "Packages/dev.unity2foxglove.foxrun.ros2.interfaces"
+        self.static = self.root / "Packages/dev.terun.ros2.interfaces"
         self.base_runtime = self.root / (
             "Packages/dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64"
         )
         self.addon = self.root / (
-            "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport." + distro + ".win64"
+            "Packages/dev.terun.ros2.interfaces.typesupport." + distro + ".win64"
         )
         self._create()
         self.request = AddonValidationRequest(
@@ -42,15 +42,15 @@ class _Fixture:
         """Implement the internal create step."""
         self.write_static(
             "package.json",
-            "{\"name\":\"dev.unity2foxglove.foxrun.ros2.interfaces\",\"version\":\"0.1.0-preview.1\"}\n",
+            "{\"name\":\"dev.terun.ros2.interfaces\",\"version\":\"0.1.0-preview.1\"}\n",
         )
         self.write_static("README.md", "fixture\n")
-        self.write_static("RuntimeSupport/foxrun-ros2-interface-settings.json", "{\"locked\":true}\n")
+        self.write_static("RuntimeSupport/terun-ros2-interface-settings.json", "{\"locked\":true}\n")
         self.write_static("Ros2Package~/package.xml", "<package/>\n")
-        self.write_static("Ros2Package~/CMakeLists.txt", "project(unity2foxglove_foxrun_interfaces_v1)\n")
+        self.write_static("Ros2Package~/CMakeLists.txt", "project(terun_interfaces_v1)\n")
         self.write_static(
-            "Ros2Package~/msg/Phase181State48D288ED82F1Envelope.msg",
-            "string foxrun_origin_id\n",
+            "Ros2Package~/msg/Phase181State295C529AC988Envelope.msg",
+            "string terun_origin_id\n",
         )
         interface_digest = compute_static_interface_digest(self.static)
         runtime = {
@@ -62,10 +62,10 @@ class _Fixture:
             "architecture": "x86_64",
         }
         self.write_json(
-            self.static.relative_to(self.root) / "RuntimeSupport/foxrun-ros2-interface-lock.json",
+            self.static.relative_to(self.root) / "RuntimeSupport/terun-ros2-interface-lock.json",
             {
-                "unityPackageId": "dev.unity2foxglove.foxrun.ros2.interfaces",
-                "rosPackageName": "unity2foxglove_foxrun_interfaces_v1",
+                "unityPackageId": "dev.terun.ros2.interfaces",
+                "rosPackageName": "terun_interfaces_v1",
                 "interfaceRevision": 1,
                 "interfaceDigest": interface_digest,
             },
@@ -94,22 +94,22 @@ class _Fixture:
         managed_fixture[0x80:0x84] = b"PE\0\0"
         managed_fixture[0x84:0x86] = b"d\x86"
         managed_fixture[0xC0:0xC4] = b"BSJB"
-        managed_fixture[0xD0:0xD0 + len(b"Phase181State48D288ED82F1Envelope")] = b"Phase181State48D288ED82F1Envelope"
+        managed_fixture[0xD0:0xD0 + len(b"Phase181State295C529AC988Envelope")] = b"Phase181State295C529AC988Envelope"
         self.write(
-            "Runtime/Ros2ForUnity/Plugins/unity2foxglove_foxrun_interfaces_v1_assembly.dll",
+            "Runtime/Ros2ForUnity/Plugins/terun_interfaces_v1_assembly.dll",
             bytes(managed_fixture),
         )
         self.write(
-            "Runtime/Ros2ForUnity/Plugins/unity2foxglove_foxrun_interfaces_v1_assembly.dll.meta",
+            "Runtime/Ros2ForUnity/Plugins/terun_interfaces_v1_assembly.dll.meta",
             _plugin_importer_meta(),
         )
         self.write("Runtime/FoxRun/Generated/CustomCatalog.cs", b"// catalog\n")
         self.write("LICENSE", b"Apache-2.0\n")
         self.write("README.md", b"fixture\n")
         self.write("THIRD_PARTY_NOTICES.md", b"fixture notice\n")
-        package_id = "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport." + self.distro + ".win64"
+        package_id = "dev.terun.ros2.interfaces.typesupport." + self.distro + ".win64"
         others = [
-            "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport." + candidate + ".win64"
+            "dev.terun.ros2.interfaces.typesupport." + candidate + ".win64"
             for candidate in ("humble", "jazzy", "lyrical")
             if candidate != self.distro
         ]
@@ -123,7 +123,7 @@ class _Fixture:
                 "unity2foxgloveFoxRunCustomTypesupportAddOn": True,
                 "dependencies": {
                     "dev.unity2foxglove.ros2forunity": "0.1.0-preview.1",
-                    "dev.unity2foxglove.foxrun.ros2.interfaces": "0.1.0-preview.1",
+                    "dev.terun.ros2.interfaces": "0.1.0-preview.1",
                     runtime["packageName"]: runtime["packageVersion"],
                 },
             },
@@ -131,8 +131,8 @@ class _Fixture:
         manifest = {
             "schemaVersion": 1,
             "source": {
-                "upmPackageId": "dev.unity2foxglove.foxrun.ros2.interfaces",
-                "rosPackageName": "unity2foxglove_foxrun_interfaces_v1",
+                "upmPackageId": "dev.terun.ros2.interfaces",
+                "rosPackageName": "terun_interfaces_v1",
                 "interfaceRevision": 1,
                 "interfaceDigest": interface_digest,
                 "generatorSchemaVersion": 1,
@@ -150,14 +150,14 @@ class _Fixture:
             ),
             "managed": {
                 "assembly": {
-                    "path": "Runtime/Ros2ForUnity/Plugins/unity2foxglove_foxrun_interfaces_v1_assembly.dll",
-                    "name": "unity2foxglove_foxrun_interfaces_v1_assembly",
-                    "sha256": _sha256(self.addon / "Runtime/Ros2ForUnity/Plugins/unity2foxglove_foxrun_interfaces_v1_assembly.dll"),
+                    "path": "Runtime/Ros2ForUnity/Plugins/terun_interfaces_v1_assembly.dll",
+                    "name": "terun_interfaces_v1_assembly",
+                    "sha256": _sha256(self.addon / "Runtime/Ros2ForUnity/Plugins/terun_interfaces_v1_assembly.dll"),
                 },
                 "typeMap": [
                     {
-                        "canonicalRosType": "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope",
-                        "managedType": "unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope",
+                        "canonicalRosType": "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
+                        "managedType": "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope",
                     }
                 ],
                 "ros2Message": {
@@ -168,7 +168,7 @@ class _Fixture:
                     "sha256": _sha256(self.base_runtime / "Runtime/Ros2ForUnity/Plugins/ros2cs_common.dll"),
                 },
                 "pluginImporter": {
-                    "metaPath": "Runtime/Ros2ForUnity/Plugins/unity2foxglove_foxrun_interfaces_v1_assembly.dll.meta",
+                    "metaPath": "Runtime/Ros2ForUnity/Plugins/terun_interfaces_v1_assembly.dll.meta",
                     "includePlatforms": ["Editor", "WindowsStandalone64"],
                 },
             },

@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.Tests
         private const string Provenance =
             "Tools/ros2_bridge/unity2foxglove_ros2_bridge/PROVENANCE.json";
         private const string CanonicalType =
-            "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope";
+            "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope";
         private const string InterfaceDigest =
             "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5";
 

@@ -33,7 +33,7 @@ def parse_args(argv: Sequence[str]) -> tuple[CharacterizationRequest, bool]:
     root = _default_repo_root()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--distro", required=True, choices=("humble", "jazzy", "lyrical"))
-    parser.add_argument("--static-package", type=Path, default=root / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces")
+    parser.add_argument("--static-package", type=Path, default=root / "Packages" / "dev.terun.ros2.interfaces")
     parser.add_argument("--ros2-root", type=Path)
     parser.add_argument("--ros2cs-source", type=Path, required=True)
     parser.add_argument("--ros2cs-install", type=Path)

@@ -122,12 +122,12 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
                     return false;
                 }
                 if (rosName.StartsWith(
-                        "foxrun_",
+                        "terun_",
                         StringComparison.Ordinal))
                 {
                     reason = "Bridge custom DTO member '"
                              + fieldPath
-                             + "' uses the reserved ROS 2 field prefix 'foxrun_'.";
+                             + "' uses the reserved ROS 2 field prefix 'terun_'.";
                     return false;
                 }
                 if (!rosNames.Add(rosName))

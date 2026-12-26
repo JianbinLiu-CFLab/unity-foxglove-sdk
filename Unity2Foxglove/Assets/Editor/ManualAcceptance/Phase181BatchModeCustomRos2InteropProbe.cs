@@ -31,8 +31,8 @@ public static class Phase181BatchModeCustomRos2InteropProbe
     private const double CompletionDwellSeconds = 3.0;
     private const int MaximumPlayEntryRetries = 3;
     private const string EnvelopeTypeName =
-        "unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope";
-    private const string GeneratedAssemblyName = "unity2foxglove_foxrun_interfaces_v1_assembly";
+        "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope";
+    private const string GeneratedAssemblyName = "terun_interfaces_v1_assembly";
 
     private static readonly Regex SafeNativeLibraryName = new Regex(
         @"(?<![A-Za-z0-9_])(?:unity2foxglove_[A-Za-z0-9_]+|[A-Za-z0-9_]+\.dll)(?![A-Za-z0-9_])",

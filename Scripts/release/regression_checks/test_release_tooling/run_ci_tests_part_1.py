@@ -269,7 +269,7 @@ class _RunCiTestsPart1:
             job,
         )
         self.assertIn(
-            '("dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{0}.win64" -f $env:DISTRO)',
+            '("dev.terun.ros2.interfaces.typesupport.{0}.win64" -f $env:DISTRO)',
             job,
         )
         self.assertNotIn("junction", job.lower())

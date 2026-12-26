@@ -63,7 +63,7 @@ workspace used by the ROS 2 peer before building and running the sidecar:
 ```bash
 source /opt/ros/$ROS_DISTRO/setup.bash
 source /path/to/phase181_workspace/install/setup.bash
-ros2 interface show unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope
+ros2 interface show terun_interfaces_v1/msg/Phase181State295C529AC988Envelope
 ```
 
 The sidecar does not substitute a Foxglove or standard ROS message when that

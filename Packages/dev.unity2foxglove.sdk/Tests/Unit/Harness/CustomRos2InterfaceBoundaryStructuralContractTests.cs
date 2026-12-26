@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
         private const string AdapterRoot = "Packages/dev.unity2foxglove.ros2forunity";
-        private const string StaticPkgRoot = "Packages/dev.unity2foxglove.foxrun.ros2.interfaces";
+        private const string StaticPkgRoot = "Packages/dev.terun.ros2.interfaces";
         private const string InteropScriptTestPath =
             "Scripts/smoke/ros2/regression_checks/test_custom_ros2_interop_script_contracts.py";
         private const string ExpectedInteropScriptTestSha256 =
@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var pkgIdField = ifaceIdTree.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .FirstOrDefault(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "UnityPackageId"));
             Assert.NotNull(pkgIdField);
-            Assert.Equal("dev.unity2foxglove.foxrun.ros2.interfaces",
+            Assert.Equal("dev.terun.ros2.interfaces",
                 (pkgIdField.Declaration.Variables[0].Initializer.Value as LiteralExpressionSyntax)?.Token.ValueText);
             var ifaceMethods = CollectMethodNames(ifaceIdTree);
             Assert.Contains("BuildRosPackageName", ifaceMethods);
@@ -142,7 +142,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(commandTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "EditorApplication.Exit");
 
-            var lockJson = JObject.Parse(ReadRepoText(StaticPkgRoot + "/RuntimeSupport/foxrun-ros2-interface-lock.json"));
+            var lockJson = JObject.Parse(ReadRepoText(StaticPkgRoot + "/RuntimeSupport/terun-ros2-interface-lock.json"));
             Assert.Equal(1, lockJson.Value<int>("lockSchemaVersion"));
             var rosPackageName = lockJson.Value<string>("rosPackageName");
             Assert.False(string.IsNullOrWhiteSpace(rosPackageName));
@@ -319,7 +319,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("TryAcquireSubscriptionBackend", hostMethods);
             Assert.Contains("TryAcquirePublisherBackend", hostMethods);
             Assert.Contains("ReleaseLease", hostMethods);
-            Assert.Contains(CollectStringLiterals(hostTree), s => s.Contains("unity2foxglove_foxrun_custom", StringComparison.Ordinal));
+            Assert.Contains(CollectStringLiterals(hostTree), s => s.Contains("terun_custom", StringComparison.Ordinal));
 
             var pubHubApp = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/Decomposed/FoxRunRos2CustomPublisherHub/FoxRunRos2CustomPublisherHub.Application.cs", R2fuEditorSymbols);
             var pubHubReg = ParseTree(AdapterRoot + "/Runtime/Native/FoxRun/Decomposed/FoxRunRos2CustomPublisherHub/FoxRunRos2CustomPublisherHub.Registration.cs", R2fuEditorSymbols);

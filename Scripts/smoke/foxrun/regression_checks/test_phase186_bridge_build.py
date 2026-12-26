@@ -125,8 +125,8 @@ importlib.import_module("phase186_bridge_build")
 
         self.assertIn(
             "if(TARGET foxglove_msgs::foxglove_msgs AND TARGET "
-            "unity2foxglove_foxrun_interfaces_v1::"
-            "unity2foxglove_foxrun_interfaces_v1)",
+            "terun_interfaces_v1::"
+            "terun_interfaces_v1)",
             cmake,
         )
         self.assertIn("elseif(COMMAND ament_target_dependencies)", cmake)
@@ -143,7 +143,7 @@ importlib.import_module("phase186_bridge_build")
         self.assertEqual(build.INTERFACE_TYPE, authority["canonicalType"])
         self.assertEqual(build.INTERFACE_DIGEST, authority["interfaceDigest"])
         self.assertEqual(
-            "unity2foxglove_foxrun_interfaces_v1",
+            "terun_interfaces_v1",
             authority["rosPackageName"],
         )
 

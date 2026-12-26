@@ -149,8 +149,8 @@ packages resolved by that project's `Packages/manifest.json` are active.
 | Remote gateway | `dev.unity2foxglove.remotegateway.win64` | Preview Windows x64 Foxglove Cloud remote-access gateway. It depends on the core SDK and needs a Foxglove Pro or Enterprise plan. |
 | ROS2 facade | `dev.unity2foxglove.ros2forunity` | Direct native ROS2 communication through ROS2 For Unity. It depends on the core SDK but has no runtime by itself. |
 | ROS2 runtime | One of `dev.unity2foxglove.ros2forunity.runtime.humble.win64`, `dev.unity2foxglove.ros2forunity.runtime.jazzy.win64`, or `dev.unity2foxglove.ros2forunity.runtime.lyrical.win64` | Direct native ROS2 on Windows x64. Select exactly one distro. Lyrical Fast DDS versus Zenoh is a communication-mode setting, not another package. |
-| Custom interface source | `dev.unity2foxglove.foxrun.ros2.interfaces` | Native ROS2 for generated custom FoxRun DTOs. This is a locked source and schema package, not a runtime. |
-| Custom typesupport | The matching `dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.<distro>.win64` | Only with the custom-interface source package and its same-distro runtime. Select exactly one add-on. |
+| Custom interface source | `dev.terun.ros2.interfaces` | Native ROS2 for generated custom FoxRun DTOs. This is a locked source and schema package, not a runtime. |
+| Custom typesupport | The matching `dev.terun.ros2.interfaces.typesupport.<distro>.win64` | Only with the custom-interface source package and its same-distro runtime. Select exactly one add-on. |
 | Rerun (separate product) | `dev.unity2foxglove.rerun` | Rerun Viewer streaming and `.rrd` recording without Foxglove. It does not use the core SDK and cannot be installed with it: compilation stops when a project contains both. |
 
 Choose one active set rather than accumulating packages:
@@ -161,7 +161,7 @@ Choose one active set rather than accumulating packages:
 | Loopback ROS2 sidecar publish and subscribe | Core + `dev.unity2foxglove.ros2bridge` | R2FU facade, runtime, static interface, and typesupport packages. |
 | Windows x64 remote gateway | Core + `dev.unity2foxglove.remotegateway.win64` | ROS2 packages unless the project also has a separate native ROS2 need. |
 | Direct native ROS2 using packaged standard messages | Core + `dev.unity2foxglove.ros2forunity` + exactly one matching runtime | Custom interface and custom typesupport packages. |
-| Direct native ROS2 using generated custom FoxRun DTOs | Core + facade + exactly one runtime + `dev.unity2foxglove.foxrun.ros2.interfaces` + the exact matching typesupport add-on | Every other runtime and every other typesupport add-on. |
+| Direct native ROS2 using generated custom FoxRun DTOs | Core + facade + exactly one runtime + `dev.terun.ros2.interfaces` + the exact matching typesupport add-on | Every other runtime and every other typesupport add-on. |
 | Existing external ROS2 For Unity import | Core + facade + the external ROS2 For Unity runtime | All packaged `dev.unity2foxglove.ros2forunity.runtime.*` packages. |
 | Rerun Viewer or `.rrd` recordings | `dev.unity2foxglove.rerun` | Core and every package above. |
 

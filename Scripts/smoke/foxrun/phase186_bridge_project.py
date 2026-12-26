@@ -66,7 +66,7 @@ _PHASE181_DTO_SOURCE = """// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove c
 using System;
 using System.Collections.Generic;
 
-namespace Unity.FoxgloveSDK.Tests.FoxRun.Fixtures
+namespace Unity.FoxgloveSDK.Tests.Terun.Fixtures
 {
     [Serializable]
     public enum Phase181StateKind : ushort

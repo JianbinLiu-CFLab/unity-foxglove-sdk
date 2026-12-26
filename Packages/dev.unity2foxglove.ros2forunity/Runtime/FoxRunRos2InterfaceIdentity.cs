@@ -11,18 +11,18 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 {
     public static class FoxRunRos2InterfaceIdentity
     {
-        public const string UnityPackageId = "dev.unity2foxglove.foxrun.ros2.interfaces";
-        public const string DefaultRosPackageName = "unity2foxglove_foxrun_interfaces_v1";
+        public const string UnityPackageId = "dev.terun.ros2.interfaces";
+        public const string DefaultRosPackageName = "terun_interfaces_v1";
         public const int LockSchemaVersion = 1;
         public const int InterfaceSchemaVersion = 1;
-        public const int NamingPolicyVersion = 2;
+        public const int NamingPolicyVersion = 3;
 
         public static string BuildRosPackageName(int revision)
         {
             if (revision < 1)
                 throw new ArgumentOutOfRangeException(nameof(revision), "Interface revision must be at least one.");
 
-            return "unity2foxglove_foxrun_interfaces_v" + revision.ToString(CultureInfo.InvariantCulture);
+            return "terun_interfaces_v" + revision.ToString(CultureInfo.InvariantCulture);
         }
 
         public static string BuildRosPackageName(string currentPackageName, int revision)

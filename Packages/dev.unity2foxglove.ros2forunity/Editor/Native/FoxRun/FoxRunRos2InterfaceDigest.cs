@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.Editor
     /// </summary>
     public static class FoxRunRos2InterfaceDigest
     {
-        private const string Domain = "unity2foxglove:foxrun-ros2-interface-digest:v1";
+        private const string Domain = "terun:ros2-interface-digest:v1";
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false, true);
 
         public static string Compute(int schemaVersion, IEnumerable<FoxRunRos2InterfaceDigestInput> inputs)

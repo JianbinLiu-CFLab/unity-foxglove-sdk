@@ -220,7 +220,7 @@ TEST(Unity2FoxgloveRos2BridgeProtocol, AcceptsCanonicalRos2MessageTypes)
   const std::array<std::string, 3> message_types = {
     "foxglove_msgs/msg/FrameTransform",
     "sensor_msgs/msg/Image",
-    "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope"
+    "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope"
   };
 
   for (const auto & message_type : message_types) {
@@ -503,14 +503,14 @@ TEST(Unity2FoxgloveRos2BridgeProtocol, ParsesCorrelatedZeroPayloadPreparePublish
     MakePreparePublisherRawFrame(
       "phase184-prepare-exact",
       "/unity/custom",
-      "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope",
+      "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
       qos));
 
   EXPECT_EQ("phase184-prepare-exact", request.request_id);
   EXPECT_EQ(1, request.protocol_version);
   EXPECT_EQ("/unity/custom", request.frame.topic);
   EXPECT_EQ(
-    "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope",
+    "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
     request.frame.schema_name);
   EXPECT_EQ("cdr", request.frame.encoding);
   EXPECT_EQ(qos.profile, request.frame.profile);

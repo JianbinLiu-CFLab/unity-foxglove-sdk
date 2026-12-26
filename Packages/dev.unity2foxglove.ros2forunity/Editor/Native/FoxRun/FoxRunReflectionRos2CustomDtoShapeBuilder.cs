@@ -87,7 +87,7 @@ namespace Unity.FoxgloveSDK.Editor
 
             if (FoxRunRos2CustomNamingPolicy.IsReservedUserField(rosName))
             {
-                AddUnsupported(path, "Custom ROS2 DTO member '" + rosName + "' uses the reserved foxrun_ prefix.", diagnostics);
+                AddUnsupported(path, "Custom ROS2 DTO member '" + rosName + "' uses the reserved terun_ prefix.", diagnostics);
                 return;
             }
 

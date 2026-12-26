@@ -496,10 +496,10 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
                 "/phase181/status-union",
                 "Phase181.StatusSource",
                 "Status",
-                "unity2foxglove_foxrun_interfaces_v1/msg/Status",
-                "unity2foxglove_foxrun_interfaces_v1/msg/StatusEnvelope",
-                "dev.unity2foxglove.foxrun.ros2.interfaces",
-                "unity2foxglove_foxrun_interfaces_v1",
+                "terun_interfaces_v1/msg/Status",
+                "terun_interfaces_v1/msg/StatusEnvelope",
+                "dev.terun.ros2.interfaces",
+                "terun_interfaces_v1",
                 1,
                 "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5",
                 "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
@@ -595,8 +595,8 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
         private sealed class LifecycleTypesupportCatalog :
             IFoxRunRos2CustomTypesupportCatalog
         {
-            public string SourcePackageId => "dev.unity2foxglove.foxrun.ros2.interfaces";
-            public string RosPackageName => "unity2foxglove_foxrun_interfaces_v1";
+            public string SourcePackageId => "dev.terun.ros2.interfaces";
+            public string RosPackageName => "terun_interfaces_v1";
             public int InterfaceRevision => 1;
             public string InterfaceDigest =>
                 "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5";
@@ -609,8 +609,8 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
                 new[]
                 {
                     new FoxRunRos2CustomTypesupportTypeMapEntry(
-                        "unity2foxglove_foxrun_interfaces_v1/msg/Status",
-                        "unity2foxglove_foxrun_interfaces_v1.msg.Status")
+                        "terun_interfaces_v1/msg/Status",
+                        "terun_interfaces_v1.msg.Status")
                 };
         }
 

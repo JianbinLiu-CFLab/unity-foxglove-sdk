@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2ForUnity.Native;
 
-namespace Unity.FoxgloveSDK.Tests.FoxRun.Fixtures
+namespace Unity.FoxgloveSDK.Tests.Terun.Fixtures
 {
     public sealed partial class Phase181CustomInterfaceFixture
     {

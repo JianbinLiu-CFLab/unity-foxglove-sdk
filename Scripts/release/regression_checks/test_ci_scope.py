@@ -247,8 +247,8 @@ class CiScopeTests(unittest.TestCase):
                 f"{sdk}/Tests/Runtime/Decomposed/FoxRunGenerationDescriptorJsonReader/Part.cs",
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Node.cs",
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Runtime/Msg.cs",
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Foo.dll",
+                "Packages/dev.terun.ros2.interfaces/Runtime/Msg.cs",
+                "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Foo.dll",
                 "Tools/source_text_delegate_targets/FoxDelegateTargets.props",
                 "Scripts/validation/source_text_delegate_targets.tsv",
                 "NuGet.config",
@@ -316,7 +316,7 @@ class CiScopeTests(unittest.TestCase):
                 ),
                 (
                     "lyrical only",
-                    {"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64/Runtime/A.cs": "x"},
+                    {"Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/A.cs": "x"},
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="lyrical", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
@@ -329,7 +329,7 @@ class CiScopeTests(unittest.TestCase):
                 ),
                 (
                     "jazzy typesupport only",
-                    {"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64/Runtime/A.cs": "x"},
+                    {"Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/A.cs": "x"},
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (

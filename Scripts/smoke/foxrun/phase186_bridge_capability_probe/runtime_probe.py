@@ -14,13 +14,13 @@ def _generate_serialized_payload(
 
     code = (
         "from rclpy.serialization import serialize_message;"
-        "from unity2foxglove_foxrun_interfaces_v1.msg import "
-        "Phase181State48D288ED82F1Envelope as E;"
+        "from terun_interfaces_v1.msg import "
+        "Phase181State295C529AC988Envelope as E;"
         "m=E();"
-        "m.foxrun_origin_id=" + repr(origin_id) + ";"
-        "m.foxrun_sequence=1;"
+        "m.terun_origin_id=" + repr(origin_id) + ";"
+        "m.terun_sequence=1;"
         "m.payload.message='phase186';"
-        "m.payload.foxrun_has_message=True;"
+        "m.payload.terun_has_message=True;"
         "print(bytes(serialize_message(m)).hex())"
     )
     try:

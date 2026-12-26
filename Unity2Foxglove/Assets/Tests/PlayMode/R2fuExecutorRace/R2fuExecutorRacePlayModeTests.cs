@@ -24,7 +24,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         public void SelectedFoxRunAddOnCreatesEndpointsInPlayMode()
         {
             var envelopeType = System.Type.GetType(
-                "unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope, unity2foxglove_foxrun_interfaces_v1_assembly");
+                "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope, terun_interfaces_v1_assembly");
             var expectedRmw = System.Environment.GetEnvironmentVariable("U2F_R2FU_TEST_RMW");
             if (envelopeType == null && string.IsNullOrEmpty(expectedRmw))
                 Assert.Ignore("No generated FoxRun add-on is selected.");

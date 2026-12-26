@@ -7,15 +7,15 @@ This is the generated Phase181 sample source-only interface package for the chec
 Copy or symlink `Ros2Package~` into a normal ROS2 workspace `src/` directory, then build the explicit locked revision:
 
 ```bash
-colcon build --packages-select unity2foxglove_foxrun_interfaces_v1
+colcon build --packages-select terun_interfaces_v1
 ```
 
 Before copying, verify the checked-in source bytes from the Unity2Foxglove repository root:
 
 ```bash
-python Scripts/ros2forunity/interfaces/interface_digest.py --package-root Packages/dev.unity2foxglove.foxrun.ros2.interfaces
+python Scripts/ros2forunity/interfaces/interface_digest.py --package-root Packages/dev.terun.ros2.interfaces
 ```
 
 The command must print the lock digest before building. A wire-changing DTO edit requires an explicit `_vN` package revision; generation never silently chooses one.
 
-Every envelope contains `foxrun_origin_id`, `foxrun_sequence`, `foxrun_stamp`, and the generated payload. The package is intentionally not a runtime binary distribution.
+Every envelope contains `terun_origin_id`, `terun_sequence`, `terun_stamp`, and the generated payload. The package is intentionally not a runtime binary distribution.

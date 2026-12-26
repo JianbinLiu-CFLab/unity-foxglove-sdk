@@ -134,7 +134,7 @@ def candidate_package_root(request: CandidateBuildRequest) -> Path:
 def verify_candidate_source_lock(request: CandidateBuildRequest) -> str:
     """Validate the tracked static lock before invoking any native build tool."""
 
-    lock_path = Path(request.static_interface_package) / "RuntimeSupport" / "foxrun-ros2-interface-lock.json"
+    lock_path = Path(request.static_interface_package) / "RuntimeSupport" / "terun-ros2-interface-lock.json"
     try:
         lock = json.loads(lock_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:

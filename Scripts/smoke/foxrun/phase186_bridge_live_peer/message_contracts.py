@@ -34,7 +34,7 @@ def _direct_peer_sequence(
     if str(sequence) != encoded or sequence < 1 or sequence > offered:
         return None
     if kind.startswith("custom_"):
-        envelope_sequence = getattr(value, "foxrun_sequence", None)
+        envelope_sequence = getattr(value, "terun_sequence", None)
         if type(envelope_sequence) is not int or envelope_sequence != sequence:
             return None
     return sequence

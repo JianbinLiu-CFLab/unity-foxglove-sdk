@@ -346,10 +346,10 @@ def _load_ros_types():
     """Load ros types."""
     try:
         from foxglove_msgs.msg import Log
-        from unity2foxglove_foxrun_interfaces_v1.msg import (
-            Phase181NestedState3281D0E21244,
-            Phase181State48D288ED82F1,
-            Phase181State48D288ED82F1Envelope,
+        from terun_interfaces_v1.msg import (
+            Phase181NestedState52A71D0FF7A2,
+            Phase181State295C529AC988,
+            Phase181State295C529AC988Envelope,
         )
     except ImportError as exc:
         raise LiveActorFailure(
@@ -357,9 +357,9 @@ def _load_ros_types():
         ) from exc
     return (
         Log,
-        Phase181NestedState3281D0E21244,
-        Phase181State48D288ED82F1,
-        Phase181State48D288ED82F1Envelope,
+        Phase181NestedState52A71D0FF7A2,
+        Phase181State295C529AC988,
+        Phase181State295C529AC988Envelope,
     )
 
 
@@ -394,12 +394,12 @@ def _custom_message(
 ):
     """Handle custom message for Phase186 acceptance."""
     envelope = envelope_type()
-    envelope.foxrun_origin_id = "phase186-external-" + str(config["tokenHash"])[:16]
-    envelope.foxrun_sequence = sequence
-    envelope.foxrun_stamp = node.get_clock().now().to_msg()
+    envelope.terun_origin_id = "phase186-external-" + str(config["tokenHash"])[:16]
+    envelope.terun_sequence = sequence
+    envelope.terun_stamp = node.get_clock().now().to_msg()
     payload = payload_type()
     payload.bytes = [0x01, 0x86, sequence & 0xFF]
-    payload.foxrun_has_bytes = True
+    payload.terun_has_bytes = True
     payload.count = sequence
     payload.kind = 1
     payload.message = (
@@ -407,19 +407,19 @@ def _custom_message(
         + str(config["tokenHash"])[:12]
         + f":{sequence}:external-a"
     )
-    payload.foxrun_has_message = True
+    payload.terun_has_message = True
     nested = nested_type()
     nested.enabled = True
     nested.label = "external-a"
-    nested.foxrun_has_label = True
+    nested.terun_has_label = True
     payload.nested = nested
-    payload.foxrun_has_nested = True
+    payload.terun_has_nested = True
     payload.optional_count = sequence
-    payload.foxrun_has_optional_count = True
+    payload.terun_has_optional_count = True
     payload.optional_text = "external-a"
-    payload.foxrun_has_optional_text = True
+    payload.terun_has_optional_text = True
     payload.values = [sequence, sequence + 1]
-    payload.foxrun_has_values = True
+    payload.terun_has_values = True
     envelope.payload = payload
     return envelope
 

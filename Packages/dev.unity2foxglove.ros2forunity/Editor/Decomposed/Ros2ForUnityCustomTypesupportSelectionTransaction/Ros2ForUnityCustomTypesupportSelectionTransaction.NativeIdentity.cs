@@ -26,7 +26,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 packagesDirectory ?? string.Empty,
                 StaticInterfacePackageId,
                 "RuntimeSupport",
-                "foxrun-ros2-interface-lock.json");
+                "terun-ros2-interface-lock.json");
             if (!TryReadObject(staticLock, out var sourceLock))
                 return false;
             var rosPackageName = Text(sourceLock["rosPackageName"]);

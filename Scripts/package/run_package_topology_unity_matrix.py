@@ -133,8 +133,8 @@ def _resolution_cases(root: Path) -> Iterable[tuple[str, Path, bool]]:
             f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64": _reference(
                 missing_interface, f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64"
             ),
-            f"dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{distro}.win64": _reference(
-                missing_interface, f"dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{distro}.win64"
+            f"dev.terun.ros2.interfaces.typesupport.{distro}.win64": _reference(
+                missing_interface, f"dev.terun.ros2.interfaces.typesupport.{distro}.win64"
             ),
         },
     )

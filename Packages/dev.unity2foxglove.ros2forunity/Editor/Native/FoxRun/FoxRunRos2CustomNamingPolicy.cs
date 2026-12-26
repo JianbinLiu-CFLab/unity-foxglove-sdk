@@ -11,7 +11,7 @@ namespace Unity.FoxgloveSDK.Editor
 {
     public static class FoxRunRos2CustomNamingPolicy
     {
-        public const string FrameworkPrefix = "foxrun_";
+        public const string FrameworkPrefix = "terun_";
 
         public static string ToRosFieldName(string value)
         {

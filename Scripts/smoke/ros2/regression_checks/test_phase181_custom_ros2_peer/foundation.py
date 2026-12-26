@@ -47,13 +47,13 @@ class _Phase181CustomRos2PeerTests_support:
     def test_static_interface_lock_requires_identity_and_full_digest(self):
         """Verify Phase181 behavior: static interface lock requires identity and full digest."""
         peer = load_peer_module()
-        static_package = ROOT / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces"
+        static_package = ROOT / "Packages" / "dev.terun.ros2.interfaces"
         lock = peer.load_static_interface_lock(static_package)
 
-        self.assertEqual("unity2foxglove_foxrun_interfaces_v1", lock.ros_package_name)
+        self.assertEqual("terun_interfaces_v1", lock.ros_package_name)
         self.assertEqual(1, lock.interface_revision)
         self.assertRegex(lock.interface_digest, r"^[0-9a-f]{64}$")
-        self.assertEqual("Phase181State48D288ED82F1Envelope", lock.envelope_message_name)
+        self.assertEqual("Phase181State295C529AC988Envelope", lock.envelope_message_name)
         self.assertEqual(lock.interface_digest, peer.compute_static_source_digest(static_package))
     def test_static_interface_digest_rejects_unstaged_artifact_drift(self):
         """Extra files must invalidate the complete generated-package lock."""

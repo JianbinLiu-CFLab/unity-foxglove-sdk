@@ -48,7 +48,7 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
                 Name = name ?? string.Empty;
                 RosFieldName = rosFieldName ?? string.Empty;
                 PresenceFieldName = hasPresence
-                    ? "foxrun_has_" + RosFieldName
+                    ? "terun_has_" + RosFieldName
                     : string.Empty;
                 Kind = kind;
                 FullyQualifiedTypeName =

@@ -56,7 +56,7 @@ namespace Unity.FoxgloveSDK.Editor
         /// <summary>
         /// Unity batch entry point. Accepts exactly one of <c>--check</c> or
         /// <c>--generate</c>, plus the optional explicit
-        /// <c>--next-revision unity2foxglove_foxrun_interfaces_vN</c> argument.
+        /// <c>--next-revision terun_interfaces_vN</c> argument.
         /// </summary>
         public static void ExecuteFromCommandLine()
         {
@@ -140,7 +140,7 @@ namespace Unity.FoxgloveSDK.Editor
                 var hasCurrentLock = File.Exists(Path.Combine(
                     packageRoot,
                     "RuntimeSupport",
-                    "foxrun-ros2-interface-lock.json"));
+                    "terun-ros2-interface-lock.json"));
                 var resultAfterWrite = FoxRunRos2InterfacePackageWriter.Generate(
                     repoRoot,
                     packageRoot,

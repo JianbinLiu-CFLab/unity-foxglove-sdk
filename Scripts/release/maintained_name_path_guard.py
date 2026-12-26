@@ -16,8 +16,8 @@ ALLOWED_TYPESUPPORT_ARTIFACT_PATTERN = re.compile(
     r"^Packages/dev\.unity2foxglove\.foxrun\.ros2\.interfaces\.typesupport\."
     r"(?:humble|jazzy|lyrical)\.win64/"
     r"Runtime/Ros2ForUnity/Plugins/Windows/x86_64/"
-    r"unity2foxglove_foxrun_interfaces_v1_phase181_"
-    r"(?:nested_state3281_d0_e21244|state48_d288_ed82_f1(?:_envelope)?)"
+    r"terun_interfaces_v1_phase181_"
+    r"(?:nested_state52_a71_d0_ff7_a2|state295_c529_ac988(?:_envelope)?)"
     r"__rosidl_typesupport_(?:c|fastrtps_c|introspection_c)_native\.dll(?:\.meta)?$"
 )
 ALLOWLISTED_PATH_PATTERNS = (

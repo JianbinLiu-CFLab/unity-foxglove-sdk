@@ -48,7 +48,7 @@ namespace Unity.FoxgloveSDK.Editor
     /// </summary>
     public static class FoxRunRos2InterfacePackageWriter
     {
-        private const string LockRelativePath = "RuntimeSupport/foxrun-ros2-interface-lock.json";
+        private const string LockRelativePath = "RuntimeSupport/terun-ros2-interface-lock.json";
 
         internal const string LockedSchemaAction =
             "Restore the locked v1 DTO schema to continue using this package. A wire change requires updated R2FU consumers and typesupport for a new revision.";
@@ -134,7 +134,7 @@ namespace Unity.FoxgloveSDK.Editor
             if (!FoxRunRos2InterfaceIdentity.TryParseRosPackageRevision(nextRevision, out var requestedNumber))
             {
                 throw new FoxRunRos2InterfaceRevisionRequiredException(
-                    "The explicit next revision must use unity2foxglove_foxrun_interfaces_vN.");
+                    "The explicit next revision must use terun_interfaces_vN.");
             }
 
             if (currentLock == null)

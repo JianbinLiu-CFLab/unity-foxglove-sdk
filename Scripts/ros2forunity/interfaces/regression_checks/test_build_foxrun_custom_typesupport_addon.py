@@ -510,7 +510,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[4] / "build" / "Tests" / "Phase181" / "request"
         return CandidateBuildRequest(
             distro="humble",
-            static_interface_package=root / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces",
+            static_interface_package=root / "Packages" / "dev.terun.ros2.interfaces",
             base_runtime_package=root / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
             ros2_root=root / "ros2-windows" / "ros2_humble",
             ros2cs_source=root / "ros2cs",
@@ -532,15 +532,15 @@ class _Fixture:
         self.root = Path(self._temporary.name)
         (self.root / "LICENSE").write_bytes(b"fixture license\r\nsecond line\r\n")
         (self.root / "THIRD_PARTY_NOTICES.md").write_text("fixture notice\n", encoding="utf-8")
-        self.static = self.root / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces"
+        self.static = self.root / "Packages" / "dev.terun.ros2.interfaces"
         (self.static / "Ros2Package~" / "msg").mkdir(parents=True)
         (self.static / "Ros2Package~" / "msg" / "State.msg").write_text("string value\n", encoding="utf-8")
         self.digest = compute_static_interface_digest(self.static)
         (self.static / "RuntimeSupport").mkdir()
-        (self.static / "RuntimeSupport" / "foxrun-ros2-interface-lock.json").write_text(
+        (self.static / "RuntimeSupport" / "terun-ros2-interface-lock.json").write_text(
             json.dumps(
                 {
-                    "unityPackageId": "dev.unity2foxglove.foxrun.ros2.interfaces",
+                    "unityPackageId": "dev.terun.ros2.interfaces",
                     "rosPackageName": ROS_PACKAGE_NAME,
                     "interfaceRevision": 1,
                     "interfaceDigest": self.digest,

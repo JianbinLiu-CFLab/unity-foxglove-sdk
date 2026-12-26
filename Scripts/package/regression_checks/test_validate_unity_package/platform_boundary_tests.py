@@ -149,7 +149,7 @@ class PackagePlatformBoundaryTests:
         )
 
         addon_asmdefs = list(
-            ROOT.glob("Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.*.win64/Runtime/FoxRun/Generated/*.asmdef")
+            ROOT.glob("Packages/dev.terun.ros2.interfaces.typesupport.*.win64/Runtime/FoxRun/Generated/*.asmdef")
         )
         self.assertEqual(3, len(addon_asmdefs))
         for path in addon_asmdefs:

@@ -23,9 +23,9 @@ separate one-way declarations when production ownership must be unambiguous.
 
 The DTO namespace, type names, and public member shapes in
 `Phase181FoxRunCustomRos2Interface.cs` intentionally match the locked v1
-interface in `dev.unity2foxglove.foxrun.ros2.interfaces`. The source generator
+interface in `dev.terun.ros2.interfaces`. The source generator
 uses that identity to select
-`unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope`.
+`terun_interfaces_v1/msg/Phase181State295C529AC988Envelope`.
 
 Do not rename or reshape those DTOs locally. Make an explicit interface
 revision and rebuild the matching Humble, Jazzy, or Lyrical typesupport add-on

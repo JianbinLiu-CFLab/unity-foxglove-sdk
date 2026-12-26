@@ -209,7 +209,7 @@ namespace Unity.FoxgloveSDK.Editor
             string canonicalRosType,
             IFoxRunR2fuEmitterMember member)
         {
-            var id = new StringBuilder("foxrun-ros2-subscription:v2|");
+            var id = new StringBuilder("terun-ros2-subscription:v2|");
             AppendContractIdSegment(id, declaringType);
             AppendContractIdSegment(id, memberName);
             AppendContractIdSegment(id, topic);

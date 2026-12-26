@@ -27,7 +27,7 @@ class CustomTypesupportAddonValidationTests(unittest.TestCase):
 
             self.assertEqual("humble", result.distro)
             self.assertEqual(
-                "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64",
+                "dev.terun.ros2.interfaces.typesupport.humble.win64",
                 result.package_id,
             )
 
@@ -35,7 +35,7 @@ class CustomTypesupportAddonValidationTests(unittest.TestCase):
         """Reject an add-on that does not declare its static interface package."""
         with self._fixture() as fixture:
             package = fixture.package_json()
-            package["dependencies"].pop("dev.unity2foxglove.foxrun.ros2.interfaces")
+            package["dependencies"].pop("dev.terun.ros2.interfaces")
             fixture.write_json("package.json", package)
             fixture.refresh_inventory()
             with self.assertRaisesRegex(AddonValidationError, "repair-addon-dependencies"):
@@ -80,7 +80,7 @@ class CustomTypesupportAddonValidationTests(unittest.TestCase):
                 fixture.refresh_inventory()
                 self._assert_invalid(fixture)
         with self.subTest("static source drift"), self._fixture() as fixture:
-            fixture.write_static("Ros2Package~/msg/Phase181State48D288ED82F1Envelope.msg", "string changed\n")
+            fixture.write_static("Ros2Package~/msg/Phase181State295C529AC988Envelope.msg", "string changed\n")
             self._assert_invalid(fixture)
 
     def test_inventory_hash_drift_missing_native_and_unexpected_file_fail_closed(self) -> None:
@@ -124,13 +124,13 @@ class CustomTypesupportAddonValidationTests(unittest.TestCase):
             fixture.refresh_inventory()
             self._assert_invalid(fixture)
         with self.subTest("managed assembly nested with native plugins"), self._fixture() as fixture:
-            source = fixture.addon / "Runtime/Ros2ForUnity/Plugins/unity2foxglove_foxrun_interfaces_v1_assembly.dll"
-            target = fixture.addon / "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_assembly.dll"
+            source = fixture.addon / "Runtime/Ros2ForUnity/Plugins/terun_interfaces_v1_assembly.dll"
+            target = fixture.addon / "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_assembly.dll"
             target.parent.mkdir(parents=True, exist_ok=True)
             source.replace(target)
             fixture.manifest_at(
                 ("managed", "assembly", "path"),
-                "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_assembly.dll",
+                "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_assembly.dll",
             )
             fixture.manifest_at(
                 ("managed", "assembly", "sha256"),
@@ -138,10 +138,10 @@ class CustomTypesupportAddonValidationTests(unittest.TestCase):
             )
             fixture.manifest_at(
                 ("managed", "pluginImporter", "metaPath"),
-                "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_assembly.dll.meta",
+                "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_assembly.dll.meta",
             )
             fixture.write(
-                "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/unity2foxglove_foxrun_interfaces_v1_assembly.dll.meta",
+                "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_assembly.dll.meta",
                 _plugin_importer_meta(),
             )
             fixture.refresh_inventory()
@@ -183,7 +183,7 @@ class CustomTypesupportAddonValidationTests(unittest.TestCase):
         """Verify unity 6000 win64 plugin importer shape is accepted."""
         with self._fixture() as fixture:
             fixture.write(
-                "Runtime/Ros2ForUnity/Plugins/unity2foxglove_foxrun_interfaces_v1_assembly.dll.meta",
+                "Runtime/Ros2ForUnity/Plugins/terun_interfaces_v1_assembly.dll.meta",
                 _unity6000_plugin_importer_meta(),
             )
             fixture.refresh_inventory()

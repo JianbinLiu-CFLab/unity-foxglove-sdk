@@ -79,7 +79,7 @@ class _Phase186BridgeLiveTests_validation:
                     """Echo peer samples and answer only input sent after the first burst."""
                     capture = node.create_subscription.call_args.args[2]
                     capture(value)
-                    if getattr(value, "foxrun_sequence", 0) > 8:
+                    if getattr(value, "terun_sequence", 0) > 8:
                         capture(local_b)
 
                 peer_publishers[0].publish.side_effect = deliver
@@ -112,7 +112,7 @@ class _Phase186BridgeLiveTests_validation:
                             payload=types.SimpleNamespace(
                                 message=f"{prefix}{args[-1]}:external-a"
                             ),
-                            foxrun_sequence=args[-1],
+                            terun_sequence=args[-1],
                         ),
                     ),
                     mock.patch.object(
@@ -150,7 +150,7 @@ class _Phase186BridgeLiveTests_validation:
             """Represent nested."""
             def __init__(self) -> None:
                 """Initialize the helper state."""
-                self.foxrun_has_label = False
+                self.terun_has_label = False
 
         node = mock.Mock()
         stamp = object()
@@ -166,7 +166,7 @@ class _Phase186BridgeLiveTests_validation:
         )
 
         self.assertEqual("external-a", value.payload.nested.label)
-        self.assertTrue(value.payload.nested.foxrun_has_label)
+        self.assertTrue(value.payload.nested.terun_has_label)
     def test_source_publish_keeps_ros_peer_alive_for_bounded_delivery(self) -> None:
         """Verify that source publish keeps ros peer alive for bounded delivery."""
         ros = mock.Mock()
@@ -215,7 +215,7 @@ class _Phase186BridgeLiveTests_validation:
                 message=f"phase186:{token_hash[:12]}:{sequence}:{label}"
             )
             return types.SimpleNamespace(
-                foxrun_sequence=sequence,
+                terun_sequence=sequence,
                 payload=payload,
             )
 
@@ -237,19 +237,19 @@ class _Phase186BridgeLiveTests_validation:
         """Verify that direct sample filter keeps malformed or out of run samples."""
         token_hash = "b" * 64
         wrong_envelope_sequence = types.SimpleNamespace(
-            foxrun_sequence=2,
+            terun_sequence=2,
             payload=types.SimpleNamespace(
                 message=f"phase186:{token_hash[:12]}:1:external-a"
             ),
         )
         other_run = types.SimpleNamespace(
-            foxrun_sequence=1,
+            terun_sequence=1,
             payload=types.SimpleNamespace(
                 message="phase186:cccccccccccc:1:external-a"
             ),
         )
         oversized_sequence = types.SimpleNamespace(
-            foxrun_sequence=1,
+            terun_sequence=1,
             payload=types.SimpleNamespace(
                 message=(
                     f"phase186:{token_hash[:12]}:"
@@ -296,7 +296,7 @@ class _Phase186BridgeLiveTests_validation:
         custom_topic = "/phase186/custom"
         standard_topic = "/phase186/standard"
         direct_custom = types.SimpleNamespace(
-            foxrun_sequence=1,
+            terun_sequence=1,
             payload=types.SimpleNamespace(
                 message=f"phase186:{token_hash[:12]}:1:external-a"
             ),

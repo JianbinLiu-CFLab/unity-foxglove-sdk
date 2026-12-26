@@ -10,10 +10,10 @@ using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
 // IMPORTANT: The following DTO names are the static interface identity locked
-// by dev.unity2foxglove.foxrun.ros2.interfaces v1. Do not rename their
+// by dev.terun.ros2.interfaces v1. Do not rename their
 // namespace, type names, or public members without intentionally revising the
 // static interface package and rebuilding its distro-specific typesupport add-on.
-namespace Unity.FoxgloveSDK.Tests.FoxRun.Fixtures
+namespace Unity.FoxgloveSDK.Tests.Terun.Fixtures
 {
     [Serializable]
     public enum Phase181StateKind : ushort
@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun.Fixtures
 
 namespace Unity2Foxglove.Ros2ForUnity.Samples
 {
-    using Unity.FoxgloveSDK.Tests.FoxRun.Fixtures;
+    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
 
     /// <summary>
     /// Demonstrates the three Phase181 custom DTO contract directions. The

@@ -35,7 +35,7 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
                 var rosName = ToRosFieldName(field.MemberName);
                 if (string.IsNullOrEmpty(rosName)
                     || !IsValidRosFieldName(rosName)
-                    || rosName.StartsWith("foxrun_", StringComparison.Ordinal)
+                    || rosName.StartsWith("terun_", StringComparison.Ordinal)
                     || !rosNames.Add(rosName))
                 {
                     return null;

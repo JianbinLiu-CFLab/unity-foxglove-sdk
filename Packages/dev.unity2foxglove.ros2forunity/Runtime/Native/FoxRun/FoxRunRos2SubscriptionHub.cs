@@ -663,7 +663,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     [AddComponentMenu("")]
     internal sealed partial class FoxRunRos2SubscriptionHub : MonoBehaviour
     {
-        private const string NodeName = "unity2foxglove_foxrun_subscriptions";
+        private const string NodeName = "terun_subscriptions";
         private const float ScanIntervalSeconds = 0.5f;
         private const int MaximumContracts = 4096;
         private const int MaxNodeCreateAttempts = 4;

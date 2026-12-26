@@ -362,9 +362,9 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
             var registry = new ShapeRegistry(-1);
             registry.Get(root);
             var builder = new StringBuilder();
-            builder.Append("string foxrun_origin_id\n");
-            builder.Append("uint64 foxrun_sequence\n");
-            builder.Append("builtin_interfaces/Time foxrun_stamp\n");
+            builder.Append("string terun_origin_id\n");
+            builder.Append("uint64 terun_sequence\n");
+            builder.Append("builtin_interfaces/Time terun_stamp\n");
             builder.Append(root.PayloadIdentity).Append(" payload\n");
             for (var index = 0; index < registry.Count; index++)
             {

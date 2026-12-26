@@ -17,7 +17,7 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
     {
         /// <remarks>Phase192 source sections: DispatchEmission.cs, CdrReaders.cs, CdrWriters.cs, ShapeProjection.cs, NamingAndValidation.cs, DataModels.cs</remarks>
         private const string RosPackageName =
-            "unity2foxglove_foxrun_interfaces_v1";
+            "terun_interfaces_v1";
         private const string BridgeProviderId =
             "unity2foxglove.ros2bridge";
 

@@ -349,9 +349,9 @@ def _run_multi_target_peer(
         if _ros_stage(message) == local1
     ]
     unity_origins = {
-        str(getattr(message, "foxrun_origin_id", ""))
+        str(getattr(message, "terun_origin_id", ""))
         for message, _gid, _sequence in local_one
-        if getattr(message, "foxrun_origin_id", "")
+        if getattr(message, "terun_origin_id", "")
     }
     if len(unity_origins) != 1:
         raise AcceptanceFailure("FAIL_ORIGIN", "Native and Bridge local token 1 origins differ.")

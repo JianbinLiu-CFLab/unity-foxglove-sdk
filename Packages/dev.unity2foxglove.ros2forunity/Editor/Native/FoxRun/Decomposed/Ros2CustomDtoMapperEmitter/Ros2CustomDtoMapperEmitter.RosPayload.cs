@@ -80,7 +80,7 @@ namespace Unity.FoxgloveSDK.Editor
                     // ros2cs writes every nested field through the generated
                     // managed wrapper even when this project's presence bit is
                     // false. Preserve null at the DTO/wire-contract level via
-                    // foxrun_has_* while retaining a default wrapper that can
+                    // terun_has_* while retaining a default wrapper that can
                     // be serialized safely by the native message writer.
                     sb.AppendLine(pad + target + " = " + source + " == null ? new " + nested.RosType + "() : " + nested.DtoToRosMethod + "(" + source + ", budget);");
                     return;

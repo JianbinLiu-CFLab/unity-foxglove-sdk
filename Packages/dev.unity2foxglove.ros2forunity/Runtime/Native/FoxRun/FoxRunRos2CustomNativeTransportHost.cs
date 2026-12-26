@@ -324,7 +324,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     internal sealed class FoxRunRos2CustomNativeTransportHost : MonoBehaviour
     {
         private const string HostObjectName = "[FoxRun ROS2 Custom Transport Host]";
-        private const string NodeName = "unity2foxglove_foxrun_custom";
+        private const string NodeName = "terun_custom";
 
         private static FoxRunRos2CustomNativeTransportHost _instance;
         private FoxRunRos2CustomNativeTransportLeaseTracker _leases;

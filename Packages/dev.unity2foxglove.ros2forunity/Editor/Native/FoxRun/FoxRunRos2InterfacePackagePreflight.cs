@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.Editor
     /// </summary>
     public static class FoxRunRos2InterfacePackagePreflight
     {
-        private const string LockRelativePath = "RuntimeSupport/foxrun-ros2-interface-lock.json";
+        private const string LockRelativePath = "RuntimeSupport/terun-ros2-interface-lock.json";
 
         public static FoxRunRos2InterfaceSourcePreflightResult Evaluate(
             string packageRoot,

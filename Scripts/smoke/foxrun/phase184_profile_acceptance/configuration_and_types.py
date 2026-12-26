@@ -55,8 +55,8 @@ import phase184_foxglove_desktop_live_protocol as desktop_live_protocol
 WORKER_ROLES = ("foxglove-client", "ros2-peer", "graph-observer")
 DESKTOP_CLIENT_BARRIER_ENV = "PHASE184H_DESKTOP_CLIENT_BARRIER"
 UNITY_EXECUTE_METHOD = "Unity2Foxglove.Phase184BatchModeProfileProbe.Run"
-INTERFACE_PACKAGE_ID = "dev.unity2foxglove.foxrun.ros2.interfaces"
-LOCK_RELATIVE_PATH = pathlib.Path("RuntimeSupport/foxrun-ros2-interface-lock.json")
+INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
+LOCK_RELATIVE_PATH = pathlib.Path("RuntimeSupport/terun-ros2-interface-lock.json")
 UNITY_ZENOH_SETTINGS_RELATIVE_PATH = pathlib.Path(
     "Unity2Foxglove/Library/Unity2Foxglove/R2fuZenohRouterSettings.json"
 )
@@ -78,7 +78,7 @@ MANUAL_REVIEW_TIMEOUT_SECONDS = 900.0
 WINDOWS_SAFE_ROS_DOMAIN_ID_MAX = 166
 _UNITY_RUNTIME_PACKAGE_PREFIX = "dev.unity2foxglove.ros2forunity.runtime."
 _UNITY_TYPESUPPORT_PACKAGE_PREFIX = (
-    "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport."
+    "dev.terun.ros2.interfaces.typesupport."
 )
 _UNITY_RUNTIME_DEFINE = "UNITY2FOXGLOVE_ROS2_FOR_UNITY"
 _UNITY_TYPESUPPORT_DEFINE = "UNITY2FOXGLOVE_FOXRUN_CUSTOM_ROS2_INTERFACES"

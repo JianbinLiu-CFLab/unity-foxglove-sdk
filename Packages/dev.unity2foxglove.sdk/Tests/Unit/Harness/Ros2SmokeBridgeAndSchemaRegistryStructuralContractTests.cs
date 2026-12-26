@@ -317,8 +317,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 duplexLines,
                 "GeneratedFoxgloveLogIsSuppressedLocallyAndForwardedExternally",
                 "Phase181EnvelopeIsSuppressedLocallyAndForwardedExternally",
-                "\"unity2foxglove_foxrun_interfaces_v1/msg/\"",
-                "\"Phase181State48D288ED82F1Envelope\"");
+                "\"terun_interfaces_v1/msg/\"",
+                "\"Phase181State295C529AC988Envelope\"");
         }
 
         /// <summary>

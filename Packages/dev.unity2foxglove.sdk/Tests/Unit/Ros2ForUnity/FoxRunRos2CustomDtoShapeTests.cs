@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 members.Select(member => Read<string>(member, "Name")).ToArray());
             Assert.Equal(new[] { false, true, true, true, true },
                 members.Select(member => Read<bool>(member, "HasPresence")).ToArray());
-            Assert.Equal(new[] { "", "foxrun_has_message", "foxrun_has_nested", "foxrun_has_optional", "foxrun_has_values" },
+            Assert.Equal(new[] { "", "terun_has_message", "terun_has_nested", "terun_has_optional", "terun_has_values" },
                 members.Select(member => Read<string>(member, "PresenceFieldName")).ToArray());
         }
 
@@ -92,7 +92,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             Assert.False(Read<bool>(shape, "IsSupported"));
             var diagnostics = Read<IEnumerable<string>>(shape, "Diagnostics").ToArray();
             Assert.Contains(diagnostics, value => value.StartsWith("FOXR2F009|", StringComparison.Ordinal));
-            Assert.Contains(diagnostics, value => value.IndexOf("foxrun_", StringComparison.Ordinal) >= 0);
+            Assert.Contains(diagnostics, value => value.IndexOf("terun_", StringComparison.Ordinal) >= 0);
             Assert.Contains(diagnostics, value => value.IndexOf("Decimal", StringComparison.Ordinal) >= 0);
         }
 
@@ -217,7 +217,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
         public sealed class UnsupportedDto
         {
             public decimal Amount;
-            public int foxrun_reserved;
+            public int terun_reserved;
         }
 
         public sealed class InvalidRosFieldNameDto

@@ -42,7 +42,7 @@ namespace Unity.FoxgloveSDK.Editor
         private static bool TryReadLockedPackageName(string packageRoot, out string rosPackageName)
         {
             rosPackageName = string.Empty;
-            var lockPath = Path.Combine(packageRoot ?? string.Empty, "RuntimeSupport", "foxrun-ros2-interface-lock.json");
+            var lockPath = Path.Combine(packageRoot ?? string.Empty, "RuntimeSupport", "terun-ros2-interface-lock.json");
             if (!File.Exists(lockPath))
                 return false;
 

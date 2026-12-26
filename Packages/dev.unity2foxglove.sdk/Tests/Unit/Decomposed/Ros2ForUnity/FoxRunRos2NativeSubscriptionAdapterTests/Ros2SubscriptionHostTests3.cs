@@ -212,7 +212,7 @@ public sealed partial class FoxRunRos2SubscriptionHostTests
                 "/native/custom",
                 "Demo.CustomReceiver",
                 "_incoming",
-                "unity2foxglove_foxrun_interfaces_v1/msg/CustomEnvelope",
+                "terun_interfaces_v1/msg/CustomEnvelope",
                 Unity.FoxgloveSDK.Components.FoxRunFlow.PublishAndSubscribe,
                 provider,
                 FoxRunQosProfile.Default,
@@ -228,12 +228,12 @@ public sealed partial class FoxRunRos2SubscriptionHostTests
                 supportsRos2Native: true,
                 declaredSubscriptionEncoding: encoding,
                 contractKind: FoxRunRos2GeneratedContractKind.CustomInterface,
-                staticInterfacePackageId: "dev.unity2foxglove.foxrun.ros2.interfaces",
-                rosPackageName: "unity2foxglove_foxrun_interfaces_v1",
+                staticInterfacePackageId: "dev.terun.ros2.interfaces",
+                rosPackageName: "terun_interfaces_v1",
                 interfaceRevision: 1,
                 interfaceDigest: "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5",
                 baseRuntimePackageId: "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
-                canonicalPayloadType: "unity2foxglove_foxrun_interfaces_v1/msg/Custom");
+                canonicalPayloadType: "terun_interfaces_v1/msg/Custom");
 
         private static FoxRunRos2RouteEndpoint ParseProvider(string provider)
             => provider == "ros2-native"

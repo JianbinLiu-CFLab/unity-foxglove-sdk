@@ -35,9 +35,9 @@ from dataclasses import dataclass
 from typing import Iterator, Mapping, Sequence
 import _ros2_windows_env as ros2env
 import phase181_custom_ros2_peer_protocol as protocol
-STATIC_INTERFACE_PACKAGE_ID = "dev.unity2foxglove.foxrun.ros2.interfaces"
-ROS_PACKAGE_NAME = "unity2foxglove_foxrun_interfaces_v1"
-LOCK_RELATIVE_PATH = pathlib.PurePosixPath("RuntimeSupport/foxrun-ros2-interface-lock.json")
+STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
+ROS_PACKAGE_NAME = "terun_interfaces_v1"
+LOCK_RELATIVE_PATH = pathlib.PurePosixPath("RuntimeSupport/terun-ros2-interface-lock.json")
 DEFAULT_TOPIC_PREFIX = "/foxrun/phase181/custom"
 DEFAULT_TOPICS = {
     "publish": DEFAULT_TOPIC_PREFIX + "/publish",
@@ -68,7 +68,7 @@ _COMMUNICATION_MODE_BY_RMW = {
 }
 _LONGEST_WINDOWS_ROSIDL_OBJECT = (
     "95441c87d059a3e1deffafe69425029c/"
-    "_unity2foxglove_foxrun_interfaces_v1_s.ep.rosidl_typesupport_introspection_c.c.obj"
+    "_terun_interfaces_v1_s.ep.rosidl_typesupport_introspection_c.c.obj"
 )
 class PeerFailure(protocol.ProtocolFailure):
     """Stable peer failure category that remains safe to persist in a summary."""
@@ -269,8 +269,8 @@ def require_selected_typesupport_addon(repository: pathlib.Path, distro: str) ->
     if not isinstance(dependencies, Mapping):
         raise PeerFailure("FAIL_TYPESUPPORT_SELECTION", "Unity's package manifest has no dependency map.")
     runtime = "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64"
-    expected = "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport." + distro + ".win64"
-    prefix = "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport."
+    expected = "dev.terun.ros2.interfaces.typesupport." + distro + ".win64"
+    prefix = "dev.terun.ros2.interfaces.typesupport."
     active = sorted(name for name in dependencies if isinstance(name, str) and name.startswith(prefix))
     if runtime not in dependencies or active != [expected]:
         raise PeerFailure("FAIL_TYPESUPPORT_SELECTION", "Unity has not selected exactly one matching custom typesupport add-on.")
@@ -283,7 +283,7 @@ def resolve_editor_batch_runtime_plugin_directory(
     """Resolve the runtime plugin directory after checking the selected runtime and add-on pair."""
 
     runtime_package = "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64"
-    expected_addon = "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport." + distro + ".win64"
+    expected_addon = "dev.terun.ros2.interfaces.typesupport." + distro + ".win64"
     if selected_addon != expected_addon:
         raise PeerFailure("FAIL_TYPESUPPORT_SELECTION", "The selected custom typesupport add-on does not match the requested Editor Batch runtime.")
     suffix = pathlib.Path("Runtime") / "Ros2ForUnity" / "Plugins" / "Windows" / "x86_64"

@@ -310,7 +310,7 @@ namespace Phase181
             Assert.Equal("cdr", result.Route.MessageEncoding);
             Assert.Equal("ros2msg", result.Route.SchemaEncoding);
             Assert.StartsWith(
-                "unity2foxglove_foxrun_interfaces_v1/msg/",
+                "terun_interfaces_v1/msg/",
                 result.Route.LogicalSchemaName);
             Assert.EndsWith(
                 "Envelope",

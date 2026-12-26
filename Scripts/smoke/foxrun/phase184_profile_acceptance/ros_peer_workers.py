@@ -137,7 +137,7 @@ def _publish_prepared_stream_samples(
     period = 1.0 / float(nominal_hz)
     started = perf_counter()
     for index, sample in enumerate(samples):
-        sample.foxrun_stamp = node.get_clock().now().to_msg()
+        sample.terun_stamp = node.get_clock().now().to_msg()
         publisher.publish(sample)
         deadline = started + (index + 1) * period
         remaining = deadline - perf_counter()
@@ -207,7 +207,7 @@ def _run_stream_peer(
         for message, _gid, _sequence in origin_messages
         if _ros_stage(message) == warmup_stage
     )
-    unity_origin = str(getattr(warmup, "foxrun_origin_id", ""))
+    unity_origin = str(getattr(warmup, "terun_origin_id", ""))
     if not unity_origin:
         raise AcceptanceFailure("FAIL_ORIGIN", "Unity origin warmup had no origin id.")
     peer_origin = "phase184-peer-" + protocol.token_sha256(token)[:16]

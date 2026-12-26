@@ -19,7 +19,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     /// </summary>
     public static class FoxRunRos2CustomTypesupportCatalogRegistry
     {
-        private const string SourcePackageId = "dev.unity2foxglove.foxrun.ros2.interfaces";
+        private const string SourcePackageId = "dev.terun.ros2.interfaces";
         private static readonly object s_gate = new object();
         private static readonly List<IFoxRunRos2CustomTypesupportCatalog> s_catalogs =
             new List<IFoxRunRos2CustomTypesupportCatalog>();

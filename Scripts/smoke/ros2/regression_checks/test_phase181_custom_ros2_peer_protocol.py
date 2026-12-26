@@ -233,10 +233,10 @@ class Phase181CustomRos2PeerProtocolTests(unittest.TestCase):
         protocol.require_nullable_empty_payload(payload)
         self.assertEqual(
             9,
-            protocol.require_envelope_metadata({"foxrun_sequence": 9, "foxrun_stamp": {"sec": 12, "nanosec": 0}}, 8),
+            protocol.require_envelope_metadata({"terun_sequence": 9, "terun_stamp": {"sec": 12, "nanosec": 0}}, 8),
         )
         with self.assertRaisesRegex(protocol.ProtocolFailure, "FAIL_ENVELOPE_METADATA"):
-            protocol.require_envelope_metadata({"foxrun_sequence": 8, "foxrun_stamp": {"sec": 12, "nanosec": 1_000_000_000}}, 8)
+            protocol.require_envelope_metadata({"terun_sequence": 8, "terun_stamp": {"sec": 12, "nanosec": 1_000_000_000}}, 8)
 
     def test_owned_process_cleanup_never_uses_posix_killpg_for_windows(self):
         """Verify Phase181 behavior: owned process cleanup never uses posix killpg for windows."""

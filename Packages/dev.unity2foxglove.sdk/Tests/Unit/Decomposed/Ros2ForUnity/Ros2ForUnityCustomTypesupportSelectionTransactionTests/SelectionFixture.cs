@@ -48,8 +48,8 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
             public string PackagesLockPath => Path.Combine(ProjectDirectory, "Packages", "packages-lock.json");
             public string HumbleRuntimePackage => "dev.unity2foxglove.ros2forunity.runtime.humble.win64";
             public string JazzyRuntimePackage => "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
-            public string StaticInterfacePackage => "dev.unity2foxglove.foxrun.ros2.interfaces";
-            private string StaticRosPackageName { get; set; } = "unity2foxglove_foxrun_interfaces_v1";
+            public string StaticInterfacePackage => "dev.terun.ros2.interfaces";
+            private string StaticRosPackageName { get; set; } = "terun_interfaces_v1";
             private int StaticInterfaceRevision { get; set; } = 1;
 
             public void SetStaticSourceIdentity(string rosPackageName, int interfaceRevision)
@@ -61,7 +61,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
 
             public string WriteAddOn(string suffix, bool valid, string baseRuntime = null)
             {
-                var packageName = "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport." + suffix + ".win64";
+                var packageName = "dev.terun.ros2.interfaces.typesupport." + suffix + ".win64";
                 var runtime = baseRuntime ?? HumbleRuntimePackage;
                 var directory = Path.Combine(PackagesDirectory, packageName);
                 Directory.CreateDirectory(Path.Combine(directory, "RuntimeSupport"));
@@ -88,7 +88,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
                     ["schemaVersion"] = 1,
                     ["source"] = new JObject
                     {
-                        ["upmPackageId"] = "dev.unity2foxglove.foxrun.ros2.interfaces",
+                        ["upmPackageId"] = "dev.terun.ros2.interfaces",
                         ["rosPackageName"] = StaticRosPackageName,
                         ["interfaceRevision"] = StaticInterfaceRevision,
                         ["interfaceDigest"] = sourceDigest,
@@ -206,7 +206,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
                 return dependencies.Properties()
                     .Select(property => property.Name)
                     .Where(name => name.StartsWith("dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal)
-                                   || name.StartsWith("dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.", StringComparison.Ordinal)
+                                   || name.StartsWith("dev.terun.ros2.interfaces.typesupport.", StringComparison.Ordinal)
                                    || string.Equals(name, StaticInterfacePackage, StringComparison.Ordinal))
                     .OrderBy(name => name, StringComparer.Ordinal)
                     .ToArray();
@@ -220,13 +220,13 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
 
             private void WriteStaticSourceLock()
             {
-                var support = Path.Combine(PackagesDirectory, "dev.unity2foxglove.foxrun.ros2.interfaces", "RuntimeSupport");
+                var support = Path.Combine(PackagesDirectory, "dev.terun.ros2.interfaces", "RuntimeSupport");
                 Directory.CreateDirectory(support);
                 File.WriteAllText(
-                    Path.Combine(support, "foxrun-ros2-interface-lock.json"),
+                    Path.Combine(support, "terun-ros2-interface-lock.json"),
                     new JObject
                     {
-                        ["unityPackageId"] = "dev.unity2foxglove.foxrun.ros2.interfaces",
+                        ["unityPackageId"] = "dev.terun.ros2.interfaces",
                         ["rosPackageName"] = StaticRosPackageName,
                         ["interfaceRevision"] = StaticInterfaceRevision,
                         ["interfaceDigest"] = StaticInterfaceDigest()

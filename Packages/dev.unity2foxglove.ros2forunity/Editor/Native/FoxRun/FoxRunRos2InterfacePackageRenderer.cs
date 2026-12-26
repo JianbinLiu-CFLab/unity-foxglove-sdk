@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.Editor
             if (!FoxRunRos2InterfaceIdentity.TryParseRosPackageRevision(rosPackageName, out var revision))
             {
                 throw new FoxRunRos2InterfaceRenderException(
-                    "The selected ROS package name must use the explicit unity2foxglove_foxrun_interfaces_vN revision grammar.");
+                    "The selected ROS package name must use the explicit terun_interfaces_vN revision grammar.");
             }
 
             // All generated R2FU consumers currently bind the maintained v1
@@ -124,7 +124,7 @@ namespace Unity.FoxgloveSDK.Editor
                 new FoxRunRos2InterfaceRenderedFile("package.json", RenderPackageJson(sampleMetadata)),
                 new FoxRunRos2InterfaceRenderedFile("README.md", RenderReadme(rosPackageName, sampleMetadata)),
                 new FoxRunRos2InterfaceRenderedFile(
-                    "RuntimeSupport/foxrun-ros2-interface-settings.json",
+                    "RuntimeSupport/terun-ros2-interface-settings.json",
                     FoxRunRos2InterfaceJsonWriter.WriteSettings(rosPackageName, isLocked: true)),
                 new FoxRunRos2InterfaceRenderedFile("Ros2Package~/package.xml", RenderPackageXml(rosPackageName)),
                 new FoxRunRos2InterfaceRenderedFile(
@@ -188,7 +188,7 @@ namespace Unity.FoxgloveSDK.Editor
                 .Concat(new[]
                 {
                     new FoxRunRos2InterfaceRenderedFile(
-                        "RuntimeSupport/foxrun-ros2-interface-lock.json",
+                        "RuntimeSupport/terun-ros2-interface-lock.json",
                         FoxRunRos2InterfaceJsonWriter.WriteLock(@lock))
                 })
                 .OrderBy(file => file.RelativePath, StringComparer.Ordinal)
@@ -290,10 +290,10 @@ namespace Unity.FoxgloveSDK.Editor
                + "```\n\n"
                + "Before copying, verify the checked-in source bytes from the Unity2Foxglove repository root:\n\n"
                + "```bash\n"
-               + "python Scripts/ros2forunity/interfaces/interface_digest.py --package-root Packages/dev.unity2foxglove.foxrun.ros2.interfaces\n"
+               + "python Scripts/ros2forunity/interfaces/interface_digest.py --package-root Packages/dev.terun.ros2.interfaces\n"
                + "```\n\n"
                + "The command must print the lock digest before building. A wire-changing DTO edit requires an explicit `_vN` package revision; generation never silently chooses one.\n\n"
-               + "Every envelope contains `foxrun_origin_id`, `foxrun_sequence`, `foxrun_stamp`, and the generated payload. The package is intentionally not a runtime binary distribution.\n";
+               + "Every envelope contains `terun_origin_id`, `terun_sequence`, `terun_stamp`, and the generated payload. The package is intentionally not a runtime binary distribution.\n";
 
         private static string RenderPackageXml(string rosPackageName)
             => "<?xml version=\"1.0\"?>\n"
@@ -363,9 +363,9 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         private static string RenderEnvelope(string payloadMessageName)
-            => "string foxrun_origin_id\n"
-               + "uint64 foxrun_sequence\n"
-               + "builtin_interfaces/Time foxrun_stamp\n"
+            => "string terun_origin_id\n"
+               + "uint64 terun_sequence\n"
+               + "builtin_interfaces/Time terun_stamp\n"
                + payloadMessageName + " payload\n";
 
         private static string ResolveRosType(FoxRunRos2CustomDtoMemberShape member)

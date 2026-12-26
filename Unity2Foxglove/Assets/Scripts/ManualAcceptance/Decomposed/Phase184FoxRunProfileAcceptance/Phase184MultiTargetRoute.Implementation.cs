@@ -22,7 +22,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.FoxRun.Fixtures;
+    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
 
     [DisallowMultipleComponent]
     public sealed partial class Phase184MultiTargetRoute : Phase184AcceptanceRoute

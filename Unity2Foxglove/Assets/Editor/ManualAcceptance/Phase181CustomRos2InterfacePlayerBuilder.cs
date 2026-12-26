@@ -33,11 +33,11 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
     private const string RuntimePackagePrefix =
         "dev.unity2foxglove.ros2forunity.runtime.";
     private const string TypesupportPackagePrefix =
-        "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.";
+        "dev.terun.ros2.interfaces.typesupport.";
     private const string StaticInterfacePackageId =
-        "dev.unity2foxglove.foxrun.ros2.interfaces";
+        "dev.terun.ros2.interfaces";
     private const string StaticInterfaceLockRelativePath =
-        "RuntimeSupport/foxrun-ros2-interface-lock.json";
+        "RuntimeSupport/terun-ros2-interface-lock.json";
     private const string ExecutableName =
         "Phase181FoxRunCustomRos2Interface.exe";
     private const string SampleDirectoryAssetPath =

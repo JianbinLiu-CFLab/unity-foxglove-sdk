@@ -7,7 +7,7 @@ using System.Reflection;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using Xunit;
-using TestEnvelope = unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope;
+using TestEnvelope = terun_interfaces_v1.msg.Phase181State295C529AC988Envelope;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             var driver = new FailingSubscriptionDriver(new TargetInvocationException(failure));
             var contract = new FoxRunRos2GeneratedContract(
                 "typed-load-failure", "/native/typed_failure", "Demo.Receiver", "_incoming",
-                "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope",
+                "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
                 FoxRunFlow.Subscribe, FoxRunRos2RouteEndpoint.R2fu, FoxRunQosProfile.Default,
                 hasExplicitQosProfile: true,
                 qosReliability: default, hasExplicitQosReliability: false,

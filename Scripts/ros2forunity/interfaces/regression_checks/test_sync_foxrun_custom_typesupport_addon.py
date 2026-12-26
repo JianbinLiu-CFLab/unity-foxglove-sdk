@@ -225,18 +225,18 @@ class _Fixture:
         """Initialize this object."""
         self._temporary = temporary_directory("typesupport-sync-")
         self.root = Path(self._temporary.name)
-        self.static = self.root / "Packages/dev.unity2foxglove.foxrun.ros2.interfaces"
+        self.static = self.root / "Packages/dev.terun.ros2.interfaces"
         self.base = self.root / "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64"
         self.candidate = self.root / "build/phase181/humble/candidate/package"
-        self.target = self.root / "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64"
+        self.target = self.root / "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64"
         (self.static / "RuntimeSupport").mkdir(parents=True)
         (self.static / "source.txt").write_text("locked\n", encoding="utf-8")
         digest = compute_static_interface_digest(self.static)
-        (self.static / "RuntimeSupport/foxrun-ros2-interface-lock.json").write_text(
+        (self.static / "RuntimeSupport/terun-ros2-interface-lock.json").write_text(
             json.dumps(
                 {
-                    "unityPackageId": "dev.unity2foxglove.foxrun.ros2.interfaces",
-                    "rosPackageName": "unity2foxglove_foxrun_interfaces_v1",
+                    "unityPackageId": "dev.terun.ros2.interfaces",
+                    "rosPackageName": "terun_interfaces_v1",
                     "interfaceRevision": 1,
                     "interfaceDigest": digest,
                 }

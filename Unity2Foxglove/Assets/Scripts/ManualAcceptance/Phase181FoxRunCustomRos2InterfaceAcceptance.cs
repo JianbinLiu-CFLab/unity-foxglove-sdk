@@ -16,7 +16,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.FoxRun.Fixtures;
+    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
 
     /// <summary>
     /// Main-thread-only manual acceptance view for the Phase181 custom DTO
@@ -247,7 +247,7 @@ namespace Unity2Foxglove.ManualAcceptance
                     && IsReady(snapshot.State)
                     && string.Equals(
                         snapshot.CanonicalRosType,
-                        "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope",
+                        "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
                         StringComparison.Ordinal))
                 {
                     _interfaceReady = true;

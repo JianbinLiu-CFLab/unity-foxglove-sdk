@@ -11,7 +11,7 @@ class _Phase181CustomRos2PeerTests_validation:
         peer = load_peer_module()
         command = peer.build_windows_colcon_command(
             pathlib.Path("C:/ros2/.pixi/envs/default/Scripts/colcon.exe"),
-            "unity2foxglove_foxrun_interfaces_v1",
+            "terun_interfaces_v1",
             pathlib.Path("C:/ros2/.pixi/envs/default/python.exe"),
         )
 
@@ -21,7 +21,7 @@ class _Phase181CustomRos2PeerTests_validation:
                 "build",
                 "--merge-install",
                 "--packages-select",
-                "unity2foxglove_foxrun_interfaces_v1",
+                "terun_interfaces_v1",
                 "--cmake-args",
                 "-G",
                 "Ninja",
@@ -148,11 +148,11 @@ class _Phase181CustomRos2PeerTests_validation:
             root = pathlib.Path(temporary)
             result_path = root / "worker-result.json"
             lock = peer.StaticInterfaceLock(
-                ros_package_name="unity2foxglove_foxrun_interfaces_v1",
+                ros_package_name="terun_interfaces_v1",
                 interface_revision=1,
                 interface_digest="a" * 64,
-                payload_message_name="Phase181State48D288ED82F1",
-                envelope_message_name="Phase181State48D288ED82F1Envelope",
+                payload_message_name="Phase181State295C529AC988",
+                envelope_message_name="Phase181State295C529AC988Envelope",
             )
             result_path.write_text(
                 json.dumps({"interfaceDigest": "b" * 64, "verdict": "PASS"}),
@@ -201,11 +201,11 @@ class _Phase181CustomRos2PeerTests_validation:
         """Verify Phase181 behavior: unity readiness requires matching profile and locked digest prefix."""
         peer = load_peer_module()
         lock = peer.StaticInterfaceLock(
-            ros_package_name="unity2foxglove_foxrun_interfaces_v1",
+            ros_package_name="terun_interfaces_v1",
             interface_revision=1,
             interface_digest="a" * 64,
-            payload_message_name="Phase181State48D288ED82F1",
-            envelope_message_name="Phase181State48D288ED82F1Envelope",
+            payload_message_name="Phase181State295C529AC988",
+            envelope_message_name="Phase181State295C529AC988Envelope",
         )
         marker = peer.protocol.UnityMarker(
             "PHASE181_CUSTOM_ROS2_READY",

@@ -17,8 +17,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PACKAGE_ROOT = REPO_ROOT / "Packages"
 LOCAL_PACKAGE_PREFIX = "dev.unity2foxglove."
 RUNTIME_PREFIX = "dev.unity2foxglove.ros2forunity.runtime."
-TYPESUPPORT_PREFIX = "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport."
-STATIC_INTERFACE_PACKAGE_ID = "dev.unity2foxglove.foxrun.ros2.interfaces"
+TYPESUPPORT_PREFIX = "dev.terun.ros2.interfaces.typesupport."
+STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
 DISTROS = ("humble", "jazzy", "lyrical")
 PROFILE_BASE_PACKAGES = {
     "core": ("dev.unity2foxglove.sdk",),
@@ -81,7 +81,7 @@ def _selected_packages(profile: str, distro: str | None) -> tuple[str, ...]:
     if profile == "native-custom" and distro is not None:
         selected.extend(
             (
-                "dev.unity2foxglove.foxrun.ros2.interfaces",
+                "dev.terun.ros2.interfaces",
                 f"{TYPESUPPORT_PREFIX}{distro}.win64",
             )
         )

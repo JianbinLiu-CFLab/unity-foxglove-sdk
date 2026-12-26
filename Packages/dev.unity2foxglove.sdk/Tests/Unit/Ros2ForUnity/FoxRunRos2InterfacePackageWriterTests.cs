@@ -9,7 +9,7 @@ using System.IO;
 using System.Linq;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
-using Unity.FoxgloveSDK.Tests.FoxRun.Fixtures;
+using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using Xunit;
 
@@ -40,9 +40,9 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             var payload = Assert.Single(rendered.Files, file => file.Text.Contains("int32 count", StringComparison.Ordinal));
             var envelope = Assert.Single(rendered.Files, file => file.RelativePath.EndsWith("Envelope.msg", StringComparison.Ordinal));
             Assert.Contains("int32 count", payload.Text, StringComparison.Ordinal);
-            Assert.Contains("bool foxrun_has_message", payload.Text, StringComparison.Ordinal);
-            Assert.Contains("builtin_interfaces/Time foxrun_stamp", envelope.Text, StringComparison.Ordinal);
-            Assert.Contains("foxrun_origin_id", envelope.Text, StringComparison.Ordinal);
+            Assert.Contains("bool terun_has_message", payload.Text, StringComparison.Ordinal);
+            Assert.Contains("builtin_interfaces/Time terun_stamp", envelope.Text, StringComparison.Ordinal);
+            Assert.Contains("terun_origin_id", envelope.Text, StringComparison.Ordinal);
             Assert.Contains("rosidl_default_generators", rendered.GetText("Ros2Package~/CMakeLists.txt"), StringComparison.Ordinal);
             Assert.Contains("ament_cmake", rendered.GetText("Ros2Package~/package.xml"), StringComparison.Ordinal);
             Assert.DoesNotContain(
@@ -99,14 +99,14 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
             Assert.Throws<FoxRunRos2InterfaceRenderException>(() =>
                 FoxRunRos2InterfacePackageRenderer.Render(
                     BuildModel(typeof(Phase181State)),
-                    "unity2foxglove_foxrun_interfaces_v2"));
+                    "terun_interfaces_v2"));
         }
 
         [Fact]
         public void RendererSharesOneEnvelopeFileAcrossContractsUsingTheSameDto()
         {
             var rendered = FoxRunRos2InterfacePackageRenderer.Render(BuildModelWithSharedDtoContracts(typeof(Phase181State)));
-            var envelopePath = "Ros2Package~/msg/Phase181State48D288ED82F1Envelope.msg";
+            var envelopePath = "Ros2Package~/msg/Phase181State295C529AC988Envelope.msg";
 
             Assert.Equal(3, rendered.Lock.Contracts.Count);
             Assert.Single(rendered.Files, file => string.Equals(file.RelativePath, envelopePath, StringComparison.Ordinal));
@@ -179,7 +179,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                         repoRoot,
                         packageRoot,
                         BuildModel(typeof(Phase181StateV2)),
-                        nextRevision: "unity2foxglove_foxrun_interfaces_v2"));
+                        nextRevision: "terun_interfaces_v2"));
                 Assert.Equal(before, Snapshot(packageRoot));
             });
         }
@@ -220,7 +220,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 FoxRunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(Phase181State)));
                 var before = Snapshot(packageRoot);
                 File.WriteAllText(
-                    Path.Combine(packageRoot, "RuntimeSupport", "foxrun-ros2-interface-lock.json"),
+                    Path.Combine(packageRoot, "RuntimeSupport", "terun-ros2-interface-lock.json"),
                     "{ bad lock");
                 var malformed = Snapshot(packageRoot);
 
@@ -249,7 +249,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                     repoRoot,
                     packageRoot,
                     BuildModel(typeof(Phase181StateV2)),
-                    nextRevision: "unity2foxglove_foxrun_interfaces_v2",
+                    nextRevision: "terun_interfaces_v2",
                     isCancellationRequested: () => true));
                 Assert.Equal(before, Snapshot(packageRoot));
 
@@ -257,7 +257,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                     repoRoot,
                     packageRoot,
                     BuildModel(typeof(Phase181StateV2)),
-                    nextRevision: "unity2foxglove_foxrun_interfaces_v2",
+                    nextRevision: "terun_interfaces_v2",
                     beforeCommit: () => throw new IOException("simulated interruption")));
                 Assert.Equal(before, Snapshot(packageRoot));
             });

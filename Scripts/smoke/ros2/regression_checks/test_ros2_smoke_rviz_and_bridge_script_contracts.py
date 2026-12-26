@@ -261,7 +261,7 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
 
         all_cfg_strings = _string_constants(cfg_mod)
         self.assertIn(
-            "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope",
+            "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
             all_cfg_strings,
         )
         self.assertIn(

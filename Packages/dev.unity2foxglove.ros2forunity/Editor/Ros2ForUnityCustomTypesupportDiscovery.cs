@@ -20,7 +20,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
     /// </summary>
     internal static class Ros2ForUnityCustomTypesupportDiscovery
     {
-        private const string LockRelativePath = "RuntimeSupport/foxrun-ros2-interface-lock.json";
+        private const string LockRelativePath = "RuntimeSupport/terun-ros2-interface-lock.json";
         private const string AddOnManifestRelativePath = "RuntimeSupport/typesupport-manifest.json";
         private const string AddOnInventoryRelativePath = "RuntimeSupport/typesupport-inventory.json";
         private static readonly object CacheGate = new object();

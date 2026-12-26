@@ -128,7 +128,7 @@ namespace Unity2Foxglove.FoxRun.CustomRos2Typesupport
         public const string BaseRuntimePackageId = ""runtime"";
     }
 }
-namespace unity2foxglove_foxrun_interfaces_v1.msg
+namespace terun_interfaces_v1.msg
 {
     public abstract class DisposableMessage : global::ROS2.Message, global::System.IDisposable
     {
@@ -138,54 +138,54 @@ namespace unity2foxglove_foxrun_interfaces_v1.msg
         public bool IsDisposed { get; private set; }
         public virtual void Dispose() { DisposeCalls++; IsDisposed = true; if (ThrowOnDispose) throw new global::System.InvalidOperationException(DisposeFailureMessage ?? ""cleanup""); }
     }
-    public sealed class Phase181NestedState3281D0E21244 : DisposableMessage
+    public sealed class Phase181NestedState52A71D0FF7A2 : DisposableMessage
     {
         public bool Enabled { get; set; }
         public string Label { get; set; }
-        public bool Foxrun_has_label { get; set; }
+        public bool Terun_has_label { get; set; }
     }
-    public sealed class Phase181State48D288ED82F1 : DisposableMessage
+    public sealed class Phase181State295C529AC988 : DisposableMessage
     {
         public byte[] Bytes { get; set; }
-        public bool Foxrun_has_bytes { get; set; }
+        public bool Terun_has_bytes { get; set; }
         public int Count { get; set; }
-        public Phase181NestedState3281D0E21244[] Children { get; set; }
-        public bool Foxrun_has_children { get; set; }
+        public Phase181NestedState52A71D0FF7A2[] Children { get; set; }
+        public bool Terun_has_children { get; set; }
         public ushort Kind { get; set; }
         public string[] Labels { get; set; }
-        public bool Foxrun_has_labels { get; set; }
+        public bool Terun_has_labels { get; set; }
         public string Message { get; set; }
-        public bool Foxrun_has_message { get; set; }
-        public Phase181NestedState3281D0E21244 Nested { get; set; }
-        public bool Foxrun_has_nested { get; set; }
+        public bool Terun_has_message { get; set; }
+        public Phase181NestedState52A71D0FF7A2 Nested { get; set; }
+        public bool Terun_has_nested { get; set; }
         public int Optional_count { get; set; }
-        public bool Foxrun_has_optional_count { get; set; }
+        public bool Terun_has_optional_count { get; set; }
         public string Optional_text { get; set; }
-        public bool Foxrun_has_optional_text { get; set; }
+        public bool Terun_has_optional_text { get; set; }
         public long[] Values { get; set; }
-        public bool Foxrun_has_values { get; set; }
+        public bool Terun_has_values { get; set; }
     }
-    public sealed class Phase181State48D288ED82F1Envelope : DisposableMessage
+    public sealed class Phase181State295C529AC988Envelope : DisposableMessage
     {
-        public string Foxrun_origin_id { get; set; }
-        public ulong Foxrun_sequence { get; set; }
-        public global::builtin_interfaces.msg.Time Foxrun_stamp { get; set; }
-        public Phase181State48D288ED82F1 Payload { get; set; }
+        public string Terun_origin_id { get; set; }
+        public ulong Terun_sequence { get; set; }
+        public global::builtin_interfaces.msg.Time Terun_stamp { get; set; }
+        public Phase181State295C529AC988 Payload { get; set; }
     }
     public sealed class Phase184OtherStateA184D001 : DisposableMessage
     {
-        public Phase181NestedState3281D0E21244[] Children { get; set; }
-        public bool Foxrun_has_children { get; set; }
+        public Phase181NestedState52A71D0FF7A2[] Children { get; set; }
+        public bool Terun_has_children { get; set; }
         public int Optional_count { get; set; }
-        public bool Foxrun_has_optional_count { get; set; }
+        public bool Terun_has_optional_count { get; set; }
         public ushort Optional_kind { get; set; }
-        public bool Foxrun_has_optional_kind { get; set; }
+        public bool Terun_has_optional_kind { get; set; }
     }
     public sealed class Phase184OtherStateA184D001Envelope : DisposableMessage
     {
-        public string Foxrun_origin_id { get; set; }
-        public ulong Foxrun_sequence { get; set; }
-        public global::builtin_interfaces.msg.Time Foxrun_stamp { get; set; }
+        public string Terun_origin_id { get; set; }
+        public ulong Terun_sequence { get; set; }
+        public global::builtin_interfaces.msg.Time Terun_stamp { get; set; }
         public Phase184OtherStateA184D001 Payload { get; set; }
     }
 }";
@@ -227,14 +227,14 @@ namespace Phase184
     {
         private global::System.Func<bool> _tryAdmit;
         private global::System.Func<
-            global::unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope,
+            global::terun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope,
             global::Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2CopyContext,
-            global::unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope> _materialize;
+            global::terun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope> _materialize;
         private global::System.Action<
-            global::unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope> _transfer;
+            global::terun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope> _transfer;
 
-        public global::unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope LastOwnedEnvelope { get; private set; }
-        public global::unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184E LastOwnedPayload { get; private set; }
+        public global::terun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope LastOwnedEnvelope { get; private set; }
+        public global::terun_interfaces_v1.msg.Phase184StreamProbeState184E LastOwnedPayload { get; private set; }
 
         public void Register<T>(
             global::Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2GeneratedContract contract,
@@ -261,13 +261,13 @@ namespace Phase184
         {
             _tryAdmit = tryAdmitInput;
             _materialize = (source, budget) =>
-                (global::unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope)(object)
+                (global::terun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope)(object)
                     materializeOwned((TTransport)(object)source, budget);
             _transfer = owned => transferOwned((TSample)(object)owned);
         }
 
         public void Emit(
-            global::unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope borrowed)
+            global::terun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope borrowed)
         {
             if (!_tryAdmit()) return;
             LastOwnedEnvelope = _materialize(
@@ -279,7 +279,7 @@ namespace Phase184
     }
 }
 
-namespace unity2foxglove_foxrun_interfaces_v1.msg
+namespace terun_interfaces_v1.msg
 {
     public sealed class Phase184StreamProbeState184E : DisposableMessage
     {
@@ -288,9 +288,9 @@ namespace unity2foxglove_foxrun_interfaces_v1.msg
 
     public sealed class Phase184StreamProbeState184EEnvelope : DisposableMessage
     {
-        public string Foxrun_origin_id { get; set; }
-        public ulong Foxrun_sequence { get; set; }
-        public global::builtin_interfaces.msg.Time Foxrun_stamp { get; set; }
+        public string Terun_origin_id { get; set; }
+        public ulong Terun_sequence { get; set; }
+        public global::builtin_interfaces.msg.Time Terun_stamp { get; set; }
         public Phase184StreamProbeState184E Payload { get; set; }
     }
 }";
@@ -302,7 +302,7 @@ namespace unity2foxglove_foxrun_interfaces_v1.msg
             var nested = new FoxRunRos2CustomDtoShape(
                 "Phase181.NestedState",
                 "phase181/NestedState",
-                "Phase181NestedState3281D0E21244",
+                "Phase181NestedState52A71D0FF7A2",
                 hasPublicParameterlessConstructor: true,
                 isSupported: true,
                 members: new[]
@@ -318,7 +318,7 @@ namespace unity2foxglove_foxrun_interfaces_v1.msg
             var state = new FoxRunRos2CustomDtoShape(
                 "Phase181.State",
                 "phase181/State",
-                "Phase181State48D288ED82F1",
+                "Phase181State295C529AC988",
                 hasPublicParameterlessConstructor: true,
                 isSupported: true,
                 members: new[]
@@ -330,7 +330,7 @@ namespace unity2foxglove_foxrun_interfaces_v1.msg
                         "System.Int32", "int32", "", "", false, true, true),
                     new FoxRunRos2CustomDtoMemberShape("Children", "children", FoxRunRos2CustomDtoMemberKind.Sequence,
                         "System.Collections.Generic.List<Phase181.NestedState>",
-                        "Phase181NestedState3281D0E21244[]",
+                        "Phase181NestedState52A71D0FF7A2[]",
                         "Phase181.NestedState",
                         nested.CanonicalIdentity,
                         true,
@@ -346,7 +346,7 @@ namespace unity2foxglove_foxrun_interfaces_v1.msg
                     new FoxRunRos2CustomDtoMemberShape("Message", "message", FoxRunRos2CustomDtoMemberKind.String,
                         "System.String", "string", "", "", true, true, true),
                     new FoxRunRos2CustomDtoMemberShape("Nested", "nested", FoxRunRos2CustomDtoMemberKind.NestedDto,
-                        "Phase181.NestedState", "Phase181NestedState3281D0E21244", "", nested.CanonicalIdentity,
+                        "Phase181.NestedState", "Phase181NestedState52A71D0FF7A2", "", nested.CanonicalIdentity,
                         true, true, true, nestedShape: nested),
                     new FoxRunRos2CustomDtoMemberShape("OptionalCount", "optional_count", FoxRunRos2CustomDtoMemberKind.Scalar,
                         "System.Nullable<System.Int32>", "int32", "", "", true, true, true),

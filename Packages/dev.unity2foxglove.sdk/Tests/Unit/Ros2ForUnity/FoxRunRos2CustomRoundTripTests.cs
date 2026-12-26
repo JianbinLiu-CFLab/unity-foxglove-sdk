@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 "/phase181/custom",
                 "Phase181.Source",
                 "State",
-                "unity2foxglove_foxrun_interfaces_v1/msg/Phase181StateEnvelope",
+                "terun_interfaces_v1/msg/Phase181StateEnvelope",
                 FoxRunFlow.PublishAndSubscribe,
                 FoxRunRos2RouteEndpoint.R2fu,
                 FoxRunQosProfile.Default,
@@ -118,12 +118,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 supportsRos2Native: true,
                 declaredSubscriptionEncoding: FoxRunEncoding.JSON,
                 contractKind: FoxRunRos2GeneratedContractKind.CustomInterface,
-                staticInterfacePackageId: "dev.unity2foxglove.foxrun.ros2.interfaces",
-                rosPackageName: "unity2foxglove_foxrun_interfaces_v1",
+                staticInterfacePackageId: "dev.terun.ros2.interfaces",
+                rosPackageName: "terun_interfaces_v1",
                 interfaceRevision: 1,
                 interfaceDigest: Digest,
                 baseRuntimePackageId: "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
-                canonicalPayloadType: "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State",
+                canonicalPayloadType: "terun_interfaces_v1/msg/Phase181State",
                 customEnvelopeOriginAccessor:
                     value => value is TestEnvelope envelope ? envelope.Origin : string.Empty);
 

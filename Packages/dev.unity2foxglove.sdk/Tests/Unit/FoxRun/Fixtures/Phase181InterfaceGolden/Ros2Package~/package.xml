@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <package format="3">
-  <name>unity2foxglove_foxrun_interfaces_v1</name>
+  <name>terun_interfaces_v1</name>
   <version>0.1.0</version>
   <description>Static FoxRun custom DTO ROS2 interfaces.</description>
   <maintainer email="opensource@unity2foxglove.dev">Unity2Foxglove</maintainer>

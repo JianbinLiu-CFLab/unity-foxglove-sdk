@@ -239,7 +239,7 @@ using Unity2Foxglove.Ros2Bridge;
 
 namespace Unity2Foxglove.ManualAcceptance
 {{
-    using Unity.FoxgloveSDK.Tests.FoxRun.Fixtures;
+    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
 
     public sealed partial class Phase186Ros2BridgeAcceptance
     {{

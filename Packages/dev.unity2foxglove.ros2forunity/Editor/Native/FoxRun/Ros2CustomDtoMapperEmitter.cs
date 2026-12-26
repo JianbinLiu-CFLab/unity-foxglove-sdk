@@ -23,9 +23,9 @@ namespace Unity.FoxgloveSDK.Editor
     internal static partial class Ros2CustomDtoMapperEmitter
     {
         internal const string NativeNamespace = "global::Unity2Foxglove.Ros2ForUnity.Native.";
-        internal const string CustomMessageNamespace = "global::unity2foxglove_foxrun_interfaces_v1.msg.";
-        internal const string StaticInterfacePackageId = "dev.unity2foxglove.foxrun.ros2.interfaces";
-        internal const string RosPackageName = "unity2foxglove_foxrun_interfaces_v1";
+        internal const string CustomMessageNamespace = "global::terun_interfaces_v1.msg.";
+        internal const string StaticInterfacePackageId = "dev.terun.ros2.interfaces";
+        internal const string RosPackageName = "terun_interfaces_v1";
         internal const int InterfaceRevision = 1;
         // This public, add-on-owned metadata seam keeps generated user code
         // locked to the exact selected typesupport catalog without making the
@@ -198,7 +198,7 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine(pad + "                " + TypesupportMetadataType + ".InterfaceDigest,");
             sb.AppendLine(pad + "                " + TypesupportMetadataType + ".BaseRuntimePackageId,");
             sb.AppendLine(pad + "                \"" + StringLiteralEmitter.CSharpStringLiteral(CanonicalPayloadType(member)) + "\",");
-            sb.AppendLine(pad + "                static value => value is " + envelope + " typed ? typed.Foxrun_origin_id : global::System.String.Empty,");
+            sb.AppendLine(pad + "                static value => value is " + envelope + " typed ? typed.Terun_origin_id : global::System.String.Empty,");
             sb.AppendLine(pad + "                " + PolicyLiteral(member.Policy) + ",");
             sb.AppendLine(pad + "                " + TypeExprEmitter.FloatLiteral(member.Hz) + ",");
             sb.AppendLine(pad + "                " + (member.HasExplicitHz ? "true" : "false") + ",");

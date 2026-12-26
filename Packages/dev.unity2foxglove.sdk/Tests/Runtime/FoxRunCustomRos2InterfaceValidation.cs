@@ -48,11 +48,11 @@ namespace Unity.FoxgloveSDK.Tests
         private const string SourceGeneratorProjectPath =
             "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/FoxRunR2fuSourceGenerator.csproj";
         private const string StaticInterfacePackageJsonPath =
-            "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/package.json";
+            "Packages/dev.terun.ros2.interfaces/package.json";
         private const string StaticInterfaceLockPath =
-            "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/RuntimeSupport/foxrun-ros2-interface-lock.json";
+            "Packages/dev.terun.ros2.interfaces/RuntimeSupport/terun-ros2-interface-lock.json";
         private const string StaticInterfaceCmakePath =
-            "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Ros2Package~/CMakeLists.txt";
+            "Packages/dev.terun.ros2.interfaces/Ros2Package~/CMakeLists.txt";
         private const string DiagnosticsPath =
             "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs";
         private const string UnshippedLedgerPath =

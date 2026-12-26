@@ -195,8 +195,8 @@ class _Phase184ProfileAcceptanceOrchestratorTests_extension_9:
             foxglove_port=18765,
             bridge_port=18767,
             phase181_workspace=ROOT / "build" / "phase181" / "jazzy-fastrtps" / "peer-workspace",
-            interface_package="unity2foxglove_foxrun_interfaces_v1",
-            interface_type="unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope",
+            interface_package="terun_interfaces_v1",
+            interface_type="terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
             interface_digest="a" * 64,
         )
         expected = module._expected_qos_by_topic(config)
@@ -252,8 +252,8 @@ class _Phase184ProfileAcceptanceOrchestratorTests_extension_9:
             foxglove_port=18765,
             bridge_port=18767,
             phase181_workspace=ROOT / "build" / "phase181" / "jazzy-fastrtps" / "peer-workspace",
-            interface_package="unity2foxglove_foxrun_interfaces_v1",
-            interface_type="unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope",
+            interface_package="terun_interfaces_v1",
+            interface_type="terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
             interface_digest="a" * 64,
         )
         expected = module._expected_qos_by_topic(config)

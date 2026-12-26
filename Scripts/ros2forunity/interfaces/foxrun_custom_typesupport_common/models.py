@@ -20,8 +20,8 @@ from pathlib import Path, PurePosixPath
 import re
 from typing import Any, Iterable, Mapping, Sequence
 
-STATIC_INTERFACE_PACKAGE_ID = "dev.unity2foxglove.foxrun.ros2.interfaces"
-ROS_PACKAGE_NAME = "unity2foxglove_foxrun_interfaces_v1"
+STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
+ROS_PACKAGE_NAME = "terun_interfaces_v1"
 OPTIONAL_FACADE_PACKAGE_ID = "dev.unity2foxglove.ros2forunity"
 SUPPORTED_DISTROS = ("humble", "jazzy", "lyrical")
 REQUIRED_LICENSE_FILES = ("LICENSE", "README.md", "THIRD_PARTY_NOTICES.md")

@@ -65,7 +65,7 @@ public sealed partial class FoxRunRos2CustomMapperGenerationTests
                         "children",
                         FoxRunRos2CustomDtoMemberKind.Sequence,
                         "Phase181.NestedState[]",
-                        "Phase181NestedState3281D0E21244[]",
+                        "Phase181NestedState52A71D0FF7A2[]",
                         "Phase181.NestedState",
                         nestedShape.CanonicalIdentity,
                         true,
@@ -217,7 +217,7 @@ public sealed partial class FoxRunRos2CustomMapperGenerationTests
                 new object[] { other, "origin-a", 9UL, 184000000123UL, outboundContext });
             var payload = envelope.GetType().GetProperty("Payload").GetValue(envelope);
             Assert.Equal((ushort)2, payload.GetType().GetProperty("Optional_kind").GetValue(payload));
-            Assert.True((bool)payload.GetType().GetProperty("Foxrun_has_optional_kind").GetValue(payload));
+            Assert.True((bool)payload.GetType().GetProperty("Terun_has_optional_kind").GetValue(payload));
             var rosChildren = (Array)payload.GetType().GetProperty("Children").GetValue(payload);
             Assert.Equal(2, rosChildren.Length);
             Assert.Equal("first", rosChildren.GetValue(0).GetType().GetProperty("Label").GetValue(rosChildren.GetValue(0)));
@@ -230,7 +230,7 @@ public sealed partial class FoxRunRos2CustomMapperGenerationTests
             Assert.Equal(
                 Enum.ToObject(kindType, 2),
                 otherType.GetProperty("OptionalKind").GetValue(roundTrip));
-            payload.GetType().GetProperty("Foxrun_has_optional_kind").SetValue(payload, false);
+            payload.GetType().GetProperty("Terun_has_optional_kind").SetValue(payload, false);
             var absentRoundTrip = mapToDto.Invoke(null, new[] { payload });
             Assert.Null(otherType.GetProperty("OptionalKind").GetValue(absentRoundTrip));
 
@@ -268,7 +268,7 @@ public sealed partial class FoxRunRos2CustomMapperGenerationTests
                     {
                         new FoxRunRos2CustomDtoMemberShape(
                             "Children", "children", FoxRunRos2CustomDtoMemberKind.Sequence,
-                            "Phase181.NestedState[]", "Phase181NestedState3281D0E21244[]",
+                            "Phase181.NestedState[]", "Phase181NestedState52A71D0FF7A2[]",
                             "Phase181.NestedState", nestedShape.CanonicalIdentity, true, true, true,
                             FoxRunRos2CustomDtoSequenceRepresentation.Array,
                             nestedShape),
@@ -298,9 +298,9 @@ public sealed partial class FoxRunRos2CustomMapperGenerationTests
             image.Position = 0;
             var assembly = AssemblyLoadContext.Default.LoadFromStream(image);
             var hostType = assembly.GetType("Phase184.GeneratedCleanupProbe", throwOnError: true);
-            var envelopeType = assembly.GetType("unity2foxglove_foxrun_interfaces_v1.msg.Phase184OtherStateA184D001Envelope", throwOnError: true);
-            var payloadType = assembly.GetType("unity2foxglove_foxrun_interfaces_v1.msg.Phase184OtherStateA184D001", throwOnError: true);
-            var nestedType = assembly.GetType("unity2foxglove_foxrun_interfaces_v1.msg.Phase181NestedState3281D0E21244", throwOnError: true);
+            var envelopeType = assembly.GetType("terun_interfaces_v1.msg.Phase184OtherStateA184D001Envelope", throwOnError: true);
+            var payloadType = assembly.GetType("terun_interfaces_v1.msg.Phase184OtherStateA184D001", throwOnError: true);
+            var nestedType = assembly.GetType("terun_interfaces_v1.msg.Phase181NestedState52A71D0FF7A2", throwOnError: true);
             var timeType = assembly.GetType("builtin_interfaces.msg.Time", throwOnError: true);
             var envelope = Activator.CreateInstance(envelopeType);
             var payload = Activator.CreateInstance(payloadType);
@@ -316,7 +316,7 @@ public sealed partial class FoxRunRos2CustomMapperGenerationTests
             var stamp = Activator.CreateInstance(timeType);
             timeType.GetProperty("ThrowOnDispose").SetValue(stamp, true);
             envelopeType.GetProperty("Payload").SetValue(envelope, payload);
-            envelopeType.GetProperty("Foxrun_stamp").SetValue(envelope, stamp);
+            envelopeType.GetProperty("Terun_stamp").SetValue(envelope, stamp);
             envelopeType.GetProperty("ThrowOnDispose").SetValue(envelope, true);
 
             var dispose = hostType.GetMethod("__FoxRunRos2CustomDisposeEnvelope_0", BindingFlags.NonPublic | BindingFlags.Static);
@@ -329,7 +329,7 @@ public sealed partial class FoxRunRos2CustomMapperGenerationTests
             Assert.Equal(1, envelopeType.GetProperty("DisposeCalls").GetValue(envelope));
             Assert.Null(payloadType.GetProperty("Children").GetValue(payload));
             Assert.Null(envelopeType.GetProperty("Payload").GetValue(envelope));
-            Assert.Null(envelopeType.GetProperty("Foxrun_stamp").GetValue(envelope));
+            Assert.Null(envelopeType.GetProperty("Terun_stamp").GetValue(envelope));
         }
 
         [Fact]
@@ -364,7 +364,7 @@ public sealed partial class FoxRunRos2CustomMapperGenerationTests
                         isStream: true),
                 });
             Assert.Contains(
-                "RegisterStream<global::unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope, global::unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope>",
+                "RegisterStream<global::terun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope, global::terun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope>",
                 generated,
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -407,10 +407,10 @@ public sealed partial class FoxRunRos2CustomMapperGenerationTests
             var registrarType = assembly.GetType("Phase184.CapturingStreamRegistrar", throwOnError: true);
             var dtoType = assembly.GetType("Phase184.StreamProbeState", throwOnError: true);
             var envelopeType = assembly.GetType(
-                "unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope",
+                "terun_interfaces_v1.msg.Phase184StreamProbeState184EEnvelope",
                 throwOnError: true);
             var payloadType = assembly.GetType(
-                "unity2foxglove_foxrun_interfaces_v1.msg.Phase184StreamProbeState184E",
+                "terun_interfaces_v1.msg.Phase184StreamProbeState184E",
                 throwOnError: true);
             var host = Activator.CreateInstance(hostType);
             var registrar = Activator.CreateInstance(registrarType);
@@ -422,7 +422,7 @@ public sealed partial class FoxRunRos2CustomMapperGenerationTests
             var borrowedPayload = Activator.CreateInstance(payloadType);
             payloadType.GetProperty("Value").SetValue(borrowedPayload, 184);
             envelopeType.GetProperty("Payload").SetValue(borrowed, borrowedPayload);
-            envelopeType.GetProperty("Foxrun_origin_id").SetValue(borrowed, "remote");
+            envelopeType.GetProperty("Terun_origin_id").SetValue(borrowed, "remote");
             Exception producerFailure = null;
             var producerThreadId = 0;
             var producer = new System.Threading.Thread(() =>

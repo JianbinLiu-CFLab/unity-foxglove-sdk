@@ -41,13 +41,13 @@ except ImportError:  # Direct script execution from outside the repository root.
 
 
 INTERFACE_TYPE = (
-    "unity2foxglove_foxrun_interfaces_v1/msg/"
-    "Phase181State48D288ED82F1Envelope"
+    "terun_interfaces_v1/msg/"
+    "Phase181State295C529AC988Envelope"
 )
 INTERFACE_DIGEST = (
     "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5"
 )
-ROS_PACKAGE_NAME = "unity2foxglove_foxrun_interfaces_v1"
+ROS_PACKAGE_NAME = "terun_interfaces_v1"
 STANDARD_ROS_PACKAGE_NAME = "foxglove_msgs"
 STANDARD_SCHEMA_TYPE = "foxglove_msgs/msg/Log"
 STANDARD_SCHEMA_DIGEST = (
@@ -140,7 +140,7 @@ def load_interface_authority(repository: pathlib.Path) -> dict[str, object]:
     package = (
         root
         / "Packages"
-        / "dev.unity2foxglove.foxrun.ros2.interfaces"
+        / "dev.terun.ros2.interfaces"
     )
     try:
         lock = peer.load_static_interface_lock(package)

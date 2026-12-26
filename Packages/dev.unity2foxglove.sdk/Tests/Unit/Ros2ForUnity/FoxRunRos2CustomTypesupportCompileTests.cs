@@ -18,9 +18,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         public void NativeCompileSurfaceContainsClosedFixtureAndCatalogSeamOnly()
         {
             Assert.True(typeof(ROS2.Message).IsAssignableFrom(
-                typeof(unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope)));
+                typeof(terun_interfaces_v1.msg.Phase181State295C529AC988Envelope)));
             Assert.True(typeof(ROS2.Message).IsAssignableFrom(
-                typeof(unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1)));
+                typeof(terun_interfaces_v1.msg.Phase181State295C529AC988)));
             Assert.Equal(
                 "Unity2Foxglove.Ros2ForUnity.Native.IFoxRunRos2CustomTypesupportCatalog",
                 typeof(IFoxRunRos2CustomTypesupportCatalog).FullName);

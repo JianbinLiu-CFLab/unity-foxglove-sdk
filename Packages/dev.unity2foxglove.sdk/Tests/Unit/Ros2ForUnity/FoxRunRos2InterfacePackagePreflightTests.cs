@@ -7,7 +7,7 @@ using System;
 using System.IO;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
-using Unity.FoxgloveSDK.Tests.FoxRun.Fixtures;
+using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using Xunit;
 
@@ -130,7 +130,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
                 var lockPath = Path.Combine(
                     packageRoot,
                     "RuntimeSupport",
-                    "foxrun-ros2-interface-lock.json");
+                    "terun-ros2-interface-lock.json");
                 var source = File.ReadAllText(lockPath);
                 var malformed = source.Replace(
                     "\"interfaceRevision\":1",

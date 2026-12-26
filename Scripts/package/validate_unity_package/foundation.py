@@ -53,20 +53,20 @@ ROS2_RUNTIME_PACKAGES = (
     ROOT / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
 )
 ROS2_TYPESUPPORT_PACKAGES = (
-    ROOT / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64",
-    ROOT / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64",
-    ROOT / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64",
+    ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.humble.win64",
+    ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.jazzy.win64",
+    ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.lyrical.win64",
 )
 CONSUMER_LOCAL_DEPENDENCIES = (
     "dev.unity2foxglove.sdk",
     "dev.unity2foxglove.ros2bridge",
     "dev.unity2foxglove.ros2forunity",
-    "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64",
-    "dev.unity2foxglove.foxrun.ros2.interfaces",
+    "dev.terun.ros2.interfaces.typesupport.lyrical.win64",
+    "dev.terun.ros2.interfaces",
     "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
 )
 CONSUMER_LOCAL_DEPENDENCY_PREFIXES = (
-    "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.",
+    "dev.terun.ros2.interfaces.typesupport.",
     "dev.unity2foxglove.ros2forunity.runtime.",
 )
 SAMPLES = PACKAGE / "Samples~"

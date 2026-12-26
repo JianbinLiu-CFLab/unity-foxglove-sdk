@@ -46,7 +46,7 @@ def parse_args(argv: Sequence[str] | None = None) -> AddonValidationRequest:
         distro=args.distro,
         addon_package=args.addon_package or root / "Packages" / addon_package_id(args.distro),
         static_interface_package=args.static_interface_package
-        or root / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces",
+        or root / "Packages" / "dev.terun.ros2.interfaces",
         base_runtime_package=args.base_runtime_package or root / "Packages" / base_runtime_package_id(args.distro),
         require_rmws=tuple(args.require_rmw),
     )

@@ -158,7 +158,7 @@ except BaseException:
             command = build_colcon_command(request, workspace)
 
             self.assertEqual(root / "build" / "phase181" / "humble" / "c", workspace)
-            self.assertTrue((workspace / "s" / "unity2foxglove_foxrun_interfaces_v1" / "package.xml").is_file())
+            self.assertTrue((workspace / "s" / "terun_interfaces_v1" / "package.xml").is_file())
             self.assertEqual("colcon", command[0])
             self.assertEqual(("--log-base", str(workspace / "l"), "build"), command[1:4])
             self.assertIn("--base-paths", command)
@@ -196,7 +196,7 @@ except BaseException:
             self.assertEqual(workspace, prepared)
             self.assertEqual(2, remove.call_count)
             sleep.assert_called_once()
-            self.assertTrue((prepared / "s" / "unity2foxglove_foxrun_interfaces_v1" / "package.xml").is_file())
+            self.assertTrue((prepared / "s" / "terun_interfaces_v1" / "package.xml").is_file())
 
     def test_colcon_command_uses_cmake_safe_forward_slash_python_paths(self) -> None:
         """Verify colcon command uses cmake safe forward slash python paths."""
@@ -224,10 +224,10 @@ except BaseException:
         with temporary_directory("characterize-") as temporary_root:
             root = Path(temporary_root)
             payload = {
-                "managedAssembly": {"name": "unity2foxglove_foxrun_interfaces_v1_assembly"},
+                "managedAssembly": {"name": "terun_interfaces_v1_assembly"},
                 "messages": [
                     {
-                        "fullName": "unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope",
+                        "fullName": "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope",
                         "interfaces": ["ROS2.Message"],
                         "constructors": [".ctor()"],
                         "disposable": True,
@@ -241,8 +241,8 @@ except BaseException:
             with self.assertRaises(CharacterizationError) as raised:
                 inspect_managed_evidence(
                     evidence,
-                    "unity2foxglove_foxrun_interfaces_v1_assembly",
-                    "unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope",
+                    "terun_interfaces_v1_assembly",
+                    "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope",
                     "ROS2.Message",
                 )
 
@@ -365,8 +365,8 @@ except BaseException:
         ros_package = package / "Ros2Package~"
         (ros_package / "msg").mkdir(parents=True)
         (ros_package / "package.xml").write_text("<package/>", encoding="utf-8")
-        (ros_package / "CMakeLists.txt").write_text("project(unity2foxglove_foxrun_interfaces_v1)", encoding="utf-8")
-        (ros_package / "msg" / "Phase181State48D288ED82F1Envelope.msg").write_text("string message\n", encoding="utf-8")
+        (ros_package / "CMakeLists.txt").write_text("project(terun_interfaces_v1)", encoding="utf-8")
+        (ros_package / "msg" / "Phase181State295C529AC988Envelope.msg").write_text("string message\n", encoding="utf-8")
         return package
 
     @staticmethod

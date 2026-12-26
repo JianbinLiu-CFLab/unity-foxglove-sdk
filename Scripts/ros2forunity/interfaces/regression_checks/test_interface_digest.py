@@ -73,7 +73,7 @@ class InterfaceDigestTests(unittest.TestCase):
     def test_checked_in_source_package_matches_its_lock(self) -> None:
         """Verify checked in source package matches its lock."""
         root = Path(__file__).resolve().parents[4]
-        package_root = root / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces"
+        package_root = root / "Packages" / "dev.terun.ros2.interfaces"
         self.assertEqual(
             "b218c59b845ddf1cc3f23cb0e45f1dceff336a7693cf5648b6851aca3386e7c5",
             verify_package(package_root),
@@ -86,7 +86,7 @@ class InterfaceDigestTests(unittest.TestCase):
             files = {
                 "package.json": "{}\n",
                 "README.md": "source package\n",
-                "RuntimeSupport/foxrun-ros2-interface-settings.json": "{}\n",
+                "RuntimeSupport/terun-ros2-interface-settings.json": "{}\n",
                 "Ros2Package~/package.xml": "<package/>\n",
                 "Ros2Package~/CMakeLists.txt": "cmake_minimum_required(VERSION 3.8)\n",
                 "Ros2Package~/msg/Payload.msg": "int32 value\n",
@@ -102,7 +102,7 @@ class InterfaceDigestTests(unittest.TestCase):
                 INTERFACE_SCHEMA_VERSION,
                 tuple(DigestInput(relative_path, content) for relative_path, content in files.items()),
             )
-            lock_path = root / "RuntimeSupport" / "foxrun-ros2-interface-lock.json"
+            lock_path = root / "RuntimeSupport" / "terun-ros2-interface-lock.json"
             lock_path.write_text(
                 json.dumps(
                     {

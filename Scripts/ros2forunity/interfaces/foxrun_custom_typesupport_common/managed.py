@@ -158,7 +158,7 @@ def _validate_managed_payload(
     assembly_path = _validate_payload_entry(
         addon_root,
         assembly,
-        expected_name="unity2foxglove_foxrun_interfaces_v1_assembly",
+        expected_name="terun_interfaces_v1_assembly",
         remediation="repair-managed-typesupport-payload",
     )
     expected_assembly_path = (
@@ -166,21 +166,21 @@ def _validate_managed_payload(
         / "Runtime"
         / "Ros2ForUnity"
         / "Plugins"
-        / "unity2foxglove_foxrun_interfaces_v1_assembly.dll"
+        / "terun_interfaces_v1_assembly.dll"
     )
     if assembly_path != expected_assembly_path:
         raise AddonValidationError("repair-managed-typesupport-payload")
     if not _is_clr_pe_payload(assembly_path):
         raise AddonValidationError("repair-managed-typesupport-payload")
-    if not _contains_expected_managed_type(assembly_path, "Phase181State48D288ED82F1Envelope"):
+    if not _contains_expected_managed_type(assembly_path, "Phase181State295C529AC988Envelope"):
         raise AddonValidationError("repair-managed-type-map")
     type_map = managed.get("typeMap")
     if not isinstance(type_map, list) or not type_map:
         raise AddonValidationError("repair-managed-type-map")
-    expected_envelope = ROS_PACKAGE_NAME + ".msg.Phase181State48D288ED82F1Envelope"
+    expected_envelope = ROS_PACKAGE_NAME + ".msg.Phase181State295C529AC988Envelope"
     if not any(
         isinstance(item, dict)
-        and item.get("canonicalRosType") == ROS_PACKAGE_NAME + "/msg/Phase181State48D288ED82F1Envelope"
+        and item.get("canonicalRosType") == ROS_PACKAGE_NAME + "/msg/Phase181State295C529AC988Envelope"
         and item.get("managedType") == expected_envelope
         for item in type_map
     ):

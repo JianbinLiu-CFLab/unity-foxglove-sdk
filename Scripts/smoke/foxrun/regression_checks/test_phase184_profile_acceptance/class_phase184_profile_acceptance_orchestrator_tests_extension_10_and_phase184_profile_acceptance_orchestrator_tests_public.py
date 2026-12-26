@@ -160,10 +160,10 @@ class _Phase184ProfileAcceptanceOrchestratorTests_extension_10:
                 / "jazzy-fastrtps"
                 / "peer-workspace"
             ),
-            interface_package="unity2foxglove_foxrun_interfaces_v1",
+            interface_package="terun_interfaces_v1",
             interface_type=(
-                "unity2foxglove_foxrun_interfaces_v1"
-                "/msg/Phase181State48D288ED82F1Envelope"
+                "terun_interfaces_v1"
+                "/msg/Phase181State295C529AC988Envelope"
             ),
             interface_digest="a" * 64,
         )

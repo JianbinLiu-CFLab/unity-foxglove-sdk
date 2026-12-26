@@ -20,10 +20,10 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
         public void IdentityUsesTheOneStaticSourcePackageAndInitialRosRevision()
         {
             Assert.Equal(
-                "dev.unity2foxglove.foxrun.ros2.interfaces",
+                "dev.terun.ros2.interfaces",
                 FoxRunRos2InterfaceIdentity.UnityPackageId);
             Assert.Equal(
-                "unity2foxglove_foxrun_interfaces_v1",
+                "terun_interfaces_v1",
                 FoxRunRos2InterfaceIdentity.DefaultRosPackageName);
             Assert.Equal(
                 FoxRunRos2InterfaceIdentity.DefaultRosPackageName,
@@ -48,7 +48,7 @@ namespace Unity.FoxgloveSDK.Tests.FoxRun
         }
 
         [Theory]
-        [InlineData("unity2foxglove_foxrun_interfaces_v1", true)]
+        [InlineData("terun_interfaces_v1", true)]
         [InlineData("a", false)]
         [InlineData("a_1", true)]
         [InlineData("foo__bar", false)]

@@ -237,7 +237,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_runtime:
         class FakeMessage:
             """Mutable message surface populated by the prepared publisher."""
 
-            foxrun_stamp = None
+            terun_stamp = None
 
         timeline = FakeTimeline()
         messages = [FakeMessage() for _ in range(4)]
@@ -252,7 +252,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_runtime:
         )
 
         self.assertEqual(2.0, elapsed)
-        self.assertEqual([1, 2, 3, 4], [message.foxrun_stamp for message in messages])
+        self.assertEqual([1, 2, 3, 4], [message.terun_stamp for message in messages])
         self.assertEqual(messages, published)
         source = inspect.getsource(module._run_stream_peer)
         self.assertLess(
@@ -277,7 +277,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_runtime:
             "qos": {},
         }
         external = {
-            "node": "/unity2foxglove_foxrun_input",
+            "node": "/terun_input",
             "gid": "",
             "topicType": expected_type,
             "qos": {},
@@ -317,7 +317,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_runtime:
                     "publishers": [],
                     "subscriptions": [
                         {
-                            "node": "/unity2foxglove_foxrun_input",
+                            "node": "/terun_input",
                             "gid": "01",
                             "topicType": "example_interfaces/msg/Envelope",
                             "qos": {

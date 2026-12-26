@@ -80,10 +80,10 @@ class ComposeUnityManifestTests(unittest.TestCase):
                         manifest_path.parent,
                     ).replace(os.sep, "/")
                 ),
-                "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64": (
+                "dev.terun.ros2.interfaces.typesupport.jazzy.win64": (
                     "file:"
                     + os.path.relpath(
-                        ROOT / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64",
+                        ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.jazzy.win64",
                         manifest_path.parent,
                     ).replace(os.sep, "/")
                 ),
@@ -93,7 +93,7 @@ class ComposeUnityManifestTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stderr)
             dependencies = self._read_manifest(project)["dependencies"]
             self.assertNotIn("dev.unity2foxglove.ros2forunity.runtime.humble.win64", dependencies)
-            self.assertIn("dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64", dependencies)
+            self.assertIn("dev.terun.ros2.interfaces.typesupport.jazzy.win64", dependencies)
             self.assertEqual("1.0.0", dependencies["com.unity.modules.jsonserialize"])
 
     def test_profile_switch_removes_custom_interface_closure(self) -> None:
@@ -102,9 +102,9 @@ class ComposeUnityManifestTests(unittest.TestCase):
             self.assertEqual(0, self._run(project, "native-custom", "jazzy").returncode)
             self.assertEqual(0, self._run(project, "native", "jazzy").returncode)
             dependencies = self._read_manifest(project)["dependencies"]
-            self.assertNotIn("dev.unity2foxglove.foxrun.ros2.interfaces", dependencies)
+            self.assertNotIn("dev.terun.ros2.interfaces", dependencies)
             self.assertNotIn(
-                "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64",
+                "dev.terun.ros2.interfaces.typesupport.jazzy.win64",
                 dependencies,
             )
             self.assertIn("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", dependencies)

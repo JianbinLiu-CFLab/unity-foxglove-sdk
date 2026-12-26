@@ -39,9 +39,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         public void RevisionedCatalogUsesItsOwnVersionedRosPackageName()
         {
             Reset();
-            const string rosPackageName = "unity2foxglove_foxrun_interfaces_v2";
+            const string rosPackageName = "terun_interfaces_v2";
             FoxRunRos2CustomTypesupportCatalogRegistry.Register(new Catalog(
-                sourcePackageId: "dev.unity2foxglove.foxrun.ros2.interfaces",
+                sourcePackageId: "dev.terun.ros2.interfaces",
                 rosPackageName: rosPackageName,
                 interfaceRevision: 2,
                 interfaceDigest: Digest,
@@ -51,8 +51,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 typeMap: new[]
                 {
                     new FoxRunRos2CustomTypesupportTypeMapEntry(
-                        rosPackageName + "/msg/Phase181State48D288ED82F1Envelope",
-                        rosPackageName + ".msg.Phase181State48D288ED82F1Envelope")
+                        rosPackageName + "/msg/Phase181State295C529AC988Envelope",
+                        rosPackageName + ".msg.Phase181State295C529AC988Envelope")
                 }));
 
             Assert.Equal(
@@ -66,7 +66,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Reset();
             var rosPackageName = "a" + new string('b', 252) + "_v1";
             FoxRunRos2CustomTypesupportCatalogRegistry.Register(new Catalog(
-                sourcePackageId: "dev.unity2foxglove.foxrun.ros2.interfaces",
+                sourcePackageId: "dev.terun.ros2.interfaces",
                 rosPackageName: rosPackageName,
                 interfaceRevision: 1,
                 interfaceDigest: Digest,
@@ -76,8 +76,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 typeMap: new[]
                 {
                     new FoxRunRos2CustomTypesupportTypeMapEntry(
-                        rosPackageName + "/msg/Phase181State48D288ED82F1Envelope",
-                        rosPackageName + ".msg.Phase181State48D288ED82F1Envelope")
+                        rosPackageName + "/msg/Phase181State295C529AC988Envelope",
+                        rosPackageName + ".msg.Phase181State295C529AC988Envelope")
                 }));
 
             Assert.Equal(
@@ -114,7 +114,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Reset();
             FoxRunRos2CustomTypesupportCatalogRegistry.Register(new Catalog(
                 sourcePackageId: "",
-                rosPackageName: "unity2foxglove_foxrun_interfaces_v1",
+                rosPackageName: "terun_interfaces_v1",
                 interfaceRevision: 1,
                 interfaceDigest: Digest,
                 baseRuntime: Runtime,
@@ -164,8 +164,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         private static IFoxRunRos2CustomTypesupportCatalog ValidCatalog()
         {
             return new Catalog(
-                sourcePackageId: "dev.unity2foxglove.foxrun.ros2.interfaces",
-                rosPackageName: "unity2foxglove_foxrun_interfaces_v1",
+                sourcePackageId: "dev.terun.ros2.interfaces",
+                rosPackageName: "terun_interfaces_v1",
                 interfaceRevision: 1,
                 interfaceDigest: Digest,
                 baseRuntime: Runtime,
@@ -174,8 +174,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 typeMap: new[]
                 {
                     new FoxRunRos2CustomTypesupportTypeMapEntry(
-                        "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope",
-                        "unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope")
+                        "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
+                        "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope")
                 });
         }
 

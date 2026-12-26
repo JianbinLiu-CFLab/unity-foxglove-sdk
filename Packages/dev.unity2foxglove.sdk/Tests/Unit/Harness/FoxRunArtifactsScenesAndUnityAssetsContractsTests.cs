@@ -83,17 +83,17 @@ print('OK')
             }
 
             var staticPkg = JObject.Parse(File.ReadAllText(P47FxResolveFile(
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/package.json")));
-            Assert.Equal("dev.unity2foxglove.foxrun.ros2.interfaces", staticPkg["name"]?.Value<string>());
+                "Packages/dev.terun.ros2.interfaces/package.json")));
+            Assert.Equal("dev.terun.ros2.interfaces", staticPkg["name"]?.Value<string>());
 
             var staticLock = JObject.Parse(File.ReadAllText(P47FxResolveFile(
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/RuntimeSupport/foxrun-ros2-interface-lock.json")));
+                "Packages/dev.terun.ros2.interfaces/RuntimeSupport/terun-ros2-interface-lock.json")));
             Assert.Equal(1, staticLock["lockSchemaVersion"]?.Value<int>());
             var rosPkgName = staticLock["rosPackageName"]?.Value<string>();
             Assert.False(string.IsNullOrWhiteSpace(rosPkgName));
             Assert.False(string.IsNullOrWhiteSpace(staticLock["interfaceDigest"]?.Value<string>()));
 
-            var staticCmakeTokens = P47FxLexCmake("Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Ros2Package~/CMakeLists.txt");
+            var staticCmakeTokens = P47FxLexCmake("Packages/dev.terun.ros2.interfaces/Ros2Package~/CMakeLists.txt");
             Assert.True(P47FxHasSeq(staticCmakeTokens, "project", "(", rosPkgName, ")"));
             Assert.True(P47FxHasSeq(staticCmakeTokens, "rosidl_generate_interfaces", "("));
             Assert.False(P47FxHasSeq(

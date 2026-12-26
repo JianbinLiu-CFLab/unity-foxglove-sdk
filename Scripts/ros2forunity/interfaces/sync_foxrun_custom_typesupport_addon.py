@@ -314,7 +314,7 @@ def parse_args(argv: Sequence[str] | None = None) -> AddonSyncRequest:
     args = parser.parse_args(argv)
     candidate = args.candidate_package or root / "build" / "phase181" / args.distro / "candidate" / "package"
     target = args.target_package or root / "Packages" / addon_package_id(args.distro)
-    static = args.static_interface_package or root / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces"
+    static = args.static_interface_package or root / "Packages" / "dev.terun.ros2.interfaces"
     base = args.base_runtime_package or root / "Packages" / base_runtime_package_id(args.distro)
     return AddonSyncRequest(
         distro=args.distro,

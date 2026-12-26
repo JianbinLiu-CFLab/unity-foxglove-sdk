@@ -19,7 +19,7 @@ REPOSITORY = "JianbinLiu-CFLab/unity-foxglove-sdk"
 MUTATION_MARKER = "UNITY_FOXGLOVE_PHASE195_MUTATION"
 LYRICAL_PACKAGE_PREFIXES = (
     "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/",
-    "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64/",
+    "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/",
 )
 EXPECTED_CASES = {
     "W2": frozenset(

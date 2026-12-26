@@ -54,7 +54,7 @@ def validate_addon(request: AddonValidationRequest) -> AddonValidationResult:
     manifest = _load_json(addon_root / "RuntimeSupport" / "typesupport-manifest.json", "repair-typesupport-manifest")
     inventory = _load_json(addon_root / "RuntimeSupport" / "typesupport-inventory.json", "repair-typesupport-inventory")
     static_lock = _load_json(
-        static_root / "RuntimeSupport" / "foxrun-ros2-interface-lock.json",
+        static_root / "RuntimeSupport" / "terun-ros2-interface-lock.json",
         "repair-static-interface-lock",
     )
     static_package = _load_json(

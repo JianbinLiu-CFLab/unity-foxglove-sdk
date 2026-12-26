@@ -339,7 +339,7 @@ jobs:
                         "Library",
                         "distro_compile: ${{ steps.scope.outputs.distro_compile }}",
                         "needs.unity_scope.outputs.distro_compile == 'true'",
-                        "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64",
+                        "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64",
                     )
                 ),
                 encoding="utf-8",

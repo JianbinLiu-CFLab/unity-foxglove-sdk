@@ -63,16 +63,16 @@ namespace AnalyzerCompositionFixtures
             Mode = FoxRunFlow.PublishAndSubscribe,
             PublishTransportIds = new[] { ""unity2foxglove.r2fu"" },
             SubscribeTransportId = ""unity2foxglove.r2fu"")]
-        private global::Unity.FoxgloveSDK.Tests.FoxRun.Fixtures.Phase181State _r2fu =
-            new global::Unity.FoxgloveSDK.Tests.FoxRun.Fixtures.Phase181State();
+        private global::Unity.FoxgloveSDK.Tests.Terun.Fixtures.Phase181State _r2fu =
+            new global::Unity.FoxgloveSDK.Tests.Terun.Fixtures.Phase181State();
 #endif
 
         [FoxRun(""/phase186/composition/bridge"",
             Mode = FoxRunFlow.PublishAndSubscribe,
             PublishTransportIds = new[] { ""unity2foxglove.ros2bridge"" },
             SubscribeTransportId = ""unity2foxglove.ros2bridge"")]
-        private global::Unity.FoxgloveSDK.Tests.FoxRun.Fixtures.Phase181State _bridge =
-            new global::Unity.FoxgloveSDK.Tests.FoxRun.Fixtures.Phase181State();
+        private global::Unity.FoxgloveSDK.Tests.Terun.Fixtures.Phase181State _bridge =
+            new global::Unity.FoxgloveSDK.Tests.Terun.Fixtures.Phase181State();
     }
 }";
 
@@ -193,8 +193,8 @@ namespace AnalyzerCompositionFixtures
                 generated[BridgeHint],
                 StringComparison.Ordinal);
             Assert.Contains(
-                "unity2foxglove_foxrun_interfaces_v1/msg/"
-                + "Phase181State48D288ED82F1Envelope",
+                "terun_interfaces_v1/msg/"
+                + "Phase181State295C529AC988Envelope",
                 generated[BridgeHint],
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -216,7 +216,7 @@ namespace AnalyzerCompositionFixtures
         {
             const string topic = "/phase223/group";
             const string provider = "unity2foxglove.r2fu";
-            var dto = typeof(Unity.FoxgloveSDK.Tests.FoxRun.Fixtures.Phase181State);
+            var dto = typeof(Unity.FoxgloveSDK.Tests.Terun.Fixtures.Phase181State);
             var members = new[] { "Left", "Right" }.Select(name => new FoxRunGenerationMember(
                 Namespace, ClassName, name, "field", dto.FullName, false, false, string.Empty,
                 topic, -1f, string.Empty, 1, 0f, "field", 0, string.Empty,
@@ -321,8 +321,8 @@ namespace AnalyzerCompositionFixtures
                                 .FoxRunRos2TransportProvider)
                             .Assembly.Location,
                         typeof(
-                            unity2foxglove_foxrun_interfaces_v1.msg
-                                .Phase181State48D288ED82F1Envelope)
+                            terun_interfaces_v1.msg
+                                .Phase181State295C529AC988Envelope)
                             .Assembly.Location,
                     });
             }
@@ -369,7 +369,7 @@ namespace AnalyzerCompositionFixtures
         {
             var r2fuType =
                 typeof(
-                    Unity.FoxgloveSDK.Tests.FoxRun.Fixtures
+                    Unity.FoxgloveSDK.Tests.Terun.Fixtures
                         .Phase181State);
             var bridgeType = r2fuType;
             var members = new[]

@@ -264,8 +264,8 @@ def require_nullable_empty_payload(payload: Mapping[str, object]) -> None:
 def require_envelope_metadata(envelope: Mapping[str, object], previous_sequence: int | None) -> int:
     """Validate one runtime envelope stamp and strictly increasing origin sequence."""
 
-    sequence = envelope.get("foxrun_sequence")
-    stamp = envelope.get("foxrun_stamp")
+    sequence = envelope.get("terun_sequence")
+    stamp = envelope.get("terun_stamp")
     if not isinstance(sequence, int) or sequence < 0 or sequence >= 2**64:
         raise ProtocolFailure("FAIL_ENVELOPE_METADATA", "Envelope sequence is not an unsigned 64-bit integer.")
     if previous_sequence is not None and sequence <= previous_sequence:

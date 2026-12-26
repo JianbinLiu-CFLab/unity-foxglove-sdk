@@ -59,9 +59,9 @@ class RegressionInventoryTests(unittest.TestCase):
         """Reviewed ROS typesupport plugin outputs remain allowlisted."""
         errors = maintained_name_path_guard.check_new_paths(
             {
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64/"
+                "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/"
                 "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/"
-                "unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1__"
+                "terun_interfaces_v1_phase181_state295_c529_ac988__"
                 "rosidl_typesupport_c_native.dll"
             },
             baseline_paths=set(),
@@ -73,7 +73,7 @@ class RegressionInventoryTests(unittest.TestCase):
         """Unknown ROS distro packages cannot bypass the path guard."""
         errors = maintained_name_path_guard.check_new_paths(
             {
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.evil.win64/"
+                "Packages/dev.terun.ros2.interfaces.typesupport.evil.win64/"
                 "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/phase999/Unexpected.dll"
             },
             baseline_paths=set(),
@@ -85,7 +85,7 @@ class RegressionInventoryTests(unittest.TestCase):
         """Known ROS distro packages only allow reviewed generated artifacts."""
         errors = maintained_name_path_guard.check_new_paths(
             {
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64/"
+                "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/"
                 "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/phase999/Unexpected.dll"
             },
             baseline_paths=set(),
