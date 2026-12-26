@@ -108,10 +108,10 @@ Publisher Preflight shows manager resolution, entity path preview, publish caden
 | Rerun Text Log Publisher | Message, Level, Repeat, Append Frame Count | Publishes TextLog entries. If Repeat is false, it publishes once then stops. |
 | Rerun Scalar Publisher | Source, Constant Value, Target | Source includes FPS, delta times, frame count, transform position/rotation axes, and constant values. Target appears for transform-based sources. |
 | Rerun Transform Publisher | Target | Publishes the target transform, or this GameObject's transform when empty. |
-| Rerun Camera Image Publisher | Camera, Width, Height, Format, JPEG Quality, Max Encoded Bytes | Captures a camera to JPEG or PNG. Oversized frames can be dropped and logged. |
+| Rerun Camera Image Publisher | Camera, Width, Height, Format, JPEG Quality, Max Encoded Bytes | Captures a camera to JPEG or PNG and encodes in the background. Oversized frames can be dropped and logged. |
 | Rerun Pinhole Camera Publisher | Camera, Width, Height, Image Plane Distance, Frustum Color, Line Width, Publish Camera Pose | Publishes the camera settings at every publish tick, so a changed focal length is recorded, and optionally the camera pose on the same entity path. |
-| Rerun Points3D Publisher | Point Count, Cloud Radius, Point Radius, Color, Animate | Generates a synthetic point cloud around the component transform. |
-| Rerun Point Cloud Publisher | Sources, Use Children When Sources Empty, Default Color, Default Radius | Publishes transform-derived points or frames provided from code through `SetFrame(...)`. |
+| Rerun Points3D Publisher | Point Count, Cloud Radius, Point Radius, Color, Animate | Generates a synthetic point cloud around the component transform to test the 3D view. |
+| Rerun Point Cloud Publisher | Sources, Use Children When Sources Empty, Default Color, Default Radius, Voxel Size Meters, Max Points | Publishes transform-derived points, or points from code through `PublishPoints(...)` and `SetFrame(...)`. |
 | Rerun Laser Scan Publisher | Beam Count, Angle Min/Max, Range Min/Max, Publish Points, Publish Line Strip, Animate Synthetic Ranges, Point Color, Line Color, Point Radius | Publishes scan points and an optional outline line strip. External ranges can be provided from code. |
 | Rerun Interactive Control Bridge | Manager, Target, Preferred Port, Start On Enable, Allow In Standalone Player, Control URL | Disabled by default and Editor-only unless opted in. Play Mode Inspector exposes **Start/Stop Control Server**, **Open Authorized Control Panel**, and **Copy Authorized URL** without logging session tokens. |
 

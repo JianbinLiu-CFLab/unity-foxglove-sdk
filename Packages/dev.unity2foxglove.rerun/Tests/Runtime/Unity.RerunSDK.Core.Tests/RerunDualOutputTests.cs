@@ -217,6 +217,56 @@ public sealed class RerunDualOutputTests
     }
 
     [Fact]
+    public void ARowCanBeSentAgainToTheOutputThatHadNoRoom()
+    {
+        var path = Path.GetTempFileName();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var stream = new RecordingStream { Gate = release.Task };
+        try
+        {
+            using var session = new RerunOutputSession(DualSettings(path), null, LocalSink(stream, 1));
+            Assert.True(SpinWait.SpinUntil(() => stream.Calls == 1, 5000));
+            Assert.True(session.WriteScalar("sensor", 0, RerunTimelineSnapshot.Create(1, 1)));
+            Assert.Equal(RerunOutputs.File, EmptyCloud(RerunOutputs.All));
+            Assert.Equal(RerunOutputs.None, EmptyCloud(RerunOutputs.Live));
+            Assert.Equal(2, session.LiveDiagnostics.DroppedCount);
+            Assert.Equal(0, session.Diagnostics.Dropped);
+
+            release.SetResult();
+            Assert.True(SpinWait.SpinUntil(() => session.LiveDiagnostics.SentDataCount == 1, 5000));
+            Assert.Equal(RerunOutputs.Live, EmptyCloud(RerunOutputs.Live));
+            Assert.Equal(RerunOutputs.All, session.RunningOutputs);
+            session.Stop();
+            Assert.Equal(RerunOutputs.None, session.RunningOutputs);
+            Assert.Equal(2, session.Diagnostics.Written);
+            Assert.Equal(2, session.LiveDiagnostics.SentDataCount);
+
+            RerunOutputs EmptyCloud(RerunOutputs to) => session.WritePointBatch(
+                "cloud", Array.Empty<RerunPoint3D>(), RerunTimelineSnapshot.Create(1, 2), to);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AFailedOutputIsNotRunning(bool isFile)
+    {
+        var path = Path.GetTempFileName();
+        var options = DualSettings(path);
+        if (!isFile) options.GrpcEndpoint = "invalid";
+        try
+        {
+            using var session = isFile
+                ? new RerunOutputSession(options, _ => throw new IOException("disk full"), LocalSink(new RecordingStream()))
+                : new RerunOutputSession(options);
+            var other = isFile ? RerunOutputs.Live : RerunOutputs.File;
+            Assert.True(SpinWait.SpinUntil(() => session.RunningOutputs == other, 5000));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void InvalidEndpointIsIsolatedFromHealthyFile()
     {
         var path = Path.GetTempFileName();

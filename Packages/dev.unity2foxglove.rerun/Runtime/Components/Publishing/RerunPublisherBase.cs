@@ -139,11 +139,17 @@ namespace Unity.RerunSDK.Unity
         /// Manual publish, e.g. from a UI button or sample script.
         public void PublishOnce()
         {
-            var manager = ResolveManager();
-            if (manager == null || !manager.IsRecording)
-                return;
+            if (TryGetRecording(out var manager, out var entityPath))
+                PublishNowCore(manager, entityPath);
+        }
 
-            PublishNowCore(manager, ResolveEntityPath());
+        /// <summary>Finds the Manager and the entity path. Returns false while nothing is recorded.</summary>
+        internal bool TryGetRecording(out RerunManager manager, out string entityPath)
+        {
+            manager = ResolveManager();
+            var recording = manager != null && manager.IsRecording;
+            entityPath = recording ? ResolveEntityPath() : null;
+            return recording;
         }
 
         private float PublishRateFor(RerunManager manager)
