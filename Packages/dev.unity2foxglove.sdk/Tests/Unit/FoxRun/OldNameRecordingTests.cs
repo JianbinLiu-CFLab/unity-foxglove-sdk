@@ -14,6 +14,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Components.Publishing.MessagePack;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.IO;

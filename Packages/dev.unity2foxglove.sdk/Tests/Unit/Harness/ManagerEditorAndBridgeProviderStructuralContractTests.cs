@@ -138,7 +138,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Missing Evidence",
                 "schema-evidence.json",
                 "globalManifestHash",
-                "foxRun",
+                "terun",
                 "Open Recording Evidence",
                 "Compare With Current",
                 "Copy Identity Summary"
