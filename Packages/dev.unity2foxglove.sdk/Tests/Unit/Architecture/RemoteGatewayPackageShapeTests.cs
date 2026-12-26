@@ -93,12 +93,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         private static string MethodBody(string source, string signature)
         {
             var parts = signature.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            Assert.True(parts.Length >= 2, "Expected return type and method name: " + signature);
             var methodName = parts[parts.Length - 1];
+            var returnType = parts[parts.Length - 2];
+            var expectedModifiers = System.Linq.Enumerable.ToArray(
+                System.Linq.Enumerable.Take(parts, parts.Length - 2));
             var method = System.Linq.Enumerable.Single(
                 System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>(
                     Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source).GetRoot().DescendantNodes()),
-                m => m.Identifier.ValueText == methodName);
-            return method.ToFullString();
+                m => m.Identifier.ValueText == methodName
+                     && string.Equals(m.ReturnType.ToString(), returnType, StringComparison.Ordinal)
+                     && System.Linq.Enumerable.SequenceEqual(
+                         System.Linq.Enumerable.Select(m.Modifiers, mod => mod.ValueText),
+                         expectedModifiers,
+                         StringComparer.Ordinal));
+            var body = (Microsoft.CodeAnalysis.SyntaxNode)method.Body ?? method.ExpressionBody;
+            Assert.NotNull(body);
+            return body.ToString();
         }
 
         private static readonly Lazy<string> RepoRoot = new Lazy<string>(FindRepoRoot);

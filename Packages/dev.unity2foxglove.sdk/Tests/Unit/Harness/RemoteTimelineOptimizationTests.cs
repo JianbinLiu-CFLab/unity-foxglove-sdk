@@ -82,6 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var panelSource = Text("Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts");
             var render = ExtractFunction(panelSource, "context.onRender =");
+            Assert.NotEmpty(render);
 
             // Phase 140K Stage 1 promoted the cursor rate to a panel setting. Phase 164 caches the
             // derived interval outside onRender so the render loop only reads the current value.
@@ -125,6 +126,28 @@ function later() { dropMe(); }";
                 .ToArray();
 
             Assert.True(renderLines.Any(line => string.Equals(line, "keepMe();", StringComparison.Ordinal)));
+            Assert.False(renderLines.Any(line => line.StartsWith("function later()", StringComparison.Ordinal)));
+        }
+
+        [Fact]
+        public void ExtractFunctionIgnoresRegexLiteralQuotesAndBraces()
+        {
+            const string source = @"
+const quote = /""/;
+context.onRender = () => {
+  const escaped = text.replace(/}/g, """");
+  panel.replaceChildren();
+};
+function later() { dropMe(); }";
+
+            var render = ExtractFunction(source, "context.onRender =");
+            Assert.NotEmpty(render);
+            var renderLines = render
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Select(line => line.Trim())
+                .ToArray();
+
+            Assert.True(renderLines.Any(line => string.Equals(line, "panel.replaceChildren();", StringComparison.Ordinal)));
             Assert.False(renderLines.Any(line => line.StartsWith("function later()", StringComparison.Ordinal)));
         }
 
@@ -214,6 +237,7 @@ function later() { dropMe(); }";
         {
             var tokens = new System.Collections.Generic.List<(string Text, int Start, int End)>();
             var i = 0;
+            var prevCanPrecedeRegex = true;
             while (i < source.Length)
             {
                 var ch = source[i];
@@ -238,6 +262,38 @@ function later() { dropMe(); }";
                     i = Math.Min(i + 2, source.Length);
                     continue;
                 }
+                if (ch == '/' && prevCanPrecedeRegex)
+                {
+                    var start = i++;
+                    var inCharClass = false;
+                    while (i < source.Length && source[i] != '\n')
+                    {
+                        if (source[i] == '\\' && i + 1 < source.Length)
+                        {
+                            i += 2;
+                            continue;
+                        }
+                        if (source[i] == '[')
+                        {
+                            inCharClass = true;
+                        }
+                        else if (source[i] == ']')
+                        {
+                            inCharClass = false;
+                        }
+                        else if (source[i] == '/' && !inCharClass)
+                        {
+                            i++;
+                            while (i < source.Length && char.IsLetter(source[i]))
+                                i++;
+                            break;
+                        }
+                        i++;
+                    }
+                    tokens.Add((source.Substring(start, i - start), start, i));
+                    prevCanPrecedeRegex = false;
+                    continue;
+                }
                 if (ch == '"' || ch == '\'')
                 {
                     var quote = ch;
@@ -249,6 +305,7 @@ function later() { dropMe(); }";
                         i++;
                     }
                     tokens.Add((source.Substring(start, i - start), start, i));
+                    prevCanPrecedeRegex = false;
                     continue;
                 }
                 if (ch == '`')
@@ -284,6 +341,7 @@ function later() { dropMe(); }";
                         i++;
                     }
                     tokens.Add((source.Substring(start, i - start), start, i));
+                    prevCanPrecedeRegex = false;
                     continue;
                 }
                 if (char.IsLetterOrDigit(ch) || ch == '_' || ch == '$')
@@ -291,10 +349,27 @@ function later() { dropMe(); }";
                     var start = i++;
                     while (i < source.Length && (char.IsLetterOrDigit(source[i]) || source[i] == '_' || source[i] == '$'))
                         i++;
-                    tokens.Add((source.Substring(start, i - start), start, i));
+                    var ident = source.Substring(start, i - start);
+                    tokens.Add((ident, start, i));
+                    prevCanPrecedeRegex = ident == "return" || ident == "case" || ident == "throw"
+                        || ident == "typeof" || ident == "void" || ident == "delete"
+                        || ident == "in" || ident == "instanceof" || ident == "of"
+                        || ident == "new" || ident == "yield" || ident == "await"
+                        || ident == "else" || ident == "do";
+                    continue;
+                }
+                if ((ch == '+' && next == '+') || (ch == '-' && next == '-'))
+                {
+                    tokens.Add((source.Substring(i, 2), i, i + 2));
+                    i += 2;
+                    prevCanPrecedeRegex = false;
                     continue;
                 }
                 tokens.Add((ch.ToString(), i, i + 1));
+                prevCanPrecedeRegex = ch == '(' || ch == ',' || ch == '=' || ch == ':' || ch == '?'
+                    || ch == '!' || ch == '[' || ch == '{' || ch == ';' || ch == '&' || ch == '|'
+                    || ch == '^' || ch == '~' || ch == '+' || ch == '-' || ch == '*' || ch == '%'
+                    || ch == '<' || ch == '>';
                 i++;
             }
             return tokens;

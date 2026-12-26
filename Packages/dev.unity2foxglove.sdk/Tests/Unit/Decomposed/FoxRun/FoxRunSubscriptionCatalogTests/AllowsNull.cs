@@ -42,7 +42,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             var panel = TestSources.Text(
                 "Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
 
-            // Positive catalog field checks migrated to UnitSourceCompositionAndBoundaryContractsTests.
+            // Positive catalog field checks are enforced via the shared AST/TS contract helper.
+            UnitSourceCompositionAndBoundaryContractsTests.EnforceFoxRunPublishPanelCatalogFieldTypes();
             Assert.DoesNotContain("contract.flowMode", panel, StringComparison.Ordinal);
             Assert.DoesNotContain("contract.rateHz", panel, StringComparison.Ordinal);
         }
@@ -123,7 +124,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
                 source,
                 "private JToken HandleFoxRunSubscriptionCatalogRequest(JToken request)");
 
-            // Positive subscriptionPolicy snapshot checks migrated to UnitSourceCompositionAndBoundaryContractsTests.
+            // Positive subscriptionPolicy snapshot checks are enforced via the shared AST contract helper.
+            UnitSourceCompositionAndBoundaryContractsTests.EnforceFoxRunManagerSubscriptionCatalogSnapshot();
             Assert.DoesNotContain(
                 "subscriptionPolicy.DefaultSubscribeRateHz",
                 handler,
