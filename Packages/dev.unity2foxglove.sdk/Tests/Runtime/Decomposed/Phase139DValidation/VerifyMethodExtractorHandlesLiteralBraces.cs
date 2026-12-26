@@ -45,14 +45,12 @@ class Fixture
         private static void VerifyValidationWiring()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("Ci(\"--phase139d\"", StringComparison.Ordinal),
                 "139D-8A: registry wires --phase139d");
             Check(registry.Contains("Phase139DValidation.Validate", StringComparison.Ordinal),
                 "139D-8B: registry points Phase139D at the validation entrypoint");
-            Check(project.Contains("Phase139DValidation.cs", StringComparison.Ordinal),
-                "139D-8C: test project compiles Phase139DValidation");
+            // 139D-8C migrated to CursorBridgeAndPublishPanelContractsTests.
         }
 
         /// <summary>Read a repository-relative text file for structural validation checks.</summary>

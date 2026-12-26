@@ -96,11 +96,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyVirtualLidarIgnoresDemoVehicleSelfHits()
         {
-            var smokeScene = ReadRepoText(SmokeSceneRelativePath);
-
-            Check(smokeScene.Contains("m_Layer: 2", StringComparison.Ordinal)
-                  && smokeScene.Contains("m_Name: Vehicle", StringComparison.Ordinal),
-                "138I-35: baked smoke scene excludes the demo vehicle collider from LiDAR raycasts");
+            // 138I-35 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyOptInDiagnostics()

@@ -64,9 +64,11 @@ namespace Unity.RerunSDK.Core
 
         private void Write(Group group)
         {
-            group.IsWritten = true;
             _open.Remove(group.Key);
-            _write(group.Rows);
+            // The group stays in the queue for a while, but its rows can be large.
+            var rows = group.Rows;
+            group.Rows = null;
+            _write(rows);
         }
 
         private static string KeyOf(RerunRow row)
@@ -87,9 +89,9 @@ namespace Unity.RerunSDK.Core
 
             internal string Key { get; }
             internal long Since { get; }
-            internal List<RerunRow> Rows { get; } = new();
+            internal List<RerunRow> Rows { get; set; } = new();
             internal long Bytes { get; set; }
-            internal bool IsWritten { get; set; }
+            internal bool IsWritten => Rows == null;
         }
     }
 }

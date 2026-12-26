@@ -27,46 +27,35 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(!tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
                 "164-47A-1: default Tick avoids constructing a new message list");
-            Check(engine.Contains("private readonly Dictionary<ushort, SnapshotCandidate> _snapshotLatestByChannel = new();", StringComparison.Ordinal)
-                  && snapshot.Contains("var latestByChannel = _snapshotLatestByChannel;", StringComparison.Ordinal)
-                  && snapshot.Contains("latestByChannel.Clear();", StringComparison.Ordinal)
-                  && !snapshot.Contains("new Dictionary<ushort, McapMessage>()", StringComparison.Ordinal),
-                "164-47A-2: Snapshot reuses the latest-by-channel dictionary");
+            // Positive checks in 164-47A-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!snapshot.Contains("new Dictionary<ushort, McapMessage>()", StringComparison.Ordinal),
+                "164-47A-2: Snapshot avoids allocating a new message dictionary");
         }
 
         private static void VerifyReplayPropertyCacheConcurrentHits()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPropertyCache.cs");
             var resolve = SourceMethod(source, "Resolve(Type type, string propertyName, BindingFlags bindingFlags)");
-
-            Check(source.Contains("ConcurrentDictionary<PropertyCacheKey, PropertyCacheEntry>", StringComparison.Ordinal)
-                  && resolve.Contains("Cache.GetOrAdd(key", StringComparison.Ordinal)
-                  && !resolve.Contains("lock (Gate)", StringComparison.Ordinal)
+            // Positive checks in 164-47B-1 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!resolve.Contains("lock (Gate)", StringComparison.Ordinal)
                   && !source.Contains("new Dictionary<PropertyCacheKey, PropertyInfo>", StringComparison.Ordinal),
-                "164-47B-1: ReplayPropertyCache uses ConcurrentDictionary for cache-hit reads");
+                "164-47B-1: ReplayPropertyCache avoids Gate lock and legacy dictionary on cache-hit reads");
         }
 
         private static void VerifyMcapTestFixtureReuse()
         {
             const string root = "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/";
             var facade = Read(root + "McapReaderIndexingTests.cs");
-            var helper = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TempMcapHelper.cs");
-
-            Check(facade.Contains("private static readonly byte[] SimpleFiveMessageMcap", StringComparison.Ordinal)
-                  && facade.Contains("CreateSimpleMessageMcapBytes(int messageCount)", StringComparison.Ordinal)
-                  && !facade.Contains("Decomposed/McapReaderIndexingTests", StringComparison.Ordinal),
-                "164-47C-1: deterministic MCAP reader fixture bytes are built once and owned by the facade");
-            Check(helper.Contains("private static readonly List<string> _paths = new(16);", StringComparison.Ordinal)
-                  && helper.Contains("_paths.Clear();", StringComparison.Ordinal),
-                "164-47C-2: TempMcapHelper has a small capacity hint and preserves cleanup");
+            // Positive checks in 164-47C-1..2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!facade.Contains("Decomposed/McapReaderIndexingTests", StringComparison.Ordinal),
+                "164-47C-1: deterministic MCAP reader fixture bytes are owned by the facade");
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 164-47D-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
             Check(registry.Contains("\"--phase164-47\"", StringComparison.Ordinal), "164-47D-1: validation registry exposes Phase164-47");
-            Check(project.Contains("Phase164_47Validation.cs", StringComparison.Ordinal), "164-47D-2: runtime validation project compiles Phase164-47");
         }
 
         private static string SourceMethod(string source, string signature)

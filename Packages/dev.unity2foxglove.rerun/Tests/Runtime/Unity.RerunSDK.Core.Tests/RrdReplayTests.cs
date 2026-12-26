@@ -321,6 +321,18 @@ public class RrdReplayTests
     }
 
     [Fact]
+    public void RecordingWithoutALengthDoesNotLoop()
+    {
+        using var player = PlayerOf(MovingObject(0));
+        Assert.Equal(0, player.Length);
+        player.Loop = true;
+        player.Play();
+        FinishReading(player);
+        player.Advance(0.1);
+        Assert.Equal((false, false, AtX(0)), (player.IsPlaying, player.IsReading, TextOf(player)));
+    }
+
+    [Fact]
     public void LoopShowsTheEndAndGoesToTheStart()
     {
         using var player = PlayerOf(MovingObject(3));

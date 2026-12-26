@@ -69,13 +69,16 @@ namespace Unity.RerunSDK.Editor
             }
             using (new EditorGUILayout.HorizontalScope())
             {
-                var isPlaying = manager.ReplayState == RerunReplayState.Playing;
-                if (GUILayout.Button(isPlaying ? "Pause" : "Play"))
+                using (new EditorGUI.DisabledScope(manager.ReplayState == RerunReplayState.Opening))
                 {
-                    if (isPlaying)
-                        manager.PauseReplay();
-                    else
-                        manager.PlayReplay();
+                    var isPlaying = manager.ReplayState == RerunReplayState.Playing;
+                    if (GUILayout.Button(isPlaying ? "Pause" : "Play"))
+                    {
+                        if (isPlaying)
+                            manager.PauseReplay();
+                        else
+                            manager.PlayReplay();
+                    }
                 }
                 if (GUILayout.Button("Stop Replay"))
                     manager.StopReplay();

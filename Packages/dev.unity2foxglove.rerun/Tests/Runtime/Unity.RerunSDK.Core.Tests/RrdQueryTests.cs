@@ -5,6 +5,7 @@
 // Purpose: Asks recordings for their contents, a time range and the latest values.
 
 using Apache.Arrow;
+using Apache.Arrow.Types;
 using Rerun.LogMsg.V1Alpha1;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Encoding;
@@ -157,6 +158,15 @@ public class RrdQueryTests
         Assert.Equal(new[] { "/a 3 Clear:is_recursive [true]", "/a/b 3 X:x [7]" }, RangeIn(file, 3, 3));
     }
 
+    /// <summary>The official library compares only the newest Clear of every path, in re_query/src/latest_at.rs.</summary>
+    [Fact]
+    public void OnlyTheNewestClearOfAPathCounts()
+    {
+        var file = FileOf(Chunk("/a/b", 1, 1, "X:x", 1), ClearChunk("/a", 2, 2, recursive: true), ClearChunk("/a", 3, 3, recursive: false));
+        Assert.Equal(new[] { $"/a {ClearColumn} [true] 2" }, LatestIn(file, 2));
+        Assert.Equal(new[] { $"/a {ClearColumn} [false] 3", "/a/b X:x [1] 1" }, LatestIn(file, 3));
+    }
+
     [Fact]
     public void ClearInTheSameRowHidesItsOtherColumns()
         => Assert.Equal(new[] { $"/a {ClearColumn} [false] 1" }, LatestIn(FileOf(
@@ -182,6 +192,16 @@ public class RrdQueryTests
         Assert.Equal(new[] { "/b 3 Y:y [3]", "/b 5 Y:y [0]" }, RangeIn(file, 3, 8, columns: new[] { "Y:y" }));
         Assert.Equal(new[] { "/a 5 X:x [5]" }, RangeIn(file, 5, 5, entities: new[] { "a" }));
         Assert.Empty(RangeIn(file, 6, 7));
+    }
+
+    [Fact]
+    public void RangeThatEndsBeforeItStartsReadsNothing()
+    {
+        using var loader = LoaderOf(FileOf(ChunkOf("/a", new ulong[] { 1, 2 }, Frames(1, 9), ("X:x", Numbers(new double[] { 1 }, new double[] { 9 })))));
+        var part = loader.ReadRange(6, 5, "frame").Next();
+        Assert.True(part.IsComplete);
+        Assert.Empty(part.Results);
+        Assert.Equal(0, part.ScannedBytes);
     }
 
     [Fact]
@@ -251,6 +271,26 @@ public class RrdQueryTests
         Assert.Equal(2 * 3 * sizeof(float), sizes["Points3D:positions"]);
         Assert.Equal(3 * 3 * sizeof(float), sizes["LineStrips3D:strips"]);
         Assert.Equal(1, sizes[ClearColumn]);
+    }
+
+    private static ListArray ListOf(IArrowType type, int count, params ArrowBuffer[] buffers)
+        => new(new ArrayData(new ListType(type), 1, 0, 0,
+            new[] { ArrowBuffer.Empty, new ArrowBuffer.Builder<int>().Append(0).Append(count).Build() },
+            new[] { new ArrayData(type, count, 0, 0, buffers) }));
+
+    [Fact]
+    public void EmptyValuesHaveNoSize()
+    {
+        // Arrow allows to leave the offsets out if there are no items.
+        var texts = new RrdDataColumn("X:text", null, null, ListOf(StringType.Default, 0, ArrowBuffer.Empty, ArrowBuffer.Empty, ArrowBuffer.Empty));
+        Assert.Equal(0, RrdValues.BytesOf(texts, 0));
+    }
+
+    [Fact]
+    public void WideValuesHaveTheirWholeSize()
+    {
+        var blobs = new RrdDataColumn("X:blob", null, null, ListOf(new FixedSizeBinaryType(1 << 28), 3, ArrowBuffer.Empty, ArrowBuffer.Empty));
+        Assert.Equal(3L << 28, RrdValues.BytesOf(blobs, 0));
     }
 
     [Fact]
@@ -325,6 +365,37 @@ public class RrdQueryTests
         Assert.Throws<InvalidDataException>(() => query.Next());
         Assert.Throws<InvalidOperationException>(() => query.Next());
         Assert.Equal(6, Assert.Single(EverythingOf(loader.ReadLatest(6, "frame"))).Time);
+    }
+
+    [Fact]
+    public void ChunkWithoutItsListedTimelineIsDamaged()
+    {
+        var file = TenChunks();
+        using var loader = LoaderOf(file);
+        using (var reader = RrdIndexedReader.Open(new MemoryStream(file)))
+        {
+            var chunk = file.AsSpan((int)reader.Chunks[0].Offset, (int)reader.Chunks[0].Size);
+            for (var place = chunk.IndexOf("frame"u8); place >= 0; place = chunk.IndexOf("frame"u8)) chunk[place] = (byte)'g';
+        }
+        Assert.Contains("frame", Assert.Throws<InvalidDataException>(() => loader.ReadRange(0, 99, "frame").Next()).Message);
+    }
+
+    [Fact]
+    public void WrongNullFlagsAreDamage()
+    {
+        var hidden = new ArrayData(new ListType(DoubleType.Default), 1, 0, 0,
+            new[] { new ArrowBuffer.Builder<byte>().Append(0).Build(), new ArrowBuffer.Builder<int>().Append(0).Append(0).Build() },
+            new[] { new DoubleArray.Builder().Build().Data });
+        Assert.Throws<InvalidDataException>(() => LoaderOf(FileOf(ChunkOf("/a", new ulong[] { 1 }, Frames(1), ("X:x", new ListArray(hidden))))));
+    }
+
+    [Fact]
+    public void ColumnsWithoutListsAreNotRead()
+    {
+        var file = FileOf(ChunkOf("/a", new ulong[] { 1 }, Frames(1),
+            ("X:x", Numbers(new double[] { 1 })), ("X:plain", new Int32Array.Builder().Append(5).Build())));
+        Assert.Equal(new[] { "/a X:x [1] 1" }, LatestIn(file, 1));
+        Assert.Equal(new[] { "/a 1 X:x [1]" }, RangeIn(file, 1, 1));
     }
 
     [Fact]

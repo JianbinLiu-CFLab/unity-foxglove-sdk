@@ -263,17 +263,13 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             var phase107 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs");
-            var validator = ReadRepoText(OptionalPackageValidator);
 
             Check(registry.Contains("--phase108", StringComparison.Ordinal)
                   && registry.Contains("Phase108Validation.Validate", StringComparison.Ordinal),
                 "108-D1: registry wires --phase108");
-            Check(phase107.Contains("VerifyOptionalRuntimeBoundary", StringComparison.Ordinal)
-                  && !phase107.Contains("!RepoDirectoryExists(OptionalPackage + \"/Runtime\")", StringComparison.Ordinal),
+            // Positive VerifyOptionalRuntimeBoundary check in 108-D3 and 108-D4 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
+            Check(!phase107.Contains("!RepoDirectoryExists(OptionalPackage + \"/Runtime\")", StringComparison.Ordinal),
                 "108-D3: Phase107 validation allows facade-only Runtime after Phase108");
-            Check(validator.Contains("check_runtime_source_boundary", StringComparison.Ordinal)
-                  && validator.Contains("FORBIDDEN_RUNTIME_TOKENS", StringComparison.Ordinal),
-                "108-D4: optional package validator checks facade-only Runtime source boundary");
         }
 
         private static void VerifyDocsBoundary()

@@ -41,14 +41,16 @@ namespace Unity.RerunSDK.IO.Rrd
     internal sealed class RrdArrowTable
     {
         // Numbers of the types and messages in Schema.fbs and Message.fbs of Apache Arrow.
-        private const int SchemaMessage = 1, TableMessage = 3;
-        private const int IntKind = 2, FloatKind = 3, BinaryKind = 4, TextKind = 5, BoolKind = 6, DecimalKind = 7,
+        private const int SchemaMessage = 1, DictionaryMessage = 2, TableMessage = 3;
+        private const int NullKind = 1, IntKind = 2, FloatKind = 3, BinaryKind = 4, TextKind = 5, BoolKind = 6, DecimalKind = 7,
             DateKind = 8, TimeKind = 9, TimestampKind = 10, IntervalKind = 11, ListKind = 12, StructKind = 13,
             UnionKind = 14, FixedBinaryKind = 15, FixedListKind = 16, MapKind = 17, DurationKind = 18, LargeBinaryKind = 19,
             LargeTextKind = 20, LargeListKind = 21;
 
         private const int MaximumDepth = 32;
         private const int MaximumFields = 1_000_000;
+        private const int BytesPerText = 8;
+        private const int MinimumTextLimit = 64 * 1024 * 1024;
 
         private readonly Dictionary<string, RrdArrowColumn> _byName;
 
@@ -78,8 +80,9 @@ namespace Unity.RerunSDK.IO.Rrd
             {
                 if (kind == SchemaMessage && schema == null) schema = header;
                 else if (kind == TableMessage && table == null && schema != null)
-                    table = new Decoder(header, body).ReadTable(schema.Value, checkRowCount);
-                else throw new InvalidDataException($"Unexpected Arrow message of kind {kind}.");
+                    table = new Decoder(header, body, Math.Max(bytes.Length, MinimumTextLimit)).ReadTable(schema.Value, checkRowCount);
+                else if (kind != DictionaryMessage || schema == null)
+                    throw new InvalidDataException($"Unexpected Arrow message of kind {kind}.");
             }
             return table ?? throw new InvalidDataException("There is no table.");
         }
@@ -110,25 +113,37 @@ namespace Unity.RerunSDK.IO.Rrd
             return true;
         }
 
-        private static Dictionary<string, string> TextPairs(FlatBufferTable owner, int field)
-        {
-            var pairs = new Dictionary<string, string>(StringComparer.Ordinal);
-            for (var i = 0; i < owner.Count(field); i++) pairs[owner.TableAt(field, i).Text(0)] = owner.TableAt(field, i).Text(1);
-            return pairs;
-        }
-
         /// <summary>Takes the row counts and buffers of a table message in the order of the columns and their children.</summary>
         private sealed class Decoder
         {
             private readonly FlatBufferTable _table;
             private readonly ReadOnlyMemory<byte> _body;
+            private readonly long _textLimit;
             private int _nextNode;
             private int _nextBuffer;
+            private long _textBytes;
 
-            internal Decoder(FlatBufferTable table, ReadOnlyMemory<byte> body)
+            internal Decoder(FlatBufferTable table, ReadOnlyMemory<byte> body, long textLimit)
             {
                 _table = table;
                 _body = body;
+                _textLimit = textLimit;
+            }
+
+            /// <summary>Many columns can point to the same bytes, so a small file can describe more text than fits into memory.</summary>
+            private string TextOf(FlatBufferTable owner, int field)
+            {
+                _textBytes += BytesPerText + (long)owner.Count(field);
+                if (_textBytes > _textLimit)
+                    throw new RrdLimitException($"The names in a table have more text than the limit of {_textLimit} bytes.");
+                return owner.Text(field);
+            }
+
+            private Dictionary<string, string> TextPairs(FlatBufferTable owner, int field)
+            {
+                var pairs = new Dictionary<string, string>(StringComparer.Ordinal);
+                for (var i = 0; i < owner.Count(field); i++) pairs[TextOf(owner.TableAt(field, i), 0)] = TextOf(owner.TableAt(field, i), 1);
+                return pairs;
             }
 
             internal RrdArrowTable ReadTable(FlatBufferTable schema, Action<int> checkRowCount)
@@ -145,7 +160,7 @@ namespace Unity.RerunSDK.IO.Rrd
                     var field = schema.TableAt(1, i);
                     var values = ReadColumn(field, 0, out _);
                     Require(values == null || values.Length == rowCount);
-                    columns.Add(new RrdArrowColumn(field.Text(0), TextPairs(field, 6), values == null ? null : ArrowArrayFactory.BuildArray(values)));
+                    columns.Add(new RrdArrowColumn(TextOf(field, 0), TextPairs(field, 6), values == null ? null : ArrowArrayFactory.BuildArray(values)));
                 }
                 return new RrdArrowTable(rowCount, TextPairs(schema, 2), columns);
             }
@@ -161,6 +176,15 @@ namespace Unity.RerunSDK.IO.Rrd
                 _nextNode++;
                 Require(length >= 0);
 
+                description = null;
+                const int dictionary = 4;
+                if (field.Has(dictionary))
+                {
+                    // The table only has the numbers of the values. The values are in another message.
+                    _nextBuffer += 2;
+                    return null;
+                }
+
                 var buffers = new ArrowBuffer[BufferCount(kind, type)];
                 for (var i = 0; i < buffers.Length; i++, _nextBuffer++)
                     buffers[i] = new ArrowBuffer(_body.Slice(
@@ -174,12 +198,10 @@ namespace Unity.RerunSDK.IO.Rrd
                     childFields.Add(child);
                 }
 
-                const int dictionary = 4;
-                description = null;
-                if (field.Has(dictionary) || children.Contains(null)) return null;
+                if (children.Contains(null)) return null;
                 var arrowType = TypeOf(kind, type, childFields!);
                 if (arrowType == null) return null;
-                description = new Field(field.Text(0), arrowType, field.Bool(1));
+                description = new Field(TextOf(field, 0), arrowType, field.Bool(1));
                 var data = new ArrayData(arrowType, length, nullCount, 0, buffers, children.Select(child => child!).ToArray());
                 CheckBuffers(data);
                 return data;
@@ -187,6 +209,7 @@ namespace Unity.RerunSDK.IO.Rrd
 
             private static int BufferCount(int kind, FlatBufferTable type) => kind switch
             {
+                NullKind => 0,
                 BinaryKind or TextKind or LargeBinaryKind or LargeTextKind => 3,
                 IntKind or FloatKind or BoolKind or DecimalKind or DateKind or TimeKind or TimestampKind or IntervalKind
                     or FixedBinaryKind or DurationKind or ListKind or LargeListKind or MapKind => 2,
@@ -196,7 +219,7 @@ namespace Unity.RerunSDK.IO.Rrd
                 _ => throw new NotSupportedException($"The recording has a column of Arrow type {kind}, which this package cannot read.")
             };
 
-            private static IArrowType? TypeOf(int kind, FlatBufferTable type, List<Field> children) => kind switch
+            private IArrowType? TypeOf(int kind, FlatBufferTable type, List<Field> children) => kind switch
             {
                 IntKind => (type.Int32(0), type.Bool(1)) switch
                 {
@@ -214,7 +237,7 @@ namespace Unity.RerunSDK.IO.Rrd
                 BinaryKind => BinaryType.Default,
                 TextKind => StringType.Default,
                 BoolKind => BooleanType.Default,
-                TimestampKind => new TimestampType(UnitOf(type), type.Has(1) ? type.Text(1) : null),
+                TimestampKind => new TimestampType(UnitOf(type), type.Has(1) ? TextOf(type, 1) : null),
                 DurationKind => DurationType.FromTimeUnit(UnitOf(type)),
                 FixedBinaryKind => new FixedSizeBinaryType(type.Int32(0)),
                 ListKind when children.Count == 1 => new ListType(children[0]),
@@ -233,7 +256,8 @@ namespace Unity.RerunSDK.IO.Rrd
             private static void CheckBuffers(ArrayData data)
             {
                 var hasNullFlags = data.Buffers[0].Length > 0;
-                Require(hasNullFlags ? data.Buffers[0].Length >= (data.Length + 7L) / 8 : data.NullCount == 0);
+                Require(hasNullFlags ? data.Buffers[0].Length >= (data.Length + 7L) / 8
+                    && data.NullCount == data.Length - BitUtility.CountBits(data.Buffers[0].Span, 0, data.Length) : data.NullCount == 0);
                 switch (data.DataType)
                 {
                     case ListType _:
@@ -251,6 +275,10 @@ namespace Unity.RerunSDK.IO.Rrd
                         break;
                     case BooleanType _:
                         Require(data.Buffers[1].Length >= (data.Length + 7L) / 8);
+                        break;
+                    case FixedSizeBinaryType binary:
+                        // The number of bits is larger than an int for wide values.
+                        Require(binary.ByteWidth > 0 && data.Buffers[1].Length >= (long)data.Length * binary.ByteWidth);
                         break;
                     case FixedWidthType type:
                         Require(type.BitWidth > 0 && data.Buffers[1].Length >= data.Length * (type.BitWidth / 8L));

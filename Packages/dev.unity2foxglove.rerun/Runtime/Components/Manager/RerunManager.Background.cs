@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using Unity.RerunSDK.Core;
 using UnityEngine.Rendering;
 
@@ -51,13 +52,10 @@ namespace Unity.RerunSDK.Unity
         {
             var clock = Stopwatch.StartNew();
             var finished = true;
+            if (_backgroundRows.Any(rows => rows.Open > 0)) AsyncGPUReadback.WaitAllRequests();
             foreach (var rows in _backgroundRows)
-            {
-                if (rows.Open == 0) continue;
-                AsyncGPUReadback.WaitAllRequests();
                 finished &= rows.WaitForAll(
                     (int)Math.Max(0L, BackgroundRowsTimeoutMilliseconds - clock.ElapsedMilliseconds));
-            }
             _backgroundRows.Clear();
             if (!finished)
                 UnityEngine.Debug.LogWarning("[Rerun] The last images, point clouds or poses of this recording are missing: "

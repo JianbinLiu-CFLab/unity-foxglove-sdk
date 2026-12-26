@@ -21,8 +21,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyOptionalPackagePresent();
             VerifyGeneratedInputSurface();
-            VerifyMainThreadAndSecurityBoundary();
-            VerifyExistingServiceHubExtension();
+            // Queue/dispatcher, rate/payload limit, and local service TimedOut checks migrated to FoxRunInboundHubAndPublishingContractsTests.
             VerifyValidationRegistryEntry();
 
             Console.WriteLine("Phase 157: " + _passCount + " checks passed.\n");
@@ -36,49 +35,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedInputSurface()
         {
-            var input = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInputSource.cs");
             var decoder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInboundJson.cs");
-
-            Check(input.Contains("interface IFoxgloveInputSource", StringComparison.Ordinal),
-                "FoxRun input declares a dedicated typed interface");
-            Check(decoder.Contains("ContainsForbiddenTypeHint", StringComparison.Ordinal)
-                  && !decoder.Contains("TypeNameHandling.Auto", StringComparison.Ordinal),
-                "inbound JSON rejects polymorphic type hints and never enables runtime-selected types");
-        }
-
-        private static void VerifyMainThreadAndSecurityBoundary()
-        {
-            var clientEvents = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
-            var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveInputHub.cs");
-            var subscriptionSession = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionSession.cs");
-
-            Check(clientEvents.Contains("BoundedEventQueue<ClientEvent>", StringComparison.Ordinal)
-                  && clientEvents.Contains("queue.DrainTo(_clientEventDrainScratch)", StringComparison.Ordinal)
-                  && clientEvents.Contains("_clientEventDispatchState.Invoke(", StringComparison.Ordinal)
-                  && hub.Contains("_manager.OnClientMessageWithEncoding += OnClientMessage", StringComparison.Ordinal),
-                "transport messages cross the bounded manager queue and isolated subscriber dispatcher before input assignment");
-            Check(hub.Contains(
-                      "_router.MaxPayloadBytes = policy.MaxPayloadBytes;",
-                      StringComparison.Ordinal)
-                  && subscriptionSession.Contains(
-                      "ConfiguredFoxRunSubscriptionMaxMessagesPerSecondPerTopic",
-                      StringComparison.Ordinal)
-                  && subscriptionSession.Contains(
-                      "FoxRunSubscriptionMaxPayloadBytes",
-                      StringComparison.Ordinal)
-                  && hub.Contains(
-                      "_router.MaxMessagesPerSecondPerTopic = policy.TransportAdmissionRateLimitHz;",
-                      StringComparison.Ordinal),
-                "input dispatch receives manager-owned live payload and session-frozen per-topic rate limits");
-        }
-
-        private static void VerifyExistingServiceHubExtension()
-        {
-            var local = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxService/FoxgloveLocalServiceCall.cs");
-
-            Check(local.Contains("TimedOut", StringComparison.Ordinal),
-                "local service calls expose deterministic missing, failure, and timeout results");
+            // IFoxgloveInputSource and positive ContainsForbiddenTypeHint checks migrated to FoxRunInboundHubAndPublishingContractsTests.
+            Check(!decoder.Contains("TypeNameHandling.Auto", StringComparison.Ordinal),
+                "inbound JSON never enables runtime-selected types");
         }
 
         private static void VerifyValidationRegistryEntry()

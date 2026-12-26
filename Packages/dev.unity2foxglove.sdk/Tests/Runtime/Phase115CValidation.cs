@@ -97,9 +97,12 @@ namespace Unity.FoxgloveSDK.Tests
                     "115C-A4: staged sidecar publishes into final location after explicit commit");
 
                 var setup = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
-                var setupRecordingEnd = setup.IndexOf("private bool PublishPendingRecordingSidecar", StringComparison.Ordinal);
-                var foundSetupRecordingBoundary = setupRecordingEnd >= 0;
-                var setupRecordingSource = foundSetupRecordingBoundary ? setup.Substring(0, setupRecordingEnd) : string.Empty;
+                var parsedSetup = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(setup).GetRoot();
+                var publishPendingMethod = System.Linq.Enumerable.FirstOrDefault(
+                    System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>(parsedSetup.DescendantNodes()),
+                    m => m.Identifier.ValueText == "PublishPendingRecordingSidecar");
+                var foundSetupRecordingBoundary = publishPendingMethod != null;
+                var setupRecordingSource = foundSetupRecordingBoundary ? setup.Substring(0, publishPendingMethod.SpanStart) : string.Empty;
                 Check(foundSetupRecordingBoundary
                       && !setupRecordingSource.Contains("SchemaEvidenceSidecarWriter.PublishStagedSidecar", StringComparison.Ordinal),
                     "115C-A5: recording sidecar setup does not publish staged sidecar before startup");

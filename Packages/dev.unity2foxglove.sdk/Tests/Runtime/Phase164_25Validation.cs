@@ -66,34 +66,16 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPointCloudEditorCachesSerializedProperties()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
-            var onEnable = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnEnable");
 
+            // 164-25E-4 and 164-25F-2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
             Check(source.Length > 0 && !source.Contains("_ros2BridgeOutput", StringComparison.Ordinal),
                 "164-25E-1: point-cloud editor avoids legacy _ros2BridgeOutput field references");
-            Check(onEnable.Length > 0
-                  && Count(source, "serializedObject.FindProperty(") == Count(onEnable, "serializedObject.FindProperty("),
-                "164-25E-4: point-cloud editor keeps FindProperty calls out of repaint drawing methods");
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-25\"", StringComparison.Ordinal), "164-25F-1: validation registry exposes Phase164-25");
-            Check(project.Contains("Phase164_25Validation.cs", StringComparison.Ordinal), "164-25F-2: runtime validation project compiles Phase164-25");
-        }
-
-        private static int Count(string text, string needle)
-        {
-            var count = 0;
-            var index = 0;
-            while ((index = text.IndexOf(needle, index, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                index += needle.Length;
-            }
-
-            return count;
         }
 
         private static string Read(string relativePath)

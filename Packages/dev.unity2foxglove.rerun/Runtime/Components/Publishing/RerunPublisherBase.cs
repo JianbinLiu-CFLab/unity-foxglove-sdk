@@ -142,11 +142,14 @@ namespace Unity.RerunSDK.Unity
 
         internal void PublishNow(RerunManager manager, string entityPath)
         {
-            CountAttempt();
             PublishNowCore(manager, entityPath);
+            CountAttempt();
         }
 
         internal void CountAttempt() => _attempts++;
+
+        /// <summary>For ticks without anything to publish, so that the Inspector does not show a rate for them.</summary>
+        internal void DoNotCountThisAttempt() => _attempts--;
 
         /// Override in derived publishers to perform the actual log call.
         protected abstract void PublishNowCore(RerunManager manager, string entityPath);

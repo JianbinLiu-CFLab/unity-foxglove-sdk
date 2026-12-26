@@ -416,13 +416,15 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
-        public void SizeFollowsTheRecordedBox()
+        public void SizeFollowsTheRecordedBox([Values] bool publisherIsOnTheObject)
         {
-            PublisherFor<RerunBoxPublisher>(_robot).Size = new Vector3(1, 2, 1);
+            var box = PublisherFor<RerunBoxPublisher>(publisherIsOnTheObject ? _robot : NewObject("Boxes").transform);
+            box.Target = _robot;
+            box.Size = new Vector3(1, 2, 1);
             var file = RecordSteps(3, step =>
             {
                 _robot.localScale = new Vector3(1 + step, 2, 3);
-                _robot.GetComponent<RerunBoxPublisher>().PublishOnce();
+                box.PublishOnce();
             });
             _robot.localScale = Vector3.one;
 
