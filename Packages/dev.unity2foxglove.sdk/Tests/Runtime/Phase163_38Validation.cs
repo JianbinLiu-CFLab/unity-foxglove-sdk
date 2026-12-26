@@ -30,17 +30,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = Read(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
 
-            Check(source.Contains("public bool StopRequested => Volatile.Read(ref _stopRequested) != 0;", StringComparison.Ordinal)
-                  && source.Contains("Interlocked.Exchange(ref _stopRequested, 1)", StringComparison.Ordinal),
-                "163-38A-1: cursor endpoint publishes generation shutdown through atomic memory boundaries");
-            Check(source.Contains("Access-Control-Allow-Private-Network", StringComparison.Ordinal),
-                "163-38A-2: cursor endpoint emits Private Network Access CORS header");
-            Check(source.Contains("var maxBodyBytes = generation.Options.MaxBodyBytes", StringComparison.Ordinal)
-                  && source.Contains("ArrayPool<byte>.Shared.Rent(maxBodyBytes + 1)", StringComparison.Ordinal)
-                  && source.Contains("ArrayPool<byte>.Shared.Return(buffer)", StringComparison.Ordinal)
-                  && source.Contains("total > maxBodyBytes", StringComparison.Ordinal)
-                  && !source.Contains("new char[maxBodyBytes + 1]", StringComparison.Ordinal),
-                "163-38A-3: cursor endpoint enforces request body limit in bytes");
+            // Positive endpoint checks (163-38A-1, 163-38A-2, positive 163-38A-3) migrated to CursorBridgeAndPublishPanelContractsTests.
+            Check(!source.Contains("new char[maxBodyBytes + 1]", StringComparison.Ordinal),
+                "163-38A-3: cursor endpoint avoids char-array request body allocation");
         }
 
         private static void VerifyTickCoordinator(string repoRoot)
@@ -53,23 +45,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyExtensionTooling(string repoRoot)
         {
-            var packageJson = Read(repoRoot, "Tools/foxglove-extensions/unity-cursor-bridge/package.json");
-            var mainConfig = Read(repoRoot, "Tools/foxglove-extensions/unity-cursor-bridge/tsconfig.json");
-            var testConfig = Read(repoRoot, "Tools/foxglove-extensions/unity-cursor-bridge/tsconfig.test.json");
+            // 163-38C-1 (including package.json typecheck) and 163-38C-2 migrated to CursorBridgeAndPublishPanelContractsTests.
             var readme = Read(repoRoot, "Tools/foxglove-extensions/unity-cursor-bridge/README.md");
 
-            Check(packageJson.Contains("tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json", StringComparison.Ordinal)
-                  && mainConfig.Contains("../../../build/foxglove-extensions/unity-cursor-bridge/tsconfig.tsbuildinfo", StringComparison.Ordinal)
-                  && testConfig.Contains("../../../build/foxglove-extensions/unity-cursor-bridge/tsconfig.test.tsbuildinfo", StringComparison.Ordinal),
-                "163-38C-1: extension package exposes product and test TypeScript typecheck");
-
-            var parsedTestConfig = JObject.Parse(testConfig);
-            var includedGlobs = (parsedTestConfig["include"] as JArray)?.Values<string>();
-            Check(includedGlobs != null
-                  && includedGlobs.Contains("src/**/*.ts", StringComparer.Ordinal)
-                  && includedGlobs.Contains("tests/**/*.ts", StringComparer.Ordinal)
-                  && parsedTestConfig["exclude"] is JArray { Count: 0 },
-                "163-38C-2: extension test tsconfig includes test sources");
             Check(readme.Contains("npm run typecheck", StringComparison.Ordinal)
                   && readme.Contains("Bearer-token authentication", StringComparison.Ordinal)
                   && readme.Contains("Foxglove Desktop", StringComparison.Ordinal)
@@ -79,10 +57,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyWiring(string repoRoot)
         {
-            var project = Read(repoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 163-38D-1 migrated to CursorBridgeAndPublishPanelContractsTests.
             var registry = Read(repoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(project.Contains("Phase163_38Validation.cs", StringComparison.Ordinal),
-                "163-38D-1: runtime test project compiles Phase163_38Validation");
             Check(registry.Contains("Ci(\"--phase163-38\",", StringComparison.Ordinal)
                 && registry.Contains("Phase163_38Validation.Validate, includeInDefault: false", StringComparison.Ordinal),
                 "163-38D-2: validation registry exposes --phase163-38");
