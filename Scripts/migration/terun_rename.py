@@ -72,7 +72,8 @@ ALL_RULES = ROS2_RULES + (
     (rb"FOXSERVICE", b"TERUNSERVICE"),
     (rb"FOXDT", b"TERUNDT"),
     (rb"FOXRUN", b"TERUN"),
-    (rb"FoxRun|Foxrun", b"Terun"),
+    # The paths in the inventory of an old commit keep their names.
+    (rb"FoxRun(?!(?:Descriptor|/FoxRun)?/?(?:\*Ros2|Ros2)\*\.cs\*)|Foxrun", b"Terun"),
     (rb"foxRun|foxrun|fox_run", b"terun"),
     (rb"foxdt", b"terundt"),
     (rb"Foxdt", b"Terundt"),
@@ -97,7 +98,6 @@ KEEP_TEXT = re.compile(
     r"(^|/)CHANGELOG\.md$|^PAPER\.md$|^CITATION\.cff$|^docs/releases/|^docs/research-workstream-g-closure\.md$"
     r"|^Scripts/migration/|/OldNames/|/(TerunOldNames|TerunContractIdentity)\.cs$"
     r"|/Tools~/foxrun_to_terun\.py$|/Documentation~/[a-z]+/16_[^/]*FoxRun[^/]*\.md$"
-    r"|/pre_move_sdk_ros_inventory\.json$"
 )
 
 

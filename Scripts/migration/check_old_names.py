@@ -11,16 +11,16 @@ OLD_NAME = re.compile(rb"fox_?run|foxdt|foxservice", re.IGNORECASE)
 WIDE_OLD_NAME = re.compile(b"|".join(name.encode("utf-16-le") for name in ("foxrun", "foxdt", "foxservice")), re.IGNORECASE)
 
 ALLOWED_FILES = re.compile(
-    # Published history and the paths of an old commit.
+    # Published history.
     r"(^|/)CHANGELOG\.md$|^PAPER\.md$|^CITATION\.cff$|^docs/releases/|^docs/research-workstream-g-closure\.md$"
-    r"|/pre_move_sdk_ros_inventory\.json$"
     # Recordings and settings of version 1.9 stay readable.
     r"|/Runtime/Components/Terun/OldRecordings/TerunOldNames\.cs$|/Editor/Shared/TerunManifest/TerunContractIdentity\.cs$"
     r"|/analyzers/dotnet/cs/FoxgloveLogSourceGenerator\.dll$|/Tests/Unit/Terun/OldNames/|/FoxRunSerializedNamesTests\.cs(\.meta)?$"
     # The migration tools and their guides name both sides.
     r"|^Scripts/migration/|/foxrun_to_terun(_tests)?\.py$|/Documentation~/[a-z]+/16_[^/]*FoxRun[^/]*\.md$"
 )
-ALLOWED_LINE = re.compile(rb'^\s*(\[FormerlySerializedAs\()?"_\w+"\)\]\s*$|\([a-z/]*16_[^)]*FoxRun[^)]*\.md\)|test_foxrun_to_terun"')
+ALLOWED_LINE = re.compile(rb'^\s*(\[FormerlySerializedAs\()?"_\w+"\)\]\s*$|\([a-z/]*16_[^)]*FoxRun[^)]*\.md\)|test_foxrun_to_terun"'
+                          rb'|/?FoxRun(Descriptor)?/(FoxRun|\*)Ros2\*\.cs\*",?\s*$')
 
 
 def old_names(root: Path) -> list[str]:
