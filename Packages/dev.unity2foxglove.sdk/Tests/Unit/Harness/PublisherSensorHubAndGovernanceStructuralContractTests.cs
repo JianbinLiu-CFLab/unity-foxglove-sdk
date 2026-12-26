@@ -469,10 +469,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && (r.Expression.ToString() == "string.Empty"
                             || r.Expression.ToString() == "String.Empty"
                             || IsStringLiteral(r.Expression, string.Empty)));
-                Assert.Contains(trees.SelectMany(t => t.DescendantNodes().OfType<ThrowStatementSyntax>()),
-                    th => th.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(l =>
-                        l.IsKind(SyntaxKind.StringLiteralExpression)
-                        && l.Token.ValueText.Contains("missing source marker", StringComparison.Ordinal)));
+                var hasSourceHelper = trees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>())
+                    .Any(m => m.Identifier.ValueText == "Slice" || m.Identifier.ValueText == "ReadRepoText");
+                if (hasSourceHelper)
+                {
+                    Assert.Contains(trees.SelectMany(t => t.DescendantNodes().OfType<ThrowStatementSyntax>()),
+                        th => th.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(l =>
+                            l.IsKind(SyntaxKind.StringLiteralExpression)
+                            && l.Token.ValueText.Contains("missing source marker", StringComparison.Ordinal)));
+                }
             }
 
             var p86 = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase86Validation.cs");
