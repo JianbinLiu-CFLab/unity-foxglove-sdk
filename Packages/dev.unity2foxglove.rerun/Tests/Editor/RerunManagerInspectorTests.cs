@@ -315,12 +315,10 @@ namespace Unity.RerunSDK.Editor.Tests
             StatusWith(settings =>
             {
                 SetMode(RerunOutputMode.FileAndLive);
-                settings.FindProperty("_autoLaunchViewer").boolValue = false;
+                settings.FindProperty("_allowAttachToExistingViewer").boolValue = true;
                 settings.FindProperty("_viewerExecutablePath").stringValue = "Z:/missing/rerun.exe";
             });
             OpenRunningViewer();
-            // Without this, the path is not used and needs no repair.
-            StatusWith(settings => settings.FindProperty("_autoLaunchViewer").boolValue = true);
             Assert.IsNotEmpty(RerunManagerEditor.ViewerAnswer(_inspected));
 
             var repair = RerunInspectorDiagnostics.CollectManagerDiagnostics(_settings, _inspected).Single(
