@@ -39,8 +39,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.True(call.ArgumentList.Arguments.Count >= 2,
                     "PublishOrdinaryTransport must specify a logical schema name argument.");
-                var secondArg = call.ArgumentList.Arguments[1].Expression.ToString();
-                Assert.NotEqual("SchemaName", secondArg);
+                var secondArgExpr = call.ArgumentList.Arguments[1].Expression;
+                var forbiddenSchemaId = secondArgExpr.DescendantNodesAndSelf()
+                    .OfType<IdentifierNameSyntax>()
+                    .FirstOrDefault(id => string.Equals(id.Identifier.ValueText, "SchemaName", StringComparison.Ordinal));
+                Assert.Null(forbiddenSchemaId);
             }
 
             var providerTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
@@ -66,7 +69,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 providerTrees,
                 "Build",
                 inv => inv.Expression is MemberAccessExpressionSyntax access
-                    && string.Equals(access.Expression.ToString(), "PointCloudPackedDataBuilder", StringComparison.Ordinal));
+                    && IsTypeReceiverName(access.Expression, "PointCloudPackedDataBuilder"));
 
             var laserTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
@@ -114,7 +117,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 writerTrees,
                 "GetBytes",
                 inv => inv.Expression is MemberAccessExpressionSyntax access
-                    && access.Expression.ToString().EndsWith("BitConverter", StringComparison.Ordinal));
+                    && IsTypeReceiverName(access.Expression, "BitConverter"));
             RoslynNegativeContractAssert.AssertNoInvocation(writerTrees, "GetMaxByteCount");
 
             var utf8GetBytesCalls = writerTrees
@@ -179,7 +182,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .SelectMany(t => t.DescendantNodes().OfType<InvocationExpressionSyntax>())
                 .Where(inv => IsMethodName(inv, "Write")
                     && inv.Expression is MemberAccessExpressionSyntax access
-                    && string.Equals(access.Expression.ToString(), "Ros2BridgeFrameWriter", StringComparison.Ordinal))
+                    && IsTypeReceiverName(access.Expression, "Ros2BridgeFrameWriter"))
                 .ToArray();
             Assert.NotEmpty(frameWriterCalls);
             foreach (var call in frameWriterCalls)
@@ -262,6 +265,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     foundPayloadViewHelper = true;
             }
 
+            var digitSepProbe = TokenizeCppSource(
+                "constexpr int review_limit = 1'000;\nconstexpr unsigned hex_val = 0x1'FFFF;\nint topic_signature_ = review_limit;");
+            Assert.Contains("topic_signature_", digitSepProbe);
+
+            var rawStringProbe = TokenizeCppSource(
+                "const char* raw = R\"tag(fake \"quote\" and 'single')tag\";\nconst char* raw2 = u8R\"(a'b)\";\nint topic_signature_ = 1;");
+            Assert.Contains("topic_signature_", rawStringProbe);
+
             Assert.True(foundPayloadViewHelper,
                 "Expected streaming PayloadView payload_for_publish helper in sidecar PublisherRuntime.inl.");
         }
@@ -269,7 +280,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static IReadOnlyList<string> TokenizeCppCode(string fullPath)
         {
             var lines = File.ReadAllLines(fullPath);
-            var text = string.Join("\n", lines);
+            return TokenizeCppSource(string.Join("\n", lines));
+        }
+
+        private static IReadOnlyList<string> TokenizeCppSource(string text)
+        {
             var tokens = new List<string>();
             var i = 0;
             while (i < text.Length)
@@ -286,7 +301,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 {
                     i += 2;
                     while (i + 1 < text.Length && !(text[i] == '*' && text[i + 1] == '/')) i++;
-                    i += 2;
+                    i = Math.Min(text.Length, i + 2);
+                    continue;
+                }
+                if (TryConsumeCppRawString(text, ref i))
+                    continue;
+                if (char.IsDigit(ch) || (ch == '.' && i + 1 < text.Length && char.IsDigit(text[i + 1])))
+                {
+                    i++;
+                    while (i < text.Length)
+                    {
+                        var cur = text[i];
+                        if (char.IsLetterOrDigit(cur) || cur == '_' || cur == '.')
+                        {
+                            if ((cur == 'e' || cur == 'E' || cur == 'p' || cur == 'P')
+                                && i + 1 < text.Length
+                                && (text[i + 1] == '+' || text[i + 1] == '-'))
+                            {
+                                i += 2;
+                                continue;
+                            }
+                            i++;
+                            continue;
+                        }
+                        if (cur == '\'' && i + 1 < text.Length && (char.IsLetterOrDigit(text[i + 1]) || text[i + 1] == '_'))
+                        {
+                            i += 2;
+                            continue;
+                        }
+                        break;
+                    }
                     continue;
                 }
                 if (ch == '"' || ch == '\'')
@@ -305,7 +349,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 {
                     var start = i;
                     while (i < text.Length && (char.IsLetterOrDigit(text[i]) || text[i] == '_')) i++;
-                    tokens.Add(text.Substring(start, i - start));
+                    var ident = text.Substring(start, i - start);
+                    if (i < text.Length && (text[i] == '"' || text[i] == '\'')
+                        && (string.Equals(ident, "u8", StringComparison.Ordinal)
+                            || string.Equals(ident, "u", StringComparison.Ordinal)
+                            || string.Equals(ident, "U", StringComparison.Ordinal)
+                            || string.Equals(ident, "L", StringComparison.Ordinal)))
+                    {
+                        continue;
+                    }
+                    tokens.Add(ident);
                     continue;
                 }
                 if (ch == ':' && i + 1 < text.Length && text[i + 1] == ':')
@@ -318,6 +371,35 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i++;
             }
             return tokens;
+        }
+
+        private static bool TryConsumeCppRawString(string text, ref int index)
+        {
+            var scan = index;
+            if (scan + 1 < text.Length && text[scan] == 'u' && text[scan + 1] == '8')
+                scan += 2;
+            else if (scan < text.Length && (text[scan] == 'u' || text[scan] == 'U' || text[scan] == 'L'))
+                scan++;
+
+            if (scan + 1 >= text.Length || text[scan] != 'R' || text[scan + 1] != '"')
+                return false;
+
+            var delimStart = scan + 2;
+            var openParen = text.IndexOf('(', delimStart);
+            if (openParen < 0 || openParen - delimStart > 16)
+                return false;
+            for (var k = delimStart; k < openParen; k++)
+            {
+                var dc = text[k];
+                if (char.IsWhiteSpace(dc) || dc == ')' || dc == '\\')
+                    return false;
+            }
+
+            var delimiter = text.Substring(delimStart, openParen - delimStart);
+            var terminator = ")" + delimiter + "\"";
+            var closeIdx = text.IndexOf(terminator, openParen + 1, StringComparison.Ordinal);
+            index = closeIdx < 0 ? text.Length : closeIdx + terminator.Length;
+            return true;
         }
 
         private static bool HasTokenSequence(IReadOnlyList<string> tokens, string[] sequence)
@@ -352,6 +434,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 if (string.CompareOrdinal(haystack, i, needle, 0, needle.Length) == 0)
                     return true;
             }
+            return false;
+        }
+
+        private static bool IsTypeReceiverName(ExpressionSyntax receiver, string expectedTypeName)
+        {
+            if (receiver is IdentifierNameSyntax id)
+                return string.Equals(id.Identifier.ValueText, expectedTypeName, StringComparison.Ordinal);
+            if (receiver is MemberAccessExpressionSyntax ma)
+                return string.Equals(ma.Name.Identifier.ValueText, expectedTypeName, StringComparison.Ordinal);
+            if (receiver is AliasQualifiedNameSyntax alias)
+                return string.Equals(alias.Name.Identifier.ValueText, expectedTypeName, StringComparison.Ordinal);
             return false;
         }
 
