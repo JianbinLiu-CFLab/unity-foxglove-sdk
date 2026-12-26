@@ -40,10 +40,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPointCloudOutputMode()
         {
-            var qos = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/PointCloudQoS.cs");
-            Check(!qos.Contains("enum PointCloudOutputMode"),
-                "89A-5: output mode stays separate from PointCloudQoS sampling");
-
+            // 89A-5 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
             var modeType = FindType("Unity.FoxgloveSDK.Components.PointCloudOutputMode");
             Check(modeType != null && modeType.IsEnum,
                 "89A-6: PointCloudOutputMode type is loadable");
@@ -53,62 +50,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyUnifiedPointCloudPublisher()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var rawSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs");
-            var dracoSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
-            var publisherSource = source + "\n" + rawSource + "\n" + dracoSource;
-            Check(!publisherSource.Contains("_helperExecutablePath"),
-                "89B-1: point-cloud publisher exposes Raw/Draco output fields without a helper path");
-            Check(!publisherSource.Contains("Task.Run")
-                  && !publisherSource.Contains("BlockingCollection"),
-                "89B-8: Draco encode uses a last-value background worker without unbounded async queues");
+            // 89B-1 and 89B-8 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifyLegacySpikePublisher()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs");
-            Check(!source.Contains("_helperExecutablePath")
-                  && !source.Contains("_encodeTimeoutMs"),
-                "89D-2: legacy publisher uses the bundled native DLL and exposes no helper executable setup");
-            Check(!source.Contains("PointCloudMessageBuilder.CreateJson")
-                  && !source.Contains(" PointCloudMessageBuilder.SerializeProtobuf")
-                  && !source.Contains("= PointCloudMessageBuilder.SerializeProtobuf"),
-                "89D-3: retained legacy publisher does not route through raw PointCloud builders");
+            // 89D-2 and 89D-3 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifyDracoNativeCheck()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/DracoPointCloudNativeCheck.cs");
-            Check(!source.Contains("download")
-                  && !source.Contains("install")
-                  && !source.Contains("PATH")
-                  && !source.Contains("OpenFilePanel"),
-                "89F-4: Draco native check does not download, install, mutate PATH, or ask for a helper executable");
+            // 89F-4 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifyDocumentation()
         {
-            var inspector = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md");
-            var troubleshooting = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/11_Troubleshooting.md");
-            var sensors = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/14_Typed_Sensor_Publishers.md");
-            var combined = inspector + "\n" + troubleshooting + "\n" + sensors;
-
-            Check(combined.Contains("Point Cloud Output Mode")
-                  && combined.Contains("Raw")
-                  && combined.Contains("Draco")
-                  && combined.Contains("foxglove.CompressedPointCloud")
-                  && combined.Contains("format = `draco`"),
-                "89G-1: docs describe Raw/Draco point-cloud output modes and CompressedPointCloud format");
-            Check(combined.Contains("bundled Windows native plugin")
-                  && combined.Contains("Unity2FoxgloveDracoNative.dll")
-                  && combined.Contains("publishes nothing")
-                  && combined.Contains("raw mode"),
-                "89G-2: docs state bundled Draco DLL behavior and no raw fallback");
-            Check(combined.Contains("worker thread")
-                  && combined.Contains("main thread")
-                  && combined.Contains("Provider")
-                  && !combined.Contains("synchronous native", StringComparison.OrdinalIgnoreCase),
-                "89G-3: docs describe current Draco worker behavior, Provider handoff, and main-thread preparation costs");
+            // 89G-1..89G-3 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifyBundledWindowsDracoNativePlugin()

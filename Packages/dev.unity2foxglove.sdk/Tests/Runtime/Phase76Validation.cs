@@ -186,24 +186,16 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyCameraPublisherSource()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/CameraVideoSidecarSession.cs");
-            // 76D-2..76D-6 source checks migrated to CameraVideoAndPointCloudContractsTests.
+            // 76D-2..76D-6 migrated to CameraVideoAndPointCloudContractsTests;
+            // 76D-7..10 covered by CameraPublisherVideoAndSensorContractTests;
+            // 76D-11 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
             Check(!string.IsNullOrEmpty(source), "76D-1: FoxgloveCameraPublisher source exists");
-
-            // 76D-7..10 are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherDemandPreflightAndVideoFailureOrderContracts.
-            var sidecarStart = PhaseValidationSourceHelpers.SourceMethod(sessionSource, "public bool EnsureStarted");
-            Check(!sidecarStart.Contains("EncodeToJPG") && !sidecarStart.Contains("CameraCompressedImageBuilder"),
-                "76D-11: H.265 failure path does not fall back to JPEG");
         }
 
         private static void VerifyEditorAndDocs()
         {
-            // 76E-2..76E-5 source checks migrated to CameraVideoAndPointCloudContractsTests.
-            var docs = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md");
-            Check(docs.Contains("H.265") && docs.Contains("HEVC"),
-                "76E-6: Inspector reference documents H.265/HEVC mode");
-            Check(docs.Contains("format") && docs.Contains("h265"),
-                "76E-7: docs mention H.265 CompressedVideo format");
+            // 76E-2..76E-5 migrated to CameraVideoAndPointCloudContractsTests;
+            // 76E-6 and 76E-7 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static string GetStaticStringField(Type type, string name)

@@ -67,25 +67,12 @@ namespace Unity.FoxgloveSDK.Tests
                 "80C-4: native OpenH264 helper source exists");
             // 80C-5..7 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.OpenH264ProbeAndNativeHelperContractsHold.
 
-            var readme = ReadRepoText("Scripts/native/openh264_probe/README.md");
-            Check(readme.Contains("third-party/openh264")
-                  && readme.Contains("source")
-                  && readme.Contains("Do not commit")
-                  && readme.Contains("Cisco"),
-                "80C-8: helper README documents source-only third-party boundary");
+            // 80C-8 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifySpikeDocumentation()
         {
-            var readme = ReadRepoText("Scripts/native/openh264_probe/README.md");
-            Check(readme.Contains("GREEN") && readme.Contains("YELLOW") && readme.Contains("RED") && readme.Contains("BLOCKED"),
-                "80D-1: helper README documents four result exits");
-            Check(readme.Contains("third-party/openh264")
-                  && readme.Contains("source-only")
-                  && readme.Contains("Cisco's prebuilt OpenH264 binaries"),
-                "80D-2: helper README documents source-only OpenH264 stance");
-            Check(readme.Contains("RGB24") && readme.Contains("I420") && readme.Contains("Manual Smoke"),
-                "80D-3: helper README covers conversion and manual smoke");
+            // 80D-1..80D-3 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static bool ContainsAny(string text, params string[] needles)

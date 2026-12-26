@@ -37,28 +37,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyInspectorUxSources()
         {
-            var editor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            Check(!editor.Contains("GUILayout.Button(\"Browse\")"),
-                "81C-4: OpenH264 section avoids full-width Browse buttons");
+            // 81C-4 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifyInstallerSources()
         {
-            var manifest = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryManifest.cs");
-            Check(!manifest.Contains("latest"),
-                "81D-2: installer manifest does not use latest");
-
-            var installer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
-            Check(!installer.Contains("SetEnvironmentVariable"),
-                "81D-6: installer does not mutate PATH");
-            Check(!installer.Contains("Program Files"),
-                "81D-7: installer does not target Program Files");
-            Check(!installer.Contains("releases/latest"),
-                "81D-12: installer preserves pinned-download behavior");
-
-            var notices = ReadRepoText("THIRD_PARTY_NOTICES.md");
-            Check(notices.Contains("OpenH264 headers") && notices.Contains("BSD-2-Clause"),
-                "81D-18: third-party notices document vendored OpenH264 headers");
+            // 81D-2, 81D-6, 81D-7, 81D-12, and 81D-18 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifyNoBundledOpenH264Binaries()

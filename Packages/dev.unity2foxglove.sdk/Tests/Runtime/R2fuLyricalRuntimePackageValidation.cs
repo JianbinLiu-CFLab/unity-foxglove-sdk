@@ -86,12 +86,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(RepoFileExists(RuntimePackage + "/THIRD_PARTY_NOTICES.md"),
                 "146B-A4: Lyrical runtime notices are present");
 
-            var packageJson = ReadRepoText(RuntimePackage + "/package.json");
-            Check(packageJson.Contains("dev.unity2foxglove.ros2forunity.runtime.lyrical.win64", StringComparison.Ordinal)
-                  && packageJson.Contains("Lyrical Win64", StringComparison.Ordinal)
-                  && packageJson.Contains("\"unity2foxgloveRuntimeId\": \"r2fu-lyrical-win64\"", StringComparison.Ordinal)
-                  && packageJson.Contains("\"dependencies\": {}", StringComparison.Ordinal),
-                "146B-A5: package metadata names the Lyrical Win64 runtime package");
+            // 146B-A5 migrated to RuntimePhase94To95LyricalAndRemoteGatewayContractsTests.
 
             var manifest = ReadRepoText(RuntimePackage + "/RuntimeSupport/runtime-manifest.json");
             var runtimeMetadata = JObject.Parse(manifest);
@@ -101,12 +96,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && middleware.All(name => File.Exists(RepoPath(RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/" + name + ".dll"))),
                 "146B-A7: Lyrical default middleware and both supported native libraries are present");
 
-            var asmdef = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.LyricalWin64.asmdef");
-            Check(Regex.IsMatch(
-                      asmdef,
-                      "\"defineConstraints\"\\s*:\\s*\\[\\s*\"UNITY_EDITOR_WIN \\|\\| UNITY_STANDALONE_WIN\"\\s*\\]")
-                  && !asmdef.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal),
-                "146B-A8: Lyrical runtime asmdef is Windows runtime scoped, auto-referenced, and constrained by a platform-only define");
+            // 146B-A8 migrated to RuntimePhase94To95LyricalAndRemoteGatewayContractsTests.
         }
 
         private static void AdapterManifestRecordsLyricalRuntime()
@@ -127,30 +117,12 @@ namespace Unity.FoxgloveSDK.Tests
                   && RepoFileExists(AdapterPackage + "/Compliance/r2fu-lyrical-win64-runtime-notices.md"),
                 "146B-C2: adapter compliance has Lyrical inventory and notices");
 
-            var readme = ReadRepoText(AdapterPackage + "/README.md");
-            Check(readme.Contains("dev.unity2foxglove.ros2forunity.runtime.lyrical.win64", StringComparison.Ordinal)
-                  && readme.Contains("active runtime dropdown", StringComparison.Ordinal)
-                  && readme.Contains("After an Editor session has loaded one ROS2 runtime", StringComparison.Ordinal),
-                "146B-C3: adapter README documents Lyrical package selection");
-
-            var sampleReadme = ReadRepoText(AdapterPackage + "/Samples~/ROS2 For Unity External Adapter/README.md");
-            Check(sampleReadme.Contains("dev.unity2foxglove.ros2forunity.runtime.lyrical.win64", StringComparison.Ordinal)
-                  && sampleReadme.Contains("active runtime dropdown", StringComparison.Ordinal)
-                  && sampleReadme.Contains("If this Editor session already entered Play Mode", StringComparison.Ordinal),
-                "146B-C4: external adapter sample documents runtime selection");
+            // 146B-C3 and 146B-C4 migrated to RuntimePhase94To95LyricalAndRemoteGatewayContractsTests.
         }
 
         private static void SelectorDiscoversLyricalCandidateRuntime()
         {
-            var selector = ReadRepoText(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.cs");
-            var nativeAsmdef = ReadRepoText(AdapterPackage + "/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
-            Check(!selector.Contains("\"Lyrical Win64\"", StringComparison.Ordinal),
-                "146B-D1: active runtime selector discovers Lyrical by package naming convention");
-            Check(!nativeAsmdef.Contains("\"UNITY2FOXGLOVE_ROS2_FOR_UNITY_JAZZY_WIN64_PACKAGE\"", StringComparison.Ordinal)
-                  && !nativeAsmdef.Contains("\"UNITY2FOXGLOVE_ROS2_FOR_UNITY_LYRICAL_WIN64_PACKAGE\"", StringComparison.Ordinal),
-                "146B-D2: native bridge references the stable active runtime assembly without distro pinning");
-            Check(!selector.Contains("EditorApplication.OpenProject(projectDirectory)", StringComparison.Ordinal),
-                "146B-D3: runtime switching uses a per-session Play Mode guard and a clean-process restart");
+            // 146B-D1..146B-D3 migrated to RuntimePhase94To95LyricalAndRemoteGatewayContractsTests.
         }
 
         private static void UnityProjectResolvesOnlyOneRuntime()
@@ -179,10 +151,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ValidationRegistryWiresPhase146B()
         {
-            var registry = ReadRepoText(RegistryPath);
-
-            Check(registry.Contains("Ci(\"--phase146b\", \"Phase 146B: validation for the R2FU Lyrical Win64 runtime package\", R2fuLyricalRuntimePackageValidation.Validate", StringComparison.Ordinal),
-                "146B-F1: validation registry wires --phase146b");
+            // 146B-F1 migrated to RuntimePhase94To95LyricalAndRemoteGatewayContractsTests.
         }
 
         private static void Phase162RuntimePackageAdvertisesSelectableRmw()

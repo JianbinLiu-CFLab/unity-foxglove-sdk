@@ -44,35 +44,14 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyCameraEditorSource()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            // Positive 77D-2/3/6/7/8/9/10 checks migrated to HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.CameraEditorManualFfmpegHelpUxContractsHold.
+            // Positive 77D-2/3/6/7/8/9/10 checks migrated to HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests;
+            // negative 77D-4/5/8 checks migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
             Check(!string.IsNullOrEmpty(source), "77D-1: camera editor source exists");
-            Check(!source.Contains("FfmpegInstaller") && !source.Contains("FfmpegInstallManifest") && !source.Contains("DownloadFfmpeg"),
-                "77D-4: camera editor does not call automatic installer workflow");
-            Check(!source.Contains("GUILayout.Button(\"Install FFmpeg\")")
-                  && !source.Contains("FfmpegInstallLocation")
-                  && !source.Contains("Download FFmpeg"),
-                "77D-5: FFmpeg help window has no one-click FFmpeg install controls");
-            Check(!source.Contains("Download FFmpeg"),
-                "77D-8: help window uses manual/legal actions only");
         }
 
         private static void VerifyDocsAndNotices()
         {
-            var troubleshooting = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/11_Troubleshooting.md");
-            Check(troubleshooting.Contains("FFmpeg Help") && troubleshooting.Contains("PATH"),
-                "77E-1: troubleshooting documents manual setup and PATH behavior");
-            Check(troubleshooting.Contains("does not bundle, download, install, or modify") && troubleshooting.Contains("GPL"),
-                "77E-2: troubleshooting documents licensing boundary and GPL risk");
-
-            var inspector = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md");
-            Check(inspector.Contains("FFmpeg Help") && inspector.Contains("H.264") && inspector.Contains("H.265"),
-                "77E-3: Inspector reference documents manual FFmpeg help for video modes");
-            Check(inspector.Contains("does not bundle, download, install, or modify") && inspector.Contains("libx264"),
-                "77E-4: Inspector reference documents why auto-install is intentionally absent");
-
-            var notices = ReadRepoText("THIRD_PARTY_NOTICES.md");
-            Check(!notices.Contains("Bundled FFmpeg"),
-                "77E-5: third-party notices do not claim FFmpeg is bundled");
+            // 77E-1..77E-5 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void Check(bool condition, string name)

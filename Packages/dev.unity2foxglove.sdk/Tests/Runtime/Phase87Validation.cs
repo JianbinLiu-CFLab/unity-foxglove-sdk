@@ -97,10 +97,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySpikePublisherSource()
         {
-            var compressed = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs");
-            Check(!compressed.Contains("PointCloudMessageBuilder.CreateJson")
-                  && !compressed.Contains("Foxglove.PointCloud"),
-                "87C-4: spike publisher logs failure and does not fall back to raw PointCloud");
+            // 87C-4 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifyNativeHelperArtifacts()
@@ -109,17 +106,7 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Scripts/native/draco_probe/draco_probe_encoder.cpp");
             Check(!string.IsNullOrEmpty(readme) && !string.IsNullOrEmpty(source),
                 "87D-1: Draco native helper README and source exist");
-            Check(readme.Contains("uint32 point_count")
-                  && readme.Contains("float32 x")
-                  && readme.Contains("uint32 payload_length")
-                  && readme.Contains("stderr"),
-                "87D-2: helper README documents stdin/stdout protocol");
-            Check(readme.Contains("POINT_CLOUD")
-                  && readme.Contains("11-bit")
-                  && readme.Contains("compression level 7")
-                  && readme.Contains("Draco source tag")
-                  && readme.Contains("Result States"),
-                "87D-3: helper README documents encoder settings and result states");
+            // 87D-2 and 87D-3 migrated to RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests.
         }
 
         private static void VerifyNoBundledDracoBinaries()

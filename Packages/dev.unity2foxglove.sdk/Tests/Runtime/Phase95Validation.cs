@@ -218,53 +218,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceIntegration()
         {
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            var managerProviders = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
-            var publisherBase = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var managerEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var bridgeDrawer = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
-            var cameraEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            var pointCloudEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
-
-            Check(!manager.Contains("Ros2Bridge"),
-                "95E-1: extracted Bridge Provider owns bridge settings and runtime");
-            var parsedProviders = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(managerProviders).GetRoot();
-            var demandProp = System.Linq.Enumerable.FirstOrDefault(
-                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.PropertyDeclarationSyntax>(parsedProviders.DescendantNodes()),
-                p => p.Identifier.ValueText == "HasOrdinaryTransportDemand");
-            var demandSource = demandProp?.ToFullString() ?? string.Empty;
-            Check(demandProp != null
-                  && !demandSource.Contains("IsRunning"),
-                "95E-3: frozen Provider demand is independent of WebSocket runtime state");
-            Check(!publisherBase.Contains("_ros2BridgeOutput"),
-                "95E-4: Publisher base exposes a Provider-neutral payload policy");
-            Check(!cameraEditor.Contains("ROS2 Bridge")
-                  && !pointCloudEditor.Contains("ROS2 Bridge"),
-                "95E-10: custom publisher Inspectors stay Provider-neutral");
-            Check(!managerEditor.Contains("payload-format")
-                  && !managerEditor.Contains("ros2msg")
-                  && !bridgeDrawer.Contains("payload-format")
-                  && !bridgeDrawer.Contains("ros2msg"),
-                "95E-11: Inspector does not expose sidecar internals");
+            // 95E-1, 95E-3, 95E-4, 95E-10, and 95E-11 migrated to RuntimePhase94To95LyricalAndRemoteGatewayContractsTests.
         }
 
         private static void VerifyDocumentationAndEvidenceBoundary()
         {
-            var readme = ReadRepoText("README.md");
-            var packageManifest = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/package.json");
-            var protocolDocs = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/U2R2_PROTOCOL.md");
-            Check(readme.Contains("ROS2 Bridge routing is independent from WebSocket routing")
-                  && readme.Contains("unselected by default"),
-                "95F-1: README documents independent optional bridge");
-            Check(packageManifest.Contains("Optional ROS 2 Bridge transport Provider")
-                  && packageManifest.Contains("Owns U2R2, CDR codecs, ROS schema adapters")
-                  && protocolDocs.Contains("ROS 2 Bridge package and its standalone sidecar")
-                  && protocolDocs.Contains("protocol authority")
-                  && protocolDocs.Contains("prepare_publisher")
-                  && protocolDocs.Contains("publisher_ready"),
-                "95F-2: Bridge package documents Provider and sidecar protocol authority");
-            Check(ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md").Contains("Phase 95"),
-                "95F-3: sidecar README references productized bridge path");
+            // 95F-1..95F-3 migrated to RuntimePhase94To95LyricalAndRemoteGatewayContractsTests.
         }
 
         private static Ros2BridgeFrame CreateFrame(string topic, ulong sequence)
