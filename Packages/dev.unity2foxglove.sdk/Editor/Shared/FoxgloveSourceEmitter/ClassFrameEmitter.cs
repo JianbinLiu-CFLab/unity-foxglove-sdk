@@ -43,6 +43,7 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine("using System.Collections.Generic;");
             sb.AppendLine("using UnityEngine;");
             sb.AppendLine("using UnityEngine.Scripting;");
+            sb.AppendLine("using Terun;");
             sb.AppendLine("using Unity.FoxgloveSDK.Components;");
             sb.AppendLine();
 

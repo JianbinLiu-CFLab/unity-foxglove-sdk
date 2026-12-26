@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ProbeTestPath = "Scripts/smoke/ros2/regression_checks/test_pointcloud_qos_and_publish_panel_contracts.py";
         private const string ProbeTestModule = "Scripts.smoke.ros2.regression_checks.test_pointcloud_qos_and_publish_panel_contracts";
-        private const string ProbeTestSha256 = "8e83a414eff2a204e80fa33756f608df1abbbf129281756284d2949ba0c27561";
+        private const string ProbeTestSha256 = "58e82618917b41cc3fc43c7503f6e1f0e9f5dff21f017f8cf257d2a92c2d8908";
 
         [Fact]
         public void Phase164_25EditorCachesAndSelectorOwnershipContracts()
