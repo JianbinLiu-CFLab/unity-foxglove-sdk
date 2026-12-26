@@ -6,6 +6,7 @@ import os
 import posixpath
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 
@@ -99,20 +100,68 @@ def _path_exists_in_repo_or_rev(root: Path, revision: str, rel_path: str) -> boo
     return False
 
 
-def _is_compiled_in_project(project_bytes: bytes, path: str) -> bool:
-    """Return whether path is compiled by an explicit or wildcard Compile element in project_bytes."""
-    project_dir = posixpath.dirname(_RUNTIME_PROJECT)
-    if not path.startswith(project_dir + "/"):
-        return True
-    rel = posixpath.relpath(path, project_dir)
+def _matches_msbuild_spec(spec: str, rel: str) -> bool:
+    """Return whether a semicolon-separated MSBuild Include/Exclude/Remove spec matches rel."""
     rel_posix = PurePosixPath(rel)
-    for match in _COMPILE_ELEMENT.finditer(project_bytes):
-        include = match["path"].replace(b"\\", b"/").decode("utf-8", errors="replace")
-        if include == rel:
+    for item in spec.split(";"):
+        pattern = item.strip().replace("\\", "/")
+        if not pattern:
+            continue
+        if pattern == rel:
             return True
-        if ("*" in include or "?" in include) and rel_posix.match(include):
+        if ("*" in pattern or "?" in pattern) and rel_posix.match(pattern):
             return True
     return False
+
+
+def _compile_conditions_for_path(project_bytes: bytes, path: str) -> tuple[bool, set[str]]:
+    """Parse project XML and return (compiled, conditions) for path while honoring Condition/Exclude/Remove."""
+    project_dir = posixpath.dirname(_RUNTIME_PROJECT)
+    if not path.startswith(project_dir + "/"):
+        return True, {""}
+    rel = posixpath.relpath(path, project_dir)
+    try:
+        root_elem = ET.fromstring(project_bytes)
+    except ET.ParseError:
+        return False, set()
+
+    conditions: set[str] = set()
+    for group in root_elem.iter():
+        if group.tag.rsplit("}", 1)[-1] != "ItemGroup":
+            continue
+        group_cond = (group.attrib.get("Condition") or "").strip()
+        for child in group:
+            if child.tag.rsplit("}", 1)[-1] != "Compile":
+                continue
+            remove_spec = (child.attrib.get("Remove") or "").strip()
+            if remove_spec and _matches_msbuild_spec(remove_spec, rel):
+                return False, set()
+            include_spec = (child.attrib.get("Include") or "").strip()
+            if not include_spec or not _matches_msbuild_spec(include_spec, rel):
+                continue
+            exclude_spec = (child.attrib.get("Exclude") or "").strip()
+            if exclude_spec and _matches_msbuild_spec(exclude_spec, rel):
+                continue
+            elem_cond = (child.attrib.get("Condition") or "").strip()
+            combined = "&&".join(part for part in (group_cond, elem_cond) if part)
+            conditions.add(combined)
+    return bool(conditions), conditions
+
+
+def _is_compiled_preserving_condition(base_proj: bytes, head_proj: bytes, old_path: str, new_path: str) -> bool:
+    """Require new_path to remain compiled in head_proj without introducing a stricter Condition or Exclude/Remove."""
+    base_ok, base_conds = _compile_conditions_for_path(base_proj, old_path)
+    head_ok, head_conds = _compile_conditions_for_path(head_proj, new_path)
+    if not head_ok:
+        return False
+    if "" in head_conds:
+        return True
+    return base_ok and bool(head_conds & base_conds)
+
+
+def _registry_entries_by_flag(content: bytes, spans: list[tuple[int, int, bytes, bytes]]) -> dict[str, bytes]:
+    """Map each registry flag string to its exact raw source bytes."""
+    return {flag.decode("ascii"): content[start:end] for start, end, flag, _ in spans}
 
 
 def _is_preserving_runtime_rename(
@@ -126,7 +175,7 @@ def _is_preserving_runtime_rename(
     base_spans: list[tuple[int, int, bytes, bytes]],
     head_spans: list[tuple[int, int, bytes, bytes]],
 ) -> bool:
-    """Allow a Git rename to bypass retirement only when runtime scope, compilation, and registry remain intact."""
+    """Allow a Git rename to bypass retirement only when scope, compilation condition, and Registry execution semantics stay intact."""
     if not _RUNTIME_VALIDATION_PATH.fullmatch(new_path):
         return False
     target = root / new_path
@@ -135,11 +184,14 @@ def _is_preserving_runtime_rename(
     if _path_exists_in_repo_or_rev(root, revision, _RUNTIME_PROJECT):
         if project_blobs is None:
             return False
-        if not _is_compiled_in_project(project_blobs[1], new_path):
+        if not _is_compiled_preserving_condition(project_blobs[0], project_blobs[1], old_path, new_path):
             return False
     if _path_exists_in_repo_or_rev(root, revision, RETIREMENT_REGISTRY):
         if registry_blobs is None:
             return False
+        base_reg, head_reg = registry_blobs
+        base_raw_by_flag = _registry_entries_by_flag(base_reg, base_spans)
+        head_raw_by_flag = _registry_entries_by_flag(head_reg, head_spans)
         old_flags = set(flags_by_path.get(_ratchet_path(old_path), set()))
         old_top = _TOP_LEVEL_RUNTIME_FILE.fullmatch(old_path)
         if old_top is not None:
@@ -147,19 +199,24 @@ def _is_preserving_runtime_rename(
             for _, _, flag, entry_bytes in base_spans:
                 if stem_re.search(entry_bytes) is not None:
                     old_flags.add(flag.decode("ascii"))
-        head_by_flag = {flag.decode("ascii"): entry_bytes for _, _, flag, entry_bytes in head_spans}
-        if any(flag not in head_by_flag for flag in old_flags if flag):
-            return False
         new_top = _TOP_LEVEL_RUNTIME_FILE.fullmatch(new_path)
-        if old_top is not None and new_top is not None and old_flags:
-            allowed_stems = re.compile(
-                rb"\b(?:"
-                + re.escape(old_top.group(2).encode("utf-8"))
-                + rb"|"
-                + re.escape(new_top.group(2).encode("utf-8"))
-                + rb")\."
+        for flag in old_flags:
+            if not flag:
+                continue
+            if flag not in base_raw_by_flag or flag not in head_raw_by_flag:
+                return False
+            base_entry = base_raw_by_flag[flag]
+            head_entry = head_raw_by_flag[flag]
+            if head_entry == base_entry:
+                continue
+            if old_top is None or new_top is None:
+                return False
+            projected_entry = re.sub(
+                rb"\b" + re.escape(old_top.group(2).encode("utf-8")) + rb"\.",
+                new_top.group(2).encode("utf-8") + b".",
+                base_entry,
             )
-            if any(allowed_stems.search(head_by_flag[flag]) is None for flag in old_flags if flag):
+            if head_entry != projected_entry:
                 return False
     return True
 
@@ -578,10 +635,9 @@ def _approved_behavior_retirements(
             )
             return {}, retirement_failures
     else:
-        if unapproved_flag_removals:
+        if registry_present and (registry_blobs is None or registry_blobs[0] != registry_blobs[1]):
             retirement_failures.append(
-                "SOURCE_TEXT_RATCHET_RETIREMENT_INVALID reason=unapproved_registry_flag_removal "
-                f"flags={','.join(sorted(unapproved_flag_removals))}"
+                "SOURCE_TEXT_RATCHET_RETIREMENT_INVALID reason=registry_modified_during_helper_retirement"
             )
             return {}, retirement_failures
 
