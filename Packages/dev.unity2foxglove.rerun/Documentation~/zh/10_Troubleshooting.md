@@ -12,28 +12,6 @@ Unity2Foxglove SDK (dev.unity2foxglove.sdk) and Unity2Rerun SDK (dev.unity2foxgl
 
 保留需要的包，移除另一个。如果 Unity 询问是否进入 Safe Mode，先退出 Safe Mode，或者直接从 `Packages/manifest.json` 删除那一行。保留 Rerun 包时，也要移除 `dev.unity2foxglove.ros2bridge` 和 `dev.unity2foxglove.ros2forunity`，它们依赖 Foxglove SDK。
 
-<a id="moving"></a>
-
-## 从旧包 dev.unity2rerun.sdk 迁移
-
-本包取代 `dev.unity2rerun.sdk` 0.4.0。脚本引用、程序集名和命名空间不变，场景和 Prefab 都能继续使用。你的脚本也一样，只有第 4 步的特性要改。
-
-1. 不保存、直接关闭打开的场景，或者先提交工程。
-2. 在 Package Manager 中移除 `dev.unity2rerun.sdk`。工程里有 Foxglove SDK 时也一起移除。完成下一步之前，Console 会有报错。
-3. 按[安装](01_Installation_and_Quick_Start.md)安装 `dev.unity2foxglove.rerun`。
-4. 如果脚本用了 `[RerunLog]`、`[RerunScalar]` 或 `[RerunTransform]`，[换成 `[Terun]`](06_Terun_Attribute.md#从-rerunlog-换到-terun)。
-5. 删除 `Assets/Samples` 里旧的示例，需要时重新导入。
-6. 打开带 `RerunManager` 的场景，检查它的 Inspector。
-
-之后的不同：
-
-- 文件名总会加上开始时间。原来 `Output Path` 里的固定文件名变成前缀。
-- 针孔相机的路径就是相机物体的路径。要保留旧路径，把 `Entity Path` 设为 `world/camera`。
-- 名字带空格、标点或中文的物体，路径可以正常阅读。`Demo Points` 以前是 `Demo32Points`。
-- 禁用 `RerunManager` 会停止录制。
-
-完整列表见[更新日志](../../CHANGELOG.md)。
-
 ## 没有 `.rrd` 文件，或文件是空的
 
 1. `RerunManager` 已启用，并且状态是 `Recording`。
@@ -45,7 +23,7 @@ Unity2Foxglove SDK (dev.unity2foxglove.sdk) and Unity2Rerun SDK (dev.unity2foxgl
 
 ## 录制提前结束
 
-- Unity 崩溃或被强制关闭时，末尾最多缺少 0.2 秒的位姿、数值和日志，文件也没有索引。Viewer 和回放仍能打开它。
+- Unity 崩溃或被强制关闭时，还没有写到磁盘的数据会丢失，文件也没有索引。位姿、数值和日志通常先等待约 0.2 秒再写入，磁盘慢时丢失的更多。Viewer 和回放仍能打开文件。
 - **Diagnostics** 里的 **Dropped** 不为零，说明写入的数据超过了磁盘速度。请降低发布频率或图像尺寸。
 
 ## 图像、点云或层级位姿比设置的频率低

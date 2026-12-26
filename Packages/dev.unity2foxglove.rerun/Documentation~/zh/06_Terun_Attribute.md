@@ -48,19 +48,6 @@ public partial class PlayerDebug : MonoBehaviour
 - 子类和父类都用了 `[Terun]` 时，只录子类的值。
 - 回放时，只有路径正好是物体在层级中的位置（例如 `world/Player`）才能自动找到物体。其他路径请在 **Replay Targets** 里指定。
 
-## 从 `[RerunLog]` 换到 `[Terun]`
-
-`[Terun]` 取代旧版本的三个特性。在你的脚本里替换：
-
-| 原来 | 现在 |
-|---|---|
-| `[RerunLog(` | `[Terun(` |
-| `[RerunScalar(` | `[Terun(` |
-| `[RerunTransform(` | `[Terun(` |
-| 这些特性里的 `RateHz =` | `Hz =` |
-
-请删除 `Assets/Samples` 里旧的 **Generated RerunLog** 示例。旧版本生成在 `Assets/Scripts/Generated/RerunLog` 里的文件会由本包自动删除。
-
 ## 工作方式
 
 - 在 Editor 里，源码生成器在 Unity 编译时补全你的类。

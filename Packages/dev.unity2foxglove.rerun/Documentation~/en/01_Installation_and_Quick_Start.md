@@ -19,7 +19,7 @@ You need Unity 6000.0 or later on Windows, and the Rerun Viewer: `pip install re
 
 Unity also installs `com.unity.collections`.
 
-Do not install this package in the same project as the Foxglove SDK (`dev.unity2foxglove.sdk`). See [Choosing a package](14_Choosing_a_Package.md). If the project contains the old package `dev.unity2rerun.sdk`, follow [Moving from dev.unity2rerun.sdk](11_Troubleshooting.md#moving-from-devunity2rerunsdk) first.
+Do not install this package in the same project as the Foxglove SDK (`dev.unity2foxglove.sdk`). See [Choosing a package](14_Choosing_a_Package.md).
 
 ## Record and Replay the Sample Scene
 

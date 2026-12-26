@@ -24,20 +24,23 @@ Publishes a Transform's position and rotation to `world/<entity>`.
 | Field | Description |
 |-------|-------------|
 | Target | Transform to publish. Empty = self |
-| Use Local Transform | Publish the pose relative to the parent instead of the world pose |
+| Use Local Transform | Write the pose relative to the parent object, which must be published too. Off: the object appears at its place in the world |
 | Include Children | Also publish every active object below the target |
 | Entity Path | Custom path. Empty = auto from GameObject |
 | Publish Rate Source | Follow the Manager's rate (default for components added in the Editor) or use this component's own rate (default for components added by a script at runtime) |
 | Publish Rate Hz | 0 = every frame, 10 = 10 Hz |
 
-Rerun combines the poses along an entity path: `world/Base/Arm` moves together with `world/Base`. Two world poses
-on such a path would therefore move the lower object twice. For a robot or another hierarchy, use one of these:
+Rerun combines the poses along an entity path: `world/Base/Arm` moves together with `world/Base`. The components for
+poses, boxes, cameras, point clouds and laser scans take this into account, so their objects and points appear at
+their place in the world wherever you put them. Use the same publish rate for data below a moving object. Between two
+publishes of that object, the Viewer moves everything below it only as far as the last pose.
 
-- **Include Children** on the topmost object. One component publishes the whole hierarchy. All poses are captured at the
-  same moment and written in the background. Entities below the target are named after their objects, so objects that
-  share a parent need different names.
-- **Use Local Transform** on every object below the first one, when only some of them need to be published. The
-  parent of each object must be published too.
+For a robot or another hierarchy, turn on **Include Children** on the topmost object. One component then publishes all
+poses, captured at the same moment and written in the background. Entities below the target are named after their
+objects, so objects that share a parent need different names.
+
+The `Log...` methods of `RerunManager` write positions as you pass them. Below an entity with a pose, they must be
+relative to that entity.
 
 The Inspector warns when publishers in one hierarchy do not fit together. Entities have no scale. Distances are
 measured in the world, so objects below a scaled parent are still at the right place.
@@ -140,7 +143,7 @@ Scripts have two ways to publish points in world space:
   changed as soon as it returns. It returns `false` without a recording, or while three earlier clouds are
   still being encoded.
 - `SetFrame(RerunPointCloudFrame frame)` stores a cloud that the component publishes at its own rate until
-  `ClearFrame()`.
+  `ClearFrame()`. A frame without points clears the cloud.
 
 Limits, conversion and encoding run in the background. `SkippedClouds` counts the clouds that were left out
 because earlier ones were not finished.
@@ -163,8 +166,8 @@ Scripts have two ways to provide real scan data:
 - `PublishRanges(ranges)` publishes right away, independent of the publish rate. It returns `false` without a recording.
 - `SetRanges(ranges)` stores a scan that the component publishes at its own rate until `ClearRanges()`.
 
-Invalid, NaN, infinite, or out-of-range samples are skipped. A scan without any valid sample removes the last one from
-the Viewer.
+Invalid, NaN, infinite, or out-of-range samples are skipped. An empty scan, or one without any valid sample, removes the
+last one from the Viewer. Only `ClearRanges()` returns to the demo scan.
 
 ## Clear and static data from scripts
 

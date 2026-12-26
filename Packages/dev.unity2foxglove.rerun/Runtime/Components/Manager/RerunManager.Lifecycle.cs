@@ -14,13 +14,6 @@ namespace Unity.RerunSDK.Unity
         {
             if (_runInBackground)
                 Application.runInBackground = true;
-
-            MigrateLegacyOutputPath();
-        }
-
-        private void OnValidate()
-        {
-            MigrateLegacyOutputPath();
         }
 
         private void OnEnable()

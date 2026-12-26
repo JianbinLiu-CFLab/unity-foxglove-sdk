@@ -222,7 +222,6 @@ MonoBehaviour:
   _outputMode: 0
   _recordingDirectory: 
   _recordingPrefix: unity_recording
-  _outputPath: 
   _defaultPublishRateHz: 10
   _recordingCompression: 0
   _recordOnStart: 1

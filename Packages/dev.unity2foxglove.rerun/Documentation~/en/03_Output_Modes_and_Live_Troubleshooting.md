@@ -15,9 +15,9 @@
 3. Enable `Auto Launch Viewer` or start `rerun` manually.
 4. Enter Play Mode. `Live` in the Status Summary of the `RerunManager` Inspector changes to `Connected`. If it does not, the reason is shown there.
 
-Starting never waits for the file or the Viewer: both are opened in the background, and rows logged in the meantime are queued. Stopping waits until the file is complete, at most 3 seconds.
+Starting never waits for the file or the Viewer: both are opened in the background, and rows logged in the meantime are queued. Stopping waits until the file is complete, at most 3 seconds. With OpenGL and Metal it also waits until the graphics card has returned the last camera images, and that part has no limit.
 
-Small rows wait up to 0.2 seconds, so that the file stores several rows of one entity together. This makes recordings of poses, scalars and logs much smaller. Live output does not wait. If Unity crashes, the rows of the last moment are missing from the file.
+Small rows usually wait about 0.2 seconds, so that the file stores several rows of one entity together. This makes recordings of poses, scalars and logs much smaller. Live output does not wait. If Unity crashes, everything that was not on the disk yet is missing from the file. That can be more than these 0.2 seconds, for example when the disk is slow.
 
 ## The Local Viewer
 
@@ -71,9 +71,9 @@ rerun rrd stats path/to/file.rrd
 
 ### rerun rrd verify fails
 
-**Cause:** The file may be incomplete, still being written, or written by version 0.2 or older of `dev.unity2rerun.sdk`, which wrote no footer.
+**Cause:** The file may be incomplete or still being written.
 
-**Action:** Stop recording cleanly, then rerun `rerun rrd verify <file>`. For old no-footer files, open them directly in Rerun Viewer or regenerate them with the current SDK.
+**Action:** Stop recording cleanly, then rerun `rerun rrd verify <file>`. Rerun Viewer opens incomplete files too.
 
 ## Player (IL2CPP) Troubleshooting
 

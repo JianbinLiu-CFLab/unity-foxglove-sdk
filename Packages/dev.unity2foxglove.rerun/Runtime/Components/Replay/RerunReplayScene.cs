@@ -19,13 +19,14 @@ namespace Unity.RerunSDK.Unity
     /// </summary>
     internal sealed class RerunReplayScene : IDisposable
     {
-        // Shared, so that two replays at the same time restore the mode of the project and not the one of each other.
+        // Shared, so that two replays at the same time restore the state of the project and not the one of each other.
         private static int _openScenes;
         private static SimulationMode _physicsBefore;
+        private static readonly Dictionary<Transform, Place> PlacesBefore = new Dictionary<Transform, Place>();
 
         private readonly IReadOnlyList<RrdReplayEntity> _entities;
         private readonly Pose[] _poses;
-        private readonly List<MovedObject> _objects = new List<MovedObject>();
+        private readonly List<MovedObject> _objects;
         private readonly RerunReplayBoxes _boxes;
 
         internal RerunReplayScene(IReadOnlyList<RrdReplayEntity> entities, IEnumerable<RerunReplayTarget> chosenTargets)
@@ -37,12 +38,12 @@ namespace Unity.RerunSDK.Unity
             // Box publishers can be on any object, not only on the one that they show.
             var boxPublishers = UnityEngine.Object.FindObjectsByType<RerunBoxPublisher>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
                 .ToLookup(box => (box.PosedObject, RerunReplayTargets.PathOf(box)));
-            foreach (var entity in withPose)
-                if (targets.TryGetValue(entities[entity].Path, out var target))
-                    _objects.Add(new MovedObject(entity, target, boxPublishers[(target, entities[entity].Path)].FirstOrDefault()));
-
             // An object takes its children along, so it moves before them.
-            _objects.Sort((a, b) => a.Depth.CompareTo(b.Depth));
+            _objects = withPose.Where(entity => targets.ContainsKey(entities[entity].Path))
+                .Select(entity => (Entity: entity, Object: targets[entities[entity].Path]))
+                .Select(pair => (pair.Entity, pair.Object, Box: boxPublishers[(pair.Object, entities[pair.Entity].Path)].FirstOrDefault()))
+                .GroupBy(part => part.Object, part => (part.Entity, part.Box))
+                .Select(parts => new MovedObject(parts.Key, parts.ToList())).OrderBy(moved => moved.Depth).ToList();
             MissingPaths = withPose.Select(entity => entities[entity].Path).Where(path => !targets.ContainsKey(path)).ToList();
             _boxes = new RerunReplayBoxes(Enumerable.Range(0, entities.Count)
                 .Where(entity => entities[entity].HasBoxes && !targets.ContainsKey(entities[entity].Path)).ToList());
@@ -64,13 +65,13 @@ namespace Unity.RerunSDK.Unity
                 var parent = _entities[i].Parent;
                 if (parent >= 0) _poses[i] = _poses[i].GetTransformedBy(_poses[parent]);
             }
-            foreach (var moved in _objects) moved.Show(values, _poses[moved.Entity]);
+            foreach (var moved in _objects) moved.Show(values, _poses);
             _boxes.Show(values, _poses);
         }
 
         public void Dispose()
         {
-            foreach (var moved in _objects) moved.PutBack();
+            foreach (var moved in _objects) moved.Release();
             _boxes.Dispose();
             if (--_openScenes == 0) Physics.simulationMode = _physicsBefore;
         }
@@ -84,49 +85,74 @@ namespace Unity.RerunSDK.Unity
                 rotation.Length < 4 ? Quaternion.identity : RerunCoordinateConverter.ToUnityRotation(rotation, 0));
         }
 
+        /// <summary>Where an object was before the first replay moved it.</summary>
+        private sealed class Place
+        {
+            private readonly Vector3 _position;
+            private readonly Quaternion _rotation;
+
+            internal Place(Transform part)
+            {
+                part.GetLocalPositionAndRotation(out _position, out _rotation);
+                Scale = part.localScale;
+            }
+
+            internal Vector3 Scale { get; }
+
+            /// <summary>The number of replays that move the object.</summary>
+            internal int Users { get; set; }
+
+            internal void PutBack(Transform part)
+            {
+                part.SetLocalPositionAndRotation(_position, _rotation);
+                part.localScale = Scale;
+            }
+        }
+
+        /// <summary>An object with all entities that it shows. Several entities can have the same object.</summary>
         private sealed class MovedObject
         {
             private readonly Transform _object;
-            private readonly Vector3 _position;
-            private readonly Quaternion _rotation;
-            private readonly Vector3 _scale;
-            private readonly RerunBoxPublisher _box;
+            private readonly List<(int Entity, RerunBoxPublisher Box)> _parts;
+            private readonly Place _before;
 
-            internal MovedObject(int entity, Transform target, RerunBoxPublisher box)
+            internal MovedObject(Transform target, List<(int Entity, RerunBoxPublisher Box)> parts)
             {
-                Entity = entity;
                 _object = target;
-                target.GetLocalPositionAndRotation(out _position, out _rotation);
-                _scale = target.localScale;
+                _parts = parts;
+                if (!PlacesBefore.TryGetValue(target, out _before)) PlacesBefore.Add(target, _before = new Place(target));
+                _before.Users++;
                 for (var above = target.parent; above != null; above = above.parent) Depth++;
-                _box = box;
             }
 
-            internal int Entity { get; }
             internal int Depth { get; }
 
-            internal void Show(RrdReplayValues values, Pose pose)
+            internal void Show(RrdReplayValues values, Pose[] poses)
             {
                 // The object can be destroyed at any time.
                 if (_object == null) return;
-                PutBack();
-                if (_box != null) ShowSize(values.NumbersOf(Entity, RrdReplayColumn.BoxHalfSizes));
-                if (values.NumbersOf(Entity, RrdReplayColumn.Translation).Length > 0 || values.NumbersOf(Entity, RrdReplayColumn.Rotation).Length > 0)
-                    _object.SetPositionAndRotation(pose.position, pose.rotation);
+                _before.PutBack(_object);
+                foreach (var (entity, _) in _parts)
+                    if (values.NumbersOf(entity, RrdReplayColumn.Translation).Length > 0 || values.NumbersOf(entity, RrdReplayColumn.Rotation).Length > 0)
+                        _object.SetPositionAndRotation(poses[entity].position, poses[entity].rotation);
+                // Below a stretched object, the size depends on the rotation.
+                foreach (var (entity, box) in _parts)
+                    if (box != null) ShowSize(box, values.NumbersOf(entity, RrdReplayColumn.BoxHalfSizes));
             }
 
-            internal void PutBack()
+            internal void Release()
             {
-                if (_object == null) return;
-                _object.SetLocalPositionAndRotation(_position, _rotation);
-                _object.localScale = _scale;
+                if (--_before.Users > 0) return;
+                PlacesBefore.Remove(_object);
+                if (_object != null) _before.PutBack(_object);
             }
 
-            private void ShowSize(float[] halfSizes)
+            private void ShowSize(RerunBoxPublisher box, float[] halfSizes)
             {
                 if (halfSizes.Length != 3) return;
-                var size = Vector3.Scale(_box.Size, _object.lossyScale);
-                var scale = _scale;
+                _object.localScale = _before.Scale;
+                var size = Vector3.Scale(box.Size, _object.lossyScale);
+                var scale = _before.Scale;
                 for (var axis = 0; axis < 3; axis++)
                     if (size[axis] != 0) scale[axis] *= 2 * halfSizes[axis] / Mathf.Abs(size[axis]);
                 _object.localScale = scale;

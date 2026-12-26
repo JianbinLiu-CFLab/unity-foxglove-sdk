@@ -10,13 +10,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Apache.Arrow;
+using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Encoding;
 
 namespace Unity.RerunSDK.IO.Rrd
 {
     /// <summary>
     /// Every column of an entity has its own latest value. Static values hide all others, and Clear hides the older values of
-    /// its entity and, if it is recursive, of the entities below.
+    /// its entity and, if it is recursive, of the entities below. They stay hidden if other Clears follow. The Viewer handles
+    /// poses like this, but its data queries only use the newest Clear of every entity.
     /// </summary>
     internal sealed class RrdLatestSearch
     {
@@ -30,7 +32,8 @@ namespace Unity.RerunSDK.IO.Rrd
 
         /// <summary>Chunks of the current entity, because its columns often are in the same chunk.</summary>
         private readonly Dictionary<long, RrdChunk> _chunks = new Dictionary<long, RrdChunk>();
-        private readonly Dictionary<string, RrdValue?> _clears = new Dictionary<string, RrdValue?>(StringComparer.Ordinal);
+        private long _chunkBytes;
+        private readonly Dictionary<(string Entity, bool OnlyRecursive), RrdValue?> _clears = new Dictionary<(string, bool), RrdValue?>();
         private RrdValue? _found;
 
         internal RrdLatestSearch(RrdDataLoader loader, long time, string timeline, IReadOnlyCollection<string>? columns, bool withCleared)
@@ -46,56 +49,70 @@ namespace Unity.RerunSDK.IO.Rrd
         {
             foreach (var entity in entities)
             {
-                _chunks.Clear();
+                ForgetChunks();
                 RrdValue? clear = null;
                 for (var path = _withCleared ? null : entity; path != null; path = ParentOf(path))
                 {
-                    if (!_clears.ContainsKey(path))
+                    var key = (path, path != entity);
+                    if (!_clears.ContainsKey(key))
                     {
-                        foreach (var bytes in Find(path, ClearColumn)) yield return RrdQueryStep<RrdValue>.Read(bytes);
-                        _clears[path] = _found;
+                        foreach (var bytes in Find(path, ClearColumn, onlyRecursiveClears: path != entity))
+                            yield return RrdQueryStep<RrdValue>.Read(bytes);
+                        _clears[key] = _found;
                     }
-                    var other = _clears[path];
-                    if (other != null && (path == entity || IsRecursive(other.Items)) && (clear == null || other.Age.CompareTo(clear.Age) > 0))
-                        clear = other;
+                    var other = _clears[key];
+                    if (other != null && (clear == null || other.Age.CompareTo(clear.Age) > 0)) clear = other;
                 }
 
                 foreach (var name in _loader.ColumnNamesOf(entity).Where(name => _columns == null || _columns.Contains(name)))
                 {
                     foreach (var bytes in Find(entity, name)) yield return RrdQueryStep<RrdValue>.Read(bytes);
-                    if (_found != null && (name == ClearColumn || clear == null || _found.Age.CompareTo(clear.Age) > 0))
-                        yield return RrdQueryStep<RrdValue>.Found(_found, RrdValues.BytesOf(_found.Column, _found.Row));
+                    if (_found == null || (name != ClearColumn && clear != null && _found.Age.CompareTo(clear.Age) <= 0)) continue;
+                    yield return RrdQueryStep<RrdValue>.Found(_found, RrdValues.BytesOf(_found.Column, _found.Row));
+                    if (!_withCleared || name != ClearColumn || IsRecursive(_found.Items)) continue;
+                    foreach (var bytes in Find(entity, name, onlyRecursiveClears: true)) yield return RrdQueryStep<RrdValue>.Read(bytes);
+                    if (_found != null) yield return RrdQueryStep<RrdValue>.Found(_found, RrdValues.BytesOf(_found.Column, _found.Row));
                 }
             }
         }
 
         /// <summary>Sets _found. Announces the size of every chunk that it is about to read.</summary>
-        private IEnumerable<long> Find(string entity, string column)
+        private IEnumerable<long> Find(string entity, string column, bool onlyRecursiveClears = false)
         {
             _found = null;
             var isStatic = _loader.ChunksOf(entity, column).Any(pair => pair.Column.IsStatic);
-            foreach (var (entry, newest) in isStatic ? StaticChunks(entity, column) : TimedChunks(entity, column))
+            foreach (var (entry, newest) in isStatic ? StaticChunks(entity, column) : TimedChunks(entity, column, onlyRecursiveClears))
             {
                 if (!isStatic && _found != null && _found.Age.Time > newest) yield break;
                 if (!_chunks.TryGetValue(entry.Offset, out var chunk))
                 {
                     yield return entry.Size;
-                    _chunks[entry.Offset] = chunk = _loader.Read(entry);
+                    chunk = _loader.Read(entry);
+                    if (_chunkBytes + chunk.Bytes > _loader.MaximumOpenBytes) ForgetChunks();
+                    _chunks[entry.Offset] = chunk;
+                    _chunkBytes += chunk.Bytes;
                 }
-                if (chunk.UnsupportedColumns.Contains(column))
+                var values = RrdDataLoader.ColumnOf(chunk, column);
+                if (values == null)
                 {
                     if (_columns != null) throw RrdDataLoader.UnsupportedColumn(chunk, column);
                     yield break;
                 }
-                KeepNewest(chunk, column);
+                KeepNewest(chunk, values, onlyRecursiveClears);
             }
+        }
+
+        private void ForgetChunks()
+        {
+            _chunks.Clear();
+            _chunkBytes = 0;
         }
 
         private IEnumerable<(RrdChunkEntry Chunk, long Newest)> StaticChunks(string entity, string column)
             => _loader.ChunksOf(entity, column).Where(pair => pair.Column.IsStatic).Select(pair => (pair.Chunk, 0L));
 
         /// <summary>Returns the chunks that may have the latest value, and the time that their values cannot exceed, newest first.</summary>
-        private IEnumerable<(RrdChunkEntry Chunk, long Newest)> TimedChunks(string entity, string column)
+        private IEnumerable<(RrdChunkEntry Chunk, long Newest)> TimedChunks(string entity, string column, bool onlyRecursiveClears)
         {
             var started = new List<(RrdChunkEntry Chunk, long Newest)>();
             var latestStart = long.MinValue;
@@ -105,39 +122,29 @@ namespace Unity.RerunSDK.IO.Rrd
                 latestStart = Math.Max(latestStart, times.First);
                 started.Add((chunk, Math.Min(times.Last, _time)));
             }
-            // A chunk has a value at its first time, so chunks that end before the latest start are out.
-            return started.Where(chunk => chunk.Newest >= latestStart)
+            // A chunk has a value at its first time, so chunks that end before the latest start are out. But that value can be
+            // a Clear that is not recursive.
+            return started.Where(chunk => onlyRecursiveClears || chunk.Newest >= latestStart)
                 .OrderByDescending(chunk => chunk.Newest).ThenByDescending(chunk => chunk.Chunk.Offset);
         }
 
-        private void KeepNewest(RrdChunk chunk, string name)
+        private void KeepNewest(RrdChunk chunk, RrdDataColumn column, bool onlyRecursiveClears)
         {
-            var column = chunk.Columns.FirstOrDefault(candidate => candidate.Name == name);
-            var times = chunk.Timelines.FirstOrDefault(timeline => timeline.Name == _timeline)?.Values;
-            if (column == null || (times == null && !chunk.IsStatic)) return;
+            var times = chunk.IsStatic ? null : RrdDataLoader.TimesOf(chunk, _timeline);
             for (var row = 0; row < chunk.RowCount; row++)
             {
                 if ((times != null && times[row] > _time) || column.Values.IsNull(row)) continue;
                 var age = new RrdRowAge(chunk.IsStatic, times == null ? 0 : times[row], chunk.RowIds[row]);
-                if (_found == null || age.CompareTo(_found.Age) > 0) _found = new RrdValue(chunk.EntityPath, column, row, age);
+                if (_found != null && age.CompareTo(_found.Age) <= 0) continue;
+                var value = new RrdValue(chunk.EntityPath, column, row, age);
+                if (!onlyRecursiveClears || IsRecursive(value.Items)) _found = value;
             }
         }
 
         internal static bool IsRecursive(IArrowArray clear)
             => clear is BooleanArray flags && flags.Length > 0 && flags.GetValue(0) == true;
 
-        /// <summary>Returns the path above, or null for the root. A slash that belongs to a name follows a backslash.</summary>
-        internal static string? ParentOf(string path)
-        {
-            if (path == "/") return null;
-            for (var i = path.Length - 1; i > 0; i--)
-            {
-                if (path[i] != '/') continue;
-                var backslashes = 0;
-                while (path[i - 1 - backslashes] == '\\') backslashes++;
-                if (backslashes % 2 == 0) return path.Substring(0, i);
-            }
-            return "/";
-        }
+        /// <summary>Returns the path above, or null for the root.</summary>
+        internal static string? ParentOf(string path) => path == "/" ? null : "/" + RerunEntityPath.ParentOf(path.Substring(1));
     }
 }

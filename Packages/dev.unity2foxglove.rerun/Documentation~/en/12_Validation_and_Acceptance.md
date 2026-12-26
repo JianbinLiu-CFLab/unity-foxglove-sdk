@@ -54,10 +54,10 @@ Expected result: Preflight warnings are specific, repair buttons only change fie
 
 ### Manager Inspector With The Mouse Only
 
-1. Add `RerunManager` to an empty scene and confirm Status Summary shows Recording `Off` and Live `Off`.
+1. Add `RerunManager` to an empty scene and confirm Status Summary shows RRD Recording `Off` and Live `Off`.
 2. With Output Mode `File Only`, confirm Open Rerun Viewer is disabled and the reason is shown.
 3. Set Output Mode to `File And Live`, click Open Rerun Viewer and confirm one Viewer opens while Unity stays responsive.
-4. Enter Play Mode and confirm Recording `Recording`, Live `Connected` and data in the same Viewer.
+4. Enter Play Mode and confirm RRD Recording `Recording`, Live `Connected` and data in the same Viewer.
 5. Click Stop, then Start, and confirm a second file and still one Viewer.
 6. Click Open Folder and confirm the last recording is selected.
 7. Leave Play Mode, set Viewer Executable Path to a missing file, click Open Rerun Viewer and confirm the reason is shown.

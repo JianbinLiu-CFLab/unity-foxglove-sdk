@@ -28,8 +28,8 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Entity path in the Rerun recording. Leave empty to derive from GameObject.")]
         protected string _entityPath;
 
-        // Scenes saved before this field existed keep their own rate. Unity calls Reset only for components added in
-        // the Editor, so only those follow the Manager from the start.
+        // A component that a script adds uses the rate that the script sets. Unity calls Reset only for components
+        // added in the Editor, so only those follow the Manager from the start.
         [SerializeField, Tooltip("Follow the Manager's default publish rate, or use the rate of this component.")]
         protected RerunPublishRateSource _publishRateSource = RerunPublishRateSource.OverrideLocal;
 
@@ -95,7 +95,7 @@ namespace Unity.RerunSDK.Unity
         }
 
         /// <summary>The rate in Hz this component publishes at. 0 or negative = every frame.</summary>
-        public float EffectivePublishRateHz => PublishRateFor(_manager != null ? _manager : CompatibilityFind());
+        public float EffectivePublishRateHz => PublishRateFor(_manager != null ? _manager : FindManager());
 
         public bool PublishOnEnable
         {
@@ -184,7 +184,7 @@ namespace Unity.RerunSDK.Unity
             if (_manager != null)
                 return _manager;
 
-            var found = CompatibilityFind();
+            var found = FindManager();
             if (found == null && _warnIfManagerMissing && !_hasWarnedManagerMissing)
             {
                 Debug.LogWarning($"[Rerun] {GetType().Name}: No RerunManager found in scene. " +
@@ -194,7 +194,22 @@ namespace Unity.RerunSDK.Unity
             return found;
         }
 
-        private static RerunManager CompatibilityFind()
+        internal bool PublishesAutomatically => IsPublishing;
+
+        /// <summary>Returns null if the object has a name that gives no path. Such a component cannot publish.</summary>
+        internal string CanonicalEntityPath()
+        {
+            try
+            {
+                return RerunEntityPath.Canonical(ResolveEntityPath());
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        internal static RerunManager FindManager()
         {
 #if UNITY_2023_1_OR_NEWER
             return FindFirstObjectByType<RerunManager>();

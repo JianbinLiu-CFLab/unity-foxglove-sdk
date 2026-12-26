@@ -32,10 +32,6 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Start of the .rrd file name. The UTC start time is added to every file.")]
         private string _recordingPrefix = RerunRecordingPath.DefaultPrefix;
 
-        // Only read from older scenes; its value moves to the folder and the prefix.
-        [SerializeField, HideInInspector]
-        private string _outputPath = "";
-
         [SerializeField, Tooltip("Publish rate in Hz for publishers that follow the Manager. 0 or negative = every frame.")]
         private float _defaultPublishRateHz = 10f;
 
@@ -128,6 +124,11 @@ namespace Unity.RerunSDK.Unity
                 return session != null && session.IsRunning ? session : null;
             }
         }
+
+        private RerunPublishedPoses _poses;
+
+        /// <summary>Where the Viewer shows the entities of this recording.</summary>
+        internal RerunPublishedPoses Poses => _poses ??= new RerunPublishedPoses(this);
 
         public RerunLiveState LiveState => GetTransportStatsSnapshot().LiveState;
 

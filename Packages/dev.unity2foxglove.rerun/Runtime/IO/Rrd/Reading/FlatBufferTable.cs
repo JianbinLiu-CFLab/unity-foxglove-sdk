@@ -61,6 +61,8 @@ namespace Unity.RerunSDK.IO.Rrd
         internal long PairValue(int field, int index, int part)
             => BinaryPrimitives.ReadInt64LittleEndian(At(checked(ItemPlace(field, index, 16) + part * 8)));
 
+        internal long Int64At(int field, int index) => BinaryPrimitives.ReadInt64LittleEndian(At(ItemPlace(field, index, 8)));
+
         private int ItemPlace(int field, int index, int size)
         {
             if (index < 0 || index >= Count(field)) throw new ArgumentOutOfRangeException(nameof(index));

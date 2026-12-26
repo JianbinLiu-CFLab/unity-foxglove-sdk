@@ -117,6 +117,19 @@ public class RrdReplayTests
     }
 
     [Fact]
+    public void ClearedPosesStayHiddenAfterAnotherClear()
+    {
+        using var reader = ReaderOf(Pose("/a/b", 1, 1, 5), ClearRow("/a", 2, 2, recursive: true), ClearRow("/a", 3, 3, recursive: false),
+            Pose("/a/b", 4, 4, 6));
+        Assert.Equal(new[] { "/a/b Translation 5,0,0", "", "", "/a/b Translation 6,0,0" }, new[] { 1, 2, 3, 4 }.Select(time => ValuesAt(reader, time)));
+
+        var played = new RrdReplayValues(reader.Entities);
+        foreach (var change in reader.SeekTo(1)) played.Apply(change);
+        foreach (var change in reader.ReadOn(100).Changes.Where(change => change.Age.Time <= 3)) played.Apply(change);
+        Assert.Equal("", TextOf(reader.Entities, played));
+    }
+
+    [Fact]
     public void ValuesThatAreNotNumbersCountAsMissing()
     {
         using var reader = ReaderOf(Pose("/a", 1, 1, 5), Pose("/a", 2, 2, float.NaN), Pose("/a", 3, 3, float.PositiveInfinity));

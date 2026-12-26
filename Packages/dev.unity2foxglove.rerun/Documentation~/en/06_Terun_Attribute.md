@@ -48,19 +48,6 @@ public partial class PlayerDebug : MonoBehaviour
 - If a class and its base class both use `[Terun]`, only the values of the derived class are recorded.
 - A [replay](13_Replay.md) does not know which object a `[Terun]` path belongs to. It finds the object if the path is its place in the hierarchy, like `world/Player`. Otherwise choose it in **Replay Targets**.
 
-## From `[RerunLog]` to `[Terun]`
-
-`[Terun]` replaces three attributes of earlier versions. Replace these texts in your scripts:
-
-| Before | Now |
-|---|---|
-| `[RerunLog(` | `[Terun(` |
-| `[RerunScalar(` | `[Terun(` |
-| `[RerunTransform(` | `[Terun(` |
-| `RateHz =` in these attributes | `Hz =` |
-
-Delete old copies of the **Generated RerunLog** sample in `Assets/Samples`. The package deletes the files that earlier versions generated in `Assets/Scripts/Generated/RerunLog`.
-
 ## How It Works
 
 - In the Editor, a source generator completes your class while Unity compiles it.
