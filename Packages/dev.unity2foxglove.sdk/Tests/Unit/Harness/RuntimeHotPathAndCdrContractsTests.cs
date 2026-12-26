@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// Verifies Plan 233-B1c Roslyn AST hot-path optimization and reflection registry contracts
     /// migrated from Phase 164-11 through Phase 164-19 runtime validations.
     /// </summary>
-    public sealed class RuntimePhase16411To16419HotPathAndCdrContractsTests
+    public sealed class RuntimeHotPathAndCdrContractsTests
     {
         private const string McapReplayEnginePath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs";
         private const string CursorEndpointPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs";
