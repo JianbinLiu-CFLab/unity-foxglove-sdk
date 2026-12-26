@@ -41,10 +41,11 @@ namespace Unity.RerunSDK.Editor
 
             AddFileOutputDiagnostics(serializedObject, hasFileOutput, diagnostics);
             AddLiveOutputDiagnostics(serializedObject, hasLiveOutput, diagnostics);
+            AddReplayDiagnostics(serializedObject, diagnostics);
 
             var autoLaunchViewer = RerunInspectorDiagnostics.BoolValue(serializedObject, "_autoLaunchViewer");
             var viewerExecutablePath = RerunInspectorDiagnostics.StringValue(serializedObject, "_viewerExecutablePath");
-            if (autoLaunchViewer &&
+            if (hasLiveOutput && autoLaunchViewer &&
                 !string.IsNullOrWhiteSpace(viewerExecutablePath) &&
                 !File.Exists(viewerExecutablePath))
             {
@@ -55,7 +56,8 @@ namespace Unity.RerunSDK.Editor
                     "Clear Viewer Path"));
             }
 
-            AddLiveNumericDiagnostics(serializedObject, diagnostics);
+            if (hasLiveOutput)
+                AddLiveNumericDiagnostics(serializedObject, diagnostics);
 
             if ((hasLiveOutput || HasSceneControlBridge()) &&
                 !RerunInspectorDiagnostics.BoolValue(serializedObject, "_runInBackground"))
@@ -71,7 +73,7 @@ namespace Unity.RerunSDK.Editor
             {
                 diagnostics.Add(new RerunInspectorDiagnostic(
                     RerunInspectorDiagnosticSeverity.Info,
-                    "No preflight issues detected."));
+                    RerunInspectorDiagnostics.NoIssues));
             }
 
             return diagnostics;
@@ -104,6 +106,27 @@ namespace Unity.RerunSDK.Editor
                     RerunInspectorRepairAction.ResetRecordingPath,
                     "Use Default Name"));
             }
+        }
+
+        private static void AddReplayDiagnostics(
+            SerializedObject serializedObject, List<RerunInspectorDiagnostic> diagnostics)
+        {
+            if (!RerunInspectorDiagnostics.BoolValue(serializedObject, "_enableReplay"))
+                return;
+
+            var file = RerunRecordingPath.File(
+                RerunInspectorDiagnostics.StringValue(serializedObject, "_replayFilePath"),
+                Path.Combine(Application.dataPath, ".."), Application.persistentDataPath);
+            if (!File.Exists(file))
+                diagnostics.Add(new RerunInspectorDiagnostic(
+                    RerunInspectorDiagnosticSeverity.Warning,
+                    file.Length == 0
+                        ? "Enable Replay is on, but Replay File Path is empty."
+                        : $"Enable Replay is on, but '{file}' does not exist."));
+            if (RerunInspectorDiagnostics.BoolValue(serializedObject, "_recordOnStart"))
+                diagnostics.Add(new RerunInspectorDiagnostic(
+                    RerunInspectorDiagnosticSeverity.Info,
+                    "Enable Replay is on, so nothing is recorded or sent when the scene starts."));
         }
 
         private static void AddLiveOutputDiagnostics(
