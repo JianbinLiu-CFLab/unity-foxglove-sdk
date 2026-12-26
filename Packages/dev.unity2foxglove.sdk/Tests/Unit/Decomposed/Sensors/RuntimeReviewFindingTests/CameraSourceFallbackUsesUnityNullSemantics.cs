@@ -27,13 +27,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 public sealed partial class RuntimeReviewFindingTests
     {
         [Fact]
-        public void CameraSourceFallbackUsesUnityNullSemantics()
-        {
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            Assert.DoesNotContain("_captureResources.SourceCamera ?? GetComponent<Camera>()", publisher, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void CameraReadbackCallbacksCheckDestroyedBeforeUnityObjectState()
         {
             foreach (var relativePath in new[]

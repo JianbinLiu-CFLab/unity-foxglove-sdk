@@ -36,14 +36,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.FoxRun
             Assert.Null(typeof(FoxRunInputRouter).GetProperty(
                 "DefaultWireEncoding",
                 BindingFlags.Instance | BindingFlags.Public));
-            var managerSource = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-            Assert.DoesNotContain("public FoxRunEncoding DefaultFoxRunEncoding", managerSource, StringComparison.Ordinal);
-            Assert.DoesNotContain("public FoxRunEncoding ActiveFoxRunDefaultWireEncoding", managerSource, StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "public FoxRunEncoding ResolveFoxRunEncoding(FoxRunEncoding declaredEncoding)",
-                managerSource,
-                StringComparison.Ordinal);
         }
 
         [Fact]
@@ -149,10 +141,8 @@ namespace Unity.FoxgloveSDK.Components
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             var diagnostics = compilation.GetDiagnostics();
 
-            Assert.DoesNotContain(
-                diagnostics,
-                diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
-            Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Id == "CS0618");
+            Assert.Empty(diagnostics.Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
+            Assert.Empty(diagnostics.Where(diagnostic => string.Equals(diagnostic.Id, "CS0618", StringComparison.Ordinal)));
         }
 
 

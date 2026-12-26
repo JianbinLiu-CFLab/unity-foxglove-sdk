@@ -79,14 +79,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void Phase14096MigratedConsolePhaseIsRemoved()
-        {
-            var registry = Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Assert.DoesNotContain("\"--phase140-96\"", registry, StringComparison.Ordinal);
-            Assert.DoesNotContain("Phase140_96Validation.Validate", registry, StringComparison.Ordinal);
-
-            var project = Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            Assert.DoesNotContain("Phase140_96Validation.cs", project, StringComparison.Ordinal);
-        }
+            => TestSources.AssertConsolePhaseRemoved(
+                "Phase140_96Validation.cs",
+                "--phase140-96",
+                "Phase140_96Validation.Validate");
 
         private static MethodDeclarationSyntax Method(string relativePath, string methodName, string parameterName = null)
         {

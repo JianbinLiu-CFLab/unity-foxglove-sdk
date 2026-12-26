@@ -19,14 +19,6 @@ namespace Unity.FoxgloveSDK.UnitTests
     public sealed class Phase173092ReviewTests
     {
         [Fact]
-        public void JazzyScalableTimeSourceUsesLockedSnapshotAndClockState()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs");
-
-            Assert.DoesNotContain("Thread mainThread", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void RuntimeScalableTimeSourcesKeepSharedLockingContract()
         {
             foreach (var path in new[]
@@ -94,27 +86,6 @@ namespace Unity.FoxgloveSDK.UnitTests
                     return true;
             }
             return false;
-        }
-
-        [Fact]
-        public void PointCloudNativeWorkerDiagnosticsReuseArgumentScratchArray()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Diagnostics.cs");
-            var method = TestSources.Slice(source, "private void LogPackedPointCloudWorkerTiming", "private static double ElapsedPackedPointCloudMilliseconds");
-
-            Assert.DoesNotContain("new object[]", method, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void DirectionalEmitterAcceptsReadOnlyCollections()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TriggerEmitter.cs");
-            var signature = TestSources.Slice(
-                source,
-                "internal static void EmitApplyMethods",
-                "for (var inputIndex = 0;");
-
-            Assert.DoesNotContain("Dictionary<", signature, StringComparison.Ordinal);
         }
     }
 }

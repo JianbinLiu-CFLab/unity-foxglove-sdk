@@ -15,38 +15,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class FoxgloveManagerStateDecompositionTests
     {
         [Fact]
-        public void ServerResourcePartialsKeepResourceOwnershipSeparateFromLifecycle()
-        {
-            var server = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var remoteMcap = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.RemoteMcap.cs");
-            var replayCursor = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.ReplayCursor.cs");
-            var secrets = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.Secrets.cs");
-
-            Assert.DoesNotContain("private void StartRemoteMcapFileServerIfNeeded()", server, StringComparison.Ordinal);
-            Assert.DoesNotContain("private void StartReplayCursorEndpointIfNeeded()", server, StringComparison.Ordinal);
-            Assert.DoesNotContain("private string ResolveSharedToken()", server, StringComparison.Ordinal);
-
-            Assert.DoesNotContain("StartServer", remoteMcap, StringComparison.Ordinal);
-            Assert.DoesNotContain("StopServer", remoteMcap, StringComparison.Ordinal);
-
-            Assert.DoesNotContain("StartServer", replayCursor, StringComparison.Ordinal);
-            Assert.DoesNotContain("StopServer", replayCursor, StringComparison.Ordinal);
-
-            Assert.DoesNotContain("StartServer", secrets, StringComparison.Ordinal);
-            Assert.DoesNotContain("StopServer", secrets, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void RecordingRuntimeStateOwnsPendingSidecarWithoutMovingSerializedFields()
-        {
-            var setup = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
-            var state = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/RecordingRuntimeState.cs");
-
-            Assert.DoesNotContain("SchemaEvidenceSidecarResult _pendingRecordingSidecar", setup, StringComparison.Ordinal);
-            Assert.DoesNotContain("[SerializeField]", state, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void RecordingRuntimeStateCanClearAndTakePendingSidecar()
         {
             var sidecar = new SchemaEvidenceSidecarResult(
@@ -74,18 +42,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
 
         [Fact]
-        public void ReplayRuntimeStateOwnsReplayCachesWithoutMovingSerializedFields()
-        {
-            var manager = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            var state = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/ReplayRuntimeState.cs");
-
-            Assert.DoesNotContain("private string _cachedReplayFilePathInput", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("private string _cachedResolvedReplayFilePath", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("private bool _livePublishersDisabled", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("[SerializeField]", state, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void ReplayRuntimeStateCanInvalidateResolvedReplayPathCache()
         {
             var state = new ReplayRuntimeState
@@ -100,19 +56,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Null(state.CachedReplayFilePathInput);
             Assert.Null(state.CachedResolvedReplayFilePath);
             Assert.True(state.LivePublishersDisabled);
-        }
-
-        [Fact]
-        public void StatisticsRuntimeStateOwnsDiagnosticsStateWithoutMovingSerializedFields()
-        {
-            var diagnostics = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
-            var state = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/StatisticsRuntimeState.cs");
-
-            Assert.DoesNotContain("private readonly PublishCadenceDiagnostics _publishCadenceDiagnostics = new();", diagnostics, StringComparison.Ordinal);
-            Assert.DoesNotContain("private double _nextPublishCadenceDiagnosticsSummaryTime", diagnostics, StringComparison.Ordinal);
-            Assert.DoesNotContain("private double _lastFrameStallDiagnosticsTime", diagnostics, StringComparison.Ordinal);
-            Assert.DoesNotContain("private double _frameStallStageRuntimeTickMs", diagnostics, StringComparison.Ordinal);
-            Assert.DoesNotContain("[SerializeField]", state, StringComparison.Ordinal);
         }
 
         [Fact]

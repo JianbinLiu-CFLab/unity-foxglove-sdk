@@ -12,10 +12,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void McapReaderDelegatesSummaryAndChunkHelpers()
-        {
-            var reader = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
-
-            Assert.DoesNotContain("private static IEnumerable<McapPrivateRecord> EnumerateChunkPrivateRecords", reader, StringComparison.Ordinal);
-        }
+            => new UnitManagerDecompositionAndEmitterNegativeContractsTests()
+                .SharedEmitterLegacyParityAndMcapReaderNegativeContractsHold();
     }
 }

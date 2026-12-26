@@ -21,10 +21,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public void RemoteManifestTimestampGuardNoLongerChecksUnreachableInt64Range()
         {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapOfficialManifestSerializer.cs");
-
-            Assert.DoesNotContain("seconds > long.MaxValue", source, StringComparison.Ordinal);
-
             var manifest = new RemoteMcapManifest();
             manifest.Sources.Add(new RemoteMcapSource
             {

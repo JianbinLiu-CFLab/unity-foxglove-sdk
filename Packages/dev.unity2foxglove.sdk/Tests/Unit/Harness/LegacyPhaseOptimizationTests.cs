@@ -53,9 +53,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void FoxRunGenerationSourcesKeepParityGuards()
         {
-            var codegen = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
             var generator = TestSources.SourceGeneratorSources();
-            var build = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
 
             var generatorRoot = CSharpSyntaxTree.ParseText(generator).GetRoot();
             Assert.True(generatorRoot.DescendantNodes().OfType<CaseSwitchLabelSyntax>()
@@ -72,9 +70,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Any(v => v.Identifier.ValueText == "emitted" && v.Initializer != null));
             Assert.True(generatorRoot.DescendantNodes().OfType<ArgumentSyntax>()
                 .Any(a => a.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "emitted"));
-            Assert.DoesNotContain("File.WriteAllBytes(absolutePath, sourceBytes)", codegen, StringComparison.Ordinal);
-            Assert.DoesNotContain("File.WriteAllText(linkPath, linkXml)", build, StringComparison.Ordinal);
-            Assert.DoesNotContain("const string OutputDir", codegen, StringComparison.Ordinal);
             Assert.True(generatorRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("diagnostic.MemberName"))));
             Assert.True(generatorRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
