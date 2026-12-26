@@ -124,8 +124,24 @@ namespace Unity.RerunSDK.Editor.Tests
 
             var status = RerunManagerStatus.From(_inspected, _settings);
             Assert.AreEqual("Failed", status.Recording);
+            StringAssert.Contains("<not allowed>", status.File);
+            StringAssert.IsMatch(@"^[^/\\]+\.rrd$", status.FileName);
             Assert.IsNotEmpty(status.Problem);
             Assert.IsFalse(status.CanOpenFolder);
+        }
+
+        [Test]
+        public void HiddenLiveSettingsAreNotChecked()
+        {
+            _settings.FindProperty("_viewerExecutablePath").stringValue = "Z:/missing/rerun.exe";
+            _settings.FindProperty("_connectTimeoutMs").intValue = 0;
+            SetMode(RerunOutputMode.FileAndLive);
+            Assert.AreEqual(2, RerunInspectorDiagnostics.CollectManagerDiagnostics(_settings, _inspected).Count(
+                message => message.Severity == RerunInspectorDiagnosticSeverity.Warning));
+
+            SetMode(RerunOutputMode.FileOnly);
+            var remaining = RerunInspectorDiagnostics.CollectManagerDiagnostics(_settings, _inspected).Single();
+            Assert.AreEqual(RerunInspectorDiagnosticSeverity.Info, remaining.Severity);
         }
 
         [Test]
