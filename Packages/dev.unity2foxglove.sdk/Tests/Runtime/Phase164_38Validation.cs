@@ -60,6 +60,25 @@ namespace Unity.FoxgloveSDK.Tests
                     "context.onRender = (renderState, done) => { const minIntervalMs = 1000 / state.maxHz; }; ",
                     StringComparison.Ordinal),
                 "164-38D-3b: Slice preserves exact character boundaries when end token shares a line");
+            var commentedReturnType = SourceFunction(
+                "export function buildFollowPayload(a: number): CursorPayload & { sequence: number } /* result shape */ { return { ok: true }; }",
+                "function buildFollowPayload");
+            var genericReturnType = SourceFunction(
+                "export async function sendCursor(a: string): Promise<{ ok: boolean; message: string }> { const headers = 1; return { ok: true, message: \"\" }; }",
+                "async function sendCursor");
+            Check(string.Equals(
+                    commentedReturnType,
+                    "function buildFollowPayload(a: number): CursorPayload & { sequence: number } /* result shape */ { return { ok: true }; }",
+                    StringComparison.Ordinal)
+                  && string.Equals(
+                    ExtractReturnedObjectLiteral(commentedReturnType),
+                    "{ ok: true }",
+                    StringComparison.Ordinal)
+                  && string.Equals(
+                    genericReturnType,
+                    "async function sendCursor(a: string): Promise<{ ok: boolean; message: string }> { const headers = 1; return { ok: true, message: \"\" }; }",
+                    StringComparison.Ordinal),
+                "164-38D-1b: SourceFunction parses commented and generic inline TypeScript return types before body braces");
         }
 
         private static void VerifyRegistry()
@@ -142,6 +161,20 @@ namespace Unity.FoxgloveSDK.Tests
             while (scan < normalized.Length)
             {
                 var c = normalized[scan];
+                var next = scan + 1 < normalized.Length ? normalized[scan + 1] : '\0';
+                if (c == '/' && next == '/')
+                {
+                    scan += 2;
+                    while (scan < normalized.Length && normalized[scan] != '\n') scan++;
+                    continue;
+                }
+                if (c == '/' && next == '*')
+                {
+                    scan += 2;
+                    while (scan + 1 < normalized.Length && !(normalized[scan] == '*' && normalized[scan + 1] == '/')) scan++;
+                    scan = Math.Min(scan + 2, normalized.Length);
+                    continue;
+                }
                 if (c == '\'' || c == '"' || c == '`')
                 {
                     var q = c;
@@ -165,27 +198,170 @@ namespace Unity.FoxgloveSDK.Tests
                 scan++;
             }
 
+            var expectType = false;
             while (scan < normalized.Length)
             {
-                while (scan < normalized.Length && normalized[scan] != '{')
-                    scan++;
-                if (scan >= normalized.Length)
-                    throw new Exception("[FAIL] missing body for function: " + signature);
-                var closeBrace = FindMatchingBrace(normalized, scan);
-                if (closeBrace < 0)
-                    throw new Exception("[FAIL] unterminated body for function: " + signature);
-
-                var after = closeBrace + 1;
-                while (after < normalized.Length && char.IsWhiteSpace(normalized[after]))
-                    after++;
-                if (after < normalized.Length
-                    && (normalized[after] == '{' || normalized[after] == '|' || normalized[after] == '&' || normalized[after] == '['))
+                var c = normalized[scan];
+                var next = scan + 1 < normalized.Length ? normalized[scan + 1] : '\0';
+                if (char.IsWhiteSpace(c)) { scan++; continue; }
+                if (c == '/' && next == '/')
                 {
-                    scan = after;
+                    scan += 2;
+                    while (scan < normalized.Length && normalized[scan] != '\n') scan++;
                     continue;
                 }
-
-                return normalized.Substring(start, closeBrace - start + 1);
+                if (c == '/' && next == '*')
+                {
+                    scan += 2;
+                    while (scan + 1 < normalized.Length && !(normalized[scan] == '*' && normalized[scan + 1] == '/')) scan++;
+                    scan = Math.Min(scan + 2, normalized.Length);
+                    continue;
+                }
+                if (c == '\'' || c == '"' || c == '`')
+                {
+                    var q = c;
+                    scan++;
+                    while (scan < normalized.Length && normalized[scan] != q)
+                    {
+                        if (normalized[scan] == '\\' && scan + 1 < normalized.Length) scan += 2;
+                        else scan++;
+                    }
+                    if (scan < normalized.Length) scan++;
+                    expectType = false;
+                    continue;
+                }
+                if (c == '{')
+                {
+                    var closeBrace = FindMatchingBrace(normalized, scan);
+                    if (closeBrace < 0)
+                        throw new Exception("[FAIL] unterminated block for function: " + signature);
+                    if (!expectType)
+                        return normalized.Substring(start, closeBrace - start + 1);
+                    scan = closeBrace + 1;
+                    expectType = false;
+                    continue;
+                }
+                if (c == '<')
+                {
+                    var angleDepth = 0;
+                    var nestedParen = 0;
+                    var nestedBracket = 0;
+                    var nestedBrace = 0;
+                    while (scan < normalized.Length)
+                    {
+                        var tc = normalized[scan];
+                        var tn = scan + 1 < normalized.Length ? normalized[scan + 1] : '\0';
+                        if (tc == '/' && tn == '/')
+                        {
+                            scan += 2;
+                            while (scan < normalized.Length && normalized[scan] != '\n') scan++;
+                            continue;
+                        }
+                        if (tc == '/' && tn == '*')
+                        {
+                            scan += 2;
+                            while (scan + 1 < normalized.Length && !(normalized[scan] == '*' && normalized[scan + 1] == '/')) scan++;
+                            scan = Math.Min(scan + 2, normalized.Length);
+                            continue;
+                        }
+                        if (tc == '\'' || tc == '"' || tc == '`')
+                        {
+                            var q = tc;
+                            scan++;
+                            while (scan < normalized.Length && normalized[scan] != q)
+                            {
+                                if (normalized[scan] == '\\' && scan + 1 < normalized.Length) scan += 2;
+                                else scan++;
+                            }
+                            if (scan < normalized.Length) scan++;
+                            continue;
+                        }
+                        if (tc == '=' && tn == '>') { scan += 2; continue; }
+                        if (tc == '(') nestedParen++;
+                        else if (tc == ')') nestedParen--;
+                        else if (tc == '[') nestedBracket++;
+                        else if (tc == ']') nestedBracket--;
+                        else if (tc == '{') nestedBrace++;
+                        else if (tc == '}') nestedBrace--;
+                        else if (nestedParen == 0 && nestedBracket == 0 && nestedBrace == 0)
+                        {
+                            if (tc == '<') angleDepth++;
+                            else if (tc == '>')
+                            {
+                                angleDepth--;
+                                scan++;
+                                if (angleDepth == 0) break;
+                                continue;
+                            }
+                        }
+                        scan++;
+                    }
+                    expectType = false;
+                    continue;
+                }
+                if (c == '(' || c == '[')
+                {
+                    var openDel = c;
+                    var closeDel = c == '(' ? ')' : ']';
+                    var delDepth = 0;
+                    while (scan < normalized.Length)
+                    {
+                        var tc = normalized[scan];
+                        var tn = scan + 1 < normalized.Length ? normalized[scan + 1] : '\0';
+                        if (tc == '/' && tn == '/')
+                        {
+                            scan += 2;
+                            while (scan < normalized.Length && normalized[scan] != '\n') scan++;
+                            continue;
+                        }
+                        if (tc == '/' && tn == '*')
+                        {
+                            scan += 2;
+                            while (scan + 1 < normalized.Length && !(normalized[scan] == '*' && normalized[scan + 1] == '/')) scan++;
+                            scan = Math.Min(scan + 2, normalized.Length);
+                            continue;
+                        }
+                        if (tc == '\'' || tc == '"' || tc == '`')
+                        {
+                            var q = tc;
+                            scan++;
+                            while (scan < normalized.Length && normalized[scan] != q)
+                            {
+                                if (normalized[scan] == '\\' && scan + 1 < normalized.Length) scan += 2;
+                                else scan++;
+                            }
+                            if (scan < normalized.Length) scan++;
+                            continue;
+                        }
+                        if (tc == openDel) delDepth++;
+                        else if (tc == closeDel)
+                        {
+                            delDepth--;
+                            scan++;
+                            if (delDepth == 0) break;
+                            continue;
+                        }
+                        scan++;
+                    }
+                    expectType = false;
+                    continue;
+                }
+                if (c == '=' && next == '>') { scan += 2; expectType = true; continue; }
+                if (c == ':' || c == '&' || c == '|' || c == '?' || c == '.') { scan++; expectType = true; continue; }
+                if (char.IsLetter(c) || c == '_' || c == '$')
+                {
+                    var idStart = scan;
+                    scan++;
+                    while (scan < normalized.Length && (char.IsLetterOrDigit(normalized[scan]) || normalized[scan] == '_' || normalized[scan] == '$'))
+                        scan++;
+                    var word = normalized.Substring(idStart, scan - idStart);
+                    expectType = word == "keyof" || word == "typeof" || word == "readonly"
+                        || word == "infer" || word == "unique" || word == "asserts"
+                        || word == "is" || word == "in" || word == "extends"
+                        || word == "new" || word == "abstract";
+                    continue;
+                }
+                scan++;
             }
 
             throw new Exception("[FAIL] missing body for function: " + signature);
