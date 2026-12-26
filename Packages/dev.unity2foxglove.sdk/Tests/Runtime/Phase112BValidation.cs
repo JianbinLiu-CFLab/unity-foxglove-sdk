@@ -195,26 +195,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(RepoFileExists(HelperPath) && RepoFileExists(EnvelopePath),
                 "112B-C1: helper and envelope source files exist");
 
-            var helper = ReadRepoText(HelperPath);
-            // Positive PublishJson check in 112B-C2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
-            Check(!helper.Contains("GetOrRegisterSchemaChannel", StringComparison.Ordinal),
-                "112B-C2: helper avoids registering schema channels for debug overlay");
-
-            foreach (var token in new[]
-            {
-                "FoxRunManifest",
-                "ManifestHasher",
-                "FoxRunSchemaInfo",
-                "ReplayController",
-                "McapReplayEngine",
-                "protobuf",
-                "ROS2",
-                "R2FU"
-            })
-            {
-                Check(!helper.Contains(token, StringComparison.OrdinalIgnoreCase),
-                    "112B-C3: helper avoids out-of-scope token: " + token);
-            }
+            // 112B-C2 positive check migrated to ManagerMcapCodecAndBoundaryContractsTests;
+            // 112B-C2 negative check and 112B-C3 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
 
             var manifestDirectory = RepoPath("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest");
             Check(Directory.Exists(manifestDirectory),
@@ -261,18 +243,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDocs()
         {
-            var en = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/07_FoxRun_Zero_Code_Publishing.md");
-            var zh = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_FoxRun自动发布.md");
-            var research = ReadRepoText("docs/research-shared-emitter-architecture.md");
-
-            foreach (var doc in new[] { en, zh, research })
-            {
-                Check(doc.Contains("debug overlay", StringComparison.OrdinalIgnoreCase)
-                      && doc.Contains("non-contract", StringComparison.OrdinalIgnoreCase)
-                      && doc.Contains("not included", StringComparison.OrdinalIgnoreCase)
-                      && doc.Contains("replay", StringComparison.OrdinalIgnoreCase),
-                    "112B-E1: docs describe debug overlay as non-contract and not a replay guard key");
-            }
+            // 112B-E1 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
         }
 
         private static bool RepoFileExists(string relativePath)

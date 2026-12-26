@@ -94,45 +94,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyAcceptanceHelper()
         {
-            var helper = ReadRepoText(AcceptanceScriptPath);
-
-            Check(!helper.Contains("\"run\", \"rviz2\"", StringComparison.Ordinal),
-                "131D-5: helper avoids bare run rviz2 invocation");
+            // 131D-5 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
             Check(RepoFileExists(RvizLauncherScriptPath),
                 "131D-5b: RViz2 launcher script exists");
         }
 
         private static void VerifyReadmeAndEvidenceTemplate()
         {
-            var sampleReadme = ReadRepoText(SampleReadmePath);
-            var evidence = ReadRepoText(EvidenceTemplatePath);
-            var pointcloudReadme = ReadRepoText(OptionalPackage + "/Samples~/RViz2 PointCloud2 Acceptance/README.md");
-
-            Check(sampleReadme.Contains("not a publisher sample by itself", StringComparison.Ordinal)
-                  && sampleReadme.Contains("Import the three publisher samples", StringComparison.Ordinal)
-                  && sampleReadme.Contains("RViz2 Standard Visualization Acceptance", StringComparison.Ordinal)
-                  && sampleReadme.Contains("RViz2 PointCloud2 Acceptance", StringComparison.Ordinal)
-                  && sampleReadme.Contains("RViz2 MarkerArray Acceptance", StringComparison.Ordinal),
-                "131E-2: sample README explains consolidated kit boundary and required publisher imports");
-            Check(sampleReadme.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal)
-                  && sampleReadme.Contains("external ROS2 For Unity", StringComparison.OrdinalIgnoreCase)
-                  && sampleReadme.Contains("python Scripts\\smoke\\ros2\\phase131_standard_visualization_acceptance.py", StringComparison.Ordinal)
-                  && sampleReadme.Contains("--ros2-root ros2-windows\\ros2_jazzy", StringComparison.Ordinal)
-                  && sampleReadme.Contains("--no-launch-rviz", StringComparison.Ordinal)
-                  && sampleReadme.Contains("timestamped RViz2 startup diagnostics", StringComparison.Ordinal)
-                  && sampleReadme.Contains("ros2-script.py", StringComparison.Ordinal)
-                  && sampleReadme.Contains("rviz2.exe", StringComparison.Ordinal),
-                "131E-3: sample README includes canonical Python helper command and Windows path rules");
-            Check(sampleReadme.Contains("single owner", StringComparison.Ordinal)
-                  && sampleReadme.Contains("map -> base_link", StringComparison.Ordinal)
-                  && sampleReadme.Contains("Publish Shared Base Tf", StringComparison.Ordinal)
-                  && pointcloudReadme.Contains("Publish Shared Base Tf", StringComparison.Ordinal),
-                "131E-5: docs include the single-TF-owner rule and PointCloud2 shared-base toggle");
-            Check(sampleReadme.Contains("This kit does not bump the package version", StringComparison.Ordinal)
-                  && sampleReadme.Contains("release tag", StringComparison.Ordinal),
-                "131E-6: docs state version/tag handling remains a separate release process");
-            Check(!evidence.Contains("SKIPPED LIVE", StringComparison.Ordinal),
-                "131E-8: evidence template avoids deprecated SKIPPED LIVE verdict");
+            // 131E-2, 131E-3, 131E-5, 131E-6, and 131E-8 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static bool RepoFileExists(string relativePath)

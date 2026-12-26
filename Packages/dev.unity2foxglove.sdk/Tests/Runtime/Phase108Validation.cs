@@ -261,24 +261,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var phase107 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs");
-
-            Check(registry.Contains("--phase108", StringComparison.Ordinal)
-                  && registry.Contains("Phase108Validation.Validate", StringComparison.Ordinal),
-                "108-D1: registry wires --phase108");
-            // Positive VerifyOptionalRuntimeBoundary check in 108-D3 and 108-D4 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
-            Check(!phase107.Contains("!RepoDirectoryExists(OptionalPackage + \"/Runtime\")", StringComparison.Ordinal),
-                "108-D3: Phase107 validation allows facade-only Runtime after Phase108");
+            // 108-D1 and 108-D3 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests;
+            // positive VerifyOptionalRuntimeBoundary check in 108-D3 and 108-D4 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 
         private static void VerifyDocsBoundary()
         {
-            var readme = ReadRepoText(OptionalPackage + "/README.md");
-            Check(readme.Contains("The facade is an API boundary only", StringComparison.Ordinal)
-                  && readme.Contains("not end-user ready for ROS2 publishing", StringComparison.OrdinalIgnoreCase)
-                  && readme.Contains("backing implementation", StringComparison.Ordinal),
-                "108-E1: optional package README documents facade-only status");
+            // 108-E1 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static void VerifyBinaryBoundary()

@@ -51,10 +51,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyFacadeBoundary()
         {
-            var factory = ReadRepoText(OptionalRuntime + "/Unity2FoxgloveRos2ContextFactory.cs");
-            Check(!factory.Contains("GameObject", StringComparison.Ordinal)
-                  && !factory.Contains("UnityEngine", StringComparison.Ordinal),
-                "109-B1: optional package factory remains host-agnostic");
+            // 109-B1 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static void VerifyManualAdapter()
@@ -64,16 +61,13 @@ namespace Unity.FoxgloveSDK.Tests
 
             var factory = ReadRepoText(FactoryPath);
             var context = ReadRepoText(ContextPath);
-            var combined = factory + "\n" + context;
 
             var factoryGuarded = AllR2fuReferencesAreGuarded(factory, out var factoryGuardError);
             var contextGuarded = AllR2fuReferencesAreGuarded(context, out var contextGuardError);
             Check(factoryGuarded && contextGuarded,
                 "109-C4: manual adapter R2FU references stay inside compile guard"
                 + FirstGuardError(factoryGuardError, contextGuardError));
-            Check(!combined.Contains("SpinOnce", StringComparison.Ordinal)
-                  && !combined.Contains("QualityOfServiceProfile", StringComparison.Ordinal),
-                "109-C8: manual adapter does not manually spin or construct QoS");
+            // 109-C8 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static void VerifySmokeComponent()
@@ -115,21 +109,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase109", StringComparison.Ordinal)
-                  && registry.Contains("Phase109Validation.Validate", StringComparison.Ordinal),
-                "109-F1: registry wires --phase109");
+            // 109-F1 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static void VerifyDocsBoundary()
         {
-            var readme = ReadRepoText(OptionalPackage + "/README.md");
-            Check(readme.Contains("External Adapter Sample", StringComparison.Ordinal)
-                  && readme.Contains("std_msgs/msg/String", StringComparison.Ordinal)
-                  && readme.Contains("not bundled", StringComparison.OrdinalIgnoreCase)
-                  && readme.Contains("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", StringComparison.Ordinal),
-                "109-G1: optional package README documents the external adapter string smoke boundary");
+            // 109-G1 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static void VerifyTrackedAssetBoundary()

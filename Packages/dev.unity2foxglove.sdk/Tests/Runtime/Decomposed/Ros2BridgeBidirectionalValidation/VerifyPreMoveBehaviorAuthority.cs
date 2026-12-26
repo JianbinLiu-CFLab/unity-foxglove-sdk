@@ -91,17 +91,7 @@ namespace Unity.FoxgloveSDK.Tests
                     && !Path.IsPathRooted((string)item["path"])),
                 "186-A8: every current Phase186 implementation has original, repository-relative provenance");
 
-            Check(
-                notices.Contains(
-                    "Unity-Technologies/ROS-TCP-Connector (reference-only review)",
-                    StringComparison.Ordinal)
-                && notices.Contains(
-                    "no implementation code or comments were copied",
-                    StringComparison.Ordinal)
-                && notices.Contains(
-                    "Tools/ros2_bridge/unity2foxglove_ros2_bridge/PROVENANCE.json",
-                    StringComparison.Ordinal),
-                "186-A8N: third-party notices preserve the reference-only clean-room boundary");
+            // 186-A8N migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
         }
 
         private static void VerifyPortableOriginProbe()
@@ -111,28 +101,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyProviderGenerationBoundary()
         {
-            var core = Read(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
-            var fanout = Read(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/FoxRunTransportContributions.cs");
-            var bridge = Read(
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun/Ros2CustomCdrEmitter.cs");
-
-            // Positive checks (186-F1/F2) migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.
-            Check(
-                !core.Contains("Ros2Bridge", StringComparison.Ordinal)
-                && !core.Contains("Ros2Cdr", StringComparison.Ordinal)
-                && !core.Contains("U2R2", StringComparison.Ordinal)
-                && !fanout.Contains("Ros2Bridge", StringComparison.Ordinal)
-                && !fanout.Contains("Ros2Cdr", StringComparison.Ordinal)
-                && !fanout.Contains("U2R2", StringComparison.Ordinal),
-                "186-F1: core generation owns neutral fanout/origin and no Bridge, CDR, or U2R2 branch");
-
-            Check(
-                !bridge.Contains(
-                    "System.Reflection",
-                    StringComparison.Ordinal),
-                "186-F2: Bridge generation owns direct standard/custom CDR input with no reflection fallback");
+            // 186-F1 and 186-F2 migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and RuntimeBridgeFoxRunServicesAndDocsContractsTests.
         }
 
         private static void VerifyGeneratedStandardCdrBehavior()
