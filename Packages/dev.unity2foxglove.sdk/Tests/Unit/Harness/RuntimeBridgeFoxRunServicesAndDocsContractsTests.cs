@@ -24,15 +24,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class RuntimeBridgeFoxRunServicesAndDocsContractsTests
     {
-        private static readonly string[][] B2BrProfiles = new[]
-        {
-            Array.Empty<string>(),
-            new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER" },
-            new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER" },
-            new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-            new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-        };
-
         /// <summary>
         /// Verifies Phase186 third-party clean-room notice and core/Bridge provider generation boundaries.
         /// </summary>
@@ -264,6 +255,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var item in expected)
             {
                 var entry = PhaseRegistryReflectionContract.RequireFlagEntry(entries, item.Item1);
+                Assert.Equal("Ci", entry.Kind);
                 Assert.Equal(item.Item2, entry.TargetMethodExpression);
             }
         }
@@ -300,10 +292,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var roots = new List<CompilationUnitSyntax>();
             foreach (var file in files)
-            {
-                foreach (var profile in B2BrProfiles)
-                    roots.Add(RoslynNegativeContractAssert.ParseRepositoryFile(file, profile));
-            }
+                roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file));
             return roots;
         }
 
