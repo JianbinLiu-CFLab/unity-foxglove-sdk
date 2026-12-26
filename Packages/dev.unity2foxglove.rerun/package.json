@@ -6,7 +6,8 @@
   "description": "Unity native SDK for Rerun - log Unity runtime data to .rrd files and Rerun Viewer without external bridge processes.",
   "unity": "6000.0",
   "dependencies": {
-    "com.unity.collections": "2.5.7"
+    "com.unity.collections": "2.5.7",
+    "com.unity.modules.physics": "1.0.0"
   },
   "unity2foxgloveConflicts": ["dev.unity2foxglove.sdk"],
   "keywords": ["rerun", "visualization", "robotics", "debugging", "rrd"],

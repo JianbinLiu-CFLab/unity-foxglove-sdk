@@ -10,12 +10,16 @@ Runtime/
   Encoding/     ManagedRerunEncoder, RerunArrowIpcEncoder, RerunProtobufEncoding,
                 RerunTuidGenerator, EncodedRerunMessage
   IO/Rrd/       RrdWriter, RrdRerunBackend
+    Reading/    RrdStreamingReader, RrdIndexedReader
+    Query/      RrdDataLoader: contents, latest values, time ranges
+    Replay/     RrdReplayPlayer: clock and values of a replay
   Transport/    RerunViewerLauncher
   Transport/Grpc/  RerunGrpcClient, RerunGrpcEndpoint, RerunGrpcViewerProbe,
                 RerunGrpcHttpHandler, Protos/
   Components/   RerunManager, RerunCoordinateConverter,
                 RerunPublisherBase, RerunTransformPublisher,
                 RerunScalarPublisher, RerunTextLogPublisher
+    Replay/     RerunReplayTargets, RerunReplayScene, RerunReplayBoxes
   Utilities/    Utility helpers shared by runtime components
   Plugins/      Apache.Arrow.dll, Google.Protobuf.dll, Grpc.Net.Client.dll, ...
 Editor/
@@ -31,6 +35,11 @@ RerunOutputSession
   -> ManagedRerunEncoder -> EncodedRerunMessage
   +-- file queue -> background thread -> RrdRerunBackend -> RrdWriter -> .rrd file
   +-- live queue -> RerunGrpcClient -> Rerun Viewer (gRPC)
+
+.rrd file
+  -> RrdDataLoader, in the background
+RrdReplayPlayer
+  -> RerunManager.LateUpdate -> RerunReplayScene -> objects of the scene
 ```
 
 ## Key Design Decisions
@@ -40,6 +49,7 @@ RerunOutputSession
 - **Shared `EncodedRerunMessage`** - both file and live backends consume the same message type
 - **Independent outputs** - each output has its own queue and thread; a failure of one never stops the other
 - **No waiting on the main thread** - files, Viewers and connections are opened in the background
+- **Replay without a session** - a `RerunManager` records or replays, never both, so replayed motion is not recorded again
 - **Publisher components** - Inspector-driven, no-code recording on top of Manager API
 
 ## Rerun Type Coverage

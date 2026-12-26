@@ -41,9 +41,11 @@ class ValidateRerunPackageTests(unittest.TestCase):
     def test_manifest_dependency_drift_is_rejected(self) -> None:
         """The package cannot depend on the Foxglove SDK again."""
         validator = load_validator()
+        tested = {"com.unity.collections": "2.5.7", "com.unity.modules.physics": "1.0.0"}
         for dependencies, accepted in (
-            ({"com.unity.collections": "2.5.7"}, True),
-            ({"com.unity.collections": "2.5.7", "dev.unity2foxglove.sdk": "1.0.0"}, False),
+            (tested, True),
+            ({**tested, "dev.unity2foxglove.sdk": "1.0.0"}, False),
+            ({"com.unity.collections": "2.5.7"}, False),
             ({}, False),
         ):
             with self.subTest(dependencies=dependencies):

@@ -8,6 +8,7 @@ using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Transport;
 using Unity.RerunSDK.Transport.Grpc;
 using Unity.RerunSDK.Unity;
@@ -44,7 +45,7 @@ namespace Unity.RerunSDK.Editor
         /// Requests repainting while status values are changing.
         /// </summary>
         public override bool RequiresConstantRepaint()
-            => Application.isPlaying || IsOpeningViewer || _openingShown;
+            => Application.isPlaying || IsOpeningViewer || _openingShown || _checking != null;
 
         /// <summary>
         /// Draws the custom Unity Inspector for the selected component.
@@ -67,6 +68,7 @@ namespace Unity.RerunSDK.Editor
         {
             _status = RerunManagerStatus.From(manager, serializedObject);
             _openingShown = IsOpeningViewer;
+            ReadReplay(manager);
             _note = _status.CanOpenViewer ? ViewerAnswer(manager) : _status.ViewerHint;
         }
 
@@ -78,6 +80,8 @@ namespace Unity.RerunSDK.Editor
                 EditorGUILayout.LabelField("Status Summary", EditorStyles.boldLabel);
                 EditorGUILayout.LabelField("RRD Recording", status.Recording);
                 EditorGUILayout.LabelField("Live", status.Live);
+                if (status.Replay != RerunReplayState.Off)
+                    EditorGUILayout.LabelField("Replay", status.Replay.ToString());
                 if (status.File.Length > 0)
                     EditorGUILayout.LabelField(
                         new GUIContent("File"), new GUIContent(status.FileName, status.File));
@@ -100,13 +104,8 @@ namespace Unity.RerunSDK.Editor
                             OpenFolder(status);
                     }
                 }
-                if (Application.isPlaying && GUILayout.Button(manager.IsRecording ? "Stop" : "Start"))
-                {
-                    if (manager.IsRecording)
-                        manager.StopRecording();
-                    else
-                        manager.StartRecording();
-                }
+                if (Application.isPlaying)
+                    DrawRunButtons(manager);
                 if (_note.Length > 0)
                     EditorGUILayout.LabelField(_note, EditorStyles.wordWrappedMiniLabel);
             }

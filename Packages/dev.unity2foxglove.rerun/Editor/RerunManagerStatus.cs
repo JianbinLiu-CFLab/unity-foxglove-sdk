@@ -21,10 +21,12 @@ namespace Unity.RerunSDK.Editor
     internal readonly struct RerunManagerStatus
     {
         private RerunManagerStatus(
-            string recording, string live, string file, string problem, string viewerHint, string folder)
+            string recording, string live, RerunReplayState replay, string file, string problem, string viewerHint,
+            string folder)
         {
             Recording = recording;
             Live = live;
+            Replay = replay;
             File = file;
             Problem = problem;
             ViewerHint = viewerHint;
@@ -37,6 +39,8 @@ namespace Unity.RerunSDK.Editor
 
         /// <summary>Off, or the state of the live connection.</summary>
         internal string Live { get; }
+
+        internal RerunReplayState Replay { get; }
 
         /// <summary>The current or last recording, or an empty string.</summary>
         internal string File { get; }
@@ -67,8 +71,10 @@ namespace Unity.RerunSDK.Editor
                 live.LiveState == RerunLiveState.Disabled
                     ? "Off"
                     : ObjectNames.NicifyVariableName(live.LiveState.ToString()),
+                manager.ReplayState,
                 file,
-                manager.LastError.Length > 0 ? manager.LastError : missingPackage,
+                manager.ReplayError.Length > 0 ? manager.ReplayError
+                    : manager.LastError.Length > 0 ? manager.LastError : missingPackage,
                 viewerHint,
                 FolderFor(settings, mode, file));
         }

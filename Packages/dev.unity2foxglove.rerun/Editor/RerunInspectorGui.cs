@@ -101,7 +101,7 @@ namespace Unity.RerunSDK.Editor
             for (var i = 0; i < diagnostics.Count; i++)
             {
                 var diagnostic = diagnostics[i];
-                EditorGUILayout.HelpBox(diagnostic.Message, ToMessageType(diagnostic.Severity));
+                DrawMessage(diagnostic);
                 if (!diagnostic.HasRepair)
                     continue;
 
@@ -115,6 +115,14 @@ namespace Unity.RerunSDK.Editor
                 }
             }
         }
+
+        internal static void DrawMessages(IReadOnlyList<RerunInspectorDiagnostic> messages)
+        {
+            foreach (var message in messages) DrawMessage(message);
+        }
+
+        private static void DrawMessage(RerunInspectorDiagnostic message)
+            => EditorGUILayout.HelpBox(message.Message, ToMessageType(message.Severity));
 
         private static MessageType ToMessageType(RerunInspectorDiagnosticSeverity severity)
         {

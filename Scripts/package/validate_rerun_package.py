@@ -60,9 +60,10 @@ def _check_manifest_samples(results: list[tuple[str, bool, str]], manifest: dict
 
 
 def _check_dependencies(results: list[tuple[str, bool, str]], manifest: dict) -> None:
-    """Ensure the package depends only on the tested Unity package."""
+    """Ensure the package depends only on the tested Unity package and on the physics module, which a replay pauses."""
     actual = manifest.get("dependencies")
-    results.append(_result("dependency pins", actual == {"com.unity.collections": "2.5.7"}, repr(actual)))
+    expected = {"com.unity.collections": "2.5.7", "com.unity.modules.physics": "1.0.0"}
+    results.append(_result("dependency pins", actual == expected, repr(actual)))
 
 
 def _check_exclusivity(results: list[tuple[str, bool, str]], manifest: dict) -> None:

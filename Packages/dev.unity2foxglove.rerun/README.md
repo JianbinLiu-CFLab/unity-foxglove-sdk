@@ -81,6 +81,7 @@ after stopping for actual writes, drops and faults.
 
 - Rerun `.rrd` file recording with footer/manifests verified by `rerun rrd verify`
 - Optional LZ4 compression for file-recorded Arrow payloads through `RerunManager.RecordingCompression`
+- [Replay](Documentation~/en/13_Replay.md) of recorded poses and boxes in the Unity scene
 - Live Rerun Viewer output through gRPC
 - Read-only live transport health snapshot in `RerunManager` and the Inspector
 - TextLog, Scalar, Transform3D, EncodedImage, Pinhole, Boxes3D, LineStrips3D, and Points3D publishing

@@ -52,11 +52,12 @@ namespace Unity.RerunSDK.IO.Rrd
 
         /// <summary>
         /// Finds the latest value of every column up to and including the time, as the Rerun Viewer shows it: static values hide
-        /// all others and cleared values are left out. Sorted by entity and column.
+        /// all others and cleared values are left out, unless they are requested. Then the newest recursive Clear is returned too, if
+        /// another Clear came after it. Sorted by entity and column.
         /// </summary>
         internal RrdQuery<RrdValue> ReadLatest(long time, string? timeline = null,
-            IReadOnlyCollection<string>? entities = null, IReadOnlyCollection<string>? columns = null)
-            => new RrdQuery<RrdValue>(new RrdLatestSearch(this, time, TimelineOf(timeline), columns).Steps(PathsOf(entities)));
+            IReadOnlyCollection<string>? entities = null, IReadOnlyCollection<string>? columns = null, bool withCleared = false)
+            => new RrdQuery<RrdValue>(new RrdLatestSearch(this, time, TimelineOf(timeline), columns, withCleared).Steps(PathsOf(entities)));
 
         /// <summary>
         /// Finds the rows from the first to the last time, both included, sorted by time and row ID. Rows that clear an entity
@@ -96,6 +97,13 @@ namespace Unity.RerunSDK.IO.Rrd
         private IEnumerable<string> PathsOf(IReadOnlyCollection<string>? entities)
             => entities == null ? Overview.Entities.Select(entity => entity.Path)
                 : entities.Select(RrdMessageReader.PathOf).Distinct().OrderBy(path => path, StringComparer.Ordinal).ToList();
+
+        /// <summary>Returns null if the recording has only static data. Throws if it has other timelines.</summary>
+        internal RrdTimeRange? TimesOn(string? timeline = null)
+        {
+            var name = TimelineOf(timeline);
+            return Overview.Timelines.Where(range => range.Timeline == name).Select(range => (RrdTimeRange?)range).FirstOrDefault();
+        }
 
         private string TimelineOf(string? timeline)
         {

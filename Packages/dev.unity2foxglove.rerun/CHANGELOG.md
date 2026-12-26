@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - `Default Publish Rate Hz` on `RerunManager` and `Publish Rate Source` on
   publishers. Publishers added in the Editor follow the Manager. Publishers a script
   adds at runtime use their own rate until `PublishRateSource` is `UseManagerDefault`.
+- Replay of `.rrd` files in Unity: `Enable Replay` on `RerunManager`, or `StartReplay()` from a
+  script, moves the objects of the scene the way they were recorded, with play, pause, seek, speed
+  and loop. Nothing is recorded or sent meanwhile, and stopping puts all objects back.
 - `Reconnect` on `RerunManager`, `LastError` and `GetRecordingDiagnostics()`.
 - The `RerunManager` Inspector is grouped like the `FoxgloveManager` Inspector. It starts
   with the state of the recording and explains problems. **Open Rerun Viewer** and
@@ -69,6 +72,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   unchanged, so scenes keep their components.
 - The package depends on `com.unity.collections` 2.5.7. Unity installs it
   automatically. Without it a new project had no `System.Runtime.CompilerServices.Unsafe`.
+  It also needs the built-in module `com.unity.modules.physics`, because a replay pauses physics.
 - Compilation stops with an explanation when the Foxglove SDK
   (`dev.unity2foxglove.sdk`) is installed in the same project.
 - Live gRPC output is encoded from uncompressed Arrow messages even when `.rrd` file recording uses LZ4.

@@ -22,12 +22,13 @@ namespace Unity.RerunSDK.IO.Rrd
     /// </summary>
     internal sealed class RrdLatestSearch
     {
-        private const string ClearColumn = "Clear:is_recursive";
+        internal const string ClearColumn = "Clear:is_recursive";
 
         private readonly RrdDataLoader _loader;
         private readonly long _time;
         private readonly string _timeline;
         private readonly IReadOnlyCollection<string>? _columns;
+        private readonly bool _withCleared;
 
         /// <summary>Chunks of the current entity, because its columns often are in the same chunk.</summary>
         private readonly Dictionary<long, RrdChunk> _chunks = new Dictionary<long, RrdChunk>();
@@ -35,12 +36,13 @@ namespace Unity.RerunSDK.IO.Rrd
         private readonly Dictionary<(string Entity, bool OnlyRecursive), RrdRowAge?> _clears = new Dictionary<(string, bool), RrdRowAge?>();
         private RrdValue? _found;
 
-        internal RrdLatestSearch(RrdDataLoader loader, long time, string timeline, IReadOnlyCollection<string>? columns)
+        internal RrdLatestSearch(RrdDataLoader loader, long time, string timeline, IReadOnlyCollection<string>? columns, bool withCleared)
         {
             _loader = loader;
             _time = time;
             _timeline = timeline;
             _columns = columns;
+            _withCleared = withCleared;
         }
 
         internal IEnumerable<RrdQueryStep<RrdValue>> Steps(IEnumerable<string> entities)
@@ -49,7 +51,7 @@ namespace Unity.RerunSDK.IO.Rrd
             {
                 ForgetChunks();
                 RrdRowAge? clear = null;
-                for (var path = entity; path != null; path = ParentOf(path))
+                for (var path = _withCleared ? null : entity; path != null; path = ParentOf(path))
                 {
                     var key = (path, path != entity);
                     if (!_clears.ContainsKey(key))
@@ -65,8 +67,11 @@ namespace Unity.RerunSDK.IO.Rrd
                 foreach (var name in _loader.ColumnNamesOf(entity).Where(name => _columns == null || _columns.Contains(name)))
                 {
                     foreach (var bytes in Find(entity, name)) yield return RrdQueryStep<RrdValue>.Read(bytes);
-                    if (_found != null && (name == ClearColumn || clear == null || _found.Age.CompareTo(clear.Value) > 0))
-                        yield return RrdQueryStep<RrdValue>.Found(_found, RrdValues.BytesOf(_found.Column, _found.Row));
+                    if (_found == null || (name != ClearColumn && clear != null && _found.Age.CompareTo(clear.Value) <= 0)) continue;
+                    yield return RrdQueryStep<RrdValue>.Found(_found, RrdValues.BytesOf(_found.Column, _found.Row));
+                    if (!_withCleared || name != ClearColumn || IsRecursive(_found.Items)) continue;
+                    foreach (var bytes in Find(entity, name, onlyRecursiveClears: true)) yield return RrdQueryStep<RrdValue>.Read(bytes);
+                    if (_found != null) yield return RrdQueryStep<RrdValue>.Found(_found, RrdValues.BytesOf(_found.Column, _found.Row));
                 }
             }
         }
@@ -132,14 +137,14 @@ namespace Unity.RerunSDK.IO.Rrd
                 var age = new RrdRowAge(chunk.IsStatic, times == null ? 0 : times[row], chunk.RowIds[row]);
                 if (_found != null && age.CompareTo(_found.Age) <= 0) continue;
                 var value = new RrdValue(chunk.EntityPath, column, row, age);
-                if (!onlyRecursiveClears || IsRecursive(value)) _found = value;
+                if (!onlyRecursiveClears || IsRecursive(value.Items)) _found = value;
             }
         }
 
-        private static bool IsRecursive(RrdValue clear)
-            => clear.Items is BooleanArray flags && flags.Length > 0 && flags.GetValue(0) == true;
+        internal static bool IsRecursive(IArrowArray clear)
+            => clear is BooleanArray flags && flags.Length > 0 && flags.GetValue(0) == true;
 
         /// <summary>Returns the path above, or null for the root.</summary>
-        private static string? ParentOf(string path) => path == "/" ? null : "/" + RerunEntityPath.ParentOf(path.Substring(1));
+        internal static string? ParentOf(string path) => path == "/" ? null : "/" + RerunEntityPath.ParentOf(path.Substring(1));
     }
 }

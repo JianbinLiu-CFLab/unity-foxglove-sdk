@@ -213,9 +213,6 @@ namespace Unity.RerunSDK.Unity
             return found;
         }
 
-        /// <summary>The object whose pose this component writes to its entity path, or null.</summary>
-        internal virtual Transform PosedObject => null;
-
         internal bool PublishesAutomatically => IsPublishing;
 
         /// <summary>Returns null if the object has a name that gives no path. Such a component cannot publish.</summary>
@@ -239,6 +236,9 @@ namespace Unity.RerunSDK.Unity
             return FindObjectOfType<RerunManager>();
 #endif
         }
+
+        /// <summary>The object whose pose this component writes to its entity path, or null.</summary>
+        internal virtual Transform PosedObject => null;
 
         internal virtual string DefaultEntityPathOnEnable => null;
 

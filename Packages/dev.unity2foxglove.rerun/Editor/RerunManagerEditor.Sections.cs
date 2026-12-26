@@ -20,12 +20,14 @@ namespace Unity.RerunSDK.Editor
         private const string OutputSection = "Output & Security";
         private const string LimitsSection = "Connection Limits";
         private const string PublishSection = "Publish Data";
-        private const string RecordingSection = "RRD Recording";
+        private const string RecordingSection = "RRD Record & Replay";
+        private const string ReplaySection = "Replay";
         private const string ControlSection = "Control";
         private const string DiagnosticsSection = "Diagnostics";
 
         /// <summary>
-        /// Every setting of the Manager and the section it is drawn in. Connection Limits is part of Output &amp; Security.
+        /// Every setting of the Manager and the section it is drawn in. Connection Limits is part of Output &amp; Security,
+        /// and Replay is part of RRD Record &amp; Replay.
         /// </summary>
         internal static readonly IReadOnlyList<(string Title, string[] Fields)> Sections = new[]
         {
@@ -41,7 +43,11 @@ namespace Unity.RerunSDK.Editor
                 "_maxLiveQueueBytes", "_maxLiveSingleMessageBytes"
             }),
             (PublishSection, new[] { "_defaultPublishRateHz", "_runInBackground", "_writeViewCoordinates" }),
-            (RecordingSection, new[] { "_recordingPrefix", "_recordingDirectory", "_recordingCompression" })
+            (RecordingSection, new[] { "_recordingPrefix", "_recordingDirectory", "_recordingCompression" }),
+            (ReplaySection, new[]
+            {
+                "_enableReplay", "_replayFilePath", "_replayAutoPlay", "_replaySpeed", "_replayLoop", "_replayTargets"
+            })
         };
 
         /// <summary>
@@ -52,7 +58,8 @@ namespace Unity.RerunSDK.Editor
             if (field.StartsWith("_recording", StringComparison.Ordinal))
                 return mode != RerunOutputMode.LiveOnly;
             var alwaysShown = field == "_applicationId" || field == "_outputMode" || field == "_recordOnStart"
-                || Array.IndexOf(FieldsOf(PublishSection), field) >= 0;
+                || Array.IndexOf(FieldsOf(PublishSection), field) >= 0
+                || Array.IndexOf(FieldsOf(ReplaySection), field) >= 0;
             return alwaysShown || mode != RerunOutputMode.FileOnly;
         }
 
@@ -91,6 +98,10 @@ namespace Unity.RerunSDK.Editor
                 if (mode == RerunOutputMode.LiveOnly)
                     EditorGUILayout.HelpBox("Output Mode is Live Only. No file is written.", MessageType.Info);
                 DrawFields(RecordingSection, mode);
+                EditorGUILayout.Space();
+                EditorGUILayout.LabelField(ReplaySection, EditorStyles.boldLabel);
+                DrawFields(ReplaySection, mode);
+                DrawReplayFileButtons(manager);
             }
             if (Foldout(ControlSection, EditorStyles.foldoutHeader))
             {
@@ -122,7 +133,7 @@ namespace Unity.RerunSDK.Editor
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     EditorGUILayout.PropertyField(serializedObject.FindProperty(field));
-                    if (field == "_recordingDirectory" || field == "_viewerExecutablePath")
+                    if (field == "_recordingDirectory" || field == "_viewerExecutablePath" || field == "_replayFilePath")
                         DrawPicker(field);
                 }
             }
@@ -134,11 +145,13 @@ namespace Unity.RerunSDK.Editor
                 return;
             var picked = field == "_recordingDirectory"
                 ? EditorUtility.OpenFolderPanel("Select Recording Directory", ProjectRoot, "")
+                : field == "_replayFilePath"
+                ? EditorUtility.OpenFilePanel("Select Recording", _status.Folder, "rrd")
                 : EditorUtility.OpenFilePanel(
                     "Select Rerun Executable", "", Application.platform == RuntimePlatform.WindowsEditor ? "exe" : "");
             if (!string.IsNullOrEmpty(picked))
                 serializedObject.FindProperty(field).stringValue =
-                    field == "_recordingDirectory" ? RelativeToProject(picked) : picked;
+                    field == "_viewerExecutablePath" ? picked : RelativeToProject(picked);
             serializedObject.ApplyModifiedProperties();
             GUIUtility.ExitGUI();
         }

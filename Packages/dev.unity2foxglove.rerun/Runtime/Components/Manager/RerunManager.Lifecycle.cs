@@ -18,15 +18,14 @@ namespace Unity.RerunSDK.Unity
 
         private void OnEnable()
         {
-            if (_startedOnce && _recordOnStart)
-                StartRecording();
+            if (_startedOnce)
+                StartAutomatically();
         }
 
         private void Start()
         {
             _startedOnce = true;
-            if (_recordOnStart)
-                StartRecording();
+            StartAutomatically();
         }
 
         private void Update()
@@ -38,11 +37,13 @@ namespace Unity.RerunSDK.Unity
 
         private void OnDisable()
         {
+            StopReplay();
             StopRecording();
         }
 
         private void OnDestroy()
         {
+            StopReplay();
             StopRecording();
         }
     }

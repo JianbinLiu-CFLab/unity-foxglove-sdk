@@ -32,7 +32,6 @@ namespace Unity.RerunSDK.Unity
         private int _lastPoseCount;
 
         internal override long SkippedCount => _rows.Skipped;
-
         public Transform Target
         {
             get => _target;

@@ -42,11 +42,18 @@ namespace Unity.RerunSDK.Unity
         public RerunOutputDiagnostics GetRecordingDiagnostics() => _session?.Diagnostics ?? default;
 
         /// <summary>
-        /// Starts file and live output. Opening the file and starting the Viewer happen in the background.
+        /// Starts file and live output. Opening the file and starting the Viewer happen in the background. Does nothing
+        /// during a replay.
         /// </summary>
         public void StartRecording()
         {
             if (IsRecording) return;
+            if (IsReplaying)
+            {
+                Debug.LogWarning("[Rerun] Nothing is recorded during a replay. Stop the replay first.");
+                return;
+            }
+            _replayError = "";
             StopRecording();
 
             _session = null;

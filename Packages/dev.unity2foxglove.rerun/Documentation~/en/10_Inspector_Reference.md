@@ -28,11 +28,14 @@ The Inspector starts with the state of the recording. The settings follow in sec
 | --- | --- |
 | RRD Recording | State of the `.rrd` file: `Off`, `Recording`, `Stopped` or `Failed`. It is `Off` when `Output Mode` is `LiveOnly`. |
 | Live | `Off`, or the state of the connection, for example `Launching Viewer` or `Connected`. |
+| Replay | `Opening`, `Paused`, `Playing` or `Failed`. Shown only while there is a replay. |
 | File | The current or last `.rrd` file. Point at it to see the full path. |
 | Error box | What went wrong and what to do about it. Shown only when there is a problem. |
 | Open Rerun Viewer | Opens the Viewer on this computer, or finds the one that is already open. It also works with Auto Launch Viewer off. When it is disabled, the reason is shown below the buttons. |
 | Open Folder | Shows the last recording in the file manager, or opens the recording folder. Disabled while the folder does not exist. |
-| Start / Stop | Starts or stops recording. Play Mode only. |
+| Start Recording / Stop Recording | Starts or stops recording. Play Mode only. |
+| Start Replay | Opens Replay File Path. Play Mode only, and not during a recording. |
+| Time, Play / Pause, Stop Replay | Replace the buttons above during a replay. |
 
 ### Output & Security
 
@@ -68,13 +71,26 @@ The Inspector starts with the state of the recording. The settings follow in sec
 | Run In Background | Keeps Unity updating while another app has focus. | Recommended when using Rerun Viewer or the sidecar panel. |
 | Write View Coordinates | Writes the world coordinate convention at recording start. | Keep enabled unless you intentionally manage coordinates yourself. |
 
-### RRD Recording
+### RRD Record & Replay
 
 | Field | Meaning | Notes |
 | --- | --- | --- |
 | Recording Prefix | Start of the file name. | The UTC start time is added, for example `unity_recording_20261225_143000_1234567Z.rrd`. If that file already exists, a number is added. |
 | Recording Directory | Folder for `.rrd` files. | Empty means `Recordings` in the Unity project. Relative folders start at the project; `{PERSISTENT}` and `{TIMESTAMP}` are replaced. |
 | Recording Compression | Compression for file recording. | Applies to `.rrd` Arrow payloads only; live gRPC remains uncompressed. |
+
+**Replay**, inside this section. See [Replay a recording in Unity](13_Replay.md).
+
+| Field | Meaning | Notes |
+| --- | --- | --- |
+| Enable Replay | Replays a recording when the component starts. | Nothing is recorded or sent then, also with Record On Start. |
+| Replay File Path | The `.rrd` file. | Relative paths start at the Unity project; `{PERSISTENT}` is replaced. **Use Latest** selects the newest file of the recording folder. |
+| Replay Auto Play | Plays as soon as the file is open. | When off, the replay waits at the start. |
+| Replay Speed | `1` is the recorded speed. | Can be changed during a replay. |
+| Replay Loop | Starts again at the end. | Can be changed during a replay. |
+| Replay Targets | Objects for entity paths. | Only needed for paths that no publisher and no object name gives. |
+
+**Check File** opens the recording in the background and shows its length, poses without an object in the open scenes, and missing or damaged parts.
 
 ### Control
 
@@ -84,7 +100,7 @@ In Play Mode: the address and command count of the control page, and **Open Auth
 
 In Play Mode: queued, written and dropped messages of the `.rrd` file; queued, sent and dropped messages, reconnects and write timeouts of the live connection; and the last error of each output.
 
-Edit Mode Preflight checks include blank Application Id, a recording folder inside the package, a recording prefix that cannot be a file name, invalid live endpoint, non-loopback plaintext `rerun+http://` rejection risk, invalid TLS certificate SHA-256 pin format or non-HTTPS pin mismatch, invalid Viewer executable path, invalid live numeric/byte/timeout settings, and Run In Background being disabled for live or sidecar workflows.
+Edit Mode Preflight checks include blank Application Id, a recording folder inside the package, a recording prefix that cannot be a file name, invalid live endpoint, non-loopback plaintext `rerun+http://` rejection risk, invalid TLS certificate SHA-256 pin format or non-HTTPS pin mismatch, invalid Viewer executable path, invalid live numeric/byte/timeout settings, a missing replay file, and Run In Background being disabled for live or sidecar workflows.
 
 ## Shared Publisher Fields
 

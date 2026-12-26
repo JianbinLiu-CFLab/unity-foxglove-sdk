@@ -19,6 +19,7 @@ English documentation is the canonical documentation for this package line. Chin
 ## Recording, Live Output, and Builds
 
 - [Output modes and live troubleshooting](en/03_Output_Modes_and_Live_Troubleshooting.md): choose FileOnly, LiveOnly, or FileAndLive and diagnose live gRPC setup.
+- [Replay a recording in Unity](en/13_Replay.md): move the objects of a scene the way a `.rrd` file recorded them.
 - [RRD compression](en/08_RRD_Compression.md): understand file-recording compression and LZ4 evidence.
 - [IL2CPP build guide](en/05_IL2CPP_Build_Guide.md): build and verify standalone Players.
 

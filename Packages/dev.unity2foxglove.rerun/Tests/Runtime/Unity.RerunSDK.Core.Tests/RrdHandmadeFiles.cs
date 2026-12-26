@@ -89,6 +89,24 @@ internal static class RrdHandmadeFiles
         return lists.Build();
     }
 
+    /// <summary>Every row has any number of vectors, written one after the other.</summary>
+    internal static IArrowArray Vectors(int size, params float[]?[] rows)
+    {
+        var lists = new ListArray.Builder(new FixedSizeListType(FloatType.Default, size));
+        foreach (var row in rows)
+        {
+            if (row == null)
+            {
+                lists.AppendNull();
+                continue;
+            }
+            var vectors = (FixedSizeListArray.Builder)lists.Append().ValueBuilder;
+            for (var i = 0; i < row.Length; i += size)
+                ((FloatArray.Builder)vectors.Append().ValueBuilder).Append(row.AsSpan(i, size));
+        }
+        return lists.Build();
+    }
+
     internal static IArrowArray Flags(params bool?[] rows)
     {
         var lists = new ListArray.Builder(BooleanType.Default);
