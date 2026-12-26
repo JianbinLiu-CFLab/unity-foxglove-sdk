@@ -34,13 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyLidarCrossingsUseFixedArray()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs");
-
-            // 164-35C-1 migrated to SensorCameraAndDemoSceneAssetContractsTests.
-            Check(!source.Contains("List<int> _scanCrossings", StringComparison.Ordinal)
-                  && !source.Contains("_scanCrossings.Add(", StringComparison.Ordinal)
-                  && !source.Contains("crossed more revolutions than the fixed crossing buffer supports", StringComparison.Ordinal),
-                "164-35C-2: LiDAR scheduler does not use List add/clear or fixed crossing-cap throws on the hot path");
+            // 164-35C-1..2 migrated to SensorCameraAndDemoSceneAssetContractsTests and RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyPointCloudSmokeKeepsFreshFramesForPendingSlotSafety()
@@ -60,9 +54,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-35\"", StringComparison.Ordinal), "164-35G-1: validation registry exposes Phase164-35");
-            // 164-35G-2 migrated to SensorCameraAndDemoSceneAssetContractsTests.
+            // 164-35G-1..2 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests and SensorCameraAndDemoSceneAssetContractsTests.
         }
 
         private static string Read(string relativePath)

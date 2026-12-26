@@ -26,29 +26,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayEngineSnapshotAndHistoryReuse()
         {
-            var engine = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var snapshot = PhaseValidationSourceHelpers.SourceMethod(engine, "public List<McapMessage> Snapshot");
-            var history = PhaseValidationSourceHelpers.SourceMethod(engine, "public List<McapMessage> History( ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result, int maxMessages, ISet<ushort> channelFilter)");
-
-            // Positive 164-8A-1 and 164-8A-2 checks migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.ReplayReuseAndCursorEndpointAllocationContractsHold.
-            Check(!snapshot.Contains("new Dictionary<ushort, McapMessage>", StringComparison.Ordinal),
-                "164-8A-1: replay snapshots reuse the latest-by-channel dictionary");
-            Check(!history.Contains("result.Insert(", StringComparison.Ordinal),
-                "164-8A-2: capped replay history sorts once and trims without per-message Insert");
+            // 164-8A-1..2 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyCursorEndpointHotPostPathAvoidsTransientBuffers()
         {
-            var endpoint = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var readBody = PhaseValidationSourceHelpers.SourceMethod(endpoint, "private string ReadBody");
-
-            // 164-8B-1 and positive 164-8B-2/164-8B-3 checks migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.ReplayReuseAndCursorEndpointAllocationContractsHold.
-            Check(!endpoint.Contains("private byte[] _readBodyBuffer", StringComparison.Ordinal)
-                  && !readBody.Contains("new MemoryStream()", StringComparison.Ordinal)
-                  && !readBody.Contains("memory.ToArray()", StringComparison.Ordinal),
-                "164-8B-2: cursor request bodies rent a per-request buffer without MemoryStream.ToArray");
-            Check(!endpoint.Contains("private void TryWrite(HttpListenerContext context, int statusCode, byte[] bytes)\r\n", StringComparison.Ordinal),
-                "164-8B-3: cursor response writer sends pre-encoded bytes through the explicit CORS path");
+            // 164-8B-1..3 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyUnsafeTimeFrameBufferReuseIsNotIntroduced()
@@ -66,9 +49,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistry()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-8\"", StringComparison.Ordinal), "164-8D-1: validation registry exposes Phase164-8");
-            // 164-8D-2 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.ReplayReuseAndCursorEndpointAllocationContractsHold.
+            // 164-8D-1..2 migrated to RuntimePhase16449To1648SchemaSessionAndTransportContractsTests and DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.
         }
 
         private static string ReadRepoText(string relativePath)

@@ -35,22 +35,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PublisherComponentUsesExistingPublisherArchitecture(CheckCounter checks)
         {
-            var source = ReadRepoText(PublisherPath, checks);
-
-            // 145A-1..4 and 145A-6 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.SystemInfoPublisherAndSchemaContractsHold.
-            checks.Check(!source.Contains("SupportsRos2Encoding", StringComparison.Ordinal)
-                  && !source.Contains("Ros2", StringComparison.Ordinal)
-                  && !source.Contains("ROS2", StringComparison.Ordinal),
-                "145A-5: publisher carries no ROS-specific capability or authority");
+            // 145A-1..6 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests and RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
         }
 
         private static void PublisherAdvertisesStructuredJsonTelemetry(CheckCounter checks)
         {
-            var source = ReadRepoText(PublisherPath, checks);
-
-            // 145B-1 and field checks migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.SystemInfoPublisherAndSchemaContractsHold.
-            checks.Check(!source.Contains("foxglove.Log", StringComparison.Ordinal),
-                "145B-2: publisher does not misuse foxglove.Log for structured metrics");
+            // 145B-1..2 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests and RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
         }
 
         private static void PublisherClampsMinimumInterval(CheckCounter checks)
@@ -65,10 +55,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ValidationRegistryWiresPhase145(CheckCounter checks)
         {
-            var source = ReadRepoText(RegistryPath, checks);
-
-            checks.Check(source.Contains("Ci(\"--phase145\", \"Phase 145: validation for the structured System Info publisher\", SystemInfoPublisherValidation.Validate", StringComparison.Ordinal),
-                "145E-1: validation registry wires --phase145 to SystemInfoPublisherValidation");
+            // 145E-1 migrated to RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
         }
 
         private static string ReadRepoText(string relativePath, CheckCounter checks)

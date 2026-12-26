@@ -63,24 +63,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyBuildFallbackReflectionCaches()
         {
-            var generator = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunServiceValidator.cs");
-            var byRefLike = SourceMethod(generator, "private static bool IsByRefLike(Type type)");
-            // Positive checks in 164-50B-1 migrated to RuntimeHarnessAndValidationCacheContractsTests.
-            Check(!byRefLike.Contains("typeof(Type).GetProperty", StringComparison.Ordinal),
-                "164-50B-1: build fallback avoids per-call Type.IsByRefLike reflection lookup");
+            // 164-50B-1 migrated to RuntimeHarnessAndValidationCacheContractsTests and RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyReflectionMemberScanAvoidsLinqAllocations()
         {
             var members = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceDtoValidation/FoxServiceDtoReflectionMembers.cs");
-            var serializable = SourceMethod(members, "public static IEnumerable<MemberInfo> SerializableMembers(Type type)");
-            var ignored = SourceMethod(members, "public static bool IsIgnored(MemberInfo member)");
-            // Positive checks in 164-50C-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests.
-            Check(!members.Contains("using System.Linq;", StringComparison.Ordinal)
-                  && !serializable.Contains(".OrderBy(", StringComparison.Ordinal),
-                "164-50C-1: reflection DTO member scan avoids System.Linq and OrderBy");
-            Check(!ignored.Contains(".Any(", StringComparison.Ordinal),
-                "164-50C-2: ignored-member detection scans attributes without LINQ closures");
+            // 164-50C-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests and RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
             var membersRoot = CSharpSyntaxTree.ParseText(members).GetRoot();
             Check(membersRoot.DescendantNodes().OfType<ForEachStatementSyntax>()
                 .Any(loop => loop.Identifier.ValueText == "attribute"
@@ -90,18 +79,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySchemaBuilderUsesCompactMemoKeys()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceSchema/FoxServiceSchemaReflectionBuilder.cs");
-            var build = SourceMethod(source, "private static FoxServiceSchemaModel Build(");
-            // Positive checks in 164-50D-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests.
-            Check(!build.Contains("AssemblyQualifiedName", StringComparison.Ordinal),
-                "164-50D-1: reflection schema builder avoids AssemblyQualifiedName memo keys");
+            // 164-50D-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests and RuntimePhase16449To1648SchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            // 164-50E-2 migrated to RuntimeHarnessAndValidationCacheContractsTests.
-            Check(registry.Contains("\"--phase164-50\"", StringComparison.Ordinal), "164-50E-1: validation registry exposes Phase164-50");
+            // 164-50E-1..2 migrated to RuntimePhase16449To1648SchemaSessionAndTransportContractsTests and RuntimeHarnessAndValidationCacheContractsTests.
         }
 
         private static string SourceMethod(string source, string signature)

@@ -81,17 +81,11 @@ namespace Unity.FoxgloveSDK.Tests
             Check(RepoFileExists(RuntimePackage + "/THIRD_PARTY_NOTICES.md"),
                 "161-A4: Jazzy runtime notices are present");
 
-            var packageJson = ReadRepoText(RuntimePackage + "/package.json");
-            Check(packageJson.Contains("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", StringComparison.Ordinal)
-                  && packageJson.Contains("Jazzy Win64", StringComparison.Ordinal)
-                  && packageJson.Contains("\"unity2foxgloveRuntimeId\": \"r2fu-jazzy-win64\"", StringComparison.Ordinal),
-                "161-A5: package metadata names and identifies the Jazzy Win64 runtime package");
-
+            // 161-A5 package.json metadata checks and 161-A8 negative asmdef define check migrated to RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
             var asmdef = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.JazzyWin64.asmdef");
             Check(Regex.IsMatch(
                       asmdef,
-                      "\"defineConstraints\"\\s*:\\s*\\[\\s*\"UNITY_EDITOR_WIN \\|\\| UNITY_STANDALONE_WIN\"\\s*\\]")
-                  && !asmdef.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal),
+                      "\"defineConstraints\"\\s*:\\s*\\[\\s*\"UNITY_EDITOR_WIN \\|\\| UNITY_STANDALONE_WIN\"\\s*\\]"),
                 "161-A8: Jazzy runtime asmdef is Windows runtime scoped by a platform-only define constraint");
         }
 
@@ -218,18 +212,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimePackageRecordsInventoryDelta()
         {
-            var inventory = ReadRepoText(RuntimePackage + "/RuntimeSupport/r2fu-jazzy-win64-runtime-inventory.json");
-            foreach (var stalePath in new[]
-            {
-                "test_msgs_complex_nested_key__rosidl_typesupport_c_native.dll",
-                "test_msgs_keyed_long__rosidl_typesupport_c_native.dll",
-                "test_msgs_keyed_string__rosidl_typesupport_c_native.dll",
-                "test_msgs_non_keyed_with_nested_key__rosidl_typesupport_c_native.dll",
-            })
-            {
-                Check(!inventory.Contains(stalePath, StringComparison.Ordinal),
-                    "161-C-absent-test: " + stalePath + " is not present in current Jazzy inventory");
-            }
+            // 161-C-absent-test migrated to RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
         }
 
         private static void AdapterAdoptionManifestRecordsRefreshedJazzyRuntime()
@@ -246,8 +229,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", StringComparison.Ordinal))
                 .ToArray();
 
-            Check(!manifest.Contains("709c7c5ecb693402ab0d3dbb3ec0268e1b7a6db0e18cb694e922278e10cbcb7a", StringComparison.Ordinal),
-                "161-C-adoption-sha: adapter adoption manifest records the refreshed Jazzy artifact hash");
+            // 161-C-adoption-sha migrated to RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
             Check(currentRuntime != null
                   && (long)currentRuntime["artifactSize"] == expectedArtifactSize
                   && (int)currentRuntime["inventoryFileCount"] == expectedInventoryFileCount
@@ -291,10 +273,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ValidationRegistryWiresPhase161()
         {
-            var registry = ReadRepoText(RegistryPath);
-
-            Check(registry.Contains("Ci(\"--phase161\", \"Phase 161: validation for the R2FU Jazzy Win64 runtime refresh\", R2fuJazzyRuntimeRefreshValidation.Validate", StringComparison.Ordinal),
-                "161-F1: validation registry wires --phase161");
+            // 161-F1 migrated to RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
         }
 
         public static int ValidateNativeBridgeLifecycleGuards(string labelPrefix)

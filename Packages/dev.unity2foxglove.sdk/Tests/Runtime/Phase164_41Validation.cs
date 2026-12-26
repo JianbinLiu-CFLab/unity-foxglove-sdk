@@ -20,29 +20,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCoreSmokeModuleAndSourceCaches()
         {
-            var source = Read("Scripts/smoke/test_core_smoke_scripts.py");
-            var loader = PythonFunction(source, "def load_smoke_module(");
-
-            // Positive 164-41A-1/A-3/B-1 and 164-41C-2 checks migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.CoreSmokeLoaderAndSourceCacheContractsHold.
-            Check(!loader.Contains("original_path = list(sys.path)", StringComparison.Ordinal)
-                  && !loader.Contains("sys.path[:] = original_path", StringComparison.Ordinal),
-                "164-41A-2: core smoke loader avoids full sys.path list-copy restore");
+            // 164-41A-1..3 and 164-41B-1 migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests and RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyPhase110ImportUsesSharedLoader()
         {
-            var source = Read("Scripts/smoke/test_core_smoke_scripts.py");
-            var test = PythonFunction(source, "    def test_phase110_import_does_not_exit_when_ros2_env_helper_is_missing");
-
-            Check(!test.Contains("original_path = list(sys.path)", StringComparison.Ordinal)
-                  && !test.Contains("sys.path = [entry for entry in sys.path", StringComparison.Ordinal),
-                "164-41B-2: Phase110 import test no longer duplicates sys.path copy/filter logic");
+            // 164-41B-2 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-41\"", StringComparison.Ordinal), "164-41C-1: validation registry exposes Phase164-41");
+            // 164-41C-1..2 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests and FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.
         }
 
         private static string PythonFunction(string source, string signature)

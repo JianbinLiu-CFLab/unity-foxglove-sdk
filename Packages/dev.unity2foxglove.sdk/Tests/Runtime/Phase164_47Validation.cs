@@ -21,41 +21,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayEngineScratchState()
         {
-            var engine = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var tick = SourceMethod(engine, "public List<McapMessage> Tick(ulong nowNs)");
-            var snapshot = SourceMethod(engine, "Snapshot(ulong timeNs, List<McapMessage> result)");
-
-            Check(!tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
-                "164-47A-1: default Tick avoids constructing a new message list");
-            // Positive checks in 164-47A-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!snapshot.Contains("new Dictionary<ushort, McapMessage>()", StringComparison.Ordinal),
-                "164-47A-2: Snapshot avoids allocating a new message dictionary");
+            // 164-47A-1..2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests and RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyReplayPropertyCacheConcurrentHits()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPropertyCache.cs");
-            var resolve = SourceMethod(source, "Resolve(Type type, string propertyName, BindingFlags bindingFlags)");
-            // Positive checks in 164-47B-1 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!resolve.Contains("lock (Gate)", StringComparison.Ordinal)
-                  && !source.Contains("new Dictionary<PropertyCacheKey, PropertyInfo>", StringComparison.Ordinal),
-                "164-47B-1: ReplayPropertyCache avoids Gate lock and legacy dictionary on cache-hit reads");
+            // 164-47B-1 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests and RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyMcapTestFixtureReuse()
         {
-            const string root = "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/";
-            var facade = Read(root + "McapReaderIndexingTests.cs");
-            // Positive checks in 164-47C-1..2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!facade.Contains("Decomposed/McapReaderIndexingTests", StringComparison.Ordinal),
-                "164-47C-1: deterministic MCAP reader fixture bytes are owned by the facade");
+            // 164-47C-1..2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests and RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            // 164-47D-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(registry.Contains("\"--phase164-47\"", StringComparison.Ordinal), "164-47D-1: validation registry exposes Phase164-47");
+            // 164-47D-1..2 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests and BinaryEncodingServicesReplayAndDescriptorContractsTests.
         }
 
         private static string SourceMethod(string source, string signature)

@@ -286,19 +286,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyBoundary()
         {
-            var managerSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-            var managerServer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var bridgeCodecs = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs");
-            var bridgeManifest = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/package.json");
-            Check(!managerSource.Contains("PublishRos2(string topic, string schemaName, IMessage message"),
-                "93I-1: Phase93 does not add IMessage Manager convenience API");
-            // Positive EnableMessageEncoding checks in 93I-2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
-            Check(!managerServer.Contains("\"cdr\"")
-                  && !managerServer.Contains("Ros2Bridge"),
-                "93I-2: core Manager omits CDR and Ros2Bridge references");
-            Check(bridgeManifest.Contains("CDR codecs")
-                  && bridgeManifest.Contains("ROS schema adapters")
-                  && FoxgloveRos2MsgSchemaCatalog.SourceFileCount > 0
+            // 93I-1, 93I-2, and bridge package.json description checks migrated to ManagerMcapCodecAndBoundaryContractsTests and RuntimePhase93To97AndJazzySystemInfoNamingContractsTests.
+            Check(FoxgloveRos2MsgSchemaCatalog.SourceFileCount > 0
                   && FoxgloveRos2MsgSchemaCatalog.RegisteredEntries.Count >=
                      FoxgloveRos2MsgSchemaCatalog.SourceFileCount,
                 "93I-3: Bridge package owns full ROS2 schema and CDR parity");

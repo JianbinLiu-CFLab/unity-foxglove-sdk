@@ -20,19 +20,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySchemaGeneratorsSkipIdenticalWrites()
         {
-            var catalog = Read("Scripts/schema/generate_ros2_msg_schema_catalog.py");
-            var catalogGenerate = PythonFunction(catalog, "def generate(");
-
-            // Positive generator checks (164-43A-1, 164-43A-2, positive 164-43A-3, 164-43A-4) migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
-            Check(!catalogGenerate.Contains("output.write_text(text", StringComparison.Ordinal),
-                "164-43A-3: ROS2 msg catalog generation avoids direct output.write_text bypass");
+            // 164-43A-1..4 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests and RuntimePhase16433To16448TransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-43\"", StringComparison.Ordinal), "164-43B-1: validation registry exposes Phase164-43");
-            // 164-43B-2 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
+            // 164-43B-1..2 migrated to RuntimePhase16433To16448TransformCursorAndCoreContractsTests and SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 
         private static string PythonFunction(string source, string signature)
