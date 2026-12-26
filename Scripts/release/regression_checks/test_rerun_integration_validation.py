@@ -214,6 +214,22 @@ class RerunIntegrationValidationTests(unittest.TestCase):
                             checks.resolve_rerun_cli()
                     run_cli.assert_called_once_with("pinned-rerun", "--version", timeout=60)
 
+    def test_player_recording_needs_every_timeline(self) -> None:
+        """A Player recording without one of the three timelines is rejected and the timeline is named."""
+        timelines = ("log_tick", "log_time", "source_time")
+        rows = [f"entity_path: {checks.PLAYER_ENTITY_PATH}", "2023-11-14T22:13:20.000000123", "[1.0]"]
+        for missing in (None, *timelines):
+            text = "\n".join(rows + [f"index_name: {name}" for name in timelines if name != missing])
+            completed = subprocess.CompletedProcess(["rerun"], 0, text, "")
+            with self.subTest(missing=missing), \
+                    mock.patch.object(checks, "resolve_rerun_cli", return_value="rerun"), \
+                    mock.patch.object(checks, "_run_cli", return_value=completed):
+                if missing is None:
+                    self.assertEqual(list(timelines), checks.verify_player_rrd(Path("player.rrd"))["timelines"])
+                else:
+                    with self.assertRaisesRegex(RuntimeError, missing):
+                        checks.verify_player_rrd(Path("player.rrd"))
+
     def test_rerun_workflow_pins_the_cli_and_uploads_nested_evidence(self) -> None:
         """The CI job installs the pinned CLI and its upload globs cover every evidence file the gate writes."""
         workflow = (_REPO_ROOT / ".github/workflows/unity-compile.yml").read_text(encoding="utf-8")

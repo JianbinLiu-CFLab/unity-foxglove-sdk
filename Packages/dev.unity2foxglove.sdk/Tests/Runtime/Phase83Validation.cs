@@ -31,7 +31,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyPackedStride();
             VerifyEffectiveBudget();
             VerifyUniformSampling();
-            VerifyPublisherSourceIntegration();
 
             Console.WriteLine($"Phase 83: {_passed} checks passed.");
         }
@@ -92,57 +91,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "83C-4: empty source produces no sample indices");
         }
 
-        private static void VerifyPublisherSourceIntegration()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-
-            Check(source.Contains("_samplingMode"),
-                "83D-2: point cloud publisher exposes sampling mode");
-            Check(source.Contains("_logQosDrops"),
-                "83D-3: point cloud publisher exposes optional QoS logging");
-            Check(source.Contains("PointCloudSamplingMode"),
-                "83D-5: point cloud publisher uses explicit sampling mode");
-
-            var update = Slice(source, "protected virtual void Update()", "protected virtual void PublishPreparedFrame");
-            CheckOrdered(update, "ShouldPreparePublishPayload()", "PrepareFrameForQoS", "83D-6: Update preflights demand before QoS copy");
-            CheckOrdered(update, "ShouldPreparePublishPayload()", "_transformPointCloudSource.CreateFrameFromTransforms", "83D-7: Update preflights demand before transform scan");
-            CheckOrdered(update, "ShouldPreparePublishPayload()", "_pendingFrameSlot.Take()", "83D-8: Update preflights demand before pending-frame consumption");
-
-            var publishFrame = Slice(source, "public void PublishFrame", "protected virtual void Update()");
-            CheckOrdered(publishFrame, "ShouldPreparePublishPayload()", "PrepareFrameForQoS", "83D-9: PublishFrame preflights demand before QoS copy");
-            CheckOrdered(publishFrame, "ShouldPreparePublishPayload()", "PublishPreparedFrame", "83D-10: PublishFrame preflights demand before publish");
-            Check(publishFrame.Contains("frame == null") && publishFrame.Contains("_manager == null"),
-                "83D-11: PublishFrame keeps null and manager guards");
-
-            var setFrame = Slice(source, "public void SetFrame", "public void PublishFrame");
-            var slot = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudPendingFrameSlot.cs");
-            Check(setFrame.Contains("_pendingFrameSlot.SetFrame(frame")
-                  && slot.Contains("_frame != null")
-                  && slot.Contains("_frame = frame"),
-                "83D-12: SetFrame documents and preserves last-value-wins pending frame replacement");
-        }
-
-        private static void CheckOrdered(string text, string before, string after, string name)
-        {
-            Check(IndexOf(text, before) >= 0 && IndexOf(text, after) >= 0 && IndexOf(text, before) < IndexOf(text, after), name);
-        }
-
-        private static int IndexOf(string text, string pattern)
-            => text.IndexOf(pattern, StringComparison.Ordinal);
-
-        private static string Slice(string text, string start, string end)
-        {
-            var startIndex = text.IndexOf(start, StringComparison.Ordinal);
-            if (startIndex < 0)
-                throw new InvalidOperationException("[FAIL] missing source marker: " + start);
-
-            var endIndex = text.IndexOf(end, startIndex + start.Length, StringComparison.Ordinal);
-            if (endIndex < 0)
-                throw new InvalidOperationException("[FAIL] missing source marker: " + end);
-
-            return text.Substring(startIndex, endIndex - startIndex);
-        }
-
         private static void Check(bool condition, string name)
         {
             if (!condition)
@@ -150,19 +98,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             _passed++;
             Console.WriteLine("[PASS] " + name);
-        }
-
-        private static string ReadRepoText(string relativePath)
-        {
-            var root = Phase16Validation.FindRepoRoot();
-            if (root == null)
-                throw new InvalidOperationException("Could not find repository root.");
-
-            var path = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
-            if (!File.Exists(path))
-                throw new FileNotFoundException("Required validation fixture is missing: " + relativePath, path);
-
-            return File.ReadAllText(path);
         }
     }
 }

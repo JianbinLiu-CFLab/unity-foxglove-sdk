@@ -294,56 +294,20 @@ namespace Unity.FoxgloveSDK.Tests
                     "114-F2: metadata helper remains pure runtime schema logic, avoids: " + forbidden);
             }
 
-            var recording = ReadRepoText(RecordingControllerPath);
-            Check(recording.Contains("TryWriteFoxRunSchemaMetadata(recorder)", StringComparison.Ordinal)
-                  && recording.Contains("FoxRunSchemaMcapMetadata.MetadataName", StringComparison.Ordinal)
-                  && recording.Contains("foxglove.parameters.snapshot", StringComparison.Ordinal),
-                "114-F3: recording path writes FoxRun schema metadata alongside existing parameter snapshot metadata");
-
+            // 114-F3, 114-F7, 114-F8, 114-F10, and 114-F11 positive source checks migrated to ManagerReplayAndTransportSecurityContractsTests.
             // 114-F4 and 114-F5 are covered behaviorally by ReplayCallbackAndSessionContractTests.
 
             var replayFileValidator = ReadRepoText(ReplayFileValidatorPath);
-            var validateStart = replayFileValidator.IndexOf("internal static void ValidateReplayFileForLoad", StringComparison.Ordinal);
-            var validateEnd = replayFileValidator.IndexOf("private static void ReadExactReplayMagic", StringComparison.Ordinal);
-            var foundValidateBody = validateStart >= 0 && validateEnd > validateStart;
-            var validateBody = foundValidateBody ? replayFileValidator.Substring(validateStart, validateEnd - validateStart) : string.Empty;
-            Check(foundValidateBody
+            var validateBody = PhaseValidationSourceHelpers.SourceMethod(replayFileValidator, "internal static void ValidateReplayFileForLoad");
+            Check(!string.IsNullOrEmpty(validateBody)
                   && !validateBody.Contains("FoxRun", StringComparison.Ordinal)
                   && !validateBody.Contains(FoxRunSchemaMcapMetadata.MetadataName, StringComparison.Ordinal),
                 "114-F6: file-shape validation remains free of FoxRun schema metadata policy");
 
-            var engine = ReadRepoText(ReplayEnginePath);
-            Check(engine.Contains("ReadMetadataAt(index.Offset)", StringComparison.Ordinal),
-                "114-F7: replay engine can read named summary metadata records");
-
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(project.Contains("Phase114Validation.cs", StringComparison.Ordinal),
-                "114-F8: runtime validation project compiles Phase114 tests");
             Check(validationRegistry.Contains("--phase114", StringComparison.Ordinal)
                   && validationRegistry.Contains("Phase114Validation.Validate", StringComparison.Ordinal),
                 "114-F9: validation registry dispatches --phase114 and full validation includes Phase114");
-
-            var manager = ReadRepoText(ManagerRuntimePath);
-            var server = ReadRepoText(ManagerServerPath);
-            var setup = ReadRepoText(ManagerSetupPath);
-            var validateIndex = server.IndexOf("ValidateTransportConfiguration()", StringComparison.Ordinal);
-            var ensureIndex = server.IndexOf("EnsureRuntimeCreated()", StringComparison.Ordinal);
-            var assetRootIndex = server.IndexOf("RegisterAssetRoots()", StringComparison.Ordinal);
-            Check(manager.Contains("private void EnsureRuntimeCreated()", StringComparison.Ordinal)
-                  && manager.Contains("new Core.FoxgloveRuntime(transport", StringComparison.Ordinal)
-                  && ensureIndex > validateIndex
-                  && assetRootIndex > ensureIndex,
-                "114-F10: StartServer ensures runtime exists before registering asset roots or replay setup");
-            Check(setup.Contains("private bool SetupReplay()", StringComparison.Ordinal)
-                  && server.Contains("if (!SetupReplay())", StringComparison.Ordinal)
-                  && server.Contains("return;", StringComparison.Ordinal)
-                  && setup.Contains("ReplayStartBlockedBySchemaMismatch", StringComparison.Ordinal)
-                  && !Regex.IsMatch(
-                      setup,
-                      @"ReplayStartBlockedBySchemaMismatch[\s\S]{0,700}RestoreLivePublishers\s*\(\s*\)\s*;[\s\S]{0,200}return\s*;",
-                      RegexOptions.CultureInvariant),
-                "114-F11: confirmed replay schema mismatch hard-blocks Manager startup without live fallback");
         }
 
         private static FoxRunCanonicalManifest FixtureManifest() => FixtureManifestCache.Value;

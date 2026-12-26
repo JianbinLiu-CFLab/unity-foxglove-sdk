@@ -103,44 +103,19 @@ namespace Unity.FoxgloveSDK.Tests
             }
             Check(true, "134-6C-1: managed WebSocket backend accepts localhost bind aliases");
 
-            var wssSource = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWssBackend.cs");
-            var certSource = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
             var handshakeSource = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
             var connectionSource = ReadRepoText(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs");
-            var playbackSource = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Clock/PlaybackClock.cs");
-            var runtimeSource = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
 
-            Check(certSource.Contains("TransportHostResolver.ResolveBindAddress(host)", StringComparison.Ordinal),
-                "134-6C-2: certificate distributor shares host bind normalization");
-            Check(wssSource.Contains("enabledSslProtocols: SslProtocols.None", StringComparison.Ordinal),
-                "134-6C-3: secure WebSocket backend uses platform TLS defaults");
-            Check(certSource.Contains("MaxRequestHeaders = 100", StringComparison.Ordinal)
-                  && certSource.Contains("headerCount > MaxRequestHeaders", StringComparison.Ordinal),
-                "134-6C-4: certificate distributor bounds HTTP header count");
+            // 134-6C-2..134-6C-4, 134-6C-6, 134-6C-6b, positive SendTextEncoded check in 134-6C-6c, 134-6C-7, and 134-6C-9 migrated to ManagerReplayAndTransportSecurityContractsTests.
             // 134-6C-5 is covered behaviorally by ManagedWebSocketAndRuntimeContractTests.
-            Check(connectionSource.Contains("nowMs - _connectedAtMs", StringComparison.Ordinal),
-                "134-6C-6: connection duration uses monotonic time instead of wall-clock deltas");
-            Check(connectionSource.Contains("Stopwatch.GetTimestamp() / StopwatchTicksPerMillisecond", StringComparison.Ordinal),
-                "134-6C-6b: connection monotonic milliseconds avoid floating-point precision loss");
-            Check(connectionSource.Contains("EnqueueResult SendTextEncoded(byte[] utf8Json, FramePriority priority)", StringComparison.Ordinal)
-                  && !connectionSource.Contains("private void WriteFrame(byte opcode", StringComparison.Ordinal),
-                "134-6C-6c: WebSocket connection exposes encoded text enqueue path and removes dead single-frame writer");
-            Check(certSource.Contains("_rootCaSha256Fingerprint", StringComparison.Ordinal)
-                  && (certSource.Contains("??= ComputeSha256Fingerprint", StringComparison.Ordinal)
-                      || certSource.Contains("Interlocked.CompareExchange(ref _rootCaSha256Fingerprint", StringComparison.Ordinal)),
-                "134-6C-7: root CA fingerprint is cached after first computation");
+            Check(!connectionSource.Contains("private void WriteFrame(byte opcode", StringComparison.Ordinal),
+                "134-6C-6c: WebSocket connection removes dead single-frame writer");
             Check(!handshakeSource.Contains("StartsWith(\"file://\"", StringComparison.Ordinal),
                 "134-6C-8: file Origin matching excludes a file URI prefix check");
             Check(!handshakeSource.Contains("sb.Append((char)next)", StringComparison.Ordinal),
                 "134-6C-8b: the handshake reader excludes the legacy raw character append");
-            Check(playbackSource.Contains("not internally synchronized", StringComparison.Ordinal),
-                "134-6C-9: playback clock documents its synchronization requirement");
         }
 
         private static TcpClient ConnectRawWebSocketClient(int port)
