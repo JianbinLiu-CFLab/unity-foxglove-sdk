@@ -40,7 +40,6 @@ namespace Unity.FoxgloveSDK.Tests
             var lower = PhaseValidationSourceHelpers.SourceMethod(
                 roslynLowerer,
                 "Lower");
-            var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
 
             Check(Regex.IsMatch(
                       lower,
@@ -54,17 +53,12 @@ namespace Unity.FoxgloveSDK.Tests
                 "Source generator derives an aggregate schema name from its declaring type");
 
             // Invalid aggregate message shape diagnostics (FOXRUN018/019/020/022) are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
-            // Positive attribute, PublishFoxRunJsonBytes, Manager cadence, and Aggregate metadata checks migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.FoxRunAggregateAttributeAndSchemaInfoContractsHold.
-            Check(!publish.Contains("JsonConvert.SerializeObject", StringComparison.Ordinal),
-                "Aggregate publish path emits explicit JSON bytes without runtime reflection serialization");
+            // Positive attribute, PublishFoxRunJsonBytes, Manager cadence, Aggregate metadata, and JsonConvert negative checks migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifySchemaInferenceRegistrationBoundary()
         {
-            var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunJsonSchemaBuilder.cs");
-
-            Check(!builder.Contains("default:\r\n                    sb.Append(\"{\\\"type\\\":\\\"string\\\"}\");", StringComparison.Ordinal),
-                "FoxRun JSON schema builder emits inline Unity shapes and rejects unsupported aggregate field types");
+            // Negative default string fallback check migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
 
             FoxRunSchemaInfoRegistry.ClearForTests();
             try

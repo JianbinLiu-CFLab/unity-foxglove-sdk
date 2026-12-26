@@ -17,15 +17,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             _passed = 0;
 
-            // 163-51A-1, 163-51B-1, and positive 163-51B-2..3 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.DataLoaderDecodeRegistryAndPhaseClosureContractsHold.
-            var phase116 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase116Validation.cs");
-            Check(!phase116.Contains("Type.GetType(name + \", FoxgloveSdk.Tests\")", StringComparison.Ordinal),
-                "163-51B-2: Phase116 resolves DataLoader types from loaded assemblies");
-            Check(!phase116.Contains("dto.Assembly.GetReferencedAssemblies()", StringComparison.Ordinal),
-                "163-51B-3: Phase116 checks DTO member types instead of assembly-wide UnityEngine references");
-
-            // 163-51C-1, 163-51D-1, 163-51F-1..2, and 163-51G-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.DataLoaderDecodeRegistryAndPhaseClosureContractsHold.
-            // 163-51H-1 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+            // 163-51A-1..163-51H-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests, ProfilerFoxRunEmitterAndHarnessHygieneContractsTests, and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
 
             Console.WriteLine($"Phase 163-51: {_passed} DataLoader/R2FU validation checks passed.");
         }

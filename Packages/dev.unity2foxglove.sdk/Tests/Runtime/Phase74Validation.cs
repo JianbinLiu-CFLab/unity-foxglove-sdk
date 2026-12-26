@@ -174,10 +174,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPublisherSource()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedVideoCameraPublisher.cs");
-            // 74D-3..74D-13 source checks migrated to CameraVideoAndPointCloudContractsTests.
+            // 74D-3..74D-14 source checks migrated to CameraVideoAndPointCloudContractsTests and LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
             Check(!string.IsNullOrEmpty(source), "74D-1: FoxgloveCompressedVideoCameraPublisher source exists");
-            Check(!source.Contains("_manager.PublishProto"),
-                "74D-14: publisher does not bypass publisher base publish helper");
         }
 
         private static string GetStaticStringField(Type type, string name)

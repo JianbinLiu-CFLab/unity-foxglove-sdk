@@ -38,21 +38,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySharedLifecycleGateShape()
         {
-            var source = ReadRepoText(LifecycleGateFile);
-
-            Check(!source.Contains("Time.frameCount", StringComparison.Ordinal),
-                "165-A7: lifecycle gate does not rely on per-frame scene-query memoization");
-            Check(!source.Contains("EditorPlayModeStableDelaySeconds", StringComparison.Ordinal),
-                "165-A8: lifecycle gate waits for scene readiness instead of a fixed Play Mode delay");
-
-            var hierarchyHandler = RequiredMethod(source, "private static void OnEditorHierarchyChanged", "Ros2ForUnityNativeBridgeLifecycleGate.cs");
-            Check(!hierarchyHandler.Contains("RefreshSceneState();", StringComparison.Ordinal),
-                "165-A11: editor hierarchy refresh defers scene rebuild");
-            var shutdownGate = RequiredMethod(source, "internal static bool IsShuttingDownForBridge", "Ros2ForUnityNativeBridgeLifecycleGate.cs");
-            Check(!shutdownGate.Contains("IsActiveSceneCacheCurrent", StringComparison.Ordinal),
-                "165-A12: bridge shutdown gate does not query active-scene cache freshness");
-            Check(!source.Contains("new int[Math.Max(SceneManager.sceneCount, 1)]", StringComparison.Ordinal),
-                "173-055-E1: lifecycle gate avoids getter-time array churn");
+            // 165-A7, 165-A8, 165-A11, 165-A12, and 173-055-E1 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static void VerifyFoxRunSubscriptionShutdownGate()
@@ -85,7 +71,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistryAndProjectWiring()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var entry = PhaseValidationRegistry.Find(new[] { "--phase165" });
 
             Check(entry != null
@@ -95,8 +80,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && !entry.IncludeInDefault
                   && entry.Run == (Action)Validate,
                 "165-E1: validation registry exposes descriptive Phase165 hot-path guard");
-            Check(!project.Contains("Phase165Validation.cs", StringComparison.Ordinal),
-                "165-E2: runtime validation project omits legacy Phase165Validation.cs");
+            // 165-E2 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static string RequiredMethod(string source, string signature, string fileName)

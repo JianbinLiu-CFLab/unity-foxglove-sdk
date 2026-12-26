@@ -17,12 +17,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             _passed = 0;
 
-            var phase83 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase83Validation.cs");
-            var phase84 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase84Validation.cs");
-            Check(!phase83.Contains("return string.Empty;", StringComparison.Ordinal)
-                  && !phase84.Contains("return string.Empty;", StringComparison.Ordinal),
-                "163-49B-1: Phase83 and Phase84 do not silently return empty strings on missing markers");
-            // 163-49F-1 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+            // 163-49B-1 and 163-49F-1 migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
 
             Console.WriteLine($"Phase 163-49: {_passed} FoxRun/schema validation checks passed.");
         }

@@ -174,36 +174,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRuntimeSourceIntegration()
         {
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            var managerProviders = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
-            var publisherBase = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var wrapper = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs");
-
-            Check(!publisherBase.Contains("_ros2BridgeTopicOverride")
-                  && !publisherBase.Contains("EffectiveRos2BridgeTopic"),
-                "96D-5: Publisher base passes topic and delivery policy through a neutral request");
-            Check(!manager.Contains("Ros2Bridge")
-                  && !managerProviders.Contains("Ros2Bridge"),
-                "96D-6: generic Manager fanout and Bridge Provider drawer preserve package ownership");
-            Check(!wrapper.Contains("new Ros2BridgeFrame(topic, schemaName, Ros2BridgeFrame.CdrEncoding", StringComparison.Ordinal),
-                "96D-7: Phase94/95 wrapper uses owned-payload frame construction");
+            // 96D-5..96D-7 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static void VerifyInspectorSourceExpectations()
         {
-            var managerEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var dataTransportEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs");
-            var publishDataEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var cameraEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            var pointCloudEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
-
-            Check(!managerEditor.Contains("DrawRos2BridgeSection")
-                  && !dataTransportEditor.Contains("DrawRos2BridgeSection")
-                  && !publishDataEditor.Contains("DrawRos2BridgeSection"),
-                "96F-1: Manager Inspector hosts generic Provider extensions under Data Transport");
-            Check(!cameraEditor.Contains("Bridge Topic Override")
-                  && !pointCloudEditor.Contains("Bridge Topic Override"),
-                "96F-4: custom publisher Inspectors expose Provider-neutral payload controls");
+            // 96F-1 and 96F-4 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static MethodDeclarationSyntax FindMethod(string source, string methodName)

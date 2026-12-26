@@ -17,17 +17,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             _passed = 0;
 
-            var compression = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Common/McapCompression.cs");
-            Check(!compression.Contains("InvalidOperationException($\"LZ4 decompressed size mismatch", StringComparison.Ordinal)
-                  && !compression.Contains("InvalidOperationException($\"Zstd decompressed size mismatch", StringComparison.Ordinal),
-                "163-47A-1: compressed MCAP size mismatches use malformed-data exceptions");
-
-            var phase50 = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs");
-            // Positive checks in 163-47B-1, 163-47C-1, and 163-47D-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
-            Check(!phase50.Contains("source.Contains(\"len > int.MaxValue\")", StringComparison.Ordinal),
-                "163-47B-1: non-message oversized chunk length avoids string-matching len > int.MaxValue");
+            // 163-47A-1..D-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
 
             Console.WriteLine($"Phase 163-47: {_passed} MCAP/replay review checks passed.");
         }

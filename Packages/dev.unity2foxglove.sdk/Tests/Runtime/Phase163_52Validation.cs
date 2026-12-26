@@ -29,19 +29,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase127RuntimeRootAndCleanup()
         {
-            var source = Read("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
-            // Positive 163-52A-1 and 163-52A-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.RealProjectSmokeAndTypedPublisherBindingContractsHold.
-            Check(!source.Contains("ros2forunity.runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal),
-                "163-52A-1: Phase127 real-project smoke accepts any package R2FU runtime distro");
+            // 163-52A-1 and 163-52A-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyCameraInfoDistortionContract()
         {
-            var packageSource = Read("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/Phase132StandardCameraSource.cs");
-
-            // Positive 163-52C-1 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.RealProjectSmokeAndTypedPublisherBindingContractsHold.
-            Check(!packageSource.Contains("D = Array.Empty<double>()", StringComparison.Ordinal),
-                "163-52C-1: Phase132 CameraInfo publishes five zero plumb_bob distortion coefficients");
+            // 163-52C-1 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyR2fuTypedBindingThreadSafety()
@@ -51,13 +44,10 @@ namespace Unity.FoxgloveSDK.Tests
             var callback = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
                 PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
                     binding, "private bool OnBusEnvelope", "UNITY2FOXGLOVE_ROS2_FOR_UNITY"));
-            var publish = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
-                binding, "private bool PublishPayload", "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
 
-            // 163-52D-1 and positive 163-52D-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.RealProjectSmokeAndTypedPublisherBindingContractsHold.
+            // 163-52D-1 and 163-52D-2 negative registration check migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
             Check(SyntaxFactory.AreEquivalent(callback.ExpressionBody?.Expression,
-                      SyntaxFactory.ParseExpression("PublishPayload(envelope.Payload, envelope.Origin, envelope.Sequence, envelope.TimestampNs)"))
-                  && !publish.Contains("_backend.Register", StringComparison.Ordinal),
+                      SyntaxFactory.ParseExpression("PublishPayload(envelope.Payload, envelope.Origin, envelope.Sequence, envelope.TimestampNs)")),
                 "163-52D-2: the typed R2FU hot path reuses its registered publisher token without registration work");
         }
 
