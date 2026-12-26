@@ -97,4 +97,4 @@ public class MinimalRecorder : MonoBehaviour
 }
 ```
 
-`RerunManager` 会自己开始和停止录制。如果想由脚本调用 `StartRecording()` 和 `StopRecording()`，请取消 **Record On Start**。经常变化的字段可以用 [RerunLog](06_RerunLog_Source_Generator.md) 自动生成这些代码。
+`RerunManager` 会自己开始和停止录制。如果想由脚本调用 `StartRecording()` 和 `StopRecording()`，请取消 **Record On Start**。经常变化的字段可以用 [`[Terun]`](06_Terun_Attribute.md) 自动生成这些代码。

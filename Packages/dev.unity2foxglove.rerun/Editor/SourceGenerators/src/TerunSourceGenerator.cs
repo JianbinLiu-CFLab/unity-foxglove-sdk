@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/SourceGenerators/src
-// Purpose: Implements editor-time source generation support for Rerun logging attributes.
+// Purpose: Generates the code that records the values with [Terun].
 
 #nullable disable
 
@@ -18,65 +18,40 @@ using Unity.RerunSDK.Editor;
 namespace Unity.RerunSDK.SourceGenerators
 {
     /// <summary>
-    /// Provides Unity Editor support for Rerun Log Source Generator.
+    /// Completes every script that uses [Terun].
     /// </summary>
     [Generator]
-    public sealed class RerunLogSourceGenerator : IIncrementalGenerator
+    public sealed class TerunSourceGenerator : IIncrementalGenerator
     {
         // Fully-qualified metadata names used to match Unity runtime attributes without loading Unity.
-        private const string RerunLogAttributeName = "Unity.RerunSDK.Unity.RerunLogAttribute";
-        private const string RerunScalarAttributeName = "Unity.RerunSDK.Unity.RerunScalarAttribute";
-        private const string RerunTransformAttributeName = "Unity.RerunSDK.Unity.RerunTransformAttribute";
+        private const string TerunAttributeName = "Unity.RerunSDK.Unity.TerunAttribute";
         private const string MonoBehaviourName = "UnityEngine.MonoBehaviour";
         private const string TransformName = "UnityEngine.Transform";
-        private const string GameObjectName = "UnityEngine.GameObject";
+        private static readonly SymbolDisplayFormat FullTypeNames = new(
+            typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces);
 
-        /// <summary>Diagnostic emitted when a generated log target cannot receive a partial implementation.</summary>
-        private static readonly DiagnosticDescriptor ClassMustBePartial = new(
-            "RERUNLOG001",
-            "RerunLog source class must be partial",
-            "Type '{0}' must be declared partial for RerunLog generation",
-            "RerunLog",
-            DiagnosticSeverity.Error,
-            true);
+        // A number means the same as the FOXRUN diagnostic with this number in the Foxglove SDK. 023 is not used there.
+        private static readonly DiagnosticDescriptor ClassMustBePartial = Error(
+            "TERUN001", "Class not partial", "Class '{0}' must be declared partial to use [Terun]");
 
-        /// <summary>Diagnostic emitted when a member type cannot be mapped to a Rerun archetype.</summary>
-        private static readonly DiagnosticDescriptor UnsupportedMemberType = new(
-            "RERUNLOG002",
-            "Unsupported RerunLog member type",
-            "Member '{0}' has unsupported type '{1}' for {2}",
-            "RerunLog",
-            DiagnosticSeverity.Error,
-            true);
+        private static readonly DiagnosticDescriptor MultiVariableField = Error(
+            "TERUN004", "Multi-variable field declaration", "A field with [Terun] must be declared on its own");
 
-        /// <summary>Diagnostic emitted when an attribute supplies an invalid Rerun entity path.</summary>
-        private static readonly DiagnosticDescriptor InvalidEntityPath = new(
-            "RERUNLOG003",
-            "Invalid Rerun entity path",
-            "Entity path '{0}' is invalid: {1}",
-            "RerunLog",
-            DiagnosticSeverity.Error,
-            true);
+        private static readonly DiagnosticDescriptor UnsupportedMemberType = Error(
+            "TERUN006", "Unsupported Terun type",
+            "Member '{0}' has the type '{1}', but [Terun] records only string, numbers, Transform and GameObject");
 
-        /// <summary>Diagnostic emitted when a field declaration would generate ambiguous member output.</summary>
-        private static readonly DiagnosticDescriptor MultiVariableField = new(
-            "RERUNLOG004",
-            "Multi-variable RerunLog field declaration is unsupported",
-            "Field declaration with a RerunLog attribute must declare exactly one variable",
-            "RerunLog",
-            DiagnosticSeverity.Error,
-            true);
+        private static readonly DiagnosticDescriptor InvalidEntityPath = Error(
+            "TERUN008", "Invalid Terun path", "Entity path '{0}' is invalid: {1}");
 
-        /// <summary>Diagnostic emitted when logging attributes are attached to unsupported symbols.</summary>
-        private static readonly DiagnosticDescriptor InvalidAttributeTarget = new(
-            "RERUNLOG005",
-            "Invalid RerunLog attribute target",
-            "RerunLog attributes must be on a partial type that inherits UnityEngine.MonoBehaviour",
-            "RerunLog",
-            DiagnosticSeverity.Error,
-            true);
+        private static readonly DiagnosticDescriptor InvalidAttributeTarget = Error(
+            "TERUN023", "Invalid Terun target", "[Terun] works only in a class that inherits UnityEngine.MonoBehaviour");
+
+        private static DiagnosticDescriptor Error(string id, string title, string message)
+            => new(id, title, message, "Terun", DiagnosticSeverity.Error, true);
+
         /// <summary>
-        /// Initializes the backend before messages are written.
+        /// Connects the generator with the compiler.
         /// </summary>
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
@@ -114,7 +89,7 @@ namespace Unity.RerunSDK.SourceGenerators
 
         private static CandidateResult ExtractField(GeneratorSyntaxContext context, FieldDeclarationSyntax field)
         {
-            if (!HasRerunAttribute(field.AttributeLists))
+            if (!HasTerunAttribute(context.SemanticModel, field.AttributeLists))
                 return null;
 
             var classDecl = field.FirstAncestorOrSelf<ClassDeclarationSyntax>();
@@ -142,7 +117,7 @@ namespace Unity.RerunSDK.SourceGenerators
 
         private static CandidateResult ExtractProperty(GeneratorSyntaxContext context, PropertyDeclarationSyntax property)
         {
-            if (!HasRerunAttribute(property.AttributeLists))
+            if (!HasTerunAttribute(context.SemanticModel, property.AttributeLists))
                 return null;
 
             var classDecl = property.FirstAncestorOrSelf<ClassDeclarationSyntax>();
@@ -163,7 +138,7 @@ namespace Unity.RerunSDK.SourceGenerators
 
         private static CandidateResult ExtractClass(GeneratorSyntaxContext context, ClassDeclarationSyntax cls)
         {
-            if (!HasRerunAttribute(cls.AttributeLists))
+            if (!HasTerunAttribute(context.SemanticModel, cls.AttributeLists))
                 return null;
 
             var result = CreateResult(context.SemanticModel, cls, cls.Identifier.GetLocation());
@@ -176,16 +151,9 @@ namespace Unity.RerunSDK.SourceGenerators
 
             foreach (var attr in classSymbol.GetAttributes())
             {
-                var attrName = GetFullName(attr.AttributeClass);
-                if (attrName == RerunTransformAttributeName)
-                {
-                    AddEntry(result, attr, RerunSourceEmitter.LogKind.Transform3D,
-                        RerunSourceEmitter.MemberKind.ThisTransform, "this", TransformName, cls.Identifier.GetLocation());
-                }
-                else if (attrName == RerunLogAttributeName || attrName == RerunScalarAttributeName)
-                {
-                    result.Diagnostics.Add(Diagnostic.Create(InvalidAttributeTarget, cls.Identifier.GetLocation()));
-                }
+                if (GetFullName(attr.AttributeClass) == TerunAttributeName)
+                    AddEntry(result, attr, TerunSourceEmitter.LogKind.Transform3D,
+                        TerunSourceEmitter.MemberKind.ThisTransform, "this", TransformName, cls.Identifier.GetLocation());
             }
 
             return result;
@@ -231,52 +199,23 @@ namespace Unity.RerunSDK.SourceGenerators
 
             foreach (var attr in member.GetAttributes())
             {
-                var attrName = GetFullName(attr.AttributeClass);
-                if (attrName == RerunLogAttributeName)
-                {
-                    if (type.SpecialType != SpecialType.System_String)
-                    {
-                        result.Diagnostics.Add(Diagnostic.Create(
-                            UnsupportedMemberType, location, memberName, type.ToDisplayString(), "[RerunLog]"));
-                        continue;
-                    }
+                if (GetFullName(attr.AttributeClass) != TerunAttributeName)
+                    continue;
 
-                    AddEntry(result, attr, RerunSourceEmitter.LogKind.TextLog,
-                        MemberKindFor(member), memberName, type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), location);
-                }
-                else if (attrName == RerunScalarAttributeName)
-                {
-                    if (!IsNumeric(type))
-                    {
-                        result.Diagnostics.Add(Diagnostic.Create(
-                            UnsupportedMemberType, location, memberName, type.ToDisplayString(), "[RerunScalar]"));
-                        continue;
-                    }
-
-                    AddEntry(result, attr, RerunSourceEmitter.LogKind.Scalar,
-                        MemberKindFor(member), memberName, type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), location);
-                }
-                else if (attrName == RerunTransformAttributeName)
-                {
-                    var fullType = GetFullName(type);
-                    if (fullType != TransformName && fullType != GameObjectName)
-                    {
-                        result.Diagnostics.Add(Diagnostic.Create(
-                            UnsupportedMemberType, location, memberName, type.ToDisplayString(), "[RerunTransform]"));
-                        continue;
-                    }
-
-                    AddEntry(result, attr, RerunSourceEmitter.LogKind.Transform3D,
-                        MemberKindFor(member), memberName, fullType, location);
-                }
+                var typeName = type.ToDisplayString(FullTypeNames);
+                if (TerunSourceEmitter.KindOf(typeName) is { } kind)
+                    AddEntry(result, attr, kind, MemberKindFor(member), memberName, typeName, location);
+                else
+                    result.Diagnostics.Add(Diagnostic.Create(
+                        UnsupportedMemberType, location, memberName, type.ToDisplayString()));
             }
         }
 
         private static void AddEntry(
             CandidateResult result,
             AttributeData attr,
-            RerunSourceEmitter.LogKind kind,
-            RerunSourceEmitter.MemberKind memberKind,
+            TerunSourceEmitter.LogKind kind,
+            TerunSourceEmitter.MemberKind memberKind,
             string memberName,
             string typeName,
             Location location)
@@ -284,15 +223,17 @@ namespace Unity.RerunSDK.SourceGenerators
             var entityPath = attr.ConstructorArguments.Length > 0
                 ? attr.ConstructorArguments[0].Value as string
                 : null;
-            var rateHz = GetNamedFloat(attr, "RateHz", 10f);
-            var level = kind == RerunSourceEmitter.LogKind.TextLog
+            var hz = GetNamedFloat(attr, "Hz", 10f);
+            var level = kind == TerunSourceEmitter.LogKind.TextLog
                 ? GetNamedString(attr, "Level", "INFO")
                 : "INFO";
 
             try
             {
-                result.Entries.Add(new RerunSourceEmitter.LogEntry(
-                    kind, memberKind, memberName, typeName, entityPath, rateHz, level));
+                var entry = new TerunSourceEmitter.LogEntry(
+                    kind, memberKind, memberName, typeName, entityPath, hz, level);
+                TerunSourceEmitter.ValidateEntry(entry);
+                result.Entries.Add(entry);
             }
             catch (Exception ex)
             {
@@ -326,12 +267,12 @@ namespace Unity.RerunSDK.SourceGenerators
                 var result = kv.Value;
                 try
                 {
-                    var source = RerunSourceEmitter.EmitClass(
+                    var source = TerunSourceEmitter.EmitClass(
                         result.Namespace,
                         result.ClassName,
                         result.Entries,
                         result.Accessibility);
-                    context.AddSource($"{Sanitize(result.FullTypeName)}_RerunLog.g.cs", source);
+                    context.AddSource($"{Sanitize(result.FullTypeName)}_Terun.g.cs", source);
                 }
                 catch (Exception ex)
                 {
@@ -349,42 +290,21 @@ namespace Unity.RerunSDK.SourceGenerators
             return result;
         }
 
-        private static bool HasRerunAttribute(SyntaxList<AttributeListSyntax> lists)
+        private static bool HasTerunAttribute(SemanticModel model, SyntaxList<AttributeListSyntax> lists)
         {
             foreach (var list in lists)
             foreach (var attr in list.Attributes)
             {
-                var name = attr.Name.ToString();
-                if (name.Contains("RerunLog") || name.Contains("RerunScalar") || name.Contains("RerunTransform"))
+                if (attr.Name.ToString().Contains("Terun") && GetFullName(model.GetTypeInfo(attr).Type) == TerunAttributeName)
                     return true;
             }
             return false;
         }
 
-        private static RerunSourceEmitter.MemberKind MemberKindFor(ISymbol member)
+        private static TerunSourceEmitter.MemberKind MemberKindFor(ISymbol member)
             => member is IPropertySymbol
-                ? RerunSourceEmitter.MemberKind.Property
-                : RerunSourceEmitter.MemberKind.Field;
-
-        private static bool IsNumeric(ITypeSymbol type)
-        {
-            switch (type.SpecialType)
-            {
-                case SpecialType.System_Byte:
-                case SpecialType.System_SByte:
-                case SpecialType.System_Int16:
-                case SpecialType.System_UInt16:
-                case SpecialType.System_Int32:
-                case SpecialType.System_UInt32:
-                case SpecialType.System_Int64:
-                case SpecialType.System_UInt64:
-                case SpecialType.System_Single:
-                case SpecialType.System_Double:
-                    return true;
-                default:
-                    return false;
-            }
-        }
+                ? TerunSourceEmitter.MemberKind.Property
+                : TerunSourceEmitter.MemberKind.Field;
 
         private static bool InheritsFrom(INamedTypeSymbol type, string fullName)
         {
@@ -467,7 +387,7 @@ namespace Unity.RerunSDK.SourceGenerators
             public string Accessibility { get; }
             public string FullTypeName { get; }
             public bool HasBlockingDiagnostics { get; set; }
-            public List<RerunSourceEmitter.LogEntry> Entries { get; } = new();
+            public List<TerunSourceEmitter.LogEntry> Entries { get; } = new();
             public List<Diagnostic> Diagnostics { get; } = new();
         }
     }

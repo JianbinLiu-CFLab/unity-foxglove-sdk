@@ -97,4 +97,4 @@ public class MinimalRecorder : MonoBehaviour
 }
 ```
 
-`RerunManager` starts and stops the recording itself. Untick **Record On Start** to call `StartRecording()` and `StopRecording()` from your script. For fields that change often, [RerunLog](06_RerunLog_Source_Generator.md) writes this code for you.
+`RerunManager` starts and stops the recording itself. Untick **Record On Start** to call `StartRecording()` and `StopRecording()` from your script. For fields that change often, [`[Terun]`](06_Terun_Attribute.md) writes this code for you.

@@ -99,8 +99,8 @@
     <Compile Include="../../../Runtime/Components/Publishing/RerunScalarSource.cs" Link="Components/Publishing/RerunScalarSource.cs" />
     <Compile Include="../../../Runtime/Components/Publishing/RerunScalarSourceEvaluator.cs" Link="Components/Publishing/RerunScalarSourceEvaluator.cs" />
     <Compile Include="../../../Runtime/Utilities/XxHash32.cs" Link="Utilities/XxHash32.cs" />
-    <Compile Include="../../../Editor/Shared/RerunSourceEmitter.cs" Link="Editor/RerunSourceEmitter.cs" />
-    <Compile Include="../../../Editor/SourceGenerators/src/RerunLogSourceGenerator.cs" Link="Editor/RerunLogSourceGenerator.cs" />
+    <Compile Include="../../../Editor/Shared/TerunSourceEmitter.cs" Link="Editor/TerunSourceEmitter.cs" />
+    <Compile Include="../../../Editor/SourceGenerators/src/TerunSourceGenerator.cs" Link="Editor/TerunSourceGenerator.cs" />
   </ItemGroup>
 
 </Project>

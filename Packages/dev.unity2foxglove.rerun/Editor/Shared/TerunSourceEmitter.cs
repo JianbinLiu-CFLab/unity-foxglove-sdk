@@ -13,9 +13,9 @@ using Unity.RerunSDK.Core;
 namespace Unity.RerunSDK.Editor
 {
     /// <summary>
-    /// Provides Unity Editor support for Rerun Source Emitter.
+    /// Writes the generated part of a script with [Terun]. The source generator and the Player build share it.
     /// </summary>
-    public static class RerunSourceEmitter
+    public static class TerunSourceEmitter
     {
         /// <summary>
         /// Provides Unity Editor support for Log Kind.
@@ -46,7 +46,7 @@ namespace Unity.RerunSDK.Editor
                 string memberName,
                 string typeName,
                 string entityPath,
-                float rateHz,
+                float hz,
                 string level)
             {
                 Kind = kind;
@@ -54,7 +54,7 @@ namespace Unity.RerunSDK.Editor
                 MemberName = memberName;
                 TypeName = typeName;
                 EntityPath = entityPath;
-                RateHz = rateHz;
+                Hz = hz;
                 Level = string.IsNullOrEmpty(level) ? "INFO" : level;
             }
 
@@ -63,8 +63,36 @@ namespace Unity.RerunSDK.Editor
             public string MemberName { get; }
             public string TypeName { get; }
             public string EntityPath { get; }
-            public float RateHz { get; }
+            public float Hz { get; }
             public string Level { get; }
+        }
+        /// <summary>
+        /// What a member of this type is recorded as, or null for an unsupported type.
+        /// </summary>
+        /// <param name="typeFullName">The name with namespace, like <c>System.Single</c>.</param>
+        public static LogKind? KindOf(string typeFullName)
+        {
+            switch (typeFullName)
+            {
+                case "System.String":
+                    return LogKind.TextLog;
+                case "System.Byte":
+                case "System.SByte":
+                case "System.Int16":
+                case "System.UInt16":
+                case "System.Int32":
+                case "System.UInt32":
+                case "System.Int64":
+                case "System.UInt64":
+                case "System.Single":
+                case "System.Double":
+                    return LogKind.Scalar;
+                case "UnityEngine.Transform":
+                case "UnityEngine.GameObject":
+                    return LogKind.Transform3D;
+                default:
+                    return null;
+            }
         }
         /// <summary>
         /// Handles the EmitClass workflow for this component.
@@ -108,9 +136,9 @@ namespace Unity.RerunSDK.Editor
             }
 
             sb.AppendLine($"{pad}[Preserve]");
-            sb.AppendLine($"{pad}{NormalizeAccessibility(accessibility)} partial class {className} : IRerunGeneratedLogSource");
+            sb.AppendLine($"{pad}{NormalizeAccessibility(accessibility)} partial class {className} : ITerunSource");
             sb.AppendLine($"{pad}{{");
-            sb.AppendLine($"{pad}    public int RerunLog_EntryCount => {entries.Count.ToString(CultureInfo.InvariantCulture)};");
+            sb.AppendLine($"{pad}    public int Terun_EntryCount => {entries.Count.ToString(CultureInfo.InvariantCulture)};");
             sb.AppendLine();
             EmitEntryMetadata(entries, sb, pad);
             EmitPublish(entries, sb, pad);
@@ -126,14 +154,14 @@ namespace Unity.RerunSDK.Editor
 
         private static void EmitEntryMetadata(IReadOnlyList<LogEntry> entries, StringBuilder sb, string pad)
         {
-            sb.AppendLine($"{pad}    public RerunGeneratedLogEntry RerunLog_GetEntry(int index)");
+            sb.AppendLine($"{pad}    public TerunEntry Terun_GetEntry(int index)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        switch (index)");
             sb.AppendLine($"{pad}        {{");
             for (int i = 0; i < entries.Count; i++)
             {
                 var e = entries[i];
-                sb.AppendLine($"{pad}            case {i}: return new RerunGeneratedLogEntry(\"{Escape(e.EntityPath)}\", RerunGeneratedLogKind.{ToRuntimeKind(e.Kind)}, {FormatFloat(e.RateHz)}f, \"{Escape(e.Level)}\");");
+                sb.AppendLine($"{pad}            case {i}: return new TerunEntry(\"{Escape(e.EntityPath)}\", TerunKind.{ToRuntimeKind(e.Kind)}, {FormatFloat(e.Hz)}f, \"{Escape(e.Level)}\");");
             }
             sb.AppendLine($"{pad}            default: throw new ArgumentOutOfRangeException(nameof(index));");
             sb.AppendLine($"{pad}        }}");
@@ -143,7 +171,7 @@ namespace Unity.RerunSDK.Editor
 
         private static void EmitPublish(IReadOnlyList<LogEntry> entries, StringBuilder sb, string pad)
         {
-            sb.AppendLine($"{pad}    public void RerunLog_Publish(int index, RerunManager manager)");
+            sb.AppendLine($"{pad}    public void Terun_Publish(int index, RerunManager manager)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        if (manager == null) return;");
             sb.AppendLine($"{pad}        switch (index)");
@@ -179,12 +207,12 @@ namespace Unity.RerunSDK.Editor
             }
         }
 
-        private static void ValidateEntry(LogEntry entry)
+        internal static void ValidateEntry(LogEntry entry)
         {
             if (entry == null)
                 throw new ArgumentNullException(nameof(entry));
             if (string.IsNullOrWhiteSpace(entry.EntityPath))
-                throw new ArgumentException("Entity path is required.", nameof(entry));
+                throw new ArgumentException("Entity path is required.");
             RerunEntityPath.FromString(entry.EntityPath);
             if (entry.Kind != LogKind.Transform3D && string.IsNullOrWhiteSpace(entry.MemberName))
                 throw new ArgumentException("Member name is required.", nameof(entry));

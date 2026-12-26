@@ -45,6 +45,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 
+- One attribute, `[Terun]`, replaces `[RerunLog]`, `[RerunScalar]` and `[RerunTransform]`. The type of
+  the value decides what is recorded. Replace the three names in your scripts, and `RateHz` with `Hz`
+  inside these attributes. Compiler errors start with `TERUN` instead of `RERUNLOG`.
 - `RerunManager` opens files, Viewers and connections in the background. Play Mode
   no longer waits for the Viewer, and file and live output no longer stop each other.
 - New `RerunManager` components record to `Recordings` in the Unity project.
@@ -91,6 +94,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Object names with spaces, punctuation or letters outside of English appeared as numbers in the
   Viewer. `Demo Points` was `Demo32Points`. Their entity paths change in new recordings.
 - The camera frustum and its image pointed backwards in the 3D view of the Viewer.
+- Player builds failed when a script without `partial` inherited from a script with an attribute on
+  its class.
+- A wrong entity path in an attribute gave a compiler error that did not name the place.
 
 ## 0.4.0 - 2026-05-17
 

@@ -16,13 +16,14 @@ Unity2Foxglove SDK (dev.unity2foxglove.sdk) and Unity2Rerun SDK (dev.unity2foxgl
 
 ## 从旧包 dev.unity2rerun.sdk 迁移
 
-本包取代 `dev.unity2rerun.sdk` 0.4.0。脚本引用、程序集名和命名空间不变，场景、Prefab 和你的脚本都能继续使用。
+本包取代 `dev.unity2rerun.sdk` 0.4.0。脚本引用、程序集名和命名空间不变，场景和 Prefab 都能继续使用。你的脚本也一样，只有第 4 步的特性要改。
 
 1. 不保存、直接关闭打开的场景，或者先提交工程。
 2. 在 Package Manager 中移除 `dev.unity2rerun.sdk`。工程里有 Foxglove SDK 时也一起移除。完成下一步之前，Console 会有报错。
 3. 按[安装](01_Installation_and_Quick_Start.md)安装 `dev.unity2foxglove.rerun`。
-4. 用到示例时重新导入。旧的示例留在 `Assets/Samples`。
-5. 打开带 `RerunManager` 的场景，检查它的 Inspector。
+4. 如果脚本用了 `[RerunLog]`、`[RerunScalar]` 或 `[RerunTransform]`，[换成 `[Terun]`](06_Terun_Attribute.md#从-rerunlog-换到-terun)。
+5. 删除 `Assets/Samples` 里旧的示例，需要时重新导入。
+6. 打开带 `RerunManager` 的场景，检查它的 Inspector。
 
 之后的不同：
 

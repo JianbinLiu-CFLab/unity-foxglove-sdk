@@ -9,7 +9,7 @@
 | 录制格式 | `.rrd` | `.mcap` |
 | 在 Unity 里回放 | 位姿和方块 | 位姿等，见它的手册 |
 | 主组件 | `RerunManager` | `FoxgloveManager` |
-| 发布类的字段 | `[RerunLog]` | `[FoxRun]` |
+| 发布类的字段 | `[Terun]` | `[FoxRun]` |
 | 从查看工具控制 Unity | 不支持，只有用于演示的本地控制页 | 支持参数、服务和发布 |
 | 虚拟激光雷达和 IMU | 没有，由脚本提供数据 | 有 |
 | ROS 2 | 不支持 | 配合 `dev.unity2foxglove.ros2bridge` 或 `dev.unity2foxglove.ros2forunity` |

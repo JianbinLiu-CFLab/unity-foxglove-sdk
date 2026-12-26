@@ -28,13 +28,22 @@ _CAPTURE_PLAYER = """using System.Collections;
 using Unity.RerunSDK.Unity;
 using UnityEngine;
 
+[Terun("world/terun")]
 public sealed partial class CapturePlayer : MonoBehaviour
 {
-    [RerunLog("logs/player")]
+    [Terun("logs/player")]
     private string _status = "generated in the player";
+
+    [Terun("/metrics/player", Hz = 5f)]
+    private int Answer => 42;
+
+    [Terun("world/terun_member")]
+    private GameObject _arm;
 
     private IEnumerator Start()
     {
+        transform.position = new Vector3(4, 5, 6);
+        _arm = GameObject.Find("Arm");
         yield return null;
         var manager = GetComponent<RerunManager>();
         if (!manager.IsRecording)
@@ -48,7 +57,7 @@ public sealed partial class CapturePlayer : MonoBehaviour
         manager.StopRecording();
         Debug.Log("RERUN_PLAYER_CAPTURE_OK");
 
-        var arm = GameObject.Find("Arm").transform;
+        var arm = _arm.transform;
         var recorded = arm.position;
         arm.position = Vector3.zero;
         manager.ReplayFilePath = manager.ResolvedOutputPath;
@@ -101,7 +110,7 @@ public static class RerunIl2CppValidation
 def write_il2cpp_builder(project: Path, mode: str) -> None:
     """Write the IL2CPP build entry point and, for Rerun, the Player that records its publishers and replays the file.
 
-    The scripts have no assembly definition, because [RerunLog] only supports Player scripts without one.
+    The scripts have no assembly definition, because [Terun] only supports Player scripts without one.
     """
     scripts = {"Editor/RerunIl2CppValidation.cs": _BUILDER.replace("@SCENE@", _FOXGLOVE_SCENE)}
     if mode == "rerun-only":

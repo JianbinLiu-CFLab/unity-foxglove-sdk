@@ -18,13 +18,14 @@ The ROS 2 packages `dev.unity2foxglove.ros2bridge` and `dev.unity2foxglove.ros2f
 
 ## Moving From dev.unity2rerun.sdk
 
-This package replaces `dev.unity2rerun.sdk` 0.4.0. Scenes, prefabs and your scripts keep working, because script references, assembly names and namespaces are unchanged.
+This package replaces `dev.unity2rerun.sdk` 0.4.0. Scenes and prefabs keep working, because script references, assembly names and namespaces are unchanged. Scripts keep working too, except for the attributes in step 4.
 
 1. Close the open scene without saving, or commit your project first.
 2. Remove `dev.unity2rerun.sdk` in Package Manager. If the project contains the Foxglove SDK, remove that as well. The Console shows errors until the next step is done.
 3. Install `dev.unity2foxglove.rerun` as described in [Installation](01_Installation_and_Quick_Start.md#install-the-package).
-4. Import the samples again if you use them. The old copies stay in `Assets/Samples`.
-5. Open a scene with a `RerunManager` and look at its Inspector.
+4. If your scripts use `[RerunLog]`, `[RerunScalar]` or `[RerunTransform]`, [replace them with `[Terun]`](06_Terun_Attribute.md#from-rerunlog-to-terun).
+5. Delete the old samples in `Assets/Samples`, and import them again if you use them.
+6. Open a scene with a `RerunManager` and look at its Inspector.
 
 What is different afterwards:
 
@@ -169,16 +170,16 @@ The laser scan outline is emitted at the scan entity path with `_outline` append
 
 If the Inspector warns that both scan outputs are disabled, enable Publish Points or Publish Line Strip. If it warns about every-frame publishing, lower Publish Rate Hz before using larger point clouds or scans.
 
-## Generated `[RerunLog]` Data Is Missing
+## Data From `[Terun]` Is Missing
 
 Check:
 
-1. The annotated class is `partial`.
+1. The script is not part of an assembly definition (`.asmdef`).
 2. The scene has an active `RerunManager`.
-3. The component with the annotated fields is active in Play Mode.
-4. RateHz values are not so low that the sample ends before a publish tick.
+3. The component with `[Terun]` is active in Play Mode.
+4. The recording lasts longer than one second. `RerunManager` looks for new scripts once per second.
 
-The Generated RerunLog sample should emit `logs/generated`, `metrics/generated_fps`, and `world/generated_cube`.
+The Terun Attribute sample records `logs/terun`, `metrics/terun_fps` and `world/terun_cube`. [Terun attribute](06_Terun_Attribute.md#compiler-errors) explains the compiler errors.
 
 ## Sidecar Control URL Does Not Open
 
