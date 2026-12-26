@@ -292,12 +292,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("--phase107", StringComparison.Ordinal)
                   && registry.Contains("Phase107Validation.Validate", StringComparison.Ordinal),
                 "107-E1: registry wires --phase107");
-            Check(project.Contains("Phase107Validation.cs", StringComparison.Ordinal),
-                "107-E2: test project compiles Phase107Validation");
+            // 107-E2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
             Check(RepoFileExists(OptionalPackageValidator),
                 "107-E3: optional package release validator exists");
         }

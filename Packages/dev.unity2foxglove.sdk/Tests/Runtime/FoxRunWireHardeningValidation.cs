@@ -43,10 +43,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyExplicitCompileSurface()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-
-            Check(project.Contains("<Compile Include=\"FoxRunWireHardeningValidation.cs\" />", StringComparison.Ordinal),
-                "182S-2: the runtime harness explicitly compiles the Phase182 structural guard");
+            // 182S-2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static void VerifyPanelBehaviorCiWiring()

@@ -41,14 +41,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "FoxgloveInput_TryStageTransaction"),
                 "185C-2: input routing dispatches MessagePack only through generated transactions");
 
-            var generated = Read("Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs");
-            Check(
-                generated.Contains("/phase185/messagepack/full-duplex", StringComparison.Ordinal)
-                && generated.Contains("FoxgloveInput_TryStageTransaction", StringComparison.Ordinal)
-                && generated.Contains("__FoxRunFlushMessagePackTransactions", StringComparison.Ordinal)
-                && generated.Contains("FoxgloveMsgPackReader", StringComparison.Ordinal),
-                "185C-3: controlled TestLog generated input contains bounded MessagePack apply wiring");
-
+            // 185C-3 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
             var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(
                 ContainsAll(

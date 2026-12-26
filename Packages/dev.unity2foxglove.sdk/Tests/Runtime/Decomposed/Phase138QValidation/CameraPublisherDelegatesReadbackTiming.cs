@@ -104,47 +104,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static int IndexOf(string text, string pattern)
             => text.IndexOf(pattern, StringComparison.Ordinal);
 
-        private static string SliceMethod(string source, string signature)
-        {
-            var index = source.IndexOf(signature, StringComparison.Ordinal);
-            if (index < 0)
-                return "";
-
-            var brace = source.IndexOf('{', index);
-            if (brace < 0)
-                return "";
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                {
-                    depth++;
-                }
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(index, i - index + 1);
-                }
-            }
-
-            return source.Substring(index);
-        }
-
-        private static int CountOccurrences(string source, string value)
-        {
-            var count = 0;
-            var offset = 0;
-            while ((offset = source.IndexOf(value, offset, StringComparison.Ordinal)) >= 0)
-            {
-                count++;
-                offset += value.Length;
-            }
-
-            return count;
-        }
-
         private static void Check(bool condition, string label)
         {
             if (!condition)

@@ -231,12 +231,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiringAndDocs()
         {
             var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(validationRegistry.Contains("--phase116", StringComparison.Ordinal)
                   && validationRegistry.Contains("Phase116Validation.Validate", StringComparison.Ordinal),
                 "116-G1: validation registry wires --phase116");
-            Check(project.Contains("Phase116Validation.cs", StringComparison.Ordinal),
-                "116-G2: runtime test project compiles Phase116Validation");
+            // 116-G2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
             Check(ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/08_MCAP_Recording_and_Replay.md")
                     .Contains("McapDataLoader", StringComparison.Ordinal),
                 "116-G3: English MCAP docs describe local DataLoader v1");

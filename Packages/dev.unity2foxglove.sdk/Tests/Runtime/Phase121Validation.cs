@@ -97,17 +97,14 @@ namespace Unity.FoxgloveSDK.Tests
         private static string ExpectedObservedCommit()
         {
             var script = ReadRepoText("Scripts/mcap/conformance/run_phase121_conformance.py");
-            const string prefix = "EXPECTED_OBSERVED_COMMIT = \"";
-            var start = script.IndexOf(prefix, StringComparison.Ordinal);
-            if (start < 0)
-                throw new InvalidOperationException("Phase121 conformance wrapper does not declare EXPECTED_OBSERVED_COMMIT.");
+            var match = System.Text.RegularExpressions.Regex.Match(
+                script.Replace("\r\n", "\n"),
+                @"^[ \t]*EXPECTED_OBSERVED_COMMIT[ \t]*=[ \t]*""([^""\n]+)""[ \t]*(?:#[^\n]*)?$",
+                System.Text.RegularExpressions.RegexOptions.Multiline);
+            if (match.Success)
+                return match.Groups[1].Value;
 
-            start += prefix.Length;
-            var end = script.IndexOf('"', start);
-            if (end < 0)
-                throw new InvalidOperationException("Phase121 EXPECTED_OBSERVED_COMMIT declaration is malformed.");
-
-            return script.Substring(start, end - start);
+            throw new InvalidOperationException("Phase121 conformance wrapper does not declare EXPECTED_OBSERVED_COMMIT.");
         }
 
         private static bool IsLowerHex(char value)
