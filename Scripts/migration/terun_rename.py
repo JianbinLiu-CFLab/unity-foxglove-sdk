@@ -129,10 +129,7 @@ def import_user_types(path: str, data: bytes) -> bytes:
     data = re.sub(rb"(?<![\w.])(?:(?:global::)?Unity\.FoxgloveSDK\.)?Components\.(?=" + USER_TYPES + rb")", b"global::Terun.", data)
     # Code can use a type itself, and it can contain a program that uses the type as a text.
     texts = [match.span() for match in TEXT_IN_CODE.finditer(data)] if path.endswith(".cs") else []
-    code, at = b"", 0
-    for start, end in texts:
-        code, at = code + data[at:start] + b" ", end
-    in_code = bool(USES_USER_TYPE.search(code + data[at:]))
+    in_code = bool(USES_USER_TYPE.search(TEXT_IN_CODE.sub(b" ", data) if texts else data))
     in_text = bool(USES_USER_TYPE.search(re.sub(rb"(?m)(?<!/)//(?!/).*$", b"", data)))
 
     def add(match: re.Match) -> bytes:
@@ -147,7 +144,7 @@ def import_user_types(path: str, data: bytes) -> bytes:
         return match[1] + b"using Terun;" + (match[3] + indent if match[3] else b" ") + match[2]
 
     data = IMPORT.sub(add, data)
-    if not in_code or not path.endswith(".cs") or re.search(rb"(?m)^\s*using Terun;", data):
+    if not in_code or not path.endswith(".cs") or re.search(rb"(?m)^\s*using Terun;", TEXT_IN_CODE.sub(b" ", data)):
         return data
     end = b"\r\n" if b"\r\n" in data else b"\n"
     system = list(re.finditer(rb"(?m)^using System[\w.]*;\r?\n", data))
