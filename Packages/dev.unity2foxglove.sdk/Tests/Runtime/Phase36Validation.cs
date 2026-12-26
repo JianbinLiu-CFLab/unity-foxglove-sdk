@@ -234,10 +234,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void TestCompactStatusDrawsStableTransportStatsControls()
         {
             var editorSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            Check(editorSource.Contains("EditorGUILayout.LongField(\"Queued Frames\", stats.TotalQueuedFrames);", StringComparison.Ordinal),
-                "36D-1: compact status always draws queued frame count");
-            Check(editorSource.Contains("EditorGUILayout.LongField(\"Dropped Data Frames\", stats.TotalDroppedDataFrames);", StringComparison.Ordinal),
-                "36D-2: compact status always draws dropped frame count");
+            // 36D-1 and 36D-2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
             Check(!editorSource.Contains("if (stats.TotalQueuedFrames > 0)", StringComparison.Ordinal)
                   && !editorSource.Contains("if (stats.TotalDroppedDataFrames > 0)", StringComparison.Ordinal),
                 "36D-3: compact status avoids value-dependent IMGUI control count changes");

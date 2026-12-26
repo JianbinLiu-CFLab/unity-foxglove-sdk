@@ -37,15 +37,9 @@ namespace Unity.FoxgloveSDK.Tests
                 "134-17-H2: SDK typed publishers section validates entryCount consistency");
 
             var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
-            Check(builder.Contains("entry.SupportsJson || entry.SupportsProtobuf", StringComparison.Ordinal)
-                  && builder.Contains("entry.FoxgloveSchemaName", StringComparison.Ordinal)
-                  && !builder.Contains("SupportsRos2", StringComparison.Ordinal),
-                "134-17-H3: schema manifest builder validates neutral encoding flags against schema names");
-
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs");
-            Check(writer.Contains("FileContentEqualsOnce", StringComparison.Ordinal)
-                  && writer.Contains("AggregateException", StringComparison.Ordinal),
-                "134-17-H4: schema manifest writer retries stale reads and preserves replace/copy failures");
+            // Positive builder checks in 134-17-H3 and 134-17-H4 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
+            Check(!builder.Contains("SupportsRos2", StringComparison.Ordinal),
+                "134-17-H3: schema manifest builder avoids SupportsRos2 flags");
         }
 
         private static Diagnostic[] RunGeneratorDiagnostics(string source, string assemblyName)

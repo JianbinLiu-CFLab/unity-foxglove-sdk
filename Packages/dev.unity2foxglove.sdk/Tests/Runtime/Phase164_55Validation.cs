@@ -35,7 +35,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyCursorEndpointUsesPooledBodyAndPreencodedResponses()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var readBody = ExtractMethodBody(source, "private string ReadBody(");
+            var readBody = PhaseValidationSourceHelpers.SourceMethod(source, "private string ReadBody(");
 
             // 164-55B-1 and positive 164-55B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CursorEndpointPreencodedResponseAndCorsCacheContractsHold.
             Check(!readBody.Contains("new char[maxBodyBytes + 1]", StringComparison.Ordinal),
@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyCursorEndpointResolvesCorsOncePerHandledRequest()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var tryWriteBytes = ExtractMethodBody(source, "private void TryWrite(HttpListenerContext context, int statusCode, byte[] bytes, CorsDecision cors)");
+            var tryWriteBytes = PhaseValidationSourceHelpers.SourceMethod(source, "private void TryWrite(HttpListenerContext context, int statusCode, byte[] bytes, CorsDecision cors)");
 
             // 164-55C-1, 164-55C-2 and positive 164-55C-3 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CursorEndpointPreencodedResponseAndCorsCacheContractsHold.
             Check(!tryWriteBytes.Contains("IsCorsOriginAllowed", StringComparison.Ordinal),
@@ -55,7 +55,6 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyRemoteRouterParsesIsoTimesWithoutIntermediateStrings()
         {
             var source = PhaseValidationSourceHelpers.ReadRemoteMcapHttpRouterSources();
-            var parse = ExtractMethodBody(source, "private static bool TryParseIsoUtcNs(string value, out ulong nanoseconds)");
 
             var parseNode = CSharpSyntaxTree.ParseText(source).GetRoot()
                 .DescendantNodes()
@@ -77,37 +76,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistryAndProjectWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-
-            Check(registry.Contains("Ci(\"--phase164-55\", \"Phase 164-55: optimization guards for Phase 139 remote timeline paths\", Phase164_55Validation.Validate, includeInDefault: false", StringComparison.Ordinal)
-                  && project.Contains("Phase164_55Validation.cs", StringComparison.Ordinal),
-                "164-55E-1: validation registry and project compile Phase164-55");
-        }
-
-        private static string ExtractMethodBody(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                return string.Empty;
-            var brace = source.IndexOf('{', start);
-            if (brace < 0)
-                return string.Empty;
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(brace, i - brace + 1);
-                }
-            }
-
-            return string.Empty;
+            // 164-55E-1 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)
