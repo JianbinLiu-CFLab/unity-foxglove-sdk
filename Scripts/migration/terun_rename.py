@@ -72,6 +72,8 @@ ALL_RULES = ROS2_RULES + (
     (rb"FOXRUN", b"TERUN"),
     (rb"FoxRun|Foxrun", b"Terun"),
     (rb"foxRun|foxrun|fox_run", b"terun"),
+    (rb"foxdt", b"terundt"),
+    (rb"Foxdt", b"Terundt"),
 )
 STAGES = {"ros2": ROS2_RULES, "all": ALL_RULES}
 
@@ -82,6 +84,8 @@ USER_TYPES = (
     rb"|Stream(?:Sample|Options|OverflowPolicy|Stats)?))\b"
 )
 USES_USER_TYPE = re.compile(rb"(?<![\w.])" + USER_TYPES + rb"|\[(?:\w+: *)?" + ATTRIBUTES + rb"[ \](,]")
+TEXT_IN_CODE = re.compile(
+    rb"//[^\r\n]*|/\*.*?\*/|\$?@\$?\"(?:[^\"]|\"\")*\"|\"(?:\\.|[^\"\\\r\n])*\"|'(?:\\.|[^'\\\r\n])+'", re.DOTALL)
 OLD_NAMESPACE = rb"Unity\.FoxgloveSDK\.Components\."
 IMPORT = re.compile(rb"^(.*?)(using )(?=Unity\.FoxgloveSDK\.Components;(\r?\n)?)", re.MULTILINE)
 
@@ -123,20 +127,27 @@ def import_user_types(path: str, data: bytes) -> bytes:
         return data
     data = re.sub(rb"(using static |using \w+ = |\")" + OLD_NAMESPACE + rb"(?=" + USER_TYPES + rb")", rb"\1Terun.", data)
     data = re.sub(rb"(?<![\w.])(?:(?:global::)?Unity\.FoxgloveSDK\.)?Components\.(?=" + USER_TYPES + rb")", b"global::Terun.", data)
-    code = re.sub(rb"(?m)(?<!/)//(?!/).*$", b"", data)
-    if not USES_USER_TYPE.search(code):
-        return data
+    # Code can use a type itself, and it can contain a program that uses the type as a text.
+    texts = [match.span() for match in TEXT_IN_CODE.finditer(data)] if path.endswith(".cs") else []
+    code, at = b"", 0
+    for start, end in texts:
+        code, at = code + data[at:start] + b" ", end
+    in_code = bool(USES_USER_TYPE.search(code + data[at:]))
+    in_text = bool(USES_USER_TYPE.search(re.sub(rb"(?m)(?<!/)//(?!/).*$", b"", data)))
 
     def add(match: re.Match) -> bytes:
         """Return the import of the old namespace with the new import before it."""
 
+        inside = any(start < match.start(2) < end for start, end in texts)
+        if not (in_text if inside else in_code):
+            return match[0]
         if (match.string[:match.start()] + match[1]).rstrip().endswith(b"using Terun;"):
             return match[0]
         indent = match[1] if match[1].isspace() else b""
         return match[1] + b"using Terun;" + (match[3] + indent if match[3] else b" ") + match[2]
 
-    data, count = IMPORT.subn(add, data)
-    if count or not path.endswith(".cs") or re.search(rb"(?m)^using Terun;", data):
+    data = IMPORT.sub(add, data)
+    if not in_code or not path.endswith(".cs") or re.search(rb"(?m)^\s*using Terun;", data):
         return data
     end = b"\r\n" if b"\r\n" in data else b"\n"
     system = list(re.finditer(rb"(?m)^using System[\w.]*;\r?\n", data))
