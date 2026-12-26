@@ -82,13 +82,12 @@ USES_USER_TYPE = re.compile(rb"(?<![\w.])" + USER_TYPES + rb"|\[(?:\w+: *)?" + A
 OLD_NAMESPACE = rb"Unity\.FoxgloveSDK\.Components\."
 IMPORT = re.compile(rb"^(.*?)(using )(?=Unity\.FoxgloveSDK\.Components;(\r?\n)?)", re.MULTILINE)
 
-# Published history keeps the old name, and so do the tools that know both names.
-KEEP = re.compile(
+# Published history keeps the old name, and so does the code that knows both names.
+# These files still move with their folder.
+KEEP_TEXT = re.compile(
     r"(^|/)CHANGELOG\.md$|^PAPER\.md$|^CITATION\.cff$|^docs/releases/|^docs/research-|^ROADMAP\.md$"
-    r"|^Scripts/migration/"
+    r"|^Scripts/migration/|/OldNames/|/(TerunOldNames|TerunContractIdentity)\.cs$"
 )
-# These files move with their folder, but their text holds the names of version 1.9 on purpose.
-KEEP_TEXT = re.compile(r"/OldNames/|/(TerunOldNames|TerunContractIdentity)\.cs$")
 
 
 def git(root: Path, *arguments: str) -> bytes:
@@ -139,8 +138,6 @@ def plan(root: Path, stage: str) -> tuple[dict[str, bytes], dict[str, str]]:
     contents: dict[str, bytes] = {}
     moves: dict[str, str] = {}
     for path in tracked:
-        if KEEP.search(path):
-            continue
         target = substitute(rules, path.encode("utf-8")).decode("utf-8")
         if target != path:
             moves[path] = target
