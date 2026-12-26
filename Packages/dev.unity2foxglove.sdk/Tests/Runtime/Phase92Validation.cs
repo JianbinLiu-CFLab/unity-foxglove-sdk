@@ -160,34 +160,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyManagerProductPath()
         {
-            var managerProviders = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
-            var managerServer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            Check(!bridgeProvider.Contains("payload ??="),
-                "92C-5: Bridge Provider preserves strict CDR payload validation");
-            Check(!managerServer.Contains("\"cdr\"")
-                  && !managerServer.Contains("Ros2Bridge")
-                  && !managerProviders.Contains("Ros2Bridge"),
-                "92C-7: core Manager keeps Bridge CDR out of its default session");
-            Check(!managerServer.Contains("RegisterRos2InteractivePublishTargetChannels")
-                  && !managerProviders.Contains("Ros2InteractivePublishSchemas"),
-                "92C-8: manager does not add fake ROS navigation publish topics");
+            // 92C-5..8 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
         }
 
         private static void VerifyInspectorUx()
         {
-            var labels = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/PublisherEncodingEditorLabels.cs");
-            Check(!labels.Contains("\"ROS2\"")
-                  && !labels.Contains("\"CDR\""),
-                "92E-1: core encoding labels expose only Foxglove wire encodings");
-
-            var cameraEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            var pointCloudEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
-            Check(!cameraEditor.Contains("ROS2")
-                  && !cameraEditor.Contains("cdr"),
-                "92E-3: camera inspector exposes Provider-neutral payload controls");
-            Check(!pointCloudEditor.Contains("ROS2"),
-                "92E-4: point-cloud inspector advertises Provider-neutral handoff");
+            // 92E-1..4 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
         }
 
         private static void VerifyWebSocketMcapAndReplay()
