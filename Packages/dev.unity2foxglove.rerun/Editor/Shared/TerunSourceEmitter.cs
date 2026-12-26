@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text;
 using Unity.RerunSDK.Core;
 
@@ -56,7 +57,7 @@ namespace Unity.RerunSDK.Editor
                 TypeName = typeName;
                 EntityPath = entityPath;
                 Hz = hz;
-                Level = string.IsNullOrEmpty(level) ? "INFO" : level;
+                Level = kind != LogKind.TextLog || string.IsNullOrEmpty(level) ? "INFO" : level;
             }
 
             public LogKind Kind { get; }
@@ -65,6 +66,8 @@ namespace Unity.RerunSDK.Editor
             public string TypeName { get; }
             public string EntityPath { get; }
             public float Hz { get; }
+
+            /// <summary>Only text logs have a level.</summary>
             public string Level { get; }
         }
         /// <summary>
@@ -132,12 +135,12 @@ namespace Unity.RerunSDK.Editor
 
             if (!string.IsNullOrEmpty(ns))
             {
-                sb.AppendLine($"namespace {ns}");
+                sb.AppendLine($"namespace {string.Join(".", ns.Split('.').Select(Identifier))}");
                 sb.AppendLine("{");
             }
 
             sb.AppendLine($"{pad}[Preserve]");
-            sb.AppendLine($"{pad}{NormalizeAccessibility(accessibility)} partial class {className} : ITerunSource");
+            sb.AppendLine($"{pad}{NormalizeAccessibility(accessibility)} partial class {Identifier(className)} : ITerunSource");
             sb.AppendLine($"{pad}{{");
             sb.AppendLine($"{pad}    public int Terun_EntryCount => {entries.Count.ToString(CultureInfo.InvariantCulture)};");
             sb.AppendLine();
@@ -191,18 +194,19 @@ namespace Unity.RerunSDK.Editor
         private static string EmitPublishStatement(LogEntry e)
         {
             var path = Escape(e.EntityPath);
+            var member = "this." + Identifier(e.MemberName);
             switch (e.Kind)
             {
                 case LogKind.TextLog:
-                    return $"manager.LogText(\"{path}\", this.{e.MemberName}, \"{Escape(e.Level)}\");";
+                    return $"manager.LogText(\"{path}\", {member}, \"{Escape(e.Level)}\");";
                 case LogKind.Scalar:
-                    return $"manager.LogScalar(\"{path}\", Convert.ToDouble(this.{e.MemberName}, CultureInfo.InvariantCulture));";
+                    return $"manager.LogScalar(\"{path}\", Convert.ToDouble({member}, CultureInfo.InvariantCulture));";
                 case LogKind.Transform3D:
                     if (e.MemberKind == MemberKind.ThisTransform)
                         return $"manager.LogTransform(\"{path}\", this.transform);";
                     if (IsGameObjectType(e.TypeName))
-                        return $"if (this.{e.MemberName} != null) manager.LogTransform(\"{path}\", this.{e.MemberName}.transform);";
-                    return $"if (this.{e.MemberName} != null) manager.LogTransform(\"{path}\", this.{e.MemberName});";
+                        return $"if ({member} != null) manager.LogTransform(\"{path}\", {member}.transform);";
+                    return $"if ({member} != null) manager.LogTransform(\"{path}\", {member});";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(e.Kind));
             }
@@ -236,9 +240,19 @@ namespace Unity.RerunSDK.Editor
         private static string FormatFloat(float value)
             => value.ToString("0.0########", CultureInfo.InvariantCulture);
 
-        /// <summary>Replaces characters that a file name cannot have. The dots stay, so A.B_C and A_B.C have two files.</summary>
+        /// <summary>
+        /// The file for the generated part of a class. The hash keeps names apart that differ only in upper and lower case,
+        /// which Windows and the compiler treat as one file.
+        /// </summary>
         public static string FileNameOf(string typeFullName)
-            => string.Concat((typeFullName ?? string.Empty).Select(c => char.IsLetterOrDigit(c) || c == '.' ? c : '_'));
+        {
+            using var sha = SHA256.Create();
+            var hash = BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(typeFullName)), 0, 4).Replace("-", "");
+            return string.Concat(typeFullName.Select(c => char.IsLetterOrDigit(c) || c == '.' ? c : '_')) + $"_{hash}_Terun.g.cs";
+        }
+
+        /// <summary>Every name may start with @, and names like "event" have to.</summary>
+        private static string Identifier(string name) => "@" + name;
 
         private static string Escape(string value)
         {

@@ -134,6 +134,50 @@ namespace A_B { public partial class C : UnityEngine.MonoBehaviour { [Unity.Reru
     }
 
     [Fact]
+    public void ClassesThatDifferOnlyInCaseAreBothRecorded()
+    {
+        const string script = @"
+public partial class Robot : UnityEngine.MonoBehaviour { [Unity.RerunSDK.Unity.Terun(""first"")] public int Value = 1; }
+public partial class ROBOT : UnityEngine.MonoBehaviour { [Unity.RerunSDK.Unity.Terun(""second"")] public int Value = 2; }";
+
+        Assert.Equal(new[] { "first = 1" }, PublishEverything(script, "Robot"));
+        Assert.Equal(new[] { "second = 2" }, PublishEverything(script, "ROBOT"));
+    }
+
+    [Fact]
+    public void AttributeCanHaveAnotherNameInTheScript()
+    {
+        var recorded = PublishEverything(@"
+using Record = Unity.RerunSDK.Unity.TerunAttribute;
+[Record(""pose"")] public partial class Renamed : UnityEngine.MonoBehaviour
+{
+    [Record(""field"")] public int Value = 1;
+    [Record(""property"")] public int Other => 2;
+}", "Renamed");
+
+        Assert.Equal(new[] { "field = 1", "property = 2", "transform pose = own" }, recorded.OrderBy(row => row, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public void KeywordsCanBeNames()
+    {
+        var recorded = PublishEverything(@"
+namespace @event.@new
+{
+    public partial class @class : UnityEngine.MonoBehaviour
+    {
+        [Unity.RerunSDK.Unity.Terun(""field"")] public int @int = 1;
+        [Unity.RerunSDK.Unity.Terun(""property"")] public string @string => ""text"";
+        [Unity.RerunSDK.Unity.Terun(""object"")] public UnityEngine.GameObject @object = new UnityEngine.GameObject();
+        [Unity.RerunSDK.Unity.Terun(""pose"")] public UnityEngine.Transform @this = new UnityEngine.Transform();
+    }
+}", "event.new.class");
+
+        Assert.Equal(new[] { "field = 1", "text property = text INFO", "transform object = own", "transform pose = own" },
+            recorded.OrderBy(row => row, StringComparer.Ordinal));
+    }
+
+    [Fact]
     public void OtherAttributesAreIgnored()
     {
         var (diagnostics, compilation) = Generate(@"

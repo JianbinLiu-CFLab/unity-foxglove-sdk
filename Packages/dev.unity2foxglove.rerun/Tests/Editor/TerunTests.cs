@@ -92,38 +92,5 @@ namespace Unity.RerunSDK.Editor.Tests
             StringAssert.Contains("'Game.Robots'", error.Message);
             CollectionAssert.DoesNotContain(TerunCodeGenerator.CollectTerunTypes().Keys, type);
         }
-
-        [Test]
-        public void FilesOfOldVersionsAreDeletedAndOthersStay()
-        {
-            var old = Path.Combine(TerunFolder, "Scripts/Generated/RerunLog");
-            Directory.CreateDirectory(old);
-            var obsolete = new[] { "Game_Player_RerunLog.g.cs", "Game_Player_RerunLog.g.cs.meta" }.Select(name => Path.Combine(old, name))
-                .Concat(new[] { "RerunLog_link.xml", "RerunLog_link.xml.meta", "Scripts/Generated/RerunLog.meta" }.Select(name => Path.Combine(TerunFolder, name))).ToArray();
-            foreach (var file in obsolete) File.WriteAllText(file, "");
-            var mine = Path.Combine(TerunFolder, "link.xml");
-            File.WriteAllText(mine, "");
-
-            Assert.IsTrue(TerunCodeGenerator.DeleteFilesOfOldVersions(TerunFolder));
-            Assert.IsFalse(TerunCodeGenerator.DeleteFilesOfOldVersions(TerunFolder));
-
-            Assert.IsEmpty(obsolete.Where(File.Exists));
-            Assert.IsFalse(Directory.Exists(old));
-            Assert.IsTrue(File.Exists(mine));
-        }
-
-        [Test]
-        public void OwnFilesInTheOldFolderAreKept()
-        {
-            var old = Path.Combine(TerunFolder, "Scripts/Generated/RerunLog");
-            Directory.CreateDirectory(old);
-            var mine = Path.Combine(old, "Mine.cs");
-            File.WriteAllText(mine, "");
-            File.WriteAllText(Path.Combine(old, "Player_RerunLog.g.cs"), "");
-
-            TerunCodeGenerator.DeleteFilesOfOldVersions(TerunFolder);
-
-            Assert.AreEqual(new[] { mine }, Directory.GetFiles(old));
-        }
     }
 }

@@ -39,7 +39,7 @@ namespace Unity.RerunSDK.Editor
             Dictionary<Type, List<TerunSourceEmitter.LogEntry>> byType,
             out bool wroteAnyFiles)
         {
-            wroteAnyFiles = DeleteFilesOfOldVersions(Application.dataPath);
+            wroteAnyFiles = false;
             var generatedFiles = new List<string>();
             var absoluteOutputDir = Path.Combine(Application.dataPath, "Scripts/Generated/Terun");
 
@@ -58,7 +58,7 @@ namespace Unity.RerunSDK.Editor
                     kv.Value,
                     GetAccessibility(kv.Key),
                     wrapForPlayerFallback: true);
-                var fileName = TerunSourceEmitter.FileNameOf(kv.Key.FullName) + "_Terun.g.cs";
+                var fileName = TerunSourceEmitter.FileNameOf(kv.Key.FullName);
                 var absolutePath = Path.Combine(absoluteOutputDir, fileName);
 
                 if (!File.Exists(absolutePath) || File.ReadAllText(absolutePath) != source)
@@ -172,33 +172,6 @@ namespace Unity.RerunSDK.Editor
                 $"[Terun] does not support the type {type} of '{member.DeclaringType}.{name}'.");
             entries.Add(new TerunSourceEmitter.LogEntry(
                 kind, memberKind, name, type.FullName, terun.EntityPath, terun.Hz, terun.Level));
-        }
-
-        /// <summary>
-        /// Deletes what versions before [Terun] generated. These files would stop the Player build.
-        /// </summary>
-        /// <returns>Whether there was such a file.</returns>
-        internal static bool DeleteFilesOfOldVersions(string assetsFolder)
-        {
-            var folder = Path.Combine(assetsFolder, "Scripts/Generated/RerunLog");
-            var files = Directory.Exists(folder)
-                ? Directory.GetFiles(folder, "*_RerunLog.g.cs").ToList()
-                : new List<string>();
-            files.Add(Path.Combine(assetsFolder, "RerunLog_link.xml"));
-            files.RemoveAll(file => !File.Exists(file));
-            foreach (var file in files)
-            {
-                File.Delete(file);
-                File.Delete(file + ".meta");
-            }
-
-            if (files.Count > 0 && Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
-            {
-                Directory.Delete(folder);
-                File.Delete(folder + ".meta");
-            }
-
-            return files.Count > 0;
         }
 
         private static bool DeleteStaleGeneratedFiles(string absoluteOutputDir, IReadOnlyCollection<string> generatedFiles)

@@ -120,7 +120,7 @@ namespace Unity.RerunSDK.SourceGenerators
             if (symbol == null)
                 return result;
 
-            AddMemberEntries(result, symbol, symbol.Type, variable.Identifier.Text, !symbol.IsStatic, field.GetLocation());
+            AddMemberEntries(result, symbol, symbol.Type, !symbol.IsStatic, field.GetLocation());
             return result;
         }
 
@@ -142,8 +142,7 @@ namespace Unity.RerunSDK.SourceGenerators
 
             // Only such a property can be read as this.Name.
             var isReadable = !symbol.IsStatic && !symbol.IsIndexer && symbol.GetMethod != null && symbol.ExplicitInterfaceImplementations.IsEmpty;
-            var name = property is PropertyDeclarationSyntax named ? named.Identifier.Text : symbol.Name;
-            AddMemberEntries(result, symbol, symbol.Type, name, isReadable, property.GetLocation());
+            AddMemberEntries(result, symbol, symbol.Type, isReadable, property.GetLocation());
             return result;
         }
 
@@ -207,7 +206,6 @@ namespace Unity.RerunSDK.SourceGenerators
             CandidateResult result,
             ISymbol member,
             ITypeSymbol type,
-            string memberName,
             bool isReadable,
             Location location)
         {
@@ -224,10 +222,10 @@ namespace Unity.RerunSDK.SourceGenerators
 
                 var typeName = type.ToDisplayString(FullTypeNames);
                 if (TerunSourceEmitter.KindOf(typeName) is { } kind)
-                    AddEntry(result, attr, kind, MemberKindFor(member), memberName, typeName, location);
+                    AddEntry(result, attr, kind, MemberKindFor(member), member.Name, typeName, location);
                 else
                     result.Diagnostics.Add(Diagnostic.Create(
-                        UnsupportedMemberType, location, memberName, type.ToDisplayString()));
+                        UnsupportedMemberType, location, member.Name, type.ToDisplayString()));
             }
         }
 
@@ -250,14 +248,10 @@ namespace Unity.RerunSDK.SourceGenerators
                 return;
             }
 
-            var level = kind == TerunSourceEmitter.LogKind.TextLog
-                ? GetNamedString(attr, "Level", "INFO")
-                : "INFO";
-
             try
             {
                 var entry = new TerunSourceEmitter.LogEntry(
-                    kind, memberKind, memberName, typeName, entityPath, hz, level);
+                    kind, memberKind, memberName, typeName, entityPath, hz, GetNamedString(attr, "Level", "INFO"));
                 TerunSourceEmitter.ValidateEntry(entry);
                 result.Entries.Add(entry);
             }
@@ -296,7 +290,7 @@ namespace Unity.RerunSDK.SourceGenerators
                     result.ClassName,
                     result.Entries,
                     result.Accessibility);
-                context.AddSource($"{TerunSourceEmitter.FileNameOf(result.FullTypeName)}_Terun.g.cs", source);
+                context.AddSource(TerunSourceEmitter.FileNameOf(result.FullTypeName), source);
             }
         }
 
@@ -313,7 +307,8 @@ namespace Unity.RerunSDK.SourceGenerators
             foreach (var list in lists)
             foreach (var attr in list.Attributes)
             {
-                if (attr.Name.ToString().Contains("Terun") && GetFullName(model.GetTypeInfo(attr).Type) == TerunAttributeName)
+                // The name in the script can be an alias.
+                if (GetFullName(model.GetTypeInfo(attr).Type) == TerunAttributeName)
                     return true;
             }
             return false;
@@ -344,7 +339,7 @@ namespace Unity.RerunSDK.SourceGenerators
         private static string GetNamespace(INamedTypeSymbol symbol)
         {
             var ns = symbol.ContainingNamespace;
-            return ns == null || ns.IsGlobalNamespace ? "" : ns.ToDisplayString();
+            return ns == null || ns.IsGlobalNamespace ? "" : ns.ToDisplayString(FullTypeNames);
         }
 
         private static string ToAccessibility(Accessibility accessibility)
