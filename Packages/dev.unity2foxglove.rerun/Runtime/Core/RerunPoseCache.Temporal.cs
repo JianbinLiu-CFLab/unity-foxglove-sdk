@@ -47,8 +47,9 @@ namespace Unity.RerunSDK.Core
         }
 
         /// <summary>
-        /// The latest clears, so that a row captured before a clear does not come back if it is recorded after it. Such a row
-        /// is only moments late, so older clears are forgotten and a long recording does not need more and more memory.
+        /// The latest clears, so that a row captured before a clear does not come back if it is recorded after it. Older clears
+        /// are forgotten, so that a long recording does not need more and more memory. A row from before a forgotten clear
+        /// counts as cleared, because it is no longer known whether it was.
         /// </summary>
         private sealed class RecentClears
         {
@@ -56,17 +57,23 @@ namespace Unity.RerunSDK.Core
 
             private readonly Dictionary<string, long> _exact = new Dictionary<string, long>(StringComparer.Ordinal);
             private readonly Dictionary<string, long> _recursive = new Dictionary<string, long>(StringComparer.Ordinal);
+            private long _latestForgotten = long.MinValue;
 
             internal void Add(string path, bool recursive, long order)
             {
                 var clears = recursive ? _recursive : _exact;
                 if (!clears.TryGetValue(path, out var earlier) || order > earlier) clears[path] = order;
                 if (clears.Count <= Limit) return;
-                foreach (var old in clears.OrderBy(clear => clear.Value).Take(Limit / 2).ToList()) clears.Remove(old.Key);
+                foreach (var old in clears.OrderBy(clear => clear.Value).Take(Limit / 2).ToList())
+                {
+                    clears.Remove(old.Key);
+                    _latestForgotten = Math.Max(_latestForgotten, old.Value);
+                }
             }
 
             internal bool Cover(string path, long order)
             {
+                if (order <= _latestForgotten) return true;
                 if (_exact.TryGetValue(path, out var exact) && exact >= order) return true;
                 for (var current = path; ; current = RerunEntityPath.ParentOf(current))
                 {
