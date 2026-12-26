@@ -2514,7 +2514,7 @@
       "validation_flag": "--phase151",
       "class": "HARNESS",
       "base_signature": "74253a9b9f6776641ddcacdb5df4b10ed97ed9c1bba53181c9d485cdf12577dc",
-      "head_signature": "9b540f6d22a63c8ed908a13a3c570b9ca88ddf4c859ca9d608fcce1f9e45068d",
+      "head_signature": "7474d8df4e219b802fe3da3818177705bc3aa2aadd4ebad5fe97f02825826025",
       "reason": "Update harness signature for Phase151Validation.cs after retiring 2 Class C checks in Plan 230-P45.",
       "replacement": "ManagerMcapCodecAndBoundaryContractsTests"
     },
@@ -3690,7 +3690,7 @@
       "validation_flag": "--phase134-26",
       "class": "HARNESS",
       "base_signature": "d6f0872ab9c351e487c6ece3287d3ed951c944152c6fe30d16eab0da5d07ec9f",
-      "head_signature": "359c40d5cb45eac947b4d41315213d8e14f0ab29e67b06625d922958bd933f1c",
+      "head_signature": "c26d81c2b29cf33e98be6c8e09db7831ecf6cf6875ad2c0cd990dcc42dbf2363",
       "reason": "Update harness signature for Phase134_26Validation.cs after retiring 2 Class C checks in Plan 230-P45.",
       "replacement": "ManagerMcapCodecAndBoundaryContractsTests"
     },
@@ -9142,7 +9142,7 @@
       "validation_flag": "--phase120b",
       "class": "HARNESS",
       "base_signature": "cc6a26c0600bf12e6ec9b4f7ce5e9c608a4df4a2c7ca9ecc70df55a9fa62647d",
-      "head_signature": "b604315a0d41f0cb00c3fdab0dcdfe43ae599dac1669bd33f0212d0db310a937",
+      "head_signature": "898dd63574f50ce8b81825289ccab22adf95dd1280bda017c7bd22c12fa36202",
       "reason": "Update harness signature for Phase120BValidation.cs after retiring 2 Class C checks in Plan 230-P45.",
       "replacement": "ManagerMcapCodecAndBoundaryContractsTests"
     },
@@ -10639,7 +10639,7 @@
       "validation_flag": "--phase151",
       "class": "A",
       "base_signature": "439fac871d8b18e64937b5d03c7013f63ddded4d71c82d26389bc50b1fdaad86",
-      "head_signature": "a9e5f50625fc9303540241de7a7962a1f9b1a51dbfb5ab3ad8dadd1eabfb1d4f",
+      "head_signature": "22b52f1b1be04c69f32951b304213e343072d0e3d7f24296797e6da0c45c24b3",
       "reason": "Update Class A signature for Phase151Validation.cs after removing retired Class C clauses in Plan 230-P45; all 9 Class A checks remain.",
       "replacement": "Retained Class A checks in Phase151Validation.cs and ManagerMcapCodecAndBoundaryContractsTests."
     },
@@ -11133,7 +11133,7 @@
       "validation_flag": "--phase134-26",
       "class": "A",
       "base_signature": "240c4c820c7c5bea92d9f2e69a50a02b00a43743141ce2556220e23b6066f02c",
-      "head_signature": "65a6f9abb60f46e151608f5b350528ec3d90ef34b0b97cfba20e0bf278780fb0",
+      "head_signature": "5a2db3bdefbff62767f00cb8b6cef209030796c5c5877fff95770c899d8be3c8",
       "reason": "Update Class A signature for Phase134_26Validation.cs after removing retired Class C clauses in Plan 230-P45; all 3 Class A checks remain.",
       "replacement": "Retained Class A checks in Phase134_26Validation.cs and ManagerMcapCodecAndBoundaryContractsTests."
     },
@@ -13985,7 +13985,7 @@
       "validation_flag": "--phase120b",
       "class": "A",
       "base_signature": "400addce1d109a7f2bc85c9452edb8c0109cecffd2c2aad39901701ecff561a0",
-      "head_signature": "5fc52a9936a6a20eecf705eca4c2793a8be9f8646e9e17222a467042eeb99490",
+      "head_signature": "6fb77fb9d9d9e580c20b977bbda5ea586f782837aa97e2cce80b8683c86a7092",
       "reason": "Update Class A signature for Phase120BValidation.cs after removing retired Class C clauses in Plan 230-P45; all 3 Class A checks remain.",
       "replacement": "Retained Class A checks in Phase120BValidation.cs and ManagerMcapCodecAndBoundaryContractsTests."
     },
