@@ -196,9 +196,9 @@ namespace Unity.FoxgloveSDK.Tests
                 "112B-C1: helper and envelope source files exist");
 
             var helper = ReadRepoText(HelperPath);
-            Check(helper.Contains("PublishJson(topic, \"\", envelope, timestamp)", StringComparison.Ordinal)
-                  && !helper.Contains("GetOrRegisterSchemaChannel", StringComparison.Ordinal),
-                "112B-C2: helper publishes schemaless JSON with an empty schema name");
+            // Positive PublishJson check in 112B-C2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
+            Check(!helper.Contains("GetOrRegisterSchemaChannel", StringComparison.Ordinal),
+                "112B-C2: helper avoids registering schema channels for debug overlay");
 
             foreach (var token in new[]
             {

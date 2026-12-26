@@ -103,8 +103,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && entry.Category == ValidationCategory.LocalEvidence
                   && entry.IncludeInDefault,
                 "143F-2: Phase143 is classified as local-evidence and included in default runs when local evidence is enabled");
-            Check(project.Contains("Phase143Validation.cs", StringComparison.Ordinal),
-                "143F-3: test project compiles Phase143Validation");
+            // 143F-3 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static bool IsForbiddenTrackedArtifact(string path)

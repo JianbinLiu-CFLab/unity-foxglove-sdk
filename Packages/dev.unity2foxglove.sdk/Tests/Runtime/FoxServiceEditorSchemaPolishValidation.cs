@@ -116,26 +116,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyManagerInspectorServiceStatusSurface()
         {
-            var editor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            Check(editor.Contains("DrawFoxServicesSection", StringComparison.Ordinal),
-                "141E-10: FoxgloveManager Inspector includes a FoxServices section");
-            var inspectorGui = PhaseValidationSourceHelpers.SourceMethod(editor, "OnInspectorGUI");
-            var mcapIndex = inspectorGui.IndexOf("DrawSection(\"MCAP Record & Replay\"", StringComparison.Ordinal);
-            var foxServicesIndex = inspectorGui.IndexOf("DrawSection(\"FoxServices\"", StringComparison.Ordinal);
-            var diagnosticsIndex = inspectorGui.IndexOf("DrawSection(\"Diagnostics\"", StringComparison.Ordinal);
-            Check(mcapIndex >= 0
-                  && foxServicesIndex > mcapIndex
-                  && diagnosticsIndex > foxServicesIndex,
-                "141E-10a: FoxServices stays between MCAP and Diagnostics");
+            // 141E-10 and 141E-10a migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
         }
 
         private static void VerifyValidationWiring()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 141E-14 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(project.Contains("FoxServiceEditorSchemaPolishValidation.cs", StringComparison.Ordinal),
-                "141E-14: runtime test project includes FoxService editor/schema polish validation");
             Check(registry.Contains("--phase141e", StringComparison.Ordinal)
                   && registry.Contains("FoxServiceEditorSchemaPolishValidation.Validate", StringComparison.Ordinal),
                 "141E-15: validation registry wires --phase141e");

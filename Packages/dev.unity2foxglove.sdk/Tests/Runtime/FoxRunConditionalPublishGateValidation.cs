@@ -62,29 +62,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRuntimeGateContract()
         {
-            var hub = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
             var conditionPath = RepoPath("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/IFoxgloveLogConditionSource.cs");
-            var tryPublish = PhaseValidationSourceHelpers.SourceMethod(
-                hub,
-                "private bool TryPublish(");
-            var conditionIndex = tryPublish.IndexOf(
-                "is IFoxgloveLogConditionSource condition",
-                StringComparison.Ordinal);
-            var originIndex = tryPublish.IndexOf(
-                "is IFoxglovePublishOriginSource origin",
-                StringComparison.Ordinal);
-            var transportIndex = tryPublish.IndexOf(
-                "var publishWebSocket",
-                StringComparison.Ordinal);
-
             Check(File.Exists(conditionPath), "141A-5: IFoxgloveLogConditionSource file exists");
-            Check(conditionIndex >= 0,
-                "141A-7: common TryPublish path owns the condition gate");
-            Check(originIndex >= 0
-                  && transportIndex >= 0
-                  && conditionIndex < originIndex
-                  && conditionIndex < transportIndex,
-                "141A-8: condition gate runs before origin and transport routing");
+            // 141A-7 and 141A-8 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
         }
 
         private static void VerifyEmitterConditionOutput()
@@ -208,13 +188,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDiagnosticsInventory()
         {
-            var validator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
+            // 141A-22 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
             var shipped = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
 
             foreach (var id in new[] { "FOXRUN015", "FOXRUN016", "FOXRUN017" })
             {
-                Check(validator.Contains("\"" + id + "\"", StringComparison.Ordinal),
-                    "141A-22: shared validator declares " + id);
                 Check(shipped.Contains(id, StringComparison.Ordinal),
                     "141A-23: shipped analyzer docs include " + id);
             }

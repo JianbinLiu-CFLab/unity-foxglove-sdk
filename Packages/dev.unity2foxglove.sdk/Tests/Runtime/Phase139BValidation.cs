@@ -363,14 +363,12 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("Ci(\"--phase139b\"", StringComparison.Ordinal),
                 "139B-2A: registry wires --phase139b");
             Check(registry.Contains("Phase139BValidation.Validate", StringComparison.Ordinal),
                 "139B-2B: registry points Phase139B at the validation entrypoint");
-            Check(project.Contains("Phase139BValidation.cs", StringComparison.Ordinal),
-                "139B-2C: test project compiles Phase139BValidation");
+            // 139B-2C migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static string ManifestRecordingId(JObject manifest)
