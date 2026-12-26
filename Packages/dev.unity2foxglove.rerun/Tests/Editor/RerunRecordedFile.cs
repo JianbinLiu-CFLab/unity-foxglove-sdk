@@ -34,6 +34,7 @@ namespace Unity.RerunSDK.Editor.Tests
 
         internal bool IsStatic { get; }
         internal string Path => _batch.Schema.Metadata["rerun:entity_path"];
+        internal long Tick => ((Int64Array)_batch.Column("log_tick")).Values[_row];
         internal long SourceTime => ((TimestampArray)_batch.Column("source_time")).Values[_row];
 
         internal bool HasColumn(string name) => _batch.Schema.FieldsList.Any(field => field.Name == name);
@@ -57,11 +58,18 @@ namespace Unity.RerunSDK.Editor.Tests
         /// Returns the numbers of all rows, and the part that belongs to this row.
         private IArrowArray TuplesOf(string column, out int start, out int length)
         {
-            var list = (ListArray)_batch.Column(column);
-            var tuples = (FixedSizeListArray)list.Values;
+            var items = _batch.Column(column);
+            var (first, end) = (_row, _row + 1);
+            // Line strips are lists in a list.
+            while (items is ListArray list)
+            {
+                (first, end) = (list.ValueOffsets[first], list.ValueOffsets[end]);
+                items = list.Values;
+            }
+            var tuples = (FixedSizeListArray)items;
             var size = ((FixedSizeListType)tuples.Data.DataType).ListSize;
-            start = list.ValueOffsets[_row] * size;
-            length = list.GetValueLength(_row) * size;
+            start = first * size;
+            length = (end - first) * size;
             return tuples.Values;
         }
 

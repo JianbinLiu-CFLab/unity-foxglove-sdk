@@ -193,9 +193,9 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         /// The types of the stream are in a library that this assembly does not reference.
-        private static RerunGrpcClient ViewerThatNeverAnswers()
+        internal static RerunGrpcClient ViewerThatNeverAnswers(int room = 1)
         {
-            var viewer = new RerunGrpcClient(RerunGrpcEndpoint.Default, maxQueueMessages: 1);
+            var viewer = new RerunGrpcClient(RerunGrpcEndpoint.Default, maxQueueMessages: room);
             var factory = typeof(RerunGrpcClient).GetProperty("CustomStreamFactory", BindingFlags.Instance | BindingFlags.NonPublic);
             var types = factory.PropertyType.GetGenericArguments();
             var connect = typeof(RerunPointCloudTests).GetMethod(nameof(NeverConnects), BindingFlags.Static | BindingFlags.NonPublic)
