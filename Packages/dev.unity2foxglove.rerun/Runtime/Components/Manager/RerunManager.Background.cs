@@ -58,7 +58,8 @@ namespace Unity.RerunSDK.Unity
 
         /// <summary>
         /// Waits for the images of this Manager only. OpenGL returns an image only when Unity waits for it without a time
-        /// limit. Metal was not tested, so it waits without a limit too.
+        /// limit: neither updates nor fences show within one call that it is ready. Metal was not tested, so it waits the same
+        /// way. Both start no further wait when the time is up.
         /// </summary>
         private void FinishReadbacks(Stopwatch clock)
         {
@@ -66,7 +67,8 @@ namespace Unity.RerunSDK.Unity
                 or GraphicsDeviceType.Vulkan;
             foreach (var image in _readbacks)
             {
-                if (!hasLimit && !image.done) image.WaitForCompletion();
+                if (!hasLimit && !image.done && clock.ElapsedMilliseconds < BackgroundRowsTimeoutMilliseconds)
+                    image.WaitForCompletion();
                 while (!image.done && clock.ElapsedMilliseconds < BackgroundRowsTimeoutMilliseconds)
                 {
                     // With a render thread, Vulkan gets further only after another flush.
