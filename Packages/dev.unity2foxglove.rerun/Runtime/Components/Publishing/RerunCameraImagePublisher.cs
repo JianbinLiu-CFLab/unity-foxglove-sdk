@@ -157,6 +157,8 @@ namespace Unity.RerunSDK.Unity.Publishers
                 {
                     RenderTexture.ReleaseTemporary(target);
                     byte[] pixels = null;
+                    // Unity allows these calls only on the main thread.
+                    var (imageWidth, imageHeight) = (image.width, image.height);
                     try
                     {
                         if (!image.hasError) pixels = CopyOf(image.GetData<byte>());
@@ -167,7 +169,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                     }
                     if (pixels != null)
                         _rows.Run(() => EncodeAndWrite(
-                            row, entityPath, pixels, image.width, image.height, format, quality, maxBytes));
+                            row, entityPath, pixels, imageWidth, imageHeight, format, quality, maxBytes));
                 });
             }
             catch
