@@ -83,17 +83,20 @@ class VersionBump:
         return sorted(unplanned)
 
     def _restore_on_failure(self) -> None:
-        """Restore every file touched by a failed non-dry bump."""
+        """Restore every file touched by a failed non-dry bump, also when one of them cannot be restored."""
         if self.dry_run:
             return
+        failed = []
         for path, original in reversed(tuple(self._original_files.items())):
-            if original is None:
-                try:
-                    path.unlink()
-                except FileNotFoundError:
-                    pass
-            else:
-                path.write_bytes(original)
+            try:
+                if original is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    path.write_bytes(original)
+            except OSError as error:
+                failed.append(f"{self.rel(path)} ({error})")
+        if failed:
+            raise RuntimeError("Cannot restore these files, use git to restore them: " + ", ".join(failed))
 
     def sub_exactly_once(self, path: Path, text: str, pattern: str, replacement: str, label: str) -> str:
         """Apply one regex replacement and fail loudly when the target is ambiguous."""
@@ -524,6 +527,28 @@ class VersionBump:
                 except FileNotFoundError:
                     pass
 
+    def update_files(self) -> None:
+        """Make or plan all edits of the release."""
+        package_json = self.package_json_path()
+        package_json_text = self.read(package_json)
+        old_version = self.package_version(package_json_text, package_json)
+        self.replace_version_property(old_version, package_json_text, package_json)
+        self.update_adapter_dependency()
+        self.update_phase16_assertions()
+        self.update_core_sdk_dependency_assertions()
+        self.update_package_matrix_assertions(old_version)
+        self.update_packages_lock()
+        self.update_imported_sample_paths(old_version)
+        self.update_readme(old_version)
+        self.update_package_readme(old_version)
+        self.update_citation()
+        self.update_changelog()
+        if old_version != self.version:
+            unplanned = self.find_unplanned_release_pins(old_version)
+            if unplanned:
+                raise ValueError("Unplanned release pins found: " + ", ".join(unplanned))
+        self.create_release_notes()
+
     def run(self) -> int:
         """Apply or report every version-bump edit under one repository lock."""
         with self._transaction_lock():
@@ -532,27 +557,7 @@ class VersionBump:
     def _run_unlocked(self) -> int:
         """Apply or report every version-bump edit without acquiring a lock."""
         try:
-            package_json = self.package_json_path()
-            package_json_text = self.read(package_json)
-            old_version = self.package_version(package_json_text, package_json)
-            self.replace_version_property(old_version, package_json_text, package_json)
-            self.update_adapter_dependency()
-            self.update_phase16_assertions()
-            self.update_core_sdk_dependency_assertions()
-            self.update_package_matrix_assertions(old_version)
-            self.update_packages_lock()
-            self.update_imported_sample_paths(old_version)
-            self.update_readme(old_version)
-            self.update_package_readme(old_version)
-            self.update_citation()
-            self.update_changelog()
-            if old_version != self.version:
-                unplanned = self.find_unplanned_release_pins(old_version)
-                if unplanned:
-                    raise ValueError(
-                        "Unplanned release pins found: " + ", ".join(unplanned)
-                    )
-            self.create_release_notes()
+            self.update_files()
         except Exception:
             self._restore_on_failure()
             raise

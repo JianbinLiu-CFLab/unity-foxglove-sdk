@@ -17,7 +17,7 @@
 
 开始录制时不会等待文件或 Viewer：两者都在后台打开，期间写入的数据先进入队列。停止时会等文件写完，最多 3 秒。使用 OpenGL 或 Metal 时，还要等显卡返回最后几张相机图像，这一步没有时限。文件仍会在 3 秒内写完；更晚返回的图像不会写入，Console 会给出提示。
 
-小数据行最多等待 0.2 秒，这样文件会把同一实体的多行存在一起，位姿、标量和日志的录制文件会小很多。实时输出不等待。如果 Unity 崩溃，文件里会缺少最后这一刻的数据。
+小数据行通常等待约 0.2 秒，这样文件会把同一实体的多行存在一起，位姿、标量和日志的录制文件会小很多。实时输出不等待。如果 Unity 崩溃，还没有写到磁盘的数据会丢失。磁盘慢时，丢失的可能不止这 0.2 秒。
 
 ## 本机 Viewer
 
@@ -65,9 +65,9 @@ rerun rrd stats path/to/file.rrd
 
 ### rerun rrd verify 失败
 
-**原因：** 文件可能未完整关闭、仍在写入，或来自 Phase 9 footer 支持之前的旧 SDK。
+**原因：** 文件可能未完整关闭，或仍在写入。
 
-**操作：** 先停止录制，再运行 `rerun rrd verify <file>`。旧 no-footer 文件可直接在 Rerun Viewer 中打开，或用当前 SDK 重新生成。
+**操作：** 先停止录制，再运行 `rerun rrd verify <file>`。不完整的文件也能在 Rerun Viewer 中打开。
 
 ## Player (IL2CPP) 故障排除
 
@@ -75,13 +75,13 @@ rerun rrd stats path/to/file.rrd
 
 **原因：** `link.xml` 缺少 assembly 引用，或 plugin 平台设置不兼容。
 
-**修复：** 确认 `Runtime/link.xml` 覆盖全部 11 个 assembly。见 IL2CPP 构建指南。
+**修复：** 确认 `Runtime/Plugins` 下的 DLL 都在，并且 `.meta` 文件没有改动。见 [IL2CPP 构建指南](05_IL2CPP构建指南.md)。
 
 ### Player 中 Protobuf / Arrow 缺少方法
 
 **原因：** IL2CPP stripping 移除了运行时需要的类型。
 
-**修复：** 确保消费项目根目录中存在 SDK 的 `link.xml`，或将其合并到项目级 `link.xml` 中。
+**修复：** 包内的 `Runtime/link.xml` 会保留这些类型，请确认该文件存在。如果缺少的是你自己工程里的类型，把它们写进 `Assets` 下的 `link.xml`。
 
 ### Player 中找不到 live HTTP/2 handler
 

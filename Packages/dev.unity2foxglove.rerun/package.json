@@ -16,6 +16,11 @@
   },
   "samples": [
     {
+      "displayName": "Complete Scene",
+      "description": "Ready-made scene for the quick start: a moving robot with a camera and range sensors, to record and replay.",
+      "path": "Samples~/CompleteScene"
+    },
+    {
       "displayName": "Basic Rrd Recording",
       "description": "Minimal Unity scene that saves a TextLog .rrd file via RerunManager.",
       "path": "Samples~/BasicRrdRecording"

@@ -3,8 +3,14 @@
 ## Unity
 
 - Unity 6000.0 LTSC or later (developed on 6000.3.14f1 LTSC; compatible with 6000.0.74f1 LTSC)
-- Windows (Editor + Standalone Player). macOS/Linux are intended targets but not yet verified.
-- IL2CPP Player support: Phase 6+
+- Windows, for the Editor and for Players
+
+| Platform | State |
+| --- | --- |
+| Windows Editor | Tested for every change |
+| Windows Player with IL2CPP | Tested for changes of the runtime |
+| Linux, macOS | Not tested in Unity. The parts without Unity (encoding, files, connection) are tested on Linux |
+| WebGL | Not supported, because it has no threads and no access to files |
 
 ## Rerun Viewer
 
@@ -41,3 +47,4 @@ Optional `.rrd` LZ4 recording compression uses bundled K4os runtime DLLs in the 
 ## Known Limitations
 
 - `LiveOnly` mode requires a running Viewer; auto-launch is recommended.
+- The Rerun package and the Foxglove SDK cannot be in the same project. See [Choosing a package](14_Choosing_a_Package.md).

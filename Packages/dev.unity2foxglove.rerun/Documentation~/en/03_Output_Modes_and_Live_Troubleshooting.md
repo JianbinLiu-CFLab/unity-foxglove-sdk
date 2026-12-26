@@ -17,7 +17,7 @@
 
 Starting never waits for the file or the Viewer: both are opened in the background, and rows logged in the meantime are queued. Stopping waits until the file is complete, at most 3 seconds. With OpenGL and Metal it also waits until the graphics card has returned the last camera images, and that part has no limit. The file is still complete within the 3 seconds; images that come later are missing, and the Console says so.
 
-Small rows wait up to 0.2 seconds, so that the file stores several rows of one entity together. This makes recordings of poses, scalars and logs much smaller. Live output does not wait. If Unity crashes, the rows of the last moment are missing from the file.
+Small rows usually wait about 0.2 seconds, so that the file stores several rows of one entity together. This makes recordings of poses, scalars and logs much smaller. Live output does not wait. If Unity crashes, everything that was not on the disk yet is missing from the file. That can be more than these 0.2 seconds, for example when the disk is slow.
 
 ## The Local Viewer
 
@@ -71,9 +71,9 @@ rerun rrd stats path/to/file.rrd
 
 ### rerun rrd verify fails
 
-**Cause:** The file may be incomplete, still being written, or produced by an older SDK revision before Phase 9 footer support.
+**Cause:** The file may be incomplete or still being written.
 
-**Action:** Stop recording cleanly, then rerun `rerun rrd verify <file>`. For old no-footer files, open them directly in Rerun Viewer or regenerate them with the current SDK.
+**Action:** Stop recording cleanly, then rerun `rerun rrd verify <file>`. Rerun Viewer opens incomplete files too.
 
 ## Player (IL2CPP) Troubleshooting
 
@@ -81,13 +81,13 @@ rerun rrd stats path/to/file.rrd
 
 **Cause:** Missing assembly references in `link.xml` or incompatible plugin platform settings.
 
-**Fix:** Verify `Runtime/link.xml` covers all 11 assemblies. See IL2CPP Build Guide.
+**Fix:** Check that all DLLs in `Runtime/Plugins` are there and that their `.meta` files are unchanged. See [IL2CPP build guide](05_IL2CPP_Build_Guide.md).
 
 ### Protobuf / Arrow missing method in Player
 
 **Cause:** IL2CPP stripping removed reflection-dependent types.
 
-**Fix:** Ensure the SDK's `link.xml` is present in the consuming project's root or merged into the project-level `link.xml`.
+**Fix:** The package keeps these types with `Runtime/link.xml`. Check that the file is there. If types of your own project are missing, add them to a `link.xml` in your `Assets` folder.
 
 ### Live HTTP/2 handler not found in Player
 

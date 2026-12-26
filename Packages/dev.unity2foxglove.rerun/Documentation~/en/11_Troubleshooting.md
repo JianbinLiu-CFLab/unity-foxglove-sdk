@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Use this page when Unity2Rerun output does not match the expected sample or validation result.
+Use this page when something does not work. Look first at the top of the `RerunManager` Inspector: it names problems of the recording, the live connection and the replay, and says what to do.
 
 ## Compilation Stops Because The Foxglove SDK Is Installed
 
@@ -12,11 +12,9 @@ The Console shows:
 Unity2Foxglove SDK (dev.unity2foxglove.sdk) and Unity2Rerun SDK (dev.unity2foxglove.rerun) cannot be installed in the same project. Remove one of them in Window > Package Manager.
 ```
 
-The two products are independent and bundle different builds of the same libraries. Keep the one you need and remove the other. If Unity asks to enter Safe Mode, exit Safe Mode first, or delete the package line from `Packages/manifest.json`. To use both, create one Unity project for each.
+Keep the one you need and remove the other. If Unity asks to enter Safe Mode, exit Safe Mode first, or delete the package line from `Packages/manifest.json`. To use both, create one Unity project for each. [Choosing a package](14_Choosing_a_Package.md) compares them and explains the reason.
 
-## Moving From dev.unity2rerun.sdk
-
-This package replaces `dev.unity2rerun.sdk`. Remove the old package first, then install this one. Do not keep both: they contain the same scripts. Component references in scenes and prefabs stay valid because the script GUIDs are unchanged.
+The ROS 2 packages `dev.unity2foxglove.ros2bridge` and `dev.unity2foxglove.ros2forunity` need the Foxglove SDK. Remove them too when you keep the Rerun package.
 
 ## Inspector Preflight Warning Appears
 
@@ -44,7 +42,26 @@ Check:
 4. At least one manager API call or publisher emitted data.
 5. Play Mode stopped cleanly so the file could close.
 
-Try a short Basic Rrd Recording sample run, then open the Console path with Rerun Viewer.
+Then try the [sample scene](01_Installation_and_Quick_Start.md#record-and-replay-the-sample-scene). If it records, compare its `Rerun` object with yours.
+
+## A Recording Ends Too Early
+
+- If Unity crashed or was closed by force, everything that was not on the disk yet is missing, and the file has no index. Poses, numbers and log messages usually wait about 0.2 seconds before they are written. It is more when the disk is slow. Viewer and replay can still open the file.
+- If **Dropped** in **Diagnostics** is not zero, more data was logged than the disk could write. Lower the publish rates or the image size.
+
+## Images, Points Or Hierarchies Come Less Often Than Requested
+
+**Actual Rate** in the Inspector of the publisher shows the real rate, and **Skipped** counts what was left out. At most three images, clouds or hierarchies of one component are encoded at the same time. When the computer is too slow, the next one is left out, so that Unity stays responsive. Use a smaller image, JPEG instead of PNG, **Voxel Size Meters** or **Max Points** for clouds, or a lower rate.
+
+## Replay Does Not Start Or Objects Do Not Move
+
+1. The Console says that a recording is running: tick **Enable Replay** before you press Play, or click **Stop Recording** first.
+2. The top of the Inspector shows an error: click **Check File**. It names damaged, cut and unsuitable files.
+3. **Check File** lists poses without an object: open the scene that was recorded, or assign the objects in **Replay Targets**.
+4. An object moves back at once: another script moves it in `LateUpdate`. Turn that script off during the replay.
+5. Objects are at the wrong place: look at the same time in Rerun Viewer. If they are wrong there too, the publishers of the recording did not fit together. See [Rerun Transform Publisher](02_Publisher_Components.md#reruntransformpublisher).
+
+[Replay a recording in Unity](13_Replay.md) explains how objects are found.
 
 ## Rerun Viewer Cannot Connect
 
@@ -139,7 +156,7 @@ Check:
 
 1. The annotated class is `partial`.
 2. The scene has an active `RerunManager`.
-3. The generated source component is active in Play Mode.
+3. The component with the annotated fields is active in Play Mode.
 4. RateHz values are not so low that the sample ends before a publish tick.
 
 The Generated RerunLog sample should emit `logs/generated`, `metrics/generated_fps`, and `world/generated_cube`.
@@ -160,9 +177,8 @@ The sidecar is local loopback only. It is intended for sample control, not remot
 Check:
 
 1. The Unity target platform module is installed.
-2. The package `Runtime/link.xml` is included.
-3. Required plugin DLLs are present under `Runtime/Plugins`.
-4. Live gRPC dependencies are installed in the consuming project when live output is used.
-5. FileOnly `.rrd` recording works before diagnosing live output.
+2. A file recording works before you diagnose live output.
+3. The live transport is installed in the project when live output is used.
+4. The scene with `RerunManager` is in the scene list of the build.
 
 Use the IL2CPP build guide for the complete build workflow.

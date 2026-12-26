@@ -52,6 +52,12 @@ namespace Unity.RerunSDK.Unity.Publishers
         private readonly ConcurrentBag<byte[]> _freePixels = new ConcurrentBag<byte[]>();
         private bool _warnedNoReadback;
 
+        protected override void Reset()
+        {
+            base.Reset();
+            _camera = GetComponent<Camera>();
+        }
+
         public Camera TargetCamera
         {
             get => _camera;

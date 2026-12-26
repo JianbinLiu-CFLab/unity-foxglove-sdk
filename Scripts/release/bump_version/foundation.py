@@ -31,8 +31,8 @@ from pathlib import Path as _Phase192Path
 _PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "bump_version.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
-# Semantic version grammar accepted by the release helper.
-VERSION_RE = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
+# Semantic version grammar accepted by the release helper. Numbers have no leading zeros.
+VERSION_RE = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}\Z")
 SDK_DEPENDENT_PACKAGE_MANIFESTS = (
     "Packages/dev.unity2foxglove.ros2forunity/package.json",
     "Packages/dev.unity2foxglove.ros2bridge/package.json",

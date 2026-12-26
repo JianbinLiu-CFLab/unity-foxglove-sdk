@@ -89,6 +89,7 @@ Rerun 会沿 Entity 路径叠加位姿：`world/Base/Arm` 跟着 `world/Base` �
 
 相机图像、内参、点云和激光扫描组件的字段见[英文说明](../en/02_Publisher_Components.md)。要点：
 
+- 把 `RerunCameraImagePublisher` 或 `RerunPinholeCameraPublisher` 加到带相机的物体上时，`Camera` 会自动填好。留空则使用 `Camera.main`。
 - `RerunPinholeCameraPublisher` 的默认路径是相机对象的路径，与 `RerunCameraImagePublisher` 相同，Viewer 会把图像画进视锥。两者请用相同的分辨率。
 - `RerunPointCloudPublisher.PublishPoints(positions, colors)` 立即发布一帧点云，不受发布频率限制。
 - `RerunLaserScanPublisher` 不发射射线，距离由脚本提供：`PublishRanges(ranges)` 立即发布，`SetRanges(ranges)` 按组件的频率发布。从未提供数据或调用 `ClearRanges()` 之后，显示生成的演示扫描；空的扫描会移除 Viewer 里的上一帧。

@@ -5,21 +5,21 @@ Unity-native SDK for [Rerun](https://rerun.io): record Unity runtime data to `.r
 ## Version Requirements
 
 - Unity 6000.0 LTSC or later (developed on 6000.3.14f1 LTSC; compatible with 6000.0.74f1 LTSC)
-- Editor + Standalone Player. Windows is the verified target for the current SDK work; macOS/Linux are intended targets but not yet verified.
+- Windows, for the Editor and for Players. See [supported platforms](#supported-platforms)
 - Rerun Viewer / CLI 0.31.4+
 - Optional live transport dependency: Cysharp `YetAnotherHttpHandler` 1.11.5 with its native dependency package. FileOnly `.rrd` output does not require it.
 
 ## Installation
 
-In Unity Package Manager, choose **Add package from disk...** and select `Packages/dev.unity2foxglove.rerun/package.json`, or choose **Add package from git URL...** and enter:
+In Unity Package Manager, choose **Install package from git URL...** and enter:
 
 ```text
 https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.rerun
 ```
 
-Unity installs the `com.unity.collections` dependency automatically.
+Add a tag at the end, for example `#rerun-v0.5.0`, to keep a released version. Unity installs the `com.unity.collections` dependency automatically.
 
-Do not install this package together with the Foxglove SDK (`dev.unity2foxglove.sdk`). The two products are independent, and compilation stops with an error when a project contains both. If you used `dev.unity2rerun.sdk` before, see [Troubleshooting](Documentation~/en/11_Troubleshooting.md#moving-from-devunity2rerunsdk).
+Do not install this package together with the Foxglove SDK (`dev.unity2foxglove.sdk`). The two products are independent, and compilation stops with an error when a project contains both. [Choosing a package](Documentation~/en/14_Choosing_a_Package.md) compares them.
 
 For live gRPC output, install Cysharp `YetAnotherHttpHandler` 1.11.5 as described in [Prerequisites](Documentation~/en/00_Prerequisites.md). FileOnly `.rrd` output does not require that dependency.
 
@@ -27,47 +27,13 @@ For live gRPC output, install Cysharp `YetAnotherHttpHandler` 1.11.5 as describe
 
 | Goal | Recommended path |
 |------|------------------|
-| Record a first `.rrd` file | Follow the [installation and first recording guide](Documentation~/en/01_Installation_and_Quick_Start.md). |
+| Record and replay for the first time | Follow the [quick start](Documentation~/en/01_Installation_and_Quick_Start.md). It uses the sample Complete Scene. |
 | Avoid writing code | Use [Publisher components](Documentation~/en/02_Publisher_Components.md). |
 | Stream to a running Viewer | Read [Output modes and live troubleshooting](Documentation~/en/03_Output_Modes_and_Live_Troubleshooting.md). |
 | Add image, camera, point-cloud, scan, or 3D geometry logging | Use [Interactive 3D control](Documentation~/en/07_Interactive_3D_Control.md) and the matching samples. |
 | Add attribute-driven field logging | Use [RerunLog source generator](Documentation~/en/06_RerunLog_Source_Generator.md). |
 | Build a standalone Player | Use [IL2CPP build guide](Documentation~/en/05_IL2CPP_Build_Guide.md). |
-
-## Headless sensor recording
-
-Set `RerunOutputSessionOptions.OutputMode` to `FileOnly` (default),
-`LiveOnly` or `FileAndLive`. The headless facade connects to an existing
-`GrpcEndpoint` on a background worker. It never launches a Viewer.
-`FileOnly` opens the file at startup to report failures synchronously.
-Dual mode opens it on the file worker and shares one recording ID and
-encoded sample between two independently bounded queues. Writes return
-true when at least one selected sink accepts the sample.
-
-Inspect `Diagnostics` for the file, `LiveDiagnostics` for transport stats
-and `LiveAccepted`, `LiveUnsent` and `LiveStopTimedOut` for admission,
-failed in-flight writes and incomplete shutdown. Dropped counts include
-rejected samples and queued samples discarded during shutdown. A completed
-gRPC write does not guarantee receipt. Each reconnect resends StoreInfo.
-A blocked disk operation can outlast the shared shutdown timeout. The
-file worker retains ownership until it returns, then attempts finalization.
-
-Use `WritePoints3D` with an empty list for a scan with no returns. It writes
-empty positions, colors and radii at the supplied time on the same entity.
-Passing a null list still rejects the write.
-
-`RerunOutputSession` accepts `WritePinhole`, `WriteBoxes3D` and
-`WriteLineStrips3D` with a `RerunTimelineSnapshot`. Use the same source
-time as the captured image when camera intrinsics change. The
-`WriteTransform3D` overload with a parent frame accepts an explicit
-frame ID such as `tf#/frames/base` when the parent lives outside the
-entity's path. The child keeps its implicit entity frame. An empty
-Pinhole timeline records static calibration. The camera axes are right,
-down and forward. Boxes take half sizes and XYZW rotations. Each line
-strip needs at least two vertices. Colors use RGBA with red in the high
-byte. Keep the input lists stable until the method returns. A successful
-call means the encoded message entered the queue. Check diagnostics
-after stopping for actual writes, drops and faults.
+| Record from your own threads or tools | Use `RerunOutputSession`, see [Recording without a scene](Documentation~/en/15_Recording_Without_a_Scene.md). |
 
 ## Output Modes
 
@@ -98,7 +64,7 @@ after stopping for actual writes, drops and faults.
 |------|---------|
 | `Runtime/Core` | Backend contracts, runtime state, entity paths, timelines, and compression modes. |
 | `Runtime/Encoding` | Managed Rerun encoding, Arrow IPC chunks, protobuf wrapping, and payload compression. |
-| `Runtime/IO/Rrd` | RRD writer and file backend. |
+| `Runtime/IO/Rrd` | RRD writer, readers, queries and the clock of a replay. |
 | `Runtime/Transport` | Backend fan-out and gRPC live transport. |
 | `Runtime/Components` | `RerunManager`, publishers, attributes, and loopback control components. |
 | `Runtime/Utilities` | Shared runtime helpers. |
@@ -110,6 +76,7 @@ after stopping for actual writes, drops and faults.
 
 | Sample | Purpose |
 |--------|---------|
+| Complete Scene | Ready-made scene for the quick start: a moving robot with a camera and range sensors, to record and replay. |
 | Basic Rrd Recording | Minimal TextLog `.rrd` recording through `RerunManager`. |
 | Publisher Components | Inspector-driven Transform, Scalar, and TextLog publishing. |
 | Live Viewer | FileAndLive output with Rerun Viewer transport. |
@@ -118,22 +85,24 @@ after stopping for actual writes, drops and faults.
 
 ## Type Coverage
 
-Unity2Rerun implements a curated Rerun runtime subset instead of mirroring every official schema at once. The current encoder surface covers 9 runtime archetypes and 16 emitted components.
+Unity2Rerun writes these Rerun archetypes: `TextLog`, `Scalars`, `Transform3D`, `ViewCoordinates`, `EncodedImage`, `Pinhole`, `Boxes3D`, `LineStrips3D`, `Points3D` and `Clear`.
 
 ## Supported Platforms
 
-- Windows Editor
-- Windows Standalone IL2CPP Player
-- macOS/Linux are intended targets but not yet verified for this package line
-- WebGL is not supported because the current file/live stack depends on APIs unavailable in WebGL builds
+| Platform | State |
+| --- | --- |
+| Windows Editor | Tested for every change |
+| Windows Player with IL2CPP | Tested for changes of the runtime |
+| Linux, macOS | Not tested in Unity. The parts without Unity (encoding, files, connection) are tested on Linux |
+| WebGL | Not supported, because it has no threads and no access to files |
 
 ## Full Documentation
 
 See [Documentation~/README.md](Documentation~/README.md).
 
-## Citation / Research Positioning
+## Citation
 
-If you use Unity2Rerun in research, please cite the [`CITATION.cff`](https://github.com/JianbinLiu-CFLab/unity-rerun-sdk/blob/main/CITATION.cff) of the original Unity2Rerun repository. Its [`PAPER.md`](https://github.com/JianbinLiu-CFLab/unity-rerun-sdk/blob/main/PAPER.md) has a concise research-positioning note. The files at the root of this repository describe Unity2Foxglove.
+If you use this package in research, please cite the [`CITATION.cff`](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/blob/main/CITATION.cff) of this repository.
 
 ## License
 

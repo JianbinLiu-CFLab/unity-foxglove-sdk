@@ -111,7 +111,7 @@ class RerunIntegrationValidationTests(unittest.TestCase):
                 self.assertTrue(dependencies[name].endswith("#1.11.5"), dependencies[name])
             shipped = {path.name for path in (_REPO_ROOT / "Packages" / _RERUN / "Samples~").iterdir() if path.is_dir()}
             copied = {path.name for path in (project / "Assets/Samples/Rerun").iterdir() if path.is_dir()}
-            self.assertEqual(5, len(shipped))
+            self.assertEqual(6, len(shipped))
             self.assertEqual(shipped, copied)
             self.assertTrue((project / "ProjectSettings/ProjectVersion.txt").is_file())
 

@@ -125,7 +125,7 @@ Expected streams:
 
 - `world/cube`
 - `world/cube_trajectory`
-- `camera/main`
+- `world/Main Camera`, or the path of the camera you use
 - `metrics/interactive/fps`
 - `metrics/interactive/trajectory_points`
 - `metrics/interactive/command_count`
@@ -135,9 +135,29 @@ Expected streams:
 Optional streams:
 
 - `world/points`
-- `world/Main Camera`, or the path of the camera you use
 - `world/laser_scan`
 - `world/laser_scan_outline`
+
+## Performance
+
+The values below come from a Windows IL2CPP Player (Unity 6000.3.14f1) with the Complete Scene sample at 60 frames per second. The computer is a laptop with an Intel Core i7-8565U and an NVIDIA GeForce MX250. The recording is not compressed. Each situation was measured for 900 frames.
+
+| Situation | Main thread per frame, mean | 99 % of the frames take less than | Managed memory allocated per frame | CPU time, percent of one core | File, MB per second |
+| --- | --- | --- | --- | --- | --- |
+| Not recording | 0.30 ms | 0.7 ms | 0 KB | 1 % | – |
+| Recording, nothing published | 0.31 ms | 0.9 ms | 0 KB | 1 % | 0 |
+| 31 poses and 10 numbers at 60 Hz | 1.50 ms | 3.6 ms | 828 KB | 32 % | 0.7 |
+| Camera, 1280 x 720, JPEG, 30 Hz | 1.27 ms | 3.6 ms | 286 KB | 81 % | 1.0 |
+| Point cloud, 100,000 points, 10 Hz | 0.33 ms | 0.7 ms | 1,939 KB | 14 % | 19 |
+| All of these together | 3.73 ms | 10.4 ms | 3,055 KB | 186 % | 21 |
+| Replaying this last recording | 0.35 ms | 1.0 ms | 100 KB | 6 % | – |
+
+- The first row is the cost of the scene itself. Subtract it to get the cost of recording.
+- The CPU time includes the background threads and Unity's own work.
+- The garbage collector was switched off while measuring. Its cost comes on top and depends on the settings of your project.
+- No row was dropped. The camera left out 21 of about 530 images because an earlier image was still being encoded. The publishers for images, point clouds and hierarchies leave out data instead of slowing down the game.
+
+If recording costs too much, lower Publish Rate Hz first, then the image size and the number of points.
 
 ## Public Documentation Hygiene
 

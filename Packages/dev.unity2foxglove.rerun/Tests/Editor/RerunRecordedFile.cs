@@ -93,11 +93,13 @@ namespace Unity.RerunSDK.Editor.Tests
         }
     }
 
-    /// <summary>The last pose of every entity in a recording.</summary>
+    /// <summary>The last pose of every entity in a recording, or in the part of it up to a source time.</summary>
     internal static class RerunRecordedPoses
     {
-        internal static Dictionary<string, Matrix4x4> In(string file) => RerunRecordedRow.RowsIn(file)
-            .Where(row => row.HasColumn("Transform3D:translation"))
+        internal static Dictionary<string, Matrix4x4> In(string file) => In(RerunRecordedRow.RowsIn(file), long.MaxValue);
+
+        internal static Dictionary<string, Matrix4x4> In(IEnumerable<RerunRecordedRow> recorded, long until) => recorded
+            .Where(row => row.HasColumn("Transform3D:translation") && (row.IsStatic || row.SourceTime <= until))
             .GroupBy(row => row.Path).ToDictionary(rows => rows.Key, rows =>
             {
                 var row = rows.Last();

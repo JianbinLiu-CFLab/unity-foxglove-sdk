@@ -29,7 +29,7 @@ Expected Rerun streams:
 
 - `world/cube` for Transform3D and Boxes3D
 - `world/cube_trajectory`
-- `camera/main`
+- `world/Main Camera`, or the path of your camera, with the image and, if `RerunPinholeCameraPublisher` is added, the frustum
 - `metrics/interactive/fps`
 - `metrics/interactive/trajectory_points`
 - `metrics/interactive/command_count`
@@ -39,7 +39,6 @@ Expected Rerun streams:
 Optional streams:
 
 - `world/points` if `RerunPoints3DPublisher` is added
-- `world/Main Camera`, or the path of your camera, if `RerunPinholeCameraPublisher` is added
 - `world/laser_scan`
 - `world/laser_scan_outline`
 
@@ -66,7 +65,7 @@ The sidecar exposes action buttons, writable `cube.color` and `cube.scale` state
 ## Manual Acceptance
 
 - Move the cube in the Unity Game view and confirm `world/cube` and `world/cube_trajectory` update.
-- Confirm `camera/main` displays the camera image when the camera publisher is enabled.
+- Confirm that the path of the camera displays the image when the camera publisher is enabled.
 - Confirm that the camera frustum appears in the 3D view and contains the image when `RerunPinholeCameraPublisher` is added.
 - Confirm metrics update while Play Mode runs.
 - Open the sidecar URL, apply a color or scale command, and confirm `logs/rerun/control` and `metrics/interactive/command_count` update.
