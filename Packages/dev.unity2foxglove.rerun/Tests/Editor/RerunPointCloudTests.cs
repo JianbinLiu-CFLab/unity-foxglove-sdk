@@ -10,8 +10,10 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using Unity.RerunSDK.Core;
+using Unity.RerunSDK.Transport.Grpc;
 using Unity.RerunSDK.Unity;
 using Unity.RerunSDK.Unity.Publishers;
 using UnityEditor;
@@ -172,6 +174,45 @@ namespace Unity.RerunSDK.Editor.Tests
             }, 2000));
             FinishCloudFile();
             Assert.AreEqual(1, _cloudRecorder.GetRecordingDiagnostics().Written);
+        }
+
+        [Test]
+        public void AnEmptyCloudIsSentAgainOnlyToTheOutputThatMissedIt()
+        {
+            _cloudRecorder.StartRecording();
+            var output = typeof(RerunManager).GetField("_session", BindingFlags.Instance | BindingFlags.NonPublic);
+            var recording = output.GetValue(_cloudRecorder);
+            var viewer = new RerunGrpcClient(RerunGrpcEndpoint.Default, maxQueueMessages: 1)
+                { CustomStreamFactory = (_, _) => new TaskCompletionSource<RerunGrpcClient.IWriteStreamAdapter>().Task };
+            using (var both = new RerunOutputSession(new RerunOutputSessionOptions
+                { RrdPath = Path.Combine(CloudFolder, "both.rrd"), OutputMode = RerunOutputMode.FileAndLive }, null, viewer))
+            {
+                output.SetValue(_cloudRecorder, both);
+                _cloud.SetFrame(new RerunPointCloudFrame(new[] { Vector3.one }));
+                _cloud.PublishOnce();
+                _cloud.ClearFrame();
+                for (var refused = 1; refused <= 3; refused++)
+                {
+                    _cloud.PublishOnce();
+                    Assert.IsTrue(SpinWait.SpinUntil(() => viewer.DroppedCount == refused, 5000));
+                }
+                Assert.IsTrue(SpinWait.SpinUntil(() => both.Diagnostics.Written == 2, 5000));
+                Assert.AreEqual(2, both.Diagnostics.Queued);
+                output.SetValue(_cloudRecorder, recording);
+            }
+        }
+
+        [Test]
+        public void AnEmptyFrameClearsPointsOfAScript()
+        {
+            _cloudRecorder.StartRecording();
+            _cloud.PublishPoints(new[] { Vector3.one });
+            _cloud.SetFrame(default);
+            _cloud.PublishOnce();
+            _cloud.PublishOnce();
+            FinishCloudFile();
+
+            Assert.AreEqual(2, _cloudRecorder.GetRecordingDiagnostics().Written);
         }
 
         [Test]

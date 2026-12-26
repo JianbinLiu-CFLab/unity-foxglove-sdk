@@ -119,6 +119,18 @@ namespace Unity.RerunSDK.Core
             }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
         }
 
+        /// <summary>The outputs that can still take rows.</summary>
+        internal RerunOutputs RunningOutputs
+        {
+            get
+            {
+                lock (_queueGate)
+                    return !_accepting ? RerunOutputs.None
+                        : (HasFile && !_fileFailed ? RerunOutputs.File : RerunOutputs.None)
+                        | (LiveRunning ? RerunOutputs.Live : RerunOutputs.None);
+            }
+        }
+
         private bool HasFile => _options.OutputMode != RerunOutputMode.LiveOnly;
         private bool HasLive => _options.OutputMode != RerunOutputMode.FileOnly;
         private bool LiveRunning => _live != null && _live.GetStatsSnapshot().IsRunning;
@@ -358,15 +370,22 @@ namespace Unity.RerunSDK.Core
                 Math.Max(1024L, (long)points.Count * 32L));
         }
 
-        /// <summary>Writes points that are already converted. The list is only read during the call.</summary>
-        internal bool WritePointBatch(
-            string entityPath, IReadOnlyList<RerunPoint3D> points, RerunTimelineSnapshot snapshot)
+        /// <summary>
+        /// Writes points that are already converted and returns the outputs that took them. The list is only read during
+        /// the call.
+        /// </summary>
+        internal RerunOutputs WritePointBatch(
+            string entityPath, IReadOnlyList<RerunPoint3D> points, RerunTimelineSnapshot snapshot,
+            RerunOutputs to = RerunOutputs.All)
         {
             if (string.IsNullOrWhiteSpace(entityPath) || points == null || snapshot == null)
-                return Reject("Entity path, points, and timeline snapshot are required.");
+            {
+                Reject("Entity path, points, and timeline snapshot are required.", to);
+                return RerunOutputs.None;
+            }
             return Enqueue(() => _encoder.EncodePoints3DMessage(
                 _recordingId, _options.ApplicationId, entityPath, points, snapshot.Clone().ToEntries()),
-                Math.Max(1024L, points.Count * 32L));
+                Math.Max(1024L, points.Count * 32L), to);
         }
 
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
@@ -490,21 +509,24 @@ namespace Unity.RerunSDK.Core
             => HasFile && !_fileFailed && !_signalDisposed && _queue.Count < _options.MaximumQueueMessages
                 && bytes <= _options.MaximumQueueBytes - _queueBytes;
 
-        private bool CanEnqueue(long estimate, out bool file, out bool live)
+        private bool CanEnqueue(long estimate, out bool file, out bool live, RerunOutputs to = RerunOutputs.All)
         {
             lock (_queueGate)
             {
-                file = _accepting && FileFits(estimate);
-                live = _accepting && _live?.CanAcceptPayloadSize(estimate) == true;
+                file = _accepting && (to & RerunOutputs.File) != 0 && FileFits(estimate);
+                live = _accepting && (to & RerunOutputs.Live) != 0 && _live?.CanAcceptPayloadSize(estimate) == true;
                 return file || live || Reject(_accepting
                     ? "Rerun output queue capacity was exceeded."
-                    : "Rerun output session is unavailable.");
+                    : "Rerun output session is unavailable.", to);
             }
         }
 
         private bool Enqueue(Func<EncodedRerunMessage> encode, long estimate)
+            => Enqueue(encode, estimate, RerunOutputs.All) != RerunOutputs.None;
+
+        private RerunOutputs Enqueue(Func<EncodedRerunMessage> encode, long estimate, RerunOutputs to)
         {
-            if (!CanEnqueue(estimate, out var file, out var live)) return false;
+            if (!CanEnqueue(estimate, out var file, out var live, to)) return RerunOutputs.None;
             EncodedRerunMessage message;
             try
             {
@@ -513,20 +535,25 @@ namespace Unity.RerunSDK.Core
             catch (Exception exception)
             {
                 RecordEncodingFault(exception);
-                return Reject(exception?.Message ?? "Unknown Rerun encoding fault.");
+                Reject(exception?.Message ?? "Unknown Rerun encoding fault.", to);
+                return RerunOutputs.None;
             }
 
             var bytes = message.RrdPayload?.LongLength ?? 0;
             lock (_queueGate)
             {
-                if (!_accepting) return Reject("Rerun output session is unavailable.");
-                bool accepted = false;
-                if (HasLive)
+                if (!_accepting)
                 {
-                    if (live) accepted = _live.TryWrite(message);
-                    else RejectLive();
+                    Reject("Rerun output session is unavailable.", to);
+                    return RerunOutputs.None;
                 }
-                if (!HasFile) return accepted;
+                var accepted = RerunOutputs.None;
+                if (HasLive && (to & RerunOutputs.Live) != 0)
+                {
+                    if (!live) RejectLive();
+                    else if (_live.TryWrite(message)) accepted = RerunOutputs.Live;
+                }
+                if (!HasFile || (to & RerunOutputs.File) == 0) return accepted;
                 if (!file || !FileFits(bytes))
                 {
                     Interlocked.Increment(ref _dropped);
@@ -540,7 +567,7 @@ namespace Unity.RerunSDK.Core
                 _queueBytes += bytes;
                 Interlocked.Increment(ref _queued);
                 _signal.Set();
-                return true;
+                return accepted | RerunOutputs.File;
             }
         }
 
@@ -613,10 +640,10 @@ namespace Unity.RerunSDK.Core
             }
         }
 
-        private bool Reject(string reason)
+        private bool Reject(string reason, RerunOutputs to = RerunOutputs.All)
         {
-            if (HasLive) RejectLive();
-            if (HasFile) Interlocked.Increment(ref _dropped);
+            if (HasLive && (to & RerunOutputs.Live) != 0) RejectLive();
+            if (HasFile && (to & RerunOutputs.File) != 0) Interlocked.Increment(ref _dropped);
             lock (_queueGate)
                 if (!_fileFailed && !_stopTimedOut) _lastError = reason;
             return false;
