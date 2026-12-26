@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Components/Manager
-// Purpose: Resolves the recording file and converts the output path of older scenes.
+// Purpose: Resolves the recording file.
 
 using System;
 using System.IO;
@@ -19,14 +19,5 @@ namespace Unity.RerunSDK.Unity
             Path.Combine(Application.dataPath, ".."),
             Application.persistentDataPath,
             DateTime.UtcNow);
-
-        private void MigrateLegacyOutputPath()
-        {
-            if (!RerunRecordingPath.TryMigrate(_outputPath, out var directory, out var prefix))
-                return;
-            _recordingDirectory = directory;
-            _recordingPrefix = prefix;
-            _outputPath = string.Empty;
-        }
     }
 }

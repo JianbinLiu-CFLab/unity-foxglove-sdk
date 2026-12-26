@@ -16,8 +16,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   publishers. Publishers added in the Editor follow the Manager. Publishers a script
   adds at runtime use their own rate until `PublishRateSource` is `UseManagerDefault`.
 - `Reconnect` on `RerunManager`, `LastError` and `GetRecordingDiagnostics()`.
+- The `RerunManager` Inspector is grouped like the `FoxgloveManager` Inspector. It starts
+  with the state of the recording and explains problems. **Open Rerun Viewer** and
+  **Open Folder** work with the mouse only.
 - `log_tick` and `source_time` timelines. Rows logged in the same frame share
   their `source_time`.
+- `RerunPointCloudPublisher.PublishPoints(...)` publishes a cloud from a script right away.
+  `Voxel Size Meters` and `Max Points` thin out large clouds. Both are off by default.
+- `SkippedFrames` and `SkippedClouds` count what a publisher left out because it could
+  not encode fast enough.
 - Optional LZ4 compression for `.rrd` file Arrow payloads through `RerunManager.RecordingCompression`.
 - Phase 13 LZ4 smoke `.rrd` writer covering TextLog, Scalar, Transform3D, Points3D, and ViewCoordinates chunks.
 - Bundled minimal K4os LZ4 runtime DLLs and third-party notice coverage for RRD compression.
@@ -26,13 +33,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - `RerunManager` opens files, Viewers and connections in the background. Play Mode
   no longer waits for the Viewer, and file and live output no longer stop each other.
-- New `RerunManager` components record to `Recordings` in the Unity project.
-  Components from older scenes keep their folder; `Output Path` is converted
-  automatically, and fixed file names now get the start time too.
+- `RerunManager` records to `Recordings` in the Unity project, unless `Recording Directory`
+  names another folder.
 - The automatically opened Viewer stays open after recording stops and is used again.
 - Disabling `RerunManager` stops recording. Enabling it again starts a new file when
   `Record On Start` is on.
 - Camera settings are recorded at every publish tick instead of once.
+- Camera images are read back and encoded without blocking the main thread, and point
+  clouds are encoded in the background. Stopping a recording waits for the last ones.
+  Camera images now need a graphics device with asynchronous readback.
+- A point cloud whose points disappear is cleared in the Viewer.
 - The package is now `dev.unity2foxglove.rerun` and is developed in the Unity2Foxglove repository.
   It was `dev.unity2rerun.sdk`. Assembly names, namespaces and script references are
   unchanged, so scenes keep their components.

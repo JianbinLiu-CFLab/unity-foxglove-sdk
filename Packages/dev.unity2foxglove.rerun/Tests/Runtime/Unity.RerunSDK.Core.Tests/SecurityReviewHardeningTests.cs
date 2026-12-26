@@ -79,7 +79,7 @@ public sealed class SecurityReviewHardeningTests
             stream.Flush();
         });
 
-        Assert.True(RerunGrpcViewerProbe.IsViewerListening($"http://127.0.0.1:{port}", timeoutMs: 1000));
+        Assert.True(RerunGrpcViewerProbe.IsViewerListening($"http://127.0.0.1:{port}", timeoutMs: 10_000));
         await Task.WhenAny(serverTask, Task.Delay(TimeSpan.FromSeconds(2)));
     }
 

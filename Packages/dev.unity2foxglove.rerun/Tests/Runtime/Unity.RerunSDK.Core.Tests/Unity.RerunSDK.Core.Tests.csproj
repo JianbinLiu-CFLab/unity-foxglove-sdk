@@ -4,6 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Tests that wait occupy the thread pool, and the code under test needs threads of it too. -->
+    <ThreadPoolMinThreads>64</ThreadPoolMinThreads>
   </PropertyGroup>
 
   <ItemGroup>
@@ -35,6 +37,8 @@
     <Compile Include="../../../Runtime/Core/RerunOutputDiagnostics.cs" Link="Core/RerunOutputDiagnostics.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.cs" Link="Core/RerunOutputSession.cs" />
     <Compile Include="../../../Runtime/Core/RerunPoint3DValue.cs" Link="Core/RerunPoint3DValue.cs" />
+    <Compile Include="../../../Runtime/Core/RerunBackgroundRows.cs" Link="Core/RerunBackgroundRows.cs" />
+    <Compile Include="../../../Runtime/Core/RerunPointReduction.cs" Link="Core/RerunPointReduction.cs" />
     <Compile Include="../../../Runtime/Core/RerunLiveState.cs" Link="Core/RerunLiveState.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputMode.cs" Link="Core/RerunOutputMode.cs" />
     <Compile Include="../../../Runtime/Core/RerunRecordingCompression.cs" Link="Core/RerunRecordingCompression.cs" />

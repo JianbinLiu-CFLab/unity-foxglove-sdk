@@ -9,6 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Runtime.InteropServices;
 using Apache.Arrow;
 using Apache.Arrow.Arrays;
 using Apache.Arrow.Ipc;
@@ -518,17 +519,17 @@ namespace Unity.RerunSDK.Encoding
 
         private static ListArray CreateVec3ComponentColumn<T>(IReadOnlyList<T> values, Func<T, RerunVec3> selector)
         {
-            var b = new FloatArray.Builder();
-            for (var i = 0; i < values.Count; i++)
+            var bytes = NewValueBuffer(values.Count * 3);
+            var floats = MemoryMarshal.Cast<byte, float>(bytes.AsSpan());
+            for (int i = 0, to = 0; i < values.Count; i++, to += 3)
             {
                 var v = selector(values[i]);
-                b.Append(v.X);
-                b.Append(v.Y);
-                b.Append(v.Z);
+                floats[to] = v.X;
+                floats[to + 1] = v.Y;
+                floats[to + 2] = v.Z;
             }
 
-            var arr = b.Build(default);
-            var fsl = WrapInFixedSizeList(arr, 3, values.Count);
+            var fsl = WrapInFixedSizeList(FloatsFrom(bytes, values.Count * 3), 3, values.Count);
             return WrapComponentInstancesInList(values.Count, fsl);
         }
 
@@ -551,19 +552,28 @@ namespace Unity.RerunSDK.Encoding
 
         private static ListArray CreateUInt32ComponentColumn<T>(IReadOnlyList<T> values, Func<T, uint> selector)
         {
-            var b = new UInt32Array.Builder();
+            var bytes = NewValueBuffer(values.Count);
+            var numbers = MemoryMarshal.Cast<byte, uint>(bytes.AsSpan());
             for (var i = 0; i < values.Count; i++)
-                b.Append(selector(values[i]));
-            return WrapComponentInstancesInList(values.Count, b.Build(default));
+                numbers[i] = selector(values[i]);
+            return WrapComponentInstancesInList(values.Count,
+                new UInt32Array(new ArrowBuffer(bytes), ArrowBuffer.Empty, values.Count, 0, 0));
         }
 
         private static ListArray CreateFloatComponentColumn<T>(IReadOnlyList<T> values, Func<T, float> selector)
         {
-            var b = new FloatArray.Builder();
+            var bytes = NewValueBuffer(values.Count);
+            var floats = MemoryMarshal.Cast<byte, float>(bytes.AsSpan());
             for (var i = 0; i < values.Count; i++)
-                b.Append(selector(values[i]));
-            return WrapComponentInstancesInList(values.Count, b.Build(default));
+                floats[i] = selector(values[i]);
+            return WrapComponentInstancesInList(values.Count, FloatsFrom(bytes, values.Count));
         }
+
+        // Filling an array is several times faster than the Arrow builders. Arrow pads its buffers to 64 bytes.
+        private static byte[] NewValueBuffer(int valueCount) => new byte[checked(valueCount * 4 + 63) & ~63];
+
+        private static FloatArray FloatsFrom(byte[] bytes, int count)
+            => new FloatArray(new ArrowBuffer(bytes), ArrowBuffer.Empty, count, 0, 0);
 
         private static ListArray CreateLineStripPointsColumn(IReadOnlyList<RerunLineStrip3D> strips)
         {
