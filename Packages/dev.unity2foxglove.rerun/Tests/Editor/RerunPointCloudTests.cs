@@ -148,6 +148,22 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void AnEmptyFrameIsNotReplacedByObjects([Values] bool isNull)
+        {
+            AddChildrenAt(new[] { Vector3.one, Vector3.zero });
+            _cloudRecorder.StartRecording();
+            _cloud.SetFrame(new RerunPointCloudFrame(new[] { Vector3.one }));
+            _cloud.PublishOnce();
+            _cloud.SetFrame(isNull ? default : new RerunPointCloudFrame(new Vector3[0]));
+            _cloud.PublishOnce();
+            _cloud.PublishOnce();
+            FinishCloudFile();
+
+            Assert.AreEqual(new[] { 1, 0 }, RerunRecordedRow.RowsIn(_cloudRecorder.ResolvedOutputPath)
+                .Where(row => row.HasColumn("Points3D:positions")).Select(row => row.CountOf("Points3D:positions")));
+        }
+
+        [Test]
         public void AnEmptyCloudThatDoesNotFitIsSentAgain()
         {
             _cloudRecorder.StartRecording();

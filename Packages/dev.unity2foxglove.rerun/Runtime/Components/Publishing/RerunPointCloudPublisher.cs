@@ -74,8 +74,8 @@ namespace Unity.RerunSDK.Unity.Publishers
         internal override long SkippedCount => _rows.Skipped;
 
         /// <summary>
-        /// Publishes points in world space right away, independent of the publish rate. The arrays can be changed as
-        /// soon as this returns. Points without a color use the default color; no points clear the cloud.
+        /// Publishes points in world space right away, independent of the publish rate. They stay at their place in the
+        /// world if an entity above has a pose. The arrays can be changed as soon as this returns. Points without a color use the default color; no points clear the cloud.
         /// Returns false without a recording, or if earlier clouds are still being encoded.
         /// </summary>
         public bool PublishPoints(ReadOnlySpan<Vector3> positions, ReadOnlySpan<Color32> colors = default)
@@ -83,7 +83,7 @@ namespace Unity.RerunSDK.Unity.Publishers
             if (!TryGetRecording(out var manager, out var entityPath))
                 return false;
             CountAttempt();
-            if (!TryBeginCloud(manager, positions.Length, out var row, out var cloud))
+            if (!TryBeginCloud(manager, entityPath, positions.Length, out var row, out var cloud))
                 return false;
 
             positions.CopyTo(cloud.Positions);
@@ -95,7 +95,8 @@ namespace Unity.RerunSDK.Unity.Publishers
         }
 
         /// <summary>
-        /// Sets runtime input used by subsequent publishing.
+        /// Stores points in world space that this component publishes at its own rate until <see cref="ClearFrame"/>. A
+        /// frame without points clears the cloud.
         /// </summary>
         public void SetFrame(RerunPointCloudFrame frame)
         {
@@ -103,22 +104,16 @@ namespace Unity.RerunSDK.Unity.Publishers
             _colors.Clear();
             _radii.Clear();
 
-            if (frame.Positions == null || frame.Positions.Count == 0)
-            {
-                _hasExplicitFrame = false;
-                return;
-            }
-
-            for (var i = 0; i < frame.Positions.Count; i++)
+            _hasExplicitFrame = true;
+            for (var i = 0; i < (frame.Positions?.Count ?? 0); i++)
             {
                 _positions.Add(frame.Positions[i]);
                 _colors.Add(frame.Colors != null && i < frame.Colors.Count ? frame.Colors[i] : _defaultColor);
                 _radii.Add(frame.Radii != null && i < frame.Radii.Count ? frame.Radii[i] : _defaultRadius);
             }
-            _hasExplicitFrame = true;
         }
         /// <summary>
-        /// Clears runtime input so the default publishing path is used again.
+        /// Publishes the positions of objects again.
         /// </summary>
         public void ClearFrame()
         {
@@ -146,7 +141,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                 DoNotCountThisAttempt();
                 return;
             }
-            if (!TryBeginCloud(manager, _positions.Count, out var row, out var cloud))
+            if (!TryBeginCloud(manager, entityPath, _positions.Count, out var row, out var cloud))
                 return;
 
             var isEmpty = _positions.Count == 0;
@@ -162,7 +157,8 @@ namespace Unity.RerunSDK.Unity.Publishers
             });
         }
 
-        private bool TryBeginCloud(RerunManager manager, int count, out RerunRow row, out CloudBuffer cloud)
+        private bool TryBeginCloud(
+            RerunManager manager, string entityPath, int count, out RerunRow row, out CloudBuffer cloud)
         {
             cloud = null;
             if (!manager.TryBeginRow(_rows, out row))
@@ -173,6 +169,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                 if (!_freeBuffers.TryTake(out cloud))
                     cloud = new CloudBuffer();
                 cloud.Reserve(count);
+                cloud.Place = manager.Poses.PlaceOf(entityPath);
             }
             catch
             {
@@ -191,7 +188,8 @@ namespace Unity.RerunSDK.Unity.Publishers
             // Runs in the background, one cloud after another.
             for (var i = 0; i < cloud.Count; i++)
             {
-                var position = RerunCoordinateConverter.ToRerunPosition(cloud.Positions[i]);
+                var position = RerunCoordinateConverter.ToRerunPosition(
+                    RerunPublishedPoses.PointIn(cloud.Place, cloud.Positions[i]));
                 var color = i < cloud.ColorCount ? cloud.Colors[i] : cloud.DefaultColor;
                 cloud.Points[i] = new RerunPoint3D(
                     new RerunVec3(position.x, position.y, position.z),
@@ -214,6 +212,7 @@ namespace Unity.RerunSDK.Unity.Publishers
             internal Color32[] Colors = Array.Empty<Color32>();
             internal float[] Radii = Array.Empty<float>();
             internal RerunPoint3D[] Points = Array.Empty<RerunPoint3D>();
+            internal Pose Place;
             internal int Count;
             internal int ColorCount;
             internal int RadiusCount;

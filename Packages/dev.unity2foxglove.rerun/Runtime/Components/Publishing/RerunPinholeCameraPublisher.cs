@@ -61,6 +61,15 @@ namespace Unity.RerunSDK.Unity.Publishers
         /// </summary>
         public void RepublishPinhole() => PublishOnce();
 
+        internal override Transform PosedObject
+        {
+            get
+            {
+                var cam = _publishCameraPose ? ResolveCamera() : null;
+                return cam != null ? cam.transform : null;
+            }
+        }
+
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
             var cam = ResolveCamera();
@@ -79,7 +88,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                 Mathf.Max(0f, _lineWidth)));
 
             if (_publishCameraPose)
-                RerunPublishedPoses.WriteIfMissing(manager, entityPath, cam.transform);
+                manager.Poses.WriteIfMissing(entityPath, cam.transform);
         }
 
         protected override GameObject ResolveDefaultEntityPathGameObject()

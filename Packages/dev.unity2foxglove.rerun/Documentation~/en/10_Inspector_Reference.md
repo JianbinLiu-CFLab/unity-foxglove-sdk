@@ -109,7 +109,7 @@ Publisher Preflight shows manager resolution, entity path preview, publish caden
 | --- | --- | --- |
 | Rerun Text Log Publisher | Message, Level, Repeat, Append Frame Count | Publishes TextLog entries. If Repeat is false, it publishes once then stops. |
 | Rerun Scalar Publisher | Source, Constant Value, Target | Source includes FPS, delta times, frame count, transform position/rotation axes, and constant values. Target appears for transform-based sources. |
-| Rerun Transform Publisher | Target, Use Local Transform, Include Children | Publishes the target transform, or this GameObject's transform when empty. Preflight warns when publishers in one hierarchy move an object twice or when objects share an entity path. |
+| Rerun Transform Publisher | Target, Use Local Transform, Include Children | Publishes the target transform, or this GameObject's transform when empty. Preflight warns when two publishers write one object, when a local pose has no published parent, and when objects share an entity path. |
 | Rerun Box Publisher | Target, Size, Color | Publishes the object as a box together with its pose. |
 | Rerun System Info Publisher | None | Publishes frame rate and memory below `system`, at most five times per second. |
 | Rerun Camera Image Publisher | Camera, Width, Height, Format, JPEG Quality, Max Encoded Bytes | Captures a camera to JPEG or PNG and encodes in the background. Oversized frames can be dropped and logged. |
