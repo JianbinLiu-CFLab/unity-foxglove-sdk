@@ -130,8 +130,12 @@ def import_user_types(path: str, data: bytes) -> bytes:
     if count or not path.endswith(".cs") or re.search(rb"(?m)^using Terun;", data):
         return data
     end = b"\r\n" if b"\r\n" in data else b"\n"
-    first = re.search(rb"(?m)^(?!using System)(?:using |namespace |\[assembly|public |internal )", data)
-    return data[:first.start()] + b"using Terun;" + end + (b"" if data[first.start():].startswith(b"using ") else end) + data[first.start():]
+    system = list(re.finditer(rb"(?m)^using System[\w.]*;\r?\n", data))
+    if system:
+        return data[:system[-1].end()] + b"using Terun;" + end + data[system[-1].end():]
+    first = re.search(rb"(?m)^(?:using |namespace |\[assembly|public |internal )", data)
+    gap = b"" if first[0] == b"using " else end
+    return data[:first.start()] + b"using Terun;" + end + gap + data[first.start():]
 
 
 def on_disk(root: Path, path: str) -> str:
