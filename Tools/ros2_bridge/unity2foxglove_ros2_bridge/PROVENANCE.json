@@ -344,7 +344,7 @@
     },
     {
       "path": "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/Fixtures/pre_move_sdk_ros_inventory.json",
-      "sha256": "cc9e3859f323595610ba2e8a59eb4166e50de02a5edf028fe3618e76079dcbd7",
+      "sha256": "15e44a8ec64fb2b1113d6bd470bb0b7af41c95c41b25d8e0901ce658d67b7892",
       "classification": "original",
       "influence": "Original immutable Git-tree inventory of the pre-extraction SDK ROS ownership surface."
     },
@@ -374,7 +374,7 @@
     },
     {
       "path": "Scripts/smoke/terun/phase186_provenance/foundation.py",
-      "sha256": "ae3ed86668b7bca695f74035d473ff7dad712a174442abe6843140430e342cab",
+      "sha256": "2af4e45cd189a913d205034e2f94cb55aa9adc23efeb60def198087c2e07be1b",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
@@ -422,7 +422,7 @@
     },
     {
       "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_fixtures.py",
-      "sha256": "f89272c11da450a9ba863023e8bf707c7c72c8e277c1551b83dc35653ddf8b39",
+      "sha256": "33bdd1d2df45cd7249abf902437588f0283d063a13a999fda0bd156378b244c8",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
@@ -434,19 +434,19 @@
     },
     {
       "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_support.py",
-      "sha256": "bc0e40290d844027a2f74c468027245b5c240db5b53ee8cf9472d2b92db775de",
+      "sha256": "039d23d57f46b72f82e419031613415a347eb0d309b2a752869f3e6617c9f17c",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
       "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/class_phase186_provenance_tests_validation.py",
-      "sha256": "2cae4add06de11c371de5464a7c51c521152da282b9fbf4ae280190974a4ce3d",
+      "sha256": "18bfc07fcc90b8289c5067619a5ec5d81f7a4442a099e018189e0bfe58cd3bac",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },
     {
       "path": "Scripts/smoke/terun/regression_checks/test_phase186_provenance/foundation.py",
-      "sha256": "db77366428fef831a6871f0be42c2fefbc2a30a4000c46f03b1057c45939b632",
+      "sha256": "4ab89438329aef31c981a8f4c7b0df9c53b6f0a5db647b666c84e781cfa274bc",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator regression coverage."
     },

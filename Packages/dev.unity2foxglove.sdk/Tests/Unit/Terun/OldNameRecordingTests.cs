@@ -27,7 +27,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     /// <summary>
-    /// OldNames/recording.mcap and OldNames/contracts.json were made with version 1.9.7 from the declarations below.
+    /// OldNames/recording.mcap and OldNames/contracts.json were made with the last release that used the old names, from the declarations below.
     /// </summary>
     public sealed class OldNameRecordingTests
     {
