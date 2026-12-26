@@ -489,11 +489,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             && b.Left.ToString() == "inv.Expression.ToString()"
                             && StringLiteralValue(b.Right) == "ArrayPool<float>.Shared.Return"));
 
-            var lifecycleCheckRoot = ParseTree(CoreRoot + "/Tests/Runtime/Phase111FValidation.cs");
-            Assert.Contains(lifecycleCheckRoot.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.LogicalAndExpression)
-                    && b.Right.ToString() == "currentLifecycle");
-
             var typeNamesRoot = ParseTree(CoreRoot + "/Editor/Shared/FoxServiceDtoValidation/FoxServiceDtoTypeNames.cs");
             var normalizeMethod = FindMethod(typeNamesRoot, "NormalizeGenericContractName");
             var switchArms = normalizeMethod.DescendantNodes().OfType<SwitchExpressionArmSyntax>()

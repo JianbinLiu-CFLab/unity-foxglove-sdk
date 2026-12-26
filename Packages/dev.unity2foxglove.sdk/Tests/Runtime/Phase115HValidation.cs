@@ -44,13 +44,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyValidationWiring()
         {
             var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(validationRegistry.Contains("--phase115h", StringComparison.Ordinal)
                   && validationRegistry.Contains("Phase115HValidation.Validate", StringComparison.Ordinal),
                 "115H-B1: validation registry wires --phase115h");
-            Check(project.Contains("Phase115HValidation.cs", StringComparison.Ordinal),
-                "115H-B2: runtime test project compiles Phase115HValidation");
+            // 115H-B2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static void CheckSummaryBefore(string relativePath, string declaration, string message, params string[] requiredTerms)

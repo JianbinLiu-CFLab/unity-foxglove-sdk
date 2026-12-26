@@ -131,9 +131,12 @@ namespace Unity.FoxgloveSDK.Tests
             }
 
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            Check(!source.Contains("StartTimeNs = 0", StringComparison.Ordinal)
-                  || source.Contains("ReadLatestBefore", StringComparison.Ordinal),
-                "120B-C2: DataLoader backfill source no longer depends on unbounded 0..T query materialization");
+            var getBackfill = PhaseValidationSourceHelpers.SourceMethod(
+                source,
+                "public IReadOnlyList<McapDataLoaderMessage> GetBackfill(McapDataLoaderBackfillQuery query)");
+            // Positive ReadLatestBefore check in 120B-C2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
+            Check(!getBackfill.Contains("StartTimeNs = 0", StringComparison.Ordinal),
+                "120B-C2: DataLoader backfill source avoids unbounded StartTimeNs = 0 materialization");
         }
 
         private static void VerifySparseIndexedBackfillEarlyStop()
@@ -244,12 +247,10 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPublicHardeningCoverageAndWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("--phase120b", StringComparison.Ordinal)
                   && registry.Contains("Phase120BValidation.Validate", StringComparison.Ordinal),
                 "120B-H1: PhaseValidationRegistry wires --phase120b");
-            Check(project.Contains("Phase120BValidation.cs", StringComparison.Ordinal),
-                "120B-H2: runtime test project compiles Phase120BValidation");
+            // 120B-H2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
         }
 
         private static MemoryStream CreateDirectFixture()

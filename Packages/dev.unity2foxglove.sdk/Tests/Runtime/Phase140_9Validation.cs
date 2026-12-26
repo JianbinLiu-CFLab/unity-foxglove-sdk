@@ -159,16 +159,14 @@ namespace Unity.FoxgloveSDK.Tests
             var streaming = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapStreamingReader.cs");
             var indexed = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapIndexedReader.cs");
 
-            Check(!decoder.Contains("var compressed = new byte[(int)compSize]", StringComparison.Ordinal)
-                  && decoder.Contains("new ArraySegment<byte>(content, off, (int)compSize)", StringComparison.Ordinal),
-                "140-9G-1: chunk decoder passes the compressed source segment without a full copy");
+            // Positive checks in 140-9G-1, 140-9G-3, and 140-9G-4 migrated to ManagerMcapCodecAndBoundaryContractsTests.
+            Check(!decoder.Contains("var compressed = new byte[(int)compSize]", StringComparison.Ordinal),
+                "140-9G-1: chunk decoder avoids full compressed byte-array copy");
             Check(!reader.Contains("var crcInput = new byte[", StringComparison.Ordinal),
                 "140-9G-2: summary CRC validation avoids a concatenated copy");
-            Check(streaming.Contains("private readonly byte[] _recordHeaderBuffer", StringComparison.Ordinal)
-                  && !streaming.Contains("headerBytes = new byte[McapWriter.RecordHeaderLength]", StringComparison.Ordinal),
-                "140-9G-3: streaming reader reuses its record header buffer");
-            Check(indexed.Contains("VisitSequentialMessages", StringComparison.Ordinal)
-                  && !indexed.Contains("_linearMessagesCache", StringComparison.Ordinal)
+            Check(!streaming.Contains("headerBytes = new byte[McapWriter.RecordHeaderLength]", StringComparison.Ordinal),
+                "140-9G-3: streaming reader avoids per-record header array allocation");
+            Check(!indexed.Contains("_linearMessagesCache", StringComparison.Ordinal)
                   && !indexed.Contains("new List<McapMessage>(ReadLinearMessages", StringComparison.Ordinal),
                 "140-9G-4: latest-before linear fallback does not retain or sort a full reader-wide message cache");
         }
