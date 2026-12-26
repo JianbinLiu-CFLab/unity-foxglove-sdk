@@ -4362,7 +4362,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSourceCompositionAndBoundaryContractsTests.cs",
-          "sha256": "713ee240514fbca506bfb06e34a219fe3c9f295612a4bfc53287a56f12863a24",
+          "sha256": "fd746d7e1b230f82c1a5c211b24f3384727c5f2f4ef8a831a6c5e079a329b51b",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -7868,7 +7868,7 @@
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSourceCompositionAndBoundaryContractsTests.cs",
-          "sha256": "713ee240514fbca506bfb06e34a219fe3c9f295612a4bfc53287a56f12863a24",
+          "sha256": "fd746d7e1b230f82c1a5c211b24f3384727c5f2f4ef8a831a6c5e079a329b51b",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.SplitPythonAndDecomposedCsharpSourceCompositionContractsHold",
           "lane": "sdk-xunit"
         }
@@ -15317,7 +15317,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSourceCompositionAndBoundaryContractsTests.cs",
-          "sha256": "713ee240514fbca506bfb06e34a219fe3c9f295612a4bfc53287a56f12863a24",
+          "sha256": "fd746d7e1b230f82c1a5c211b24f3384727c5f2f4ef8a831a6c5e079a329b51b",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -15334,7 +15334,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSourceCompositionAndBoundaryContractsTests.cs",
-          "sha256": "713ee240514fbca506bfb06e34a219fe3c9f295612a4bfc53287a56f12863a24",
+          "sha256": "fd746d7e1b230f82c1a5c211b24f3384727c5f2f4ef8a831a6c5e079a329b51b",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold",
           "lane": "sdk-xunit"
         }
@@ -15351,7 +15351,7 @@
       "behavior_tests": [
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSourceCompositionAndBoundaryContractsTests.cs",
-          "sha256": "713ee240514fbca506bfb06e34a219fe3c9f295612a4bfc53287a56f12863a24",
+          "sha256": "fd746d7e1b230f82c1a5c211b24f3384727c5f2f4ef8a831a6c5e079a329b51b",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold",
           "lane": "sdk-xunit"
         }

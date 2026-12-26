@@ -148,28 +148,8 @@ print('OK')
         [Fact]
         public void FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold()
         {
-            var panelTokens = P49CmpLexTs("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
-            Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "flow", "=", "=", "=", "\"string\""));
-            Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "hz", "=", "=", "=", "\"number\""));
-            Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "isStream", "=", "=", "=", "\"boolean\""));
-
-            var catalogSource = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
-            var handler = catalogSource.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "HandleFoxRunSubscriptionCatalogRequest");
-            Assert.Contains(handler.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "subscriptionPolicy"
-                     && v.Initializer?.Value.ToString() == "ActiveFoxRunSubscriptionSessionPolicy");
-            Assert.Contains(handler.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.LogicalAndExpression)
-                     && b.Left.ToString() == "subscriptionPolicy.SubscriptionsEnabled"
-                     && b.Right.ToString() == "IsFoxRunInboundAuthorized");
-            var memberAccesses = handler.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                .Select(m => m.ToString())
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("subscriptionPolicy.WebSocketEncoding", memberAccesses);
-            Assert.Contains("subscriptionPolicy.DefaultProvider.Value", memberAccesses);
-            Assert.Contains("subscriptionPolicy.TransportAdmissionRateLimitHz", memberAccesses);
+            EnforceFoxRunPublishPanelCatalogFieldTypes();
+            EnforceFoxRunManagerSubscriptionCatalogSnapshot();
 
             var prodEvents = P49CmpParseSingle(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
@@ -254,6 +234,35 @@ print('OK')
                 id => id.Identifier.ValueText == "_replaySuppressed");
             Assert.Contains(replayProp.DescendantNodes().OfType<MemberBindingExpressionSyntax>(),
                 m => m.Name.Identifier.ValueText == "SuppressLivePublishersForReplay");
+        }
+
+        internal static void EnforceFoxRunPublishPanelCatalogFieldTypes()
+        {
+            var panelTokens = P49CmpLexTs("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
+            Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "flow", "=", "=", "=", "\"string\""));
+            Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "hz", "=", "=", "=", "\"number\""));
+            Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "isStream", "=", "=", "=", "\"boolean\""));
+        }
+
+        internal static void EnforceFoxRunManagerSubscriptionCatalogSnapshot()
+        {
+            var catalogSource = P49CmpParseSingle(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
+            var handler = catalogSource.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "HandleFoxRunSubscriptionCatalogRequest");
+            Assert.Contains(handler.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "subscriptionPolicy"
+                     && v.Initializer?.Value.ToString() == "ActiveFoxRunSubscriptionSessionPolicy");
+            Assert.Contains(handler.DescendantNodes().OfType<BinaryExpressionSyntax>(),
+                b => b.IsKind(SyntaxKind.LogicalAndExpression)
+                     && b.Left.ToString() == "subscriptionPolicy.SubscriptionsEnabled"
+                     && b.Right.ToString() == "IsFoxRunInboundAuthorized");
+            var memberAccesses = handler.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Select(m => m.ToString())
+                .ToHashSet(StringComparer.Ordinal);
+            Assert.Contains("subscriptionPolicy.WebSocketEncoding", memberAccesses);
+            Assert.Contains("subscriptionPolicy.DefaultProvider.Value", memberAccesses);
+            Assert.Contains("subscriptionPolicy.TransportAdmissionRateLimitHz", memberAccesses);
         }
 
         private static List<string> P49CmpLexTs(string relativePath)
