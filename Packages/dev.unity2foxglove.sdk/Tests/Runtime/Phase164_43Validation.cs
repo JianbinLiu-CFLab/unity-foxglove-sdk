@@ -20,34 +20,19 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySchemaGeneratorsSkipIdenticalWrites()
         {
-            var cdr = Read("Scripts/schema/generate_ros2_cdr_serializers.py");
             var catalog = Read("Scripts/schema/generate_ros2_msg_schema_catalog.py");
-            var cdrWrite = PythonFunction(cdr, "def write_text(");
-            var catalogWrite = PythonFunction(catalog, "def write_text_if_changed(");
             var catalogGenerate = PythonFunction(catalog, "def generate(");
 
-            Check(cdrWrite.Contains("encoded = text.encode(\"utf-8\")", StringComparison.Ordinal)
-                  && cdrWrite.Contains("path.is_file() and path.read_bytes() == encoded", StringComparison.Ordinal)
-                  && cdrWrite.Contains("return", StringComparison.Ordinal)
-                  && cdrWrite.Contains("path.write_bytes(encoded)", StringComparison.Ordinal),
-                "164-43A-1: CDR serializer generator skips identical generated text writes");
-            Check(catalog.Contains("def write_text_if_changed(path: Path, text: str) -> None:", StringComparison.Ordinal)
-                  && catalogWrite.Contains("encoded = text.encode(\"utf-8\")", StringComparison.Ordinal)
-                  && catalogWrite.Contains("path.is_file() and path.read_bytes() == encoded", StringComparison.Ordinal),
-                "164-43A-2: ROS2 msg catalog generator has an identical-text write helper");
-            Check(catalogGenerate.Contains("write_text_if_changed(output, text)", StringComparison.Ordinal)
-                  && !catalogGenerate.Contains("output.write_text(text", StringComparison.Ordinal),
-                "164-43A-3: ROS2 msg catalog generation routes output through the write-if-changed helper");
-            Check(Read("Scripts/schema/regression_checks/test_schema_tooling/schema_tests.py").Contains("test_generators_skip_identical_text_writes", StringComparison.Ordinal),
-                "164-43A-4: schema tooling regression covers unchanged generated-file mtimes");
+            // Positive generator checks (164-43A-1, 164-43A-2, positive 164-43A-3, 164-43A-4) migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
+            Check(!catalogGenerate.Contains("output.write_text(text", StringComparison.Ordinal),
+                "164-43A-3: ROS2 msg catalog generation avoids direct output.write_text bypass");
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-43\"", StringComparison.Ordinal), "164-43B-1: validation registry exposes Phase164-43");
-            Check(project.Contains("Phase164_43Validation.cs", StringComparison.Ordinal), "164-43B-2: runtime validation project compiles Phase164-43");
+            // 164-43B-2 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 
         private static string PythonFunction(string source, string signature)
