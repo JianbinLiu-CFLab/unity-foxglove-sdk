@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// source-text checks in Phase173085ReviewTests through Phase173095ReviewTests (Wave 233-U2).
     /// </summary>
     [Trait("Domain", "Harness")]
-    public sealed class UnitPhase173085To095ReviewNegativeContractsTests
+    public sealed class UnitReview085To095NegativeContractsTests
     {
         /// <summary>
         /// Verifies Phase173-085 through Phase173-089 review negative boundaries.
@@ -135,8 +135,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var mouseDragRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/MouseDragCube.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(mouseDragRoots, "_minScale");
-            RoslynNegativeContractAssert.AssertNoTypeReference(mouseDragRoots, "_maxScale");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(mouseDragRoots, "_minScale");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(mouseDragRoots, "_maxScale");
 
             var buildAst = StructuredConfigContract.InspectPythonModule("Scripts/remotegateway/build_foxglove_c_win64.py");
             Assert.True(buildAst.TopLevelStringLists.TryGetValue("APPROVED_ARTIFACTS", out var approvedArtifacts));
@@ -256,7 +256,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
             Assert.NotEmpty(buildFrame);
             RoslynNegativeContractAssert.AssertNoObjectCreation(buildFrame, "PointCloudFrame");
-            RoslynNegativeContractAssert.AssertNoObjectCreation(buildFrame, "List<PointCloudPoint>");
+            U2RevAssertNoGenericObjectCreation(buildFrame, "List", "PointCloudPoint");
 
             var mgrDiagRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
@@ -323,12 +323,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var gwControllerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/FoxgloveRemoteGatewayController.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(gwControllerRoots, "_deviceToken");
-            foreach (var root in gwControllerRoots)
-            {
-                Assert.DoesNotContain(root.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                    v => string.Equals(v.Identifier.ValueText, "_deviceToken", StringComparison.Ordinal));
-            }
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(gwControllerRoots, "_deviceToken");
 
             var procRunnerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/Process/FoxgloveEditorProcessRunner.cs");
@@ -367,6 +362,117 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
+        /// <summary>
+        /// Self-verifies that generic collection allocation and field-declaration guards reject regressions.
+        /// </summary>
+        [Fact]
+        public void GenericObjectCreationAndIdentifierDeclarationGuardsDetectViolations()
+        {
+            var simpleGeneric = CSharpSyntaxTree.ParseText(
+                "class S { void BuildFrame(int n) { var pts = new List<PointCloudPoint>(n); } }")
+                .GetCompilationUnitRoot();
+            Assert.ThrowsAny<Exception>(() =>
+                U2RevAssertNoGenericObjectCreation(new SyntaxNode[] { simpleGeneric }, "List", "PointCloudPoint"));
+
+            var qualifiedGeneric = CSharpSyntaxTree.ParseText(
+                "class S { void BuildFrame() { var pts = new System.Collections.Generic.List<global::Unity.FoxgloveSDK.PointCloudPoint>(); } }")
+                .GetCompilationUnitRoot();
+            Assert.ThrowsAny<Exception>(() =>
+                U2RevAssertNoGenericObjectCreation(new SyntaxNode[] { qualifiedGeneric }, "List", "PointCloudPoint"));
+
+            var targetTypedGeneric = CSharpSyntaxTree.ParseText(
+                "class S { void BuildFrame() { List<PointCloudPoint> pts = new(); } }")
+                .GetCompilationUnitRoot();
+            Assert.ThrowsAny<Exception>(() =>
+                U2RevAssertNoGenericObjectCreation(new SyntaxNode[] { targetTypedGeneric }, "List", "PointCloudPoint"));
+
+            var safeGeneric = CSharpSyntaxTree.ParseText(
+                "class S { void BuildFrame() { var other = new List<int>(); } }")
+                .GetCompilationUnitRoot();
+            U2RevAssertNoGenericObjectCreation(new SyntaxNode[] { safeGeneric }, "List", "PointCloudPoint");
+
+            var fieldDecl = CSharpSyntaxTree.ParseText(
+                "class M { [SerializeField] private float _minScale = 0.2f; }")
+                .GetCompilationUnitRoot();
+            Assert.ThrowsAny<Exception>(() =>
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(new[] { fieldDecl }, "_minScale"));
+        }
+
+        private static void U2RevAssertNoGenericObjectCreation(
+            IEnumerable<SyntaxNode> nodes,
+            string genericTypeName,
+            params string[] expectedTypeArgs)
+        {
+            foreach (var node in nodes)
+            {
+                foreach (var creation in node.DescendantNodes().OfType<ObjectCreationExpressionSyntax>())
+                {
+                    if (U2RevMatchesGenericTypeSyntax(creation.Type, genericTypeName, expectedTypeArgs))
+                    {
+                        throw new InvalidOperationException(
+                            "Forbidden generic object creation '" + creation.Type + "': " + creation);
+                    }
+                }
+
+                foreach (var implicitNew in node.DescendantNodes().OfType<ImplicitObjectCreationExpressionSyntax>())
+                {
+                    if (implicitNew.Parent is EqualsValueClauseSyntax eq
+                        && eq.Parent is VariableDeclaratorSyntax decl
+                        && decl.Parent is VariableDeclarationSyntax varDecl
+                        && U2RevMatchesGenericTypeSyntax(varDecl.Type, genericTypeName, expectedTypeArgs))
+                    {
+                        throw new InvalidOperationException(
+                            "Forbidden target-typed generic object creation '" + varDecl.Type + "': " + varDecl);
+                    }
+                }
+            }
+        }
+
+        private static bool U2RevMatchesGenericTypeSyntax(
+            TypeSyntax typeSyntax,
+            string genericTypeName,
+            string[] expectedTypeArgs)
+        {
+            var generic = U2RevExtractRightmostGenericName(typeSyntax);
+            if (generic == null
+                || !string.Equals(generic.Identifier.ValueText, genericTypeName, StringComparison.Ordinal)
+                || generic.TypeArgumentList.Arguments.Count != expectedTypeArgs.Length)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < expectedTypeArgs.Length; i++)
+            {
+                var actualArg = U2RevExtractRightmostTypeName(generic.TypeArgumentList.Arguments[i]);
+                if (!string.Equals(actualArg, expectedTypeArgs[i], StringComparison.Ordinal))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private static GenericNameSyntax U2RevExtractRightmostGenericName(TypeSyntax typeSyntax)
+        {
+            if (typeSyntax is GenericNameSyntax g)
+                return g;
+            if (typeSyntax is QualifiedNameSyntax q)
+                return q.Right as GenericNameSyntax;
+            if (typeSyntax is AliasQualifiedNameSyntax a)
+                return a.Name as GenericNameSyntax;
+            return null;
+        }
+
+        private static string U2RevExtractRightmostTypeName(TypeSyntax typeSyntax)
+        {
+            if (typeSyntax is SimpleNameSyntax s)
+                return s.Identifier.ValueText;
+            if (typeSyntax is QualifiedNameSyntax q)
+                return q.Right.Identifier.ValueText;
+            if (typeSyntax is AliasQualifiedNameSyntax a)
+                return a.Name.Identifier.ValueText;
+            return typeSyntax?.ToString() ?? string.Empty;
+        }
+
         private static void U2RevAssertLyricalValidatorTestsNoAssertSpecLoader()
         {
             var pyPaths = new[]
@@ -388,7 +494,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "                    raise AssertionError(f'Forbidden assert spec.loader is not None in {p}:{node.lineno}')\n"
                 + "print('OK')\n";
 
-            var python = OperatingSystem.IsWindows() ? "python" : "python3";
+            var python = U2RevLocatePythonExecutable();
             var psi = new ProcessStartInfo(python)
             {
                 UseShellExecute = false,
@@ -405,11 +511,56 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             using (var proc = Process.Start(psi))
             {
                 Assert.NotNull(proc);
-                var stdout = proc.StandardOutput.ReadToEnd();
-                var stderr = proc.StandardError.ReadToEnd();
-                Assert.True(proc.WaitForExit(30000));
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                var stderrTask = proc.StandardError.ReadToEndAsync();
+                if (!proc.WaitForExit(30000))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python AST validation timed out after 30s.");
+                }
+
+                var stdout = stdoutTask.GetAwaiter().GetResult();
+                var stderr = stderrTask.GetAwaiter().GetResult();
                 Assert.True(proc.ExitCode == 0 && string.Equals(stdout.Trim(), "OK", StringComparison.Ordinal), stderr);
             }
+        }
+
+        private static string U2RevLocatePythonExecutable()
+        {
+            foreach (var candidate in new[] { "python3", "python" })
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = candidate,
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        CreateNoWindow = true,
+                    };
+                    psi.ArgumentList.Add("--version");
+                    using (var proc = Process.Start(psi))
+                    {
+                        if (proc == null)
+                            continue;
+                        var outTask = proc.StandardOutput.ReadToEndAsync();
+                        var errTask = proc.StandardError.ReadToEndAsync();
+                        if (proc.WaitForExit(5000) && proc.ExitCode == 0)
+                        {
+                            outTask.GetAwaiter().GetResult();
+                            errTask.GetAwaiter().GetResult();
+                            return candidate;
+                        }
+                        try { proc.Kill(entireProcessTree: true); } catch { }
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            throw new InvalidOperationException("Neither python3 nor python was found on PATH.");
         }
     }
 }
