@@ -78,9 +78,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && entry.Run == (Action)Validate,
                 "164-58B-1: new validation registry entry uses a descriptive display name and class",
                 ref passed);
-            Check(project.Contains("ValidationRegistryDescriptiveNamesValidation.cs", StringComparison.Ordinal)
-                  && !project.Contains("Phase164_58Validation.cs", StringComparison.Ordinal),
-                "164-58B-2: new validation file uses a descriptive filename instead of a Phase-prefixed filename",
+            // Positive filename check in 164-58B-2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+            Check(!project.Contains("Phase164_58Validation.cs", StringComparison.Ordinal),
+                "164-58B-2: new validation file avoids a Phase-prefixed filename",
                 ref passed);
         }
 

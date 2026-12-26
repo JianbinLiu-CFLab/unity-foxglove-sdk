@@ -17,33 +17,12 @@ namespace Unity.FoxgloveSDK.Tests
         {
             _passed = 0;
 
-            var phase70 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase70Validation.cs");
-            var phase74 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase74Validation.cs");
-            Check(phase70.Contains("throw new Exception(\"[FAIL] \" + name)", StringComparison.Ordinal)
-                  && phase74.Contains("throw new Exception(\"[FAIL] \" + name)", StringComparison.Ordinal),
-                "163-48B-2: Phase70 and Phase74 assertion failures carry standard labels");
-
-            var phase72 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase72Validation.cs");
-            var phase73 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs");
-            Check(phase72.Contains("IsByRefLike", StringComparison.Ordinal)
-                  && phase73.Contains("73C-7: clearing MCAP recorder demand", StringComparison.Ordinal),
-                "163-48C-1: cadence and demand lifecycle validations expose fragile assumptions");
-
+            // 163-48B-2, 163-48C-1, positive checks in 163-48D-1, and 163-48E-1 migrated to RuntimeHarnessAndValidationCacheContractsTests.
             var phase75 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs");
             var phase77 = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase77Validation.cs");
-            Check(phase75.Contains("\"FoxgloveCameraPublisher.cs\"", StringComparison.Ordinal)
-                  && phase75.Contains("\"FoxgloveCameraPublisher.Video.cs\"", StringComparison.Ordinal)
-                  && !phase75.Contains("Directory.GetFiles(dir, \"FoxgloveCameraPublisher*.cs\")", StringComparison.Ordinal)
-                  && phase77.Contains("package.json", StringComparison.Ordinal)
+            Check(!phase75.Contains("Directory.GetFiles(dir, \"FoxgloveCameraPublisher*.cs\")", StringComparison.Ordinal)
                   && !phase77.Contains("Directory.Exists(Path.Combine(dir, \".git\"))", StringComparison.Ordinal),
-                "163-48D-1: source-shape validations use exact files and package-root anchors");
-
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(project.Contains("Phase163_48Validation.cs", StringComparison.Ordinal)
-                  && registry.Contains("--phase163-48", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_48Validation.Validate", StringComparison.Ordinal),
-                "163-48E-1: validation registry exposes --phase163-48");
+                "163-48D-1: source-shape validations avoid wildcard camera scans and .git root checks");
 
             Console.WriteLine($"Phase 163-48: {_passed} transport/runtime-control review checks passed.");
         }

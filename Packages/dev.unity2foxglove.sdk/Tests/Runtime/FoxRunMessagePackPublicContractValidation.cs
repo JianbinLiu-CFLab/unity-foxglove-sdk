@@ -32,12 +32,7 @@ namespace Unity.FoxgloveSDK.Tests
                 ContainsAll(diagnostics, "FOXRUN616", "FOXRUN617", "FOXRUN618", "FOXRUN619"),
                 "185A-3: typed MessagePack shape, metadata, topology, and schedule diagnostics are reserved");
 
-            var typeShape = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunTypeShape.cs");
-            Check(
-                typeShape.Contains("class FoxRunTypeShape", StringComparison.Ordinal),
-                "185A-4: the descriptor source declares the FoxRunTypeShape class");
-
-
+            // 185A-4 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
             VerifyPublicDocumentation();
             VerifyDependencyBoundary();
 

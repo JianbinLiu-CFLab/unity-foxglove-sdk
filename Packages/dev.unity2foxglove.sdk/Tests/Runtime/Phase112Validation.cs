@@ -238,31 +238,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && !manifestCode.Contains("QosDepth", StringComparison.Ordinal),
                 "112-F2a: current manifest retains provider-neutral transport selection and extension data");
 
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            Check(project.Contains("Phase112Validation.cs", StringComparison.Ordinal)
-                  && project.Contains("Editor/Shared/FoxRunManifest", StringComparison.Ordinal),
-                "112-F3: test project explicitly compiles Phase112 validation and manifest shared code");
-
+            // 112-F3 and 112-F6..112-F8 migrated to RuntimeHarnessAndValidationCacheContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
             Check(registry.Contains("--phase112", StringComparison.Ordinal)
                   && registry.Contains("Phase112Validation.Validate", StringComparison.Ordinal),
                 "112-F4: registry wires --phase112");
 
-            var generator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-            Check(generator.Contains("FoxrunManifestWriter.WriteManifestFiles", StringComparison.Ordinal)
-                  && generator.Contains("CollectManifestMembers", StringComparison.Ordinal)
-                  && generator.Contains("GenerateManifestFilesOnly", StringComparison.Ordinal),
-                "112-F6: build-time FoxRun generator writes manifest from resolved member scan");
-
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs");
-            Check(writer.Contains("new UTF8Encoding(false)", StringComparison.Ordinal),
-                "112-F7: manifest writer uses explicit UTF-8 without BOM for Unity compatibility");
-
             var hook = ReadRepoText(PlayModeHookPath);
-            Check(hook.Contains("EditorApplication.playModeStateChanged", StringComparison.Ordinal)
-                  && hook.Contains("PlayModeStateChange.ExitingEditMode", StringComparison.Ordinal)
-                  && hook.Contains("GenerateManifestFilesOnly", StringComparison.Ordinal),
-                "112-F8: Editor Play Mode entry refreshes manifest artifacts");
             Check(!hook.Contains("GenerateSourceFiles(", StringComparison.Ordinal)
                   && !hook.Contains("Scripts/Generated", StringComparison.Ordinal),
                 "112-F9: Play Mode manifest hook does not write physical _FoxRun.g.cs fallback files");

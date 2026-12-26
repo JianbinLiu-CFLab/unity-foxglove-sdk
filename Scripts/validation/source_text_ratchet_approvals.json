@@ -334,6 +334,195 @@
       "head_count": 13
     },
     {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_48Validation.cs",
+      "validation_flag": "--phase163-48",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_48Validation.cs to RuntimeHarnessAndValidationCacheContractsTests in Plan 230-P43 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeHarnessAndValidationCacheContractsTests (ValidationHarnessOptimizationAndBoundaryContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
+      "validation_flag": "--phase138m",
+      "class": "B",
+      "base_count": 6,
+      "head_count": 5,
+      "reason": "Migrate 1 coupled Class B check(s) from Phase138MValidation.cs to SensorImuPointCloudAndDemoContractsTests in Plan 230-P43 to avoid unapprovable Class B semantic drift.",
+      "replacement": "SensorImuPointCloudAndDemoContractsTests (MazeDemoSampleAndR2fuNativeBridgeContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_47Validation.cs",
+      "validation_flag": "--phase163-47",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_47Validation.cs to McapReplayRemoteAndDecodeRegistryContractsTests in Plan 230-P44 to avoid unapprovable Class B semantic drift.",
+      "replacement": "McapReplayRemoteAndDecodeRegistryContractsTests (McapWriterReaderDataLoaderAndAmendmentContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyManualOwnershipProbe.cs",
+      "validation_flag": "--phase179",
+      "class": "B",
+      "base_count": 29,
+      "head_count": 28,
+      "reason": "Migrate 1 coupled Class B check(s) from VerifyManualOwnershipProbe.cs to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests in Plan 230-P44 to avoid unapprovable Class B semantic drift.",
+      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests (Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunRos2NativeSubscriptionValidation/VerifyDiagnosticIdLegacyLedger.cs",
+      "validation_flag": "--phase179",
+      "class": "B",
+      "base_count": 3,
+      "head_count": 0,
+      "reason": "Migrate 3 coupled Class B check(s) from VerifyDiagnosticIdLegacyLedger.cs to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests in Plan 230-P44 to avoid unapprovable Class B semantic drift.",
+      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests (Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunRos2NativeSubscriptionValidation.cs",
+      "validation_flag": "--phase179",
+      "class": "B",
+      "base_count": 3,
+      "head_count": 0,
+      "reason": "Migrate 3 coupled Class B check(s) from FoxRunRos2NativeSubscriptionValidation.cs to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests in Plan 230-P44 to avoid unapprovable Class B semantic drift.",
+      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests (Ros2BridgeCodecsCatalogAndNativeSubscribeSampleContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_21Validation.cs",
+      "validation_flag": "--phase134-21",
+      "class": "B",
+      "base_count": 6,
+      "head_count": 4,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase134_21Validation.cs to ManagerMcapCodecAndBoundaryContractsTests in Plan 230-P45 to avoid unapprovable Class B semantic drift.",
+      "replacement": "ManagerMcapCodecAndBoundaryContractsTests (Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_55Validation.cs",
+      "validation_flag": "--phase164-55",
+      "class": "B",
+      "base_count": 1,
+      "head_count": 0,
+      "reason": "Migrate 1 coupled Class B check(s) from Phase164_55Validation.cs to RuntimeValidationSurfaceAndRegistryWiringContractsTests in Plan 230-P45 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests (FoxServiceDtoTypeShapeAndCiSafeRunnerContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase126Validation.cs",
+      "validation_flag": "--phase126",
+      "class": "B",
+      "base_count": 3,
+      "head_count": 2,
+      "reason": "Migrate 1 coupled Class B check(s) from Phase126Validation.cs to RuntimeValidationSurfaceAndRegistryWiringContractsTests in Plan 230-P45 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests (FoxServiceDtoTypeShapeAndCiSafeRunnerContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115BValidation.cs",
+      "validation_flag": "--phase115b",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase115BValidation.cs to RuntimeValidationSurfaceAndRegistryWiringContractsTests in Plan 230-P45 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests (RuntimeValidationProjectCompileAndRegistryWiringContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_49Validation.cs",
+      "validation_flag": "--phase163-49",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_49Validation.cs to RuntimeValidationSurfaceAndRegistryWiringContractsTests in Plan 230-P45 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests (RuntimeValidationProjectCompileAndRegistryWiringContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_50Validation.cs",
+      "validation_flag": "--phase163-50",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_50Validation.cs to RuntimeValidationSurfaceAndRegistryWiringContractsTests in Plan 230-P45 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests (RuntimeValidationProjectCompileAndRegistryWiringContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_51Validation.cs",
+      "validation_flag": "--phase163-51",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_51Validation.cs to RuntimeValidationSurfaceAndRegistryWiringContractsTests in Plan 230-P45 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests (RuntimeValidationProjectCompileAndRegistryWiringContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_52Validation.cs",
+      "validation_flag": "--phase163-52",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_52Validation.cs to RuntimeValidationSurfaceAndRegistryWiringContractsTests in Plan 230-P45 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests (RuntimeValidationProjectCompileAndRegistryWiringContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_54Validation.cs",
+      "validation_flag": "--phase163-54",
+      "class": "B",
+      "base_count": 3,
+      "head_count": 0,
+      "reason": "Migrate 3 coupled Class B check(s) from Phase163_54Validation.cs to RuntimeValidationSurfaceAndRegistryWiringContractsTests in Plan 230-P45 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests (RuntimeValidationProjectCompileAndRegistryWiringContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_55Validation.cs",
+      "validation_flag": "--phase163-55",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_55Validation.cs to RuntimeValidationSurfaceAndRegistryWiringContractsTests in Plan 230-P45 to avoid unapprovable Class B semantic drift.",
+      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests (RuntimeValidationProjectCompileAndRegistryWiringContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_38Validation.cs",
+      "validation_flag": "--phase163-38",
+      "class": "B",
+      "base_count": 7,
+      "head_count": 6,
+      "reason": "Migrate 1 coupled Class B check(s) from Phase163_38Validation.cs to CursorBridgeAndPublishPanelContractsTests in Plan 230-P46 to avoid unapprovable Class B semantic drift.",
+      "replacement": "CursorBridgeAndPublishPanelContractsTests (ReplayCursorExtensionEndpointAndSmokeContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunSubscribeDataValidation.cs",
+      "validation_flag": "--phase176",
+      "class": "B",
+      "base_count": 1,
+      "head_count": 0,
+      "reason": "Migrate 1 coupled Class B check(s) from FoxRunSubscribeDataValidation.cs to CursorBridgeAndPublishPanelContractsTests in Plan 230-P46 to avoid unapprovable Class B semantic drift.",
+      "replacement": "CursorBridgeAndPublishPanelContractsTests (FoxRunPublishPanelAndRos2EnvCacheContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase125Validation.cs",
+      "validation_flag": "--phase125",
+      "class": "B",
+      "base_count": 2,
+      "head_count": 0,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase125Validation.cs to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests in Plan 230-P47 to avoid unapprovable Class B semantic drift.",
+      "replacement": "SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests (SchemaGeneratorsMcapConformanceAndFreshnessContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_33Validation.cs",
+      "validation_flag": "--phase163-33",
+      "class": "B",
+      "base_count": 6,
+      "head_count": 4,
+      "reason": "Migrate 2 coupled Class B check(s) from Phase163_33Validation.cs to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests in Plan 230-P47 to avoid unapprovable Class B semantic drift.",
+      "replacement": "SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests (R2fuPackageValidatorsAndLyricalMirrorContractsHold)"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/FoxRunCustomRos2InterfaceValidation/VerifyNoImplicitWebSocketInputFallback.cs",
+      "validation_flag": "--phase181",
+      "class": "B",
+      "base_count": 8,
+      "head_count": 6,
+      "reason": "Migrate 2 coupled Class B check(s) from VerifyNoImplicitWebSocketInputFallback.cs to FoxRunArtifactsScenesAndUnityAssetsContractsTests in Plan 230-P47 to avoid unapprovable Class B semantic drift.",
+      "replacement": "FoxRunArtifactsScenesAndUnityAssetsContractsTests (FoxRunMessagePackArtifactsAndCustomInterfaceContractsHold)"
+    },
+    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_4Validation.cs",
       "validation_flag": "--phase163-4",
       "class": "B",
