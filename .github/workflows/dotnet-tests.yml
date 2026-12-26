@@ -467,6 +467,20 @@ jobs:
             "reason": "Reviewed parser maintenance: allowlist 13 Plan 230-P40 zero-row test paths in EMPTY_HARNESS_SOURCES without changing parser inventory rows."
           }
           MIGRATION_APPROVAL
+          elif [ "$trusted_revision" = "05355516a661a49c52a0901021edeb9742afc6c3" ] &&
+               [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
+            migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
+            cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
+          {
+            "base_revision": "05355516a661a49c52a0901021edeb9742afc6c3",
+            "checker_sha256": "f67e68555fc3edddab98bce4cc2efbeb9431774215e1af0e7d965ddb5a41f609",
+            "base_inventory_sha256": "c9c58adb707a7d0987d3e9d2b4a9d4da9d1b95e287779016649188004da120b8",
+            "current_inventory_sha256": "c9c58adb707a7d0987d3e9d2b4a9d4da9d1b95e287779016649188004da120b8",
+            "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "scope": "versioned-parser-maintenance",
+            "reason": "Reviewed parser maintenance: allowlist 10 Plan 230-P49 zero-row test paths in EMPTY_HARNESS_SOURCES without changing parser inventory rows."
+          }
+          MIGRATION_APPROVAL
           elif [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             echo "Current checker differs from immutable base checker without a reviewed migration approval" >&2
             exit 1

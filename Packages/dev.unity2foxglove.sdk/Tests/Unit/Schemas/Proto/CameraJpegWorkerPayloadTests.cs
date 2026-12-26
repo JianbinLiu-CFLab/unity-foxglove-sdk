@@ -165,11 +165,11 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Schemas.Proto
             {
                 var publisherBase = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                     "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-                var propertyStart = publisherBase.IndexOf(
-                    "protected bool IsReplaySuppressed", StringComparison.Ordinal);
-                Assert.True(propertyStart >= 0);
-                var propertyEnd = publisherBase.IndexOf(';', propertyStart) + 1;
-                replayGate = publisherBase.Substring(propertyStart, propertyEnd - propertyStart)
+                var propertyNode = CSharpSyntaxTree.ParseText(publisherBase).GetRoot()
+                    .DescendantNodes()
+                    .OfType<PropertyDeclarationSyntax>()
+                    .Single(p => p.Identifier.ValueText == "IsReplaySuppressed");
+                replayGate = propertyNode.ToString()
                     .Replace("protected", "private", StringComparison.Ordinal);
                 managerField = "    private FakeManager _manager;\n";
                 managerType = "    private sealed class FakeManager { public bool SuppressLivePublishersForReplay; }\n";
