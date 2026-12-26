@@ -103,19 +103,7 @@ namespace Unity.FoxgloveSDK.Tests
             }
             Check(true, "134-6C-1: managed WebSocket backend accepts localhost bind aliases");
 
-            var handshakeSource = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs");
-            var connectionSource = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs");
-
-            // 134-6C-2..134-6C-4, 134-6C-6, 134-6C-6b, positive SendTextEncoded check in 134-6C-6c, 134-6C-7, and 134-6C-9 migrated to ManagerReplayAndTransportSecurityContractsTests.
-            // 134-6C-5 is covered behaviorally by ManagedWebSocketAndRuntimeContractTests.
-            Check(!connectionSource.Contains("private void WriteFrame(byte opcode", StringComparison.Ordinal),
-                "134-6C-6c: WebSocket connection removes dead single-frame writer");
-            Check(!handshakeSource.Contains("StartsWith(\"file://\"", StringComparison.Ordinal),
-                "134-6C-8: file Origin matching excludes a file URI prefix check");
-            Check(!handshakeSource.Contains("sb.Append((char)next)", StringComparison.Ordinal),
-                "134-6C-8b: the handshake reader excludes the legacy raw character append");
+            // 134-6C-2..134-6C-9 migrated to ManagerReplayAndTransportSecurityContractsTests, ManagedWebSocketAndRuntimeContractTests, and SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static TcpClient ConnectRawWebSocketClient(int port)

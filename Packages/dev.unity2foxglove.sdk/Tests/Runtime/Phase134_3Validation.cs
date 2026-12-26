@@ -220,11 +220,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRecordingReplaySourceCleanups()
         {
-            var recordingSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/RecordingController.cs");
-
-            Check(!recordingSource.Contains("_recordingCompression", StringComparison.Ordinal)
-                  && !recordingSource.Contains("_recordingChunkSize", StringComparison.Ordinal),
-                "134-3K-1: recording controller does not retain unused option mirrors");
+            // 134-3K-1 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static string CreateTempMcap()

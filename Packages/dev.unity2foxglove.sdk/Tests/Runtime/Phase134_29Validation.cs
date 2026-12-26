@@ -33,20 +33,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTfWebSocketSmokeDiscoversChannels()
         {
-            var source = ReadRepoText("Scripts/smoke/websocket/tf_websocket_smoke.py");
-            Check(!source.Contains("TF_CHANNEL_ID", StringComparison.Ordinal),
-                "134-29A-2: TF websocket smoke no longer hardcodes a channel id");
-            Check(!source.Contains("DEFAULT_STARTUP_FRAMES_TO_DRAIN", StringComparison.Ordinal),
-                "134-29A-3: TF websocket smoke drains startup frames for a bounded interval");
+            // 134-29A-2 and 134-29A-3 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyAttachmentMcapFixtureConstants()
         {
-            var source = PhaseValidationSourceHelpers.ReadSplitPythonSource("Scripts/smoke/mcap/phase34_attachment_mcap.py");
-            Check(!source.Contains("MESSAGE_RECORD_OFFSET_IN_CHUNK", StringComparison.Ordinal)
-                  && !source.Contains("NONZERO_CRC_SENTINEL", StringComparison.Ordinal)
-                  && !source.Contains("SUMMARY_OFFSET_ENTRY_COUNT", StringComparison.Ordinal),
-                "134-29D-1: attachment MCAP smoke uses semantic fixture constants");
+            // 134-29D-1 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

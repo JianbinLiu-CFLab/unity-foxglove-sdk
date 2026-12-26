@@ -37,10 +37,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase138BBuildDefaults()
         {
-            var source = ReadRepoText("Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py");
-            Check(!source.Contains("default=r\"D:\\r\"", StringComparison.Ordinal)
-                  && !source.Contains("default=r\"D:\\t\"", StringComparison.Ordinal),
-                "134-30A-3: Phase138B build helper no longer recreates D:\\r or D:\\t by default");
+            // 134-30A-3 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyLegacyR2fuHelpersUseSharedRos2Environment()
@@ -73,32 +70,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase128LauncherUsesSharedRvizPath()
         {
-            var source = ReadRepoText("Scripts/smoke/ros2/launch_phase128_rviz2.py");
-            Check(!source.Contains("def build_rviz_env(", StringComparison.Ordinal)
-                  && !source.Contains("subprocess.Popen", StringComparison.Ordinal),
-                "134-30G: Phase128 launcher no longer duplicates direct RViz2 process setup");
+            // 134-30G migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyRvizAcceptancePayloadGuards()
         {
-            var phase130 = ReadRepoText("Scripts/smoke/ros2/phase130_markerarray_acceptance.py");
-            Check(!phase130.Contains("if \"action: 3\" in output:", StringComparison.Ordinal),
-                "134-30H: Phase130 MarkerArray helper rejects DELETEALL-only echoes");
-
-            var phase131 = ReadRepoText("Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py");
-            Check(!phase131.Contains("if \"action: 3\" in output:", StringComparison.Ordinal),
-                "134-30J: Phase131 MarkerArray helper requires an ADD/MODIFY marker");
+            // 134-30H and 134-30J migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyPhase138BBuildScriptHardening()
         {
-            var source = ReadRepoText("Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py");
-            Check(!source.Contains("cleaned[\"Path\"] = merged_path", StringComparison.Ordinal),
-                "134-30M: Phase138B future-proofs Python contamination filtering and keeps one canonical PATH key");
-            Check(!source.Contains("old = \"\"\"", StringComparison.Ordinal),
-                "134-30N: Phase138B patches ros2cs standalone DLL block with a resilient matcher");
-            Check(!source.Contains("repo_root / \"Developer\"", StringComparison.Ordinal),
-                "134-30O: Phase138B evidence path can be overridden for CI or local evidence runs");
+            // 134-30M, N, and O migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

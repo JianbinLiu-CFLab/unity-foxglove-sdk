@@ -192,11 +192,7 @@ namespace Unity.FoxgloveSDK.Tests
             var workerPipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPipeline.cs");
             _ = PhaseValidationSourceHelpers.SourceMethod(workerPipeline, "private void EncodeJpegWorkerLoop(");
 
-            // 138J-5A..5D positive wiring checks migrated to SensorCameraAndDemoSceneAssetContractsTests.
-            Check(!workerPipeline.Contains("Texture2D", StringComparison.Ordinal)
-                  && !workerPipeline.Contains("ImageConversion", StringComparison.Ordinal)
-                  && !workerPipeline.Contains("UnityEngine.", StringComparison.Ordinal),
-                "138J-5E: worker pipeline avoids Unity APIs");
+            // 138J-5A..5E migrated to SensorCameraAndDemoSceneAssetContractsTests and SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         /// <summary>

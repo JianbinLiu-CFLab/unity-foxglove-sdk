@@ -72,7 +72,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static readonly string[] Module7Coverage =
         {
             "M7-01|Raw and async JPEG ownership copy|RawSnapshotOwnsPixelsBeforeSubscriberMutation|164-15D-2",
-            "M7-02|Video caller-thread copy and conversion|FrameSourceCopiesOnlyLogicalBytesIntoOversizedPoolBuffer;PublishPipelineHandsEachFrameToEncoderWithExactlyOneCopy|140-15N-4;164-15C-3",
+            "M7-02|Video caller-thread copy and conversion|FrameSourceCopiesOnlyLogicalBytesIntoOversizedPoolBuffer;PublishPipelineHandsEachFrameToEncoderWithExactlyOneCopy|164-15C-3",
             "M7-03|Media Foundation submit and lifecycle, plus --phase82-native-smoke|MediaFoundationSubmissionRejectsFrameWhenStopped;MediaFoundationInputQueueReportsDroppedInputFrames;MediaFoundationWorkerReleaseClearsManagedStateOnWorkerThread;MediaFoundationTimestampTrackingEvictsOnlyTheOldestSample;VideoSidecarArchitectureContracts|",
             "M7-04|VirtualImu global physics ownership|ExtremeTargetRateIsNormalizedAndTickWorkIsBounded|140-17B-1;140-17B-3;140-17C-2",
             "M7-05|IMU cumulative drop counter|ResizePreservesLifetimeDroppedCount|",
@@ -81,7 +81,7 @@ namespace Unity.FoxgloveSDK.Tests
             "M7-08|JPEG queue resize race|CameraPipelineResizeMigratesNewestRequestsUnderOneQueueGate|138Q-5D4",
             "M7-09|JPEG admission semantics|JpegQueueAdmitsNewestFrameAndReportsReplacedFrame|",
             "M7-10|Source-shape-heavy verification||140-15P-4",
-            "M7-11|Two full-frame video copies|OpenH264RgbFrameSourceQueuesRgbBytesForWorkerConversion;PublishPipelineHandsEachFrameToEncoderWithExactlyOneCopy|140-15H-1;140-15I-1",
+            "M7-11|Two full-frame video copies|OpenH264RgbFrameSourceQueuesRgbBytesForWorkerConversion;PublishPipelineHandsEachFrameToEncoderWithExactlyOneCopy|",
             "M7-12|FFmpeg timestamp approximation|MatchesMpegTsPtsToCaptureTimestampsWithoutFifoAssumption;RealFfmpegSidecarPairsEveryAccessUnitWithItsCaptureTimestamp;OpenH264StartInfoUsesTimestampProtocolV2;ProtocolMarkerAfterLegacyFallbackIsReportedAsMismatch|140-15G-1;140-15G-2"
         };
 
@@ -94,7 +94,10 @@ namespace Unity.FoxgloveSDK.Tests
             "164-15B-3|CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem",
             "138Q-5D3|JpegQueueAdmitsNewestFrameAndReportsReplacedFrame",
             "140-17L-1|VirtualSensorLifecycleAndCameraReviewContractsHold",
-            "164-15D-1|CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold"
+            "164-15D-1|CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold",
+            "140-15H-1|SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+            "140-15I-1|SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
+            "140-15N-4|SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
         };
 
         private static readonly Regex MethodHeader = new Regex(
@@ -288,17 +291,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraVideoSubmitUsesFrameByteSourceContract()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public CameraVideoSubmitResult SubmitVideoFrame<TFrameBytes>");
-            Check(!method.Contains("Func<byte[]>", StringComparison.Ordinal),
-                "architecture guard: 140-15H-1: Camera video submit keeps the frame byte source contract and reuses the pipeline RGB scratch buffer");
+            // Migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void OpenH264I420ScratchIsReusedBeforeSidecarCopy()
         {
-            var pipeline = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
-            Check(!pipeline.Contains("new byte[captureWidth * captureHeight * 3 / 2]", StringComparison.Ordinal),
-                "architecture guard: 140-15I-1: OpenH264 uses worker-side RGB conversion while retaining the bounded I420 fallback and defensive queue copy");
+            // Migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void FfmpegStdoutReadersAppendReadBufferRanges()
@@ -353,21 +351,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void H264NormalizerAvoidsLinqHotPathPasses()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/H264AccessUnitNormalizer.cs");
-            var normalize = PhaseValidationSourceHelpers.SourceMethod(source, "public bool TryNormalizeSample");
-            var build = PhaseValidationSourceHelpers.SourceMethod(source, "private static byte[] BuildAnnexB");
-            Check(!source.Contains("using System.Linq;", StringComparison.Ordinal)
-                  && !normalize.Contains(".Any(", StringComparison.Ordinal)
-                  && !build.Contains(".Sum(", StringComparison.Ordinal),
-                "architecture guard: 140-15L-1: H.264 normalizer computes hot-path flags and output length without LINQ passes");
+            // Migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void OpenH264StdoutReaderReusesLengthHeader()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
-            var lengthReader = PhaseValidationSourceHelpers.SourceMethod(source, "private static async Task<LengthReadResult> ReadLittleEndianLength");
-            Check(!lengthReader.Contains("new byte[4]", StringComparison.Ordinal),
-                "architecture guard: 140-15M-1: OpenH264 stdout reader reuses one length header buffer");
+            // Migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void SidecarsCacheQueueCapacitiesOnStart()
@@ -385,13 +374,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void FrameSourceSubmissionUsesGenericStructPath()
         {
-            var h264 = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH264EncoderSidecar.cs");
-            var h265 = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegH265EncoderSidecar.cs");
-            var mediaFoundation = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            Check(!h264.Contains("Action<byte[]> copyFrame", StringComparison.Ordinal)
-                  && !h265.Contains("Action<byte[]> copyFrame", StringComparison.Ordinal)
-                  && !mediaFoundation.Contains("Action<byte[]> copyFrame", StringComparison.Ordinal),
-                "architecture guard: 140-15N-4: direct frame-source submission uses generic structs without copy delegates");
+            // Migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static bool SidecarCachesQueueCapacities(string source)

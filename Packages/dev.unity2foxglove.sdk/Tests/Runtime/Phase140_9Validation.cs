@@ -128,10 +128,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ReaderXmlDocDoesNotContainDuplicateSummaryTag()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
-            Check(!source.Contains("/// <summary>\r\n        /// <summary>", StringComparison.Ordinal)
-                  && !source.Contains("/// <summary>\n        /// <summary>", StringComparison.Ordinal),
-                "140-9E-1: McapReader XML docs do not contain duplicate summary opening tags");
+            // 140-9E-1 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void CompressedChunkReadersPreserveMessages()
@@ -154,21 +151,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ReaderOptimizationShapesAvoidKnownCopies()
         {
-            var decoder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapRecordDecoder.cs");
-            var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
-            var streaming = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapStreamingReader.cs");
-            var indexed = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapIndexedReader.cs");
-
-            // Positive checks in 140-9G-1, 140-9G-3, and 140-9G-4 migrated to ManagerMcapCodecAndBoundaryContractsTests.
-            Check(!decoder.Contains("var compressed = new byte[(int)compSize]", StringComparison.Ordinal),
-                "140-9G-1: chunk decoder avoids full compressed byte-array copy");
-            Check(!reader.Contains("var crcInput = new byte[", StringComparison.Ordinal),
-                "140-9G-2: summary CRC validation avoids a concatenated copy");
-            Check(!streaming.Contains("headerBytes = new byte[McapWriter.RecordHeaderLength]", StringComparison.Ordinal),
-                "140-9G-3: streaming reader avoids per-record header array allocation");
-            Check(!indexed.Contains("_linearMessagesCache", StringComparison.Ordinal)
-                  && !indexed.Contains("new List<McapMessage>(ReadLinearMessages", StringComparison.Ordinal),
-                "140-9G-4: latest-before linear fallback does not retain or sort a full reader-wide message cache");
+            // 140-9G-1..4 migrated to ManagerMcapCodecAndBoundaryContractsTests and SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static byte[] CreateFixture(McapWriterOptions options, Action<McapRecorder> extra = null)

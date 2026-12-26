@@ -129,24 +129,12 @@ namespace Unity.FoxgloveSDK.Tests
                     $"140-8F: {compression} compression preserves a non-zero-offset source segment");
             }
 
-            var compressionSource = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Common/McapCompression.cs");
-            Check(!compressionSource.Contains("var copy = new byte[sourceCount]", StringComparison.Ordinal)
-                  && !compressionSource.Contains("compressor.Wrap(copy).ToArray()", StringComparison.Ordinal),
-                "140-8F-3: chunk compression avoids full input-copy and zstd output-copy patterns");
+            // 140-8F-3 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void SummaryCrcUsesIncrementalSegments()
         {
-            var recorderSource = PhaseValidationSourceHelpers.ReadMcapRecorderSources();
-            var conformanceSource = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceWriter.cs");
-            foreach (var source in new[] { recorderSource, conformanceSource })
-            {
-                Check(!source.Contains("summaryBuilder.ToArray()", StringComparison.Ordinal)
-                      && !source.Contains("var crcInput = new byte[", StringComparison.Ordinal),
-                    "140-8G: summary writing avoids full summary and concatenated CRC copies");
-            }
+            // 140-8G migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void RecorderReusesChannelScratchAndTopicSignature()

@@ -77,15 +77,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void FetchAssetSuccessUsesSharedLittleEndianWriter()
         {
-            var source = ReadRepoText(BinaryEncodingPath);
-            var success = PhaseValidationSourceHelpers.SourceMethod(source, "public static byte[] EncodeFetchAssetResponseSuccess");
             var frame = BinaryEncoding.EncodeFetchAssetResponseSuccess(42U, new byte[] { 1, 2, 3 });
 
             Check(BinaryEncoding.ReadU32LE(frame, 6) == 0U,
                 "140-7B-1: fetchAsset success frame still encodes zero errorMessageLen");
-            // Positive check in 140-7B-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!success.Contains("frame[6] = 0; frame[7] = 0; frame[8] = 0; frame[9] = 0;", StringComparison.Ordinal),
-                "140-7B-2: fetchAsset success frame avoids manual byte-by-byte zeroing for errorMessageLen");
+            // 140-7B-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests and SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void ServerMessageDataTestDecoderIsHiddenFromPublicBrowsing()
@@ -257,9 +253,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SingleValueDebugEnvelopeAvoidsIntermediateDictionary()
         {
-            var source = ReadRepoText(DebugOverlayEnvelopePath);
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public static bool TryCreateValue");
-
             Check(FoxgloveDebugOverlayEnvelope.TryCreateValue(
                     "/debug/phase140-7",
                     "Phase140_7Validation",
@@ -270,8 +263,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && envelope.Values.Count == 1
                   && (int)envelope.Values["value"] == 42,
                 "140-7J-1: single-value debug envelope preserves observable values");
-            Check(!method.Contains("new Dictionary<string, object>", StringComparison.Ordinal),
-                "140-7J-2: single-value debug envelope avoids an intermediate Dictionary");
+            // 140-7J-2 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private sealed class Phase140_7Request : IBackgroundEncodeRequest
