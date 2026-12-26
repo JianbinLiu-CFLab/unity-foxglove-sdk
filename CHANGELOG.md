@@ -30,9 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   `use_sim_time`. Add one of them to a scene by hand. It needs `Simulation` as
   the **Time Source**.
 - `dev.unity2foxglove.rerun` is a complete Rerun SDK for Unity: it records `.rrd`
-  files and streams to Rerun Viewer without Foxglove. It replaces
-  `dev.unity2rerun.sdk` 0.4.0. It is a separate product with its own
-  `RerunManager`, and it cannot be installed in the same project as
+  files and streams to Rerun Viewer without Foxglove. It is a separate product
+  with its own `RerunManager`, and it cannot be installed in the same project as
   `dev.unity2foxglove.sdk`. The earlier, never released adapter that sent FoxRun
   data to Rerun is gone.
 

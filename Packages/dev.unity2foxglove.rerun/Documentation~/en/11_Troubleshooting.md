@@ -16,25 +16,6 @@ Keep the one you need and remove the other. If Unity asks to enter Safe Mode, ex
 
 The ROS 2 packages `dev.unity2foxglove.ros2bridge` and `dev.unity2foxglove.ros2forunity` need the Foxglove SDK. Remove them too when you keep the Rerun package.
 
-## Moving From dev.unity2rerun.sdk
-
-This package replaces `dev.unity2rerun.sdk` 0.4.0. Scenes, prefabs and your scripts keep working, because script references, assembly names and namespaces are unchanged.
-
-1. Close the open scene without saving, or commit your project first.
-2. Remove `dev.unity2rerun.sdk` in Package Manager. If the project contains the Foxglove SDK, remove that as well. The Console shows errors until the next step is done.
-3. Install `dev.unity2foxglove.rerun` as described in [Installation](01_Installation_and_Quick_Start.md#install-the-package).
-4. Import the samples again if you use them. The old copies stay in `Assets/Samples`.
-5. Open a scene with a `RerunManager` and look at its Inspector.
-
-What is different afterwards:
-
-- Every recording gets its start time in the file name. A fixed file name in the old `Output Path` becomes the start of the name.
-- The path of a pinhole camera is the path of the camera object. Set `Entity Path` to `world/camera` to keep the old one.
-- Objects with spaces, punctuation or non-English letters in their name have readable paths. `Demo Points` was `Demo32Points`.
-- Disabling `RerunManager` stops the recording.
-
-The [changelog](../../CHANGELOG.md) has the complete list.
-
 ## Inspector Preflight Warning Appears
 
 The custom Inspector checks common setup issues before Play Mode. Warnings are advisory unless the field value is clearly invalid.
@@ -65,7 +46,7 @@ Then try the [sample scene](01_Installation_and_Quick_Start.md#record-and-replay
 
 ## A Recording Ends Too Early
 
-- If Unity crashed or was closed by force, up to 0.2 seconds of poses, numbers and log messages are missing at the end, and the file has no index. Viewer and replay can still open it.
+- If Unity crashed or was closed by force, everything that was not on the disk yet is missing, and the file has no index. Poses, numbers and log messages usually wait about 0.2 seconds before they are written. It is more when the disk is slow. Viewer and replay can still open the file.
 - If **Dropped** in **Diagnostics** is not zero, more data was logged than the disk could write. Lower the publish rates or the image size.
 
 ## Images, Points Or Hierarchies Come Less Often Than Requested

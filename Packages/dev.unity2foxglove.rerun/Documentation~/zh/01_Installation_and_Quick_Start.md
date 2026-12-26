@@ -19,7 +19,7 @@
 
 Unity 会同时安装 `com.unity.collections`。
 
-本包不能和 Foxglove SDK（`dev.unity2foxglove.sdk`）装在同一个工程里，见[选哪个包](09_Choosing_a_Package.md)。工程里装过旧包 `dev.unity2rerun.sdk` 时，请先按[从旧包迁移](10_Troubleshooting.md#moving)操作。
+本包不能和 Foxglove SDK（`dev.unity2foxglove.sdk`）装在同一个工程里，见[选哪个包](09_Choosing_a_Package.md)。
 
 ## 录制并回放示例场景
 

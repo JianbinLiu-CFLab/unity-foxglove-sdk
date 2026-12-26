@@ -19,7 +19,7 @@ https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git?path=/Packages/dev.un
 
 Add a tag at the end, for example `#rerun-v0.5.0`, to keep a released version. Unity installs the `com.unity.collections` dependency automatically.
 
-Do not install this package together with the Foxglove SDK (`dev.unity2foxglove.sdk`). The two products are independent, and compilation stops with an error when a project contains both. [Choosing a package](Documentation~/en/14_Choosing_a_Package.md) compares them. If you used `dev.unity2rerun.sdk` before, see [Troubleshooting](Documentation~/en/11_Troubleshooting.md#moving-from-devunity2rerunsdk).
+Do not install this package together with the Foxglove SDK (`dev.unity2foxglove.sdk`). The two products are independent, and compilation stops with an error when a project contains both. [Choosing a package](Documentation~/en/14_Choosing_a_Package.md) compares them.
 
 For live gRPC output, install Cysharp `YetAnotherHttpHandler` 1.11.5 as described in [Prerequisites](Documentation~/en/00_Prerequisites.md). FileOnly `.rrd` output does not require that dependency.
 
@@ -100,9 +100,9 @@ Unity2Rerun writes these Rerun archetypes: `TextLog`, `Scalars`, `Transform3D`, 
 
 See [Documentation~/README.md](Documentation~/README.md).
 
-## Citation / Research Positioning
+## Citation
 
-If you use Unity2Rerun in research, please cite the [`CITATION.cff`](https://github.com/JianbinLiu-CFLab/unity-rerun-sdk/blob/main/CITATION.cff) of the original Unity2Rerun repository. Its [`PAPER.md`](https://github.com/JianbinLiu-CFLab/unity-rerun-sdk/blob/main/PAPER.md) has a concise research-positioning note. The files at the root of this repository describe Unity2Foxglove.
+If you use this package in research, please cite the [`CITATION.cff`](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/blob/main/CITATION.cff) of this repository.
 
 ## License
 
