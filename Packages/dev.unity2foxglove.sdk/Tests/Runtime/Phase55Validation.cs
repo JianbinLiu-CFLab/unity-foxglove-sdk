@@ -170,12 +170,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayAdapterUsesEnableDisableSubscriptionLifecycle()
         {
-            var adapter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
-            var startBody = PhaseValidationSourceHelpers.SourceMethod(adapter, "private void Start");
-
-            // 55F-1 and 55F-3 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
-            Check(!startBody.Contains("OnReplayMessage +="),
-                "55F-2: replay adapter does not subscribe from Start only");
+            // 55F-1..3 migrated to McapReplayRemoteAndDecodeRegistryContractsTests and LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static string CreateTempTimedMcap(int messageCount)

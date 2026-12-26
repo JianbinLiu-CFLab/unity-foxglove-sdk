@@ -37,43 +37,24 @@ namespace Unity.FoxgloveSDK.Tests
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs");
             var timedScenario = ExtractMethodBody(source, "internal static PerformanceScenarioResult TimedScenario(");
 
-            Check(!timedScenario.Contains("// GC before warmup", StringComparison.Ordinal)
-                  && !InvokesForcedCollection(timedScenario),
+            Check(!InvokesForcedCollection(timedScenario),
                 "164-57A-1: performance scenarios avoid forced GC before warmup");
-            // 164-57A-2..4 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
+            // 164-57A-2..4 and comment check migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyFoxRunAggregationReferencesAreCached()
         {
-            var source = PhaseValidationSourceHelpers.ReadRegisteredCSharpSource(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunAggregationEmitterTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunAggregationEmitterTests/AggregateMessagePackEmitsOneDirectStableMapBuilderWithoutJsonFallback.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunAggregationEmitterTests/NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs");
-
-            // Positive 164-57B-1 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
-            Check(!source.Contains("private static MetadataReference[] BasicReferences()", StringComparison.Ordinal),
-                "164-57B-1: FoxRun aggregation generator tests reuse immutable metadata references");
+            // 164-57B-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyMcapConformanceSingleRecordSerialization()
         {
-            var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceReader.cs");
-            var serializeRecords = ExtractMethodBody(reader, "private static List<string> SerializeRecords(");
-
-            // Positive 164-57C-1 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
-            Check(!serializeRecords.Contains("new List<SerializableMcapRecord>", StringComparison.Ordinal),
-                "164-57C-1: conformance reader serializes single records without per-record list wrappers");
+            // 164-57C-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyPhaseValidationCaseAvoidsLinqMatches()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationCase.cs");
-            var matches = ExtractMethodBody(source, "public bool Matches(IReadOnlyCollection<string> args)");
-
-            // Positive 164-57D-1 operands migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests.TestHarnessOptimizationAndClosedSetContractsHold.
-            Check(!source.Contains("using System.Linq;", StringComparison.Ordinal)
-                  && !matches.Contains("AllFlags().Any", StringComparison.Ordinal),
-                "164-57D-1: validation case matching avoids LINQ delegate allocation");
+            // 164-57D-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyRegistryAndProjectWiring()

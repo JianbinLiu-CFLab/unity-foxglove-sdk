@@ -35,10 +35,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedInputSurface()
         {
-            var decoder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunInboundJson.cs");
-            // IFoxgloveInputSource and positive ContainsForbiddenTypeHint checks migrated to FoxRunInboundHubAndPublishingContractsTests.
-            Check(!decoder.Contains("TypeNameHandling.Auto", StringComparison.Ordinal),
-                "inbound JSON never enables runtime-selected types");
+            // Migrated to FoxRunInboundHubAndPublishingContractsTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()

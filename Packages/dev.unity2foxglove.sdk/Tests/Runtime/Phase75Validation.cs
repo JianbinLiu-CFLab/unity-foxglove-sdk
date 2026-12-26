@@ -86,11 +86,7 @@ namespace Unity.FoxgloveSDK.Tests
             var check = checkType.GetMethod("Check", BindingFlags.Public | BindingFlags.Static, null, new[] { typeof(string), typeof(int) }, null);
             Check(check != null, "75C-7: checker exposes Check(configuredPath, timeoutMs)");
 
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/FfmpegExecutableCheck.cs");
-            Check(!source.Contains("SetEnvironmentVariable"), "75C-8: checker does not mutate environment variables");
-            Check(!source.Contains("GetFiles") && !source.Contains("EnumerateFiles"), "75C-9: checker does not recursively search files");
-            Check(!source.Contains("Program Files"), "75C-10: checker does not probe Program Files");
-            Check(!source.Contains("C:\\\\Tools"), "75C-11: checker does not hard-code C:\\Tools");
+            // 75C-8..75C-11 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
 
             var missingRoot = Path.Combine(
                 Path.GetTempPath(),
@@ -124,17 +120,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCameraEditorSource()
         {
-            var editorSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            Check(!editorSource.Contains("PropertyField(outputMode"),
-                "75D-6: editor does not expose raw enum names for camera output mode");
-            Check(!editorSource.Contains("GUILayout.Button(\"Browse\""),
-                "75D-8: editor does not use a full-width Browse button");
-            Check(!editorSource.Contains("EditorUtility.RevealInFinder(dir)"),
-                "75D-14: Reveal Folder opens the resolved FFmpeg folder itself");
-
-            var managerEditor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            Check(!managerEditor.Contains("Camera Output Mode"), "75D-20: camera-specific UI is not in manager editor");
-            Check(!managerEditor.Contains("Check FFmpeg"), "75D-21: FFmpeg camera UI is not in manager editor");
+            // 75D-6, 75D-8, 75D-14, 75D-20, and 75D-21 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static string GetStringProperty(Type type, object target, string name)

@@ -208,15 +208,11 @@ namespace Unity.FoxgloveSDK.Tests
             Check(Directory.Exists(runtimeRoot), "90G-0: Runtime source root exists");
             var componentsRoot = Path.Combine(runtimeRoot, "Components");
             Check(Directory.Exists(componentsRoot), "90G-0b: Runtime Components source root exists");
-            var catalog = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/FoxgloveRos2MsgSchemaCatalog.cs");
-            var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-
             Check(SourceTreeAvoids(runtimeRoot, "class CdrWriter", "Ros2CdrPublisher"),
                 "90G-1: Phase90 does not introduce CDR writer or CDR publisher");
             Check(SourceTreeAvoids(componentsRoot, "PublisherEffectiveEncoding.Cdr"),
                 "90G-2: Phase90 does not add publisher CDR output mode");
-            Check(!catalog.Contains("HasDedicatedUnityPublisher"),
-                "90G-3: ROS2 catalog does not imply dedicated ROS2 CDR publisher support");
+            // 90G-3 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
 
             // Positive Bridge CDR mapping and catalog checks in 90G-4/90G-5 migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
             Check(SourceTreeAvoids(

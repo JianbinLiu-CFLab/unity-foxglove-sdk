@@ -36,29 +36,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPackageDependencyDirection()
         {
-            var coreAsmdef = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Unity.FoxgloveSDK.asmdef");
-
-            // Positive 156-2..156-6 checks migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.R2fuTransportProviderBoundaryAndTypedBindingContractsHold.
-            Check(!coreAsmdef.Contains("Unity2Foxglove.Ros2ForUnity", StringComparison.Ordinal),
-                "156-1: core SDK asmdef remains free of optional R2FU package references");
+            // 156-1..156-6 migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyProviderRequiresRealManagerAttachment()
         {
-            var provider = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs");
-
-            Check(!provider.Contains("Unity2FoxgloveRos2ContextFactory.Create()", StringComparison.Ordinal),
-                "156-3: the R2FU Provider requires a real same-GameObject Manager instead of the unavailable facade factory");
+            // 156-3 migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyProviderUsesTypedBindingsAndFailsClosed()
         {
-            var binding = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs");
-
-            Check(!binding.Contains("byte[] payload", StringComparison.Ordinal),
-                "156-5: the R2FU Provider publishes through generated typed bindings instead of serialized core-SDK bytes");
+            // 156-5 migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()
