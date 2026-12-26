@@ -77,10 +77,10 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
         [Category("R2fuExecutorRace")]
         public void DisposingNodesWhileCoreExecutorSpinsKeepsTheProcessAlive()
         {
+            var ownerThread = Environment.CurrentManagedThreadId;
             RunNodeChurn((core, node, i) =>
             {
-                Assert.That(SpinWait.SpinUntil(() => DisposesUnlessTheExecutorIsBusy(node), TimeSpan.FromSeconds(3)),
-                    Is.True, "Node disposal did not complete at iteration " + i + ".");
+                DisposeWhenTheExecutorIsFree(node, ownerThread);
                 Assert.That(core.TryRemoveNode(node), Is.True, "Disposed node was not released at iteration " + i + ".");
             });
         }
@@ -147,19 +147,24 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
         }
 
         /// <summary>
-        /// Dispose waits only a short time for the executor and can then be repeated. A failed native release has an inner
-        /// exception and must not be repeated, because the next Dispose would hide it.
+        /// Dispose waits only a short time for the executor and can then be repeated, here for three seconds. Every other
+        /// failure is passed on at once: a failed native release, which has an inner exception and which the next Dispose
+        /// would hide, and a call from another thread than the owner's.
         /// </summary>
-        private static bool DisposesUnlessTheExecutorIsBusy(ROS2Node node)
+        private static void DisposeWhenTheExecutorIsFree(ROS2Node node, int ownerThread)
         {
-            try
+            var clock = Stopwatch.StartNew();
+            while (true)
             {
-                node.Dispose();
-                return true;
-            }
-            catch (InvalidOperationException pending) when (pending.InnerException == null)
-            {
-                return false;
+                try
+                {
+                    node.Dispose();
+                    return;
+                }
+                catch (InvalidOperationException pending) when (pending.InnerException == null
+                    && Environment.CurrentManagedThreadId == ownerThread && clock.Elapsed < TimeSpan.FromSeconds(3))
+                {
+                }
             }
         }
 
