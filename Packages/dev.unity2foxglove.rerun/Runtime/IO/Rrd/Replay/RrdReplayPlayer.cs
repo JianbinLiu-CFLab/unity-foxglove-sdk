@@ -132,7 +132,7 @@ namespace Unity.RerunSDK.IO.Rrd
         {
             if (_position == _length)
             {
-                if (Loop) Seek(0);
+                if (Loop && _length > 0) Seek(0);
                 else IsPlaying = false;
                 return;
             }

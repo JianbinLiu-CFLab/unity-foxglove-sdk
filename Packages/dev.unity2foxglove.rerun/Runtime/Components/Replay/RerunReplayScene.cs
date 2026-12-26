@@ -34,8 +34,12 @@ namespace Unity.RerunSDK.Unity
             _poses = new Pose[entities.Count];
             var withPose = Enumerable.Range(0, entities.Count).Where(entity => entities[entity].HasPose).ToList();
             var targets = RerunReplayTargets.Find(withPose.Select(entity => entities[entity].Path), chosenTargets);
+            // Box publishers can be on any object, not only on the one that they show.
+            var boxPublishers = UnityEngine.Object.FindObjectsByType<RerunBoxPublisher>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
+                .ToLookup(box => (box.PosedObject, RerunReplayTargets.PathOf(box)));
             foreach (var entity in withPose)
-                if (targets.TryGetValue(entities[entity].Path, out var target)) _objects.Add(new MovedObject(entity, target, entities[entity].Path));
+                if (targets.TryGetValue(entities[entity].Path, out var target))
+                    _objects.Add(new MovedObject(entity, target, boxPublishers[(target, entities[entity].Path)].FirstOrDefault()));
 
             // An object takes its children along, so it moves before them.
             _objects.Sort((a, b) => a.Depth.CompareTo(b.Depth));
@@ -88,15 +92,14 @@ namespace Unity.RerunSDK.Unity
             private readonly Vector3 _scale;
             private readonly RerunBoxPublisher _box;
 
-            internal MovedObject(int entity, Transform target, string path)
+            internal MovedObject(int entity, Transform target, RerunBoxPublisher box)
             {
                 Entity = entity;
                 _object = target;
                 target.GetLocalPositionAndRotation(out _position, out _rotation);
                 _scale = target.localScale;
                 for (var above = target.parent; above != null; above = above.parent) Depth++;
-                _box = target.GetComponents<RerunBoxPublisher>().FirstOrDefault(box
-                    => box.PosedObject == target && RerunReplayTargets.PathOf(box) == path);
+                _box = box;
             }
 
             internal int Entity { get; }
