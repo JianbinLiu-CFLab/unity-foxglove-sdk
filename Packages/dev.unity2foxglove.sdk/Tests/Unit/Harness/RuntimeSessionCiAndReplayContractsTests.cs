@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// Verifies Plan 233-B1c Roslyn AST, GitHub workflow YAML, Python AST, and reflection registry contracts
     /// migrated from Phase 163-35, 163-3, 163-46, 163-53, 163-57, 163-58, 163-5, 163-6, and 163-8 runtime validations.
     /// </summary>
-    public sealed class RuntimePhase1633To1638SessionCiAndReplayContractsTests
+    public sealed class RuntimeSessionCiAndReplayContractsTests
     {
         private const string CoordConverterPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/CoordinateConverterFloat3.cs";
         private const string SessionConnectionPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs";
@@ -181,13 +181,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(allSteps, s => (s.Name ?? string.Empty).Contains("Run default runtime validation suite", StringComparison.Ordinal));
             Assert.Contains(allSteps, s => (s.Name ?? string.Empty).Contains("Run xUnit unit tests", StringComparison.Ordinal));
 
-            var report = B1cSesRunPythonAstReport(
-                "import ast, json, pathlib, sys\n"
+            var report = B1cRunPythonAstReport(
+                "import ast, contextlib, importlib.util, io, json, pathlib, sys\n"
+                + "from unittest import mock\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "files = [root / 'Scripts/release/run_ci.py'] + sorted((root / 'Scripts/release/run_ci').glob('*.py'))\n"
                 + "lits, names, funcs, restore_sig_ok, restore_star_ok = set(), set(), {}, False, False\n"
                 + "props_calls = {}\n"
                 + "restore_calls = []\n"
+                + "mcap_cmd_args = []\n"
                 + "def qname(n):\n"
                 + "    if isinstance(n, ast.Name): return n.id\n"
                 + "    if isinstance(n, ast.Attribute):\n"
@@ -217,12 +219,35 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "            if len(n.targets) == 1 and isinstance(n.targets[0], ast.Name) and isinstance(n.value, ast.Call):\n"
                 + "                if qname(n.value.func) == 'dotnet_msbuild_props' and n.value.args and isinstance(n.value.args[0], ast.Constant):\n"
                 + "                    props_calls[n.targets[0].id] = n.value.args[0].value\n"
+                + "            if len(n.targets) == 1 and isinstance(n.targets[0], ast.Subscript) and isinstance(n.value, ast.Call):\n"
+                + "                sub_t = n.targets[0]\n"
+                + "                if isinstance(sub_t.slice, ast.Constant) and sub_t.slice.value == 'mcap-conformance-differential':\n"
+                + "                    if qname(n.value.func) == 'run' and n.value.args and isinstance(n.value.args[0], (ast.List, ast.Tuple)):\n"
+                + "                        mcap_cmd_args.extend(el.value for el in n.value.args[0].elts if isinstance(el, ast.Constant) and isinstance(el.value, str))\n"
                 + "        elif isinstance(n, ast.Call) and qname(n.func) == 'restore_with_ignoring_failed_sources':\n"
                 + "            arg_repr = [a.value if isinstance(a, ast.Constant) else qname(a) for a in n.args]\n"
                 + "            restore_calls.append(arg_repr)\n"
+                + "sys.path.insert(0, str(root))\n"
+                + "sys.path.insert(0, str(root / 'Scripts/release'))\n"
+                + "spec = importlib.util.spec_from_file_location('b1c_run_ci_probe', root / 'Scripts/release/run_ci.py')\n"
+                + "mod = importlib.util.module_from_spec(spec)\n"
+                + "sys.modules['b1c_run_ci_probe'] = mod\n"
+                + "spec.loader.exec_module(mod)\n"
+                + "observed = {}\n"
+                + "def fake_run(cmd, label, **kwargs):\n"
+                + "    observed['cmd'] = [str(x) for x in cmd]\n"
+                + "    observed['label'] = label\n"
+                + "    return True\n"
+                + "with mock.patch.object(mod, 'run', side_effect=fake_run):\n"
+                + "    with mock.patch.object(sys, 'argv', ['run_ci.py', '--only', 'mcap-conformance']):\n"
+                + "        with contextlib.redirect_stdout(io.StringIO()):\n"
+                + "            rc = mod.main()\n"
+                + "live_cmd = observed.get('cmd', [])\n"
+                + "p57_ast_cmd_ok = any('run_phase121_conformance.py' in s for s in mcap_cmd_args) and '--release-blocking' in mcap_cmd_args\n"
+                + "p57_live_cmd_ok = rc == 0 and any('run_phase121_conformance.py' in s for s in live_cmd) and '--release-blocking' in live_cmd\n"
                 + "has_props_fields = all(any(k in s for s in lits) for k in ('BaseOutputPath', 'BaseIntermediateOutputPath', 'MSBuildProjectExtensionsPath', 'RestoreOutputPath'))\n"
                 + "print(json.dumps({\n"
-                + "    'p57_conformance': any('run_phase121_conformance.py' in s for s in lits) and '--release-blocking' in lits and 'mcap-conformance-differential' in lits,\n"
+                + "    'p57_conformance': p57_ast_cmd_ok and p57_live_cmd_ok,\n"
                 + "    'p57_dual': all(k in lits for k in ('dotnet', 'xunit', 'Dotnet validation suite (default CI)', 'xUnit unit tests')),\n"
                 + "    'p58_run_root': 'UNITY2FOXGLOVE_CI_RUN_ID' in lits and 'uuid.uuid4' in names and 'ISOLATED_DOTNET_ROOT' in names and 'dotnet_msbuild_props' in funcs and has_props_fields,\n"
                 + "    'p58_restore_helper': 'restore_with_ignoring_failed_sources' in funcs and restore_sig_ok and restore_star_ok,\n"
@@ -341,6 +366,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.False(p5.IncludeInDefault);
         }
 
+        /// <summary>
+        /// Verifies the shared Python AST probe drains noisy stderr concurrently without deadlocking and enforces timeouts.
+        /// </summary>
+        [Fact]
+        public void PythonAstProbeDrainsNoisyStderrAndEnforcesTimeout()
+        {
+            var drained = B1cRunPythonAstReport(
+                "import sys\n"
+                + "sys.stderr.write('E' * 262144)\n"
+                + "sys.stderr.flush()\n"
+                + "sys.stdout.write('DRAINED_OK')\n"
+                + "sys.stdout.flush()\n");
+            Assert.Equal("DRAINED_OK", drained);
+
+            Assert.Throws<TimeoutException>(() => B1cRunPythonAstReport(
+                "import time\n"
+                + "time.sleep(30)\n",
+                timeoutMs: 500));
+        }
+
         private static void B1cSesAssertEntry(
             IReadOnlyList<PhaseRegistryEntry> entries,
             string flag,
@@ -386,9 +431,46 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
         }
 
-        private static string B1cSesRunPythonAstReport(string script)
+        internal static string B1cRunPythonAstReport(string script, int timeoutMs = 30000)
         {
             var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            var pythonExe = B1cLocatePythonExecutable();
+            var psi = new ProcessStartInfo
+            {
+                FileName = pythonExe,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            psi.ArgumentList.Add("-I");
+            psi.ArgumentList.Add("-B");
+            psi.ArgumentList.Add("-c");
+            psi.ArgumentList.Add(script);
+            psi.ArgumentList.Add(repoRoot);
+
+            using (var proc = Process.Start(psi))
+            {
+                if (proc == null)
+                    throw new InvalidOperationException("Failed to start Python interpreter for AST probe.");
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                var stderrTask = proc.StandardError.ReadToEndAsync();
+                if (!proc.WaitForExit(timeoutMs))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python AST probe timed out after " + timeoutMs + " ms.");
+                }
+
+                var stdout = stdoutTask.GetAwaiter().GetResult();
+                var stderr = stderrTask.GetAwaiter().GetResult();
+                if (proc.ExitCode != 0)
+                    throw new InvalidOperationException("Python AST probe failed (exit " + proc.ExitCode + "): " + stderr);
+                return stdout.Trim();
+            }
+        }
+
+        private static string B1cLocatePythonExecutable()
+        {
             var candidates = OperatingSystem.IsWindows()
                 ? new[] { "python", "python3" }
                 : new[] { "python3", "python" };
@@ -404,24 +486,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         RedirectStandardError = true,
                         CreateNoWindow = true,
                     };
-                    psi.ArgumentList.Add("-c");
-                    psi.ArgumentList.Add(script);
-                    psi.ArgumentList.Add(repoRoot);
+                    psi.ArgumentList.Add("--version");
                     using (var proc = Process.Start(psi))
                     {
                         if (proc == null)
                             continue;
-                        var stdout = proc.StandardOutput.ReadToEnd();
-                        var stderr = proc.StandardError.ReadToEnd();
-                        proc.WaitForExit(30000);
-                        if (proc.ExitCode == 0)
-                            return stdout.Trim();
-                        if (proc.ExitCode == 9009)
+                        var outTask = proc.StandardOutput.ReadToEndAsync();
+                        var errTask = proc.StandardError.ReadToEndAsync();
+                        if (!proc.WaitForExit(5000))
+                        {
+                            try { proc.Kill(entireProcessTree: true); } catch { }
                             continue;
-                        throw new InvalidOperationException("Python AST probe failed: " + stderr);
+                        }
+                        _ = outTask.GetAwaiter().GetResult();
+                        _ = errTask.GetAwaiter().GetResult();
+                        if (proc.ExitCode == 0)
+                            return candidate;
                     }
                 }
-                catch (System.ComponentModel.Win32Exception)
+                catch
                 {
                 }
             }
