@@ -37,6 +37,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Changed
 
+- **Breaking:** FoxRun is now called **Terun** (Telemetry Runtime for Unity
+  Robotics). `[FoxRun]` is `[Terun]`, `[FoxService]` is `[TerunService]`, and the
+  types that you use in your own code are in the namespace `Terun`. There are no
+  aliases for the old names. Close Unity and run
+  `Packages/dev.unity2foxglove.sdk/Tools~/foxrun_to_terun.py` on your project; it
+  shows the changes before it writes them. Scenes and prefabs need no change, and
+  recordings of version 1.9 still replay.
+- **Breaking:** The generated ROS 2 interfaces have new names too:
+  `terun_interfaces_v1` instead of `unity2foxglove_foxrun_interfaces_v1`, in the
+  Unity packages `dev.terun.ros2.interfaces*`. Old and new nodes do not see each
+  other's messages. Build your other ROS 2 nodes with the new interfaces at the
+  same time as you upgrade Unity.
+- The Foxglove extension `foxrun-publish-panel` is now `terun-publish-panel`. Install
+  the new one, remove the old one, and pass your layout to the migration tool.
 - The Foxglove schema snapshot now follows foxglove-sdk `ce6d8cd4` (2026-12-21).
 - The optional Remote Gateway now uses the same foxglove-sdk commit. Rebuild
   `foxglove.dll` before use: the native options layout changed, so the gateway
@@ -73,7 +87,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - Service `advertiseServices` request and response schemas now include
   `schemaEncoding` (`jsonschema` for `json` payloads), matching the Foxglove
   WebSocket protocol `MessageSchema` fields.
-- FoxRun, FoxService, and optional ROS2 Native hubs now find a new Manager or new
+- Terun, TerunService, and optional ROS2 Native hubs now find a new Manager or new
   sources while `Time.timeScale` is `0`.
 - The ROS2 Bridge sidecar now accepts messages up to the protocol limit of 64 MiB.
   It rejected everything above about 3.9 MiB, for example point clouds of a

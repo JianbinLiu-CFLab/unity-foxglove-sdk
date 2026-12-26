@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- The panel is now called Terun Publish and needs `dev.unity2foxglove.sdk` 1.10 or later.
+  Remove the old extension `foxrun-publish-panel`.
+
 ## 0.1.0
 
 - Add the catalog-driven FoxRun Publish panel for Unity subscription contracts.
