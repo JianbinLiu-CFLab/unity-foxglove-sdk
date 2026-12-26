@@ -65,7 +65,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRos2BridgeFrameImmutabilityDecision()
         {
-            // 100F-2 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold.
+            // 100F-2 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.Phase100To111FNegativeBoundaryContractsHold.
         }
 
         private static void VerifyPlaybackClockJumpCap()
@@ -91,12 +91,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTransformDeadCodeRemoved()
         {
-            // 100H-1 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold.
+            // 100H-1 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.Phase100To111FNegativeBoundaryContractsHold.
         }
 
         private static void VerifyPhase100ValidationIsWired()
         {
-            // 100I-1 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
+            // 100I-1 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
         }
 
         private static bool MethodBodyContainsBefore(string source, string methodName, string first, string second)

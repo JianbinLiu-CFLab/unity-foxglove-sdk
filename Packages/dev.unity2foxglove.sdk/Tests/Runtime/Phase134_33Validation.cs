@@ -37,22 +37,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 134-33A-2 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
+            // 134-33A-2 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
         }
 
         private static void VerifyProtocolAssertions()
         {
-            // 134-33E-3 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
+            // 134-33E-3 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
         }
 
         private static void VerifySourceInspectionAnchoring()
         {
-            // 134-33F-1 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
+            // 134-33F-1 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
         }
 
         private static void VerifyPhase16Robustness()
         {
-            // 134-33G-1 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
+            // 134-33G-1 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold.
         }
 
         private static string ReadRepoText(string relativePath)

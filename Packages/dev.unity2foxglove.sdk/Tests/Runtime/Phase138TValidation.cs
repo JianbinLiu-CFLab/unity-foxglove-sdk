@@ -121,7 +121,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraPublisherApiSurface()
         {
-            // 138T-3A..3L migrated to CameraPublisherVideoAndSensorContractTests, DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests, and RuntimePhase138And139SensorAndReplayContractsTests.
+            // 138T-3A..3L migrated to CameraPublisherVideoAndSensorContractTests, DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests, and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static void RawOnlyWiringDoesNotForceJpegOrCompressedDefaults()
@@ -132,17 +132,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void Ros2BridgeDiscoveryAndBinding()
         {
-            // 138T-6A..6H migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and RuntimePhase138And139SensorAndReplayContractsTests.
+            // 138T-6A..6H migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static void TransformNativeDdsBinding()
         {
-            // 138T-7A..7E migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and RuntimePhase138And139SensorAndReplayContractsTests.
+            // 138T-7A..7E migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static void RegistryIncludesPhase138t()
         {
-            // 138T-8A..8C migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
+            // 138T-8A..8C migrated to RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static string Read(string relativePath) => PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);

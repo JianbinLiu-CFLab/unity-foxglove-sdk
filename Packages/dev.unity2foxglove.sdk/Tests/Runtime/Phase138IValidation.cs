@@ -101,47 +101,47 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyOptInDiagnostics()
         {
-            // 138I-14 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
+            // 138I-14 migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyAsyncRaycastStateMachine()
         {
-            // 138I-17 and 138I-18 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
+            // 138I-17 and 138I-18 migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyDracoDocumentationIsCurrent()
         {
-            // 138I-19 and 138I-20 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
+            // 138I-19 and 138I-20 migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyValidationWiring()
         {
-            // 138I-21 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
+            // 138I-21 migrated to RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static void VerifyUnityDebugAliases()
         {
-            // 138I-23 migrated to PointCloudAndMazeDemoContractTests and RuntimePhase138And139SensorAndReplayContractsTests.
+            // 138I-23 migrated to PointCloudAndMazeDemoContractTests and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static void VerifyVirtualLidarMainThreadIsolation()
         {
-            // 138I-24 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
+            // 138I-24 migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyTransformPublisherUsesSensorClock()
         {
-            // 138I-36 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
+            // 138I-36 migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyVirtualLidarStableSourceRateCap()
         {
-            // 138I-25 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
+            // 138I-25 migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold.
         }
 
         private static void VerifyVirtualLidarPointSnapshotAsmdefBoundary()
         {
-            // 138I-27 migrated to PointCloudAndMazeDemoContractTests and RuntimePhase138And139SensorAndReplayContractsTests.
+            // 138I-27 migrated to PointCloudAndMazeDemoContractTests and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static void VerifyMetadataOnlyNativeDracoFrameCountsValidPoints()
@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyVirtualLidarNativeDracoPublishRateCap()
         {
-            // 138I-29..31 migrated to PointCloudAndMazeDemoContractTests and RuntimePhase138And139SensorAndReplayContractsTests.
+            // 138I-29..31 migrated to PointCloudAndMazeDemoContractTests and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static void VerifyManagedDracoRejectsMetadataOnlyFramesBeforePinning()

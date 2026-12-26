@@ -40,12 +40,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase100CleanupScope()
         {
-            // 105F-1..3 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.
+            // 105F-1..3 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.
         }
 
         private static void VerifyValidationWiring()
         {
-            // 105G-1..3 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+            // 105G-1..3 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static void Check(bool condition, string message)

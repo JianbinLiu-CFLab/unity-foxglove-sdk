@@ -37,22 +37,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyConformanceWrapper()
         {
-            // 134-31B-2 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
+            // 134-31B-2 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
         }
 
         private static void VerifyArchitectureAnalyzer()
         {
-            // 134-31D-2 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
+            // 134-31D-2 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
         }
 
         private static void VerifyFullDemoSync()
         {
-            // 134-31E-1 and 134-31E-3 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
+            // 134-31E-1 and 134-31E-3 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
         }
 
         private static void VerifyNativeHelpers()
         {
-            // 134-31F-2 and 134-31F-3 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
+            // 134-31F-2 and 134-31F-3 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
         }
 
         private static void VerifyValidationWiring()

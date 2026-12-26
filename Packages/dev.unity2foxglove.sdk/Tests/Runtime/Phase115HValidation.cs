@@ -43,7 +43,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 115H-B1 and 115H-B2 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+            // 115H-B1 and 115H-B2 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static void CheckSummaryBefore(string relativePath, string declaration, string message, params string[] requiredTerms)

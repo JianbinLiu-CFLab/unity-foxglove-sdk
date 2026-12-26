@@ -362,7 +362,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 139B-2A..2C migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests and RuntimePhase138And139SensorAndReplayContractsTests.
+            // 139B-2A..2C migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static string ManifestRecordingId(JObject manifest)

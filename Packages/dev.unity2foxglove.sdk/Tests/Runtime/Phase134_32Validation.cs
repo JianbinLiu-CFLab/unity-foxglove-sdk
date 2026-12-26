@@ -39,17 +39,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyAdapterFacadeValidationsUseReflection()
         {
-            // 134-32B-1..4 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and RuntimePhase134ToolingAndHarnessContractsTests.
+            // 134-32B-1..4 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and RuntimeValidationToolingAndHarnessContractsTests.
         }
 
         private static void VerifyValidationWiring()
         {
-            // 134-32C-1..2 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and RuntimePhase134ToolingAndHarnessContractsTests.
+            // 134-32C-1..2 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and RuntimeValidationToolingAndHarnessContractsTests.
         }
 
         private static void VerifyProgramRegistryDispatchIsAuthoritative()
         {
-            // 134-32D-1..4 and 134-32E-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and RuntimePhase134ToolingAndHarnessContractsTests.
+            // 134-32D-1..4 and 134-32E-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and RuntimeValidationToolingAndHarnessContractsTests.
         }
 
         private static void VerifyRuntimeTestHarnessCleanup()
@@ -59,12 +59,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDescriptorReaderParity()
         {
-            // 134-32F-1..2 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and RuntimePhase134ToolingAndHarnessContractsTests.
+            // 134-32F-1..2 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and RuntimeValidationToolingAndHarnessContractsTests.
         }
 
         private static void VerifyRegistryAndValidationStateBounds()
         {
-            // 134-32G-1..3 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and RuntimePhase134ToolingAndHarnessContractsTests.
+            // 134-32G-1..3 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and RuntimeValidationToolingAndHarnessContractsTests.
         }
 
         private static void VerifyProtoSampleFactoryContracts()

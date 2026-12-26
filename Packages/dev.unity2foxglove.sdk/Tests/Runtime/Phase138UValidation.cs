@@ -329,7 +329,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RegistryIncludesPhase138u()
         {
-            // 138U-6A and 138U-6B migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
+            // 138U-6A and 138U-6B migrated to RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static string Read(string relativePath) => File.ReadAllText(RepoPath(relativePath));

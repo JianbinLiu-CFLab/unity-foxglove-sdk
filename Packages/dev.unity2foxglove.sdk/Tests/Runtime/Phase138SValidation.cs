@@ -56,22 +56,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VirtualImuInspectorSurface()
         {
-            // 138S-2M3 and 138S-2N migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold.
+            // 138S-2M3 and 138S-2N migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold.
         }
 
         private static void UpdatePublishesNativeFrameFromDequeuedSample()
         {
-            // 138S-3B, 138S-3C2, and 138S-3E migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold.
+            // 138S-3B, 138S-3C2, and 138S-3E migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold.
         }
 
         private static void ImuMessageBuilderMapping()
         {
-            // 138S-6F2 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold.
+            // 138S-6F2 migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold.
         }
 
         private static void RegistryIncludesPhase138s()
         {
-            // 138S-7A and 138S-7B migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
+            // 138S-7A and 138S-7B migrated to RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static string Read(string relativePath)

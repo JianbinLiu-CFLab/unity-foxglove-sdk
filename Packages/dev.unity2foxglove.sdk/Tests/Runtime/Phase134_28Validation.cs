@@ -34,17 +34,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReleaseValidatorRobustness()
         {
-            // 134-28C-3 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
+            // 134-28C-3 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
         }
 
         private static void VerifyReleaseBuilderCompatibility()
         {
-            // 134-28D-3 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
+            // 134-28D-3 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
         }
 
         private static void VerifyCiCoversR2fuValidators()
         {
-            // 134-28E-1 migrated to RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
+            // 134-28E-1 migrated to RuntimeValidationToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold.
         }
 
         private static string ReadRepoText(string relativePath)

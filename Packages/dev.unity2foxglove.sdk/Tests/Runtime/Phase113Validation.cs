@@ -185,7 +185,7 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(RepoFileExists(path), "113-D1: schema info source file exists: " + path);
             }
 
-            // 113-D2..D8 migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and RuntimeCiWorkflowAndPhase100To118ContractsTests.
+            // 113-D2..D8 migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and RuntimeCiWorkflowAndCoreTimelineContractsTests.
         }
 
         private static FoxRunCanonicalManifest FixtureManifest() => FixtureManifestCache.Value;

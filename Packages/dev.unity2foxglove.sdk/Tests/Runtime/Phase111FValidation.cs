@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyVendoredRuntimeLifecycle()
         {
-            // 111F-E2..E8 and 173-055-D1 migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests and RuntimeCiWorkflowAndPhase100To118ContractsTests.
+            // 111F-E2..E8 and 173-055-D1 migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests and RuntimeCiWorkflowAndCoreTimelineContractsTests.
             foreach (var example in new[]
             {
                 "ROS2TalkerExample.cs",
@@ -75,7 +75,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 111F-I1 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
+            // 111F-I1 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
         }
 
         private static string Normalize(string text)

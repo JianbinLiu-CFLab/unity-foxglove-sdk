@@ -124,12 +124,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPerformanceHarnessCoverage()
         {
-            // 118-C4 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase113To118NegativeBoundaryContractsHold.
+            // 118-C4 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.Phase113To118NegativeBoundaryContractsHold.
         }
 
         private static void VerifyValidationWiring()
         {
-            // 118-D1 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
+            // 118-D1 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
         }
 
         private static MemoryStream CreateIndexedFixture()

@@ -48,7 +48,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(File.Exists(RepoPath(ScriptPath)), "139-1A: Phase139 Python smoke script exists");
             Check(!File.Exists(RepoPath(ForbiddenPowerShellWrapper)), "139-1B: Phase139 does not add a project PowerShell wrapper");
 
-            // 139-1C..1K and 139-3C migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests and RuntimePhase138And139SensorAndReplayContractsTests.
+            // 139-1C..1K and 139-3C migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static void VerifySmokeScriptSelfTest()
@@ -70,7 +70,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 139-3A and 139-3B migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
+            // 139-3A and 139-3B migrated to RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static string RunPythonSelfTest()

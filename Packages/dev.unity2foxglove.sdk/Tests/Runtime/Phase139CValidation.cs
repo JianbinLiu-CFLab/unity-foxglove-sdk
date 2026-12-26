@@ -55,12 +55,12 @@ namespace Unity.FoxgloveSDK.Tests
                 .Any(m => string.Equals(m.Identifier.ValueText, "BuildRemoteMcapFileUrl", StringComparison.Ordinal));
             Check(startsRemoteServer && hasStopRemoteServer && hasBuildRemoteUrl,
                 "139C-3B: manager lifecycle starts and stops the Remote files server");
-            // 139C-3C, 139C-3C3, and 139C-3D2 migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
+            // 139C-3C, 139C-3C3, and 139C-3D2 migrated to RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static void VerifyValidationWiring()
         {
-            // 139C-4A and 139C-4B migrated to RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
+            // 139C-4A and 139C-4B migrated to RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static string Read(string relativePath)

@@ -138,7 +138,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 141F-13 and 141F-14 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests and RuntimeCiWorkflowAndPhase100To118ContractsTests.
+            // 141F-13 and 141F-14 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests and RuntimeCiWorkflowAndCoreTimelineContractsTests.
         }
 
         private static GeneratorDriverRunResult RunGenerator(string source)

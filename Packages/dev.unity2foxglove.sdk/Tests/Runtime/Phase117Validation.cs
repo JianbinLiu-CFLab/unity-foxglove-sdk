@@ -124,7 +124,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 117-G1 and 117-G2 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests and McapReplayRemoteAndDecodeRegistryContractsTests.
+            // 117-G1 and 117-G2 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests and McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static MemoryStream CreateDirectMcap(bool includeSummary, bool includeDataEnd, bool includeUnknownRecords)

@@ -287,7 +287,7 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(RepoFileExists(path), "114-F1: required source file exists: " + path);
             }
 
-            // 114-F2..F11 migrated to ManagerReplayAndTransportSecurityContractsTests, ReplayCallbackAndSessionContractTests, and RuntimeCiWorkflowAndPhase100To118ContractsTests.
+            // 114-F2..F11 migrated to ManagerReplayAndTransportSecurityContractsTests, ReplayCallbackAndSessionContractTests, and RuntimeCiWorkflowAndCoreTimelineContractsTests.
         }
 
         private static FoxRunCanonicalManifest FixtureManifest() => FixtureManifestCache.Value;

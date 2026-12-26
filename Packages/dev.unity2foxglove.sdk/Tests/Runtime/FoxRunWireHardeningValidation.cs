@@ -48,7 +48,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPanelBehaviorCiWiring()
         {
-            // 182S-3 migrated to RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
+            // 182S-3 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
         }
 
         private static string ReadRepoText(string relativePath)
