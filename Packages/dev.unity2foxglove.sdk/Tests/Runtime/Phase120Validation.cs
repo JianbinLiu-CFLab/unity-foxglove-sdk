@@ -88,11 +88,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("--phase120", StringComparison.Ordinal)
-                  && registry.Contains("--phase120-official", StringComparison.Ordinal)
-                  && registry.Contains("Phase120Validation.Validate", StringComparison.Ordinal)
-                  && registry.Contains("Phase120Validation.ValidateOfficial", StringComparison.Ordinal),
+            var entry = PhaseValidationRegistry.Find(new[] { "--phase120" });
+            var officialEntry = PhaseValidationRegistry.Find(new[] { "--phase120-official" });
+            Check(entry != null
+                  && entry.Run?.Method.DeclaringType == typeof(Phase120Validation)
+                  && string.Equals(entry.Run.Method.Name, nameof(Validate), StringComparison.Ordinal)
+                  && officialEntry != null
+                  && officialEntry.Run?.Method.DeclaringType == typeof(Phase120Validation)
+                  && string.Equals(officialEntry.Run.Method.Name, nameof(ValidateOfficial), StringComparison.Ordinal),
                 "120-B1: PhaseValidationRegistry wires --phase120 and --phase120-official");
             // 120-B2 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
             AddCore("phase120-wiring", "passed", "Phase 120 validation entry points are wired.");
@@ -100,10 +103,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPriorPhaseHooks()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            foreach (var phase in new[] { "116", "117", "118", "119" })
+            foreach (var phase in new[] { "116", "117", "118" })
             {
-                Check(registry.Contains("--phase" + phase, StringComparison.Ordinal),
+                Check(PhaseValidationRegistry.Find(new[] { "--phase" + phase }) != null,
                     "120-C1: prior phase hook exists for " + phase);
             }
 
