@@ -3231,7 +3231,7 @@
       "validation_flag": "--phase140-3",
       "class": "HARNESS",
       "base_signature": "6a98270e978dddf8039b03ef8333319f1fe390d02361b0f6acf10104efdbdf93",
-      "head_signature": "e679a332d91c69ad228ce492cd469941c97c4376016993556009ca55d4d3f3d2",
+      "head_signature": "fded17634b98423c68898b1544e7765252852abcee92d00ca3914ebb3ac05d0e",
       "reason": "Update harness signature for VerifyPhase173024SessionLockBoundaries.cs after retiring 25 Class C checks in Plan 230-P48.",
       "replacement": "SessionReplayAndTransportSecurityContractsTests"
     },
@@ -3386,7 +3386,7 @@
       "validation_flag": "--phase140-3",
       "class": "HARNESS",
       "base_signature": "6ebf111bbcef6f1c0676ed209286c4dbe4cfd3c0f6bcdc6c2845bfd6d0352dfc",
-      "head_signature": "0298bf943a68b4481d0871b0e293422488ecc1a32085e1cb1f84c6496b087f89",
+      "head_signature": "60e6a59cc129d9f18b0c899b048d1860513b93b1f87bc702d0d6557c5ac8856f",
       "reason": "Update harness signature for Phase140_3Validation.cs after retiring 10 Class C checks in Plan 230-P48.",
       "replacement": "SessionReplayAndTransportSecurityContractsTests"
     },
@@ -8227,7 +8227,7 @@
       "validation_flag": "--phase140-3",
       "class": "A",
       "base_signature": "ce565aa98de0ef76d452faad7c48a47c36d89256f0c018fc020d431cf6d3d164",
-      "head_signature": "99d03cab7bbc52f450e97cd784fc654d55dbb3005c677235370d06930e3d514a",
+      "head_signature": "1f5daefc122db8ae02717fddfe810d52c84f512e2792ded89ebe7d41b21b5526",
       "reason": "Update Class A signature for VerifyPhase173024SessionLockBoundaries.cs after removing retired Class C clauses in Plan 230-P48; all 2 Class A checks remain.",
       "replacement": "Retained Class A checks in VerifyPhase173024SessionLockBoundaries.cs and SessionReplayAndTransportSecurityContractsTests."
     },
