@@ -23,54 +23,43 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyDescriptorBlobIsCached()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Generated/Descriptors/FoxgloveSchemas.cs");
-
-            Check(source.Contains("public static readonly byte[] FileDescriptorSetData = System.Convert.FromBase64String", StringComparison.Ordinal)
-                  && !source.Contains("public static byte[] FileDescriptorSetData =>", StringComparison.Ordinal),
-                "164-12A-2: descriptor base64 is decoded once into a static readonly field");
+            // Positive check in 164-12A-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!source.Contains("public static byte[] FileDescriptorSetData =>", StringComparison.Ordinal),
+                "164-12A-2: descriptor base64 is not re-decoded per property read");
         }
 
         private static void VerifyProtobufRegistryAvoidsIntermediateRawContentClone()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
             var registerAll = PhaseValidationSourceHelpers.SourceMethod(source, "public void RegisterAll");
-
-            Check(registerAll.Contains("RawContent = kv.Value.Bytes", StringComparison.Ordinal)
-                  && !registerAll.Contains("RawContent = (byte[])kv.Value.Clone()", StringComparison.Ordinal),
-                "164-12B-1: RegisterAll lets DefaultSchemaRegistry perform the single defensive RawContent clone");
-            Check(source.Contains("public byte[] GetFileDescriptorSet(string schemaName)", StringComparison.Ordinal),
-                "164-12B-2: public descriptor lookup retains its byte-array API");
+            // Positive checks in 164-12B-1..2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!registerAll.Contains("RawContent = (byte[])kv.Value.Clone()", StringComparison.Ordinal),
+                "164-12B-1: RegisterAll avoids intermediate defensive RawContent clone");
         }
 
         private static void VerifyDescriptorMapAvoidsLinqOrdering()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
             var build = PhaseValidationSourceHelpers.SourceMethod(source, "private void BuildDescriptorMap");
-
-            Check(build.Contains("var neededFiles = new List<string>()", StringComparison.Ordinal)
-                  && build.Contains("CollectDependencies(file.Name, fileMap, new HashSet<string>(), neededFiles)", StringComparison.Ordinal)
-                  && !build.Contains("OrderBy(", StringComparison.Ordinal),
-                "164-12C-1: descriptor map keeps allocation-light dependency ordering without LINQ OrderBy");
+            // Positive checks in 164-12C-1 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!build.Contains("OrderBy(", StringComparison.Ordinal),
+                "164-12C-1: descriptor map avoids LINQ OrderBy");
         }
 
         private static void VerifyManifestUsesPrecomputedDescriptorHash()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
             var build = PhaseValidationSourceHelpers.SourceMethod(source, "private static Unity2FoxgloveProtobufRegistrySection BuildProtobufRegistrySection");
-
-            Check(build.Contains("FoxgloveSchemas.FileDescriptorSetSha256", StringComparison.Ordinal)
-                  && !build.Contains("Sha256Hex(descriptorData)", StringComparison.Ordinal),
-                "164-12D-1: schema manifest uses the precomputed protobuf descriptor hash");
-            Check(build.Contains("var descriptorData = FoxgloveSchemas.FileDescriptorSetData", StringComparison.Ordinal)
-                  && build.Contains("descriptorData == null || descriptorData.Length == 0", StringComparison.Ordinal),
-                "164-12D-2: manifest builder still validates descriptor data availability");
+            // Positive checks in 164-12D-1..2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!build.Contains("Sha256Hex(descriptorData)", StringComparison.Ordinal),
+                "164-12D-1: schema manifest avoids recomputing protobuf descriptor hash");
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 164-12E-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
             Check(registry.Contains("\"--phase164-12\"", StringComparison.Ordinal), "164-12E-1: validation registry exposes Phase164-12");
-            Check(project.Contains("Phase164_12Validation.cs", StringComparison.Ordinal), "164-12E-2: runtime validation project compiles Phase164-12");
         }
 
         private static string Read(string relativePath)

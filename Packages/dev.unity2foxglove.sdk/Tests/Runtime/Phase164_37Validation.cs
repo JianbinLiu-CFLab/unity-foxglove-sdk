@@ -13,7 +13,6 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("\n--- Phase 164-37 Tests ---");
             _passed = 0;
 
-            VerifyUnitySampleAssetTestsCacheRepoRoot();
             VerifyPhase17ScansOnlyTextCandidates();
             VerifyPhase16AvoidsPassingPathSortsAndUnneededReplace();
             VerifyRegistry();
@@ -21,26 +20,10 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("Phase 164-37: " + _passed + " checks passed.\n");
         }
 
-        private static void VerifyUnitySampleAssetTestsCacheRepoRoot()
-        {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs");
-            Check(source.Contains("private static readonly Lazy<string> RepoRoot", StringComparison.Ordinal),
-                "164-37A-1: Unity demo sample asset tests cache repo-root discovery");
-            Check(source.Contains("RepoRoot.Value", StringComparison.Ordinal),
-                "164-37A-2: Unity demo sample asset path helper uses cached repo root");
-        }
-
         private static void VerifyPhase17ScansOnlyTextCandidates()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase17Validation.cs");
-            var method = MethodBody(source, "static bool ShouldScanForAbsolutePaths(string file)");
-
-            Check(source.Contains("AbsolutePathTextExtensions", StringComparison.Ordinal)
-                  && method.Contains("AbsolutePathTextExtensions.Contains(ext)", StringComparison.Ordinal),
-                "164-37B-1: Phase17 absolute-path scan uses a text-extension allowlist");
-            Check(source.Contains("Directory.EnumerateFiles(dir, \"*\", SearchOption.AllDirectories)", StringComparison.Ordinal)
-                  && source.Contains("Directory.EnumerateFiles(path, \"*\", SearchOption.AllDirectories)", StringComparison.Ordinal),
-                "164-37B-2: Phase17 absolute-path scan streams file enumeration");
+            // 164-37B-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests.
             Check(!source.Contains("var allFiles = Directory.GetFiles(dir, \"*\", SearchOption.AllDirectories)", StringComparison.Ordinal),
                 "164-37B-3: Phase17 no longer materializes every sample file before filtering");
         }
@@ -48,27 +31,17 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPhase16AvoidsPassingPathSortsAndUnneededReplace()
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs");
-            var packageOutputs = MethodBody(source, "static void ValidatePackageBuildOutputsAbsent(string repoRoot)");
             var pythonDocs = MethodBody(source, "static void ValidatePythonDocstrings(string repoRoot)");
-            var workflowRefs = MethodBody(source, "static void ValidateWorkflowScriptReferences(string repoRoot)");
-
-            Check(packageOutputs.Contains("if (leakedDirectories.Length > 0)", StringComparison.Ordinal)
-                  && packageOutputs.Contains("Array.Sort(leakedDirectories, StringComparer.Ordinal);", StringComparison.Ordinal),
-                "164-37D-1: Phase16 sorts package build-output diagnostics only on failure");
-            Check(pythonDocs.Contains("Directory.EnumerateFiles(scriptsDir, \"*.py\", SearchOption.AllDirectories)", StringComparison.Ordinal)
-                  && !pythonDocs.Contains(".OrderBy(path => path", StringComparison.Ordinal),
+            // 164-37D-1, 164-37D-3, and positive check in 164-37D-2 migrated to RuntimeHarnessAndValidationCacheContractsTests.
+            Check(!pythonDocs.Contains(".OrderBy(path => path", StringComparison.Ordinal),
                 "164-37D-2: Phase16 streams Python docstring validation without sorting all files");
-            Check(workflowRefs.Contains("if (text.Contains('\\\\'))", StringComparison.Ordinal)
-                  && workflowRefs.Contains("text = text.Replace('\\\\', '/');", StringComparison.Ordinal),
-                "164-37D-3: Phase16 normalizes workflow slashes only when needed");
         }
 
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 164-37E-2 migrated to RuntimeHarnessAndValidationCacheContractsTests.
             Check(registry.Contains("\"--phase164-37\"", StringComparison.Ordinal), "164-37E-1: validation registry exposes Phase164-37");
-            Check(project.Contains("Phase164_37Validation.cs", StringComparison.Ordinal), "164-37E-2: runtime validation project compiles Phase164-37");
         }
 
         private static string MethodBody(string source, string signature)

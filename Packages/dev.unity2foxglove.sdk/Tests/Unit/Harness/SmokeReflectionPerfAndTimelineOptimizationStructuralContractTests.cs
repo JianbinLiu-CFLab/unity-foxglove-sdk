@@ -117,19 +117,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var p138iStrings = GatherStringValues(p138i);
             Assert.NotNull(FindMethod(p138i, "ReadPointCloudPublisherSources"));
             Assert.Contains("FoxglovePointCloudPublisher*.cs", p138iStrings);
-
-            var p138s = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs");
-            var extractProp = FindMethod(p138s, "ExtractProperty");
-            Assert.Contains(extractProp.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "semicolon"
-                    && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "source.IndexOf(';', index + signature.Length)");
-            Assert.Contains(extractProp.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "brace"
-                    && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "source.IndexOf('{', index + signature.Length)");
-            Assert.Contains(extractProp.DescendantNodes().OfType<PostfixUnaryExpressionSyntax>(),
-                p => p.IsKind(SyntaxKind.PostDecrementExpression) && p.Operand.ToString() == "depth");
         }
 
         /// <summary>

@@ -241,15 +241,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceBoundaries()
         {
-            var bridgeProvider = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             var readme = ReadRepoText("README.md");
-            var sidecarSource = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
-            var sidecarCmake = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/CMakeLists.txt");
             var sidecarReadme = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md");
-            Check(bridgeProvider.Contains("IFoxRunOrdinaryPayloadMapper")
-                  && bridgeProvider.Contains("Ros2BridgeFrame.CreateOwned")
-                  && bridgeProvider.Contains("runtime.TryEnqueue(frame, out reason)"),
-                "94F-1: Bridge Provider maps ordinary payloads and queues owned frames");
+            // 94F-1, 94F-4, 94F-5, 94F-6 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
             Check(sidecarReadme.Contains("Phase 94 Gate B")
                   && sidecarReadme.Contains("/unity/tf")
                   && sidecarReadme.Contains("/unity/laser_scan")
@@ -257,12 +251,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "94F-2: sidecar docs preserve the Phase94 three-sample bridge boundary");
             Check(readme.Contains("Unity2Foxglove does not require ROS") || readme.Contains("does not require ROS"),
                 "94F-3: README keeps no-ROS default positioning");
-            Check(sidecarSource.Contains("read_exact") && sidecarSource.Contains("nlohmann") && sidecarSource.Contains("create_generic_publisher"),
-                "94F-4: sidecar source uses read_exact, nlohmann_json, and GenericPublisher");
-            Check(sidecarSource.Contains("0.0.0.0") && sidecarSource.Contains("reject") && sidecarSource.Contains("cdr-body-only"),
-                "94F-5: sidecar source documents loopback rejection and payload-format switch");
-            Check(sidecarCmake.Contains("nlohmann_json") && sidecarCmake.Contains("rclcpp"),
-                "94F-6: sidecar CMake declares rclcpp and nlohmann_json");
             Check(sidecarReadme.Contains("ros2 interface show") && sidecarReadme.Contains("nlohmann-json3-dev"),
                 "94F-7: sidecar README documents ROS2 preflight and JSON dependency");
         }
