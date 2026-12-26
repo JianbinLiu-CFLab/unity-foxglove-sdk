@@ -90,6 +90,10 @@ DELEGATE_REPLACEMENT_FLAG = re.compile(
 _DYNAMIC_ZERO_ROW_TEST_PATH = re.compile(
     r"Packages/[^/]+/Tests/(?:Runtime|Unit)/(?:[^/]+/)*[^/]+\.cs"
 )
+_RETIRE_RUNTIME_TEST_PATH = re.compile(
+    r"Packages/[^/]+/Tests/Runtime/(?:[^/]+/)*[^/]+\.cs"
+)
+_RETIRE_FLAG_PATTERN = re.compile(r"--[A-Za-z0-9-]+")
 _EMPTY_HARNESS_SIGNATURE = hashlib.sha256(b'{"harness":[]}').hexdigest()
 
 def _ratchet_path(value: object) -> str:
@@ -313,6 +317,22 @@ def _matches_behavior_tests(root: Path, tests: list[dict[str, str]]) -> bool:
     return True
 
 
+def _valid_rename_evidence(evidence: object) -> bool:
+    """Validate exact before/after Registry and project SHA-256 hashes for an explicit RENAME."""
+    keys = {"registry_before_sha256", "registry_after_sha256", "project_before_sha256", "project_after_sha256"}
+    if not isinstance(evidence, dict) or set(evidence) != keys:
+        return False
+    for pair in (("registry_before_sha256", "registry_after_sha256"), ("project_before_sha256", "project_after_sha256")):
+        before, after = evidence[pair[0]], evidence[pair[1]]
+        if not isinstance(before, str) or not isinstance(after, str):
+            return False
+        if (before == "") != (after == ""):
+            return False
+        if before and (re.fullmatch(r"[0-9a-f]{64}", before) is None or re.fullmatch(r"[0-9a-f]{64}", after) is None):
+            return False
+    return True
+
+
 def _load_ratchet_replacements(
     root: Path, revision: str | None = None
 ) -> tuple[list[dict[str, object]], list[str]]:
@@ -338,7 +358,7 @@ def _load_ratchet_catalog(
     errors: list[str] = []
     replacements: list[dict[str, object]] = []
     seen: set[tuple[str, str, str]] = set()
-    optional_fields = {"behavior_tests", "retained_assertions"}
+    optional_fields = {"behavior_tests", "retained_assertions", "rename_evidence"}
     empty_harness_files = {
         _ratchet_path(item["file"])
         for item in entries
@@ -366,19 +386,29 @@ def _load_ratchet_catalog(
         key = (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), str(entry["class"]))
         entry_errors: list[str] = []
         if "behavior_tests" in entry and (
-            entry["class"] not in {"A", "B", "C"} or not _valid_behavior_tests(entry["behavior_tests"])
+            entry["class"] not in {"A", "B", "C", "RETIRE"} or not _valid_behavior_tests(entry["behavior_tests"])
         ):
             entry_errors.append(f"replacement {index} has invalid behavior_tests")
+        if entry["class"] == "RETIRE" and "behavior_tests" not in entry:
+            entry_errors.append(f"replacement {index} RETIRE requires behavior_tests")
         if "retained_assertions" in entry and (
             entry["class"] != "C"
             or "behavior_tests" in entry
             or not _valid_retained_assertions(entry["retained_assertions"])
         ):
             entry_errors.append(f"replacement {index} has invalid retained_assertions")
+        if "rename_evidence" in entry and (
+            entry["class"] != "RENAME" or not _valid_rename_evidence(entry["rename_evidence"])
+        ):
+            entry_errors.append(f"replacement {index} has invalid rename_evidence")
+        if entry["class"] == "RENAME" and "rename_evidence" not in entry:
+            entry_errors.append(f"replacement {index} RENAME requires rename_evidence")
         if key in seen:
             entry_errors.append(f"replacement {index} is duplicated")
         seen.add(key)
-        if entry["class"] not in {"A", "B", "C", "READER", "HARNESS", "HARNESS_BLOB", "DELEGATE", "HELPER"}:
+        if entry["class"] not in {
+            "A", "B", "C", "READER", "HARNESS", "HARNESS_BLOB", "DELEGATE", "HELPER", "RETIRE", "RENAME",
+        }:
             entry_errors.append(f"replacement {index} has invalid class")
         if entry["class"] == "DELEGATE" and (
             not isinstance(entry["validation_flag"], str)
@@ -386,6 +416,8 @@ def _load_ratchet_catalog(
         ):
             entry_errors.append(f"replacement {index} has invalid delegate validation_flag")
         blob_pair = entry["class"] == "HARNESS_BLOB"
+        retire_entry = entry["class"] == "RETIRE"
+        rename_entry = entry["class"] == "RENAME"
         if blob_pair:
             valid_static = isinstance(entry["file"], str) and entry["file"] in EMPTY_HARNESS_SOURCES
             valid_dynamic = (
@@ -395,12 +427,38 @@ def _load_ratchet_catalog(
             )
             if (not valid_static and not valid_dynamic) or entry["validation_flag"] != "":
                 entry_errors.append(f"replacement {index} is not a reviewed zero-row source")
-        signature_pattern = r"[0-9a-f]{40}" if blob_pair else r"[0-9a-f]{64}"
+        if retire_entry and (
+            not isinstance(entry["file"], str)
+            or _RETIRE_RUNTIME_TEST_PATH.fullmatch(entry["file"]) is None
+            or not isinstance(entry["validation_flag"], str)
+            or (
+                entry["validation_flag"] != ""
+                and _RETIRE_FLAG_PATTERN.fullmatch(entry["validation_flag"]) is None
+            )
+            or entry["head_signature"] != "0" * 40
+        ):
+            entry_errors.append(f"replacement {index} is not a valid runtime retirement approval")
+        if rename_entry and (
+            not isinstance(entry["file"], str)
+            or _RETIRE_RUNTIME_TEST_PATH.fullmatch(entry["file"]) is None
+            or not isinstance(entry["replacement"], str)
+            or _RETIRE_RUNTIME_TEST_PATH.fullmatch(entry["replacement"]) is None
+            or entry["file"] == entry["replacement"]
+            or not isinstance(entry["validation_flag"], str)
+            or (
+                entry["validation_flag"] != ""
+                and _RETIRE_FLAG_PATTERN.fullmatch(entry["validation_flag"]) is None
+            )
+            or entry["base_signature"] == "0" * 40
+            or entry["head_signature"] == "0" * 40
+        ):
+            entry_errors.append(f"replacement {index} is not a valid runtime rename approval")
+        signature_pattern = r"[0-9a-f]{40}" if (blob_pair or retire_entry or rename_entry) else r"[0-9a-f]{64}"
         for field in ("base_signature", "head_signature"):
             value = entry[field]
             if not isinstance(value, str) or re.fullmatch(signature_pattern, value) is None:
                 entry_errors.append(f"replacement {index} has invalid {field}")
-        if entry["base_signature"] == entry["head_signature"]:
+        if not rename_entry and entry["base_signature"] == entry["head_signature"]:
             entry_errors.append(f"replacement {index} does not change the assertion")
         if not isinstance(entry["reason"], str) or len(entry["reason"].strip()) < 20:
             entry_errors.append(f"replacement {index} reason is too short")

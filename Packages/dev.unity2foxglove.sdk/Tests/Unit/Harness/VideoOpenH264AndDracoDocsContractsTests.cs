@@ -21,17 +21,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// OpenH264 source/installer boundaries, and Draco CompressedPointCloud code and docs contracts.
     /// </summary>
     [Trait("Domain", "Harness")]
-    public sealed class RuntimePhase76To89VideoOpenH264AndDracoDocsContractsTests
+    public sealed class VideoOpenH264AndDracoDocsContractsTests
     {
-        private static readonly string[][] B4V1Profiles = new[]
-        {
-            Array.Empty<string>(),
-            new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER" },
-            new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER" },
-            new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-            new[] { "UNITY_STANDALONE_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
-        };
-
         /// <summary>
         /// Verifies Phase76 H.265 sidecar fallback, Phase77 manual FFmpeg setup UX/docs/notices,
         /// Phase80 OpenH264 probe README, and Phase81 OpenH264 installer/editor/notices boundaries.
@@ -305,10 +296,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var roots = new List<CompilationUnitSyntax>();
             foreach (var file in files)
-            {
-                foreach (var profile in B4V1Profiles)
-                    roots.Add(RoslynNegativeContractAssert.ParseRepositoryFile(file, profile));
-            }
+                roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file));
             return roots;
         }
 
