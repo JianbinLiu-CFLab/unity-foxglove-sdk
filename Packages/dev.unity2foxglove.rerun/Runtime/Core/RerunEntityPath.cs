@@ -53,10 +53,26 @@ namespace Unity.RerunSDK.Core
         }
 #endif
 
+        /// <summary>Removes trailing unescaped path separators while keeping an escaped slash at the end of a segment.</summary>
+        internal static string TrimEndSeparators(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return string.Empty;
+            var end = path.Length;
+            while (end > 0 && path[end - 1] == '/')
+            {
+                var backslashes = 0;
+                while (end - 1 - backslashes > 0 && path[end - 2 - backslashes] == '\\')
+                    backslashes++;
+                if (backslashes % 2 != 0) break;
+                end--;
+            }
+            return end == path.Length ? path : path.Substring(0, end);
+        }
+
         /// <summary>The path of an object below an entity, escaped like the paths of <see cref="FromString"/>.</summary>
         internal static string Child(string parent, string name)
         {
-            var path = new StringBuilder(parent.TrimEnd('/'));
+            var path = new StringBuilder(TrimEndSeparators(parent));
             var parts = name.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length == 0) path.Append("/_");
             foreach (var part in parts) path.Append('/').Append(EscapePart(part));

@@ -285,5 +285,216 @@ namespace Unity.RerunSDK.Editor.Tests
             foreach (var pose in poses.Where(pose => (row.Path + "/").StartsWith(pose.Path + "/", StringComparison.Ordinal)))
                 Assert.Less(pose.Tick, row.Tick, row.Path);
         }
+
+        [Test]
+        public void TimelineResetMismatchWarnsOncePerRecordingAndClearsWhenParentRepublished()
+        {
+            var warnings = new System.Collections.Generic.List<string>();
+            void CaptureTimelineWarning(string text, string stack, LogType type)
+            {
+                if (type == LogType.Warning && text.Contains("timeline 'step'"))
+                    warnings.Add(text);
+            }
+
+            Application.logMessageReceived += CaptureTimelineWarning;
+            try
+            {
+                var cloud = PlacePublisher<RerunPointCloudPublisher>(_sensor);
+                cloud.EntityPath = "world/robot/cloud";
+
+                _placeRecorder.SetTimeSequence("step", 0);
+                _placeRecorder.LogTransform("world/robot", new Vector3(10f, 0f, 0f), Quaternion.identity);
+                _placeRecorder.ResetTime("step");
+                _placeRecorder.LogTransform("world/robot", new Vector3(20f, 0f, 0f), Quaternion.identity);
+                _placeRecorder.SetTimeSequence("step", 1);
+
+                cloud.PublishPoints(new[] { new Vector3(25f, 0f, 0f) });
+                Assert.AreEqual(1, warnings.Count);
+                StringAssert.Contains("world/robot/cloud", warnings[0]);
+
+                // Repeated publishes in the same recording do not spam the warning.
+                cloud.PublishPoints(new[] { new Vector3(26f, 0f, 0f) });
+                Assert.AreEqual(1, warnings.Count);
+
+                // Starting a new recording resets timeline tracking; re-logging parent on 'step' produces zero warnings
+                // and keeps exact world coordinates on both built-in and 'step' timelines.
+                _placeRecorder.StopRecording();
+                _placeRecorder.StartRecording();
+                _placeRecorder.SetTimeSequence("step", 0);
+                _placeRecorder.LogTransform("world/robot", new Vector3(10f, 0f, 0f), Quaternion.identity);
+                _placeRecorder.ResetTime("step");
+                _placeRecorder.LogTransform("world/robot", new Vector3(20f, 0f, 0f), Quaternion.identity);
+                _placeRecorder.SetTimeSequence("step", 1);
+                _placeRecorder.LogTransform("world/robot", new Vector3(20f, 0f, 0f), Quaternion.identity);
+                cloud.PublishPoints(new[] { new Vector3(25f, 0f, 0f) });
+                Assert.AreEqual(1, warnings.Count);
+
+                var rows = FinishPlaces(out var poses);
+                AssertPointsAt(new[] { new Vector3(25f, 0f, 0f) }, rows, poses, cloud.EntityPath, "Points3D:positions");
+                var stepTransforms = rows
+                    .Where(row => row.Path == "world/robot"
+                        && row.HasColumn("Transform3D:translation")
+                        && row.HasColumn("step"))
+                    .OrderBy(row => row.SequenceOf("step"))
+                    .ToArray();
+                Assert.AreEqual(2, stepTransforms.Length);
+                var latestStepX = stepTransforms.Last().VectorOf("Transform3D:translation")[0];
+                var cloudLocalX = rows.Single(row => row.Path == cloud.EntityPath && row.HasColumn("Points3D:positions"))
+                    .VectorOf("Points3D:positions")[0];
+                Assert.That(latestStepX + cloudLocalX, Is.EqualTo(RerunCoordinateConverter.ToRerunPosition(new Vector3(25f, 0f, 0f)).x).Within(1e-4f));
+            }
+            finally
+            {
+                Application.logMessageReceived -= CaptureTimelineWarning;
+            }
+        }
+
+        [Test]
+        public void AutomaticParentRepublishesAfterTimelineResetForSpatialConsistency()
+        {
+            var warnings = 0;
+            void CountResetWarnings(string text, string stack, LogType type)
+            {
+                if (type == LogType.Warning && text.Contains("timeline 'step'"))
+                    warnings++;
+            }
+
+            Application.logMessageReceived += CountResetWarnings;
+            try
+            {
+                var parent = PublishTheCartRarely(false);
+                var cloud = PlacePublisher<RerunPointCloudPublisher>(_sensor);
+                cloud.EntityPath = "world/Cart/Mast/cloud";
+                var expected = new[] { new Vector3(25f, 1f, 2f) };
+
+                _placeRecorder.SetTimeSequence("step", 0);
+                parent.PublishIfDue(isNeeded: false);
+                _placeRecorder.ResetTime("step");
+                MoveTheCart();
+                parent.PublishOnce();
+                _placeRecorder.SetTimeSequence("step", 1);
+
+                cloud.PublishPoints(expected);
+                Assert.AreEqual(0, warnings);
+
+                var rows = FinishPlaces(out var poses);
+                AssertPointsAt(expected, rows, poses, cloud.EntityPath, "Points3D:positions");
+                var stepPoses = rows
+                    .Where(row => row.Path == "world/Cart"
+                        && row.HasColumn("Transform3D:translation")
+                        && row.HasColumn("step"))
+                    .ToArray();
+                Assert.AreEqual(2, stepPoses.Length);
+                Assert.AreEqual(1L, stepPoses.Last().SequenceOf("step"));
+            }
+            finally
+            {
+                Application.logMessageReceived -= CountResetWarnings;
+            }
+        }
+
+        [Test]
+        public void PublishBeforeImageOrdersAncestorPoseCameraPoseAndPinholeBeforeImage([Values] bool publishPoseFromPinhole)
+        {
+            var cartTransform = PlacePublisher<RerunTransformPublisher>(_cart);
+            cartTransform.PublishRateHz = 0f;
+            LetPublishByItself(cartTransform);
+
+            if (!publishPoseFromPinhole)
+            {
+                var sensorTransform = PlacePublisher<RerunTransformPublisher>(_sensor);
+                sensorTransform.PublishRateHz = 0f;
+                LetPublishByItself(sensorTransform);
+            }
+
+            var pinhole = PlacePublisher<RerunPinholeCameraPublisher>(_sensor);
+            pinhole.TargetCamera = _sensor.gameObject.AddComponent<Camera>();
+            pinhole.PublishRateHz = 0f;
+            var settings = new UnityEditor.SerializedObject(pinhole);
+            settings.FindProperty("_publishCameraPose").boolValue = publishPoseFromPinhole;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            LetPublishByItself(pinhole);
+
+            var cameraPath = RerunEntityPath.FromGameObject(_sensor.gameObject).Value;
+            _placeRecorder.Poses.PublishBeforeImage(cameraPath);
+            _placeRecorder.LogText(cameraPath, "simulated-image");
+
+            var rows = FinishPlaces(out var poses);
+            var cartRow = rows.Single(row => row.Path == "world/Cart" && row.HasColumn("Transform3D:translation"));
+            var cameraPoseRow = rows.Single(row => row.Path == cameraPath && row.HasColumn("Transform3D:translation"));
+            var pinholeRow = rows.Single(row => row.Path == cameraPath && row.HasColumn("Pinhole:image_from_camera"));
+            var markerRow = rows.Single(row => row.Path == cameraPath && row.HasColumn("TextLog:text"));
+
+            Assert.Less(cartRow.Tick, cameraPoseRow.Tick);
+            Assert.Less(cameraPoseRow.Tick, pinholeRow.Tick);
+            Assert.Less(pinholeRow.Tick, markerRow.Tick);
+            RerunRecordedPoses.AssertEndsUpAt(poses, _sensor);
+        }
+
+        [Test]
+        public void StaleSessionPoseAndOutOfOrderCaptureDoNotPolluteCurrentRecording()
+        {
+            var firstSession = _placeRecorder.RunningSession;
+            var staleTime = RerunTimelineSnapshot.Create(10, logTick: 1);
+
+            _placeRecorder.StopRecording();
+            _placeRecorder.StartRecording();
+
+            // Simulate a background thread from the prior recording completing its cache update after restart.
+            _placeRecorder.Poses.Add(
+                firstSession, "world/robot", new Pose(new Vector3(100f, 0f, 0f), Quaternion.identity),
+                RerunOutputs.File, staleTime, isStatic: false, order: 1);
+            Assert.AreEqual(Pose.identity, _placeRecorder.Poses.PlacesOf("world/robot/cloud").Single().Place);
+
+            // Simulate an earlier-captured pose completing after a newer pose within the same session.
+            var currentSession = _placeRecorder.RunningSession;
+            var newer = new Pose(new Vector3(20f, 0f, 0f), Quaternion.identity);
+            var older = new Pose(new Vector3(10f, 0f, 0f), Quaternion.identity);
+            var olderTime = RerunTimelineSnapshot.Create(10, logTick: 1);
+            var newerTime = RerunTimelineSnapshot.Create(20, logTick: 2);
+            _placeRecorder.Poses.Add(currentSession, "world/robot", newer, RerunOutputs.File, newerTime, false, 2);
+            _placeRecorder.Poses.Add(currentSession, "world/robot", older, RerunOutputs.File, olderTime, false, 1);
+            Assert.AreEqual(newer.position, _placeRecorder.Poses.PlacesOf("world/robot/cloud").Single().Place.position);
+
+            // Simulate a late-completing pose arriving after a newer clear.
+            var clearTime = RerunTimelineSnapshot.Create(30, logTick: 3);
+            clearTime.CaptureOrder = 3;
+            _placeRecorder.Poses.Remove(currentSession, "world", recursive: true, RerunOutputs.File, clearTime);
+            _placeRecorder.Poses.Add(currentSession, "world/robot", newer, RerunOutputs.File, newerTime, false, 2);
+            Assert.AreEqual(Pose.identity, _placeRecorder.Poses.PlacesOf("world/robot/cloud").Single().Place);
+        }
+
+        [Test]
+        public void FailedBackgroundHierarchyWriteRollsBackOptimisticPoseCache()
+        {
+            var parent = PlacePublisher<RerunTransformPublisher>(_cart);
+            parent.IncludeChildren = true;
+            parent.PublishOnce();
+            Assert.IsTrue(BackgroundRowsOf(parent).WaitForAll(5000));
+            var initialPlace = _cart.position;
+            var initialMastPlace = _mast.position;
+
+            var encoding = BackgroundRowsOf(parent);
+            using var releaseWorker = new ManualResetEventSlim();
+            Assert.IsTrue(encoding.TryBegin());
+            encoding.Run(() => releaseWorker.Wait(10000));
+
+            MoveTheCart();
+            var session = _placeRecorder.RunningSession;
+            parent.PublishOnce();
+            // While encoding is still queued, the optimistic cache reflects the moved cart.
+            Assert.Less(Vector3.Distance(_cart.position, _placeRecorder.Poses.PlacesOf("world/Cart").Single().Place.position), 1e-4f);
+
+            // Stop the underlying session before the queued background write runs so WritePose returns None.
+            session.Stop();
+            releaseWorker.Set();
+            Assert.IsTrue(encoding.WaitForAll(5000));
+
+            // Optimistic poses must roll back to the previously confirmed pose on that session.
+            var cachedCart = session.PoseCache.PlaceOn(RerunOutputs.File, "world/Cart");
+            var cachedMast = session.PoseCache.PlaceOn(RerunOutputs.File, "world/Cart/Mast");
+            Assert.Less(Vector3.Distance(initialPlace, new Vector3(cachedCart.Px, cachedCart.Py, cachedCart.Pz)), 1e-4f);
+            Assert.Less(Vector3.Distance(initialMastPlace, new Vector3(cachedMast.Px, cachedMast.Py, cachedMast.Pz)), 1e-4f);
+        }
     }
 }

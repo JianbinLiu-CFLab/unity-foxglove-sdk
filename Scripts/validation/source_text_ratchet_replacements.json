@@ -15884,6 +15884,36 @@
       "head_signature": "f0f841981da236ae8d7576d5da37cc16729860aff22a56113c13b32b11e1cfb3",
       "reason": "Add TypeScript lexical tokenizer TokenizeTypeScript in RemoteTimelineOptimizationTests.cs replacing raw FindOrdinal/FindChar scanning in Plan 230-P49.",
       "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/RerunLogSourceGeneratorTests.cs",
+      "validation_flag": "",
+      "class": "RENAME",
+      "base_signature": "cbe5c558685f86a1a4d2053b60b79b8fe4556cd7",
+      "head_signature": "1873b7bd759b83c347b4b544db26f141ea65d1c6",
+      "reason": "The generator tests move with the attribute that they cover, from RerunLog to Terun. They contain no source-text assertions before or after the move.",
+      "replacement": "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TerunSourceGeneratorTests.cs",
+      "rename_evidence": {
+        "registry_before_sha256": "3b24bd4a133b9f8fce58876f478d52e474a195765aa901d555c4a54e2d445fbc",
+        "registry_after_sha256": "3b24bd4a133b9f8fce58876f478d52e474a195765aa901d555c4a54e2d445fbc",
+        "project_before_sha256": "affd07349de6aada64c884852478999285b1df542e24fb83bdf80301f9518117",
+        "project_after_sha256": "affd07349de6aada64c884852478999285b1df542e24fb83bdf80301f9518117"
+      }
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/RerunSourceEmitterTests.cs",
+      "validation_flag": "",
+      "class": "RENAME",
+      "base_signature": "39cf831c5fc666a69023ffbeadf8952e6237caa7",
+      "head_signature": "10e0db9483bc7c608141097e7c34e6e48d02dd7b",
+      "reason": "The generator tests move with the attribute that they cover, from RerunLog to Terun. They contain no source-text assertions before or after the move.",
+      "replacement": "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TerunSourceEmitterTests.cs",
+      "rename_evidence": {
+        "registry_before_sha256": "3b24bd4a133b9f8fce58876f478d52e474a195765aa901d555c4a54e2d445fbc",
+        "registry_after_sha256": "3b24bd4a133b9f8fce58876f478d52e474a195765aa901d555c4a54e2d445fbc",
+        "project_before_sha256": "affd07349de6aada64c884852478999285b1df542e24fb83bdf80301f9518117",
+        "project_after_sha256": "affd07349de6aada64c884852478999285b1df542e24fb83bdf80301f9518117"
+      }
     }
   ],
   "required_behavior_runs": {

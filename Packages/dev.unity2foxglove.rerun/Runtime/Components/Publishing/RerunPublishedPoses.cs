@@ -21,25 +21,25 @@ namespace Unity.RerunSDK.Unity
     {
         private readonly RerunManager _manager;
 
-        // Scripts may write poses from any thread. Only the recorded poses need the lock.
-        private readonly object _gate = new object();
-        private readonly Dictionary<string, RecordedPose> _inFile =
-            new Dictionary<string, RecordedPose>(StringComparer.Ordinal);
-        private readonly Dictionary<string, RecordedPose> _inViewer =
-            new Dictionary<string, RecordedPose>(StringComparer.Ordinal);
-
         private readonly Dictionary<string, PublishedObject> _automatic =
             new Dictionary<string, PublishedObject>(StringComparer.Ordinal);
+        private readonly Dictionary<string, RerunPinholeCameraPublisher> _pinholes =
+            new Dictionary<string, RerunPinholeCameraPublisher>(StringComparer.Ordinal);
+        private readonly HashSet<RerunPublisherBase> _inProgress = new HashSet<RerunPublisherBase>();
+        private int _publishDepth;
         private int _automaticFrame = -1;
 
         internal RerunPublishedPoses(RerunManager manager) => _manager = manager;
 
         /// <summary>The enabled components of a Manager that write the pose of an object.</summary>
         internal static IEnumerable<RerunPublisherBase> PublishersOf(RerunManager manager)
+            => EnabledPublishersOf(manager).Where(publisher => publisher.PosedObject != null);
+
+        private static IEnumerable<RerunPublisherBase> EnabledPublishersOf(RerunManager manager)
         {
             var found = RerunPublisherBase.FindManager();
             return UnityEngine.Object.FindObjectsByType<RerunPublisherBase>(FindObjectsSortMode.None)
-                .Where(publisher => publisher.isActiveAndEnabled && publisher.PosedObject != null
+                .Where(publisher => publisher.isActiveAndEnabled
                     && (publisher.Manager != null ? publisher.Manager : found) == manager);
         }
 
@@ -61,41 +61,73 @@ namespace Unity.RerunSDK.Unity
 
         internal void Clear()
         {
-            lock (_gate)
-            {
-                _inFile.Clear();
-                _inViewer.Clear();
-            }
+            _automatic.Clear();
+            _pinholes.Clear();
             _automaticFrame = -1;
         }
 
-        private IEnumerable<Dictionary<string, RecordedPose>> RecordedIn(RerunOutputs outputs)
+        /// <summary>Remembers a confirmed pose on the session that accepted it. Static poses hide all others.</summary>
+        internal void Add(
+            RerunOutputSession session,
+            string entityPath,
+            Pose pose,
+            RerunOutputs takenBy,
+            RerunTimelineSnapshot timelines,
+            bool isStatic,
+            long order)
         {
-            if ((outputs & RerunOutputs.File) != 0) yield return _inFile;
-            if ((outputs & RerunOutputs.Live) != 0) yield return _inViewer;
+            if (session == null || takenBy == RerunOutputs.None) return;
+            session.PoseCache.Add(entityPath, ToCorePose(pose), takenBy, timelines, isStatic, order);
         }
 
-        /// <summary>Remembers a pose for the outputs that took it. Static poses hide all others.</summary>
-        internal void Add(string entityPath, Pose pose, RerunOutputs takenBy, bool isStatic = false)
+        /// <summary>Remembers a reserved pose on <paramref name="session"/> until background encoding finishes.</summary>
+        internal void AddPending(
+            RerunOutputSession session,
+            string entityPath,
+            Pose pose,
+            RerunOutputs reservedBy,
+            RerunTimelineSnapshot timelines,
+            long order,
+            int subOrder)
         {
-            if (takenBy == RerunOutputs.None) return;
-            var path = RerunEntityPath.Canonical(entityPath);
-            lock (_gate)
-                foreach (var recorded in RecordedIn(takenBy))
-                    if (isStatic || !recorded.TryGetValue(path, out var earlier) || !earlier.IsStatic)
-                        recorded[path] = new RecordedPose(pose, isStatic);
+            if (session == null || reservedBy == RerunOutputs.None) return;
+            session.PoseCache.AddPending(entityPath, ToCorePose(pose), reservedBy, timelines, order, subOrder);
         }
 
-        internal void Remove(string entityPath, bool recursive, RerunOutputs takenBy)
+        /// <summary>Confirms outputs that took a reserved pose and rolls back any that failed or refused it.</summary>
+        internal void CompletePending(
+            RerunOutputSession session,
+            string entityPath,
+            RerunTimelineSnapshot timelines,
+            long order,
+            int subOrder,
+            RerunOutputs written,
+            RerunOutputs expected)
         {
-            if (takenBy == RerunOutputs.None) return;
-            var cleared = RerunEntityPath.Canonical(entityPath);
-            lock (_gate)
-                foreach (var recorded in RecordedIn(takenBy))
-                foreach (var path in recorded.Keys.ToList())
-                    if (!recorded[path].IsStatic && (path == cleared || recursive
-                        && (cleared.Length == 0 || path.StartsWith(cleared + "/", StringComparison.Ordinal))))
-                        recorded.Remove(path);
+            if (session == null || expected == RerunOutputs.None) return;
+            session.PoseCache.CompletePending(entityPath, timelines, order, subOrder, written, expected);
+        }
+
+        internal void Remove(
+            RerunOutputSession session,
+            string entityPath,
+            bool recursive,
+            RerunOutputs takenBy,
+            RerunTimelineSnapshot timelines)
+        {
+            if (session == null || takenBy == RerunOutputs.None) return;
+            session.PoseCache.Remove(entityPath, recursive, takenBy, timelines, timelines?.CaptureOrder ?? 0);
+        }
+
+        internal void RecordPinhole(
+            RerunOutputSession session,
+            string entityPath,
+            RerunOutputs takenBy,
+            RerunTimelineSnapshot timelines,
+            bool isStatic)
+        {
+            if (session == null || takenBy == RerunOutputs.None) return;
+            session.PoseCache.RecordPinhole(entityPath, takenBy, timelines, isStatic, timelines?.CaptureOrder ?? 0);
         }
 
         /// <summary>The poses that put an object to its place in the world when they are written to this entity.</summary>
@@ -124,13 +156,48 @@ namespace Unity.RerunSDK.Unity
                 if ((to & missing) != 0) _manager.LogPose(entityPath, pose, to & missing);
         }
 
+        /// <summary>
+        /// Publishes due ancestor poses, camera pose, and pinhole intrinsics for <paramref name="entityPath"/> before an
+        /// image captures its timestamp, so the image is never recorded ahead of its pose or lens.
+        /// </summary>
+        internal void PublishBeforeImage(string entityPath)
+        {
+            if (_manager.RunningSession == null) return;
+            var path = RerunEntityPath.Canonical(entityPath);
+            if (path.Length == 0) return;
+
+            _publishDepth++;
+            try
+            {
+                PublishPosesOfCore(path);
+                if (_pinholes.TryGetValue(path, out var pinhole)) PublishOnceIfDue(pinhole, NeedsPinhole(path));
+            }
+            finally
+            {
+                if (--_publishDepth == 0) _inProgress.Clear();
+            }
+        }
+
         private RerunOutputs RunningOutputs => _manager.RunningSession?.RunningOutputs ?? RerunOutputs.None;
 
         private RerunOutputs OutputsWith(string path)
         {
-            lock (_gate)
-                return (_inFile.ContainsKey(path) ? RerunOutputs.File : RerunOutputs.None)
-                    | (_inViewer.ContainsKey(path) ? RerunOutputs.Live : RerunOutputs.None);
+            var session = _manager.RunningSession;
+            return session == null
+                ? RerunOutputs.None
+                : session.PoseCache.OutputsWithConsistentPose(path, _manager.ActiveUserTimelines());
+        }
+
+        /// An output without room would only refuse the row, while the other one got it again and again.
+        private RerunOutputs OutputsWithRoom => _manager.RunningSession?.OutputsWithRoom ?? RerunOutputs.None;
+
+        private bool NeedsPose(string path) => (OutputsWithRoom & ~OutputsWith(path)) != RerunOutputs.None;
+
+        private bool NeedsPinhole(string path)
+        {
+            var session = _manager.RunningSession;
+            return session != null
+                && !session.PoseCache.HasConsistentPinhole(path, OutputsWithRoom, _manager.ActiveUserTimelines());
         }
 
         /// <summary>
@@ -142,24 +209,28 @@ namespace Unity.RerunSDK.Unity
         private (RerunOutputs To, Pose Place)[] PlacesAt(string path)
         {
             PublishPosesOf(path);
-            Pose inFile, inViewer;
-            lock (_gate)
-            {
-                inFile = PlaceIn(_inFile, path);
-                inViewer = PlaceIn(_inViewer, path);
-            }
-            var running = RunningOutputs;
-            if (running == RerunOutputs.All && !inFile.Equals(inViewer))
-                return new[] { (RerunOutputs.File, inFile), (RerunOutputs.Live, inViewer) };
-            return new[] { (RerunOutputs.All, running == RerunOutputs.Live ? inViewer : inFile) };
-        }
+            var session = _manager.RunningSession;
+            if (session == null)
+                return new[] { (RerunOutputs.All, Pose.identity) };
 
-        private static Pose PlaceIn(Dictionary<string, RecordedPose> recorded, string path)
-        {
-            var place = Pose.identity;
-            for (; path.Length > 0; path = RerunEntityPath.ParentOf(path))
-                if (recorded.TryGetValue(path, out var above)) place = place.GetTransformedBy(above.Pose);
-            return place;
+            var resolved = session.PoseCache.ResolvePlaces(
+                path, session.RunningOutputs, _manager.ActiveUserTimelines(), out var conflicts);
+            if (conflicts != null)
+            {
+                for (var i = 0; i < conflicts.Count; i++)
+                {
+                    var timeline = conflicts[i];
+                    Debug.LogWarning($"[Rerun] Ancestor poses of '{path}' on timeline '{timeline}' differ from the "
+                        + $"built-in timelines (for example after ResetTime or adding '{timeline}' mid-recording). "
+                        + $"Objects below a moving object can appear at a wrong place on '{timeline}'. "
+                        + $"Keep '{timeline}' active when logging poses or log the parent pose again on '{timeline}'.");
+                }
+            }
+
+            var places = new (RerunOutputs To, Pose Place)[resolved.Length];
+            for (var i = 0; i < resolved.Length; i++)
+                places[i] = (resolved[i].To, ToUnityPose(resolved[i].Place));
+            return places;
         }
 
         /// <summary>
@@ -169,10 +240,30 @@ namespace Unity.RerunSDK.Unity
         private void PublishPosesOf(string path)
         {
             if (path.Length == 0) return;
-            PublishPosesOf(RerunEntityPath.ParentOf(path));
+            _publishDepth++;
+            try
+            {
+                PublishPosesOfCore(path);
+            }
+            finally
+            {
+                if (--_publishDepth == 0) _inProgress.Clear();
+            }
+        }
+
+        private void PublishPosesOfCore(string path)
+        {
+            if (path.Length == 0) return;
+            PublishPosesOfCore(RerunEntityPath.ParentOf(path));
             FindAutomaticPublishers();
-            if (!_automatic.TryGetValue(path, out var published) || published.Publisher == null) return;
-            published.Publisher.PublishIfDue(isNeeded: OutputsWith(path) == RerunOutputs.None);
+            if (_automatic.TryGetValue(path, out var published) && published.Publisher != null)
+                PublishOnceIfDue(published.Publisher, NeedsPose(path));
+        }
+
+        /// A component that publishes a hierarchy is asked for each part, until one of them is due.
+        private void PublishOnceIfDue(RerunPublisherBase publisher, bool isNeeded)
+        {
+            if (_inProgress.Add(publisher) && !publisher.PublishIfDue(isNeeded)) _inProgress.Remove(publisher);
         }
 
         private void FindAutomaticPublishers()
@@ -180,12 +271,18 @@ namespace Unity.RerunSDK.Unity
             if (Application.isPlaying && _automaticFrame == Time.frameCount) return;
             _automaticFrame = Time.frameCount;
             _automatic.Clear();
-            foreach (var publisher in PublishersOf(_manager))
+            _pinholes.Clear();
+            foreach (var publisher in EnabledPublishersOf(_manager))
             {
-                var path = publisher.PublishesAutomatically ? publisher.CanonicalEntityPath() : null;
+                var posed = publisher.PosedObject;
+                var pinhole = publisher as RerunPinholeCameraPublisher;
+                if (!publisher.PublishesAutomatically || (posed == null && pinhole == null)) continue;
+                var path = publisher.CanonicalEntityPath();
                 if (path == null) continue;
-                if (publisher is RerunTransformPublisher transforms) AddTransforms(path, transforms, transforms.PosedObject);
-                else _automatic.TryAdd(path, new PublishedObject(publisher, publisher.PosedObject));
+                if (pinhole != null) _pinholes.TryAdd(path, pinhole);
+                if (posed == null) continue;
+                if (publisher is RerunTransformPublisher transforms) AddTransforms(path, transforms, posed);
+                else _automatic.TryAdd(path, new PublishedObject(publisher, posed));
             }
         }
 
@@ -198,17 +295,15 @@ namespace Unity.RerunSDK.Unity
                     AddTransforms(RerunEntityPath.Canonical(RerunEntityPath.Child(path, child.name)), publisher, child);
         }
 
-        private readonly struct RecordedPose
-        {
-            internal RecordedPose(Pose pose, bool isStatic)
-            {
-                Pose = pose;
-                IsStatic = isStatic;
-            }
+        private static RerunPose3D ToCorePose(Pose pose)
+            => new RerunPose3D(
+                pose.position.x, pose.position.y, pose.position.z,
+                pose.rotation.x, pose.rotation.y, pose.rotation.z, pose.rotation.w);
 
-            internal Pose Pose { get; }
-            internal bool IsStatic { get; }
-        }
+        private static Pose ToUnityPose(RerunPose3D pose)
+            => new Pose(
+                new Vector3(pose.Px, pose.Py, pose.Pz),
+                new Quaternion(pose.Rx, pose.Ry, pose.Rz, pose.Rw));
 
         private readonly struct PublishedObject
         {

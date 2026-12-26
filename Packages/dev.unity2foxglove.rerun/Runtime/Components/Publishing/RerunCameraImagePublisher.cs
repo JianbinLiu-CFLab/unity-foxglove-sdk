@@ -106,6 +106,8 @@ namespace Unity.RerunSDK.Unity.Publishers
                 return;
             }
 
+            // Ensure camera pose and pinhole intrinsics are published before this image captures its log_tick.
+            manager.Poses.PublishBeforeImage(entityPath);
             if (!manager.TryBeginRow(_rows, out var row))
                 return;
 

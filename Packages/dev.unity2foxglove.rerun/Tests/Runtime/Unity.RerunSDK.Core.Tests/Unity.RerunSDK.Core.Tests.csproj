@@ -43,6 +43,9 @@
     <Compile Include="../../../Runtime/Core/RerunOutputSession.Rows.cs" Link="Core/RerunOutputSession.Rows.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.Reservations.cs" Link="Core/RerunOutputSession.Reservations.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.Worker.cs" Link="Core/RerunOutputSession.Worker.cs" />
+    <Compile Include="../../../Runtime/Core/RerunPose3D.cs" Link="Core/RerunPose3D.cs" />
+    <Compile Include="../../../Runtime/Core/RerunPoseCache.cs" Link="Core/RerunPoseCache.cs" />
+    <Compile Include="../../../Runtime/Core/RerunPoseCache.Temporal.cs" Link="Core/RerunPoseCache.Temporal.cs" />
     <Compile Include="../../../Runtime/Core/RerunPoint3DValue.cs" Link="Core/RerunPoint3DValue.cs" />
     <Compile Include="../../../Runtime/Core/RerunBackgroundRows.cs" Link="Core/RerunBackgroundRows.cs" />
     <Compile Include="../../../Runtime/Core/RerunRowMerger.cs" Link="Core/RerunRowMerger.cs" />

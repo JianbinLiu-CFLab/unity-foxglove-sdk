@@ -15,6 +15,19 @@ namespace Unity.RerunSDK.Core
         private int _reservedRows;
         private long _reservedBytes;
 
+        /// <summary>The outputs that have room for a small row at the moment.</summary>
+        internal RerunOutputs OutputsWithRoom
+        {
+            get
+            {
+                const long smallRow = 1024;
+                lock (_queueGate)
+                    return !_accepting ? RerunOutputs.None
+                        : (FileFits(smallRow) ? RerunOutputs.File : RerunOutputs.None)
+                        | (_live?.CanAcceptPayloadSize(smallRow) == true ? RerunOutputs.Live : RerunOutputs.None);
+            }
+        }
+
         /// <summary>
         /// Room for rows that are encoded later. An output keeps room for all of them or for none, so it is known now which
         /// rows it will have. <see cref="Dispose"/> gives back the room that was not used.

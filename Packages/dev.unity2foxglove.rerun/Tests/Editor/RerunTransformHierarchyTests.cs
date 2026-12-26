@@ -6,6 +6,7 @@
 
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Unity;
@@ -136,6 +137,39 @@ namespace Unity.RerunSDK.Editor.Tests
 
             CollectionAssert.AreEquivalent(
                 new[] { "robots/first one", "robots/first one/_", "robots/first one/_/left/hand" }, FinishPoses().Keys);
+        }
+
+        [Test]
+        public void TrailingEscapedSlashInRootEntityPathKeepsChildHierarchy()
+        {
+            var publisher = PublisherOn(_robot);
+            publisher.EntityPath = "robot\\/";
+            publisher.IncludeChildren = true;
+            publisher.PublishOnce();
+            var poses = FinishPoses();
+
+            CollectionAssert.AreEquivalent(
+                new[] { "robot\\/", "robot\\//Arm\\ \\(1\\)", "robot\\//Arm\\ \\(1\\)/Hand" }, poses.Keys);
+            RerunRecordedPoses.AssertEndsUpAt(poses, _robot, "robot\\/");
+            RerunRecordedPoses.AssertEndsUpAt(poses, _arm, "robot\\//Arm\\ \\(1\\)");
+            RerunRecordedPoses.AssertEndsUpAt(poses, _hand, "robot\\//Arm\\ \\(1\\)/Hand");
+        }
+
+        [Test]
+        public void WhitespaceRootEntityPathRejectsWholeHierarchyWithoutCachePollution()
+        {
+            var publisher = PublisherOn(_robot);
+            publisher.EntityPath = "   ";
+            publisher.IncludeChildren = true;
+            publisher.PublishOnce();
+
+            Assert.AreEqual(Pose.identity, _poseRecorder.Poses.PlacesOf("   ").Single().Place);
+            Assert.AreEqual(Pose.identity, _poseRecorder.Poses.PlacesOf("   /Arm\\ \\(1\\)").Single().Place);
+
+            _poseRecorder.StopRecording();
+            Assert.IsNotEmpty(_poseRecorder.LastError);
+            var poses = RerunRecordedPoses.In(_poseRecorder.ResolvedOutputPath);
+            Assert.IsEmpty(poses);
         }
     }
 }
