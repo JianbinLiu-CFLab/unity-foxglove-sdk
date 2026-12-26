@@ -24,14 +24,19 @@ _NONDEFAULT_STRUCTURAL_ENTRY = re.compile(
     rb'evidence:\s*ValidationEvidence\.Structural\s*\),[ \t]*(?:\r?\n|\Z)',
     re.MULTILINE,
 )
-_BEHAVIOR_ENTRY = re.compile(
-    rb'^[ \t]*Ci\(\s*"(?P<flag>--[A-Za-z0-9-]+)"\s*,[^\r\n]*\bevidence:\s*ValidationEvidence\.Behavior\s*\),'
-    rb'[ \t]*(?:\r?\n|\Z)',
-    re.MULTILINE,
-)
 _COMPILE_LINE = re.compile(
     rb'^[ \t]*<Compile[ \t]+Include="(?P<path>[^"\r\n]+)"[ \t]*/>[ \t]*(?:\r?\n|\Z)', re.MULTILINE,
 )
+_COMPILE_ELEMENT = re.compile(
+    rb'^[ \t]*<Compile\b[^<>]*\bInclude="(?P<path>[^"<>\r\n]+)"[^<>]*/>[ \t]*(?:\r?\n|\Z)',
+    re.MULTILINE,
+)
+_REGISTRY_CALL_START = re.compile(rb"^[ \t]*(?:Ci|Local)\(", re.MULTILINE)
+_REGISTRY_CALL_TAIL = re.compile(rb"[ \t]*,[ \t]*(?:\r?\n|\Z)")
+_REGISTRY_FLAG_ARG = re.compile(rb'^\s*"(?P<flag>--[A-Za-z0-9-]+)"\s*,')
+_REGISTRY_EVIDENCE_ARG = re.compile(rb"\bevidence:\s*ValidationEvidence\.")
+_TOP_LEVEL_RUNTIME_FILE = re.compile(r"(Packages/[^/]+/Tests/Runtime)/([^/]+)\.cs")
+_DECOMPOSED_RUNTIME_FILE = re.compile(r"(Packages/[^/]+/Tests/Runtime)/Decomposed/([^/]+)/.+\.cs")
 
 
 def _deleted_runtime_validations(root: Path, revision: str) -> set[str]:
@@ -136,42 +141,258 @@ def _verified_retirement_flags(
     return retirements if _matches_retired_project(root, revision, set(retirements)) else {}
 
 
+def _mask_csharp_bytes(content: bytes) -> bytes:
+    """Replace comments and string/char literal contents with spaces while preserving byte offsets."""
+    out = bytearray(content)
+    index = 0
+    length = len(content)
+    while index < length:
+        byte = content[index]
+        if byte == 0x2F and index + 1 < length and content[index + 1] == 0x2F:
+            while index < length and content[index] not in (0x0A, 0x0D):
+                out[index] = 0x20
+                index += 1
+        elif byte == 0x2F and index + 1 < length and content[index + 1] == 0x2A:
+            out[index] = 0x20
+            out[index + 1] = 0x20
+            index += 2
+            while index < length:
+                if content[index] == 0x2A and index + 1 < length and content[index + 1] == 0x2F:
+                    out[index] = 0x20
+                    out[index + 1] = 0x20
+                    index += 2
+                    break
+                if content[index] not in (0x0A, 0x0D):
+                    out[index] = 0x20
+                index += 1
+        elif byte == 0x40 and index + 1 < length and content[index + 1] == 0x22:
+            out[index] = 0x20
+            out[index + 1] = 0x20
+            index += 2
+            while index < length:
+                if content[index] == 0x22:
+                    out[index] = 0x20
+                    index += 1
+                    if index < length and content[index] == 0x22:
+                        out[index] = 0x20
+                        index += 1
+                        continue
+                    break
+                if content[index] not in (0x0A, 0x0D):
+                    out[index] = 0x20
+                index += 1
+        elif byte in (0x22, 0x27):
+            quote = byte
+            out[index] = 0x20
+            index += 1
+            while index < length:
+                current = content[index]
+                if current not in (0x0A, 0x0D):
+                    out[index] = 0x20
+                index += 1
+                if current == 0x5C and index < length:
+                    if content[index] not in (0x0A, 0x0D):
+                        out[index] = 0x20
+                    index += 1
+                    continue
+                if current == quote:
+                    break
+        else:
+            index += 1
+    return bytes(out)
+
+
+def _registry_call_spans(content: bytes) -> list[tuple[int, int, bytes, bytes]]:
+    """Find top-level single-line or multi-line Ci(...) and Local(...) registry entries."""
+    masked = _mask_csharp_bytes(content)
+    spans: list[tuple[int, int, bytes, bytes]] = []
+    for match in _REGISTRY_CALL_START.finditer(masked):
+        open_paren = match.end() - 1
+        depth = 1
+        index = open_paren + 1
+        while index < len(masked) and depth > 0:
+            if masked[index] == 0x28:
+                depth += 1
+            elif masked[index] == 0x29:
+                depth -= 1
+            index += 1
+        if depth != 0:
+            continue
+        close_paren = index - 1
+        tail = _REGISTRY_CALL_TAIL.match(masked, close_paren + 1)
+        if tail is None:
+            continue
+        inner = content[open_paren + 1 : close_paren]
+        flag_match = _REGISTRY_FLAG_ARG.match(inner)
+        if flag_match is None or _REGISTRY_EVIDENCE_ARG.search(masked[open_paren + 1 : close_paren]) is None:
+            continue
+        spans.append((match.start(), tail.end(), flag_match["flag"], masked[match.start() : tail.end()]))
+    return spans
+
+
+def _project_registry_entries(content: bytes, flags: set[bytes]) -> tuple[bytes, set[bytes]]:
+    """Remove only exact Ci(...)/Local(...) spans whose flag is in flags."""
+    parts: list[bytes] = []
+    removed: set[bytes] = set()
+    cursor = 0
+    for start, end, flag, _ in _registry_call_spans(content):
+        if flag in flags and start >= cursor:
+            parts.append(content[cursor:start])
+            cursor = end
+            removed.add(flag)
+    parts.append(content[cursor:])
+    return b"".join(parts), removed
+
+
+def _runtime_validation_stem(path: str) -> tuple[str, str] | None:
+    """Return (runtime_root, stem) for a top-level runtime validation or its Decomposed companion."""
+    for pattern in (_TOP_LEVEL_RUNTIME_FILE, _DECOMPOSED_RUNTIME_FILE):
+        match = pattern.fullmatch(path)
+        if match is not None:
+            return match.group(1), match.group(2)
+    return None
+
+
+def _matches_retired_project_if_present(root: Path, revision: str, paths: set[str]) -> bool:
+    """Verify exact Compile removals when FoxgloveSdk.Tests.csproj exists in the repository."""
+    in_base = subprocess.run(
+        ["git", "cat-file", "-e", f"{revision}:{_RUNTIME_PROJECT}"],
+        cwd=root, capture_output=True, check=False,
+    ).returncode == 0
+    in_head = subprocess.run(
+        ["git", "cat-file", "-e", f"HEAD:{_RUNTIME_PROJECT}"],
+        cwd=root, capture_output=True, check=False,
+    ).returncode == 0
+    if not in_base and not in_head and not (root / _RUNTIME_PROJECT).exists():
+        return True
+    blobs = _retirement_blobs(root, revision, _RUNTIME_PROJECT)
+    if blobs is None:
+        return False
+    base, head = blobs
+    project_dir = posixpath.dirname(_RUNTIME_PROJECT)
+    relpaths = {
+        posixpath.relpath(path, project_dir).encode("utf-8")
+        for path in paths
+        if path.startswith(project_dir + "/")
+    }
+    present_includes = {match["path"].replace(b"\\", b"/") for match in _COMPILE_ELEMENT.finditer(base)}
+    top_level_includes = {rel for rel in relpaths if b"/" not in rel}
+    if not top_level_includes <= present_includes:
+        return False
+    expected_removed = relpaths & present_includes
+    removed: set[bytes] = set()
+
+    def remove_include(match: re.Match[bytes]) -> bytes:
+        """Project a trusted Compile element out only when it names a retired file."""
+        include = match["path"].replace(b"\\", b"/")
+        if include in expected_removed:
+            removed.add(include)
+            return b""
+        return match[0]
+
+    return _COMPILE_ELEMENT.sub(remove_include, base) == head and removed == expected_removed
+
+
 def _approved_behavior_retirements(
-    root: Path, revision: str, base_rows: list[dict[str, object]], head_files: set[str], failures: list[str],
+    root: Path,
+    revision: str,
+    base_rows: list[dict[str, object]],
+    head_files: set[str],
+    failures: list[str],
+    behavior_migrated: set[tuple[str, str, str]] | None = None,
 ) -> dict[str, set[str]]:
-    """Return deleted Behavior validations whose decreases all passed trusted approvals."""
+    """Return deleted validations whose A/B/C decreases all cleared via trusted behavior_tests."""
     candidates = _deleted_runtime_validations(root, revision)
     if not candidates:
         return {}
     blobs = _retirement_blobs(root, revision, RETIREMENT_REGISTRY)
     if blobs is None:
         return {}
+    base, head = blobs
     flags_by_path: dict[str, set[str]] = defaultdict(set)
+    keys_by_path: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
+    files_by_flag: dict[str, set[str]] = defaultdict(set)
     spellings: dict[str, set[str]] = defaultdict(set)
     for row in base_rows:
-        path, flag, _ = _ratchet_key(row)
+        key = _ratchet_key(row)
+        path, flag, _ = key
         spellings[path].add(str(row["file"]).replace("\\", "/"))
         flags_by_path[path].add(flag)
+        keys_by_path[path].add(key)
+        if flag:
+            files_by_flag[flag].add(path)
 
     retirements: dict[str, set[str]] = {}
     for path in candidates:
         key = _ratchet_path(path)
-        flags = flags_by_path[key]
+        flags = flags_by_path.get(key, set())
+        file_keys = keys_by_path.get(key, set())
         checkout_path = root / path
+        migrated_ok = behavior_migrated is None or all(
+            item[2] in {"A", "B", "C"} and item in behavior_migrated for item in file_keys
+        )
         if (
-            key not in head_files and spellings[key] == {path} and flags and "" not in flags
-            and not any(f" file={key} " in failure for failure in failures)
+            key not in head_files and spellings.get(key) == {path} and flags and "" not in flags
+            and migrated_ok and not any(f" file={key} " in failure for failure in failures)
             and not checkout_path.exists() and not checkout_path.is_symlink()
         ):
-            retirements[path] = flags
+            retirements[path] = set(flags)
+
+    base_spans = _registry_call_spans(base)
+    head_folded = head.lower()
+    for path in candidates - set(retirements):
+        key = _ratchet_path(path)
+        checkout_path = root / path
+        top_match = _TOP_LEVEL_RUNTIME_FILE.fullmatch(path)
+        if (
+            top_match is None or flags_by_path.get(key) or key in head_files
+            or checkout_path.exists() or checkout_path.is_symlink()
+        ):
+            continue
+        stem_pattern = re.compile(rb"\b" + re.escape(top_match.group(2).encode("utf-8")) + rb"\.")
+        zero_row_flags = {
+            flag.decode("ascii")
+            for _, _, flag, entry_bytes in base_spans
+            if flag.decode("ascii") not in files_by_flag
+            and b'"' + flag.lower() + b'"' not in head_folded
+            and stem_pattern.search(entry_bytes) is not None
+        }
+        if zero_row_flags:
+            retirements[path] = zero_row_flags
+
+    stem_flags: dict[tuple[str, str], set[str]] = defaultdict(set)
+    for path, selected in retirements.items():
+        stem = _runtime_validation_stem(path)
+        if stem is not None:
+            stem_flags[stem].update(selected)
+    for path in candidates - set(retirements):
+        stem = _runtime_validation_stem(path)
+        key = _ratchet_path(path)
+        checkout_path = root / path
+        if (
+            stem in stem_flags and not flags_by_path.get(key) and key not in head_files
+            and not checkout_path.exists() and not checkout_path.is_symlink()
+        ):
+            retirements[path] = set(stem_flags[stem])
+
     if not retirements:
         return {}
+    retired_key_set = {_ratchet_path(path) for path in retirements}
+    retired_flag_names = {flag for selected in retirements.values() for flag in selected}
+    if not retired_flag_names:
+        return {}
+    if any(not files_by_flag.get(flag, set()) <= retired_key_set for flag in retired_flag_names):
+        return {}
 
-    base, head = blobs
-    flags = {flag.encode("ascii") for selected in retirements.values() for flag in selected}
-    projected = _BEHAVIOR_ENTRY.sub(lambda entry: b"" if entry["flag"] in flags else entry[0], base)
-    head_folded = head.lower()
-    if projected != head or any(b'"' + flag.lower() + b'"' in head_folded for flag in flags):
+    flags = {flag.encode("ascii") for flag in retired_flag_names}
+    projected, removed_flags = _project_registry_entries(base, flags)
+    if (
+        removed_flags != flags
+        or projected != head
+        or any(b'"' + flag.lower() + b'"' in head_folded for flag in flags)
+    ):
+        return {}
+    if not _matches_retired_project_if_present(root, revision, set(retirements)):
         return {}
     for path, selected in sorted(retirements.items()):
         print(f"SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED file={path} flags={','.join(sorted(selected))}")

@@ -374,3 +374,184 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 self.assertIn(expected, output)
                 self.assertIn("SOURCE_TEXT_RATCHET_HARNESS_CHANGED", output)
                 self.assertNotIn("SOURCE_TEXT_RATCHET_HARNESS_REPLACEMENT_APPROVED", output)
+
+    def _run_extended_approved_retirement(self, case):
+        """Exercise multi-line Structural/Local registry entries, csproj projection, and Decomposed companions."""
+        from Scripts.validation.source_text_inventory import inventory
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _ratchet_assertion_semantics, _ratchet_change_tokens, _ratchet_key_signature,
+            RATCHET_APPROVALS_PATH, RATCHET_REPLACEMENTS_PATH,
+        )
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._git_fixture(directory)
+            runtime = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime"
+            (root / "README.md").write_text("# Runtime Doc\n", encoding="utf-8")
+            struct_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/StructRetiredValidation.cs"
+            local_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/LocalRetiredValidation.cs"
+            zero_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ZeroShellValidation.cs"
+            decomposed_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/StructRetiredValidation/Companion.cs"
+            (root / struct_path).write_text(
+                "public static class StructRetiredValidation {\n"
+                "    internal static string ReadRepoText(string p) => ReadRequiredRepoText(p);\n"
+                "    public static void Validate() {\n"
+                '        var src = ReadRepoText("Packages/fixture/Runtime/Product.cs");\n'
+                '        Check(!src.Contains("Forbidden"));\n'
+                "    }\n}\n",
+                encoding="utf-8",
+            )
+            (root / decomposed_path).parent.mkdir(parents=True, exist_ok=True)
+            if case == "decomposed_unapproved_row":
+                (root / decomposed_path).write_text(
+                    "public static class StructRetiredCompanion {\n"
+                    "    public static void Validate() {\n"
+                    '        var src = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+                    '        Check(!src.Contains("Bad"));\n'
+                    "    }\n}\n",
+                    encoding="utf-8",
+                )
+            else:
+                (root / decomposed_path).write_text(
+                    "public static class StructRetiredCompanion {\n"
+                    "    internal static string ReadRepoText(string p) => ReadRequiredRepoText(p);\n"
+                    "}\n",
+                    encoding="utf-8",
+                )
+            (root / local_path).write_text(
+                "public static class LocalRetiredValidation {\n"
+                "    internal static string ReadRepoText(string p) => ReadRequiredRepoText(p);\n"
+                "    public static void Validate() {\n"
+                '        var doc = ReadRepoText("README.md");\n'
+                '        Check(doc.Contains("Runtime"));\n'
+                "    }\n}\n",
+                encoding="utf-8",
+            )
+            (root / zero_path).write_text(
+                "public static class ZeroShellValidation {\n"
+                "    internal static string ReadRepoText(string p) => ReadRequiredRepoText(p);\n"
+                "    public static void Validate() { }\n}\n",
+                encoding="utf-8",
+            )
+            registry = runtime / "PhaseValidationRegistry.cs"
+            survivor = '    Ci("--phase-fixture", "fixture", FixtureValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
+            struct_entry = (
+                '    Ci("--phase-struct",\n'
+                '        "Phase struct (parentheses, commas)",\n'
+                '        StructRetiredValidation.Validate,\n'
+                '        includeInDefault: false,\n'
+                '        evidence: ValidationEvidence.Structural),\n'
+            )
+            local_entry = (
+                '    Local("--phase-local", "Phase local (doc)", LocalRetiredValidation.Validate,\n'
+                '        evidence: ValidationEvidence.Behavior | ValidationEvidence.Conformance),\n'
+            )
+            zero_entry = (
+                '    Ci("--phase-zero", "Phase zero shell", ZeroShellValidation.Validate,\n'
+                '        evidence: ValidationEvidence.Structural),\n'
+            )
+            registry.write_text(survivor + struct_entry + local_entry + zero_entry, encoding="utf-8")
+            project = runtime / "FoxgloveSdk.Tests.csproj"
+            keep_compile = '    <Compile Include="OtherValidation.cs" />\n'
+            struct_compile = '    <Compile Include="StructRetiredValidation.cs" />\n'
+            local_compile = (
+                '    <Compile Include="LocalRetiredValidation.cs"\n'
+                '             Condition="true" />\n'
+            )
+            zero_compile = '    <Compile Include="ZeroShellValidation.cs" />\n'
+            glob_compile = '    <Compile Include="Decomposed/**/*.cs" />\n'
+            project.write_text(
+                "<Project><ItemGroup>\n"
+                + keep_compile + struct_compile + local_compile + zero_compile + glob_compile
+                + "</ItemGroup></Project>\n",
+                encoding="utf-8",
+            )
+            test_file = "Packages/fixture/Tests/Unit/ContractReplacementTests.cs"
+            test_source = "public sealed class ContractReplacementTests {}\n"
+            (root / test_file).parent.mkdir(parents=True, exist_ok=True)
+            (root / test_file).write_text(test_source, encoding="utf-8")
+            test_sha = hashlib.sha256(test_source.encode()).hexdigest()
+
+            base_rows = inventory(root)
+            tokens = _ratchet_change_tokens(base_rows)
+            semantics = _ratchet_assertion_semantics(base_rows)
+            empty_sig = _ratchet_key_signature(None, None)
+            entries = []
+            if case == "approvals_only":
+                (root / RATCHET_APPROVALS_PATH).write_text(json.dumps({
+                    "approvals": [{
+                        "file": struct_path, "validation_flag": "--phase-struct", "class": "A",
+                        "base_count": 1, "head_count": 0,
+                        "reason": "Approvals without behavior_tests must not retire a validation.",
+                        "replacement": "ContractReplacementTests",
+                    }]
+                }) + "\n", encoding="utf-8")
+            else:
+                key_a = (struct_path.lower(), "--phase-struct", "A")
+                entries.append({
+                    "file": struct_path, "validation_flag": "--phase-struct", "class": "A",
+                    "base_signature": _ratchet_key_signature(tokens[key_a], semantics[key_a]),
+                    "head_signature": empty_sig,
+                    "reason": "Replace structural Class A check with Roslyn negative contract test.",
+                    "replacement": "ContractReplacementTests",
+                    "behavior_tests": [{"file": test_file, "test": "ContractReplacementTests.CheckA",
+                                        "lane": "sdk-xunit", "sha256": test_sha}],
+                })
+            key_b = (local_path.lower(), "--phase-local", "B")
+            entries.append({
+                "file": local_path, "validation_flag": "--phase-local", "class": "B",
+                "base_signature": _ratchet_key_signature(tokens[key_b], semantics[key_b]),
+                "head_signature": empty_sig,
+                "reason": "Replace local Class B doc check with structured Markdown contract test.",
+                "replacement": "ContractReplacementTests",
+                "behavior_tests": [{"file": test_file, "test": "ContractReplacementTests.CheckB",
+                                    "lane": "sdk-xunit", "sha256": test_sha}],
+            })
+            (root / RATCHET_REPLACEMENTS_PATH).write_text(json.dumps({
+                "replacements": entries,
+                "required_behavior_runs": {"sdk-xunit": ["ContractReplacementTests.CheckA", "ContractReplacementTests.CheckB"]},
+            }), encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "seed-extended-retirement"], check=True)
+
+            for removed in (struct_path, decomposed_path, local_path, zero_path):
+                (root / removed).unlink()
+            registry.write_text(survivor, encoding="utf-8")
+            if case == "missing_csproj_removal":
+                project.write_text(
+                    "<Project><ItemGroup>\n" + keep_compile + struct_compile + glob_compile + "</ItemGroup></Project>\n",
+                    encoding="utf-8",
+                )
+            elif case == "csproj_extra_edit":
+                project.write_text(
+                    "<Project><ItemGroup>\n" + keep_compile.replace("Other", "Edited") + glob_compile + "</ItemGroup></Project>\n",
+                    encoding="utf-8",
+                )
+            else:
+                project.write_text(
+                    "<Project><ItemGroup>\n" + keep_compile + glob_compile + "</ItemGroup></Project>\n",
+                    encoding="utf-8",
+                )
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "apply-extended-retirement"], check=True)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = main(["--root", str(root), "--base-ref", "HEAD^", "--output", str(root / "inventory")])
+            return code, output.getvalue()
+
+    def test_extended_approved_retirement_accepts_multiline_structural_local_csproj_and_companions(self):
+        """Retire multi-line Structural, Local, zero-row shell, and Decomposed companions with exact projections."""
+        code, output = self._run_extended_approved_retirement("exact")
+        self.assertEqual(0, code, output)
+        self.assertEqual(4, output.count("SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED"), output)
+
+    def test_extended_approved_retirement_fails_closed_on_csproj_approval_and_companion_violations(self):
+        """Reject csproj drift, approvals-only retirement, and Decomposed companions with unapproved rows."""
+        for case in ("missing_csproj_removal", "csproj_extra_edit", "approvals_only", "decomposed_unapproved_row"):
+            with self.subTest(case=case):
+                code, output = self._run_extended_approved_retirement(case)
+                self.assertEqual(1, code, output)
+                if case == "decomposed_unapproved_row":
+                    self.assertNotIn("Companion.cs flags=", output)
+                    self.assertIn("SOURCE_TEXT_RATCHET_CLASS_A_DECREASE", output)
+                else:
+                    self.assertNotIn("SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED", output)

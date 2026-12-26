@@ -87,6 +87,10 @@ DELEGATE_VARIANTS = frozenset(
 DELEGATE_REPLACEMENT_FLAG = re.compile(
     r"(runtime|runtime-adapter|runtime-native|unit|unit-adapter|unit-native|unit-manager|bridge-unit)\|[A-Z]:\S+"
 )
+_DYNAMIC_ZERO_ROW_TEST_PATH = re.compile(
+    r"Packages/[^/]+/Tests/(?:Runtime|Unit)/(?:[^/]+/)*[^/]+\.cs"
+)
+_EMPTY_HARNESS_SIGNATURE = hashlib.sha256(b'{"harness":[]}').hexdigest()
 
 def _ratchet_path(value: object) -> str:
     """Normalize one inventory path for count-ratchet keys."""
@@ -335,6 +339,26 @@ def _load_ratchet_catalog(
     replacements: list[dict[str, object]] = []
     seen: set[tuple[str, str, str]] = set()
     optional_fields = {"behavior_tests", "retained_assertions"}
+    empty_harness_files = {
+        _ratchet_path(item["file"])
+        for item in entries
+        if isinstance(item, dict)
+        and item.get("class") == "HARNESS"
+        and isinstance(item.get("file"), str)
+        and item.get("head_signature") == _EMPTY_HARNESS_SIGNATURE
+        and isinstance(item.get("base_signature"), str)
+        and re.fullmatch(r"[0-9a-f]{64}", item["base_signature"]) is not None
+        and item["base_signature"] != _EMPTY_HARNESS_SIGNATURE
+    }
+    behavior_migration_files = {
+        _ratchet_path(item["file"])
+        for item in entries
+        if isinstance(item, dict)
+        and item.get("class") in {"A", "B", "C"}
+        and isinstance(item.get("file"), str)
+        and _valid_behavior_tests(item.get("behavior_tests"))
+    }
+    dynamic_zero_row_files = empty_harness_files & behavior_migration_files
     for index, entry in enumerate(entries):
         if not isinstance(entry, dict) or set(entry) - optional_fields != RATCHET_REPLACEMENT_FIELDS:
             errors.append(f"replacement {index} has unexpected fields")
@@ -342,7 +366,7 @@ def _load_ratchet_catalog(
         key = (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), str(entry["class"]))
         entry_errors: list[str] = []
         if "behavior_tests" in entry and (
-            entry["class"] != "C" or not _valid_behavior_tests(entry["behavior_tests"])
+            entry["class"] not in {"A", "B", "C"} or not _valid_behavior_tests(entry["behavior_tests"])
         ):
             entry_errors.append(f"replacement {index} has invalid behavior_tests")
         if "retained_assertions" in entry and (
@@ -354,7 +378,7 @@ def _load_ratchet_catalog(
         if key in seen:
             entry_errors.append(f"replacement {index} is duplicated")
         seen.add(key)
-        if entry["class"] not in {"A", "C", "READER", "HARNESS", "HARNESS_BLOB", "DELEGATE", "HELPER"}:
+        if entry["class"] not in {"A", "B", "C", "READER", "HARNESS", "HARNESS_BLOB", "DELEGATE", "HELPER"}:
             entry_errors.append(f"replacement {index} has invalid class")
         if entry["class"] == "DELEGATE" and (
             not isinstance(entry["validation_flag"], str)
@@ -362,9 +386,15 @@ def _load_ratchet_catalog(
         ):
             entry_errors.append(f"replacement {index} has invalid delegate validation_flag")
         blob_pair = entry["class"] == "HARNESS_BLOB"
-        if blob_pair and (not isinstance(entry["file"], str) or entry["file"] not in EMPTY_HARNESS_SOURCES
-                          or entry["validation_flag"] != ""):
-            entry_errors.append(f"replacement {index} is not a reviewed zero-row source")
+        if blob_pair:
+            valid_static = isinstance(entry["file"], str) and entry["file"] in EMPTY_HARNESS_SOURCES
+            valid_dynamic = (
+                isinstance(entry["file"], str)
+                and _DYNAMIC_ZERO_ROW_TEST_PATH.fullmatch(entry["file"]) is not None
+                and _ratchet_path(entry["file"]) in dynamic_zero_row_files
+            )
+            if (not valid_static and not valid_dynamic) or entry["validation_flag"] != "":
+                entry_errors.append(f"replacement {index} is not a reviewed zero-row source")
         signature_pattern = r"[0-9a-f]{40}" if blob_pair else r"[0-9a-f]{64}"
         for field in ("base_signature", "head_signature"):
             value = entry[field]
@@ -390,8 +420,10 @@ def _apply_ratchet_replacements(
     head: tuple[dict[tuple[str, str, str], Counter[str]], dict[tuple[str, str, str], Counter[tuple[str, ...]]]],
     base_rows: list[dict[str, object]],
     head_rows: list[dict[str, object]],
+    *,
+    behavior_migrated: set[tuple[str, str, str]] | None = None,
 ) -> list[str]:
-    """Clear Class A or C assertion changes whose exact signatures the trusted base approves."""
+    """Clear Class A, B, or C assertion changes whose exact signatures the trusted base approves."""
     replacements, trusted_runs, errors = _load_ratchet_catalog(root, revision)
     head_runs = set()
     if trusted_runs or any(entry.get("behavior_tests") for entry in replacements):
@@ -402,7 +434,7 @@ def _apply_ratchet_replacements(
     missing_runs = trusted_runs - head_runs
     retained_signatures = None
     for entry in replacements:
-        if entry["class"] not in {"A", "C"}:
+        if entry["class"] not in {"A", "B", "C"}:
             continue
         key = (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), entry["class"])
         message = f"SOURCE_TEXT_RATCHET_ASSERTION_CHANGED file={key[0]} flag={key[1]} class={key[2]}"
@@ -413,7 +445,7 @@ def _apply_ratchet_replacements(
             base_count = sum(base[0].get(key, {}).values())
             head_count = sum(head[0].get(key, {}).values())
             required_failure = (
-                f"SOURCE_TEXT_RATCHET_CLASS_C_DECREASE file={key[0]} flag={key[1]} "
+                f"SOURCE_TEXT_RATCHET_CLASS_{key[2]}_DECREASE file={key[0]} flag={key[1]} "
                 f"base={base_count} head={head_count}"
             )
             if tests and required_failure in failures:
@@ -444,6 +476,8 @@ def _apply_ratchet_replacements(
             if tests or retained:
                 failures.remove(required_failure)
             if tests:
+                if behavior_migrated is not None:
+                    behavior_migrated.add(key)
                 print(f"SOURCE_TEXT_RATCHET_BEHAVIOR_MIGRATION_APPROVED file={key[0]} flag={key[1]} "
                       f"base={base_count} head={head_count} tests={','.join(test['test'] for test in tests)}")
             if retained:
@@ -483,7 +517,12 @@ def _apply_harness_replacements(
 ) -> list[str]:
     """Clear exact harness transitions when every changed existing test source has a harness approval."""
     replacements, errors = _load_ratchet_replacements(root, revision)
-    harness_paths = {_ratchet_path(item["file"]) for item in replacements if item["class"] == "HARNESS"}
+    row_paths = {_ratchet_path(row["file"]) for rows in (base_rows, head_rows) for row in rows}
+    harness_paths = {
+        _ratchet_path(item["file"])
+        for item in replacements
+        if item["class"] == "HARNESS" and _ratchet_path(item["file"]) in row_paths
+    }
     existing = subprocess.run(
         ["git", "diff", "--no-renames", "--name-only", "-z", "--diff-filter=a", revision, "--", "*.cs"],
         cwd=root,
@@ -492,10 +531,11 @@ def _apply_harness_replacements(
         text=True,
     ).stdout if harness_paths else ""
     changed_paths = set(existing.split("\0")) - {""}
-    row_paths = {_ratchet_path(row["file"]) for rows in (base_rows, head_rows) for row in rows}
     verified_empty_paths = {
         str(entry["file"]) for entry in replacements
-        if revision and entry["class"] == "HARNESS_BLOB" and entry["file"] in changed_paths
+        if revision and entry["class"] == "HARNESS_BLOB"
+        and entry["file"] in EMPTY_HARNESS_SOURCES
+        and entry["file"] in changed_paths
         and _ratchet_path(entry["file"]) not in row_paths and _matches_empty_harness_blob(root, revision, entry)
     }
     scoped_paths = {
@@ -704,12 +744,15 @@ def _first_missing_live_assertion(
 ) -> str | None:
     """Find a live source assertion in a base file with no current inventory row."""
     base_file_paths: dict[str, str] = {}
+    base_keys_by_file: dict[str, set[tuple[str, str, str]]] = {}
     for row in base_rows:
-        normalized = _ratchet_path(row.get("file", ""))
+        key = _ratchet_key(row)
         original = str(row.get("file", "")).strip().replace("\\", "/")
-        base_file_paths.setdefault(normalized, original)
+        base_file_paths.setdefault(key[0], original)
+        base_keys_by_file.setdefault(key[0], set()).add(key)
     approved_blobs: dict[str, dict[str, object]] | None = None
     harness_approvals: dict[tuple[str, str], dict[str, object]] = {}
+    behavior_keys: set[tuple[str, str, str]] = set()
     for path in sorted(base_file_paths.keys() - head_files):
         original = base_file_paths[path]
         if not _file_has_source_assertion(root / original):
@@ -730,12 +773,54 @@ def _first_missing_live_assertion(
                         for entry in replacements
                         if entry["class"] == "HARNESS"
                     }
+                    behavior_keys = {
+                        (_ratchet_path(entry["file"]), str(entry["validation_flag"]).strip(), str(entry["class"]))
+                        for entry in replacements
+                        if entry["class"] in {"A", "B", "C"} and entry.get("behavior_tests")
+                    }
             entry = approved_blobs.get(original)
+            file_keys = base_keys_by_file.get(path, set())
+            dynamic_ready = (
+                original in EMPTY_HARNESS_SOURCES
+                or (
+                    _DYNAMIC_ZERO_ROW_TEST_PATH.fullmatch(original) is not None
+                    and bool(file_keys)
+                    and all(key[2] in {"A", "B", "C"} and key in behavior_keys for key in file_keys)
+                )
+            )
             if (
                 entry is not None
+                and dynamic_ready
                 and _matches_empty_harness_blob(root, revision, entry)
                 and _has_exact_zero_row_harness_approvals(base_rows, path, harness_approvals)
             ):
                 continue
         return path
     return None
+
+
+def _dynamic_zero_row_failures(
+    root: Path,
+    base_rows: list[dict[str, object]],
+    head_files: set[str],
+    behavior_migrated: set[tuple[str, str, str]],
+) -> list[str]:
+    """Require every base A/B/C class of a dynamic zero-row file to clear via behavior_tests."""
+    base_file_paths: dict[str, str] = {}
+    base_keys_by_file: dict[str, set[tuple[str, str, str]]] = {}
+    for row in base_rows:
+        key = _ratchet_key(row)
+        original = str(row.get("file", "")).strip().replace("\\", "/")
+        base_file_paths.setdefault(key[0], original)
+        base_keys_by_file.setdefault(key[0], set()).add(key)
+    failures: list[str] = []
+    for path in sorted(base_file_paths.keys() - head_files):
+        original = base_file_paths[path]
+        if original in EMPTY_HARNESS_SOURCES or not _file_has_source_assertion(root / original):
+            continue
+        file_keys = base_keys_by_file.get(path, set())
+        if not file_keys or not all(key[2] in {"A", "B", "C"} and key in behavior_migrated for key in file_keys):
+            failures.append(
+                f"SOURCE_TEXT_RATCHET_INVENTORY_INCOMPLETE file={path} dynamic_zero_row_requires_behavior_migration"
+            )
+    return failures
