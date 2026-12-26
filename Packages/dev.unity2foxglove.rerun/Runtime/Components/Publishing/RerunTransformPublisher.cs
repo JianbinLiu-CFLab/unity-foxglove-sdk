@@ -75,13 +75,26 @@ namespace Unity.RerunSDK.Unity
             _lastPoseCount = parts.Count;
 
             // Other data may be placed below these poses before they are encoded, so the outputs have to decide now.
-            var takenBy = row.Session.PromisePoses(parts.Count);
-            foreach (var part in parts) manager.Poses.Add(part.Path, part.Pose, part.To & takenBy);
+            var room = ReserveRoom(row, parts);
             _rows.Run(() =>
             {
-                foreach (var part in parts)
-                    if ((part.To & takenBy) != 0) WritePose(row, part, part.To & takenBy);
+                using (room)
+                    foreach (var part in parts)
+                        if ((part.To & room.Outputs) != 0) WritePose(row, part, room);
             });
+            foreach (var part in parts) manager.Poses.Add(part.Path, part.Pose, part.To & room.Outputs);
+        }
+
+        private static RerunOutputSession.ReservedRows ReserveRoom(RerunRow row, List<PartPose> parts)
+        {
+            int inFile = 0, inViewer = 0, longestPath = 0;
+            foreach (var part in parts)
+            {
+                if ((part.To & RerunOutputs.File) != 0) inFile++;
+                if ((part.To & RerunOutputs.Live) != 0) inViewer++;
+                longestPath = Math.Max(longestPath, part.Path.Length);
+            }
+            return row.Session.Reserve(inFile, inViewer, row.Session.PoseBytes(longestPath, row.Timelines));
         }
 
         private static void AddChildren(List<PartPose> parts, string entityPath, Transform above)
@@ -95,12 +108,13 @@ namespace Unity.RerunSDK.Unity
             }
         }
 
-        private static void WritePose(RerunRow row, PartPose part, RerunOutputs to)
+        private static void WritePose(RerunRow row, PartPose part, RerunOutputSession.ReservedRows room)
         {
             var position = RerunCoordinateConverter.ToRerunPosition(part.Pose.position);
             var rotation = RerunCoordinateConverter.ToRerunRotation(part.Pose.rotation);
             row.Session.WritePose(part.Path, position.x, position.y, position.z,
-                rotation.x, rotation.y, rotation.z, rotation.w, row.Timelines, to: to, isPromised: true);
+                rotation.x, rotation.y, rotation.z, rotation.w, row.Timelines,
+                to: part.To & room.Outputs, room: room);
         }
 
         private readonly struct PartPose

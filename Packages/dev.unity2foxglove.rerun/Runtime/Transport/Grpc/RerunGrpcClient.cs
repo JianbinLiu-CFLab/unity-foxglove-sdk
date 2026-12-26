@@ -92,6 +92,9 @@ namespace Unity.RerunSDK.Transport.Grpc
         private long _sentDataCount;
         private long _queuedDataCount;
         private long _queuedDataBytes;
+        private int _reservedCount;
+        private long _reservedBytes;
+        private bool _tooLargeReported;
         private long _reconnectCount;
         private int _isRunning;
         private int _liveState = (int)RerunLiveState.Disconnected;
@@ -137,9 +140,13 @@ namespace Unity.RerunSDK.Transport.Grpc
                 ? null
                 : expectedServerCertSha256.Trim();
 
-            // TryWrite applies the limits, because promised messages have to fit in any case.
-            _sendQueue = Channel.CreateUnbounded<EncodedRerunMessage>(
-                new UnboundedChannelOptions { SingleWriter = false, SingleReader = true });
+            _sendQueue = Channel.CreateBounded<EncodedRerunMessage>(
+                new BoundedChannelOptions(Math.Max(1, maxQueueMessages))
+                {
+                    FullMode = BoundedChannelFullMode.Wait,
+                    SingleWriter = false,
+                    SingleReader = true
+                });
         }
 
         /// <summary>
@@ -151,12 +158,43 @@ namespace Unity.RerunSDK.Transport.Grpc
                 return false;
 
             lock (_queueGate)
+                return HasRoom(1, estimatedBytes);
+        }
+
+        private bool HasRoom(int count, long bytes)
+            => !_disposed && !_stopRequested && !_terminated
+                && count <= _maxQueueMessages - _queuedDataCount - _reservedCount
+                && bytes <= _maxSingleMessageBytes
+                && bytes <= (_maxQueueBytes - _queuedDataBytes - _reservedBytes) / count;
+
+        /// <summary>Keeps room for messages that are written later. <see cref="Release"/> gives it back.</summary>
+        internal bool TryReserve(int count, long bytes)
+        {
+            lock (_queueGate)
             {
-                if (_disposed || _stopRequested || _terminated || _queuedDataCount >= _maxQueueMessages)
+                if (!HasRoom(count, bytes))
+                {
+                    if (!_tooLargeReported && (count > _maxQueueMessages || bytes > _maxSingleMessageBytes
+                        || bytes > _maxQueueBytes / count))
+                    {
+                        _tooLargeReported = true;
+                        LogWarning($"[RerunGrpcClient] {count} objects that belong together do not fit into the live queue "
+                            + $"({_maxQueueMessages} messages, {_maxQueueBytes} bytes), so the Viewer does not show them.");
+                    }
                     return false;
-                if (estimatedBytes > _maxSingleMessageBytes)
-                    return false;
-                return estimatedBytes <= _maxQueueBytes - _queuedDataBytes;
+                }
+                _reservedCount += count;
+                _reservedBytes += count * bytes;
+                return true;
+            }
+        }
+
+        internal void Release(int count, long bytes)
+        {
+            lock (_queueGate)
+            {
+                _reservedCount -= count;
+                _reservedBytes -= count * bytes;
             }
         }
 
@@ -168,8 +206,7 @@ namespace Unity.RerunSDK.Transport.Grpc
 
         internal void RejectData() => Interlocked.Increment(ref _droppedCount);
 
-        /// <param name="isPromised">This client said yes to the message before, so its limits do not apply.</param>
-        internal bool TryWrite(EncodedRerunMessage message, bool isPromised = false)
+        internal bool TryWrite(EncodedRerunMessage message)
         {
             var liveMessage = message.WithoutRrdPayload();
             var bytes = liveMessage.EstimatedRetainedBytes;
@@ -193,9 +230,7 @@ namespace Unity.RerunSDK.Transport.Grpc
                     return true;
                 }
 
-                var hasRoom = isPromised || _queuedDataCount < _maxQueueMessages
-                    && bytes <= _maxSingleMessageBytes && bytes <= _maxQueueBytes - _queuedDataBytes;
-                if (!hasRoom || !_sendQueue.Writer.TryWrite(liveMessage))
+                if (!HasRoom(1, bytes) || !_sendQueue.Writer.TryWrite(liveMessage))
                 {
                     RejectData();
                     return false;
