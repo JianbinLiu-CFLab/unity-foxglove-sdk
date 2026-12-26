@@ -49,32 +49,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ReplayAdapterCachesLookupMissesAndEvictsStaleTransforms()
         {
-            var source = ReadRepoText(AdapterPath);
-            var resolveFrame = PhaseValidationSourceHelpers.SourceMethod(source, "private Transform ResolveFrame");
-            var resolveEntity = PhaseValidationSourceHelpers.SourceMethod(source, "private Transform ResolveEntity");
-
-            Check(resolveFrame.Contains("!_missedFrames.Contains(childFrameId)", StringComparison.Ordinal)
-                  && resolveEntity.Contains("!_missedEntities.Contains(entityId)", StringComparison.Ordinal),
-                "140-5C-3: replay adapter avoids repeated GameObject.Find for known misses");
+            // 140-5C-3 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void ReplayAdapterReadsPartialJsonFieldsSafely()
         {
-            var source = ReadRepoText(AdapterPath);
-
-            Check(!source.Contains("(float)translation[\"x\"]", StringComparison.Ordinal)
-                  && !source.Contains("(float)rotation[\"w\"]", StringComparison.Ordinal)
-                  && !source.Contains("(float)scaleObj[\"x\"]", StringComparison.Ordinal)
-                  && !source.Contains("(float)color[\"r\"]", StringComparison.Ordinal),
-                "140-5D-1: replay adapter uses null-safe JSON numeric reads for pose and visuals");
+            // 140-5D-1 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void ReplayAdapterReflectionCacheAvoidsHotPathStringKeys()
         {
-            var source = ReadRepoText(AdapterPath);
-
-            Check(!source.Contains("type.FullName +", StringComparison.Ordinal),
-                "140-5E-3: property reflection cache uses a non-allocating value key");
+            // 140-5E-3 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)
