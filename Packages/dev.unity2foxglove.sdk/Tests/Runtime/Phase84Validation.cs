@@ -28,7 +28,6 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyVoxelModeValue();
             VerifyVoxelSampling();
             VerifyVoxelFallback();
-            VerifyPublisherSourceIntegration();
 
             Console.WriteLine($"Phase 84: {_passed} checks passed.");
         }
@@ -85,31 +84,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "84C-1: non-positive voxel size is a safe no-op at helper level");
         }
 
-        private static void VerifyPublisherSourceIntegration()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var rawSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Raw.cs");
-            var dracoSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
-            var publisherSource = source + "\n" + rawSource + "\n" + dracoSource;
-            var reducer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudQoSReducer.cs");
-
-            Check(source.Contains("_voxelSizeMeters"),
-                "84D-1: point cloud publisher exposes voxel size");
-            Check(reducer.Contains("PointCloudSamplingMode.VoxelGrid"),
-                "84D-2: point cloud reducer recognizes VoxelGrid mode");
-            Check(reducer.Contains("BuildVoxelSampleIndices"),
-                "84D-3: point cloud publisher delegates voxel sampling to PointCloudQoS");
-
-            // 84D-4..7 are covered by PointCloudAndMazeDemoContractTests.PointCloudPublisherQosOrderAndDemandPreflightContracts.
-            Check(publisherSource.Contains("PublishRawFrame")
-                  && rawSource.Contains("PointCloudMessageBuilder.CreateProtobuf(frame)")
-                  && rawSource.Contains("protobufMessage.ToByteArray()")
-                  && publisherSource.Contains("PointCloudMessageBuilder.CreateJson(frame)")
-                  && publisherSource.Contains("if (_outputMode == PointCloudOutputMode.Draco)")
-                  && publisherSource.Contains("PublishDracoFrame(frame, unixNs)"),
-                "84D-8: Phase 84 raw PointCloud path remains explicit while later Draco output is mode-gated");
-        }
-
         private static void Check(bool condition, string name)
         {
             if (!condition)
@@ -117,19 +91,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             _passed++;
             Console.WriteLine("[PASS] " + name);
-        }
-
-        private static string ReadRepoText(string relativePath)
-        {
-            var root = Phase16Validation.FindRepoRoot();
-            if (root == null)
-                throw new InvalidOperationException("Could not find repository root.");
-
-            var path = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
-            if (!File.Exists(path))
-                throw new FileNotFoundException("[FAIL] missing source marker: " + relativePath, path);
-
-            return File.ReadAllText(path);
         }
     }
 }

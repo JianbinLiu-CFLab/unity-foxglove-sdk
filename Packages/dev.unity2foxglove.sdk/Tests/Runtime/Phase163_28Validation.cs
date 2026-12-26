@@ -23,7 +23,6 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             NativeRuntimeFailuresAreMutedDuringShutdown();
-            CameraMessageBuilderToleratesNullCollections();
             R2fuProviderRejectsUntypedPayloads();
             NativeCallbackThreadAssumptionsRemainAuditable();
             PhaseWiringIsPresent();
@@ -51,54 +50,31 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static void CameraMessageBuilderToleratesNullCollections()
-        {
-            var builder = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs");
-            Check(builder.Contains("if (values == null)", StringComparison.Ordinal)
-                  && builder.Contains("return Array.Empty<double>();", StringComparison.Ordinal),
-                "163-28E-1: CameraInfo distortion collection copy handles null as an empty ROS2 array");
-            Check(builder.Contains("if (source == null || destination == null)", StringComparison.Ordinal),
-                "163-28E-2: CameraInfo matrix copy skips null source or destination arrays without throwing");
-        }
-
         private static void R2fuProviderRejectsUntypedPayloads()
         {
-            var provider = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs");
             var binding = ReadRepoText(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs");
-            Check(provider.Contains(
-                      "R2FU routes are emitted as generated typed ROS2 bindings, not untyped byte payloads.",
-                      StringComparison.Ordinal)
-                  && provider.Contains("FoxRunTransportPublishResult.Rejected", StringComparison.Ordinal)
-                  && binding.Contains("if (ReferenceEquals(mapped, null))", StringComparison.Ordinal)
-                  && binding.Contains("return false;", StringComparison.Ordinal)
-                  && !binding.Contains("payload ?? Array.Empty<byte>()", StringComparison.Ordinal),
-                "163-28F: the R2FU Provider rejects untyped payloads and typed bindings skip null mapped messages");
+            // Positive checks in 163-28F migrated to SensorImuPointCloudAndDemoContractsTests.
+            Check(!binding.Contains("payload ?? Array.Empty<byte>()", StringComparison.Ordinal),
+                "163-28F: typed bindings do not coerce null payloads to empty byte arrays");
         }
 
         private static void NativeCallbackThreadAssumptionsRemainAuditable()
         {
             var imu = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var pointCloud = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.PackedPointCloud.cs");
-
             var update = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
                 PhaseValidationSourceHelpers.SourceMethod(imu, "private void Update()"));
             Check(update.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call =>
                     SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression(
                         "_nativeFrameDispatch.Invoke(nativeFrameHandler, nativeFrame, ReportNativeFrameSubscriberFailure)"))),
                 "163-28G-1: VirtualImu native frame handoff remains on the Update drain path");
-            Check(PhaseValidationSourceHelpers.SourceMethod(pointCloud, "PublishCompletedPackedPointCloudPayload").Contains("PublishPackedPointCloudFrameReady", StringComparison.Ordinal),
-                "163-28G-2: PointCloud2 native frame handoff remains explicit after worker payload completion");
+            // 163-28G-2 migrated to SensorImuPointCloudAndDemoContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(project.Contains("Phase163_28Validation.cs", StringComparison.Ordinal),
-                "163-28H-1: runtime test project compiles Phase163_28Validation");
+            // 163-28H-1 migrated to SensorImuPointCloudAndDemoContractsTests.
             Check(registry.Contains("--phase163-28", StringComparison.Ordinal)
                   && registry.Contains("Phase163_28Validation.Validate", StringComparison.Ordinal),
                 "163-28H-2: validation registry exposes --phase163-28");

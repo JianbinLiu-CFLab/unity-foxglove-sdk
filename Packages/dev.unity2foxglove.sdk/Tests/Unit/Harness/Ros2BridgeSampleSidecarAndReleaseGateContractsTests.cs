@@ -127,6 +127,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.False(P46BrHasSeq(
                 P46BrLexBashWordsText("ros2 interface package; foxglove_msgs"),
                 "ros2", "interface", "package", "foxglove_msgs"));
+            Assert.True(P46BrHasSeq(
+                P46BrLexBashWordsText("interfaces=\"$(ros2 interface package \\\nfoxglove_msgs)\""),
+                "$(", "ros2", "interface", "package", "foxglove_msgs", ")"));
+            Assert.False(P46BrHasSeq(
+                P46BrLexBashWordsText("interfaces=\"$(ros2 interface package\\\nfoxglove_msgs)\""),
+                "ros2", "interface", "package", "foxglove_msgs"));
+            Assert.False(P46BrHasSeq(
+                P46BrLexBashWordsText("interfaces=\"$(ros2 interface package\\\\\nfoxglove_msgs)\""),
+                "ros2", "interface", "package", "foxglove_msgs"));
             foreach (var schema in requiredRos2Schemas)
                 Assert.True(P46BrHasSeq(bashTokens, schema), schema);
 
@@ -373,9 +382,51 @@ print('OK')
         private static List<string> P46BrLexBashWords(string relativePath)
             => P46BrLexBashWordsText(File.ReadAllText(P46BrResolveFile(relativePath)));
 
+        private static string P46BrStripBashLineContinuations(string text)
+        {
+            var lf = text.Replace("\r\n", "\n");
+            var sb = new StringBuilder(lf.Length);
+            var inSingleQuote = false;
+            var i = 0;
+            while (i < lf.Length)
+            {
+                var ch = lf[i];
+                if (inSingleQuote)
+                {
+                    if (ch == '\'')
+                        inSingleQuote = false;
+                    sb.Append(ch);
+                    i++;
+                    continue;
+                }
+                if (ch == '\'')
+                {
+                    inSingleQuote = true;
+                    sb.Append(ch);
+                    i++;
+                    continue;
+                }
+                if (ch == '\\' && i + 1 < lf.Length)
+                {
+                    if (lf[i + 1] == '\n')
+                    {
+                        i += 2;
+                        continue;
+                    }
+                    sb.Append(ch);
+                    sb.Append(lf[i + 1]);
+                    i += 2;
+                    continue;
+                }
+                sb.Append(ch);
+                i++;
+            }
+            return sb.ToString();
+        }
+
         private static List<string> P46BrLexBashWordsText(string text)
         {
-            var normalized = text.Replace("\r\n", "\n").Replace("\\\n", " ");
+            var normalized = P46BrStripBashLineContinuations(text);
             var tokens = new List<string>();
             foreach (var rawLine in normalized.Split('\n'))
             {
