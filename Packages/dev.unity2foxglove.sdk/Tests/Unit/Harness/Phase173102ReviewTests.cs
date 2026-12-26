@@ -12,15 +12,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void DotnetWorkflowRunsLocalEntrypointValidation()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
 
         [Fact]
         public void MissingMcapReportDoesNotAddASecondaryWorkflowFailure()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
 
         [Fact]
         public void AnalyzerFreshnessUsesGitLongPathsBeforeCheckoutAndValidatesWin64TypesupportIdentity()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
 
         [Fact]
         public void PerformanceThresholdsKeepGen2CollectionsMeaningful()
@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(2000, root.GetProperty("scenarios").GetProperty("LargePayloadFanout").GetProperty("maxGen2Collections").GetInt32());
             Assert.Equal(2000, root.GetProperty("modes").GetProperty("quick").GetProperty("scenarios").GetProperty("LargePayloadFanout").GetProperty("maxGen2Collections").GetInt32());
             Assert.Equal(2000, root.GetProperty("modes").GetProperty("full").GetProperty("scenarios").GetProperty("LargePayloadFanout").GetProperty("maxGen2Collections").GetInt32());
-            new UnitPhase173102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
+            new UnitReview102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
         }
 
     }

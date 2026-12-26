@@ -16,15 +16,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void R2fuProviderKeepsManagerOwnershipInstanceLocal()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void RemoteGatewayManifestDoesNotCommitLocalCargoTargetPath()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void CameraImageAndSampleContractsStayAllocationHonest()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void ReplayTickBudgetTreatsNegativeValuesAsUnlimited()

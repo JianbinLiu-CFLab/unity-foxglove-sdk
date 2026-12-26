@@ -10,7 +10,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void SharedSensorClockGuardsDoubleToUlongOverflow()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void ChangeHelperTreatsNegativeEpsilonAsZero()

@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void RemoteGatewayNoticesCarryPreviewRedistributionBoundary()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         [Fact]
         public void Ros2RuntimePackagesDeclareSiblingConflictMetadata()
@@ -161,7 +161,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(new ushort[] { 1 }, query.ChannelIds);
             Assert.Equal(new[] { "/phase173109/default" }, query.Topics);
 
-            new UnitPhase173102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
+            new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
         }
 
         [Fact]
@@ -182,7 +182,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void LoggerPrefixesAvoidInterpolationSyntax()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         [Fact]
         public void FoxServiceDtoSideRejectsUnknownFutureValues()
@@ -194,15 +194,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void ManagerSecretSourcePriorityIsDocumented()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         [Fact]
         public void TrailerFieldsAndValidationCategoriesStayExplicit()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         [Fact]
         public void NativeBackendPlaceholderIsNotPartialImplementation()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         private static bool HasPhraseOrdinal(string haystack, string needle)
         {

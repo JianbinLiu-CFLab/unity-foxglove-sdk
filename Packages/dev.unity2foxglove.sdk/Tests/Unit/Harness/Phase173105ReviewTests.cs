@@ -43,14 +43,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void Ros2CameraNodeCleanupLogsFailures()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void ChineseSecureWssDocsListTokenLeakSurfaces()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void ReplayObjectAdapterSourceShapeTestsUseSharedSourceHelper()
-            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
     }
 }
