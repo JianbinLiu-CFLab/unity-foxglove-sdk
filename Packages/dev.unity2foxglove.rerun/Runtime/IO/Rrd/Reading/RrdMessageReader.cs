@@ -119,21 +119,47 @@ namespace Unity.RerunSDK.IO.Rrd
             return message;
         }
 
-        /// <summary>Reads only the start of the message, where the writers put the recording.</summary>
+        /// <summary>
+        /// Finds the recording of a chunk without reading its data. Protobuf joins fields that occur more than once, so a
+        /// message with a second recording is read as a whole.
+        /// </summary>
         internal StoreId StoreOfChunk(long offset, long size)
+            => Decode(offset, () => OnlyStoreOfChunk(offset, size)) ?? ReadArrowMessage(offset, size).StoreId;
+
+        private StoreId? OnlyStoreOfChunk(long offset, long size)
         {
-            const int usualSize = 512;
+            // The start of a field has its number and its size or value, at most ten bytes each.
+            const int partSize = 512, longestStart = 20;
             const uint storeTag = ArrowMsg.StoreIdFieldNumber << 3 | (uint)WireFormat.WireType.LengthDelimited;
-            var start = ReadContent(offset, Math.Min(size, usualSize), usualSize);
-            var store = Decode(offset, () =>
+            StoreId? store = null;
+            var part = System.Array.Empty<byte>();
+            var (partStart, partEnd) = (0L, 0L);
+            for (var position = 0L; position < size;)
             {
-                var input = new CodedInputStream(start);
-                if (input.ReadTag() != storeTag) return null;
-                var length = input.ReadLength();
-                var place = (int)input.Position;
-                return length >= 0 && length <= start.Length - place ? StoreId.Parser.ParseFrom(start, place, length) : null;
-            });
-            return store ?? ReadArrowMessage(offset, size).StoreId;
+                if (partEnd < size && position + longestStart > partEnd)
+                {
+                    part = ReadContent(offset + position, Math.Min(size - position, partSize), partSize);
+                    (partStart, partEnd) = (position, position + part.Length);
+                }
+
+                var start = (int)(position - partStart);
+                var input = new CodedInputStream(part, start, part.Length - start);
+                var before = input.Position;
+                var tag = input.ReadTag();
+                var kind = WireFormat.GetTagWireType(tag);
+                if (kind == WireFormat.WireType.StartGroup || kind == WireFormat.WireType.EndGroup) return null;
+                if (kind != WireFormat.WireType.LengthDelimited) input.SkipLastField();
+                var length = kind == WireFormat.WireType.LengthDelimited ? input.ReadLength() : 0;
+                position += input.Position - before;
+                if (length < 0 || length > size - position) return null;
+                if (tag == storeTag)
+                {
+                    if (store != null || position + length > partEnd) return null;
+                    store = StoreId.Parser.ParseFrom(part, (int)(position - partStart), length);
+                }
+                position += length;
+            }
+            return store;
         }
 
         internal RrdChunk DecodeChunk(ArrowMsg message, long offset)

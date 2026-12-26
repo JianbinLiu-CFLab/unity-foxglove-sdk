@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Encoding;
 using Unity.RerunSDK.Unity;
 using UnityEngine;
@@ -63,8 +64,8 @@ namespace Unity.RerunSDK.Unity.Publishers
         private readonly List<float> _radii = new();
         private readonly List<Vector3> _entityPoints = new();
         private bool _hasExternalRanges;
-        private bool _hasPublishedPoints;
-        private bool _hasPublishedOutline;
+        private RerunOutputs _pointsShownBy;
+        private RerunOutputs _outlineShownBy;
         /// <summary>
         /// Stores measured ranges that this component publishes at its own rate until <see cref="ClearRanges"/>. A scan
         /// without ranges removes the last scan from the Viewer.
@@ -112,30 +113,37 @@ namespace Unity.RerunSDK.Unity.Publishers
             BuildWorldPoints();
             var hasPoints = _publishPoints && _worldPoints.Count > 0;
             var hasOutline = _publishLineStrip && _worldPoints.Count > 1;
-            if (!hasPoints && !hasOutline && !_hasPublishedPoints && !_hasPublishedOutline)
+            if (!hasPoints && !hasOutline && (_pointsShownBy | _outlineShownBy) == RerunOutputs.None)
             {
                 DoNotCountThisAttempt();
                 return;
             }
 
-            // What is no longer part of the scan is removed from the Viewer. A row that the output did not take is sent
+            // What is no longer part of the scan is removed from the Viewer. If an output did not take that row, it gets it
             // again at the next tick.
             var outlinePath = entityPath.TrimEnd('/') + "_outline";
+            var running = manager.RunningSession?.RunningOutputs ?? RerunOutputs.None;
             if (hasPoints)
-                manager.LogPoints3D(entityPath, PointsIn(manager, entityPath), _colors, _radii);
-            else if (_hasPublishedPoints)
-                hasPoints = !manager.TryLogPoints3D(entityPath, Array.Empty<Vector3>(), null, null);
+            {
+                foreach (var (to, place) in manager.Poses.PlacesOf(entityPath))
+                    manager.LogPoints3D(entityPath, PointsIn(place), _colors, _radii, isStatic: false, to);
+                _pointsShownBy = RerunOutputs.All;
+            }
+            else if (_pointsShownBy != RerunOutputs.None)
+                _pointsShownBy &= running & ~manager.LogPoints3D(
+                    entityPath, Array.Empty<Vector3>(), null, null, isStatic: false, _pointsShownBy);
             if (hasOutline)
-                manager.LogLineStrips3D(outlinePath, PointsIn(manager, outlinePath), _lineColor);
-            else if (_hasPublishedOutline)
-                hasOutline = !manager.TryLogClear(outlinePath);
-            _hasPublishedPoints = hasPoints;
-            _hasPublishedOutline = hasOutline;
+            {
+                foreach (var (to, place) in manager.Poses.PlacesOf(outlinePath))
+                    manager.LogLineStrips3D(outlinePath, PointsIn(place), _lineColor, isStatic: false, to);
+                _outlineShownBy = RerunOutputs.All;
+            }
+            else if (_outlineShownBy != RerunOutputs.None)
+                _outlineShownBy &= running & ~manager.LogClear(outlinePath, recursive: false, _outlineShownBy);
         }
 
-        private List<Vector3> PointsIn(RerunManager manager, string entityPath)
+        private List<Vector3> PointsIn(Pose place)
         {
-            var place = manager.Poses.PlaceOf(entityPath);
             _entityPoints.Clear();
             foreach (var point in _worldPoints) _entityPoints.Add(RerunPublishedPoses.PointIn(place, point));
             return _entityPoints;

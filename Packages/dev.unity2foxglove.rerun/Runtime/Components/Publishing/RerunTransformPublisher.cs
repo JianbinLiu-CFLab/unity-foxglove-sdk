@@ -57,44 +57,64 @@ namespace Unity.RerunSDK.Unity
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
             var t = PosedObject;
-            var pose = _useLocalTransform
-                ? RerunPublishedPoses.RelativePose(t, t.parent) : manager.Poses.PoseFor(entityPath, t);
+            var poses = _useLocalTransform
+                ? new[] { (To: RerunOutputs.All, Pose: RerunPublishedPoses.RelativePose(t, t.parent)) }
+                : manager.Poses.PosesFor(entityPath, t);
             if (!_includeChildren)
             {
-                manager.LogTransform(entityPath, pose.position, pose.rotation);
+                foreach (var (to, pose) in poses) manager.LogPose(entityPath, pose, to);
                 return;
             }
 
             // Encoding one pose takes a fraction of a millisecond, so a robot with many parts goes to the background.
             if (!manager.TryBeginRow(_rows, out var row))
                 return;
-            var poses = new List<(string Path, Pose Pose)>(_lastPoseCount);
-            AddPoses(poses, entityPath, t, pose);
-            _lastPoseCount = poses.Count;
-            var known = manager.Poses;
-            var recorded = poses.ConvertAll(part => known.Add(part.Path, part.Pose, isWritten: false));
+            var parts = new List<PartPose>(_lastPoseCount);
+            foreach (var (to, pose) in poses) parts.Add(new PartPose(entityPath, pose, to));
+            AddChildren(parts, entityPath, t);
+            _lastPoseCount = parts.Count;
+
+            // Other data may be placed below these poses before they are encoded, so the outputs have to decide now.
+            var takenBy = row.Session.PromisePoses(parts.Count);
+            foreach (var part in parts) manager.Poses.Add(part.Path, part.Pose, part.To & takenBy);
             _rows.Run(() =>
             {
-                for (var i = 0; i < poses.Count; i++) known.Finish(recorded[i], WritePose(row, poses[i].Path, poses[i].Pose));
+                foreach (var part in parts)
+                    if ((part.To & takenBy) != 0) WritePose(row, part, part.To & takenBy);
             });
         }
 
-        private static void AddPoses(
-            List<(string Path, Pose Pose)> poses, string entityPath, Transform part, Pose pose)
+        private static void AddChildren(List<PartPose> parts, string entityPath, Transform above)
         {
-            poses.Add((entityPath, pose));
-            foreach (Transform child in part)
-                if (child.gameObject.activeSelf)
-                    AddPoses(poses, RerunEntityPath.Child(entityPath, child.name), child,
-                        RerunPublishedPoses.RelativePose(child, part));
+            foreach (Transform child in above)
+            {
+                if (!child.gameObject.activeSelf) continue;
+                var path = RerunEntityPath.Child(entityPath, child.name);
+                parts.Add(new PartPose(path, RerunPublishedPoses.RelativePose(child, above), RerunOutputs.All));
+                AddChildren(parts, path, child);
+            }
         }
 
-        private static bool WritePose(RerunRow row, string path, Pose pose)
+        private static void WritePose(RerunRow row, PartPose part, RerunOutputs to)
         {
-            var position = RerunCoordinateConverter.ToRerunPosition(pose.position);
-            var rotation = RerunCoordinateConverter.ToRerunRotation(pose.rotation);
-            return row.Session.WriteTransform3D(path, position.x, position.y, position.z,
-                rotation.x, rotation.y, rotation.z, rotation.w, row.Timelines);
+            var position = RerunCoordinateConverter.ToRerunPosition(part.Pose.position);
+            var rotation = RerunCoordinateConverter.ToRerunRotation(part.Pose.rotation);
+            row.Session.WritePose(part.Path, position.x, position.y, position.z,
+                rotation.x, rotation.y, rotation.z, rotation.w, row.Timelines, to: to, isPromised: true);
+        }
+
+        private readonly struct PartPose
+        {
+            internal PartPose(string path, Pose pose, RerunOutputs to)
+            {
+                Path = path;
+                Pose = pose;
+                To = to;
+            }
+
+            internal string Path { get; }
+            internal Pose Pose { get; }
+            internal RerunOutputs To { get; }
         }
 
         protected override GameObject ResolveDefaultEntityPathGameObject()

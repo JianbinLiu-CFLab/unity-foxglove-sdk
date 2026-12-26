@@ -18,7 +18,7 @@ using UnityEngine;
 
 namespace Unity.RerunSDK.Editor.Tests
 {
-    public class RerunPublishedPlaceTests
+    public partial class RerunPublishedPlaceTests
     {
         private static string PlaceFolder => Path.Combine(Path.GetTempPath(), "unity2rerun-place-tests");
 
@@ -170,10 +170,10 @@ namespace Unity.RerunSDK.Editor.Tests
             {
                 output.SetValue(_placeRecorder, full);
                 parent.PublishOnce();
-                Assert.IsTrue(SpinWait.SpinUntil(() => full.Diagnostics.Dropped == 3, 5000));
+                Assert.AreEqual(3, full.Diagnostics.Dropped);
                 output.SetValue(_placeRecorder, recording);
             }
-            SpinWait.SpinUntil(() => _placeRecorder.Poses.PlaceOf("world/Cart").position == place, 1000);
+            Assert.AreEqual(place, _placeRecorder.Poses.PlacesOf("world/Cart").Single().Place.position);
             PlacePublisher<RerunBoxPublisher>(_sensor).PublishOnce();
             FinishPlaces(out var poses);
 
@@ -223,7 +223,10 @@ namespace Unity.RerunSDK.Editor.Tests
             box.EntityPath = "/world/Cart/Mast/Sensor/";
             box.PublishOnce();
 
-            Assert.IsFalse(FinishPlaces(out _).Any(row => row.HasColumn("Transform3D:translation")));
+            var written = FinishPlaces(out var recorded).Where(row => row.HasColumn("Transform3D:translation"));
+            CollectionAssert.AreEquivalent(new[] { "world/Cart", "world/Cart/Mast", "world/Cart/Mast/Sensor" },
+                written.Select(row => row.Path));
+            RerunRecordedPoses.AssertEndsUpAt(recorded, _sensor);
         }
 
         [Test]
