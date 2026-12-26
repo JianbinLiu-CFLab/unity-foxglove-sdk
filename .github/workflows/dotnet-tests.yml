@@ -467,15 +467,15 @@ jobs:
             "reason": "Reviewed parser maintenance: allowlist 13 Plan 230-P40 zero-row test paths in EMPTY_HARNESS_SOURCES without changing parser inventory rows."
           }
           MIGRATION_APPROVAL
-          elif [ "$trusted_revision" = "810be31e37ce7f432c3dfac1af7bca7dbcd1108d" ] &&
+          elif [ "$trusted_revision" = "b0302d6a56ac68e4548e2af91fa795ebc038a3e2" ] &&
                [ "$actual_migration_checker_sha" != "$trusted_checker_sha" ]; then
             migration_approval_file="$RUNNER_TEMP/source-text-parser-migration-approval.json"
             cat > "$migration_approval_file" <<'MIGRATION_APPROVAL'
           {
-            "base_revision": "810be31e37ce7f432c3dfac1af7bca7dbcd1108d",
+            "base_revision": "b0302d6a56ac68e4548e2af91fa795ebc038a3e2",
             "checker_sha256": "f67e68555fc3edddab98bce4cc2efbeb9431774215e1af0e7d965ddb5a41f609",
-            "base_inventory_sha256": "f79db3d116d6f34fdd658eb2ef71919136d93a269d08d9b45851e04d6e63956a",
-            "current_inventory_sha256": "f79db3d116d6f34fdd658eb2ef71919136d93a269d08d9b45851e04d6e63956a",
+            "base_inventory_sha256": "10302b16014b25491237b3a121bef095ff4d93587c524d4080695a71f91b292b",
+            "current_inventory_sha256": "10302b16014b25491237b3a121bef095ff4d93587c524d4080695a71f91b292b",
             "parser_changes_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "scope": "versioned-parser-maintenance",
             "reason": "Reviewed parser maintenance: allowlist 10 Plan 230-P49 zero-row test paths in EMPTY_HARNESS_SOURCES without changing parser inventory rows."

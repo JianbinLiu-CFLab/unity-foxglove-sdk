@@ -1516,7 +1516,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "b2f0d1c2f4c5cd84b9509a7d2804954a3dcaeb00c85cb20078958eef802c91e7",
-      "head_signature": "cc84b52a66a0764541152cdfc1dd0f1d5283e0531f1326b7fde50595d23a4ba6",
+      "head_signature": "bc25a05a52fd470f60f68a716047d76ad58bd2d4e9219c528a7688b459705281",
       "reason": "Update harness signature for AllowsNull.cs after retiring 8 Class C checks in Plan 230-P49.",
       "replacement": "UnitSourceCompositionAndBoundaryContractsTests"
     },
@@ -4373,7 +4373,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "73518e659e9984c4de8d97236f7adb7ea83d19acef2cd72041d46aafa5cbdfd9",
-      "head_signature": "a05116b52618d27a484151b674688f38570897004141b855a9754beccaae2fe0",
+      "head_signature": "80629eb84e8aad1d16e777ae5e6e19b786642fad9f9d0e47ccd6c0e37e38753f",
       "reason": "Update harness signature for RemoteGatewayPackageShapeTests.cs after retiring 2 Class C checks in Plan 230-P49.",
       "replacement": "UnitSourceCompositionAndBoundaryContractsTests"
     },
@@ -10196,7 +10196,7 @@
       "validation_flag": "<unit>",
       "class": "HARNESS",
       "base_signature": "e6903ef0165d38054d1d1becc058cdec0848838b8da9fcc18838facd60c19cc7",
-      "head_signature": "889c6f12a36bfec04dbcbcb93db3e291c4e7dd0712f35b7debfeae3d4e0aeca6",
+      "head_signature": "41711d6524a5813cdbac2bf884e0fdce4171d85d5943f0f7ccdea001b7c83e18",
       "reason": "Update harness signature for RemoteTimelineOptimizationTests.cs after retiring 3 Class C checks in Plan 230-P49.",
       "replacement": "HarnessToolingEditorAndLongUptimeContractsTests"
     },
@@ -15514,15 +15514,6 @@
       "replacement": "HarnessToolingEditorAndLongUptimeContractsTests"
     },
     {
-      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs",
-      "validation_flag": "MethodBody",
-      "class": "HELPER",
-      "base_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "head_signature": "956e9bf3279bf60fa2316e80d7772e934c0d9a3ac92382053bcbdfe45242402d",
-      "reason": "Update or remove text helper MethodBody in RemoteGatewayPackageShapeTests.cs after migrating Class C checks to UnitSourceCompositionAndBoundaryContractsTests in Plan 230-P49.",
-      "replacement": "UnitSourceCompositionAndBoundaryContractsTests"
-    },
-    {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Manager/ManagerProductionBoundaryRegressionTests.cs",
       "validation_flag": "",
       "class": "HARNESS_BLOB",
@@ -15626,7 +15617,7 @@
       "validation_flag": "TokenizeTypeScript",
       "class": "HELPER",
       "base_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "head_signature": "72ebcd4a8aa16cbbb94701a5e70131b38556041460f64572edd7bbc79ae67ebf",
+      "head_signature": "ea97b94f2c153f0278a203372b227b8e2c14109de3a3b9b5de66d4b137d88f0d",
       "reason": "Add TypeScript lexical tokenizer TokenizeTypeScript in RemoteTimelineOptimizationTests.cs replacing raw FindOrdinal/FindChar scanning in Plan 230-P49.",
       "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
     }
