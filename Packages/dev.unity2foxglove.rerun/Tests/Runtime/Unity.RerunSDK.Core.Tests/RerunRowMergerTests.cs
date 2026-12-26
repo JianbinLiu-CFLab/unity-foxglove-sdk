@@ -82,6 +82,20 @@ public sealed class RerunRowMergerTests
     }
 
     [Fact]
+    public void DifferentTimelineNamesCannotCollide()
+    {
+        RerunRow RowOn(params string[] timelines) => KeepingEncoder.EncodeScalarMessage("rec", "app", "a", 1,
+            timelines.Select(name => new RerunTimelineEntry(name, 1, RerunTimelineKind.Sequence)).ToArray()).Row!;
+        _merger.Add(RowOn("x\ny", "z"), 0);
+        _merger.Add(RowOn("x", "y\nz"), 0);
+        _merger.Add(RowOn("1:x", "z"), 0);
+        _merger.Add(RowOn("x", "1:z"), 0);
+        _merger.WriteAll();
+
+        Assert.Equal(new[] { 1, 1, 1, 1 }, _chunks.Select(rows => rows.Count));
+    }
+
+    [Fact]
     public void RowsAreWrittenAfterTheDelay()
     {
         _merger.Add(ScalarRow("a", 1), nowMilliseconds: 1000);
