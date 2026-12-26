@@ -6966,7 +6966,7 @@
       "validation_flag": "--phase122",
       "class": "A",
       "base_signature": "4e7960129fa26739e7e42bcd8a882133822886c4900cdc6acfbb0a34bd5d5370",
-      "head_signature": "482f565e0d309f2c65a5ac338c8befb134b7d06b31eb085e7b9572b830976af6",
+      "head_signature": "512a7ccbfcd72f9efaf146999b672c3d21f5809106fe6e69b0808594474d3e75",
       "reason": "Update Class A signature for Phase122Validation.cs after removing retired Class C clauses in Plan 230-P47; all 1 Class A checks remain.",
       "replacement": "Retained Class A checks in Phase122Validation.cs and SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests."
     },
@@ -7004,7 +7004,7 @@
       "validation_flag": "--phase122",
       "class": "HARNESS",
       "base_signature": "6f22a9de1ea85f8b216f923f09e2c51a252ed1558916b550526aca7b3a914e6c",
-      "head_signature": "ac8c2042dd1ac3bfc54eb8cd63570ba601ca11dbf5c80f1d54ed8ef187a613bb",
+      "head_signature": "5b127858ba0d51ce87c4628f395f872c99ef31aebaf695b267a326517ebd14ca",
       "reason": "Update harness signature for Phase122Validation.cs after retiring 2 Class C checks in Plan 230-P47.",
       "replacement": "SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests"
     },
