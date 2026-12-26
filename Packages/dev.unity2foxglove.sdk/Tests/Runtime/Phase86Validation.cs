@@ -36,11 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyAssetRegistryPathGuard()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
-            Check(source.Contains("FileSystemPathComparison")
-                  && source.Contains("StartsWith(rootPrefix, comparison)")
-                  && source.Contains("string.Equals(resolved, normalizedRoot, comparison)"),
-                "86I-1: asset registry path traversal guard uses platform-aware comparison");
+            // 86I-1 migrated to ManagerMcapCodecAndBoundaryContractsTests.
         }
 
         private static void Check(bool condition, string name)

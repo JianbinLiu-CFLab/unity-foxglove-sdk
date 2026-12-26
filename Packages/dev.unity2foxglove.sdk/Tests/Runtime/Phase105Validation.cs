@@ -69,8 +69,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(registry.IndexOf("Phase100Validation.Validate", StringComparison.Ordinal)
                   < registry.IndexOf("Phase105Validation.Validate", StringComparison.Ordinal),
                 "105G-2: full runtime validation calls Phase105 after Phase100");
-            Check(project.Contains("Phase105Validation.cs"),
-                "105G-3: Phase105 validation is included in the runtime test project");
+            // 105G-3 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static void Check(bool condition, string message)

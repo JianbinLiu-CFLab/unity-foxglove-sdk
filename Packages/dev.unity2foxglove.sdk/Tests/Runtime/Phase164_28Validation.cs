@@ -201,9 +201,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-28\"", StringComparison.Ordinal), "164-28G-1: validation registry exposes Phase164-28");
-            Check(project.Contains("Phase164_28Validation.cs", StringComparison.Ordinal), "164-28G-2: runtime validation project compiles Phase164-28");
+            // 164-28G-2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static SyntaxNode ParseR2fuSource(string source)

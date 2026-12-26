@@ -292,11 +292,10 @@ namespace Unity.FoxgloveSDK.Tests
             var bridgeManifest = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/package.json");
             Check(!managerSource.Contains("PublishRos2(string topic, string schemaName, IMessage message"),
                 "93I-1: Phase93 does not add IMessage Manager convenience API");
-            Check(!managerServer.Replace("_runtime.EnableMessageEncoding(MsgPackEncoding);", string.Empty).Contains("EnableMessageEncoding")
-                  && !managerServer.Contains("\"cdr\"")
-                  && !managerServer.Contains("Ros2Bridge")
-                  && bridgeCodecs.Contains("runtime.EnableMessageEncoding(MessageEncoding)"),
-                "93I-2: core Manager omits CDR while Bridge enables it explicitly");
+            // Positive EnableMessageEncoding checks in 93I-2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
+            Check(!managerServer.Contains("\"cdr\"")
+                  && !managerServer.Contains("Ros2Bridge"),
+                "93I-2: core Manager omits CDR and Ros2Bridge references");
             Check(bridgeManifest.Contains("CDR codecs")
                   && bridgeManifest.Contains("ROS schema adapters")
                   && FoxgloveRos2MsgSchemaCatalog.SourceFileCount > 0

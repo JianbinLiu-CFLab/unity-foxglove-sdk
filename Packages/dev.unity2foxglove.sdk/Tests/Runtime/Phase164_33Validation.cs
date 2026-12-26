@@ -135,9 +135,8 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyRegistry()
         {
             var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             Check(registry.Contains("\"--phase164-33\"", StringComparison.Ordinal), "164-33E-1: validation registry exposes Phase164-33");
-            Check(project.Contains("Phase164_33Validation.cs", StringComparison.Ordinal), "164-33E-2: runtime validation project compiles Phase164-33");
+            // 164-33E-2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static IDictionary<object, object> RvizGlobalOptions(string yaml)
