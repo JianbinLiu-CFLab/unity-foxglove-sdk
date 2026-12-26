@@ -37,7 +37,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "OnClientMessage"))
                 .ToArray();
             Assert.NotEmpty(dispatchMethods);
-            RoslynNegativeContractAssert.AssertNoTypeReference(dispatchMethods, "EnableFoxRunInbound");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(dispatchMethods, "EnableFoxRunInbound");
             RoslynNegativeContractAssert.AssertNoMemberAccess(dispatchMethods, "EnableFoxRunInbound");
         }
 
@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 handlers,
                 "DefaultSource",
                 node => node is MemberAccessExpressionSyntax m && string.Equals(m.Expression.ToString(), "subscriptionPolicy", StringComparison.Ordinal));
-            RoslynNegativeContractAssert.AssertNoTypeReference(handlers, "_defaultFoxRunSubscriptionSource");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(handlers, "_defaultFoxRunSubscriptionSource");
         }
 
         /// <summary>
@@ -400,14 +400,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var installerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(installerRoots, "RuntimeCompileSymbols");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(installerRoots, "RuntimeCompileSymbols");
 
             var selectionRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
             foreach (var root in selectionRoots)
             {
-                Assert.DoesNotContain(root.DescendantTokens().Where(t => t.IsKind(SyntaxKind.StringLiteralToken)),
-                    t => string.Equals(t.ValueText, "ProjectSettings/Unity2FoxgloveRos2ForUnitySettings.json", StringComparison.Ordinal));
+                Assert.DoesNotContain(
+                    root.DescendantTokens().Where(t =>
+                        t.IsKind(SyntaxKind.StringLiteralToken) || t.IsKind(SyntaxKind.InterpolatedStringTextToken)),
+                    t => t.ValueText.Contains("ProjectSettings/Unity2FoxgloveRos2ForUnitySettings.json", StringComparison.Ordinal));
             }
 
             var readme = MarkdownContractDocument.LoadRepositoryFile("Packages/dev.unity2foxglove.ros2forunity/README.md");

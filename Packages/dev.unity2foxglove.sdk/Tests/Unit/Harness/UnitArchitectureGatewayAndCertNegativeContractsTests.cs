@@ -154,11 +154,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 GatewayRuntimeRoot + "/RemoteGatewayChannelRegistry.cs");
             RoslynNegativeContractAssert.AssertNoTypeReference(registryRoots, "IFoxgloveTransport");
             RoslynNegativeContractAssert.AssertNoInvocation(registryRoots, "WaitAllRequests");
-            RoslynNegativeContractAssert.AssertNoTypeReference(registryRoots, "WaitAllRequests");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(registryRoots, "WaitAllRequests");
 
             var controllerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 GatewayRuntimeRoot + "/FoxgloveRemoteGatewayController.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(controllerRoots, "_deviceToken");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(controllerRoots, "_deviceToken");
             foreach (var root in controllerRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -174,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var capabilityRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 GatewayRuntimeRoot + "/RemoteGatewayCapabilityPolicy.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(capabilityRoots, "FOXGLOVE_GATEWAY_CAPABILITY_CLIENT_PUBLISH");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(capabilityRoots, "FOXGLOVE_GATEWAY_CAPABILITY_CLIENT_PUBLISH");
             U1AgcAssertNoAstPatternMatch(capabilityRoots, "FOXGLOVE_GATEWAY_CAPABILITY_CLIENT_PUBLISH", RegexOptions.None);
         }
 
@@ -456,7 +456,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "assert found_forbid, 'forbidden_full InputSystem_Actions guard not found'\n"
                 + "print('OK')\n";
 
-            var python = OperatingSystem.IsWindows() ? "python" : "python3";
+            var python = U1AgcLocatePythonExecutable();
             var psi = new ProcessStartInfo(python)
             {
                 UseShellExecute = false,
@@ -472,12 +472,59 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             using (var proc = Process.Start(psi))
             {
                 Assert.NotNull(proc);
-                var stdout = proc.StandardOutput.ReadToEnd();
-                var stderr = proc.StandardError.ReadToEnd();
-                Assert.True(proc.WaitForExit(30000), "Python AST probe timed out.");
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                var stderrTask = proc.StandardError.ReadToEndAsync();
+                if (!proc.WaitForExit(30000))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    throw new TimeoutException("Python AST probe timed out after 30000 ms.");
+                }
+                var stdout = stdoutTask.GetAwaiter().GetResult();
+                var stderr = stderrTask.GetAwaiter().GetResult();
                 Assert.True(proc.ExitCode == 0 && string.Equals(stdout.Trim(), "OK", StringComparison.Ordinal),
                     "Python required_full AST check failed: " + stderr);
             }
+        }
+
+        private static string U1AgcLocatePythonExecutable()
+        {
+            var candidates = OperatingSystem.IsWindows()
+                ? new[] { "python", "python3" }
+                : new[] { "python3", "python" };
+            foreach (var candidate in candidates)
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo(candidate)
+                    {
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        CreateNoWindow = true,
+                    };
+                    psi.ArgumentList.Add("--version");
+                    using (var proc = Process.Start(psi))
+                    {
+                        if (proc == null)
+                            continue;
+                        var outTask = proc.StandardOutput.ReadToEndAsync();
+                        var errTask = proc.StandardError.ReadToEndAsync();
+                        if (!proc.WaitForExit(5000))
+                        {
+                            try { proc.Kill(entireProcessTree: true); } catch { }
+                            continue;
+                        }
+                        _ = outTask.GetAwaiter().GetResult();
+                        _ = errTask.GetAwaiter().GetResult();
+                        if (proc.ExitCode == 0)
+                            return candidate;
+                    }
+                }
+                catch
+                {
+                }
+            }
+            throw new InvalidOperationException("Unable to locate Python interpreter for AST probe.");
         }
     }
 }
