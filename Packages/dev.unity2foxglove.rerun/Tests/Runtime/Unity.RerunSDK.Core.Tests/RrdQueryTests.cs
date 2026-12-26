@@ -388,6 +388,37 @@ public class RrdQueryTests
         Assert.Equal(5, Assert.Single(EverythingOf(loader.ReadLatest(5, "frame"))).Time);
     }
 
+    [Fact]
+    public void AMissingColumnIsDamageAlsoBehindAnUnsupportedOne()
+    {
+        var dates = new ListArray.Builder(Date32Type.Default);
+        ((Date32Array.Builder)dates.Append().ValueBuilder).Append(new DateTime(2026, 1, 1));
+        var values = dates.Build();
+        var file = FileOf(ChunkOf("/a", new ulong[] { 1 }, Frames(1), ("X:date", values), ("X:gone", values)));
+        using var loader = LoaderOf(file);
+        var name = "X:gone"u8;
+        for (var place = file.AsSpan().IndexOf(name); place >= 0; place = file.AsSpan().IndexOf(name)) file[place]++;
+
+        Assert.Contains("X:gone", Assert.Throws<InvalidDataException>(() => loader.ReadRange(0, 9, "frame").Next()).Message);
+        Assert.Contains("X:gone", Assert.Throws<InvalidDataException>(
+            () => loader.ReadRange(0, 9, "frame", columns: new[] { "X:date", "X:gone" }).Next()).Message);
+    }
+
+    [Fact]
+    public void ClearsDoNotKeepTheirChunksInMemory()
+    {
+        const int entities = 30;
+        const int numbers = 100_000;
+        using var loader = LoaderOf(FileOf(Enumerable.Range(1, entities).Select(i => ChunkOf($"/e{i}", new[] { (ulong)i }, Frames(1),
+            (ClearColumn, Flags(false)), ("X:x", Numbers(new double[numbers])))).ToArray()));
+        var query = loader.ReadLatest(1, "frame", columns: new[] { "X:x" });
+        var before = GC.GetTotalMemory(forceFullCollection: true);
+        while (!query.Next(new RrdQueryLimits { MaximumResults = 1 }).IsComplete) { }
+
+        Assert.InRange(GC.GetTotalMemory(forceFullCollection: true) - before, long.MinValue, 5L * numbers * sizeof(double));
+        GC.KeepAlive(query);
+    }
+
     /// <summary>Five chunks with about 8000 bytes each. All of them have a row at the end.</summary>
     private static byte[] OverlappingChunks()
         => FileOf(Enumerable.Range(1, 5).Select(i => ChunkOf("/a", new[] { (ulong)i, 100 + (ulong)i }, Frames(i, 99),

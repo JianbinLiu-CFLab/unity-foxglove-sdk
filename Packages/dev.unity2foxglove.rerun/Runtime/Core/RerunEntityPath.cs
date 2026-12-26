@@ -96,7 +96,7 @@ namespace Unity.RerunSDK.Core
             {
                 if (canonical[i] != '/') continue;
                 var backslashes = 0;
-                while (canonical[i - 1 - backslashes] == '\\') backslashes++;
+                while (backslashes < i && canonical[i - 1 - backslashes] == '\\') backslashes++;
                 if (backslashes % 2 == 0) return canonical.Substring(0, i);
             }
             return string.Empty;
@@ -113,17 +113,20 @@ namespace Unity.RerunSDK.Core
             return true;
         }
 
-        /// Reads an escape sequence like the official library, which takes unknown ones as the letter itself.
+        /// Reads an escape sequence like the official library, which takes unknown ones as the letter itself. It writes more
+        /// than four digits for some characters without reading them again, so those count too.
         private static void AppendUnescaped(StringBuilder part, string path, ref int i)
         {
             var c = path[++i];
             var end = c == 'u' && i + 1 < path.Length && path[i + 1] == '{' ? path.IndexOf('}', i) : -1;
             if (c == 'u')
             {
-                if (end - i - 2 is > 0 and <= 4 && ushort.TryParse(path.Substring(i + 2, end - i - 2),
-                    NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var code))
+                var digits = end - i - 2;
+                if (digits is >= 4 and <= 6 && int.TryParse(path.Substring(i + 2, digits),
+                        NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var code)
+                    && code.ToString("X4").Length == digits && code <= 0x10FFFF && code is < 0xD800 or > 0xDFFF)
                 {
-                    part.Append((char)code);
+                    part.Append(char.ConvertFromUtf32(code));
                     i = end;
                 }
                 else part.Append("\\u");

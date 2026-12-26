@@ -278,6 +278,38 @@ namespace Unity.RerunSDK.Editor.Tests
             _tested = UnityEngine.Object.FindObjectOfType<RerunManager>();
         }
 
+        [UnityTest]
+        public IEnumerator ReplayGoesOnWhileTheGameTimeStandsStill()
+        {
+            var manager = CreateFileManager();
+            manager.StartRecording();
+            for (var second = 0; second < 60; second++)
+            {
+                manager.SetTimeTimestampNs("source_time", (1_700_000_000L + second) * 1_000_000_000L);
+                manager.LogTransform("Rerun", Vector3.zero, Quaternion.identity);
+            }
+            manager.StopRecording();
+            var settings = new SerializedObject(manager);
+            settings.FindProperty("_enableReplay").boolValue = true;
+            settings.FindProperty("_replayFilePath").stringValue = manager.ResolvedOutputPath;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            yield return new EnterPlayMode();
+
+            manager = UnityEngine.Object.FindObjectOfType<RerunManager>();
+            for (var limit = DateTime.UtcNow.AddSeconds(20); manager.ReplayTime <= 0 && DateTime.UtcNow < limit;) yield return null;
+            Assert.AreEqual(RerunReplayState.Playing, manager.ReplayState);
+            Time.timeScale = 0;
+            yield return null;
+            yield return null;
+            var stopped = manager.ReplayTime;
+            for (var limit = DateTime.UtcNow.AddSeconds(5); manager.ReplayTime < stopped + 0.05 && DateTime.UtcNow < limit;) yield return null;
+            var gone = manager.ReplayTime - stopped;
+            Time.timeScale = 1;
+            yield return new ExitPlayMode();
+            _tested = UnityEngine.Object.FindObjectOfType<RerunManager>();
+            Assert.GreaterOrEqual(gone, 0.05);
+        }
+
         /// <summary>One point; asking for the count runs an action first.</summary>
         private sealed class RestartingPoints : IReadOnlyList<Vector3>
         {

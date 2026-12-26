@@ -86,7 +86,8 @@ namespace Unity.RerunSDK.Unity
 
         /// <summary>
         /// Stops both outputs and waits at most 3 seconds until the recording file is complete.
-        /// After a timeout the file may be incomplete; <see cref="LastError"/> then says so.
+        /// After a timeout the file may be incomplete; <see cref="LastError"/> then says so. With OpenGL and Metal, this can
+        /// return later if the graphics card is still busy, but the file is complete within the 3 seconds.
         /// </summary>
         public void StopRecording()
         {

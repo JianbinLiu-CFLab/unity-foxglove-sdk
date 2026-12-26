@@ -94,10 +94,16 @@ namespace Unity.RerunSDK.Unity
 
         /// <summary>
         /// Opens <see cref="ReplayFilePath"/> in the background and moves the recorded objects of the scene. Returns false during
-        /// a recording. Problems with the file are reported by <see cref="ReplayState"/> and <see cref="ReplayError"/>.
+        /// a recording and if this component is disabled. Problems with the file are reported by <see cref="ReplayState"/> and
+        /// <see cref="ReplayError"/>.
         /// </summary>
         public bool StartReplay()
         {
+            if (!isActiveAndEnabled)
+            {
+                Debug.LogWarning("[Rerun] Enable the RerunManager before you start a replay.");
+                return false;
+            }
             if (IsRecording)
             {
                 Debug.LogWarning("[Rerun] Stop the recording before you start a replay.");
@@ -144,7 +150,8 @@ namespace Unity.RerunSDK.Unity
         private void LateUpdate()
         {
             // After scripts and animations, so that they do not move the objects away again.
-            AdvanceReplay(Time.deltaTime);
+            // A recording has real time, so Time.timeScale does not matter. A pause of the Editor counts as one frame.
+            AdvanceReplay(Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime));
         }
 
         internal void AdvanceReplay(double seconds)

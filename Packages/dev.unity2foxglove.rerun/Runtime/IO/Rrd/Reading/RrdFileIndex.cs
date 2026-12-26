@@ -47,7 +47,8 @@ namespace Unity.RerunSDK.IO.Rrd
             var start = tail - (long)count * EntrySize;
             if (count > MaximumEntries || start < RrdConstants.StreamHeaderSize) throw new InvalidDataException("The index is damaged.");
 
-            var chunks = new List<(StoreId Store, RrdChunkEntry Chunk)>();
+            var chunks = new List<RrdChunkEntry>();
+            var bytesLeft = file.Options.MaximumUncompressedBytes;
             var end = 0L;
             for (var position = start; position < tail; position += EntrySize)
             {
@@ -64,39 +65,51 @@ namespace Unity.RerunSDK.IO.Rrd
                 var footer = RrdMessageReader.Decode(offset, () => RrdFooter.Parser.ParseFrom(content));
                 foreach (var manifest in footer.Manifests)
                 {
-                    if (manifest.StoreId == null) throw RrdMessageReader.Damaged(offset);
-                    chunks.AddRange(ChunksOf(file, manifest, offset).Select(chunk => (manifest.StoreId, chunk)));
+                    if (manifest.Data == null) throw RrdMessageReader.Damaged(offset);
+                    var bytes = RrdMessageReader.UncompressedSizeOf(
+                        manifest.Data.Payload, manifest.Data.Compression, manifest.Data.UncompressedSize);
+                    if (bytes > (ulong)bytesLeft)
+                        throw new RrdLimitException($"The lists of the index at byte {offset} have more bytes together than the "
+                            + $"limit of {file.Options.MaximumUncompressedBytes}.");
+                    bytesLeft -= (long)bytes;
+                    // Every chunk needs the start of a message before the index.
+                    chunks.AddRange(ChunksOf(file, manifest.Data, offset, offset / RrdConstants.MessageHeaderSize - chunks.Count));
                 }
             }
             // In joined files, the last index only knows the chunks of the last file.
             if (end != start) throw NotWhole();
-            chunks.Sort((one, other) => one.Chunk.Offset.CompareTo(other.Chunk.Offset));
-            CheckGaps(file, chunks.Select(item => item.Chunk), end);
-
-            // Rerun 0.31.4 puts the chunks that follow a blueprint into the list of that blueprint, so the chunks are asked.
-            if (chunks.Any(item => !item.Store.Equals(chunks[0].Store)))
-                chunks = chunks.Select(item => (file.StoreOfChunk(item.Chunk.Offset, item.Chunk.Size), item.Chunk)).ToList();
-
-            var recordings = chunks.Where(item => item.Store.Kind == StoreKind.Recording).ToList();
-            foreach (var other in recordings.Where(item => !item.Store.Equals(recordings[0].Store)))
-                otherRecordings.Add(other.Store.RecordingId);
-            return recordings.Where(item => item.Store.Equals(recordings[0].Store)).Select(item => item.Chunk).ToList();
+            chunks.Sort((one, other) => one.Offset.CompareTo(other.Offset));
+            return ChunksOfFirstRecording(file, chunks, end, otherRecordings);
         }
 
         /// <summary>
-        /// Looks at the messages between the listed chunks, so a chunk that no list names is found without reading the
-        /// whole file.
+        /// Compares the lists with the start of every message, so a chunk that no list names is found without reading the
+        /// whole file. The chunks are asked for their recording: Rerun 0.31.4 puts the chunks that follow a blueprint into
+        /// the list of that blueprint.
         /// </summary>
-        private static void CheckGaps(RrdMessageReader file, IEnumerable<RrdChunkEntry> chunks, long end)
+        private static List<RrdChunkEntry> ChunksOfFirstRecording(
+            RrdMessageReader file, List<RrdChunkEntry> chunks, long end, ICollection<string> otherRecordings)
         {
+            var selected = new List<RrdChunkEntry>();
+            StoreId? recording = null;
             var position = (long)RrdConstants.StreamHeaderSize;
             foreach (var chunk in chunks)
             {
-                if (chunk.Size > end - chunk.Offset) throw RrdMessageReader.Damaged(chunk.Offset);
-                SkipOtherMessages(file, position, chunk.Offset - RrdConstants.MessageHeaderSize);
+                var start = chunk.Offset - RrdConstants.MessageHeaderSize;
+                SkipOtherMessages(file, position, start);
+                var message = file.MessageAt(start);
+                if (message.Kind != RrdConstants.MsgKindArrowMsg || message.Size != chunk.Size || chunk.Size > end - chunk.Offset)
+                    throw RrdMessageReader.Damaged(start);
                 position = chunk.Offset + chunk.Size;
+
+                var store = file.StoreOfChunk(chunk.Offset, chunk.Size);
+                if (store.Kind != StoreKind.Recording) continue;
+                recording ??= store;
+                if (store.Equals(recording)) selected.Add(chunk);
+                else otherRecordings.Add(store.RecordingId);
             }
             SkipOtherMessages(file, position, end);
+            return selected;
         }
 
         private static void SkipOtherMessages(RrdMessageReader file, long position, long end)
@@ -114,10 +127,10 @@ namespace Unity.RerunSDK.IO.Rrd
 
         private static InvalidDataException NotWhole() => new InvalidDataException("The index does not describe the whole file.");
 
-        private static IEnumerable<RrdChunkEntry> ChunksOf(RrdMessageReader file, RrdManifest manifest, long offset)
+        private static IEnumerable<RrdChunkEntry> ChunksOf(RrdMessageReader file, DataframePart list, long offset, long maximumCount)
         {
-            if (manifest.Data == null) throw RrdMessageReader.Damaged(offset);
-            var table = file.ReadTable(manifest.Data.Payload, manifest.Data.Compression, manifest.Data.UncompressedSize, offset, _ => { });
+            var table = file.ReadTable(list.Payload, list.Compression, list.UncompressedSize, offset, _ => { });
+            if (table.RowCount > maximumCount) throw new InvalidDataException("The index lists more chunks than the file can hold.");
             return RrdMessageReader.Decode(offset, () =>
             {
                 var paths = table.Column<StringArray>("chunk_entity_path");

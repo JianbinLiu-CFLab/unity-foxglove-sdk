@@ -20,7 +20,8 @@ namespace Unity.RerunSDK.Unity
     internal sealed class RerunReplayScene : IDisposable
     {
         // Shared, so that two replays at the same time restore the state of the project and not the one of each other.
-        private static int _openScenes;
+        private static readonly List<RerunReplayScene> OpenScenes = new List<RerunReplayScene>();
+        private static List<MovedObject> _allObjects = new List<MovedObject>();
         private static SimulationMode _physicsBefore;
         private static readonly Dictionary<Transform, Place> PlacesBefore = new Dictionary<Transform, Place>();
 
@@ -28,6 +29,7 @@ namespace Unity.RerunSDK.Unity
         private readonly Pose[] _poses;
         private readonly List<MovedObject> _objects;
         private readonly RerunReplayBoxes _boxes;
+        private RrdReplayValues _values;
 
         internal RerunReplayScene(IReadOnlyList<RrdReplayEntity> entities, IEnumerable<RerunReplayTarget> chosenTargets)
         {
@@ -38,17 +40,18 @@ namespace Unity.RerunSDK.Unity
             // Box publishers can be on any object, not only on the one that they show.
             var boxPublishers = UnityEngine.Object.FindObjectsByType<RerunBoxPublisher>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
                 .ToLookup(box => (box.PosedObject, RerunReplayTargets.PathOf(box)));
-            // An object takes its children along, so it moves before them.
             _objects = withPose.Where(entity => targets.ContainsKey(entities[entity].Path))
                 .Select(entity => (Entity: entity, Object: targets[entities[entity].Path]))
                 .Select(pair => (pair.Entity, pair.Object, Box: boxPublishers[(pair.Object, entities[pair.Entity].Path)].FirstOrDefault()))
                 .GroupBy(part => part.Object, part => (part.Entity, part.Box))
-                .Select(parts => new MovedObject(parts.Key, parts.ToList())).OrderBy(moved => moved.Depth).ToList();
+                .Select(parts => new MovedObject(this, parts.Key, parts.ToList())).ToList();
             MissingPaths = withPose.Select(entity => entities[entity].Path).Where(path => !targets.ContainsKey(path)).ToList();
             _boxes = new RerunReplayBoxes(Enumerable.Range(0, entities.Count)
                 .Where(entity => entities[entity].HasBoxes && !targets.ContainsKey(entities[entity].Path)).ToList());
-            if (_openScenes++ == 0) _physicsBefore = Physics.simulationMode;
+            if (OpenScenes.Count == 0) _physicsBefore = Physics.simulationMode;
             Physics.simulationMode = SimulationMode.Script;
+            OpenScenes.Add(this);
+            SortObjects();
         }
 
         internal int ObjectCount => _objects.Count;
@@ -56,8 +59,12 @@ namespace Unity.RerunSDK.Unity
         /// <summary>Entities with a pose, but without an object in the scene.</summary>
         internal IReadOnlyList<string> MissingPaths { get; }
 
+        /// <summary>
+        /// Moves the objects of all replays again, because a parent of another replay takes the objects of this one along.
+        /// </summary>
         internal void Show(RrdReplayValues values)
         {
+            _values = values;
             // Like in the Viewer, the pose of an entity is relative to the entity above.
             for (var i = 0; i < _poses.Length; i++)
             {
@@ -65,7 +72,7 @@ namespace Unity.RerunSDK.Unity
                 var parent = _entities[i].Parent;
                 if (parent >= 0) _poses[i] = _poses[i].GetTransformedBy(_poses[parent]);
             }
-            foreach (var moved in _objects) moved.Show(values, _poses);
+            foreach (var moved in _allObjects) moved.Show();
             _boxes.Show(values, _poses);
         }
 
@@ -73,8 +80,14 @@ namespace Unity.RerunSDK.Unity
         {
             foreach (var moved in _objects) moved.Release();
             _boxes.Dispose();
-            if (--_openScenes == 0) Physics.simulationMode = _physicsBefore;
+            OpenScenes.Remove(this);
+            SortObjects();
+            if (OpenScenes.Count == 0) Physics.simulationMode = _physicsBefore;
         }
+
+        /// <summary>An object takes its children along, so it moves before them.</summary>
+        private static void SortObjects()
+            => _allObjects = OpenScenes.SelectMany(scene => scene._objects).OrderBy(moved => moved.Depth).ToList();
 
         private static Pose PoseIn(RrdReplayValues values, int entity)
         {
@@ -112,12 +125,14 @@ namespace Unity.RerunSDK.Unity
         /// <summary>An object with all entities that it shows. Several entities can have the same object.</summary>
         private sealed class MovedObject
         {
+            private readonly RerunReplayScene _scene;
             private readonly Transform _object;
             private readonly List<(int Entity, RerunBoxPublisher Box)> _parts;
             private readonly Place _before;
 
-            internal MovedObject(Transform target, List<(int Entity, RerunBoxPublisher Box)> parts)
+            internal MovedObject(RerunReplayScene scene, Transform target, List<(int Entity, RerunBoxPublisher Box)> parts)
             {
+                _scene = scene;
                 _object = target;
                 _parts = parts;
                 if (!PlacesBefore.TryGetValue(target, out _before)) PlacesBefore.Add(target, _before = new Place(target));
@@ -127,14 +142,22 @@ namespace Unity.RerunSDK.Unity
 
             internal int Depth { get; }
 
-            internal void Show(RrdReplayValues values, Pose[] poses)
+            internal void Show()
             {
                 // The object can be destroyed at any time.
-                if (_object == null) return;
+                var values = _scene._values;
+                if (_object == null || values == null) return;
                 _before.PutBack(_object);
+                // Publishers of one object can have different rates, so the newest pose counts.
+                RrdRowAge? newest = null;
+                var pose = default(Pose);
                 foreach (var (entity, _) in _parts)
-                    if (values.NumbersOf(entity, RrdReplayColumn.Translation).Length > 0 || values.NumbersOf(entity, RrdReplayColumn.Rotation).Length > 0)
-                        _object.SetPositionAndRotation(poses[entity].position, poses[entity].rotation);
+                {
+                    if (!(values.PoseAgeOf(entity) is RrdRowAge age) || (newest != null && age.CompareTo(newest.Value) <= 0)) continue;
+                    newest = age;
+                    pose = _scene._poses[entity];
+                }
+                if (newest != null) _object.SetPositionAndRotation(pose.position, pose.rotation);
                 // Below a stretched object, the size depends on the rotation.
                 foreach (var (entity, box) in _parts)
                     if (box != null) ShowSize(box, values.NumbersOf(entity, RrdReplayColumn.BoxHalfSizes));
