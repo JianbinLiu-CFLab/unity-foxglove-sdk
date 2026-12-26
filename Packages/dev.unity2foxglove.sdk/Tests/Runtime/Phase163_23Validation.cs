@@ -35,13 +35,11 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var golden = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/FoxRunGenerationModelFixture_FoxRun.golden.cs");
 
-            Check(golden.Contains(
-                      "__foxRunCapture_3_0.Value.ToString(global::System.Globalization.CultureInfo.InvariantCulture)",
-                      StringComparison.Ordinal)
-                  && !golden.Contains(
+            // Positive check in 163-23A-3 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
+            Check(!golden.Contains(
                       "__AppendFoxRunJsonString(__json, __foxRunCapture_3_0 == null ? null : __foxRunCapture_3_0.ToString())",
                       StringComparison.Ordinal),
-                "163-23A-3: FoxRun golden baseline records nullable integer as JSON number");
+                "163-23A-3: FoxRun golden baseline avoids quoting nullable integers as JSON strings");
         }
 
         private static void ConditionDiagnosticsUseStableIds()
@@ -65,10 +63,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(invalidOnlyIf.Any(diagnostic => diagnostic.Id == "FOXRUN015" && diagnostic.MemberName == "_speed"),
                 "163-23B-1: invalid OnlyIf condition names use FOXRUN015");
-            // 163-23B-2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
-            Check(validator.Contains("FoxRun OnlyIf condition member name is invalid or missing.", StringComparison.Ordinal)
-                  && validator.Contains("FoxRun OnlyIf must name a bool field, bool property, or zero-argument bool method.", StringComparison.Ordinal),
-                "163-23B-3: shared validator distinguishes missing and non-bool OnlyIf members");
+            // 163-23B-2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests; 163-23B-3 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
         }
 
         private static void DescriptorCarrierChunksLargeJson()
@@ -104,11 +99,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var csproj = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 163-23G-1 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
 
-            Check(csproj.Contains("Phase163_23Validation.cs", StringComparison.Ordinal),
-                "163-23G-1: runtime test project compiles Phase163_23Validation");
             Check(registry.Contains("\"--phase163-23\"", StringComparison.Ordinal)
                   && registry.Contains("Phase163_23Validation.Validate", StringComparison.Ordinal)
                   && PhaseValidationRegistry.DefaultValidations(false)

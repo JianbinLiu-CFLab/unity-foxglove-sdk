@@ -237,31 +237,19 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceWiring()
         {
-            var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
-            var bridgeCodecs = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs");
-            var generator = ReadRepoText("Scripts/schema/generate_ros2_cdr_serializers.py");
 
-            Check(validationRegistry.Contains("--phase125", StringComparison.Ordinal)
-                  && validationRegistry.Contains("Phase125Validation.Validate", StringComparison.Ordinal)
-                  && project.Contains("Phase125Validation.cs", StringComparison.Ordinal),
-                "125-H1: PhaseValidationRegistry and test project wire --phase125");
+            // 125-H1 (registry + project wiring), Ros2BridgeMcapCodecs comment (125-H2), generator checks (125-H3), and BinaryPrimitives (125-H4) migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
             var factoryOrder = Ros2BridgeMcapCodecs.CreateFactories();
             Check(factoryOrder.Count == 2
                   && factoryOrder[0] is McapRos2CdrTypedDecoderFactory
                   && factoryOrder[1] is McapRos2CdrDiagnosticDecoderFactory
-                  && bridgeCodecs.Contains("The SDK never discovers these factories through reflection.", StringComparison.Ordinal)
                   && !registry.Contains("Ros2", StringComparison.Ordinal),
                 "125-H2: the Bridge supplies the typed ROS2 CDR factory before diagnostic fallback, and the core registry stays ROS-free");
-            Check(generator.Contains("generate_deserializers", StringComparison.Ordinal)
-                  && generator.Contains("generate_deserializer_registry", StringComparison.Ordinal),
-                "125-H3: generator owns deserializer source and registry output");
 
             var cdrReader = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrReader.cs");
             Check(!cdrReader.Contains("CopyEndianBytes", StringComparison.Ordinal)
-                  && !cdrReader.Contains("CopyReversedBytes", StringComparison.Ordinal)
-                  && cdrReader.Contains("BinaryPrimitives.ReadInt64LittleEndian", StringComparison.Ordinal),
+                  && !cdrReader.Contains("CopyReversedBytes", StringComparison.Ordinal),
                 "125-H4: CDR primitive reads avoid per-field endian byte-array allocations");
         }
 

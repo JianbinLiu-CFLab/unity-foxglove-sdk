@@ -56,9 +56,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && options.ValidateCrcs,
                 "123-A1: McapReadOptions defaults preserve existing product behavior");
 
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReadOptions.cs");
-            foreach (var required in new[] { "McapReadOrder", "FileOrder", "LogTimeDescending", "UseOfficialEndTimeSemantics", "AllowLinearFallback", "ValidateCrcs" })
-                Check(source.Contains(required, StringComparison.Ordinal), "123-A2: read option source exposes " + required);
+            // 123-A2 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 
         private static void VerifyStreamingReader()
@@ -251,19 +249,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyConformanceWiring()
         {
-            var reader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/McapConformanceReader.cs");
-            var indexed = ReadRepoText("Scripts/mcap/conformance/csharp-runners/CsharpIndexedReaderTestRunner.ts");
-            var productIndexedReader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapIndexedReader.cs");
-            Check(reader.Contains("McapStreamingReader", StringComparison.Ordinal)
-                  && reader.Contains("NonSeekableReadStream", StringComparison.Ordinal)
-                  && reader.Contains("AllowLinearFallback = false", StringComparison.Ordinal),
-                "123-G1: conformance reader exercises streaming and strict indexed paths");
-            Check(indexed.Contains("TestFeatures.UseChunkIndex", StringComparison.Ordinal)
-                  && indexed.Contains("TestFeatures.UseMessageIndex", StringComparison.Ordinal)
-                  && indexed.Contains("TestFeatures.UseRepeatedChannelInfos", StringComparison.Ordinal),
-                "123-G2: C# indexed conformance runner only advertises strict indexed variants");
-            Check(productIndexedReader.Contains("new McapStreamingReader", StringComparison.Ordinal),
-                "123-G3: product indexed fallback delegates to streaming reader path");
+            // 123-G1..G3 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 
         private static byte[] CreateTimedSample(McapWriterOptions options, Action<McapRecorder> extra = null)

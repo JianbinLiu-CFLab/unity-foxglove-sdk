@@ -78,25 +78,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CursorPreflightRunsBeforeBearerAuthorization()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var handle = PhaseValidationSourceHelpers.SourceMethod(
-                source,
-                "private void Handle(WorkerGeneration generation, HttpListenerContext context)");
-            var optionsIndex = handle.IndexOf("HttpMethod, \"OPTIONS\"", StringComparison.Ordinal);
-            var authIndex = handle.IndexOf("IsAuthorized(context.Request, options)", StringComparison.Ordinal);
-
-            Check(optionsIndex >= 0
-                  && authIndex >= 0
-                  && optionsIndex < authIndex,
-                "163-8D: cursor endpoint answers CORS preflight before bearer authorization");
+            // 163-8D migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static void ReplayControllerFireForTestsAcceptsReplaySessionId()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayController.cs");
-            Check(source.Contains("internal void FireForTests(string topic, byte[] data, ulong replaySessionId)", StringComparison.Ordinal)
-                  && source.Contains("replaySessionId: replaySessionId", StringComparison.Ordinal),
-                "163-8F: replay test hook can target an active replay session");
+            // 163-8F migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
         }
 
         private static void ReplayAdapterDoesNotPermanentlyOverrideFallbackParseFailures()
@@ -111,11 +98,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
             var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Snapshot");
-            Check(source.Contains("private readonly Dictionary<ushort, SnapshotCandidate> _snapshotLatestByChannel = new();", StringComparison.Ordinal)
-                  && snapshot.Contains("var latestByChannel = _snapshotLatestByChannel;", StringComparison.Ordinal)
-                  && snapshot.Contains("latestByChannel.Clear();", StringComparison.Ordinal)
-                  && !snapshot.Contains("new Dictionary<ushort, McapMessage>()", StringComparison.Ordinal),
-                "163-8H: paused-seek snapshot reuses its latest-by-channel dictionary");
+            // Positive snapshot reuse checks in 163-8H migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
+            Check(!snapshot.Contains("new Dictionary<ushort, McapMessage>()", StringComparison.Ordinal),
+                "163-8H: paused-seek snapshot avoids allocating a fresh Dictionary<ushort, McapMessage>");
         }
 
         private static void PhaseRegistryWiresPhase163_8()
