@@ -700,7 +700,7 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                     self.assertNotIn("SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED", text)
 
     def test_git_rename_cannot_bypass_retirement_gate(self):
-        """Reject moving or renaming a runtime validation out of scope or unregistering it via Git rename."""
+        """Reject every unapproved runtime rename/move and accept only exact trusted-base RENAME approvals."""
         from Scripts.validation.source_text_inventory import inventory
         from Scripts.validation.source_text_inventory_ratchet_helpers import (
             _ratchet_assertion_semantics, _ratchet_change_tokens, _ratchet_key_signature,
@@ -708,58 +708,61 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
         )
 
         cases = (
-            "move_to_docs_drop_reg_zero_row",
-            "rename_in_runtime_drop_reg_zero_row",
-            "move_approved_class_a_tamper_reg",
-            "rename_ci_to_local",
-            "rename_include_in_default_false",
-            "rename_swap_delegate_method",
-            "rename_compile_condition_false",
-            "valid_preserving_rename",
+            "move_to_docs_drop_reg_zero_row", "rename_in_runtime_drop_reg_zero_row", "move_approved_class_a_tamper_reg",
+            "unapproved_top_level_rename", "unapproved_decomposed_rename", "approved_rename_registry_drift",
+            "approved_rename_project_drift", "approved_rename_blob_drift", "approved_top_level_rename",
+            "approved_decomposed_rename",
         )
         for case in cases:
             with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
                 root = self._git_fixture(directory)
                 runtime = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime"
-                target_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/DirectReaderValidation.cs"
-                if case == "move_approved_class_a_tamper_reg":
-                    source_text = (
-                        "public static class DirectReaderValidation {\n"
-                        "    public static void Validate() {\n"
-                        '        var src = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
-                        '        Check(!src.Contains("Forbidden"));\n'
-                        "    }\n}\n"
-                    )
-                else:
-                    source_text = (
-                        "public static class DirectReaderValidation {\n"
-                        "    public static void Validate() {\n"
-                        "        Check(2 + 2 == 4);\n"
-                        "    }\n}\n"
-                    )
+                is_decomposed = "decomposed" in case
+                target_path = (
+                    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/DirectReaderValidation/Validate.cs"
+                    if is_decomposed else "Packages/dev.unity2foxglove.sdk/Tests/Runtime/DirectReaderValidation.cs"
+                )
+                new_path = (
+                    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/DirectReaderValidation/RunBehavior.cs"
+                    if is_decomposed else "Packages/dev.unity2foxglove.sdk/Tests/Runtime/DirectReaderRenamed.cs"
+                )
+                (root / target_path).parent.mkdir(parents=True, exist_ok=True)
+                source_text = (
+                    'public static class DirectReaderValidation { public static void Validate() { var src = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs"); Check(!src.Contains("Forbidden")); } }\n'
+                    if case == "move_approved_class_a_tamper_reg"
+                    else "public static partial class DirectReaderValidation { public static void Validate() { Check(2 + 2 == 4); } }\n"
+                )
                 (root / target_path).write_text(source_text, encoding="utf-8")
                 registry = runtime / "PhaseValidationRegistry.cs"
                 survivor = '    Ci("--phase-fixture", "fixture", FixtureValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
                 target_entry = '    Ci("--phase-direct", "direct", DirectReaderValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
-                registry.write_text(survivor + target_entry, encoding="utf-8")
+                base_reg_text = survivor + target_entry
+                registry.write_text(base_reg_text, encoding="utf-8")
                 project = runtime / "FoxgloveSdk.Tests.csproj"
                 keep_compile = '    <Compile Include="OtherValidation.cs" />\n'
-                target_compile = '    <Compile Include="DirectReaderValidation.cs" />\n'
-                project.write_text(
-                    "<Project><ItemGroup>\n" + keep_compile + target_compile + "</ItemGroup></Project>\n",
-                    encoding="utf-8",
-                )
+                base_compile = '    <Compile Include="Decomposed/**/*.cs" />\n' if is_decomposed else '    <Compile Include="DirectReaderValidation.cs" />\n'
+                base_proj_text = f"<Project><ItemGroup>\n{keep_compile}{base_compile}</ItemGroup></Project>\n"
+                project.write_text(base_proj_text, encoding="utf-8")
                 test_file = "Packages/fixture/Tests/Unit/DirectReplacementTests.cs"
                 test_source = "public sealed class DirectReplacementTests {}\n"
                 (root / test_file).parent.mkdir(parents=True, exist_ok=True)
                 (root / test_file).write_text(test_source, encoding="utf-8")
                 test_sha = hashlib.sha256(test_source.encode()).hexdigest()
 
-                base_rows = inventory(root)
+                def sha256_lf(text: str) -> str:
+                    """Return LF-normalized SHA-256 hex digest for fixture text."""
+                    return hashlib.sha256(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()
+
+                def git_blob_bytes(text: str) -> str:
+                    """Return the Git blob SHA-1 for text content."""
+                    return subprocess.check_output(["git", "-C", str(root), "hash-object", "--stdin"], input=text.encode("utf-8")).decode("ascii").strip()
+
+                head_reg_text = base_reg_text
+                head_proj_text = base_proj_text if is_decomposed else f'<Project><ItemGroup>\n{keep_compile}    <Compile Include="DirectReaderRenamed.cs" />\n</ItemGroup></Project>\n'
                 entries = []
                 if case == "move_approved_class_a_tamper_reg":
-                    tokens = _ratchet_change_tokens(base_rows)
-                    semantics = _ratchet_assertion_semantics(base_rows)
+                    base_rows = inventory(root)
+                    tokens, semantics = _ratchet_change_tokens(base_rows), _ratchet_assertion_semantics(base_rows)
                     key_a = (target_path.lower(), "--phase-direct", "A")
                     entries.append({
                         "file": target_path, "validation_flag": "--phase-direct", "class": "A",
@@ -767,8 +770,17 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                         "head_signature": _ratchet_key_signature(None, None),
                         "reason": "Replace Class A check with Roslyn negative contract test.",
                         "replacement": "DirectReplacementTests",
-                        "behavior_tests": [{"file": test_file, "test": "DirectReplacementTests.CheckA",
-                                            "lane": "sdk-xunit", "sha256": test_sha}],
+                        "behavior_tests": [{"file": test_file, "test": "DirectReplacementTests.CheckA", "lane": "sdk-xunit", "sha256": test_sha}],
+                    })
+                elif case.startswith("approved_"):
+                    entries.append({
+                        "file": target_path, "validation_flag": "--phase-direct", "class": "RENAME",
+                        "base_signature": git_blob_bytes(source_text), "head_signature": git_blob_bytes(source_text),
+                        "reason": "Explicit reviewed rename of zero-row runtime validation file.", "replacement": new_path,
+                        "rename_evidence": {
+                            "registry_before_sha256": sha256_lf(base_reg_text), "registry_after_sha256": sha256_lf(head_reg_text),
+                            "project_before_sha256": sha256_lf(base_proj_text), "project_after_sha256": sha256_lf(head_proj_text),
+                        },
                     })
                 (root / RATCHET_REPLACEMENTS_PATH).write_text(json.dumps({
                     "replacements": entries,
@@ -777,42 +789,35 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
                 subprocess.run(["git", "-C", str(root), "commit", "-qm", "seed-rename-case"], check=True)
 
-                if case == "move_to_docs_drop_reg_zero_row":
+                if case in {"move_to_docs_drop_reg_zero_row", "move_approved_class_a_tamper_reg"}:
                     dest = root / "Docs/Archive/DirectReaderValidation.cs"
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_text(source_text, encoding="utf-8")
                     (root / target_path).unlink()
-                    registry.write_text(survivor, encoding="utf-8")
+                    registry.write_text(
+                        survivor.replace('"fixture"', '"tampered"') if case == "move_approved_class_a_tamper_reg" else survivor,
+                        encoding="utf-8",
+                    )
                     project.write_text(f"<Project><ItemGroup>\n{keep_compile}</ItemGroup></Project>\n", encoding="utf-8")
                 elif case == "rename_in_runtime_drop_reg_zero_row":
-                    (runtime / "DirectReaderRenamed.cs").write_text(source_text, encoding="utf-8")
+                    (root / new_path).write_text(source_text, encoding="utf-8")
                     (root / target_path).unlink()
                     registry.write_text(survivor, encoding="utf-8")
                     project.write_text(f"<Project><ItemGroup>\n{keep_compile}</ItemGroup></Project>\n", encoding="utf-8")
-                elif case == "move_approved_class_a_tamper_reg":
-                    dest = root / "Docs/Archive/DirectReaderValidation.cs"
-                    dest.parent.mkdir(parents=True, exist_ok=True)
-                    dest.write_text(source_text, encoding="utf-8")
-                    (root / target_path).unlink()
-                    registry.write_text(survivor.replace('"fixture"', '"tampered"'), encoding="utf-8")
-                    project.write_text(f"<Project><ItemGroup>\n{keep_compile}</ItemGroup></Project>\n", encoding="utf-8")
                 else:
-                    renamed_src = source_text
-                    reg_text = survivor + target_entry
-                    renamed_compile = '    <Compile Include="DirectReaderRenamed.cs" />\n'
-                    if case == "rename_ci_to_local":
-                        reg_text = survivor + target_entry.replace('Ci("--phase-direct"', 'Local("--phase-direct"')
-                    elif case == "rename_include_in_default_false":
-                        reg_text = survivor + target_entry.replace("evidence: ValidationEvidence.Behavior", "includeInDefault: false, evidence: ValidationEvidence.Behavior")
-                    elif case == "rename_swap_delegate_method":
-                        renamed_src = source_text.replace("Check(2 + 2 == 4);", "Check(2 + 2 == 4); }\n    public static void NoOp() {")
-                        reg_text = survivor + target_entry.replace("DirectReaderValidation.Validate", "DirectReaderValidation.NoOp")
-                    elif case == "rename_compile_condition_false":
-                        renamed_compile = '    <Compile Include="DirectReaderRenamed.cs" Condition="false" />\n'
-                    (runtime / "DirectReaderRenamed.cs").write_text(renamed_src, encoding="utf-8")
+                    actual_src = source_text + "// drift\n" if case == "approved_rename_blob_drift" else source_text
+                    actual_reg = (
+                        head_reg_text.replace('Ci("--phase-direct"', 'Local("--phase-direct"')
+                        if case == "approved_rename_registry_drift" else head_reg_text
+                    )
+                    actual_proj = (
+                        head_proj_text.replace('DirectReaderRenamed.cs"', 'DirectReaderRenamed.cs" Condition="false"')
+                        if case == "approved_rename_project_drift" else head_proj_text
+                    )
+                    (root / new_path).write_text(actual_src, encoding="utf-8")
                     (root / target_path).unlink()
-                    registry.write_text(reg_text, encoding="utf-8")
-                    project.write_text(f"<Project><ItemGroup>\n{keep_compile}{renamed_compile}</ItemGroup></Project>\n", encoding="utf-8")
+                    registry.write_text(actual_reg, encoding="utf-8")
+                    project.write_text(actual_proj, encoding="utf-8")
 
                 subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
                 subprocess.run(["git", "-C", str(root), "commit", "-qm", "apply-rename-case"], check=True)
@@ -820,8 +825,9 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 with contextlib.redirect_stdout(output):
                     code = main(["--root", str(root), "--base-ref", "HEAD^", "--output", str(root / "inventory")])
                 text = output.getvalue()
-                if case == "valid_preserving_rename":
+                if case in {"approved_top_level_rename", "approved_decomposed_rename"}:
                     self.assertEqual(0, code, text)
+                    self.assertIn("SOURCE_TEXT_RATCHET_RENAME_VERIFIED", text)
                 else:
                     self.assertEqual(1, code, text)
                     self.assertIn("SOURCE_TEXT_RATCHET_RETIREMENT_INVALID", text)

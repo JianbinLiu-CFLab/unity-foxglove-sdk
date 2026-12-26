@@ -176,7 +176,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
     }
 
     /// <summary>
-    /// Zero-dependency YAML parser tailored for GitHub Actions workflows and Unity YAML assets.
+    /// Fail-closed YAML parser for the repository subset used by GitHub Actions workflows and Unity
+    /// multi-document YAML assets (block mappings/sequences, single-line flow mappings/sequences,
+    /// block scalars <c>|</c>/<c>&gt;</c> with chomping/indent indicators, and Unity <c>--- !u!</c> headers).
+    /// Explicitly rejects unsupported YAML features (anchors/aliases, merge keys <c>&lt;&lt;</c>,
+    /// explicit complex keys <c>?</c>, multi-line or unclosed flow collections, and malformed entries)
+    /// with <see cref="FormatException"/> instead of returning partial results.
     /// </summary>
     internal static class StructuredYamlContract
     {
@@ -194,7 +199,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 foreach (var entry in jobsMap.Entries)
                 {
                     if (!(entry.Value is StructuredYamlMapping jobNode))
-                        continue;
+                        throw new FormatException("GitHub workflow job '" + entry.Key + "' must be a YAML mapping.");
                     var steps = new List<GitHubWorkflowStep>();
                     var stepsSeq = jobNode.GetSequence("steps");
                     if (stepsSeq != null)
@@ -202,7 +207,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                         foreach (var item in stepsSeq.Items)
                         {
                             if (!(item is StructuredYamlMapping stepMap))
-                                continue;
+                                throw new FormatException("GitHub workflow step in job '" + entry.Key + "' must be a YAML mapping.");
                             steps.Add(new GitHubWorkflowStep(
                                 stepMap.GetScalar("id") ?? string.Empty,
                                 stepMap.GetScalar("name") ?? string.Empty,
@@ -369,8 +374,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 if (trimmed.StartsWith("- ", StringComparison.Ordinal) || string.Equals(trimmed, "-", StringComparison.Ordinal))
                     break;
 
+                if (trimmed.StartsWith("? ", StringComparison.Ordinal) || string.Equals(trimmed, "?", StringComparison.Ordinal))
+                    throw new FormatException("Unsupported YAML explicit complex key: '" + trimmed + "'.");
+
                 if (!TrySplitMappingKeyValue(trimmed, out var key, out var valuePart))
                     throw new FormatException("Malformed YAML mapping line: '" + trimmed + "'.");
+                if (string.Equals(key, "<<", StringComparison.Ordinal))
+                    throw new FormatException("Unsupported YAML merge key '<<' is outside the supported YAML subset.");
 
                 index++;
                 var effectiveValue = StripUnquotedInlineComment(valuePart).Trim();
@@ -453,6 +463,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 
                 if (TrySplitMappingKeyValue(afterDash, out var firstKey, out var firstValue))
                 {
+                    if (string.Equals(firstKey, "<<", StringComparison.Ordinal))
+                        throw new FormatException("Unsupported YAML merge key '<<' is outside the supported YAML subset.");
                     var mapEntries = new List<KeyValuePair<string, StructuredYamlNode>>();
                     var effectiveFirstValue = StripUnquotedInlineComment(firstValue).Trim();
                     StructuredYamlNode firstNode;
@@ -498,10 +510,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         private static StructuredYamlNode ParseInlineValue(string rawValue)
         {
             var cleaned = StripUnquotedInlineComment(rawValue).Trim();
-            if (cleaned.Length >= 2 && cleaned[0] == '{' && cleaned[cleaned.Length - 1] == '}')
+            if (cleaned.Length > 0 && (cleaned[0] == '&' || cleaned[0] == '*'))
+                throw new FormatException("Unsupported YAML anchor/alias expression: '" + cleaned + "'.");
+            if (cleaned.Length > 0 && cleaned[0] == '{')
+            {
+                if (cleaned.Length < 2 || cleaned[cleaned.Length - 1] != '}')
+                    throw new FormatException("Unsupported multi-line or unclosed YAML flow mapping: '" + cleaned + "'.");
                 return ParseFlowMapping(cleaned);
-            if (cleaned.Length >= 2 && cleaned[0] == '[' && cleaned[cleaned.Length - 1] == ']')
+            }
+            if (cleaned.Length > 0 && cleaned[0] == '[')
+            {
+                if (cleaned.Length < 2 || cleaned[cleaned.Length - 1] != ']')
+                    throw new FormatException("Unsupported multi-line or unclosed YAML flow sequence: '" + cleaned + "'.");
                 return ParseFlowSequence(cleaned);
+            }
             return new StructuredYamlScalar(UnquoteScalar(cleaned));
         }
 
@@ -514,8 +536,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 
             foreach (var segment in SplitFlowElements(inner))
             {
-                if (TrySplitMappingKeyValue(segment.Trim(), out var key, out var val))
-                    entries.Add(new KeyValuePair<string, StructuredYamlNode>(key, ParseInlineValue(val)));
+                var trimmedSegment = segment.Trim();
+                if (!TrySplitMappingKeyValue(trimmedSegment, out var key, out var val))
+                    throw new FormatException("Malformed YAML flow mapping entry: '" + trimmedSegment + "'.");
+                if (string.Equals(key, "<<", StringComparison.Ordinal))
+                    throw new FormatException("Unsupported YAML merge key '<<' is outside the supported YAML subset.");
+                entries.Add(new KeyValuePair<string, StructuredYamlNode>(key, ParseInlineValue(val)));
             }
             return new StructuredYamlMapping(entries);
         }
@@ -549,13 +575,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 }
                 if (ch == '\'' || ch == '"') { quote = ch; continue; }
                 if (ch == '{' || ch == '[') depth++;
-                else if (ch == '}' || ch == ']') depth--;
+                else if (ch == '}' || ch == ']')
+                {
+                    depth--;
+                    if (depth < 0)
+                        throw new FormatException("Unbalanced YAML flow collection delimiter in: '" + inner + "'.");
+                }
                 else if (ch == ',' && depth == 0)
                 {
                     result.Add(inner.Substring(start, i - start));
                     start = i + 1;
                 }
             }
+            if (quote != '\0' || depth != 0)
+                throw new FormatException("Unclosed YAML flow collection or quote in: '" + inner + "'.");
             result.Add(inner.Substring(start));
             return result;
         }
