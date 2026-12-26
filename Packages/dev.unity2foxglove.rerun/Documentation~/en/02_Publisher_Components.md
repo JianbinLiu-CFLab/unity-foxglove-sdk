@@ -51,7 +51,7 @@ Publishes a text log entry to `logs/<entity>`.
 
 ## RerunPoints3DPublisher
 
-Publishes a small synthetic Rerun `Points3D` point cloud around the GameObject. This is the first sensor parity slice and is intended for 3D view smoke tests rather than lidar packet decoding.
+Publishes a small synthetic Rerun `Points3D` point cloud around the GameObject. It only tests the 3D view. Use `RerunPointCloudPublisher` for real points.
 
 | Field | Description |
 |-------|-------------|
@@ -87,8 +87,19 @@ Publishes external point-cloud frames or a set of Transform sources through Reru
 | Use Children When Sources Empty | Publish child transforms when no source array is assigned |
 | Default Color | Point color for transform-derived points |
 | Default Radius | Rerun visual radius per point |
+| Voxel Size Meters | Keep one point per cube of this edge length. 0 keeps all points |
+| Max Points | Largest number of points per cloud. More points are thinned out evenly. 0 = no limit |
 
-Code can call `SetFrame(RerunPointCloudFrame frame)` to publish sensor-owned positions, colors, and radii without using child transforms.
+Scripts have two ways to publish points in world space:
+
+- `PublishPoints(positions, colors)` publishes right away, independent of the publish rate. The arrays can be
+  changed as soon as it returns. It returns `false` without a recording, or while three earlier clouds are
+  still being encoded.
+- `SetFrame(RerunPointCloudFrame frame)` stores a cloud that the component publishes at its own rate until
+  `ClearFrame()`.
+
+Limits, conversion and encoding run in the background. `SkippedClouds` counts the clouds that were left out
+because earlier ones were not finished.
 
 ## RerunLaserScanPublisher
 

@@ -57,7 +57,6 @@ namespace Unity.RerunSDK.Unity
             _timelines.ResetAll();
             try
             {
-                MigrateLegacyOutputPath();
                 _session = new RerunOutputSession(CreateSessionOptions());
                 _sessionOpen = IsRecording;
                 if (!_sessionOpen)
@@ -79,14 +78,15 @@ namespace Unity.RerunSDK.Unity
 
         /// <summary>
         /// Stops both outputs and waits at most 3 seconds until the recording file is complete.
-        /// After a timeout the file may be incomplete; <see cref="LastError"/> then says so.
+        /// After a timeout the file may be incomplete; <see cref="LastError"/> then says so. With OpenGL and Metal, this can
+        /// return later if the graphics card is still busy, but the file is complete within the 3 seconds.
         /// </summary>
         public void StopRecording()
         {
             if (!_sessionOpen) return;
             _sessionOpen = false;
             _generatedLogTimers.Clear();
-            _session.Stop();
+            _session.Stop(StopTimeoutMilliseconds - FinishBackgroundRows());
             ReportOutputProblems();
             Debug.Log("[Rerun] Recording stopped" + PathForLog());
         }

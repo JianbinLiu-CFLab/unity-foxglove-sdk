@@ -52,13 +52,15 @@ def select_modes(selected: tuple[str, ...] | None) -> tuple[ValidationMode, ...]
 def _run_editmode_tests(
     unity: Path, project: Path, mode: str, environment: dict[str, str], timeout: int, output: Path,
 ) -> tuple[Path, dict[str, object]]:
-    """Run the temporary project's EditMode suite and return its results path and summary."""
+    """Run the temporary project's EditMode suite and return its results path and summary.
+
+    Camera images need a graphics device, and a skipped test fails the gate.
+    """
     tests = output / "editmode-results.xml"
     test_log = output / "editmode.log"
     test_command = [
         str(unity),
         "-batchmode",
-        "-nographics",
         "-runTests",
         "-testPlatform",
         "EditMode",
@@ -85,7 +87,7 @@ def _build_and_capture_player(
     capture_dir = None
     if mode == "rerun-only":
         capture_dir = Path(tempfile.mkdtemp(prefix=CAPTURE_PREFIX, dir=output))
-        environment["RERUN_CAPTURE_PATH"] = str(capture_dir / "player.rrd")
+        environment["RERUN_CAPTURE_FOLDER"] = str(capture_dir)
     il2cpp_code, _ = run_logged(
         unity_command(unity, project, il2cpp_log, "-executeMethod", "RerunIl2CppValidation.Build"),
         il2cpp_log,

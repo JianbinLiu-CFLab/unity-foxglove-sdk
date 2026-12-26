@@ -190,8 +190,10 @@ class SourceTextInventoryCsvMigrationTests(_FixtureSupport, unittest.TestCase):
 
             def run_guard(script=guard):
                 """Run the extracted workflow guard in the fixture repository."""
+                script_file = runner_temp / "guard.sh"
+                script_file.write_bytes(script.encode("utf-8"))
                 return subprocess.run(
-                    [str(bash_path), "-lc", script],
+                    [str(bash_path), "-l", str(script_file)],
                     cwd=fixture,
                     env=environment,
                     capture_output=True,

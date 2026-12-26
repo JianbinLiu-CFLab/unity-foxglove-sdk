@@ -28,8 +28,8 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Entity path in the Rerun recording. Leave empty to derive from GameObject.")]
         protected string _entityPath;
 
-        // Scenes saved before this field existed keep their own rate. Unity calls Reset only for components added in
-        // the Editor, so only those follow the Manager from the start.
+        // A component that a script adds uses the rate that the script sets. Unity calls Reset only for components
+        // added in the Editor, so only those follow the Manager from the start.
         [SerializeField, Tooltip("Follow the Manager's default publish rate, or use the rate of this component.")]
         protected RerunPublishRateSource _publishRateSource = RerunPublishRateSource.OverrideLocal;
 
@@ -139,11 +139,17 @@ namespace Unity.RerunSDK.Unity
         /// Manual publish, e.g. from a UI button or sample script.
         public void PublishOnce()
         {
-            var manager = ResolveManager();
-            if (manager == null || !manager.IsRecording)
-                return;
+            if (TryGetRecording(out var manager, out var entityPath))
+                PublishNowCore(manager, entityPath);
+        }
 
-            PublishNowCore(manager, ResolveEntityPath());
+        /// <summary>Finds the Manager and the entity path. Returns false while nothing is recorded.</summary>
+        internal bool TryGetRecording(out RerunManager manager, out string entityPath)
+        {
+            manager = ResolveManager();
+            var recording = manager != null && manager.IsRecording;
+            entityPath = recording ? ResolveEntityPath() : null;
+            return recording;
         }
 
         private float PublishRateFor(RerunManager manager)

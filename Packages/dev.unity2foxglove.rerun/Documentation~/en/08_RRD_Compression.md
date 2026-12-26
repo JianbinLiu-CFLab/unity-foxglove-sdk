@@ -12,7 +12,7 @@ The compression setting affects file recording only. Live gRPC output remains un
 
 ## Inspector
 
-On `RerunManager`, open the **RRD Output** section and set **Recording Compression**:
+On `RerunManager`, open the **RRD Recording** section and set **Recording Compression**:
 
 | Value | Behavior |
 | --- | --- |
