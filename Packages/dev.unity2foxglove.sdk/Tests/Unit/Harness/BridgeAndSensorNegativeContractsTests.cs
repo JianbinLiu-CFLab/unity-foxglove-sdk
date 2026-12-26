@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -20,10 +21,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class BridgeAndSensorNegativeContractsTests
     {
+        private static readonly Regex SidecarInlIncludeRegex = new Regex(
+            @"^\s*#include\s+""(?<rel>unity2foxglove_ros2_bridge/[^""\r\n]+\.inl)""\s*$",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
         [Fact]
         public void CameraInfoAndBridgeProviderNegativeContractsHold()
         {
-            var cameraInfoTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var cameraInfoTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraInfoPublisher.cs");
             var ordinaryCalls = cameraInfoTrees
                 .SelectMany(t => t.DescendantNodes().OfType<InvocationExpressionSyntax>())
@@ -38,18 +43,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.NotEqual("SchemaName", secondArg);
             }
 
-            var providerTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var providerTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
-            RoslynNegativeContractAssert.AssertNoTypeReference(providerTrees, "_ros2BridgeEnabled");
-            RoslynNegativeContractAssert.AssertNoTypeReference(providerTrees, "FoxRunEndpoint");
+            var providerPaths = providerTrees
+                .Select(t => (t.SyntaxTree.FilePath ?? string.Empty).Replace('\\', '/'))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            Assert.Contains(providerPaths, p => p.EndsWith("/Decomposed/Ros2BridgeTransportProvider/Mapping.cs", StringComparison.OrdinalIgnoreCase));
+            Assert.Contains(providerPaths, p => p.EndsWith("/Decomposed/Ros2BridgeTransportProvider/Session.cs", StringComparison.OrdinalIgnoreCase));
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(providerTrees, "_ros2BridgeEnabled");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(providerTrees, "FoxRunEndpoint");
             RoslynNegativeContractAssert.AssertNoInvocation(providerTrees, "TryMapFoxgloveSchema");
-            RoslynNegativeContractAssert.AssertNoTypeReference(providerTrees, "TryMapFoxgloveSchema");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(providerTrees, "TryMapFoxgloveSchema");
         }
 
         [Fact]
         public void PointCloudLaserScanAndVirtualLidarNegativeContractsHold()
         {
-            var providerTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var providerTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 providerTrees,
@@ -57,7 +68,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression is MemberAccessExpressionSyntax access
                     && string.Equals(access.Expression.ToString(), "PointCloudPackedDataBuilder", StringComparison.Ordinal));
 
-            var laserTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var laserTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveLaserScanPublisher.cs");
             var updateMethods = laserTrees
                 .SelectMany(t => RoslynNegativeContractAssert.FindMethodsByName(t, "Update"))
@@ -74,7 +85,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Empty(recomputedAngles);
             }
 
-            var lidarTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var lidarTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
             var fixedUpdateMethods = lidarTrees
                 .SelectMany(t => RoslynNegativeContractAssert.FindMethodsByName(t, "FixedUpdate"))
@@ -87,7 +98,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 RoslynNegativeContractAssert.AssertNoObjectCreation(new SyntaxNode[] { fixedUpdate }, "System.Action");
             }
 
-            var registryTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var registryTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/LidarModelRegistry.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(registryTrees, "System.Linq");
             RoslynNegativeContractAssert.AssertNoInvocation(registryTrees, "Where");
@@ -97,7 +108,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Ros2CdrWriterGeneratorAndCameraCalibrationNegativeContractsHold()
         {
-            var writerTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var writerTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrWriter.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 writerTrees,
@@ -129,7 +140,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
             Assert.Empty(checkedDoubling);
 
-            var generatedTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var generatedTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2CdrGeneratedSerializers.g.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(generatedTrees, "ToByteArray");
 
@@ -139,16 +150,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Scripts/schema/generate_ros2_cdr_serializers/serialization.py");
             Assert.True(helperAst.Functions.Any(f => string.Equals(f.Name, "writer_for_field", StringComparison.Ordinal)));
             Assert.True(serializerAst.Functions.Any(f => string.Equals(f.Name, "generate_serializers", StringComparison.Ordinal)));
-            foreach (var fn in helperAst.Functions.Concat(serializerAst.Functions))
+            foreach (var literal in helperAst.AllStringLiterals.Concat(serializerAst.AllStringLiterals))
             {
-                foreach (var literal in fn.StringLiterals)
-                {
-                    Assert.False(HasSubstringOrdinal(literal, "ToByteArray()"),
-                        "ROS2 CDR generator function '" + fn.Name + "' must not emit allocating ToByteArray() calls.");
-                }
+                Assert.False(HasSubstringOrdinal(literal, "ToByteArray()"),
+                    "ROS2 CDR generator modules must not embed allocating ToByteArray() templates.");
             }
 
-            var cameraCalibTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var cameraCalibTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrCameraCalibrationBuilder.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(cameraCalibTrees, "System.Linq");
             RoslynNegativeContractAssert.AssertNoInvocation(cameraCalibTrees, "ToList");
@@ -157,7 +165,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Ros2BridgePublisherTcpSidecarAndHealthDrawerNegativeContractsHold()
         {
-            var publisherTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var publisherTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgePublisher.cs");
             RoslynNegativeContractAssert.AssertNoObjectCreation(publisherTrees, "Ros2BridgeFrame");
             Assert.True(
@@ -165,7 +173,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .Any(inv => IsMethodName(inv, "CreateOwned")),
                 "Ros2BridgePublisher must construct frames via Ros2BridgeFrame.CreateOwned.");
 
-            var tcpTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var tcpTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeTcpClient.cs");
             var frameWriterCalls = tcpTrees
                 .SelectMany(t => t.DescendantNodes().OfType<InvocationExpressionSyntax>())
@@ -197,7 +205,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             VerifySidecarCppStreamingContracts();
 
-            var healthTrees = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var healthTrees = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2Bridge/Ros2BridgeHealthDrawer.cs");
             var cancelMethods = healthTrees
                 .SelectMany(t => RoslynNegativeContractAssert.FindMethodsByName(t, "CancelHealthCheck"))
@@ -208,16 +216,33 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void VerifySidecarCppStreamingContracts()
         {
-            var sidecarPaths = new[]
+            const string mainRelPath = "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp";
+            const string srcRootRel = "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/";
+            var mainFullPath = RoslynNegativeContractAssert.ResolveRepositoryFile(mainRelPath);
+            var includedInlRelPaths = new List<string>();
+            foreach (var rawLine in File.ReadAllLines(mainFullPath))
             {
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp",
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/SocketAndOptions.inl",
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/ModelsAndBinding.inl",
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/FramingAndParsing.inl",
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/PublisherRuntime.inl",
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/SessionWriter.inl",
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl",
-            };
+                var match = SidecarInlIncludeRegex.Match(rawLine);
+                if (match.Success)
+                    includedInlRelPaths.Add(srcRootRel + match.Groups["rel"].Value);
+            }
+
+            Assert.NotEmpty(includedInlRelPaths);
+            var inlDirFull = Path.Combine(Path.GetDirectoryName(mainFullPath) ?? string.Empty, "unity2foxglove_ros2_bridge");
+            Assert.True(Directory.Exists(inlDirFull), "Sidecar .inl directory is missing: " + inlDirFull);
+            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
+            var diskInlPaths = Directory.GetFiles(inlDirFull, "*.inl", SearchOption.TopDirectoryOnly)
+                .Select(p => Path.GetRelativePath(repoRoot, p).Replace('\\', '/'))
+                .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var uniqueIncluded = includedInlRelPaths
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            Assert.Equal(diskInlPaths, uniqueIncluded);
+
+            var sidecarPaths = new List<string>(1 + includedInlRelPaths.Count) { mainRelPath };
+            sidecarPaths.AddRange(includedInlRelPaths);
 
             var foundPayloadViewHelper = false;
             var forbiddenVectorSeq = new[] { "std", "::", "vector", "<", "uint8_t", ">", "payload_for_publish" };
