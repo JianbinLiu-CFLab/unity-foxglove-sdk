@@ -121,7 +121,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
             Assert.Equal(
                 new[] { generatedSource },
                 CheckedInGeneratedProductionFiles);
-            Assert.Contains(generatedSource, scanned);
+            Assert.True(scanned.Any(path => string.Equals(path, generatedSource, StringComparison.Ordinal)));
             Assert.True(File.Exists(PathOf(generatedSource)));
         }
 
