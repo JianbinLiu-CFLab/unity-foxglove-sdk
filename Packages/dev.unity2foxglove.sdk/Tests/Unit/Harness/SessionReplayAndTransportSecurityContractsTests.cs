@@ -439,13 +439,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var boundaryResp = P48SesSendRawHttp(endpoint, "GET /rootCA.crt HTTP/1.1\r\nHost: localhost\r\n" + exactBoundaryHeader + "\r\nConnection: close\r\n\r\n");
                 Assert.EndsWith("\r\n\r\np48-cert-ok", boundaryResp, StringComparison.Ordinal);
 
-                var overlongRequestLine = "GET /" + new string('a', 4090) + " HTTP/1.1\r\nHost: localhost\r\n\r\n";
+                var overlongRequestLine = "GET /rootCA.crt HTTP/1.1" + new string(' ', 4096) + "\r\nHost: localhost\r\n\r\n";
                 var overlongReqResp = P48SesSendRawHttp(endpoint, overlongRequestLine);
                 Assert.DoesNotContain("p48-cert-ok", overlongReqResp, StringComparison.Ordinal);
+                Assert.DoesNotContain("HTTP/1.1 200", overlongReqResp, StringComparison.Ordinal);
 
                 var overlongHeader = "X-Pad: " + new string('c', 4090);
                 var overlongHdrResp = P48SesSendRawHttp(endpoint, "GET /rootCA.crt HTTP/1.1\r\nHost: localhost\r\n" + overlongHeader + "\r\n\r\n");
                 Assert.DoesNotContain("p48-cert-ok", overlongHdrResp, StringComparison.Ordinal);
+                Assert.DoesNotContain("HTTP/1.1 200", overlongHdrResp, StringComparison.Ordinal);
 
                 var oversizedPemResp = P48SesSendRawHttp(endpoint, "GET /rootCA.pem HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n");
                 Assert.DoesNotContain("HTTP/1.1 200", oversizedPemResp, StringComparison.Ordinal);
@@ -465,7 +467,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             stream.ReadTimeout = 5000;
             stream.WriteTimeout = 5000;
             var payload = Encoding.ASCII.GetBytes(rawRequest);
-            stream.Write(payload, 0, payload.Length);
+            try
+            {
+                stream.Write(payload, 0, payload.Length);
+            }
+            catch (IOException ex) when (ex.InnerException is SocketException sockEx
+                                         && (sockEx.SocketErrorCode == SocketError.ConnectionReset
+                                             || sockEx.SocketErrorCode == SocketError.ConnectionAborted
+                                             || sockEx.SocketErrorCode == SocketError.Shutdown))
+            {
+                return string.Empty;
+            }
             using var response = new MemoryStream();
             var buffer = new byte[1024];
             try
@@ -474,8 +486,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
                     response.Write(buffer, 0, read);
             }
-            catch (IOException)
+            catch (IOException ex) when (ex.InnerException is SocketException sockEx
+                                         && sockEx.SocketErrorCode == SocketError.TimedOut)
             {
+                throw new TimeoutException("Timed out reading HTTP response from FoxgloveCertificateDistributor.", ex);
+            }
+            catch (IOException ex) when (ex.InnerException is SocketException sockEx
+                                         && (sockEx.SocketErrorCode == SocketError.ConnectionReset
+                                             || sockEx.SocketErrorCode == SocketError.ConnectionAborted
+                                             || sockEx.SocketErrorCode == SocketError.Shutdown))
+            {
+                // Server closed/reset the connection while rejecting an invalid or overlong request.
             }
             return Encoding.UTF8.GetString(response.ToArray());
         }
