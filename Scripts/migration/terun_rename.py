@@ -65,6 +65,8 @@ ALL_RULES = ROS2_RULES + (
     (rb"UNITY2FOXGLOVE_FOXRUN_", b"TERUN_"),
     (rb"Unity2Foxglove\.FoxRun\.CustomRos2Typesupport", b"Terun.CustomRos2Typesupport"),
     (rb"FoxService", b"TerunService"),
+    (rb"foxService", b"terunService"),
+    (rb"FOXSERVICE", b"TERUNSERVICE"),
     (rb"FOXDT", b"TERUNDT"),
     (rb"FOXRUN", b"TERUN"),
     (rb"FoxRun|Foxrun", b"Terun"),
@@ -114,9 +116,16 @@ def import_user_types(path: str, data: bytes) -> bytes:
     code = re.sub(rb"(?m)(?<!/)//(?!/).*$", b"", data)
     if not USES_USER_TYPE.search(code):
         return data
-    data, count = IMPORT.subn(
-        lambda match: match[1] + b"using Terun;" + (match[3] + match[1] if match[3] else b" ") + match[2], data)
-    if count or not path.endswith(".cs"):
+
+    def add(match: re.Match) -> bytes:
+        """Return the import of the old namespace with the new import before it."""
+
+        if (match.string[:match.start()] + match[1]).rstrip().endswith(b"using Terun;"):
+            return match[0]
+        return match[1] + b"using Terun;" + (match[3] + match[1] if match[3] else b" ") + match[2]
+
+    data, count = IMPORT.subn(add, data)
+    if count or not path.endswith(".cs") or re.search(rb"(?m)^using Terun;", data):
         return data
     end = b"\r\n" if b"\r\n" in data else b"\n"
     first = re.search(rb"(?m)^(?!using System)(?:using |namespace |\[assembly|public |internal )", data)
