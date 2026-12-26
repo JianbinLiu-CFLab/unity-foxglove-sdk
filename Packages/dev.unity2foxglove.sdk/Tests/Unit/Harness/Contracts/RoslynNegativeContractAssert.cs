@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -23,7 +24,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
     /// </summary>
     internal static class RoslynNegativeContractAssert
     {
-        private const int ExhaustiveDirectiveSymbolLimit = 6;
+        private static readonly Regex Phase192SectionsRegex = new Regex(
+            @"^\s*///\s*<remarks>Phase192 source sections:\s*(?<names>[^<]+)</remarks>\s*$",
+            RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         /// <summary>
         /// Standard Unity and ROS2 preprocessor symbol profiles covering standalone, player, and editor builds.
@@ -122,67 +125,103 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         }
 
         /// <summary>
+        /// Parses a repository C# file and all of its Phase192 <c>Decomposed/&lt;Stem&gt;/*.cs</c> sections
+        /// across every reachable preprocessor combination, failing closed if the section manifest is missing,
+        /// incomplete, or out of sync with disk.
+        /// </summary>
+        public static IReadOnlyList<CompilationUnitSyntax> ParseRepositoryFileWithDecomposedAcrossProfiles(
+            string primaryRelativePath,
+            IEnumerable<string[]> extraProfiles = null)
+        {
+            return ParseFileWithDecomposedAcrossProfiles(LocateRepositoryRoot(), primaryRelativePath, extraProfiles);
+        }
+
+        internal static IReadOnlyList<CompilationUnitSyntax> ParseFileWithDecomposedAcrossProfiles(
+            string rootDir,
+            string primaryRelativePath,
+            IEnumerable<string[]> extraProfiles = null)
+        {
+            if (string.IsNullOrWhiteSpace(primaryRelativePath))
+                throw new ArgumentException("Repository-relative path is required.", nameof(primaryRelativePath));
+
+            var fullPath = Path.Combine(rootDir, primaryRelativePath.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(fullPath))
+                throw new FileNotFoundException("Expected repository file was not found: " + primaryRelativePath, fullPath);
+
+            var primarySource = File.ReadAllText(fullPath);
+            var trees = new List<CompilationUnitSyntax>();
+            trees.AddRange(ParseSourceAcrossProfiles(primarySource, primaryRelativePath, extraProfiles));
+
+            var marker = primarySource
+                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
+                .Select(line => Phase192SectionsRegex.Match(line))
+                .FirstOrDefault(match => match.Success);
+            var sectionDir = Path.Combine(
+                Path.GetDirectoryName(fullPath) ?? string.Empty,
+                "Decomposed",
+                Path.GetFileNameWithoutExtension(fullPath));
+
+            if (marker != null && !Directory.Exists(sectionDir))
+            {
+                throw new DirectoryNotFoundException(
+                    "Declared Phase192 source sections directory is missing for " + primaryRelativePath + ": "
+                    + Path.GetRelativePath(rootDir, sectionDir).Replace('\\', '/'));
+            }
+
+            if (!Directory.Exists(sectionDir))
+                return trees;
+
+            var sectionFiles = Directory.GetFiles(sectionDir, "*.cs", SearchOption.TopDirectoryOnly);
+            if (marker == null)
+            {
+                if (sectionFiles.Length == 0)
+                    return trees;
+                throw new InvalidDataException(
+                    "Missing Phase192 source sections marker in " + primaryRelativePath + ".");
+            }
+
+            var declaredNames = marker.Groups["names"].Value
+                .Split(',')
+                .Select(name => name.Trim())
+                .Where(name => name.Length > 0)
+                .ToArray();
+            var filesByName = sectionFiles.ToDictionary(
+                file => Path.GetFileName(file),
+                StringComparer.OrdinalIgnoreCase);
+            if (declaredNames.Length == 0
+                || declaredNames.Length != filesByName.Count
+                || declaredNames.Distinct(StringComparer.OrdinalIgnoreCase).Count() != declaredNames.Length
+                || declaredNames.Any(name => !filesByName.ContainsKey(name)))
+            {
+                throw new InvalidDataException(
+                    "Phase192 source sections marker in " + primaryRelativePath
+                    + " does not match files in " + Path.GetRelativePath(rootDir, sectionDir).Replace('\\', '/') + ".");
+            }
+
+            foreach (var name in declaredNames)
+            {
+                var sectionFull = filesByName[name];
+                var sectionRel = Path.GetRelativePath(rootDir, sectionFull).Replace('\\', '/');
+                trees.AddRange(ParseSourceAcrossProfiles(File.ReadAllText(sectionFull), sectionRel, extraProfiles));
+            }
+
+            return trees;
+        }
+
+        /// <summary>
         /// Parses raw C# source text across every reachable preprocessor combination discovered from its
-        /// directive symbols plus standard Unity/ROS2 profiles.
+        /// directive symbols and branch path conditions, failing closed if coverage cannot be guaranteed.
         /// </summary>
         public static IReadOnlyList<CompilationUnitSyntax> ParseSourceAcrossProfiles(
             string sourceText,
             string logicalPath = "<memory>",
             IEnumerable<string[]> extraProfiles = null)
         {
-            var discoveredSymbols = DiscoverDirectiveSymbols(sourceText);
-            var seenProfiles = new HashSet<string>(StringComparer.Ordinal);
-            var trees = new List<CompilationUnitSyntax>();
-
-            void AddProfile(IEnumerable<string> symbols)
-            {
-                var ordered = symbols
-                    .Where(s => !string.IsNullOrWhiteSpace(s))
-                    .Distinct(StringComparer.Ordinal)
-                    .OrderBy(s => s, StringComparer.Ordinal)
-                    .ToArray();
-                var key = string.Join(";", ordered);
-                if (seenProfiles.Add(key))
-                    trees.Add(ParseSourceText(sourceText, logicalPath, ordered));
-            }
-
-            if (discoveredSymbols.Count == 0)
-            {
-                AddProfile(Array.Empty<string>());
-            }
-            else if (discoveredSymbols.Count <= ExhaustiveDirectiveSymbolLimit)
-            {
-                var combinations = 1 << discoveredSymbols.Count;
-                for (var mask = 0; mask < combinations; mask++)
-                {
-                    var active = new List<string>(discoveredSymbols.Count);
-                    for (var bit = 0; bit < discoveredSymbols.Count; bit++)
-                    {
-                        if ((mask & (1 << bit)) != 0)
-                            active.Add(discoveredSymbols[bit]);
-                    }
-                    AddProfile(active);
-                }
-            }
-            else
-            {
-                foreach (var profile in StandardUnitySymbolProfiles)
-                    AddProfile(profile);
-                AddProfile(discoveredSymbols);
-                foreach (var symbol in discoveredSymbols)
-                    AddProfile(new[] { symbol });
-            }
-
-            if (extraProfiles != null)
-            {
-                foreach (var profile in extraProfiles)
-                {
-                    if (profile != null)
-                        AddProfile(profile);
-                }
-            }
-
-            return trees;
+            return RoslynPreprocessorBranchSolver.ParseAndVerifyCoveringTrees(
+                sourceText,
+                logicalPath,
+                StandardUnitySymbolProfiles,
+                extraProfiles);
         }
 
         /// <summary>
@@ -216,7 +255,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         }
 
         /// <summary>
-        /// Asserts that none of the provided syntax scopes construct <paramref name="typeName"/> with <c>new</c>.
+        /// Asserts that none of the provided syntax scopes construct <paramref name="typeName"/> with
+        /// explicit <c>new T(...)</c> or C# 9 target-typed <c>new(...)</c>, failing closed on unresolved target types.
         /// </summary>
         public static void AssertNoObjectCreation(
             IEnumerable<SyntaxNode> scopes,
@@ -240,6 +280,33 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                         continue;
 
                     Assert.Fail(FormatViolation("Forbidden object creation", typeName, creation));
+                }
+
+                foreach (var implicitCreation in scope.DescendantNodesAndSelf().OfType<ImplicitObjectCreationExpressionSyntax>())
+                {
+                    var inferredType = TryInferTargetTypeSyntax(implicitCreation);
+                    if (inferredType == null)
+                    {
+                        Assert.Fail(FormatViolation(
+                            "Unresolved target-typed new() cannot be proven distinct from",
+                            typeName,
+                            implicitCreation));
+                    }
+
+                    if (!MatchesTypeName(inferredType, typeName))
+                        continue;
+
+                    if (predicate != null)
+                    {
+                        var synthetic = SyntaxFactory.ObjectCreationExpression(
+                            inferredType,
+                            implicitCreation.ArgumentList,
+                            implicitCreation.Initializer);
+                        if (!predicate(synthetic))
+                            continue;
+                    }
+
+                    Assert.Fail(FormatViolation("Forbidden target-typed object creation", typeName, implicitCreation));
                 }
             }
         }
@@ -302,8 +369,53 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         }
 
         /// <summary>
+        /// Asserts that none of the provided syntax scopes declare or reference an identifier named
+        /// <paramref name="identifierName"/> (fields, locals, methods, properties, events, parameters, types, or references).
+        /// </summary>
+        public static void AssertNoIdentifierDeclarationOrReference(IEnumerable<SyntaxNode> scopes, string identifierName)
+        {
+            if (scopes == null)
+                throw new ArgumentNullException(nameof(scopes));
+            if (string.IsNullOrWhiteSpace(identifierName))
+                throw new ArgumentException("Identifier name is required.", nameof(identifierName));
+
+            foreach (var scope in scopes)
+            {
+                if (scope == null)
+                    continue;
+                foreach (var node in scope.DescendantNodesAndSelf())
+                {
+                    SyntaxToken? token = null;
+                    if (node is SimpleNameSyntax simple)
+                        token = simple.Identifier;
+                    else if (node is VariableDeclaratorSyntax varDecl)
+                        token = varDecl.Identifier;
+                    else if (node is MethodDeclarationSyntax methodDecl)
+                        token = methodDecl.Identifier;
+                    else if (node is PropertyDeclarationSyntax propDecl)
+                        token = propDecl.Identifier;
+                    else if (node is EventDeclarationSyntax eventDecl)
+                        token = eventDecl.Identifier;
+                    else if (node is ParameterSyntax paramDecl)
+                        token = paramDecl.Identifier;
+                    else if (node is BaseTypeDeclarationSyntax typeDecl)
+                        token = typeDecl.Identifier;
+                    else if (node is EnumMemberDeclarationSyntax enumMember)
+                        token = enumMember.Identifier;
+                    else if (node is DelegateDeclarationSyntax delegateDecl)
+                        token = delegateDecl.Identifier;
+                    else if (node is LocalFunctionStatementSyntax localFn)
+                        token = localFn.Identifier;
+
+                    if (token.HasValue && string.Equals(token.Value.ValueText, identifierName, StringComparison.Ordinal))
+                        Assert.Fail(FormatViolation("Forbidden identifier declaration or reference", identifierName, node));
+                }
+            }
+        }
+
+        /// <summary>
         /// Asserts that none of the provided compilation units import <paramref name="namespacePrefix"/>
-        /// or any sub-namespace beneath it.
+        /// or any sub-namespace beneath it (including <c>global::</c>, aliases, <c>using static</c>, and verbatim identifiers).
         /// </summary>
         public static void AssertNoUsingDirective(IEnumerable<CompilationUnitSyntax> roots, string namespacePrefix)
         {
@@ -312,15 +424,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             if (string.IsNullOrWhiteSpace(namespacePrefix))
                 throw new ArgumentException("Namespace prefix is required.", nameof(namespacePrefix));
 
-            var dottedPrefix = namespacePrefix + ".";
+            var normalizedPrefix = NormalizeNamespacePrefix(namespacePrefix);
+            var dottedPrefix = normalizedPrefix + ".";
             foreach (var root in roots)
             {
                 if (root == null)
                     continue;
                 foreach (var directive in root.DescendantNodes().OfType<UsingDirectiveSyntax>())
                 {
-                    var nameText = directive.Name?.ToString() ?? string.Empty;
-                    if (string.Equals(nameText, namespacePrefix, StringComparison.Ordinal)
+                    var nameText = ExtractNormalizedNamespaceName(directive.Name);
+                    if (string.Equals(nameText, normalizedPrefix, StringComparison.Ordinal)
                         || nameText.StartsWith(dottedPrefix, StringComparison.Ordinal))
                     {
                         Assert.Fail(FormatViolation("Forbidden using directive", namespacePrefix, directive));
@@ -330,8 +443,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         }
 
         /// <summary>
-        /// Asserts that a specific branch or scope never assigns, increments, decrements, or passes
-        /// <paramref name="identifierName"/> by <c>ref</c> or <c>out</c>.
+        /// Asserts that a specific branch or scope never assigns, destructures, increments, decrements,
+        /// aliases by <c>ref</c>, or passes <paramref name="identifierName"/> by <c>ref</c> or <c>out</c>.
         /// </summary>
         public static void AssertNoAssignmentToIdentifier(SyntaxNode scope, string identifierName)
         {
@@ -371,6 +484,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 {
                     Assert.Fail(FormatViolation("Forbidden ref/out mutation", identifierName, argument));
                 }
+            }
+
+            foreach (var refExpr in scope.DescendantNodesAndSelf().OfType<RefExpressionSyntax>())
+            {
+                if (IsTargetIdentifier(refExpr.Expression, identifierName))
+                    Assert.Fail(FormatViolation("Forbidden ref alias mutation", identifierName, refExpr));
             }
         }
 
@@ -456,8 +575,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         }
 
         /// <summary>
-        /// Verifies that the specified methods are invoked in strictly ascending order among the
-        /// direct top-level statements of <paramref name="block"/>, ignoring early-return guard blocks.
+        /// Verifies that the specified methods are unconditionally invoked in strictly ascending order among the
+        /// direct top-level statements of <paramref name="block"/>, excluding deferred lambdas/local functions,
+        /// conditional/short-circuit branches, and rejecting earlier out-of-order calls.
         /// </summary>
         public static void AssertTopLevelCallOrder(BlockSyntax block, params string[] orderedMethodNames)
         {
@@ -466,12 +586,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             if (orderedMethodNames == null || orderedMethodNames.Length < 2)
                 throw new ArgumentException("At least two method names are required to assert call order.", nameof(orderedMethodNames));
 
-            var searchIndex = 0;
-            for (var targetIndex = 0; targetIndex < orderedMethodNames.Length; targetIndex++)
+            var firstIndices = new int[orderedMethodNames.Length];
+            for (var i = 0; i < orderedMethodNames.Length; i++)
             {
-                var targetName = orderedMethodNames[targetIndex];
+                var targetName = orderedMethodNames[i];
                 var foundAt = -1;
-                for (var stmtIndex = searchIndex; stmtIndex < block.Statements.Count; stmtIndex++)
+                for (var stmtIndex = 0; stmtIndex < block.Statements.Count; stmtIndex++)
                 {
                     if (DirectStatementCallsMethod(block.Statements[stmtIndex], targetName))
                     {
@@ -482,9 +602,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 
                 Assert.True(
                     foundAt >= 0,
-                    "Expected top-level call to '" + targetName + "' at or after statement index "
-                    + searchIndex + " in block starting at line " + (block.GetLocation().GetLineSpan().StartLinePosition.Line + 1) + ".");
-                searchIndex = foundAt + 1;
+                    "Expected unconditional top-level call to '" + targetName
+                    + "' in block starting at line " + (block.GetLocation().GetLineSpan().StartLinePosition.Line + 1) + ".");
+                firstIndices[i] = foundAt;
+            }
+
+            for (var i = 1; i < firstIndices.Length; i++)
+            {
+                Assert.True(
+                    firstIndices[i] > firstIndices[i - 1],
+                    "Expected unconditional top-level call to '" + orderedMethodNames[i]
+                    + "' strictly after '" + orderedMethodNames[i - 1]
+                    + "' (found at statement indices " + firstIndices[i] + " and " + firstIndices[i - 1] + ").");
             }
         }
 
@@ -501,17 +630,71 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 
         private static bool DirectStatementCallsMethod(StatementSyntax statement, string methodName)
         {
-            if (statement is IfStatementSyntax || statement is SwitchStatementSyntax)
-                return false;
-
-            if (statement is ExpressionStatementSyntax || statement is LocalDeclarationStatementSyntax || statement is ReturnStatementSyntax)
+            if (!(statement is ExpressionStatementSyntax
+                  || statement is LocalDeclarationStatementSyntax
+                  || statement is ReturnStatementSyntax))
             {
-                return statement.DescendantNodes()
-                    .OfType<InvocationExpressionSyntax>()
-                    .Any(inv => string.Equals(ExtractInvokedMethodName(inv), methodName, StringComparison.Ordinal));
+                return false;
             }
 
-            return false;
+            return CollectUnconditionalInvocations(statement)
+                .Any(inv => string.Equals(ExtractInvokedMethodName(inv), methodName, StringComparison.Ordinal));
+        }
+
+        private static IEnumerable<InvocationExpressionSyntax> CollectUnconditionalInvocations(SyntaxNode root)
+        {
+            var stack = new Stack<SyntaxNode>();
+            stack.Push(root);
+            while (stack.Count > 0)
+            {
+                var current = stack.Pop();
+                if (current is AnonymousFunctionExpressionSyntax
+                    || current is LocalFunctionStatementSyntax
+                    || current is QueryExpressionSyntax)
+                {
+                    continue;
+                }
+
+                if (current is InvocationExpressionSyntax inv)
+                    yield return inv;
+
+                if (current is ConditionalExpressionSyntax ternary)
+                {
+                    stack.Push(ternary.Condition);
+                    continue;
+                }
+
+                if (current is BinaryExpressionSyntax binary
+                    && (binary.IsKind(SyntaxKind.LogicalAndExpression)
+                        || binary.IsKind(SyntaxKind.LogicalOrExpression)
+                        || binary.IsKind(SyntaxKind.CoalesceExpression)))
+                {
+                    stack.Push(binary.Left);
+                    continue;
+                }
+
+                if (current is AssignmentExpressionSyntax assign
+                    && assign.IsKind(SyntaxKind.CoalesceAssignmentExpression))
+                {
+                    stack.Push(assign.Left);
+                    continue;
+                }
+
+                if (current is ConditionalAccessExpressionSyntax condAccess)
+                {
+                    stack.Push(condAccess.Expression);
+                    continue;
+                }
+
+                if (current is SwitchExpressionSyntax switchExpr)
+                {
+                    stack.Push(switchExpr.GoverningExpression);
+                    continue;
+                }
+
+                foreach (var child in current.ChildNodes())
+                    stack.Push(child);
+            }
         }
 
         private static string ExtractInvokedMethodName(InvocationExpressionSyntax invocation)
@@ -529,18 +712,169 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 
         private static bool MatchesTypeName(TypeSyntax typeSyntax, string expectedTypeName)
         {
+            if (typeSyntax == null || string.IsNullOrWhiteSpace(expectedTypeName))
+                return false;
+
+            var normalizedExpected = NormalizeSyntax(expectedTypeName);
+            var normalizedActual = NormalizeSyntax(typeSyntax.ToString());
+            if (string.Equals(normalizedActual, normalizedExpected, StringComparison.Ordinal))
+                return true;
+
+            var expectsGenericArgs = normalizedExpected.IndexOf('<') >= 0;
+            if (typeSyntax is GenericNameSyntax generic)
+            {
+                return expectsGenericArgs
+                    ? string.Equals(normalizedActual, normalizedExpected, StringComparison.Ordinal)
+                    : string.Equals(generic.Identifier.ValueText, normalizedExpected, StringComparison.Ordinal);
+            }
+
             if (typeSyntax is SimpleNameSyntax simple)
-                return string.Equals(simple.Identifier.ValueText, expectedTypeName, StringComparison.Ordinal);
+                return string.Equals(simple.Identifier.ValueText, normalizedExpected, StringComparison.Ordinal);
+
             if (typeSyntax is QualifiedNameSyntax qualified)
             {
-                return string.Equals(qualified.ToString(), expectedTypeName, StringComparison.Ordinal)
-                    || string.Equals(qualified.Right.Identifier.ValueText, expectedTypeName, StringComparison.Ordinal);
+                var rightNormalized = NormalizeSyntax(qualified.Right.ToString());
+                if (string.Equals(rightNormalized, normalizedExpected, StringComparison.Ordinal))
+                    return true;
+                return !expectsGenericArgs
+                    && string.Equals(qualified.Right.Identifier.ValueText, normalizedExpected, StringComparison.Ordinal);
             }
-            return string.Equals(typeSyntax?.ToString(), expectedTypeName, StringComparison.Ordinal);
+
+            if (typeSyntax is AliasQualifiedNameSyntax aliasQualified)
+                return MatchesTypeName(aliasQualified.Name, normalizedExpected);
+
+            return false;
+        }
+
+        private static TypeSyntax TryInferTargetTypeSyntax(ImplicitObjectCreationExpressionSyntax implicitCreation)
+        {
+            var parent = implicitCreation.Parent;
+            while (parent is ParenthesizedExpressionSyntax)
+                parent = parent.Parent;
+
+            if (parent is EqualsValueClauseSyntax equals)
+            {
+                if (equals.Parent is VariableDeclaratorSyntax varDecl
+                    && varDecl.Parent is VariableDeclarationSyntax declaration
+                    && !declaration.Type.IsVar)
+                {
+                    return declaration.Type;
+                }
+                if (equals.Parent is PropertyDeclarationSyntax prop)
+                    return prop.Type;
+                if (equals.Parent is ParameterSyntax param)
+                    return param.Type;
+            }
+
+            if (parent is CastExpressionSyntax cast)
+                return cast.Type;
+
+            if (parent is ArrowExpressionClauseSyntax arrow)
+            {
+                if (arrow.Parent is MethodDeclarationSyntax method)
+                    return method.ReturnType;
+                if (arrow.Parent is PropertyDeclarationSyntax prop)
+                    return prop.Type;
+                if (arrow.Parent is LocalFunctionStatementSyntax localFn)
+                    return localFn.ReturnType;
+            }
+
+            if (parent is ReturnStatementSyntax)
+            {
+                var enclosing = parent.Ancestors().FirstOrDefault(a =>
+                    a is MethodDeclarationSyntax
+                    || a is PropertyDeclarationSyntax
+                    || a is LocalFunctionStatementSyntax
+                    || a is AnonymousFunctionExpressionSyntax);
+                if (enclosing is MethodDeclarationSyntax method)
+                    return method.ReturnType;
+                if (enclosing is PropertyDeclarationSyntax prop)
+                    return prop.Type;
+                if (enclosing is LocalFunctionStatementSyntax localFn)
+                    return localFn.ReturnType;
+            }
+
+            if (parent is AssignmentExpressionSyntax assign && assign.Right == implicitCreation)
+                return TryResolveAssignedIdentifierType(assign.Left, assign);
+
+            if (parent is InitializerExpressionSyntax initializer)
+            {
+                if (initializer.Parent is ArrayCreationExpressionSyntax arrayCreation)
+                    return arrayCreation.Type.ElementType;
+                if (initializer.Parent is ObjectCreationExpressionSyntax containerCreation)
+                {
+                    if (containerCreation.Type is GenericNameSyntax generic && generic.TypeArgumentList.Arguments.Count == 1)
+                        return generic.TypeArgumentList.Arguments[0];
+                    if (containerCreation.Type is QualifiedNameSyntax qualified
+                        && qualified.Right is GenericNameSyntax qGeneric
+                        && qGeneric.TypeArgumentList.Arguments.Count == 1)
+                    {
+                        return qGeneric.TypeArgumentList.Arguments[0];
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private static TypeSyntax TryResolveAssignedIdentifierType(ExpressionSyntax left, SyntaxNode site)
+        {
+            string targetName = null;
+            if (left is IdentifierNameSyntax id)
+                targetName = id.Identifier.ValueText;
+            else if (left is MemberAccessExpressionSyntax ma && ma.Expression is ThisExpressionSyntax)
+                targetName = ma.Name.Identifier.ValueText;
+
+            if (string.IsNullOrEmpty(targetName))
+                return null;
+
+            foreach (var ancestor in site.Ancestors())
+            {
+                if (ancestor is BaseMethodDeclarationSyntax method)
+                {
+                    foreach (var local in method.DescendantNodes().OfType<VariableDeclarationSyntax>())
+                    {
+                        if (!local.Type.IsVar
+                            && local.Variables.Any(v => string.Equals(v.Identifier.ValueText, targetName, StringComparison.Ordinal)))
+                        {
+                            return local.Type;
+                        }
+                    }
+                    foreach (var param in method.ParameterList.Parameters)
+                    {
+                        if (string.Equals(param.Identifier.ValueText, targetName, StringComparison.Ordinal))
+                            return param.Type;
+                    }
+                }
+                else if (ancestor is TypeDeclarationSyntax typeDecl)
+                {
+                    foreach (var field in typeDecl.Members.OfType<FieldDeclarationSyntax>())
+                    {
+                        if (field.Declaration.Variables.Any(v => string.Equals(v.Identifier.ValueText, targetName, StringComparison.Ordinal)))
+                            return field.Declaration.Type;
+                    }
+                    foreach (var prop in typeDecl.Members.OfType<PropertyDeclarationSyntax>())
+                    {
+                        if (string.Equals(prop.Identifier.ValueText, targetName, StringComparison.Ordinal))
+                            return prop.Type;
+                    }
+                    break;
+                }
+            }
+
+            return null;
         }
 
         private static bool IsTargetIdentifier(ExpressionSyntax expression, string identifierName)
         {
+            if (expression == null)
+                return false;
+            if (expression is ParenthesizedExpressionSyntax paren)
+                return IsTargetIdentifier(paren.Expression, identifierName);
+            if (expression is RefExpressionSyntax refExpr)
+                return IsTargetIdentifier(refExpr.Expression, identifierName);
+            if (expression is TupleExpressionSyntax tuple)
+                return tuple.Arguments.Any(arg => IsTargetIdentifier(arg.Expression, identifierName));
             if (expression is IdentifierNameSyntax id)
                 return string.Equals(id.Identifier.ValueText, identifierName, StringComparison.Ordinal);
             if (expression is MemberAccessExpressionSyntax access)
@@ -548,35 +882,39 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             return false;
         }
 
-        private static List<string> DiscoverDirectiveSymbols(string sourceText)
+        private static string ExtractNormalizedNamespaceName(NameSyntax name)
         {
-            var tree = CSharpSyntaxTree.ParseText(sourceText, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp9));
-            var symbols = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var trivia in tree.GetRoot().DescendantTrivia())
+            if (name == null)
+                return string.Empty;
+            if (name is AliasQualifiedNameSyntax alias)
             {
-                if (!trivia.HasStructure)
-                    continue;
-                var structure = trivia.GetStructure();
-                ExpressionSyntax condition = null;
-                if (structure is IfDirectiveTriviaSyntax ifDirective)
-                    condition = ifDirective.Condition;
-                else if (structure is ElifDirectiveTriviaSyntax elifDirective)
-                    condition = elifDirective.Condition;
-
-                if (condition == null)
-                    continue;
-                foreach (var identifier in condition.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
-                {
-                    var text = identifier.Identifier.ValueText;
-                    if (!string.Equals(text, "true", StringComparison.Ordinal)
-                        && !string.Equals(text, "false", StringComparison.Ordinal))
-                    {
-                        symbols.Add(text);
-                    }
-                }
+                var aliasName = alias.Alias.Identifier.ValueText;
+                var inner = ExtractNormalizedNamespaceName(alias.Name);
+                return string.Equals(aliasName, "global", StringComparison.Ordinal)
+                    ? inner
+                    : aliasName + "::" + inner;
             }
+            if (name is QualifiedNameSyntax qualified)
+                return ExtractNormalizedNamespaceName(qualified.Left) + "." + ExtractNormalizedNamespaceName(qualified.Right);
+            if (name is SimpleNameSyntax simple)
+                return simple.Identifier.ValueText;
+            return NormalizeSyntax(name.ToString());
+        }
 
-            return symbols.OrderBy(s => s, StringComparer.Ordinal).ToList();
+        private static string NormalizeNamespacePrefix(string namespacePrefix)
+        {
+            var trimmed = namespacePrefix.Trim();
+            if (trimmed.StartsWith("global::", StringComparison.Ordinal))
+                trimmed = trimmed.Substring("global::".Length);
+            var segments = trimmed.Split('.');
+            for (var i = 0; i < segments.Length; i++)
+            {
+                var seg = segments[i].Trim();
+                if (seg.StartsWith("@", StringComparison.Ordinal))
+                    seg = seg.Substring(1);
+                segments[i] = seg;
+            }
+            return string.Join(".", segments);
         }
 
         private static string NormalizeSyntax(string syntaxText)
