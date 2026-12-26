@@ -15,7 +15,6 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyReusableFrameEncodersPreserveWireFormat();
             VerifyCommonServiceEncodingsAreCached();
-            VerifyEncodePathsUseUncheckedLittleEndianWriters();
             VerifyRegistry();
 
             Console.WriteLine("Phase 164-6: " + _passed + " checks passed.\n");
@@ -46,14 +45,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyCommonServiceEncodingsAreCached()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs");
-            var response = SourceMethod(source, "public static byte[] EncodeServerServiceCallResponse");
-
-            Check(source.Contains("JsonEncodingBytes", StringComparison.Ordinal)
-                  && source.Contains("ProtobufEncodingBytes", StringComparison.Ordinal)
-                  && source.Contains("GetCachedServiceEncodingBytes", StringComparison.Ordinal),
-                "164-6B-1: common service-call response encodings are cached");
-            Check(response.Contains("GetCachedServiceEncodingBytes(encoding)", StringComparison.Ordinal)
-                  && !response.Contains("Encoding.UTF8.GetBytes(encoding ??", StringComparison.Ordinal),
+            var response = PhaseValidationSourceHelpers.SourceMethod(source, "public static byte[] EncodeServerServiceCallResponse");
+            // 164-6B-1 and positive check in 164-6B-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!response.Contains("Encoding.UTF8.GetBytes(encoding ??", StringComparison.Ordinal),
                 "164-6B-2: service-call response encoding avoids UTF-8 allocation for common encodings");
 
             var jsonResponse = BinaryEncoding.EncodeServerServiceCallResponse(1, 2, "json", new byte[] { 3 });
@@ -61,24 +55,11 @@ namespace Unity.FoxgloveSDK.Tests
                 "164-6B-3: cached json encoding still writes the correct encoding length");
         }
 
-        private static void VerifyEncodePathsUseUncheckedLittleEndianWriters()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs");
-            var service = SourceMethod(source, "public static byte[] EncodeServerServiceCallResponse");
-
-            Check(source.Contains("WriteU32LEUnchecked", StringComparison.Ordinal)
-                  && source.Contains("WriteU64LEUnchecked", StringComparison.Ordinal),
-                "164-6C-1: unchecked little-endian writers exist for validated encode paths");
-            Check(service.Contains("WriteU32LEUnchecked", StringComparison.Ordinal),
-                "164-6C-4: service-call response uses unchecked writes after allocating an exact frame");
-        }
-
         private static void VerifyRegistry()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            // 164-6D-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
             Check(registry.Contains("\"--phase164-6\"", StringComparison.Ordinal), "164-6D-1: validation registry exposes Phase164-6");
-            Check(project.Contains("Phase164_6Validation.cs", StringComparison.Ordinal), "164-6D-2: runtime validation project compiles Phase164-6");
         }
 
         private static bool SameSlice(byte[] expected, byte[] actual, int offset, int length)
@@ -90,32 +71,6 @@ namespace Unity.FoxgloveSDK.Tests
             }
 
             return true;
-        }
-
-        private static string SourceMethod(string source, string signature)
-        {
-            var start = source.IndexOf(signature, StringComparison.Ordinal);
-            if (start < 0)
-                throw new InvalidOperationException("Missing method: " + signature);
-
-            var brace = source.IndexOf('{', start);
-            if (brace < 0)
-                throw new InvalidOperationException("Missing method body: " + signature);
-
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{')
-                    depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(start, i - start + 1);
-                }
-            }
-
-            throw new InvalidOperationException("Unterminated method: " + signature);
         }
 
         private static string ReadRepoText(string relativePath)

@@ -240,38 +240,17 @@ namespace Unity.FoxgloveSDK.Tests
                   && packageJson.Contains("\"displayName\": \"Unity Replay Sync\"", StringComparison.Ordinal)
                   && packageJson.Contains("foxglove-extension build", StringComparison.Ordinal),
                 "139D-1A: extension package declares the Unity replay sync panel");
-            Check(source.Contains("context.watch(\"currentTime\")", StringComparison.Ordinal)
-                  && source.Contains("renderState.currentTime", StringComparison.Ordinal),
-                "139D-1B: extension watches and reads Foxglove currentTime");
-            Check(source.Contains("context.watch(\"startTime\")", StringComparison.Ordinal)
-                  && source.Contains("context.watch(\"endTime\")", StringComparison.Ordinal)
-                  && source.Contains("context.watch(\"didSeek\")", StringComparison.Ordinal),
-                "139D-1C: extension watches timeline bounds and seek state");
-            Check(source.Contains("sec: currentTime.sec", StringComparison.Ordinal)
-                  && source.Contains("nsec: currentTime.nsec", StringComparison.Ordinal)
-                  && source.Contains("renderState.didSeek === true ? \"seek\" : \"advance\"", StringComparison.Ordinal)
-                  && source.Contains("fetch(endpoint", StringComparison.Ordinal),
-                "139D-1D: extension sends split sec/nsec cursor metadata and seek/advance mode to loopback");
+            // Positive extension TS checks (139D-1B..1D, 139D-1G positive, 139D-1H) migrated to CursorBridgeAndPublishPanelContractsTests.
             Check(!source.Contains("/v1/data", StringComparison.Ordinal),
                 "139D-1E: extension does not infer cursor state from Remote Data Loader ranges");
             Check(readme.Contains("sync switch is enabled by default", StringComparison.OrdinalIgnoreCase)
                   && readme.Contains("/v1/data", StringComparison.Ordinal)
                   && readme.Contains("playhead signal", StringComparison.OrdinalIgnoreCase),
                 "139D-1F: extension README documents the enabled panel default and DataLoader boundary");
-            Check(source.Contains("Replay time (UTC)", StringComparison.Ordinal)
-                  && source.Contains("Unity is following Foxglove", StringComparison.Ordinal)
-                  && source.Contains("Unity rejected replay time", StringComparison.Ordinal)
-                  && !source.Contains("Current time", StringComparison.Ordinal)
+            Check(!source.Contains("Current time", StringComparison.Ordinal)
                   && !source.Contains("Sent sequence", StringComparison.Ordinal)
                   && !source.Contains("Unity rejected sequence", StringComparison.Ordinal),
-                "139D-1G: extension surfaces user-readable UTC replay time and sync status");
-            Check(source.Contains("Sync Foxglove timeline to Unity", StringComparison.Ordinal)
-                  && source.Contains("enabled: true", StringComparison.Ordinal)
-                  && source.Contains("name: \"Unity Replay Sync\"", StringComparison.Ordinal)
-                  && source.Contains("Follow Unity replay", StringComparison.Ordinal)
-                  && source.Contains("seekPlayback", StringComparison.Ordinal)
-                  && source.Contains("followUnity: false", StringComparison.Ordinal),
-                "139D-1H: extension keeps the Foxglove-to-Unity sync default and adds an opt-in Follow Unity replay toggle (default off, Phase 140K Stage 3)");
+                "139D-1G: extension avoids legacy raw sequence and current time labels");
             Check(!source.Contains("fetchUnityState", StringComparison.Ordinal)
                   && !source.Contains("suppressForwardUntilMs", StringComparison.Ordinal),
                 "139D-1I: follow mode is forward-only ACK-paced via seekPlayback; it does not poll Unity state for reverse follow");
@@ -281,19 +260,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var script = Read("Scripts/smoke/replay/phase139d_unity_cursor_bridge_acceptance.py");
 
-            Check(script.Contains("extension-metadata", StringComparison.Ordinal)
-                  && script.Contains("endpoint-loopback", StringComparison.Ordinal),
-                "139D-5A: smoke helper separates metadata and endpoint-loopback modes");
-            Check(script.Contains("context.watch(\"currentTime\")", StringComparison.Ordinal)
-                  && script.Contains("renderState.currentTime", StringComparison.Ordinal),
-                "139D-5B: smoke helper validates the extension currentTime contract");
-            Check(script.Contains("build_cursor_payload", StringComparison.Ordinal)
-                  && script.Contains("\"sec\"", StringComparison.Ordinal)
-                  && script.Contains("\"nsec\"", StringComparison.Ordinal),
-                "139D-5C: smoke helper sends explicit split-time cursor payloads");
-            Check(script.Contains("not playhead-control evidence", StringComparison.Ordinal)
-                  && script.Contains("/v1/data", StringComparison.Ordinal),
-                "139D-5D: smoke helper documents that /v1/data is not a cursor source");
+            // Positive smoke helper checks (139D-5A..5D) migrated to CursorBridgeAndPublishPanelContractsTests.
             Check(!script.Contains("supports_unity_to_foxglove_follow", StringComparison.Ordinal)
                   && !script.Contains("polls_unity_state_without_echo", StringComparison.Ordinal),
                 "139D-5E: smoke helper does not validate reverse follow as a product feature");
@@ -301,19 +268,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRuntimeWiring()
         {
-            var runtime = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-            var manager = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
             var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
 
-            Check(runtime.Contains("ExternalReplayCursorController", StringComparison.Ordinal),
-                "139D-7A: runtime owns an external cursor controller");
-            Check(runtime.Contains("GetPlaybackState", StringComparison.Ordinal),
-                "139D-7B: runtime exposes playback state");
-            Check(manager.Contains("_enableReplayCursorBridge", StringComparison.Ordinal)
-                  && manager.Contains("false", StringComparison.Ordinal),
-                "139D-7D: manager exposes a disabled-by-default cursor bridge setting");
-            Check(manager.Contains("RefreshReplayCursorEndpointIfNeeded", StringComparison.Ordinal),
-                "139D-7F: manager refreshes the cursor endpoint when Inspector settings change during Play Mode");
+            // Positive runtime/manager checks (139D-7A..7F) migrated to CursorBridgeAndPublishPanelContractsTests.
             Check(!editor.Contains("Cursor Bridge (Advanced)", StringComparison.Ordinal)
                   && !editor.Contains("_enableReplayCursorBridge", StringComparison.Ordinal),
                 "139D-7H: manager Inspector does not expose unfinished cursor bridge controls");

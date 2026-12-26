@@ -115,10 +115,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "51A-6: oversized playback request id length does not throw");
             Check(!BinaryEncoding.TryDecodePlaybackControlRequest(playbackFrame, out _, out _, out _, out _, out _),
                 "51A-7: oversized playback request id length returns false");
-
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs");
-            Check(source.Contains("encodingLength > int.MaxValue") && source.Contains("idLen > int.MaxValue"),
-                "51A-8: BinaryEncoding guards uint lengths before int casts");
+            // 51A-8 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
         }
 
         private static void VerifyServiceCallTerminalStateIsIdempotent()
@@ -147,11 +144,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             var drain = PhaseValidationSourceHelpers.SourceMethod(source, "DrainCompleted");
-            var drainTo = PhaseValidationSourceHelpers.SourceMethod(source, "DrainCompletedTo");
+            // 51B-6 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
             Check(!drain.Contains("_pending.ToList()"),
                 "51B-5: DrainCompleted does not allocate LINQ snapshots while holding ownership");
-            Check((drain + drainTo).Contains("RemovePendingCall"),
-                "51B-6: DrainCompleted removes completed calls through the pending ownership helper");
         }
 
         private static void VerifyServiceRegistryRejectsDuplicatePendingCallIds()
@@ -178,8 +173,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyServiceRegistryTracksPendingCountsWithoutLinqScan()
         {
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
-            Check(source.Contains("_pendingCountByClient"),
-                "51B-6d: service registry maintains per-client pending call counts");
+            // 51B-6d migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
             Check(!source.Contains("_pending.Keys.Count"),
                 "51B-6e: service enqueue no longer scans all pending keys under lock");
         }
@@ -209,21 +203,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyServiceRequestJsonParsedOnce()
         {
-            var callSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceCall.cs");
-            var registrySource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs");
-            var handle = PhaseValidationSourceHelpers.SourceMethod(sessionSource, "private void HandleServiceCallRequest");
             var drain = PhaseValidationSourceHelpers.SourceMethod(sessionSource, "public void DrainServiceCalls");
-
-            Check(callSource.Contains("JsonPayload"),
-                "51B-6i: service call model can carry an already parsed JSON payload");
-            Check(registrySource.Contains("JToken jsonPayload") && registrySource.Contains("JsonPayload = jsonPayload"),
-                "51B-6j: service registry stores the parsed service request payload with the pending call");
-            Check(handle.Contains("parsedPayload = JToken.Parse"),
-                "51B-6k: service request handler parses JSON once at ingress");
-            Check(drain.Contains("call.JsonPayload") && !drain.Contains("Encoding.UTF8.GetString(call.Payload)")
+            // 51B-6i..6k and positive check in 51B-6l migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!drain.Contains("Encoding.UTF8.GetString(call.Payload)")
                   && !drain.Contains("JToken.Parse(payloadStr)"),
-                "51B-6l: service drain reuses parsed JSON instead of decoding and parsing the payload again");
+                "51B-6l: service drain avoids decoding and parsing the payload again");
         }
 
         private static void VerifyParameterSubscriptionSemantics()
@@ -334,13 +319,7 @@ namespace Unity.FoxgloveSDK.Tests
             session.Publish(1, Encoding.UTF8.GetBytes("{}"), 10);
             Check(transport.DataBinary.Count == 1,
                 "51B-19: live MessageData publish uses data binary priority");
-
-            var transportSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Abstractions/IFoxgloveTransport.cs");
-            var backendSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWsBackend.cs");
-            Check(transportSource.Contains("BroadcastDataBinary")
-                  && Regex.IsMatch(backendSource, @"BroadcastBinary[\s\S]*FramePriority\.Control")
-                  && Regex.IsMatch(backendSource, @"BroadcastDataBinary[\s\S]*FramePriority\.Data"),
-                "51B-20: broadcast binary API distinguishes reliable control from droppable data");
+            // 51B-20 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
         }
     }
 }

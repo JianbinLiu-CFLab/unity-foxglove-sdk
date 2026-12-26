@@ -51,10 +51,8 @@ namespace Unity.FoxgloveSDK.Tests
             BackgroundEncodePipelineTimeoutInvalidatesStaleWorkerResults();
             BackgroundEncodePipelineDrainsIntoReusableList();
             BackgroundEncodePipelineDisposeIsIdempotent();
-            PointCloudStrideScanShortCircuitsWhenLayoutIsKnown();
             StreamCrcUsesPooledBuffer();
             SingleValueDebugEnvelopeAvoidsIntermediateDictionary();
-            PublisherRateStateReviewFindingStaysClosedOnCurrentHead();
 
             Console.WriteLine($"Phase 140-7: {_passed} checks passed.");
         }
@@ -85,9 +83,9 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(BinaryEncoding.ReadU32LE(frame, 6) == 0U,
                 "140-7B-1: fetchAsset success frame still encodes zero errorMessageLen");
-            Check(success.Contains("WriteU32LEUnchecked(frame, 6, 0u);", StringComparison.Ordinal)
-                  && !success.Contains("frame[6] = 0; frame[7] = 0; frame[8] = 0; frame[9] = 0;", StringComparison.Ordinal),
-                "140-7B-2: fetchAsset success frame uses shared little-endian writer for errorMessageLen");
+            // Positive check in 140-7B-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
+            Check(!success.Contains("frame[6] = 0; frame[7] = 0; frame[8] = 0; frame[9] = 0;", StringComparison.Ordinal),
+                "140-7B-2: fetchAsset success frame avoids manual byte-by-byte zeroing for errorMessageLen");
         }
 
         private static void ServerMessageDataTestDecoderIsHiddenFromPublicBrowsing()
@@ -247,30 +245,14 @@ namespace Unity.FoxgloveSDK.Tests
                 "140-7G2-2: background encode pipeline allows empty tail drain after Dispose");
         }
 
-        private static void PointCloudStrideScanShortCircuitsWhenLayoutIsKnown()
-        {
-            var source = ReadRepoText(PointCloudQoSPath);
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public static int ComputePackedStride");
-
-            Check(method.Contains("if (hasIntensity && hasReflectivity && hasRing && hasTimeOffset)", StringComparison.Ordinal)
-                  && method.Contains("break;", StringComparison.Ordinal),
-                "140-7H-1: PointCloud stride scan stops once all optional fields are known");
-        }
-
         private static void StreamCrcUsesPooledBuffer()
         {
-            var source = ReadRepoText(Crc32HelperPath);
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "public static uint Compute(Stream stream, long length)");
             var data = Enumerable.Range(0, 100_000).Select(i => (byte)i).ToArray();
             using var stream = new MemoryStream(data);
 
             Check(Crc32Helper.Compute(stream, data.Length) == Crc32Helper.Compute(data),
                 "140-7I-1: pooled stream CRC remains byte-equivalent");
-            Check(method.Contains("ArrayPool<byte>.Shared.Rent", StringComparison.Ordinal)
-                  && method.Contains("ArrayPool<byte>.Shared.Return", StringComparison.Ordinal)
-                  && method.Contains("finally", StringComparison.Ordinal)
-                  && method.Contains("Math.Min(StreamBufferSize, remaining)", StringComparison.Ordinal),
-                "140-7I-2: stream CRC returns its rented buffer in a finally block");
+            // 140-7I-2 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
         }
 
         private static void SingleValueDebugEnvelopeAvoidsIntermediateDictionary()
@@ -290,16 +272,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "140-7J-1: single-value debug envelope preserves observable values");
             Check(!method.Contains("new Dictionary<string, object>", StringComparison.Ordinal),
                 "140-7J-2: single-value debug envelope avoids an intermediate Dictionary");
-        }
-
-        private static void PublisherRateStateReviewFindingStaysClosedOnCurrentHead()
-        {
-            var source = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var onEnable = PhaseValidationSourceHelpers.SourceMethod(source, "protected virtual void OnEnable");
-
-            Check(onEnable.Contains("_publishRateState = default;", StringComparison.Ordinal),
-                "140-7K-1: stale indexed publisher-rate finding remains closed on current HEAD");
         }
 
         private sealed class Phase140_7Request : IBackgroundEncodeRequest

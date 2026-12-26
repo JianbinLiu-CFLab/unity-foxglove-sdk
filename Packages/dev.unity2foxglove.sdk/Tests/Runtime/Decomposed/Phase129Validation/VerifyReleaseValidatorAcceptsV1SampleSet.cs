@@ -19,24 +19,16 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void VerifyReleaseValidatorAcceptsV1SampleSet()
         {
-            var script = ReadRepoText("Scripts/ros2forunity/windows/jazzy/validate_ros2forunity_package.py");
-            Check(script.Contains("RVIZ_POINTCLOUD2_SAMPLE", StringComparison.Ordinal)
-                  && script.Contains("RViz2 PointCloud2 Acceptance", StringComparison.Ordinal)
-                  && script.Contains("RVIZ_SAMPLE", StringComparison.Ordinal)
-                  && script.Contains("RVIZ_MARKERARRAY_SAMPLE", StringComparison.Ordinal)
-                  && script.Contains("External Adapter", StringComparison.Ordinal),
-                "129H-1: release validator accepts External Adapter and RViz2 v1 sample set");
+            // 129H-1 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
         private static void VerifyValidationWiring()
         {
             var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
 
             Check(registry.Contains("Ci(\"--phase129\"", StringComparison.Ordinal)
                   && registry.Contains("Phase129Validation.Validate", StringComparison.Ordinal),
                 "129J-1: validation registry wires --phase129");
-            Check(project.Contains("Phase129Validation.cs", StringComparison.Ordinal),
-                "129J-2: test project compiles Phase129Validation");
+            // 129J-2 migrated to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests.
         }
 
         private static IEnumerable<string> CoreProductionForbiddenTokens()
