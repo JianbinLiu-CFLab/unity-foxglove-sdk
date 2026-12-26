@@ -33,13 +33,28 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
         {
             var source = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
+            var options = Microsoft.CodeAnalysis.CSharp.CSharpParseOptions.Default
+                .WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY");
+            var root = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(source, options).GetRoot();
+            var fields = System.Linq.Enumerable.ToList(
+                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.FieldDeclarationSyntax>(
+                    root.DescendantNodes()));
 
-            Assert.Contains("private const double ZenohBackpressureCooldownSeconds", source, StringComparison.Ordinal);
-            Assert.Contains("private double _zenohBackpressureSuppressUntil;", source, StringComparison.Ordinal);
-            Assert.Contains(
-                "Time.unscaledTimeAsDouble < _zenohBackpressureSuppressUntil",
-                source,
-                StringComparison.Ordinal);
+            Assert.True(System.Linq.Enumerable.Any(fields,
+                f => System.Linq.Enumerable.Any(f.Modifiers, m => Microsoft.CodeAnalysis.CSharpExtensions.IsKind(m, Microsoft.CodeAnalysis.CSharp.SyntaxKind.PrivateKeyword))
+                     && System.Linq.Enumerable.Any(f.Modifiers, m => Microsoft.CodeAnalysis.CSharpExtensions.IsKind(m, Microsoft.CodeAnalysis.CSharp.SyntaxKind.ConstKeyword))
+                     && f.Declaration.Type.ToString() == "double"
+                     && System.Linq.Enumerable.Any(f.Declaration.Variables, v => v.Identifier.ValueText == "ZenohBackpressureCooldownSeconds")));
+            Assert.True(System.Linq.Enumerable.Any(fields,
+                f => System.Linq.Enumerable.Any(f.Modifiers, m => Microsoft.CodeAnalysis.CSharpExtensions.IsKind(m, Microsoft.CodeAnalysis.CSharp.SyntaxKind.PrivateKeyword))
+                     && f.Declaration.Type.ToString() == "double"
+                     && System.Linq.Enumerable.Any(f.Declaration.Variables, v => v.Identifier.ValueText == "_zenohBackpressureSuppressUntil")));
+            var comparisons = System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.BinaryExpressionSyntax>(
+                root.DescendantNodes());
+            Assert.True(System.Linq.Enumerable.Any(comparisons,
+                b => Microsoft.CodeAnalysis.CSharpExtensions.IsKind(b, Microsoft.CodeAnalysis.CSharp.SyntaxKind.LessThanExpression)
+                     && b.Left.ToString() == "Time.unscaledTimeAsDouble"
+                     && b.Right.ToString() == "_zenohBackpressureSuppressUntil"));
         }
     }
 }
