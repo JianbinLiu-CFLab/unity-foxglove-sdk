@@ -71,8 +71,12 @@ namespace Unity.RerunSDK.Unity
             var poses = new List<(string Path, Pose Pose)>(_lastPoseCount);
             AddPoses(poses, entityPath, t, pose);
             _lastPoseCount = poses.Count;
-            foreach (var (path, written) in poses) manager.Poses.Add(path, written);
-            _rows.Run(() => WritePoses(row, poses));
+            var known = manager.Poses;
+            var recorded = poses.ConvertAll(part => known.Add(part.Path, part.Pose, isWritten: false));
+            _rows.Run(() =>
+            {
+                for (var i = 0; i < poses.Count; i++) known.Finish(recorded[i], WritePose(row, poses[i].Path, poses[i].Pose));
+            });
         }
 
         private static void AddPoses(
@@ -85,15 +89,12 @@ namespace Unity.RerunSDK.Unity
                         RerunPublishedPoses.RelativePose(child, part));
         }
 
-        private static void WritePoses(RerunRow row, List<(string Path, Pose Pose)> poses)
+        private static bool WritePose(RerunRow row, string path, Pose pose)
         {
-            foreach (var (path, pose) in poses)
-            {
-                var position = RerunCoordinateConverter.ToRerunPosition(pose.position);
-                var rotation = RerunCoordinateConverter.ToRerunRotation(pose.rotation);
-                row.Session.WriteTransform3D(path, position.x, position.y, position.z,
-                    rotation.x, rotation.y, rotation.z, rotation.w, row.Timelines);
-            }
+            var position = RerunCoordinateConverter.ToRerunPosition(pose.position);
+            var rotation = RerunCoordinateConverter.ToRerunRotation(pose.rotation);
+            return row.Session.WriteTransform3D(path, position.x, position.y, position.z,
+                rotation.x, rotation.y, rotation.z, rotation.w, row.Timelines);
         }
 
         protected override GameObject ResolveDefaultEntityPathGameObject()

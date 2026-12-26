@@ -88,7 +88,7 @@ public class RrdReaderTests
     {
         var file = RecordingOf((encoder, write) =>
         {
-            foreach (var path in new[] { "arm left/joint", "/arm\\ left//joint/", "arm\\u{20}left/joint" })
+            foreach (var path in new[] { "arm left/joint", "/arm\\ left//joint/", "arm\\u{0020}left/joint" })
                 write(encoder.EncodeScalarMessage("rec", "app", path, 1, FrameTime(1)));
         });
         Assert.All(StreamedChunks(file), chunk => Assert.Equal("/arm\\ left/joint", chunk.EntityPath));

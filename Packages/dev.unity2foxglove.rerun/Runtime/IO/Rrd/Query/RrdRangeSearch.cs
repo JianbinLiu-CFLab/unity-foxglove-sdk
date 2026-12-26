@@ -92,8 +92,9 @@ namespace Unity.RerunSDK.IO.Rrd
 
         private List<RrdDataColumn> ColumnsOf(RrdChunk chunk, List<string> names)
         {
-            var unsupported = names.FirstOrDefault(name => RrdDataLoader.ColumnOf(chunk, name) == null);
-            if (_columns != null && unsupported != null) throw RrdDataLoader.UnsupportedColumn(chunk, unsupported);
+            // Every name is looked up, because a missing column is an error behind an unsupported one too.
+            var unsupported = names.Where(name => RrdDataLoader.ColumnOf(chunk, name) == null).ToList();
+            if (_columns != null && unsupported.Count > 0) throw RrdDataLoader.UnsupportedColumn(chunk, unsupported[0]);
             return chunk.Columns.Where(column => names.Contains(column.Name)).ToList();
         }
 
