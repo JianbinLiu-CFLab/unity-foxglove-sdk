@@ -406,7 +406,10 @@ def _load_ratchet_catalog(
             not isinstance(entry["file"], str)
             or _RETIRE_RUNTIME_TEST_PATH.fullmatch(entry["file"]) is None
             or not isinstance(entry["validation_flag"], str)
-            or _RETIRE_FLAG_PATTERN.fullmatch(entry["validation_flag"]) is None
+            or (
+                entry["validation_flag"] != ""
+                and _RETIRE_FLAG_PATTERN.fullmatch(entry["validation_flag"]) is None
+            )
             or entry["head_signature"] != "0" * 40
         ):
             entry_errors.append(f"replacement {index} is not a valid runtime retirement approval")

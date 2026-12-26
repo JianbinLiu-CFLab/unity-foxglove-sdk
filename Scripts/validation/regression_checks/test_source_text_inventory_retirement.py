@@ -697,3 +697,256 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                     self.assertEqual(1, code, text)
                     self.assertIn("SOURCE_TEXT_RATCHET_RETIREMENT_INVALID", text)
                     self.assertNotIn("SOURCE_TEXT_RATCHET_BEHAVIOR_RETIREMENT_VERIFIED", text)
+
+    def test_git_rename_cannot_bypass_retirement_gate(self):
+        """Reject moving or renaming a runtime validation out of scope or unregistering it via Git rename."""
+        from Scripts.validation.source_text_inventory import inventory
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _ratchet_assertion_semantics, _ratchet_change_tokens, _ratchet_key_signature,
+            RATCHET_REPLACEMENTS_PATH,
+        )
+
+        cases = (
+            "move_to_docs_drop_reg_zero_row",
+            "rename_in_runtime_drop_reg_zero_row",
+            "move_approved_class_a_tamper_reg",
+            "valid_preserving_rename",
+        )
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                root = self._git_fixture(directory)
+                runtime = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime"
+                target_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/DirectReaderValidation.cs"
+                if case == "move_approved_class_a_tamper_reg":
+                    source_text = (
+                        "public static class DirectReaderValidation {\n"
+                        "    public static void Validate() {\n"
+                        '        var src = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+                        '        Check(!src.Contains("Forbidden"));\n'
+                        "    }\n}\n"
+                    )
+                else:
+                    source_text = (
+                        "public static class DirectReaderValidation {\n"
+                        "    public static void Validate() {\n"
+                        "        Check(2 + 2 == 4);\n"
+                        "    }\n}\n"
+                    )
+                (root / target_path).write_text(source_text, encoding="utf-8")
+                registry = runtime / "PhaseValidationRegistry.cs"
+                survivor = '    Ci("--phase-fixture", "fixture", FixtureValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
+                target_entry = '    Ci("--phase-direct", "direct", DirectReaderValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
+                registry.write_text(survivor + target_entry, encoding="utf-8")
+                project = runtime / "FoxgloveSdk.Tests.csproj"
+                keep_compile = '    <Compile Include="OtherValidation.cs" />\n'
+                target_compile = '    <Compile Include="DirectReaderValidation.cs" />\n'
+                project.write_text(
+                    "<Project><ItemGroup>\n" + keep_compile + target_compile + "</ItemGroup></Project>\n",
+                    encoding="utf-8",
+                )
+                test_file = "Packages/fixture/Tests/Unit/DirectReplacementTests.cs"
+                test_source = "public sealed class DirectReplacementTests {}\n"
+                (root / test_file).parent.mkdir(parents=True, exist_ok=True)
+                (root / test_file).write_text(test_source, encoding="utf-8")
+                test_sha = hashlib.sha256(test_source.encode()).hexdigest()
+
+                base_rows = inventory(root)
+                entries = []
+                if case == "move_approved_class_a_tamper_reg":
+                    tokens = _ratchet_change_tokens(base_rows)
+                    semantics = _ratchet_assertion_semantics(base_rows)
+                    key_a = (target_path.lower(), "--phase-direct", "A")
+                    entries.append({
+                        "file": target_path, "validation_flag": "--phase-direct", "class": "A",
+                        "base_signature": _ratchet_key_signature(tokens[key_a], semantics[key_a]),
+                        "head_signature": _ratchet_key_signature(None, None),
+                        "reason": "Replace Class A check with Roslyn negative contract test.",
+                        "replacement": "DirectReplacementTests",
+                        "behavior_tests": [{"file": test_file, "test": "DirectReplacementTests.CheckA",
+                                            "lane": "sdk-xunit", "sha256": test_sha}],
+                    })
+                (root / RATCHET_REPLACEMENTS_PATH).write_text(json.dumps({
+                    "replacements": entries,
+                    "required_behavior_runs": {"sdk-xunit": ["DirectReplacementTests.CheckA"]},
+                }), encoding="utf-8")
+                subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+                subprocess.run(["git", "-C", str(root), "commit", "-qm", "seed-rename-case"], check=True)
+
+                if case == "move_to_docs_drop_reg_zero_row":
+                    dest = root / "Docs/Archive/DirectReaderValidation.cs"
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_text(source_text, encoding="utf-8")
+                    (root / target_path).unlink()
+                    registry.write_text(survivor, encoding="utf-8")
+                    project.write_text("<Project><ItemGroup>\n" + keep_compile + "</ItemGroup></Project>\n", encoding="utf-8")
+                elif case == "rename_in_runtime_drop_reg_zero_row":
+                    dest = runtime / "DirectReaderRenamed.cs"
+                    dest.write_text(source_text, encoding="utf-8")
+                    (root / target_path).unlink()
+                    registry.write_text(survivor, encoding="utf-8")
+                    project.write_text("<Project><ItemGroup>\n" + keep_compile + "</ItemGroup></Project>\n", encoding="utf-8")
+                elif case == "move_approved_class_a_tamper_reg":
+                    dest = root / "Docs/Archive/DirectReaderValidation.cs"
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_text(source_text, encoding="utf-8")
+                    (root / target_path).unlink()
+                    registry.write_text(survivor.replace('"fixture"', '"tampered"'), encoding="utf-8")
+                    project.write_text("<Project><ItemGroup>\n" + keep_compile + "</ItemGroup></Project>\n", encoding="utf-8")
+                else:
+                    dest = runtime / "DirectReaderRenamed.cs"
+                    dest.write_text(source_text, encoding="utf-8")
+                    (root / target_path).unlink()
+                    project.write_text(
+                        "<Project><ItemGroup>\n" + keep_compile + '    <Compile Include="DirectReaderRenamed.cs" />\n'
+                        + "</ItemGroup></Project>\n",
+                        encoding="utf-8",
+                    )
+
+                subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+                subprocess.run(["git", "-C", str(root), "commit", "-qm", "apply-rename-case"], check=True)
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = main(["--root", str(root), "--base-ref", "HEAD^", "--output", str(root / "inventory")])
+                text = output.getvalue()
+                if case == "valid_preserving_rename":
+                    self.assertEqual(0, code, text)
+                else:
+                    self.assertEqual(1, code, text)
+                    self.assertIn("SOURCE_TEXT_RATCHET_RETIREMENT_INVALID", text)
+
+    def test_standalone_zero_row_helper_deletion_requires_empty_flag_retire_approval(self):
+        """Allow deleting an obsolete zero-row Decomposed helper with empty-flag RETIRE while blocking registered entrypoints."""
+        from Scripts.validation.source_text_inventory import inventory
+        from Scripts.validation.source_text_inventory_ratchet_helpers import (
+            _ratchet_harness_signature, RATCHET_REPLACEMENTS_PATH,
+        )
+
+        cases = (
+            "approved_helper_cleanup",
+            "approved_reader_helper_with_harness",
+            "unapproved_helper_cleanup",
+            "forged_empty_flag_on_registered",
+        )
+        for case in cases:
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as directory:
+                root = self._git_fixture(directory)
+                runtime = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime"
+                main_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/MainActiveValidation.cs"
+                helper_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/MainActiveValidation/ObsoleteHelper.cs"
+                zero_reg_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/RegisteredZeroValidation.cs"
+                (root / main_path).write_text(
+                    "public static partial class MainActiveValidation {\n"
+                    "    public static void Validate() {\n"
+                    '        var src = ReadRequiredRepoText("Packages/fixture/Runtime/Product.cs");\n'
+                    '        Check(!src.Contains("Forbidden"));\n'
+                    "    }\n}\n",
+                    encoding="utf-8",
+                )
+                (root / helper_path).parent.mkdir(parents=True, exist_ok=True)
+                if case == "approved_reader_helper_with_harness":
+                    helper_source = (
+                        "public static partial class MainActiveValidation {\n"
+                        "    internal static string ReadUnusedHelper(string p) => ReadRequiredRepoText(p);\n"
+                        "}\n"
+                    )
+                else:
+                    helper_source = (
+                        "internal static class ObsoleteHelper {\n"
+                        "    internal static int ObsoleteCount() => 0;\n"
+                        "}\n"
+                    )
+                (root / helper_path).write_text(helper_source, encoding="utf-8")
+                (root / zero_reg_path).write_text(
+                    "public static class RegisteredZeroValidation {\n"
+                    "    public static void Validate() { Check(1 == 1); }\n"
+                    "}\n",
+                    encoding="utf-8",
+                )
+                registry = runtime / "PhaseValidationRegistry.cs"
+                registry_text = (
+                    '    Ci("--phase-fixture", "fixture", FixtureValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
+                    '    Ci("--phase-main", "main", MainActiveValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
+                    '    Ci("--phase-reg-zero", "reg zero", RegisteredZeroValidation.Validate, evidence: ValidationEvidence.Behavior),\n'
+                )
+                registry.write_text(registry_text, encoding="utf-8")
+                project = runtime / "FoxgloveSdk.Tests.csproj"
+                project_text = (
+                    "<Project><ItemGroup>\n"
+                    '    <Compile Include="MainActiveValidation.cs" />\n'
+                    '    <Compile Include="RegisteredZeroValidation.cs" />\n'
+                    '    <Compile Include="Decomposed/**/*.cs" />\n'
+                    "</ItemGroup></Project>\n"
+                )
+                project.write_text(project_text, encoding="utf-8")
+                test_file = "Packages/fixture/Tests/Unit/HelperCleanupContractTests.cs"
+                test_source = "public sealed class HelperCleanupContractTests {}\n"
+                (root / test_file).parent.mkdir(parents=True, exist_ok=True)
+                (root / test_file).write_text(test_source, encoding="utf-8")
+                test_sha = hashlib.sha256(test_source.encode()).hexdigest()
+
+                def git_blob(rel_path: str) -> str:
+                    return subprocess.check_output(
+                        ["git", "-C", str(root), "hash-object", rel_path], text=True
+                    ).strip()
+
+                entries = []
+                if case in {"approved_helper_cleanup", "approved_reader_helper_with_harness"}:
+                    entries.append({
+                        "file": helper_path, "validation_flag": "", "class": "RETIRE",
+                        "base_signature": git_blob(helper_path),
+                        "head_signature": "0" * 40,
+                        "reason": "Remove obsolete zero-row Decomposed helper while keeping MainActiveValidation intact.",
+                        "replacement": "HelperCleanupContractTests",
+                        "behavior_tests": [{"file": test_file, "test": "HelperCleanupContractTests.Guard",
+                                            "lane": "sdk-xunit", "sha256": test_sha}],
+                    })
+                if case == "approved_reader_helper_with_harness":
+                    base_rows = inventory(root)
+                    (root / helper_path).unlink()
+                    head_rows = inventory(root)
+                    (root / helper_path).write_text(helper_source, encoding="utf-8")
+                    hkey = (main_path.lower(), "--phase-main")
+                    entries.append({
+                        "file": main_path, "validation_flag": "--phase-main", "class": "HARNESS",
+                        "base_signature": _ratchet_harness_signature(base_rows, hkey),
+                        "head_signature": _ratchet_harness_signature(head_rows, hkey),
+                        "reason": "Deleting the obsolete partial reader helper updates MainActiveValidation harness signature.",
+                        "replacement": "HelperCleanupContractTests",
+                    })
+                elif case == "forged_empty_flag_on_registered":
+                    entries.append({
+                        "file": zero_reg_path, "validation_flag": "", "class": "RETIRE",
+                        "base_signature": git_blob(zero_reg_path),
+                        "head_signature": "0" * 40,
+                        "reason": "Attempt to delete a registered validation using empty-flag helper retirement.",
+                        "replacement": "HelperCleanupContractTests",
+                        "behavior_tests": [{"file": test_file, "test": "HelperCleanupContractTests.Guard",
+                                            "lane": "sdk-xunit", "sha256": test_sha}],
+                    })
+                (root / RATCHET_REPLACEMENTS_PATH).write_text(json.dumps({
+                    "replacements": entries,
+                    "required_behavior_runs": {"sdk-xunit": ["HelperCleanupContractTests.Guard"]},
+                }), encoding="utf-8")
+                subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+                subprocess.run(["git", "-C", str(root), "commit", "-qm", "seed-helper-cleanup"], check=True)
+
+                if case == "forged_empty_flag_on_registered":
+                    (root / zero_reg_path).unlink()
+                    project.write_text(
+                        project_text.replace('    <Compile Include="RegisteredZeroValidation.cs" />\n', ""),
+                        encoding="utf-8",
+                    )
+                else:
+                    (root / helper_path).unlink()
+                subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+                subprocess.run(["git", "-C", str(root), "commit", "-qm", "apply-helper-cleanup"], check=True)
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = main(["--root", str(root), "--base-ref", "HEAD^", "--output", str(root / "inventory")])
+                text = output.getvalue()
+                if case in {"approved_helper_cleanup", "approved_reader_helper_with_harness"}:
+                    self.assertEqual(0, code, text)
+                    self.assertIn("SOURCE_TEXT_RATCHET_HELPER_RETIREMENT_VERIFIED", text)
+                else:
+                    self.assertEqual(1, code, text)
+                    self.assertIn("SOURCE_TEXT_RATCHET_RETIREMENT_INVALID", text)

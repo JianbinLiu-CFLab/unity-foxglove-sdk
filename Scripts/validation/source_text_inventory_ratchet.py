@@ -805,7 +805,7 @@ def _verify_count_ratchet(
             )
     failures.extend(_dynamic_zero_row_failures(root, base_rows, head_files, behavior_migrated))
     behavior_retirements, retirement_failures = _approved_behavior_retirements(
-        root, revision, base_rows, head_files, failures, behavior_migrated, retired_paths
+        root, revision, base_rows, head_files, failures, behavior_migrated, retirements
     )
     retired_paths |= set(behavior_retirements)
     failures.extend(retirement_failures)
