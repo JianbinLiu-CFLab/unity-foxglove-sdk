@@ -123,6 +123,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
+        public void SplitRos2CdrGeneratorSectionFilesExist()
+        {
+            Assert.NotEmpty(TestSources.Text("Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py"));
+            Assert.NotEmpty(TestSources.Text("Scripts/schema/generate_ros2_cdr_serializers/serialization.py"));
+        }
+
+        [Fact]
         public void Phase14066MigratedConsolePhaseIsRemoved()
             => TestSources.AssertConsolePhaseRemoved("Phase140_66Validation.cs", "--phase140-66", "Phase140_66Validation.Validate");
     }
