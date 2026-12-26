@@ -335,6 +335,51 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void SharedObjectsGoBackAfterTheLastReplay([Values] bool firstStopsFirst)
+        {
+            PublisherFor<RerunTransformPublisher>(_robot);
+            var file = RecordRobot(3);
+            MoveRobot(7);
+            var (position, rotation) = (_robot.position, _robot.rotation);
+            var first = _replayed;
+            OpenReplay(file);
+            ShowStep(1);
+            var second = _replayed = NewObject("Second").AddComponent<RerunManager>();
+            OpenReplay(file);
+
+            (firstStopsFirst ? first : second).StopReplay();
+            _replayed = firstStopsFirst ? second : first;
+            ShowStep(2);
+            Assert.AreEqual(2, _robot.position.x, 1e-4f);
+            _replayed.StopReplay();
+            AssertIsAt(_robot, position, rotation);
+        }
+
+        [Test]
+        public void EntitiesCanShareAnObject()
+        {
+            var file = RecordSteps(3, step =>
+            {
+                _replayed.LogScalar("plots/step", step);
+                if (step == 0) _replayed.LogTransform("first", new Vector3(5, 0, 0), Quaternion.identity);
+                if (step == 1) _replayed.LogTransform("second", new Vector3(6, 0, 0), Quaternion.identity);
+                if (step == 2) _replayed.LogClear("second");
+            });
+            var (position, rotation) = (_robot.position, _robot.rotation);
+            _replayed.SetReplayTarget("first", _robot);
+            _replayed.SetReplayTarget("second", _robot);
+
+            OpenReplay(file);
+            foreach (var (step, x) in new[] { (0, 5), (1, 6), (2, 5) })
+            {
+                ShowStep(step);
+                AssertIsAt(_robot, new Vector3(x, 0, 0), Quaternion.identity);
+            }
+            _replayed.StopReplay();
+            AssertIsAt(_robot, position, rotation);
+        }
+
+        [Test]
         public void ObjectsWithoutAValueAreAtTheirOldPlace()
         {
             var file = RecordSteps(4, step =>
@@ -436,6 +481,25 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void SizeIsRightBelowAStretchedObject()
+        {
+            _robot.localScale = new Vector3(1, 4, 1);
+            var box = PublisherFor<RerunBoxPublisher>(_arm);
+            var recorded = new Vector3(2, 3, 5);
+            var file = RecordSteps(1, _ =>
+            {
+                _arm.localRotation = Quaternion.Euler(0, 0, 60);
+                _arm.localScale = recorded;
+                box.PublishOnce();
+            });
+            _arm.localRotation = Quaternion.identity;
+            _arm.localScale = Vector3.one;
+
+            OpenReplay(file);
+            Assert.Less(Vector3.Distance(recorded, _arm.localScale), 1e-3f, _arm.localScale.ToString("F4"));
+        }
+
+        [Test]
         public void BoxesWithoutAnObjectAreDrawn()
         {
             PublisherFor<RerunTransformPublisher>(_robot);
@@ -507,6 +571,28 @@ namespace Unity.RerunSDK.Editor.Tests
             LogAssert.Expect(LogType.Warning, new Regex("only 1000 boxes"));
             OpenReplay(file);
             Assert.AreEqual(RerunReplayBoxes.MaximumBoxes, DrawnBoxes().Count);
+        }
+
+        [Test]
+        public void BoxesThatAreGoneMakeRoomForOthers()
+        {
+            var file = RecordSteps(3, step =>
+            {
+                var (many, others) = step == 0 ? (RerunReplayBoxes.MaximumBoxes, 2) : step == 1 ? (3, 4) : (0, 5);
+                LogRow("many", many, 0);
+                LogRow("others", others, 10);
+            });
+            LogAssert.Expect(LogType.Warning, new Regex("only 1000 boxes"));
+            OpenReplay(file);
+            foreach (var (step, count, countOfOthers) in new[] { (0, 1000, 0), (1, 7, 4), (2, 5, 5), (0, 1000, 0) })
+            {
+                ShowStep(step);
+                var heights = DrawnBoxes().Select(box => box.position.y).ToList();
+                Assert.AreEqual((count, countOfOthers), (heights.Count, heights.Count(y => Mathf.Abs(y - 10) < 1e-3f)), $"Step {step}");
+            }
+
+            void LogRow(string entityPath, int count, float height) => _replayed.LogBoxes3D(entityPath,
+                Enumerable.Range(0, count).Select(i => new Vector3(i, height, 0)).ToArray(), Enumerable.Repeat(Vector3.one, count).ToArray());
         }
 
         [Test]
