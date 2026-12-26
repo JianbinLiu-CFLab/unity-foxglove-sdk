@@ -26,18 +26,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyNativeBridgeEditorWarmupStopsPollingTime()
         {
-            var gate = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs");
-            Check(!gate.Contains("EditorPlayModeStableDelaySeconds", StringComparison.Ordinal)
-                  && !gate.Contains("_editorEnteredPlayModeAt", StringComparison.Ordinal),
-                "164-2B-1: shared lifecycle gate removes legacy warmup delay fields");
+            // 164-2B-1 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyRegistryAndCompileEntry()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("Ci(\"--phase164-2\", \"Phase 164-2: phase164-2 optimization regression coverage for runtime lifecycle hot paths\", Phase164_2Validation.Validate", StringComparison.Ordinal),
-                "164-2E-1: validation registry exposes Phase164-2");
+            // 164-2E-1 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static string SourceMethod(string source, string signature)

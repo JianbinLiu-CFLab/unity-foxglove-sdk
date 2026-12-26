@@ -39,20 +39,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTimeUtilityAvoidsPerCallUtcNow()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs");
-            var now = PhaseValidationSourceHelpers.SourceMethod(source, "public static ulong NowUnixTimeNs");
-
-            // Positive Stopwatch check in 164-13D-1 migrated to SensorLidarCameraAndImuBridgeContractsTests.
-            Check(!now.Contains("DateTimeOffset.UtcNow", StringComparison.Ordinal)
-                  && !now.Contains("DateTime.UtcNow", StringComparison.Ordinal),
-                "164-13D-1: timestamp hot path avoids per-call UTC lookup");
+            // 164-13D-1 migrated to SensorLidarCameraAndImuBridgeContractsTests and RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-13\"", StringComparison.Ordinal), "164-13E-1: validation registry exposes Phase164-13");
-            // 164-13E-2 migrated to SensorLidarCameraAndImuBridgeContractsTests.
+            // 164-13E-1..2 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests and SensorLidarCameraAndImuBridgeContractsTests.
         }
 
         private static string Read(string relativePath)
