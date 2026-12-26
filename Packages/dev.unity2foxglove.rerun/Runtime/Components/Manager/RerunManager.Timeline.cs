@@ -4,7 +4,9 @@
 // Module: Runtime/Components/Manager
 // Purpose: Exposes timeline controls used by later log calls.
 
+using System.Threading;
 using Unity.RerunSDK.Core;
+using UnityEngine;
 
 namespace Unity.RerunSDK.Unity
 {
@@ -13,42 +15,46 @@ namespace Unity.RerunSDK.Unity
         /// <summary>
         /// Updates the active Rerun timeline state used by later log calls.
         /// </summary>
-        public void SetTimeSequence(string name, long value)
-        {
-            if (_runtime == null || !IsRecording) return;
-            _runtime.SetTimeline(name, value, RerunTimelineKind.Sequence);
-        }
+        public void SetTimeSequence(string name, long value) => SetTimeline(name, value, RerunTimelineKind.Sequence);
         /// <summary>
         /// Updates the active Rerun timeline state used by later log calls.
         /// </summary>
         public void SetTimeTimestampNs(string name, long unixNs)
-        {
-            if (_runtime == null || !IsRecording) return;
-            _runtime.SetTimeline(name, unixNs, RerunTimelineKind.TimestampNs);
-        }
+            => SetTimeline(name, unixNs, RerunTimelineKind.TimestampNs);
         /// <summary>
         /// Updates the active Rerun timeline state used by later log calls.
         /// </summary>
         public void SetTimeDurationNs(string name, long durationNs)
-        {
-            if (_runtime == null || !IsRecording) return;
-            _runtime.SetTimeline(name, durationNs, RerunTimelineKind.DurationNs);
-        }
+            => SetTimeline(name, durationNs, RerunTimelineKind.DurationNs);
         /// <summary>
         /// Updates the active Rerun timeline state used by later log calls.
         /// </summary>
         public void SetTime(string timelineName, long value)
+            => SetTimeline(new RerunTimeline(timelineName).Name, value, RerunTimelineKind.Sequence);
+        /// <summary>
+        /// Updates the active Rerun timeline state used by later log calls.
+        /// </summary>
+        public void ResetTime(string name) => _timelines.Reset(name);
+        /// <summary>
+        /// Updates the active Rerun timeline state used by later log calls.
+        /// </summary>
+        public void ResetAllTimes() => _timelines.ResetAll();
+
+        private void SetTimeline(string name, long value, RerunTimelineKind kind)
         {
-            if (_runtime == null || !IsRecording) return;
-            _runtime.SetTime(new RerunTimeline(timelineName), value);
+            if (IsRecording)
+                _timelines.Set(name, value, kind);
         }
+
         /// <summary>
-        /// Updates the active Rerun timeline state used by later log calls.
+        /// Captures the timelines of one row. Rows logged in the same frame share their source_time.
         /// </summary>
-        public void ResetTime(string name) => _runtime?.ResetTime(name);
-        /// <summary>
-        /// Updates the active Rerun timeline state used by later log calls.
-        /// </summary>
-        public void ResetAllTimes() => _runtime?.ResetAllTimes();
+        private RerunTimelineSnapshot CaptureTimelines()
+        {
+            var usesFrameTime = _playing && Thread.CurrentThread.ManagedThreadId == _mainThreadId;
+            return _timelines.Capture(usesFrameTime
+                ? _timelines.FrameTimeNs(Time.frameCount, Time.fixedTimeAsDouble)
+                : RerunTimelineClock.UtcNowNs());
+        }
     }
 }

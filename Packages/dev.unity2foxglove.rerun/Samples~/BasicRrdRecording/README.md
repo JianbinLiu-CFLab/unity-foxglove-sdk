@@ -34,5 +34,5 @@ The generated `.rrd` should contain:
 
 - If no file is produced, confirm `RerunManager` is recording and Output Mode is `FileOnly` or `FileAndLive`.
 - If the file is empty, let Play Mode run for a few seconds before stopping.
-- Keep generated recordings outside `Packages/dev.unity2foxglove.rerun`, normally under repository-level `build/RRD`.
+- Keep generated recordings outside `Packages/dev.unity2foxglove.rerun`, normally in the default `Recordings` folder of the Unity project.
 

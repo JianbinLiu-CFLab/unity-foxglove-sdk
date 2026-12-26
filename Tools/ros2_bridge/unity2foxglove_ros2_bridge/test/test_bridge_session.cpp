@@ -694,10 +694,10 @@ TEST(BridgeV2Session, ReplayReservationOccursBeforeMutationAndDuplicatesDoNotMut
     {});
 
   const auto first = session.execute_replayable(
-    request_wire,
+    u2r2::decode_frame(request_wire),
     request,
     65552,
-    [&]() {
+    [&](std::vector<uint8_t>) {
       ++mutations;
       return runtime::ReplayMutationResult::success(response);
     });
@@ -708,10 +708,10 @@ TEST(BridgeV2Session, ReplayReservationOccursBeforeMutationAndDuplicatesDoNotMut
   first_write->release();
 
   const auto duplicate = session.execute_replayable(
-    request_wire,
+    u2r2::decode_frame(request_wire),
     request,
     65552,
-    [&]() {
+    [&](std::vector<uint8_t>) {
       ++mutations;
       return runtime::ReplayMutationResult::success(response);
     });
@@ -726,10 +726,10 @@ TEST(BridgeV2Session, ReplayReservationOccursBeforeMutationAndDuplicatesDoNotMut
   const auto conflicting = session.parse_v2_request(conflicting_wire);
   EXPECT_THROW(
     session.execute_replayable(
-      conflicting_wire,
+      u2r2::decode_frame(conflicting_wire),
       conflicting,
       65552,
-      [&]() {
+      [&](std::vector<uint8_t>) {
         ++mutations;
         return runtime::ReplayMutationResult::success(response);
       }),
@@ -742,7 +742,7 @@ TEST(BridgeV2Session, PublishesOfTheMaximumSizeAreAcceptedAndReplayed)
   const auto limits = u2r2::ProtocolLimits::defaults();
   runtime::ProcessConnectionAuthority process(limits);
   auto session = ActiveV2Session(process);
-  const std::vector<uint8_t> payload(limits.max_payload_bytes());
+  const std::vector<uint8_t> payload(limits.max_payload_bytes(), 0x5A);
   const auto maximum_response_bytes =
     limits.fixed_frame_bytes() + limits.max_header_bytes();
   uint64_t mutations = 0;
@@ -761,10 +761,11 @@ TEST(BridgeV2Session, PublishesOfTheMaximumSizeAreAcceptedAndReplayed)
       response_header["messageId"] = message_id;
       response_header["status"] = "ok";
       return session.execute_replayable(
-        wire,
+        u2r2::decode_frame(wire),
         session.parse_v2_request(wire),
         response_bytes,
-        [&]() {
+        [&](std::vector<uint8_t> published) {
+          EXPECT_TRUE(published == payload);
           ++mutations;
           return runtime::ReplayMutationResult::success(
             Encode(response_header));
@@ -818,10 +819,10 @@ TEST(BridgeV2Session, ExhaustedControlCapacityPreventsMutation)
   std::size_t mutations = 0;
   try {
     (void)session.execute_replayable(
-      request_wire,
+      u2r2::decode_frame(request_wire),
       request,
       1,
-      [&]() {
+      [&](std::vector<uint8_t>) {
         ++mutations;
         return runtime::ReplayMutationResult::success({});
       });

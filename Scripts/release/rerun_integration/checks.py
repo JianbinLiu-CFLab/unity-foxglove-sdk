@@ -18,6 +18,7 @@ from .common import FOXGLOVE_PACKAGE, REPO_ROOT, RERUN_CLI_VERSION, RERUN_PACKAG
 
 PLAYER_ENTITY_PATH = "/telemetry/player/value"
 PLAYER_SOURCE_TIME_NS = 1_700_000_000_000_000_123
+PLAYER_TIMELINES = ("log_tick", "log_time", "source_time")
 
 
 def parse_nunit_results(results_path: Path, required_markers: tuple[str, ...] = ()) -> dict[str, object]:
@@ -110,6 +111,7 @@ def verify_player_rrd(path: Path) -> dict[str, object]:
         f"entity_path: {PLAYER_ENTITY_PATH}",
         expected_time,
         "[1.0]",
+        *(f"index_name: {name}" for name in PLAYER_TIMELINES),
     )
     missing = [marker for marker in required if marker not in text]
     if missing:
@@ -120,6 +122,7 @@ def verify_player_rrd(path: Path) -> dict[str, object]:
         "format": "PASS",
         "entity_path": PLAYER_ENTITY_PATH,
         "source_time_ns": PLAYER_SOURCE_TIME_NS,
+        "timelines": list(PLAYER_TIMELINES),
         "scalar": 1.0,
         "cli": cli,
         "cli_version": RERUN_CLI_VERSION,
