@@ -162,85 +162,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && string.Equals(innerMa.Expression.ToString(), "origin", StringComparison.Ordinal)
                         && string.Equals(innerMa.Name.Identifier.ValueText, "Trim", StringComparison.Ordinal));
 
-            var tsReport = B1dRunPythonReport(
-                "import json, pathlib, re, sys\n"
-                + "root = pathlib.Path(sys.argv[1])\n"
-                + "src = '\\n'.join(p.read_text(encoding='utf-8').replace('\\r\\n', '\\n') for p in sorted((root / 'Tools/foxglove-extensions/unity-cursor-bridge/src').rglob('*.ts')))\n"
-                + "def strip_comments(s):\n"
-                + "    out, i, n = [], 0, len(s)\n"
-                + "    while i < n:\n"
-                + "        c = s[i]\n"
-                + "        nxt = s[i+1] if i+1 < n else ''\n"
-                + "        if c == '/' and nxt == '/':\n"
-                + "            i += 2\n"
-                + "            while i < n and s[i] != '\\n': i += 1\n"
-                + "            continue\n"
-                + "        if c == '/' and nxt == '*':\n"
-                + "            i += 2\n"
-                + "            while i+1 < n and not (s[i] == '*' and s[i+1] == '/'): i += 1\n"
-                + "            i = min(i+2, n); continue\n"
-                + "        if c in ('\"', \"'\", '`'):\n"
-                + "            q = c; out.append(c); i += 1\n"
-                + "            while i < n and s[i] != q:\n"
-                + "                if s[i] == '\\\\' and i+1 < n: out.append(s[i:i+2]); i += 2\n"
-                + "                else: out.append(s[i]); i += 1\n"
-                + "            if i < n: out.append(s[i]); i += 1\n"
-                + "            continue\n"
-                + "        out.append(c); i += 1\n"
-                + "    return ''.join(out)\n"
-                + "def find_block(s, sig):\n"
-                + "    idx = s.find(sig)\n"
-                + "    assert idx >= 0, 'missing ' + sig\n"
-                + "    p = s.find('(', idx)\n"
-                + "    depth, i = 0, p\n"
-                + "    while i < len(s):\n"
-                + "        if s[i] == '(': depth += 1\n"
-                + "        elif s[i] == ')':\n"
-                + "            depth -= 1\n"
-                + "            if depth == 0: i += 1; break\n"
-                + "        i += 1\n"
-                + "    expect_type = False\n"
-                + "    while i < len(s):\n"
-                + "        c = s[i]\n"
-                + "        if c.isspace(): i += 1; continue\n"
-                + "        if c == '{':\n"
-                + "            start = i; depth = 0\n"
-                + "            while i < len(s):\n"
-                + "                if s[i] == '{': depth += 1\n"
-                + "                elif s[i] == '}':\n"
-                + "                    depth -= 1\n"
-                + "                    if depth == 0: break\n"
-                + "                i += 1\n"
-                + "            if not expect_type: return s[start:i+1]\n"
-                + "            i += 1; expect_type = False; continue\n"
-                + "        if c == '<':\n"
-                + "            ad = 0\n"
-                + "            while i < len(s):\n"
-                + "                if s[i] == '<': ad += 1\n"
-                + "                elif s[i] == '>':\n"
-                + "                    ad -= 1\n"
-                + "                    if ad == 0: i += 1; break\n"
-                + "                i += 1\n"
-                + "            expect_type = False; continue\n"
-                + "        if c in (':', '&', '|'): expect_type = True; i += 1; continue\n"
-                + "        expect_type = False; i += 1\n"
-                + "    raise AssertionError('unterminated ' + sig)\n"
-                + "clean = strip_comments(src)\n"
-                + "send_cursor = find_block(clean, 'async function sendCursor')\n"
-                + "follow = find_block(clean, 'function buildFollowPayload')\n"
-                + "render_idx = clean.find('context.onRender = (renderState, done) =>')\n"
-                + "end_idx = clean.find('return () =>', render_idx)\n"
-                + "assert render_idx >= 0 and end_idx > render_idx\n"
-                + "render_tail = clean[render_idx:end_idx]\n"
-                + "ret_idx = follow.find('return {')\n"
-                + "assert ret_idx >= 0\n"
-                + "ret_obj = follow[ret_idx:]\n"
-                + "print(json.dumps({\n"
-                + "    'no_inline_headers': re.search(r'const\\s+headers\\s*:\\s*Record<string,\\s*string>\\s*=\\s*\\{\\s*\"Content-Type\"\\s*:\\s*\"application/json\"\\s*\\}', send_cursor) is None,\n"
-                + "    'no_start_spread': '...startTime' not in ret_obj,\n"
-                + "    'no_end_spread': '...endTime' not in ret_obj,\n"
-                + "    'no_render_interval': re.search(r'const\\s+minIntervalMs\\s*=\\s*1000\\s*/\\s*state\\.maxHz', render_tail) is None,\n"
-                + "}))\n");
+            var tsReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: false));
             Assert.Contains("\"no_inline_headers\": true", tsReport, StringComparison.Ordinal);
             Assert.Contains("\"no_start_spread\": true", tsReport, StringComparison.Ordinal);
             Assert.Contains("\"no_end_spread\": true", tsReport, StringComparison.Ordinal);
@@ -466,6 +388,274 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
+        /// <summary>
+        /// Verifies the TypeScript cursor probe skips braces in strings, templates, and regexes and fails closed on ambiguity or truncation.
+        /// </summary>
+        [Fact]
+        public void TypeScriptCursorProbeHandlesBracesInStringsAndFailsClosed()
+        {
+            const string validTail =
+                "export function buildFollowPayload(a: number): CursorPayload & { sequence: number } {\n"
+                + "  return { startTime, endTime };\n"
+                + "}\n"
+                + "context.onRender = (renderState, done) => {\n"
+                + "  done();\n"
+                + "};\n";
+
+            var cleanSource =
+                "export async function sendCursor(token: string): Promise<SendStatus> {\n"
+                + "  const headers: Record<string, string> = token.length > 0 ? { \"Content-Type\": \"application/json\" } : NO_TOKEN_HEADERS;\n"
+                + "  return headers;\n"
+                + "}\n" + validTail;
+            var cleanReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: cleanSource);
+            Assert.Contains("\"no_inline_headers\": true", cleanReport, StringComparison.Ordinal);
+            Assert.Contains("\"no_start_spread\": true", cleanReport, StringComparison.Ordinal);
+            Assert.Contains("\"no_end_spread\": true", cleanReport, StringComparison.Ordinal);
+            Assert.Contains("\"no_render_interval\": true", cleanReport, StringComparison.Ordinal);
+
+            var braceInStringRegression =
+                "export async function sendCursor(token: string): Promise<SendStatus> {\n"
+                + "  const decoy = \"}\";\n"
+                + "  const headers: Record<string, string> = { \"Content-Type\": \"application/json\" };\n"
+                + "  return decoy;\n"
+                + "}\n" + validTail;
+            var braceInStringReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: braceInStringRegression);
+            Assert.Contains("\"no_inline_headers\": false", braceInStringReport, StringComparison.Ordinal);
+
+            var braceInTemplateAndRegexRegression =
+                "export async function sendCursor(token: string): Promise<SendStatus> {\n"
+                + "  const tpl = `a } ${token}`;\n"
+                + "  if (token) /}/.test(tpl);\n"
+                + "  const headers = { \"Content-Type\": \"application/json\", };\n"
+                + "  return headers;\n"
+                + "}\n" + validTail;
+            var tplReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: braceInTemplateAndRegexRegression);
+            Assert.Contains("\"no_inline_headers\": false", tplReport, StringComparison.Ordinal);
+
+            var duplicateDefinition =
+                "export async function sendCursor(): Promise<void> {}\n"
+                + "export async function sendCursor(): Promise<void> {}\n" + validTail;
+            Assert.Throws<InvalidOperationException>(() =>
+                B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: duplicateDefinition));
+
+            var unterminatedBlock =
+                "export async function sendCursor(): Promise<void> {\n  const x = 1;\n";
+            Assert.Throws<InvalidOperationException>(() =>
+                B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: unterminatedBlock));
+        }
+
+        private static string B1dTcBuildTypeScriptProbeScript(bool useStdin)
+        {
+            var sourceExpr = useStdin
+                ? "src = sys.stdin.read().replace('\\r\\n', '\\n')\n"
+                : "root = pathlib.Path(sys.argv[1])\n"
+                  + "src = '\\n'.join(p.read_text(encoding='utf-8').replace('\\r\\n', '\\n') for p in sorted((root / 'Tools/foxglove-extensions/unity-cursor-bridge/src').rglob('*.ts')))\n";
+
+            return "import json, pathlib, sys\n"
+                + sourceExpr
+                + "REGEX_PRECEDING_KW = {'return', 'case', 'throw', 'typeof', 'void', 'delete', 'in', 'instanceof', 'of', 'new', 'yield', 'await', 'else', 'do'}\n"
+                + "CONTROL_KW = {'if', 'while', 'for', 'with'}\n"
+                + "def tokenize_ts(s):\n"
+                + "    toks, i, n = [], 0, len(s)\n"
+                + "    brace_depth = 0\n"
+                + "    tpl_depths = []\n"
+                + "    paren_stack = []\n"
+                + "    can_regex = True\n"
+                + "    def read_tpl_chunk(idx):\n"
+                + "        buf = []\n"
+                + "        while idx < n:\n"
+                + "            ch = s[idx]\n"
+                + "            if ch == '\\\\':\n"
+                + "                if idx + 1 >= n: raise ValueError('unterminated template escape')\n"
+                + "                buf.append(s[idx:idx+2]); idx += 2; continue\n"
+                + "            if ch == '`':\n"
+                + "                toks.append(('str', ''.join(buf)))\n"
+                + "                return idx + 1, False\n"
+                + "            if ch == '$' and idx + 1 < n and s[idx + 1] == '{':\n"
+                + "                toks.append(('str', ''.join(buf)))\n"
+                + "                return idx + 2, True\n"
+                + "            buf.append(ch); idx += 1\n"
+                + "        raise ValueError('unterminated template literal')\n"
+                + "    while i < n:\n"
+                + "        c = s[i]\n"
+                + "        nxt = s[i+1] if i+1 < n else ''\n"
+                + "        if c.isspace(): i += 1; continue\n"
+                + "        if c == '/' and nxt == '/':\n"
+                + "            i += 2\n"
+                + "            while i < n and s[i] != '\\n': i += 1\n"
+                + "            continue\n"
+                + "        if c == '/' and nxt == '*':\n"
+                + "            end = s.find('*/', i + 2)\n"
+                + "            if end < 0: raise ValueError('unterminated block comment')\n"
+                + "            i = end + 2; continue\n"
+                + "        if c in ('\"', \"'\"):\n"
+                + "            q = c; i += 1; buf = []\n"
+                + "            while i < n and s[i] != q:\n"
+                + "                if s[i] == '\\n': raise ValueError('unterminated string literal')\n"
+                + "                if s[i] == '\\\\':\n"
+                + "                    if i + 1 >= n: raise ValueError('unterminated string escape')\n"
+                + "                    buf.append(s[i+1]); i += 2\n"
+                + "                else:\n"
+                + "                    buf.append(s[i]); i += 1\n"
+                + "            if i >= n: raise ValueError('unterminated string literal')\n"
+                + "            toks.append(('str', ''.join(buf))); i += 1; can_regex = False; continue\n"
+                + "        if c == '`':\n"
+                + "            i, opened_expr = read_tpl_chunk(i + 1)\n"
+                + "            if opened_expr:\n"
+                + "                tpl_depths.append(brace_depth)\n"
+                + "                brace_depth += 1\n"
+                + "                can_regex = True\n"
+                + "            else:\n"
+                + "                can_regex = False\n"
+                + "            continue\n"
+                + "        if c == '/' and can_regex:\n"
+                + "            i += 1; in_cls = False; closed = False\n"
+                + "            while i < n:\n"
+                + "                rc = s[i]\n"
+                + "                if rc == '\\n': raise ValueError('unterminated regex literal')\n"
+                + "                if rc == '\\\\':\n"
+                + "                    if i + 1 >= n: raise ValueError('unterminated regex escape')\n"
+                + "                    i += 2; continue\n"
+                + "                if rc == '[': in_cls = True; i += 1; continue\n"
+                + "                if rc == ']': in_cls = False; i += 1; continue\n"
+                + "                if rc == '/' and not in_cls:\n"
+                + "                    i += 1; closed = True; break\n"
+                + "                i += 1\n"
+                + "            if not closed: raise ValueError('unterminated regex literal')\n"
+                + "            while i < n and (s[i].isalpha() or s[i] == '_'): i += 1\n"
+                + "            toks.append(('regex', '/.../')); can_regex = False; continue\n"
+                + "        if c == '.' and s[i:i+3] == '...':\n"
+                + "            toks.append(('op', '...')); i += 3; can_regex = True; continue\n"
+                + "        if c == '=' and nxt == '>':\n"
+                + "            toks.append(('op', '=>')); i += 2; can_regex = True; continue\n"
+                + "        if c.isalpha() or c in ('_', '$'):\n"
+                + "            st = i; i += 1\n"
+                + "            while i < n and (s[i].isalnum() or s[i] in ('_', '$')): i += 1\n"
+                + "            w = s[st:i]\n"
+                + "            toks.append(('ident', w))\n"
+                + "            can_regex = w in REGEX_PRECEDING_KW\n"
+                + "            continue\n"
+                + "        if c.isdigit():\n"
+                + "            st = i; i += 1\n"
+                + "            while i < n and (s[i].isalnum() or s[i] in ('_', '.')): i += 1\n"
+                + "            toks.append(('num', s[st:i])); can_regex = False; continue\n"
+                + "        if c == '{':\n"
+                + "            brace_depth += 1; toks.append(('punct', '{')); i += 1; can_regex = True; continue\n"
+                + "        if c == '}':\n"
+                + "            if tpl_depths and brace_depth - 1 == tpl_depths[-1]:\n"
+                + "                tpl_depths.pop(); brace_depth -= 1\n"
+                + "                i, opened_expr = read_tpl_chunk(i + 1)\n"
+                + "                if opened_expr:\n"
+                + "                    tpl_depths.append(brace_depth); brace_depth += 1; can_regex = True\n"
+                + "                else:\n"
+                + "                    can_regex = False\n"
+                + "                continue\n"
+                + "            brace_depth -= 1; toks.append(('punct', '}')); i += 1; can_regex = True; continue\n"
+                + "        if c == '(':\n"
+                + "            prev = toks[-1] if toks else ('', '')\n"
+                + "            paren_stack.append(prev[0] == 'ident' and prev[1] in CONTROL_KW)\n"
+                + "            toks.append(('punct', '(')); i += 1; can_regex = True; continue\n"
+                + "        if c == ')':\n"
+                + "            is_ctrl = paren_stack.pop() if paren_stack else False\n"
+                + "            toks.append(('punct', ')')); i += 1; can_regex = is_ctrl; continue\n"
+                + "        if c == ']':\n"
+                + "            toks.append(('punct', ']')); i += 1; can_regex = False; continue\n"
+                + "        toks.append(('punct', c)); i += 1; can_regex = True\n"
+                + "    if tpl_depths: raise ValueError('unterminated template interpolation')\n"
+                + "    return toks\n"
+                + "def match_balanced(toks, open_idx, op, cl):\n"
+                + "    if open_idx >= len(toks) or toks[open_idx] != ('punct', op):\n"
+                + "        raise ValueError('expected ' + op)\n"
+                + "    depth, j = 0, open_idx\n"
+                + "    while j < len(toks):\n"
+                + "        if toks[j] == ('punct', op): depth += 1\n"
+                + "        elif toks[j] == ('punct', cl):\n"
+                + "            depth -= 1\n"
+                + "            if depth == 0: return j\n"
+                + "        j += 1\n"
+                + "    raise ValueError('unterminated ' + op + cl)\n"
+                + "def extract_unique_function_body(toks, sig):\n"
+                + "    matches = []\n"
+                + "    m = len(sig)\n"
+                + "    for idx in range(len(toks) - m):\n"
+                + "        if toks[idx:idx+m] == sig and toks[idx+m] == ('punct', '('):\n"
+                + "            end_p = match_balanced(toks, idx + m, '(', ')')\n"
+                + "            k = end_p + 1\n"
+                + "            expect_type = False\n"
+                + "            body = None\n"
+                + "            while k < len(toks):\n"
+                + "                tk = toks[k]\n"
+                + "                if tk == ('punct', '{'):\n"
+                + "                    end_b = match_balanced(toks, k, '{', '}')\n"
+                + "                    if not expect_type:\n"
+                + "                        body = toks[k:end_b+1]; break\n"
+                + "                    k = end_b + 1; expect_type = False; continue\n"
+                + "                if tk == ('punct', '<'):\n"
+                + "                    k = match_balanced(toks, k, '<', '>') + 1; expect_type = False; continue\n"
+                + "                if tk == ('punct', '('):\n"
+                + "                    k = match_balanced(toks, k, '(', ')') + 1; expect_type = False; continue\n"
+                + "                if tk in (('punct', ':'), ('punct', '&'), ('punct', '|')):\n"
+                + "                    expect_type = True; k += 1; continue\n"
+                + "                if tk == ('punct', ';'): break\n"
+                + "                expect_type = False; k += 1\n"
+                + "            if body is None: raise ValueError('missing body for ' + str(sig))\n"
+                + "            matches.append(body)\n"
+                + "    if len(matches) != 1: raise ValueError(f'expected unique {sig}, found {len(matches)}')\n"
+                + "    return matches[0]\n"
+                + "def extract_unique_on_render_body(toks):\n"
+                + "    sig = [('ident', 'context'), ('punct', '.'), ('ident', 'onRender'), ('punct', '='), ('punct', '(')]\n"
+                + "    matches = []\n"
+                + "    for idx in range(len(toks) - len(sig)):\n"
+                + "        if toks[idx:idx+len(sig)] == sig:\n"
+                + "            end_p = match_balanced(toks, idx + len(sig) - 1, '(', ')')\n"
+                + "            k = end_p + 1\n"
+                + "            if k < len(toks) and toks[k] == ('op', '=>') and k + 1 < len(toks) and toks[k + 1] == ('punct', '{'):\n"
+                + "                end_b = match_balanced(toks, k + 1, '{', '}')\n"
+                + "                matches.append(toks[k+1:end_b+1])\n"
+                + "            else:\n"
+                + "                raise ValueError('unsupported context.onRender handler form')\n"
+                + "    if len(matches) != 1: raise ValueError(f'expected unique context.onRender, found {len(matches)}')\n"
+                + "    return matches[0]\n"
+                + "def extract_unique_return_obj(fn_toks):\n"
+                + "    matches = []\n"
+                + "    for idx in range(len(fn_toks) - 1):\n"
+                + "        if fn_toks[idx] == ('ident', 'return') and fn_toks[idx + 1] == ('punct', '{'):\n"
+                + "            end_b = match_balanced(fn_toks, idx + 1, '{', '}')\n"
+                + "            matches.append(fn_toks[idx+1:end_b+1])\n"
+                + "    if len(matches) != 1: raise ValueError(f'expected unique return object, found {len(matches)}')\n"
+                + "    return matches[0]\n"
+                + "def has_inline_headers_alloc(fn_toks):\n"
+                + "    for idx in range(len(fn_toks)):\n"
+                + "        if fn_toks[idx] == ('ident', 'headers'):\n"
+                + "            k = idx + 1\n"
+                + "            if k < len(fn_toks) and fn_toks[k] == ('punct', ':'):\n"
+                + "                k += 1\n"
+                + "                while k < len(fn_toks) and fn_toks[k] not in (('punct', '='), ('punct', ';')):\n"
+                + "                    if fn_toks[k] == ('punct', '<'): k = match_balanced(fn_toks, k, '<', '>') + 1\n"
+                + "                    else: k += 1\n"
+                + "            if k + 1 < len(fn_toks) and fn_toks[k] == ('punct', '=') and fn_toks[k + 1] == ('punct', '{'):\n"
+                + "                end_b = match_balanced(fn_toks, k + 1, '{', '}')\n"
+                + "                inner = fn_toks[k+2:end_b]\n"
+                + "                if inner and inner[-1] == ('punct', ','): inner = inner[:-1]\n"
+                + "                if inner == [('str', 'Content-Type'), ('punct', ':'), ('str', 'application/json')]:\n"
+                + "                    return True\n"
+                + "    return False\n"
+                + "def has_seq(toks, seq):\n"
+                + "    m = len(seq)\n"
+                + "    return any(toks[idx:idx+m] == seq for idx in range(len(toks) - m + 1))\n"
+                + "toks = tokenize_ts(src)\n"
+                + "send_cursor = extract_unique_function_body(toks, [('ident', 'async'), ('ident', 'function'), ('ident', 'sendCursor')])\n"
+                + "follow = extract_unique_function_body(toks, [('ident', 'function'), ('ident', 'buildFollowPayload')])\n"
+                + "on_render = extract_unique_on_render_body(toks)\n"
+                + "ret_obj = extract_unique_return_obj(follow)\n"
+                + "print(json.dumps({\n"
+                + "    'no_inline_headers': not has_inline_headers_alloc(send_cursor),\n"
+                + "    'no_start_spread': not has_seq(ret_obj, [('op', '...'), ('ident', 'startTime')]),\n"
+                + "    'no_end_spread': not has_seq(ret_obj, [('op', '...'), ('ident', 'endTime')]),\n"
+                + "    'no_render_interval': not has_seq(on_render, [('ident', 'const'), ('ident', 'minIntervalMs'), ('punct', '='), ('num', '1000'), ('punct', '/'), ('ident', 'state'), ('punct', '.'), ('ident', 'maxHz')]),\n"
+                + "}))\n";
+        }
+
         private static IReadOnlyList<CompilationUnitSyntax> B1dTcParseAcrossProfiles(string relativePath)
         {
             var roots = new List<CompilationUnitSyntax>();
@@ -498,7 +688,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
         }
 
-        internal static string B1dRunPythonReport(string script, int timeoutMs = 30000)
+        internal static string B1dRunPythonReport(string script, int timeoutMs = 30000, string stdinText = null)
         {
             var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
             var pythonExe = B1dLocatePythonExecutable();
@@ -506,6 +696,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 FileName = pythonExe,
                 UseShellExecute = false,
+                RedirectStandardInput = stdinText != null,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 CreateNoWindow = true,
@@ -522,6 +713,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     throw new InvalidOperationException("Failed to start Python interpreter for probe.");
                 var stdoutTask = proc.StandardOutput.ReadToEndAsync();
                 var stderrTask = proc.StandardError.ReadToEndAsync();
+                if (stdinText != null)
+                {
+                    proc.StandardInput.Write(stdinText);
+                    proc.StandardInput.Close();
+                }
                 if (!proc.WaitForExit(timeoutMs))
                 {
                     try { proc.Kill(entireProcessTree: true); } catch { }
