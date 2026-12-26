@@ -12,11 +12,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void CameraReadbackTimingKeepsSlotIndexBounded()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs");
-
-            Assert.DoesNotContain("_nextSlot++ % _requestKeys.Length", source, StringComparison.Ordinal);
-        }
+            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void CameraDtosRejectAmbiguousDimensionsAndExposeBoolEndianness()
@@ -36,11 +32,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void DocumentationAndPythonLoaderAvoidStaleContracts()
-        {
-            var docs = TestSources.Text("Packages/dev.unity2foxglove.sdk/Documentation~/en/05_Verifying_Basic_Visualization.md");
-
-            Assert.Contains("ws://127.0.0.1:<configured port>", docs, StringComparison.Ordinal);
-            Assert.Contains("The default port is `8765`.", docs, StringComparison.Ordinal);
-        }
+            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
     }
 }

@@ -303,9 +303,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(1, CountOccurrences(source, "var protocolHeader = new byte[OpenH264AllocationPolicy.ProtocolHeaderBytes];"));
             var writer = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(source, "private async Task RunStdinWriter");
             Assert.Equal(1, CountOccurrences(writer, "new byte[OpenH264AllocationPolicy.ProtocolHeaderBytes]"));
-            Assert.DoesNotContain("WriteProtocolHeaderAsync", source, StringComparison.Ordinal);
-            var headerWriter = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.ExtractMethod(source, "private static void PopulateProtocolHeader");
-            Assert.DoesNotContain("new byte[12]", headerWriter, StringComparison.Ordinal);
+            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
         }
 
         [Fact]

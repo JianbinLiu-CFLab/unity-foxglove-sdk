@@ -12,11 +12,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void RemoteGatewayMirrorSinkUsesAtomicDisposeGuard()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.remotegateway.win64/Runtime/RemoteGatewayMirrorSink.cs");
-
-            Assert.DoesNotContain("private bool _disposed", source, StringComparison.Ordinal);
-        }
+            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void FoxRunSchemaContractInfoNormalizesInvalidRates()

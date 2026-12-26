@@ -16,30 +16,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void R2fuProviderKeepsManagerOwnershipInstanceLocal()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs");
-
-            Assert.DoesNotContain("static FoxgloveManager", source);
-        }
+            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void RemoteGatewayManifestDoesNotCommitLocalCargoTargetPath()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Plugins/Windows/x86_64/foxglove-gateway-native-artifact.json");
-
-            Assert.DoesNotContain("C:\\\\u2fg171target", source);
-        }
+            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void CameraImageAndSampleContractsStayAllocationHonest()
-        {
-            var sample = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSamplePointCloud.cs");
-
-            Assert.DoesNotContain("_points == null", sample);
-        }
+            => new UnitPhase173102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void ReplayTickBudgetTreatsNegativeValuesAsUnlimited()
