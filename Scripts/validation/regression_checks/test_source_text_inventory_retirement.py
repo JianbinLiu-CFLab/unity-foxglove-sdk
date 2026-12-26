@@ -472,6 +472,7 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
             test_sha = hashlib.sha256(test_source.encode()).hexdigest()
 
             def git_blob(rel_path: str) -> str:
+                """Return the Git blob SHA-1 hash for a relative file path in the fixture repo."""
                 return subprocess.check_output(
                     ["git", "-C", str(root), "hash-object", rel_path], text=True
                 ).strip()
@@ -710,6 +711,10 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
             "move_to_docs_drop_reg_zero_row",
             "rename_in_runtime_drop_reg_zero_row",
             "move_approved_class_a_tamper_reg",
+            "rename_ci_to_local",
+            "rename_include_in_default_false",
+            "rename_swap_delegate_method",
+            "rename_compile_condition_false",
             "valid_preserving_rename",
         )
         for case in cases:
@@ -778,29 +783,36 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                     dest.write_text(source_text, encoding="utf-8")
                     (root / target_path).unlink()
                     registry.write_text(survivor, encoding="utf-8")
-                    project.write_text("<Project><ItemGroup>\n" + keep_compile + "</ItemGroup></Project>\n", encoding="utf-8")
+                    project.write_text(f"<Project><ItemGroup>\n{keep_compile}</ItemGroup></Project>\n", encoding="utf-8")
                 elif case == "rename_in_runtime_drop_reg_zero_row":
-                    dest = runtime / "DirectReaderRenamed.cs"
-                    dest.write_text(source_text, encoding="utf-8")
+                    (runtime / "DirectReaderRenamed.cs").write_text(source_text, encoding="utf-8")
                     (root / target_path).unlink()
                     registry.write_text(survivor, encoding="utf-8")
-                    project.write_text("<Project><ItemGroup>\n" + keep_compile + "</ItemGroup></Project>\n", encoding="utf-8")
+                    project.write_text(f"<Project><ItemGroup>\n{keep_compile}</ItemGroup></Project>\n", encoding="utf-8")
                 elif case == "move_approved_class_a_tamper_reg":
                     dest = root / "Docs/Archive/DirectReaderValidation.cs"
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     dest.write_text(source_text, encoding="utf-8")
                     (root / target_path).unlink()
                     registry.write_text(survivor.replace('"fixture"', '"tampered"'), encoding="utf-8")
-                    project.write_text("<Project><ItemGroup>\n" + keep_compile + "</ItemGroup></Project>\n", encoding="utf-8")
+                    project.write_text(f"<Project><ItemGroup>\n{keep_compile}</ItemGroup></Project>\n", encoding="utf-8")
                 else:
-                    dest = runtime / "DirectReaderRenamed.cs"
-                    dest.write_text(source_text, encoding="utf-8")
+                    renamed_src = source_text
+                    reg_text = survivor + target_entry
+                    renamed_compile = '    <Compile Include="DirectReaderRenamed.cs" />\n'
+                    if case == "rename_ci_to_local":
+                        reg_text = survivor + target_entry.replace('Ci("--phase-direct"', 'Local("--phase-direct"')
+                    elif case == "rename_include_in_default_false":
+                        reg_text = survivor + target_entry.replace("evidence: ValidationEvidence.Behavior", "includeInDefault: false, evidence: ValidationEvidence.Behavior")
+                    elif case == "rename_swap_delegate_method":
+                        renamed_src = source_text.replace("Check(2 + 2 == 4);", "Check(2 + 2 == 4); }\n    public static void NoOp() {")
+                        reg_text = survivor + target_entry.replace("DirectReaderValidation.Validate", "DirectReaderValidation.NoOp")
+                    elif case == "rename_compile_condition_false":
+                        renamed_compile = '    <Compile Include="DirectReaderRenamed.cs" Condition="false" />\n'
+                    (runtime / "DirectReaderRenamed.cs").write_text(renamed_src, encoding="utf-8")
                     (root / target_path).unlink()
-                    project.write_text(
-                        "<Project><ItemGroup>\n" + keep_compile + '    <Compile Include="DirectReaderRenamed.cs" />\n'
-                        + "</ItemGroup></Project>\n",
-                        encoding="utf-8",
-                    )
+                    registry.write_text(reg_text, encoding="utf-8")
+                    project.write_text(f"<Project><ItemGroup>\n{keep_compile}{renamed_compile}</ItemGroup></Project>\n", encoding="utf-8")
 
                 subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
                 subprocess.run(["git", "-C", str(root), "commit", "-qm", "apply-rename-case"], check=True)
@@ -824,6 +836,7 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
         cases = (
             "approved_helper_cleanup",
             "approved_reader_helper_with_harness",
+            "helper_cleanup_with_registry_drift",
             "unapproved_helper_cleanup",
             "forged_empty_flag_on_registered",
         )
@@ -885,12 +898,13 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                 test_sha = hashlib.sha256(test_source.encode()).hexdigest()
 
                 def git_blob(rel_path: str) -> str:
+                    """Return the Git blob SHA-1 hash for a relative file path in the fixture repo."""
                     return subprocess.check_output(
                         ["git", "-C", str(root), "hash-object", rel_path], text=True
                     ).strip()
 
                 entries = []
-                if case in {"approved_helper_cleanup", "approved_reader_helper_with_harness"}:
+                if case in {"approved_helper_cleanup", "approved_reader_helper_with_harness", "helper_cleanup_with_registry_drift"}:
                     entries.append({
                         "file": helper_path, "validation_flag": "", "class": "RETIRE",
                         "base_signature": git_blob(helper_path),
@@ -934,6 +948,12 @@ class SourceTextInventoryRetirementTests(_FixtureSupport, unittest.TestCase):
                     (root / zero_reg_path).unlink()
                     project.write_text(
                         project_text.replace('    <Compile Include="RegisteredZeroValidation.cs" />\n', ""),
+                        encoding="utf-8",
+                    )
+                elif case == "helper_cleanup_with_registry_drift":
+                    (root / helper_path).unlink()
+                    registry.write_text(
+                        registry_text.replace('Ci("--phase-main"', 'Local("--phase-main"'),
                         encoding="utf-8",
                     )
                 else:
