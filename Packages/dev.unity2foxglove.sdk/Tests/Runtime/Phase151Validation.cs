@@ -55,8 +55,13 @@ namespace Unity.FoxgloveSDK.Tests
                 "Core Manager exposes no retired ROS-specific profiler or publish boundary");
 
             var pointCloud2 = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
-            var serialize = PhaseValidationSourceHelpers.SourceMethod(pointCloud2, "public static byte[] Serialize(PointCloudFrame frame)");
-            Check(!serialize.Contains("EnsureLittleEndianRuntime();", StringComparison.Ordinal),
+            var pointCloud2Root = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(pointCloud2).GetRoot();
+            var serializeMethods = System.Linq.Enumerable.ToList(
+                System.Linq.Enumerable.Where(
+                    System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>(pointCloud2Root.DescendantNodes()),
+                    m => m.Identifier.ValueText == "Serialize" || m.Identifier.ValueText == "SerializeOwned"));
+            var serialize = string.Join("\n", System.Linq.Enumerable.Select(serializeMethods, m => m.ToFullString()));
+            Check(serializeMethods.Count > 0 && !serialize.Contains("EnsureLittleEndianRuntime();", StringComparison.Ordinal),
                 "PointCloud2 CDR Serialize does not repeat the static endian guard");
         }
 

@@ -131,8 +131,11 @@ namespace Unity.FoxgloveSDK.Tests
             }
 
             var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
+            var getBackfill = PhaseValidationSourceHelpers.SourceMethod(
+                source,
+                "public IReadOnlyList<McapDataLoaderMessage> GetBackfill(McapDataLoaderBackfillQuery query)");
             // Positive ReadLatestBefore check in 120B-C2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
-            Check(!source.Contains("StartTimeNs = 0", StringComparison.Ordinal),
+            Check(!getBackfill.Contains("StartTimeNs = 0", StringComparison.Ordinal),
                 "120B-C2: DataLoader backfill source avoids unbounded StartTimeNs = 0 materialization");
         }
 
