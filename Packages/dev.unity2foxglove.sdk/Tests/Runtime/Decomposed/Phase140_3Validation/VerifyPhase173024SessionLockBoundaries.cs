@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyPhase173_024SessionLockBoundaries()
         {
             var publishing = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/Decomposed/FoxgloveSession/FoxgloveSession.Publishing.cs");
-            var copy = PhaseValidationSourceHelpers.TrySourceMethod(publishing, "private List<(uint clientId, uint subscriptionId)> CopySubscribersForPublish") ?? string.Empty;
+            var copy = PhaseValidationSourceHelpers.SourceMethod(publishing, "private List<(uint clientId, uint subscriptionId)> CopySubscribersForPublish");
 
             // Positive session scratch/lock/disposal/broadcast contracts migrated to SessionReplayAndTransportSecurityContractsTests.
             Check(!copy.Contains("SendBinary", StringComparison.Ordinal)
