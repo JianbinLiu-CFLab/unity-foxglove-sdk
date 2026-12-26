@@ -15906,7 +15906,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.PointCloudAndLidarHotPathNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
+          "sha256": "157e2866e8cdb40ac7450bb5ea50bc77852c4c9a325d223e165b3865ae866ab4"
         }
       ]
     },
@@ -15932,7 +15932,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.PointCloudAndLidarHotPathNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
+          "sha256": "157e2866e8cdb40ac7450bb5ea50bc77852c4c9a325d223e165b3865ae866ab4"
         }
       ]
     },
@@ -15958,7 +15958,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.CameraAndLidarRuntimeReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
+          "sha256": "157e2866e8cdb40ac7450bb5ea50bc77852c4c9a325d223e165b3865ae866ab4"
         }
       ]
     },
@@ -15984,7 +15984,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.CameraAndLidarRuntimeReviewNegativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
+          "sha256": "157e2866e8cdb40ac7450bb5ea50bc77852c4c9a325d223e165b3865ae866ab4"
         }
       ]
     },
@@ -16010,7 +16010,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
+          "sha256": "157e2866e8cdb40ac7450bb5ea50bc77852c4c9a325d223e165b3865ae866ab4"
         }
       ]
     },
@@ -16036,7 +16036,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
+          "sha256": "157e2866e8cdb40ac7450bb5ea50bc77852c4c9a325d223e165b3865ae866ab4"
         }
       ]
     },
@@ -16071,7 +16071,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
+          "sha256": "157e2866e8cdb40ac7450bb5ea50bc77852c4c9a325d223e165b3865ae866ab4"
         }
       ]
     },
@@ -16097,7 +16097,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
+          "sha256": "157e2866e8cdb40ac7450bb5ea50bc77852c4c9a325d223e165b3865ae866ab4"
         }
       ]
     },
@@ -16123,7 +16123,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
+          "sha256": "157e2866e8cdb40ac7450bb5ea50bc77852c4c9a325d223e165b3865ae866ab4"
         }
       ]
     },
@@ -16149,7 +16149,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitSensorsAndFoxRunNegativeContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests.FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "e1f9a742720358f2d21db98a3d50c7566f9eea3c8be1b14f9ab32d1dff952374"
+          "sha256": "157e2866e8cdb40ac7450bb5ea50bc77852c4c9a325d223e165b3865ae866ab4"
         }
       ]
     },

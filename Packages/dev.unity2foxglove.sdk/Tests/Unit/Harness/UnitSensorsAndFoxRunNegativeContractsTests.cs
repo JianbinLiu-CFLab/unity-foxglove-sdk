@@ -342,7 +342,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Self-verifies semicolon-separated MSBuild Compile Include list expansion.
+        /// Self-verifies semicolon-separated and MSBuild-property-prefixed Compile Include path matching.
         /// </summary>
         [Fact]
         public void MsBuildMultiFileIncludeExpansionDetectsForbiddenEntries()
@@ -358,6 +358,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(2, expanded.Length);
             Assert.Contains(expanded, path => U2SfrMatchesFileName(path, "FoxRunProtobufReflectionTypeShapeBuilder.cs"));
             Assert.DoesNotContain(expanded, path => U2SfrMatchesFileName(path, "Phase140_96Validation.cs"));
+
+            var propPrefixedItem = new MsBuildCompileItem(
+                @"$(MSBuildThisFileDirectory)FoxRunProtobufReflectionTypeShapeBuilder.cs;$(RepoRoot)$(SubDir)Phase140_96Validation.cs",
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty);
+            var propExpanded = U2SfrExpandMsBuildIncludePaths(propPrefixedItem).ToArray();
+            Assert.Contains(propExpanded, path => U2SfrMatchesFileName(path, "FoxRunProtobufReflectionTypeShapeBuilder.cs"));
+            Assert.Contains(propExpanded, path => U2SfrMatchesFileName(path, "Phase140_96Validation.cs"));
+            Assert.False(U2SfrMatchesFileName(
+                "$(MSBuildThisFileDirectory)PrefixFoxRunProtobufReflectionTypeShapeBuilder.cs",
+                "FoxRunProtobufReflectionTypeShapeBuilder.cs"));
         }
 
         private static IEnumerable<string> U2SfrExpandMsBuildIncludePaths(MsBuildCompileItem item)
@@ -373,10 +387,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
+        private static string U2SfrNormalizeMsBuildPathForFileNameMatch(string normalizedPath)
+        {
+            if (string.IsNullOrEmpty(normalizedPath))
+                return string.Empty;
+
+            var sb = new System.Text.StringBuilder(normalizedPath.Length);
+            var i = 0;
+            while (i < normalizedPath.Length)
+            {
+                if (normalizedPath[i] == '$' && i + 1 < normalizedPath.Length && normalizedPath[i + 1] == '(')
+                {
+                    var close = normalizedPath.IndexOf(')', i + 2);
+                    if (close > i + 1)
+                    {
+                        sb.Append('/');
+                        i = close + 1;
+                        continue;
+                    }
+                }
+                sb.Append(normalizedPath[i]);
+                i++;
+            }
+            return sb.ToString();
+        }
+
         private static bool U2SfrMatchesFileName(string normalizedPath, string fileName)
         {
-            return string.Equals(normalizedPath, fileName, StringComparison.Ordinal)
-                   || normalizedPath.EndsWith("/" + fileName, StringComparison.Ordinal);
+            var resolved = U2SfrNormalizeMsBuildPathForFileNameMatch(normalizedPath);
+            return string.Equals(resolved, fileName, StringComparison.OrdinalIgnoreCase)
+                   || resolved.EndsWith("/" + fileName, StringComparison.OrdinalIgnoreCase);
         }
 
         private static void U2SfrVerifyPolicyMigrationCompilesCleanly(CompilationUnitSyntax inboundRoot)
