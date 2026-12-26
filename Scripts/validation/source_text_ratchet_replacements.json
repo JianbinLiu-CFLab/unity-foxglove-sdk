@@ -4,10 +4,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138UValidation.cs",
       "validation_flag": "--phase138u",
       "class": "HARNESS",
-      "base_signature": "a987620a3163f75299f0448c3c9f58d04a1a528c7ee92cd902d72b17d19af098",
-      "head_signature": "b6f33f706ac239f1480243f49584c33e0d9c24d803193d9af85413050f8bd6e4",
-      "reason": "Update harness signature for Phase138UValidation.cs after retiring 17 Class C assertions in Plan 230-P20.",
-      "replacement": "PointCloudDeskewOptionsAndBridgeTopicRoutingContractsHold"
+      "base_signature": "b6f33f706ac239f1480243f49584c33e0d9c24d803193d9af85413050f8bd6e4",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase138U registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
@@ -22,10 +22,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138TValidation.cs",
       "validation_flag": "--phase138t",
       "class": "HARNESS",
-      "base_signature": "75b097e3074a6a327b705b5c33a5ba09f5c42c9995e9c12226b8d9903f338f15",
-      "head_signature": "ba31cbbe503191c876150a07dd5128048b6f452d20ee153fab37d66deead76f3",
-      "reason": "Update harness signature for Phase138TValidation.cs after retiring 19 Class C assertions in Plan 230-P20.",
-      "replacement": "CameraRawOutputAndTransformNativeBridgeContractsHold"
+      "base_signature": "ba31cbbe503191c876150a07dd5128048b6f452d20ee153fab37d66deead76f3",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase138T Camera editor, Native asmdef, Transform publisher, and registry checks with Roslyn AST, JsonDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_33Validation.cs",
@@ -49,10 +49,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139CValidation.cs",
       "validation_flag": "--phase139c",
       "class": "HARNESS",
-      "base_signature": "34964acd95ae028757b2971a44ac98cef71f2a395fc39aac611124159bc73d78",
-      "head_signature": "41af1d6a560d6a93fb47f260d1b86294b6af9300c954a95c6858c3b5b04ce379",
-      "reason": "Plan 230-P11: bind exact validation harness after retiring 35 Class C checks across remote timeline and manager control contracts.",
-      "replacement": "VideoSidecarAndToolingStructuralContractTests.RemoteTimelineAndManagerControlsContracts (sdk-xunit)."
+      "base_signature": "41af1d6a560d6a93fb47f260d1b86294b6af9300c954a95c6858c3b5b04ce379",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase139C Manager MCAP editor UI and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs",
@@ -248,10 +248,24 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
       "validation_flag": "--phase111f",
       "class": "A",
-      "base_signature": "59a7eaa287188009dddc63cb3fb86ed389947d97e5e7942b15ec740abaed0aac",
-      "head_signature": "f508b45177baa448701ce1b756b188bbde4c0024a1edf0841aceda0a425986c9",
-      "reason": "Update Class A signature for Phase111FValidation.cs after removing retired Class C clauses in Plan 230-P44; all 6 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase111FValidation.cs and Ros2ForUnityLifecycleAndBridgeCatalogContractsTests."
+      "base_signature": "f508b45177baa448701ce1b756b188bbde4c0024a1edf0841aceda0a425986c9",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase111F R2FU runtime lifecycle negative source and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
@@ -321,10 +335,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
       "validation_flag": "--phase134-28",
       "class": "A",
-      "base_signature": "35d4a39424c195e06a4b9ef739109cdf8d513daf6698640e5efc15deafc1e44d",
-      "head_signature": "f41fe34694007a78f9caf3357777019dee06307bc7c4fd9384662389ea592864",
-      "reason": "Plan 230-P9: retain all 2 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "f41fe34694007a78f9caf3357777019dee06307bc7c4fd9384662389ea592864",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase134_28 Python validator/builder and package-check workflow checks with Python AST and StructuredYamlContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase134ToolingAndHarnessContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "86c0349dfbbacdb3c9396ab26fc6664bee5768a662a493fb3cf7445dec01300a"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
@@ -674,19 +696,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
       "validation_flag": "--phase111f",
       "class": "HARNESS",
-      "base_signature": "6e9cd52581e617486749d93e9d95771e29d8ae7dbc17d490aa1d2bfba5626563",
-      "head_signature": "8e367bd56dbd65e295439ecc586e3471435ff324c0b3f7e1a6881d2f64740a6b",
-      "reason": "Update harness signature for Phase111FValidation.cs after retiring 5 Class C checks in Plan 230-P44.",
-      "replacement": "Ros2ForUnityLifecycleAndBridgeCatalogContractsTests"
+      "base_signature": "8e367bd56dbd65e295439ecc586e3471435ff324c0b3f7e1a6881d2f64740a6b",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase111F R2FU runtime lifecycle negative source and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115HValidation.cs",
       "validation_flag": "--phase115h",
       "class": "HARNESS",
-      "base_signature": "d5c650a5a90e742da2049a0880c73005ef449e6b35c9e81c6f1bc60c75d5e8b7",
-      "head_signature": "ef5bf007d232c4c7cd9f3cb3d9fef83de3a4f69e11360ae35ec1ede36b22d818",
-      "reason": "Update harness signature for Phase115HValidation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "ef5bf007d232c4c7cd9f3cb3d9fef83de3a4f69e11360ae35ec1ede36b22d818",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase115H registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase128Validation.cs",
@@ -710,10 +732,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
       "validation_flag": "--phase134-28",
       "class": "HARNESS",
-      "base_signature": "1e20335a2fc4390ef3c5cac31bd7e9f1faf98e550164853d43a7ab980be4dc30",
-      "head_signature": "1926591e3af8051efecd8d95f3733a7d10271a71131d0d7e6d33945c41390975",
-      "reason": "Plan 230-P9: bind exact validation harness after retiring 25 Class C checks in place while preserving all 2 Class A and 2 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: SchemaPathsAndPlayModePreprocessContracts."
+      "base_signature": "1926591e3af8051efecd8d95f3733a7d10271a71131d0d7e6d33945c41390975",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase134_28 Python validator/builder and package-check workflow checks with Python AST and StructuredYamlContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_30Validation.cs",
@@ -1112,10 +1134,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase114Validation.cs",
       "validation_flag": "--phase114",
       "class": "HARNESS",
-      "base_signature": "18a6b122551ad2fa665e53a22ab9f9d298d02ad150ad93ba1810ff2ff3005e80",
-      "head_signature": "6a13cee60391b08f368e00e225b2d2f95e08d416038df699baa3400cc4d1b422",
-      "reason": "Update harness signature for Phase114Validation.cs after retiring Class C checks in Plan 230-P42.",
-      "replacement": "ManagerReplayAndTransportSecurityContractsTests"
+      "base_signature": "6a13cee60391b08f368e00e225b2d2f95e08d416038df699baa3400cc4d1b422",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase114 metadata boundary, replay file validator, and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs",
@@ -1162,10 +1184,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase117Validation.cs",
       "validation_flag": "--phase117",
       "class": "HARNESS",
-      "base_signature": "dda6cf4875fd58ffa83f2057e400b0ad18d0e51be4afb444aa961e4d8b3815c7",
-      "head_signature": "97d156a5dad7c917ee1a570b13623ccdd624ad7103af754eee64fe04457e14f6",
-      "reason": "Update harness signature for Phase117Validation.cs after retiring 4 Class C checks in Plan 230-P44.",
-      "replacement": "McapReplayRemoteAndDecodeRegistryContractsTests"
+      "base_signature": "97d156a5dad7c917ee1a570b13623ccdd624ad7103af754eee64fe04457e14f6",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase117 registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs",
@@ -2205,10 +2227,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase113Validation.cs",
       "validation_flag": "--phase113",
       "class": "HARNESS",
-      "base_signature": "544430b730626c664d9bf5c0d4273f997fe5c4605f01e450921df9f47bebe173",
-      "head_signature": "06abdb53dd49e3af001fead91021f404045b9be22939ae722ca3fa70dae5fc7b",
-      "reason": "Update harness signature for Phase113Validation.cs after retiring 19 Class C assertions in Plan 230-P17.",
-      "replacement": "FoxRunSchemaInfoGenerationAndDriftGateContractsHold"
+      "base_signature": "06abdb53dd49e3af001fead91021f404045b9be22939ae722ca3fa70dae5fc7b",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase113 schema writer, play mode hook, and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase124Validation.cs",
@@ -2318,10 +2340,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_31Validation.cs",
       "validation_flag": "--phase134-31",
       "class": "HARNESS",
-      "base_signature": "693461d4f8026d08c6133731c4ee41db7b9de6db5a7d41abce3ff5295d65d1cf",
-      "head_signature": "ef7c2f6970f71b71cbe5d0dbcdfc512e1894ac24927b2bc5f04a080d457e7b02",
-      "reason": "Plan 230-P11: bind exact validation harness after retiring 53 Class C checks across tooling, build, and native helper contracts.",
-      "replacement": "VideoSidecarAndToolingStructuralContractTests.ToolingBuildAndNativeHelperContracts (sdk-xunit)."
+      "base_signature": "ef7c2f6970f71b71cbe5d0dbcdfc512e1894ac24927b2bc5f04a080d457e7b02",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase134_31 Python tooling and C++ native helper checks with Python AST and C++ lexical checks.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_4Validation.cs",
@@ -2493,10 +2515,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
       "validation_flag": "--phase138s",
       "class": "HARNESS",
-      "base_signature": "95f95742df9d7a30b29dbe165cb6fca56ce051eb1350b2917942c8514e3de2a2",
-      "head_signature": "f24c20d831b8809ef9119aec6d95c097a65fdae3a666479728581938d4aac5b9",
-      "reason": "Update harness signature for Phase138SValidation.cs after retiring 6 Class C checks in Plan 230-P44.",
-      "replacement": "SensorLidarCameraAndImuBridgeContractsTests"
+      "base_signature": "f24c20d831b8809ef9119aec6d95c097a65fdae3a666479728581938d4aac5b9",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase138S IMU editor/runtime/builder and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_16Validation.cs",
@@ -3871,10 +3893,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
       "validation_flag": "--phase134-32",
       "class": "HARNESS",
-      "base_signature": "3e47fffa5d3072683fb94980ebf65bb550ce455312c2e2be429d78f13847d942",
-      "head_signature": "d316ea8cea1911b60aea381d2e2c80c9c04fc427264e67f0bcc52ef5e20f7c03",
-      "reason": "Update harness signature for Phase134_32Validation.cs after retiring 23 Class C assertions in Plan 230-P19.",
-      "replacement": "RuntimeHarnessIsolationAndOwnershipContractsHold"
+      "base_signature": "d316ea8cea1911b60aea381d2e2c80c9c04fc427264e67f0bcc52ef5e20f7c03",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase134_32 harness isolation, Program dispatch, and registry duplicate checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_4Validation.cs",
@@ -3889,10 +3911,24 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
       "validation_flag": "--phase138i",
       "class": "A",
-      "base_signature": "63fd3cd8aeeb8336e27f5aa63a96d57f842dc254be82e466bc81ae9fb3cc196f",
-      "head_signature": "7a29d9ced342ea96454d4ac0d51e64721861b4bb18606febc7b5e3b1da27cc40",
-      "reason": "Plan 230-P2: retain all 23 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "7a29d9ced342ea96454d4ac0d51e64721861b4bb18606febc7b5e3b1da27cc40",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase138I VirtualLidar, Draco, README, YAML scene, and registry checks with Roslyn AST, MarkdownContractDocument, StructuredYamlContract, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
@@ -3939,10 +3975,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
       "validation_flag": "--phase138i",
       "class": "HARNESS",
-      "base_signature": "a7e4bd2a95310e92465cef0793310a006a3aa1181dfc73322d2bdd554d9122c1",
-      "head_signature": "87764fe600a11c18e96bbb2c9a529189c10e4d850479778acd233c8b8fe81426",
-      "reason": "Update harness signature for Phase138IValidation.cs after retiring 2 Class C checks in Plan 230-P47.",
-      "replacement": "FoxRunArtifactsScenesAndUnityAssetsContractsTests"
+      "base_signature": "87764fe600a11c18e96bbb2c9a529189c10e4d850479778acd233c8b8fe81426",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase138I VirtualLidar, Draco, README, YAML scene, and registry checks with Roslyn AST, MarkdownContractDocument, StructuredYamlContract, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
@@ -4895,10 +4931,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_33Validation.cs",
       "validation_flag": "--phase134-33",
       "class": "A",
-      "base_signature": "d513df2efcd6812624cb35e471b55af124beb8e9b8c58b826d3be5a0c35e9d74",
-      "head_signature": "e89c74813ecc2fdb009b14c786fcdc40253ac3e7195004adaab6d9bcc81ac432",
-      "reason": "Retain all 3 Class A assertions in Phase134_33Validation.cs while updating enclosing-context signatures after retiring sibling Class C operands.",
-      "replacement": "EarlyBaselineValidationHardeningContractsHold"
+      "base_signature": "e89c74813ecc2fdb009b14c786fcdc40253ac3e7195004adaab6d9bcc81ac432",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase134_33 early baseline hardening and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase134ToolingAndHarnessContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "86c0349dfbbacdb3c9396ab26fc6664bee5768a662a493fb3cf7445dec01300a"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_46Validation.cs",
@@ -5126,10 +5170,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_33Validation.cs",
       "validation_flag": "--phase134-33",
       "class": "HARNESS",
-      "base_signature": "595ea64076368c9fe006b19607c0ecb0deb00783d629fc9448ab112de2a2e0ac",
-      "head_signature": "a8641f60e0571103118e25307fb2843592435614b78a342439ff7a3397a4032c",
-      "reason": "Update harness signature for Phase134_33Validation.cs after retiring 12 Class C assertions in Plan 230-P25.",
-      "replacement": "EarlyBaselineValidationHardeningContractsHold"
+      "base_signature": "a8641f60e0571103118e25307fb2843592435614b78a342439ff7a3397a4032c",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase134_33 early baseline hardening and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_46Validation.cs",
@@ -8192,10 +8236,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase100Validation.cs",
       "validation_flag": "--phase100",
       "class": "HARNESS",
-      "base_signature": "cdf16c8ab374d4745e2ee474e95f7440aed5d6c2803efe0de01804bd58449a1f",
-      "head_signature": "0a30a9c7cce75033a38faf25bfb2bfa32254259f624e7453f2bb4b5b44942240",
-      "reason": "Plan 230-P3C: bind exact validation harness after retiring 21 Class C checks in place while preserving all 2 Class A and 2 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: Phase100RuntimeHardeningContracts, InitialAutoConnectDisabledFreezesEnabledIdleStateWithoutCreatingSink, PointCloudPublishStateCachesPreparedDemandAndResetsCleanly, AllVideoEncoderSidecarsImplementTimestampedContractAndExposeStderrCapOptions."
+      "base_signature": "0a30a9c7cce75033a38faf25bfb2bfa32254259f624e7453f2bb4b5b44942240",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase100 negative source and registry wiring checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_5Validation.cs",
@@ -8307,10 +8351,24 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase114Validation.cs",
       "validation_flag": "--phase114",
       "class": "A",
-      "base_signature": "72c7d2e1334064b75b6c1d64f060392129083dbb0e83d1f12b10bf2787ba50c4",
-      "head_signature": "01ce833cbf162104508df44676e06afe48267bf9956494556e316a99f1188232",
-      "reason": "Update Class A signature for Phase114Validation.cs after removing retired Class C clauses in Plan 230-P42; all 3 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase114Validation.cs and ManagerReplayAndTransportSecurityContractsTests."
+      "base_signature": "01ce833cbf162104508df44676e06afe48267bf9956494556e316a99f1188232",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase114 metadata boundary, replay file validator, and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase113To118NegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115EValidation.cs",
@@ -8543,10 +8601,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase105Validation.cs",
       "validation_flag": "--phase105",
       "class": "HARNESS",
-      "base_signature": "ea1a0020ecc0198754e96ad4fa46b5feaa10751c27dad11e51b8b611862f267a",
-      "head_signature": "47ea510ed5f7bc8c059a3d18576359f07cd517c29d270d214c8561b66c0a9b84",
-      "reason": "Update harness signature for Phase105Validation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "47ea510ed5f7bc8c059a3d18576359f07cd517c29d270d214c8561b66c0a9b84",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase105 cleanup and registry ordering checks with Roslyn AST, MSBuild XML, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase112BValidation.cs",
@@ -8579,10 +8637,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139Validation.cs",
       "validation_flag": "--phase139",
       "class": "HARNESS",
-      "base_signature": "07889979abfef345e5d31ff8236fff37a484cce85a80ba3932abbe19732299e8",
-      "head_signature": "bdac294671c4c5d9f94d3934758528593e5027432fcc2fcf326f396d9644613d",
-      "reason": "Update harness signature for Phase139Validation.cs after retiring 17 Class C assertions in Plan 230-P23.",
-      "replacement": "EndToEndSmokeScriptSurfaceAndProjectWiringContractsHold"
+      "base_signature": "bdac294671c4c5d9f94d3934758528593e5027432fcc2fcf326f396d9644613d",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase139 smoke script legacy topic/backend and registry checks with Python AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase140_12Validation.cs",
@@ -9610,10 +9668,24 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138TValidation.cs",
       "validation_flag": "--phase138t",
       "class": "A",
-      "base_signature": "4de85c9c8739945fad3efcce31d0db01c8324e3314e81147f4f6e3ecfa4d7943",
-      "head_signature": "d6d5f318aa01011a30cf06a0f5319d2f1ba9a476854431fd0d60209c7fe3fb1b",
-      "reason": "Retain all 10 Class A assertions in Phase138TValidation.cs while updating enclosing-context signatures after retiring sibling Class C operands.",
-      "replacement": "CameraRawOutputAndTransformNativeBridgeContractsHold"
+      "base_signature": "d6d5f318aa01011a30cf06a0f5319d2f1ba9a476854431fd0d60209c7fe3fb1b",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase138T Camera editor, Native asmdef, Transform publisher, and registry checks with Roslyn AST, JsonDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138TValidation.cs",
@@ -10915,10 +10987,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
       "validation_flag": "--phase134-32",
       "class": "A",
-      "base_signature": "c5ca0f0e3ed182d270cc60662899f878114790214f1944c82ec9f723857fa2db",
-      "head_signature": "435764fe4587808dee2f005cdfb93e0c26cd9b3a93f4dd6ef144c523edf28721",
-      "reason": "Retain all 13 Class A assertions in Phase134_32Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
-      "replacement": "RuntimeHarnessIsolationAndOwnershipContractsHold"
+      "base_signature": "435764fe4587808dee2f005cdfb93e0c26cd9b3a93f4dd6ef144c523edf28721",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase134_32 harness isolation, Program dispatch, and registry duplicate checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase134ToolingAndHarnessContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "86c0349dfbbacdb3c9396ab26fc6664bee5768a662a493fb3cf7445dec01300a"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase81Validation.cs",
@@ -10960,10 +11040,24 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
       "validation_flag": "--phase138s",
       "class": "A",
-      "base_signature": "6d203cfb217542b05834ddfed55fe5ccf76ff74d85332fc33ced01229bd9296c",
-      "head_signature": "533b64c90c8952113f5abfda34fcfb3c08cac910b35569666fb5366eef498e22",
-      "reason": "Update Class A signature for Phase138SValidation.cs after removing retired Class C clauses in Plan 230-P44; all 11 Class A checks remain.",
-      "replacement": "Retained Class A checks in Phase138SValidation.cs and SensorLidarCameraAndImuBridgeContractsTests."
+      "base_signature": "533b64c90c8952113f5abfda34fcfb3c08cac910b35569666fb5366eef498e22",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase138S IMU editor/runtime/builder and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs",
@@ -11184,10 +11278,24 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase100Validation.cs",
       "validation_flag": "--phase100",
       "class": "A",
-      "base_signature": "633cd51ffe5eb233fccb6c65449c412b54f609b48ea071681ed079983443add1",
-      "head_signature": "9f5b45e623597cd111a66029e22aaf6f069e07b7f2ea9a329c99d83fa82a584e",
-      "reason": "Plan 230-P3C: retain all 2 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "9f5b45e623597cd111a66029e22aaf6f069e07b7f2ea9a329c99d83fa82a584e",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase100 negative source and registry wiring checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_16Validation.cs",
@@ -11717,19 +11825,33 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase118Validation.cs",
       "validation_flag": "--phase118",
       "class": "A",
-      "base_signature": "3e9e57c39012cc91aed0e67973c83d1953e2abe8375fae145e4abf19978d3024",
-      "head_signature": "9bf878875a01017ae261596771fa950873695cde1f555ca906519399b9a3202c",
-      "reason": "Plan 230-P9: retain all 1 Class A assertions unchanged while updating compound-Check context after in-place Class C retirement.",
-      "replacement": "All Class A assertions preserved verbatim after splitting compound Check calls."
+      "base_signature": "9bf878875a01017ae261596771fa950873695cde1f555ca906519399b9a3202c",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase118 PerformanceRunner static threshold and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase113To118NegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase118Validation.cs",
       "validation_flag": "--phase118",
       "class": "HARNESS",
-      "base_signature": "cebf18d10a0a67b08282454168667098a9ec993081d1543a1bb2ca83cc7ce544",
-      "head_signature": "08d8a630bc9025c16a7024c04dcf7c1a98e7a35882d491ff3bf26b650ed8c3da",
-      "reason": "Plan 230-P9: bind exact validation harness after retiring 26 Class C checks in place while preserving all 1 Class A and 2 Class B checks.",
-      "replacement": "Mutation-verified behavior coverage: DataLoaderPerformanceHarnessContracts."
+      "base_signature": "08d8a630bc9025c16a7024c04dcf7c1a98e7a35882d491ff3bf26b650ed8c3da",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase118 PerformanceRunner static threshold and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_52Validation.cs",
@@ -12013,10 +12135,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_31Validation.cs",
       "validation_flag": "--phase134-31",
       "class": "A",
-      "base_signature": "50742a622de0b5aab77318eeafcc38dc8934fba9e227a7cbddb2b6a217926706",
-      "head_signature": "d56df8795e3f399d23ec37db3b1c9b3c48f74eec0dd24a3136d6cd3cef2c3451",
-      "reason": "Plan 230-P11: retain all 5 Class A assertions unchanged while updating enclosing context after retiring sibling Class C checks.",
-      "replacement": "VideoSidecarAndToolingStructuralContractTests.ToolingBuildAndNativeHelperContracts (sdk-xunit)."
+      "base_signature": "d56df8795e3f399d23ec37db3b1c9b3c48f74eec0dd24a3136d6cd3cef2c3451",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase134_31 Python tooling and C++ native helper checks with Python AST and C++ lexical checks.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase134ToolingAndHarnessContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "86c0349dfbbacdb3c9396ab26fc6664bee5768a662a493fb3cf7445dec01300a"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139CValidation.cs",
@@ -12039,10 +12169,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139CValidation.cs",
       "validation_flag": "--phase139c",
       "class": "A",
-      "base_signature": "6cd100a7ba5143bbc31ddbe7cf74bf5c2e2339a6a58000d702a8a1d0ccff762b",
-      "head_signature": "12a3add0b2b4e5ba574430bd7d405535c2ed2449ebfc87fbf8f50bc0839d5418",
-      "reason": "Plan 230-P11: retain all 4 Class A assertions unchanged while updating enclosing context after retiring sibling Class C checks.",
-      "replacement": "VideoSidecarAndToolingStructuralContractTests.RemoteTimelineAndManagerControlsContracts (sdk-xunit)."
+      "base_signature": "12a3add0b2b4e5ba574430bd7d405535c2ed2449ebfc87fbf8f50bc0839d5418",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase139C Manager MCAP editor UI and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuJazzyRuntimeRefreshValidation.cs",
@@ -12436,10 +12574,24 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase113Validation.cs",
       "validation_flag": "--phase113",
       "class": "A",
-      "base_signature": "25eba7f294b9c315d3dfcc60f72519887c3cbd3345ac4f0604b811d926f2079b",
-      "head_signature": "0f492e4665d1e085feac5197ebf1eb6d394316c06a8381e026b123e81ebfa5ef",
-      "reason": "Retain all 3 Class A assertions in Phase113Validation.cs while updating enclosing-context signature after retiring sibling Class C checks.",
-      "replacement": "FoxRunSchemaInfoGenerationAndDriftGateContractsHold"
+      "base_signature": "0f492e4665d1e085feac5197ebf1eb6d394316c06a8381e026b123e81ebfa5ef",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase113 schema writer, play mode hook, and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase113To118NegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115DValidation.cs",
@@ -14858,10 +15010,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunWireHardeningValidation.cs",
       "validation_flag": "--phase182",
       "class": "HARNESS",
-      "base_signature": "c9e4e6d40a7c4678b0de6e02c5fe00079ad3167eae5d0afa89c1bb0d2583b055",
-      "head_signature": "b48e7f6d9e43f7501e5d478fe1427dce2ae7ec76875670393ebd0c9d3c6ca8c9",
-      "reason": "Update harness signature for FoxRunWireHardeningValidation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "b48e7f6d9e43f7501e5d478fe1427dce2ae7ec76875670393ebd0c9d3c6ca8c9",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace FoxRunWireHardening CI wiring string checks with Python AST and StructuredYamlContract checks.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoGraphWalkerConvergenceValidation.cs",
@@ -14884,10 +15036,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoGraphWalkerConvergenceValidation.cs",
       "validation_flag": "--phase141f",
       "class": "HARNESS",
-      "base_signature": "dbf09aa90a126f1ffb41af3f7f74b3b3e88eb099cdd29618e71abb6b3a8ec2b4",
-      "head_signature": "30614b3b206263ad1df8b157167acee7d85f360fe0dcf45026803e3f59b7eb75",
-      "reason": "Update harness signature for FoxServiceDtoGraphWalkerConvergenceValidation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "30614b3b206263ad1df8b157167acee7d85f360fe0dcf45026803e3f59b7eb75",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase141F registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationRegistryDescriptiveNamesValidation.cs",
@@ -15022,10 +15174,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139BValidation.cs",
       "validation_flag": "--phase139b",
       "class": "HARNESS",
-      "base_signature": "fde3ad82f57347fd3e9161c5b8e4b367cda7dece94180607b1f1ffdd2a178fd3",
-      "head_signature": "3a24da90170526cc4d97f710da2ace93b852e2bb4911f475d23e7a16e545fe90",
-      "reason": "Update harness signature for Phase139BValidation.cs after retiring 1 Class C checks in Plan 230-P45.",
-      "replacement": "RuntimeValidationSurfaceAndRegistryWiringContractsTests"
+      "base_signature": "3a24da90170526cc4d97f710da2ace93b852e2bb4911f475d23e7a16e545fe90",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-B1a: replace Phase139B registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase143Validation.cs",
@@ -15884,6 +16036,646 @@
       "head_signature": "f0f841981da236ae8d7576d5da37cc16729860aff22a56113c13b32b11e1cfb3",
       "reason": "Add TypeScript lexical tokenizer TokenizeTypeScript in RemoteTimelineOptimizationTests.cs replacing raw FindOrdinal/FindChar scanning in Plan 230-P49.",
       "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunWireHardeningValidation.cs",
+      "validation_flag": "--phase182",
+      "class": "B",
+      "base_signature": "70b1cfe75d2cd694ad14f02ee72873d55675267f72bf8bcf689a014069adb7c1",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace FoxRunWireHardening CI wiring string checks with Python AST and StructuredYamlContract checks.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunWireHardeningValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "061512f9384c870e16875ceaf5a568c282eb5564",
+      "head_signature": "3ffdd839252dc3c541384e68531b88bcc5f1648d",
+      "reason": "Plan 233-B1a: replace FoxRunWireHardening CI wiring string checks with Python AST and StructuredYamlContract checks.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoGraphWalkerConvergenceValidation.cs",
+      "validation_flag": "--phase141f",
+      "class": "B",
+      "base_signature": "18ae8440f4d551e39443bd3e8b693f4f3c8ced8342a60a8f0995ee926a3bebd4",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase141F registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoGraphWalkerConvergenceValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "9176d8a5b3e79d95354e07fbccad3c536dd5e8f5",
+      "head_signature": "79ee98b4f1e0740988bd817aa15c0f84f90c488b",
+      "reason": "Plan 233-B1a: replace Phase141F registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase100Validation.cs",
+      "validation_flag": "--phase100",
+      "class": "B",
+      "base_signature": "e7f6d67e5ff56071d18bdfd348a45520034b2191cd62b7800ac84cff6a8ca624",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase100 negative source and registry wiring checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase100Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "af1d805fdf07ff46c6d472d14b26086da6ed795d",
+      "head_signature": "8efb1e0dc5dd424a1352feecf39a9c2176125554",
+      "reason": "Plan 233-B1a: replace Phase100 negative source and registry wiring checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase105Validation.cs",
+      "validation_flag": "--phase105",
+      "class": "A",
+      "base_signature": "c51563176ecad4299e32e440349a6c93ea53bd65204e136febd6e341ff714491",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase105 cleanup and registry ordering checks with Roslyn AST, MSBuild XML, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase105Validation.cs",
+      "validation_flag": "--phase105",
+      "class": "B",
+      "base_signature": "0923bd572485550db23e94a19861c88a5d3570dd318853ada2ad6d28da3993de",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase105 cleanup and registry ordering checks with Roslyn AST, MSBuild XML, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase105Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "350b4e852fe2aa31d4522a2282d13c5e00370ced",
+      "head_signature": "498ed483515041f6830492456be7e3d644004637",
+      "reason": "Plan 233-B1a: replace Phase105 cleanup and registry ordering checks with Roslyn AST, MSBuild XML, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
+      "validation_flag": "--phase111f",
+      "class": "B",
+      "base_signature": "0fecf9049508ba723f6161d231b3745189d69c8df20d06bda96f6dbeedcaa293",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase111F R2FU runtime lifecycle negative source and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase111FValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "f1c42998cf41673c145e708c98505da603c5e3e5",
+      "head_signature": "53d8dd5beafef333746ce30c43140e9a2bc5c4be",
+      "reason": "Plan 233-B1a: replace Phase111F R2FU runtime lifecycle negative source and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase113Validation.cs",
+      "validation_flag": "--phase113",
+      "class": "B",
+      "base_signature": "07815398e825c0f8b3b131eb2f824cb2952742fdb0c3b76445927a91eb0d02fc",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase113 schema writer, play mode hook, and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase113To118NegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase113Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "9769bdb455239b3f0331e05135148f5c1ab59f13",
+      "head_signature": "a7e1553e4011c12c2f6daf99f459f6a3843c916f",
+      "reason": "Plan 233-B1a: replace Phase113 schema writer, play mode hook, and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase114Validation.cs",
+      "validation_flag": "--phase114",
+      "class": "B",
+      "base_signature": "e33097b740e4817dc74de707ef07352348d04e2a9b240e269c71ecec8a9c5cae",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase114 metadata boundary, replay file validator, and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase113To118NegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase114Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "a8e561a6a36c17fd2f507c7862e9b18716a9725b",
+      "head_signature": "7c9a15e08188df70c1d339230562ba07339bf0f8",
+      "reason": "Plan 233-B1a: replace Phase114 metadata boundary, replay file validator, and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115HValidation.cs",
+      "validation_flag": "--phase115h",
+      "class": "B",
+      "base_signature": "190fce1cf7a16176e232addc49d234c64a781ff7a76037ef780345c5384f7ad0",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase115H registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase115HValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "a467e0e5bd0e035f7df68d3fbca067ad19505e88",
+      "head_signature": "036ac8899772a8a4c658a830ec855ea4d5bc9fea",
+      "reason": "Plan 233-B1a: replace Phase115H registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase117Validation.cs",
+      "validation_flag": "--phase117",
+      "class": "B",
+      "base_signature": "789166531b2126841fa221598caf12aa0d69a289a351f70399573190d96ce71e",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase117 registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase117Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "45585801f563666a346dd2d320c0059befc04f28",
+      "head_signature": "21a0e20982a3ce05d93cad1242c7d7d02efcaed3",
+      "reason": "Plan 233-B1a: replace Phase117 registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase118Validation.cs",
+      "validation_flag": "--phase118",
+      "class": "B",
+      "base_signature": "a0d1e5421773085876c884c5abeecadc9e554f7f250fb54e802b28d811693029",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase118 PerformanceRunner static threshold and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeCiWorkflowAndPhase100To118ContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase113To118NegativeBoundaryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "db2a377f6c3df8c4908e5c2b3bc8dc48936b87cf8abcba019baf4a85021951d6"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase118Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "de1f51af26f6fa999a988a5310a8bd216b8d5db5",
+      "head_signature": "dbcdc047e4051c1a329633360511b78e2fc3e875",
+      "reason": "Plan 233-B1a: replace Phase118 PerformanceRunner static threshold and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimeCiWorkflowAndPhase100To118ContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
+      "validation_flag": "--phase134-28",
+      "class": "B",
+      "base_signature": "ad5e97acf992797927c0d0fd2363505c1963bcebc7d4f81bba5b165db94f2af6",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase134_28 Python validator/builder and package-check workflow checks with Python AST and StructuredYamlContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase134ToolingAndHarnessContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "86c0349dfbbacdb3c9396ab26fc6664bee5768a662a493fb3cf7445dec01300a"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_28Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "160d6ec079c9a112130c591d7477b1134d689954",
+      "head_signature": "d34701541dff7f544dd47d069f931080baecf120",
+      "reason": "Plan 233-B1a: replace Phase134_28 Python validator/builder and package-check workflow checks with Python AST and StructuredYamlContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_31Validation.cs",
+      "validation_flag": "--phase134-31",
+      "class": "B",
+      "base_signature": "35e4c1e690ef84689cf39fe169fd80e13d8bb31f87086a5945fb1c7a5a22431e",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase134_31 Python tooling and C++ native helper checks with Python AST and C++ lexical checks.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase134ToolingAndHarnessContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "86c0349dfbbacdb3c9396ab26fc6664bee5768a662a493fb3cf7445dec01300a"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_31Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "2ade036bbb3cfc87cf316f156308a46d96e1320c",
+      "head_signature": "dca834c7c6b3918a2d336f0e38642a62a6647508",
+      "reason": "Plan 233-B1a: replace Phase134_31 Python tooling and C++ native helper checks with Python AST and C++ lexical checks.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
+      "validation_flag": "--phase134-32",
+      "class": "B",
+      "base_signature": "fa336651cc4d19931bcf27e6733438b978ae9fccfe26e692948b64ecf4d1f4bd",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase134_32 harness isolation, Program dispatch, and registry duplicate checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase134ToolingAndHarnessContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "86c0349dfbbacdb3c9396ab26fc6664bee5768a662a493fb3cf7445dec01300a"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "54ca9c6b0046d23c45d689127625c3e7c0988055",
+      "head_signature": "c1ed0542508ff2d27dc20afce64056b3285dc00d",
+      "reason": "Plan 233-B1a: replace Phase134_32 harness isolation, Program dispatch, and registry duplicate checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_33Validation.cs",
+      "validation_flag": "--phase134-33",
+      "class": "B",
+      "base_signature": "1a9ecca429fbbdb6f0e4bbd4d3e3df528477e58aa0508761609967436825d391",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase134_33 early baseline hardening and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase134ToolingAndHarnessContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "86c0349dfbbacdb3c9396ab26fc6664bee5768a662a493fb3cf7445dec01300a"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_33Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "212cdccf90e2bdc5aed390cd0cc6aeb9c066afb5",
+      "head_signature": "3bd0f8199984db6c6b4b9356f364f0f971b2b55b",
+      "reason": "Plan 233-B1a: replace Phase134_33 early baseline hardening and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
+      "validation_flag": "--phase138i",
+      "class": "B",
+      "base_signature": "294fac154254cb7877e47de0507a40a1f6063a21140689111a48696b027ba729",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase138I VirtualLidar, Draco, README, YAML scene, and registry checks with Roslyn AST, MarkdownContractDocument, StructuredYamlContract, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "de43657515db04ff40c2bf5d157ed3c2e1e5f705",
+      "head_signature": "3846d381ecafc16935ceb7f511da6050b23b4a28",
+      "reason": "Plan 233-B1a: replace Phase138I VirtualLidar, Draco, README, YAML scene, and registry checks with Roslyn AST, MarkdownContractDocument, StructuredYamlContract, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
+      "validation_flag": "--phase138s",
+      "class": "B",
+      "base_signature": "d2bad27cb870b102cefc3fffd59f4a6301828b8fb85d29ee53b69d96fdcc361a",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase138S IMU editor/runtime/builder and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138SValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "79653ea1916f0a934ce19db42b3402f2fe33ef37",
+      "head_signature": "32befd9c9800127d50c7cf319bad114b19cba96c",
+      "reason": "Plan 233-B1a: replace Phase138S IMU editor/runtime/builder and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138TValidation.cs",
+      "validation_flag": "--phase138t",
+      "class": "B",
+      "base_signature": "d4e9c6566ff3bd5403261f7230302a102a66bf4f956afb28841eb631a8d06c00",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase138T Camera editor, Native asmdef, Transform publisher, and registry checks with Roslyn AST, JsonDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        },
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138TValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "578dec4de49d7f0209fc1c9edd032b5e017478c7",
+      "head_signature": "578aa56970fd4d0d2b2aa305ea845977bfca25b9",
+      "reason": "Plan 233-B1a: replace Phase138T Camera editor, Native asmdef, Transform publisher, and registry checks with Roslyn AST, JsonDocument, and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138UValidation.cs",
+      "validation_flag": "--phase138u",
+      "class": "B",
+      "base_signature": "221586b810b3b8b65b6007f2ad085b28318f89c45d58d438fd2112f3986a14b8",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase138U registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138UValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "350a0a76dfd4713fb18f30449ccd3764f7627a46",
+      "head_signature": "7fc00d5b67dad8a8aba81d3c69dbadcdb0fc653d",
+      "reason": "Plan 233-B1a: replace Phase138U registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139BValidation.cs",
+      "validation_flag": "--phase139b",
+      "class": "B",
+      "base_signature": "3c68db4f36855f4a8999639df0fd03ca487caee5cbd04ab7d86220b36b3e93c2",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase139B registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139BValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "3f7e85e5f27fa6928551cb7429a7333f8dba00f0",
+      "head_signature": "e64868b4b59a9b5884f8f41ae8d140befea3e0c2",
+      "reason": "Plan 233-B1a: replace Phase139B registry wiring raw string checks with PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139CValidation.cs",
+      "validation_flag": "--phase139c",
+      "class": "B",
+      "base_signature": "7db0007b7ce409e24fcaf13c69f95e89c20fe3fef8b4b00cd054226fb35dafed",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase139C Manager MCAP editor UI and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139CValidation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "1b823f5ca41ece80f0cf82fa29bff320f2ea90d7",
+      "head_signature": "9eb3fb288a57778e2dc30c0b4a2018ede1d6a652",
+      "reason": "Plan 233-B1a: replace Phase139C Manager MCAP editor UI and registry checks with Roslyn AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139Validation.cs",
+      "validation_flag": "--phase139",
+      "class": "A",
+      "base_signature": "ba3087b096dc5da808b6610afa5400928f73471c7b70a135fa04ebefbf422417",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase139 smoke script legacy topic/backend and registry checks with Python AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139Validation.cs",
+      "validation_flag": "--phase139",
+      "class": "B",
+      "base_signature": "ab89ebdb0c77cc1a7ab1005f4468b3cb25f1aae8f09ced103dd348d949f59caa",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-B1a: replace Phase139 smoke script legacy topic/backend and registry checks with Python AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimePhase138And139SensorAndReplayContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "ff7fd37363bada76dece25081ee057b073808ad46a92f62d25473b2943164e22"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139Validation.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "5283dbb18bd9d1af4fe92eaaec7d5d4a323eaf9c",
+      "head_signature": "fd08e927607840dc313d3f4852f0fa6a40f1c8d0",
+      "reason": "Plan 233-B1a: replace Phase139 smoke script legacy topic/backend and registry checks with Python AST and PhaseRegistryReflectionContract.",
+      "replacement": "RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold"
     }
   ],
   "required_behavior_runs": {
@@ -16641,7 +17433,15 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.SplitPythonAndDecomposedCsharpSourceCompositionContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.BridgeScriptConformanceRunnersAndPackageToolingContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.FoxRunWireHardeningAndRegistryContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase100To111FNegativeBoundaryContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeCiWorkflowAndPhase100To118ContractsTests.Phase113To118NegativeBoundaryContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase134ToolingAndHarnessContractsTests.Phase13428And31ReleaseToolingContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase134ToolingAndHarnessContractsTests.Phase13432And33HarnessIsolationContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.RuntimePhase138And139SensorAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
