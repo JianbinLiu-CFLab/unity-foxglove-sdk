@@ -205,26 +205,160 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyConformanceWriterMapping()
         {
             var runner = ReadRepoText("Scripts/mcap/conformance/csharp-runners/CsharpWriterTestRunner.ts");
-            var lines = runner.Replace("\r\n", "\n").Split('\n');
             var supportsStart = -1;
-            var runWriteStart = -1;
-            for (var i = 0; i < lines.Length; i++)
+            var supportsEnd = -1;
+            var prevToken = string.Empty;
+            var pos = 0;
+            while (pos < runner.Length)
             {
-                var trimmed = lines[i].Trim();
-                if (supportsStart < 0 && trimmed.Length >= "supportsVariant(".Length
-                    && string.Equals(trimmed.Substring(0, "supportsVariant(".Length), "supportsVariant(", StringComparison.Ordinal))
+                var ch = runner[pos];
+                if (char.IsWhiteSpace(ch)) { pos++; continue; }
+                if (ch == '/' && pos + 1 < runner.Length && runner[pos + 1] == '/')
                 {
-                    supportsStart = i;
+                    pos += 2;
+                    while (pos < runner.Length && runner[pos] != '\n') pos++;
+                    continue;
                 }
-                else if (supportsStart >= 0 && trimmed.Length >= "async runWriteTest(".Length
-                    && string.Equals(trimmed.Substring(0, "async runWriteTest(".Length), "async runWriteTest(", StringComparison.Ordinal))
+                if (ch == '/' && pos + 1 < runner.Length && runner[pos + 1] == '*')
                 {
-                    runWriteStart = i;
-                    break;
+                    pos += 2;
+                    while (pos + 1 < runner.Length && !(runner[pos] == '*' && runner[pos + 1] == '/')) pos++;
+                    pos = Math.Min(pos + 2, runner.Length);
+                    continue;
                 }
+                if (ch == '\'' || ch == '"' || ch == '`')
+                {
+                    var quote = ch;
+                    pos++;
+                    while (pos < runner.Length && runner[pos] != quote)
+                    {
+                        if (runner[pos] == '\\' && pos + 1 < runner.Length) pos += 2;
+                        else pos++;
+                    }
+                    if (pos < runner.Length) pos++;
+                    prevToken = "\"\"";
+                    continue;
+                }
+                if (char.IsLetter(ch) || ch == '_' || ch == '$')
+                {
+                    var idStart = pos;
+                    pos++;
+                    while (pos < runner.Length && (char.IsLetterOrDigit(runner[pos]) || runner[pos] == '_' || runner[pos] == '$'))
+                        pos++;
+                    var ident = runner.Substring(idStart, pos - idStart);
+                    if (string.Equals(ident, "supportsVariant", StringComparison.Ordinal)
+                        && prevToken != "."
+                        && prevToken != "new"
+                        && prevToken != "return")
+                    {
+                        var scan = pos;
+                        while (scan < runner.Length && char.IsWhiteSpace(runner[scan])) scan++;
+                        if (scan < runner.Length && runner[scan] == '(')
+                        {
+                            var parenDepth = 0;
+                            while (scan < runner.Length)
+                            {
+                                var c = runner[scan];
+                                if (c == '\'' || c == '"' || c == '`')
+                                {
+                                    var q = c;
+                                    scan++;
+                                    while (scan < runner.Length && runner[scan] != q)
+                                    {
+                                        if (runner[scan] == '\\' && scan + 1 < runner.Length) scan += 2;
+                                        else scan++;
+                                    }
+                                    if (scan < runner.Length) scan++;
+                                    continue;
+                                }
+                                if (c == '(') parenDepth++;
+                                else if (c == ')')
+                                {
+                                    parenDepth--;
+                                    scan++;
+                                    if (parenDepth == 0) break;
+                                    continue;
+                                }
+                                scan++;
+                            }
+
+                            while (scan < runner.Length && runner[scan] != '{' && runner[scan] != ';')
+                            {
+                                if (runner[scan] == '/' && scan + 1 < runner.Length && runner[scan + 1] == '/')
+                                {
+                                    scan += 2;
+                                    while (scan < runner.Length && runner[scan] != '\n') scan++;
+                                    continue;
+                                }
+                                if (runner[scan] == '/' && scan + 1 < runner.Length && runner[scan + 1] == '*')
+                                {
+                                    scan += 2;
+                                    while (scan + 1 < runner.Length && !(runner[scan] == '*' && runner[scan + 1] == '/')) scan++;
+                                    scan = Math.Min(scan + 2, runner.Length);
+                                    continue;
+                                }
+                                scan++;
+                            }
+
+                            if (scan < runner.Length && runner[scan] == '{')
+                            {
+                                var braceDepth = 0;
+                                while (scan < runner.Length)
+                                {
+                                    var c = runner[scan];
+                                    if (c == '/' && scan + 1 < runner.Length && runner[scan + 1] == '/')
+                                    {
+                                        scan += 2;
+                                        while (scan < runner.Length && runner[scan] != '\n') scan++;
+                                        continue;
+                                    }
+                                    if (c == '/' && scan + 1 < runner.Length && runner[scan + 1] == '*')
+                                    {
+                                        scan += 2;
+                                        while (scan + 1 < runner.Length && !(runner[scan] == '*' && runner[scan + 1] == '/')) scan++;
+                                        scan = Math.Min(scan + 2, runner.Length);
+                                        continue;
+                                    }
+                                    if (c == '\'' || c == '"' || c == '`')
+                                    {
+                                        var q = c;
+                                        scan++;
+                                        while (scan < runner.Length && runner[scan] != q)
+                                        {
+                                            if (runner[scan] == '\\' && scan + 1 < runner.Length) scan += 2;
+                                            else scan++;
+                                        }
+                                        if (scan < runner.Length) scan++;
+                                        continue;
+                                    }
+                                    if (c == '{') braceDepth++;
+                                    else if (c == '}')
+                                    {
+                                        braceDepth--;
+                                        scan++;
+                                        if (braceDepth == 0)
+                                        {
+                                            supportsStart = idStart;
+                                            supportsEnd = scan;
+                                            break;
+                                        }
+                                        continue;
+                                    }
+                                    scan++;
+                                }
+                                if (supportsStart >= 0)
+                                    break;
+                            }
+                        }
+                    }
+                    prevToken = ident;
+                    continue;
+                }
+                prevToken = ch.ToString();
+                pos++;
             }
-            var supportsVariant = supportsStart >= 0 && runWriteStart > supportsStart
-                ? string.Join("\n", lines, supportsStart, runWriteStart - supportsStart)
+            var supportsVariant = supportsStart >= 0 && supportsEnd > supportsStart
+                ? runner.Substring(supportsStart, supportsEnd - supportsStart)
                 : string.Empty;
             Check(supportsVariant.Length > 0
                   && !supportsVariant.Contains("TestFeatures.UseChunks", StringComparison.Ordinal),
