@@ -26,6 +26,8 @@ namespace Unity.RerunSDK.Unity.Publishers
         [SerializeField, Tooltip("Box color.")]
         private Color _color = new Color(0.2f, 0.8f, 1f, 1f);
 
+        internal override Transform PosedObject => _target != null ? _target : transform;
+
         public Transform Target
         {
             get => _target;
@@ -47,8 +49,8 @@ namespace Unity.RerunSDK.Unity.Publishers
 
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
-            var target = _target != null ? _target : transform;
-            RerunPublishedPoses.WriteIfMissing(manager, entityPath, target);
+            var target = PosedObject;
+            manager.Poses.WriteIfMissing(entityPath, target);
             manager.LogBox3D(entityPath, Vector3.zero, Vector3.Scale(_size, target.lossyScale) * 0.5f,
                 Quaternion.identity, _color);
         }

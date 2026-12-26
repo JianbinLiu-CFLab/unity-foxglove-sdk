@@ -7,7 +7,9 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Threading;
 using NUnit.Framework;
 using Unity.RerunSDK.Core;
 using Unity.RerunSDK.Unity;
@@ -143,6 +145,60 @@ namespace Unity.RerunSDK.Editor.Tests
             FinishCloudFile();
 
             Assert.AreEqual(2, _cloudRecorder.GetRecordingDiagnostics().Written);
+        }
+
+        [Test]
+        public void AnEmptyFrameIsNotReplacedByObjects([Values] bool isNull)
+        {
+            AddChildrenAt(new[] { Vector3.one, Vector3.zero });
+            _cloudRecorder.StartRecording();
+            _cloud.SetFrame(new RerunPointCloudFrame(new[] { Vector3.one }));
+            _cloud.PublishOnce();
+            _cloud.SetFrame(isNull ? default : new RerunPointCloudFrame(new Vector3[0]));
+            _cloud.PublishOnce();
+            _cloud.PublishOnce();
+            FinishCloudFile();
+
+            Assert.AreEqual(new[] { 1, 0 }, RerunRecordedRow.RowsIn(_cloudRecorder.ResolvedOutputPath)
+                .Where(row => row.HasColumn("Points3D:positions")).Select(row => row.CountOf("Points3D:positions")));
+        }
+
+        [Test]
+        public void AnEmptyCloudThatDoesNotFitIsSentAgain()
+        {
+            _cloudRecorder.StartRecording();
+            var output = typeof(RerunManager).GetField("_session", BindingFlags.Instance | BindingFlags.NonPublic);
+            var recording = output.GetValue(_cloudRecorder);
+            using (var full = new RerunOutputSession(new RerunOutputSessionOptions
+                { RrdPath = Path.Combine(CloudFolder, "full.rrd"), MaximumQueueBytes = 1 }))
+            {
+                output.SetValue(_cloudRecorder, full);
+                _cloud.SetFrame(new RerunPointCloudFrame(new[] { Vector3.one }));
+                _cloud.PublishOnce();
+                _cloud.ClearFrame();
+                _cloud.PublishOnce();
+                Assert.IsTrue(SpinWait.SpinUntil(() => full.Diagnostics.Dropped == 2, 5000));
+                output.SetValue(_cloudRecorder, recording);
+            }
+
+            Assert.IsTrue(SpinWait.SpinUntil(() =>
+            {
+                _cloud.PublishOnce();
+                return _cloudRecorder.GetRecordingDiagnostics().Written > 0;
+            }, 2000));
+            FinishCloudFile();
+            Assert.AreEqual(1, _cloudRecorder.GetRecordingDiagnostics().Written);
+        }
+
+        [Test]
+        public void NegativeRadiiBecomeZero()
+        {
+            var positions = new[] { Vector3.one, Vector3.zero, Vector3.one };
+            _cloud.SetFrame(new RerunPointCloudFrame(positions, radii: new[] { -1f, 0.37f, float.NaN }));
+            _cloudRecorder.StartRecording();
+            _cloud.PublishOnce();
+            var expected = new[] { 0f, 0.37f, 0f }.SelectMany(BitConverter.GetBytes).ToArray();
+            StringAssert.Contains(BitConverter.ToString(expected), FinishCloudFile());
         }
 
         [Test]

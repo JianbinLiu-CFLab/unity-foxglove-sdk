@@ -129,6 +129,11 @@ namespace Unity.RerunSDK.Unity
             }
         }
 
+        private RerunPublishedPoses _poses;
+
+        /// <summary>Where the Viewer shows the entities of this recording.</summary>
+        internal RerunPublishedPoses Poses => _poses ??= new RerunPublishedPoses(this);
+
         public RerunLiveState LiveState => GetTransportStatsSnapshot().LiveState;
 
         /// <summary>

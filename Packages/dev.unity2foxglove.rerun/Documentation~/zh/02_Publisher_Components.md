@@ -23,16 +23,17 @@ Publisher 组件让你通过 Unity Inspector 录制 Rerun 数据——无需编�
 | 字段 | 说明 |
 |------|------|
 | Target | 要发布的 Transform。为空时使用自身 |
-| Use Local Transform | 发布相对父对象的位姿，而不是世界位姿 |
+| Use Local Transform | 写相对父对象的位姿，父对象也必须发布。关闭时，对象显示在它的世界位置 |
 | Include Children | 同时发布目标下面所有激活的对象 |
 | Entity Path | 自定义路径。为空时自动从 GameObject 生成 |
 | Publish Rate Source | 跟随 Manager 的频率（在编辑器里添加的组件默认如此），或使用本组件自己的频率（运行时由脚本添加的组件默认如此） |
 | Publish Rate Hz | 0 = 每帧，10 = 10 Hz |
 
-Rerun 会沿 Entity 路径叠加位姿：`world/Base/Arm` 跟着 `world/Base` 一起移动。所以同一条路径上写两个世界位姿，下层对象会被移动两次。机器人这类层级有两种做法：
+Rerun 会沿 Entity 路径叠加位姿：`world/Base/Arm` 跟着 `world/Base` 一起移动。位姿、方块、相机、点云和激光组件都会考虑这一点，放在哪条路径下，对象和点都显示在它们的世界位置。移动对象下面的数据请使用相同的发布频率：在该对象的两次发布之间，Viewer 按它最后一次的位姿显示下面的内容。
 
-- 在最上层对象上打开 **Include Children**。一个组件发布整个层级，所有位姿在同一时刻采集，在后台写入。目标下面的 Entity 用对象名命名，所以同一父对象下的对象不能重名。
-- 只需发布其中几个对象时，在第一个对象以下的每个对象上打开 **Use Local Transform**。每个对象的父对象也必须发布。
+机器人这类层级，在最上层对象上打开 **Include Children** 即可。一个组件发布全部位姿，在同一时刻采集，在后台写入。目标下面的 Entity 用对象名命名，所以同一父对象下的对象不能重名。
+
+`RerunManager` 的 `Log...` 方法按你传入的数值写入。Entity 上方有位姿时，传入的位置必须相对那个 Entity。
 
 同一层级里的发布组件配合不当时，Inspector 会给出提示。Entity 没有缩放；距离按世界坐标计算，所以父对象带缩放时，子对象的位置仍然正确。
 
@@ -90,7 +91,7 @@ Rerun 会沿 Entity 路径叠加位姿：`world/Base/Arm` 跟着 `world/Base` �
 
 - `RerunPinholeCameraPublisher` 的默认路径是相机对象的路径，与 `RerunCameraImagePublisher` 相同，Viewer 会把图像画进视锥。两者请用相同的分辨率。
 - `RerunPointCloudPublisher.PublishPoints(positions, colors)` 立即发布一帧点云，不受发布频率限制。
-- `RerunLaserScanPublisher` 不发射射线，距离由脚本提供：`PublishRanges(ranges)` 立即发布，`SetRanges(ranges)` 按组件的频率发布。没有数据时显示生成的演示扫描。
+- `RerunLaserScanPublisher` 不发射射线，距离由脚本提供：`PublishRanges(ranges)` 立即发布，`SetRanges(ranges)` 按组件的频率发布。从未提供数据或调用 `ClearRanges()` 之后，显示生成的演示扫描；空的扫描会移除 Viewer 里的上一帧。
 - 图像、点云和层级位姿在后台编码。来不及编码时跳过新数据，Play 模式下 Inspector 显示实际频率和跳过的次数。
 
 ## 从脚本清除和写静态数据

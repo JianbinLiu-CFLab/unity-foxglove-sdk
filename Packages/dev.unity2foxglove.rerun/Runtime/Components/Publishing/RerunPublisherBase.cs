@@ -95,7 +95,7 @@ namespace Unity.RerunSDK.Unity
         }
 
         /// <summary>The rate in Hz this component publishes at. 0 or negative = every frame.</summary>
-        public float EffectivePublishRateHz => PublishRateFor(_manager != null ? _manager : CompatibilityFind());
+        public float EffectivePublishRateHz => PublishRateFor(_manager != null ? _manager : FindManager());
 
         public bool PublishOnEnable
         {
@@ -184,7 +184,7 @@ namespace Unity.RerunSDK.Unity
             if (_manager != null)
                 return _manager;
 
-            var found = CompatibilityFind();
+            var found = FindManager();
             if (found == null && _warnIfManagerMissing && !_hasWarnedManagerMissing)
             {
                 Debug.LogWarning($"[Rerun] {GetType().Name}: No RerunManager found in scene. " +
@@ -194,7 +194,25 @@ namespace Unity.RerunSDK.Unity
             return found;
         }
 
-        private static RerunManager CompatibilityFind()
+        /// <summary>The object whose pose this component writes to its entity path, or null.</summary>
+        internal virtual Transform PosedObject => null;
+
+        internal bool PublishesAutomatically => IsPublishing;
+
+        /// <summary>Returns null if the object has a name that gives no path. Such a component cannot publish.</summary>
+        internal string CanonicalEntityPath()
+        {
+            try
+            {
+                return RerunEntityPath.Canonical(ResolveEntityPath());
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        internal static RerunManager FindManager()
         {
 #if UNITY_2023_1_OR_NEWER
             return FindFirstObjectByType<RerunManager>();
