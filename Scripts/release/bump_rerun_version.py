@@ -24,7 +24,8 @@ MANIFEST = f"{PACKAGE}/package.json"
 VALIDATOR = "Scripts/package/validate_rerun_package.py"
 CHANGELOG = f"{PACKAGE}/CHANGELOG.md"
 INSTALL_URL = f"https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git?path=/{PACKAGE}"
-VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
+# Numbers have no leading zeros, see semver.org.
+VERSION = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
 VERSION_FIELDS = {
     MANIFEST: re.compile(rf'(?P<before>"version": ")(?P<version>{VERSION})(?=")'),
     VALIDATOR: re.compile(rf'(?m)(?P<before>^PACKAGE_VERSION = ")(?P<version>{VERSION})(?="\r?$)'),
