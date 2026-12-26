@@ -3539,7 +3539,7 @@
       "validation_flag": "--phase121",
       "class": "HARNESS",
       "base_signature": "7e327ad63daa7901bc49a6886962ca4075a4088c6e4180962a2714617eabc8b5",
-      "head_signature": "bb1db8a15972394d1bebbdaebd285ef6a6a9a513a4e2632589b0d48ae738b038",
+      "head_signature": "e4beec0333853ff3d899214dac7b85b3b34c76ecb859ba8dfe8ab7c209f9b404",
       "reason": "Update harness signature for Phase121Validation.cs after retiring 2 Class C checks in Plan 230-P47.",
       "replacement": "SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests"
     },
@@ -5593,7 +5593,7 @@
       "validation_flag": "--phase164-38",
       "class": "HARNESS",
       "base_signature": "1707c7f7a3174a422985d79b29416883926f720ac7542a9569d3bd85f856f421",
-      "head_signature": "2b2abcb4b3eebd52c142bac4203f8887a51fbf3ee258ab0af34ed4b81e0dc896",
+      "head_signature": "ff5c4ea2fff974948a61f953fe834bc696f659dd405c237a21bfba8d2ef10d2d",
       "reason": "Update harness signature for Phase164_38Validation.cs after retiring 7 Class C checks in Plan 230-P47.",
       "replacement": "FoxRunArtifactsScenesAndUnityAssetsContractsTests"
     },
@@ -13943,7 +13943,7 @@
       "validation_flag": "ExpectedObservedCommit",
       "class": "READER",
       "base_signature": "ac8b4880b292ff592e6eacf15565c13adab143e0ffb716cdfbc6626ac7616a25",
-      "head_signature": "18e5619fde2c867d116d16163c4798b5115cc7bf67bccf57587a9758c63afa63",
+      "head_signature": "237c57a82a59d0d7d34a2a44d0b31f1270bc70b3885366dd6aed15a2f1ef3dfc",
       "reason": "Update or remove helper ExpectedObservedCommit in Phase121Validation.cs after migrating Class C checks to SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests in Plan 230-P47.",
       "replacement": "SchemaGeneratorMcapConformanceAndRos2ValidatorContractsTests"
     },
@@ -13952,7 +13952,7 @@
       "validation_flag": "ExtractReturnedObjectLiteral",
       "class": "HELPER",
       "base_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "head_signature": "1003e7dbabeb85a95fca82cfcd5aa22eecd2d8eca656256c6eb03c0abc51c5e4",
+      "head_signature": "179c2610dac3086e340946337cf63509086d8a59e1c5497c573e5ed6d83ef578",
       "reason": "Update or remove text helper ExtractReturnedObjectLiteral in Phase164_38Validation.cs after migrating Class C checks to FoxRunArtifactsScenesAndUnityAssetsContractsTests in Plan 230-P47.",
       "replacement": "FoxRunArtifactsScenesAndUnityAssetsContractsTests"
     },
