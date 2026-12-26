@@ -240,21 +240,45 @@ public sealed class RerunPoseCacheTests
         Assert.True(cache.HasConsistentPinhole("world/cam", RerunOutputs.File, step));
     }
 
-    [Fact]
-    public void ManyClearsNeedNoMoreMemoryAndTheLatestOnesStillCount()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ManyLaterClearsDoNotBringBackAClearedPoseOrLens(bool recursive)
     {
         var cache = new RerunPoseCache();
+        var step = new[] { "step" };
+        var beforeTheClear = SnapshotWith(1, ("step", 1));
         const int clears = 5000;
-        for (var i = 1; i <= clears; i++)
-            cache.Remove("world/" + i, recursive: i % 2 == 0, RerunOutputs.File, SnapshotWith(i), order: i);
+        for (var i = 2; i <= clears; i++)
+        {
+            var path = i == 2 ? recursive ? "world" : "world/robot" : "other/" + i;
+            cache.Remove(path, recursive, RerunOutputs.File, SnapshotWith(i, ("step", i)), order: i);
+        }
 
-        cache.Add("world/" + clears, MakeTranslation(1f), RerunOutputs.File, SnapshotWith(clears - 1), false, clears - 1);
-        cache.Add("world/" + (clears - 1), MakeTranslation(1f), RerunOutputs.File, SnapshotWith(1), false, 1);
-        Assert.Equal(RerunPose3D.Identity, cache.PlaceOn(RerunOutputs.File, "world/" + clears));
-        Assert.Equal(RerunPose3D.Identity, cache.PlaceOn(RerunOutputs.File, "world/" + (clears - 1)));
+        cache.Add("world/robot", MakeTranslation(1f), RerunOutputs.File, beforeTheClear, isStatic: false, order: 1);
+        cache.RecordPinhole("world/robot", RerunOutputs.File, beforeTheClear, isStatic: false, order: 1);
+        Assert.Equal(RerunPose3D.Identity, cache.PlaceOn(RerunOutputs.File, "world/robot"));
+        Assert.Equal(RerunPose3D.Identity, cache.PlaceOn(RerunOutputs.File, "world/robot", "step"));
+        Assert.False(cache.HasConsistentPinhole("world/robot", RerunOutputs.File, Array.Empty<string>()));
 
-        cache.Add("world/1", MakeTranslation(1f), RerunOutputs.File, SnapshotWith(1), false, 1);
-        Assert.Equal(MakeTranslation(1f), cache.PlaceOn(RerunOutputs.File, "world/1"));
+        var afterAllClears = SnapshotWith(clears + 1, ("step", clears + 1));
+        cache.Add("world/robot", MakeTranslation(2f), RerunOutputs.File, afterAllClears, isStatic: false, order: clears + 1);
+        cache.RecordPinhole("world/robot", RerunOutputs.File, afterAllClears, isStatic: false, order: clears + 1);
+        Assert.Equal(RerunOutputs.File, cache.OutputsWithConsistentPose("world/robot", step));
+        Assert.True(cache.HasConsistentPinhole("world/robot", RerunOutputs.File, step));
+    }
+
+    [Fact]
+    public void AReservedPoseThatWasClearedStaysAwayWhenItIsWrittenAfterManyClears()
+    {
+        var cache = new RerunPoseCache();
+        cache.AddPending("world/robot", MakeTranslation(1f), RerunOutputs.File, SnapshotWith(1), order: 1, subOrder: 0);
+        cache.Remove("world/robot", recursive: false, RerunOutputs.File, SnapshotWith(2), order: 2);
+        for (var i = 3; i < 5000; i++)
+            cache.Remove("other/" + i, recursive: false, RerunOutputs.File, SnapshotWith(i), order: i);
+
+        cache.CompletePending("world/robot", SnapshotWith(1), 1, 0, written: RerunOutputs.File, expected: RerunOutputs.File);
+        Assert.Equal(RerunPose3D.Identity, cache.PlaceOn(RerunOutputs.File, "world/robot"));
     }
 
     [Fact]

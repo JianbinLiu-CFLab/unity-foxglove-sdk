@@ -4,11 +4,14 @@
 // Module: Tests/Editor
 // Purpose: Checks that poses are published again when a timeline or an output has not got them.
 
+using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using Unity.RerunSDK.Core;
+using Unity.RerunSDK.Unity;
 using Unity.RerunSDK.Unity.Publishers;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Unity.RerunSDK.Editor.Tests
 {
@@ -91,6 +94,45 @@ namespace Unity.RerunSDK.Editor.Tests
             var poses = RerunRecordedPoses.In(file);
             RerunRecordedPoses.AssertEndsUpAt(poses, _cart);
             AssertPointsAt(seen, RerunRecordedRow.RowsIn(file), poses, cloud.EntityPath, "Points3D:positions");
+        }
+
+        [UnityTest]
+        public IEnumerator AnOutputThatGetsRoomWithinAFrameGetsThePoseInThatFrame()
+        {
+            PublishTheCartRarely(withChildren: false);
+            _placeRecorder.StopRecording();
+            yield return new EnterPlayMode();
+
+            var file = RecordAnOutputThatGetsRoom();
+            _placeRecorder.StopRecording();
+            yield return new ExitPlayMode();
+
+            FindTheCartAgain();
+            Assert.AreEqual(1, RerunRecordedRow.RowsIn(file).Count(row => row.Path == "world/Cart"));
+        }
+
+        /// Entering Play Mode loses what the test method has captured and builds a second cart.
+        private string RecordAnOutputThatGetsRoom()
+        {
+            var parent = FindTheCartAgain();
+            return RecordOnAStalledDisk((session, released) =>
+            {
+                FillTheFile(session);
+                var before = parent.PublishedCount;
+                for (var i = 0; i < 3; i++) _placeRecorder.Poses.PlacesOf("world/Cart/cloud");
+                Assert.AreEqual((RerunOutputs.Live, before + 1), (OutputsThatKnow("world/Cart"), parent.PublishedCount));
+                ReleaseTheDisk(session, released);
+                for (var i = 0; i < 3; i++) _placeRecorder.Poses.PlacesOf("world/Cart/cloud");
+                Assert.AreEqual((RerunOutputs.All, before + 2), (OutputsThatKnow("world/Cart"), parent.PublishedCount));
+            }, RerunPointCloudTests.ViewerThatNeverAnswers(100));
+        }
+
+        private RerunTransformPublisher FindTheCartAgain()
+        {
+            var publisher = UnityEngine.Object.FindObjectOfType<RerunTransformPublisher>();
+            _placeRecorder = publisher.Manager;
+            _cart = publisher.transform;
+            return publisher;
         }
 
         [Test]

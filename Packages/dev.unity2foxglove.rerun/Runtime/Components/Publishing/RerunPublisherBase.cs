@@ -46,6 +46,7 @@ namespace Unity.RerunSDK.Unity
         private bool _hasWarnedManagerMissing;
         private int _publishedFrame = -1;
         private int _publishedPoseChanges;
+        private RerunOutputs _publishedWithRoom;
         private RerunOutputSession _publishedRecording;
 
         protected bool IsPublishing { get; set; }
@@ -132,7 +133,8 @@ namespace Unity.RerunSDK.Unity
 
         /// <summary>
         /// Publishes at this component's own rate, or right away if something else needs its data or if the recording is new.
-        /// Publishes only once in a frame of a recording, unless a timeline or a clear of that frame made it needed again.
+        /// Publishes only once in a frame of a recording, unless it is needed again after a timeline or a clear of that frame,
+        /// or for an output that had no room before.
         /// Returns whether it published.
         /// </summary>
         internal bool PublishIfDue(bool isNeeded)
@@ -152,15 +154,26 @@ namespace Unity.RerunSDK.Unity
                 ResetRateLimiter();
             }
             var poseChanges = manager.PoseChanges;
-            if (Application.isPlaying && _publishedFrame == Time.frameCount
-                && !(isNeeded && _publishedPoseChanges != poseChanges))
-                return false;
+            var withRoom = recording.OutputsWithRoom;
+            if (Application.isPlaying && _publishedFrame == Time.frameCount)
+            {
+                if (!isNeeded)
+                    return false;
+
+                if (_publishedPoseChanges == poseChanges)
+                {
+                    if ((withRoom & ~_publishedWithRoom) == RerunOutputs.None)
+                        return false;
+                    withRoom |= _publishedWithRoom;
+                }
+            }
 
             if (!_rateLimiter.CanPublish(PublishRateFor(manager), Time.unscaledTimeAsDouble) && !isNeeded)
                 return false;
 
             _publishedFrame = Time.frameCount;
             _publishedPoseChanges = poseChanges;
+            _publishedWithRoom = withRoom;
             PublishNow(manager, ResolveEntityPath());
             return true;
         }
