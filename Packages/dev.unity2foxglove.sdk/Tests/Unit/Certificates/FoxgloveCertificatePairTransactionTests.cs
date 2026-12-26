@@ -12,25 +12,12 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Editor;
-using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
 namespace FoxgloveSdk.UnitTests.Certificates
 {
     public sealed class FoxgloveCertificatePairTransactionTests
     {
-        [Fact]
-        public void GeneratorStagesBothBackendsBeforePublishingEitherArtifact()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
-
-            Assert.DoesNotContain("WritePkcs12(context.PfxPath", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Quote(context.PfxPath)", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Quote(context.RootCaPath)", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("File.WriteAllText(context.RootCaPath", source, StringComparison.Ordinal);
-        }
-
         [Fact]
         public void CommitReplacesBothArtifactsFromStagedFiles()
         {

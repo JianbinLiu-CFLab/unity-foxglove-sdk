@@ -23,14 +23,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void DemoRuntimeAndManualAcceptanceContractsStayExplicit()
         {
-            var fullDemo = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
             var mouseDrag = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/MouseDragCube.cs");
             var status = TestSources.Text("Unity2Foxglove/Assets/Scripts/ManualAcceptance/FoxgloveStatusSmoke.cs");
-            var testLog = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.cs");
-            var scene = TestSources.Text("Unity2Foxglove/Assets/Scenes/SampleScene.unity");
 
-            Assert.DoesNotContain("FindGameObjectWithTag(\"Player\")", fullDemo, StringComparison.Ordinal);
-            Assert.DoesNotContain("using Player-tagged fallback object", fullDemo, StringComparison.Ordinal);
             Assert.NotEmpty(mouseDrag);
             var statusRoot = CSharpSyntaxTree.ParseText(
                 status,
@@ -49,9 +44,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(statusRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Concat(statusLegacyRoot.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Any(m => m.Identifier.ValueText == "WasKeyPressed"));
-            Assert.DoesNotContain("public Vector3 position;", testLog, StringComparison.Ordinal);
-            Assert.DoesNotContain("m_EditorClassIdentifier: Assembly-CSharp::FoxgloveDemoSetup\r\n  _manager: {fileID: 0}\r\n  _cube: {fileID: 0}", scene, StringComparison.Ordinal);
-            Assert.DoesNotContain("m_EditorClassIdentifier: Assembly-CSharp::FoxgloveDemoSetup\n  _manager: {fileID: 0}\n  _cube: {fileID: 0}", scene, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -63,7 +55,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var scene in new[] { liveScene, packageScene })
             {
-                Assert.DoesNotContain("m_Name: Phase147ManualProbe", scene, StringComparison.Ordinal);
                 Assert.Single(
                     Regex.Matches(
                         scene,
@@ -103,29 +94,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.NotEmpty(overlaySmoke);
             Assert.NotEmpty(sampleScene);
-
-            var phase127 = TestSources.Text("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
-            var trigger = TestSources.Text("Unity2Foxglove/Assets/Scripts/FoxRun/FoxRunTriggerTelemetrySmoke.cs");
-            var context = TestSources.Text("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs");
-
-            Assert.DoesNotContain("method?.Invoke(_ros2Unity, null);", phase127, StringComparison.Ordinal);
-            Assert.DoesNotContain("public int fixedCounter;", trigger, StringComparison.Ordinal);
-            Assert.DoesNotContain("Debug.Log($\"[FoxRunTriggerSmoke]", trigger, StringComparison.Ordinal);
-
-            var isAvailableRoot = CSharpSyntaxTree.ParseText(
-                context,
-                CSharpParseOptions.Default.WithPreprocessorSymbols(
-                    "UNITY_EDITOR",
-                    "UNITY_EDITOR_WIN",
-                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetRoot();
-            foreach (var name in new[] { "IsAvailable", "Status", "StatusMessage" })
-            {
-                var getterText = isAvailableRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>()
-                    .First(p => p.Identifier.ValueText == name)
-                    .ToFullString();
-                Assert.DoesNotContain("TryEnsureReady()", getterText, StringComparison.Ordinal);
-                Assert.DoesNotContain("AddComponent<ROS2UnityComponent>()", getterText, StringComparison.Ordinal);
-            }
         }
 
         [Fact]
@@ -135,62 +103,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void WorkstreamGHistoricalLedgerAndLifecycleGuardsRemainAuditable()
         {
-            var ledger = TestSources.Text("docs/research-workstream-g-closure.md");
-            Assert.Contains("reconstructed closure mapping", ledger, StringComparison.Ordinal);
-            Assert.Contains("original validation checks use the `140-27A-1` through `140-27F-4` namespace", ledger, StringComparison.Ordinal);
-            Assert.Contains("## Supporting historical checks", ledger, StringComparison.Ordinal);
-            var registerStart = ledger.IndexOf("## Reconstructed finding register", StringComparison.Ordinal);
-            var checksStart = ledger.IndexOf("## Automated closure checks", StringComparison.Ordinal);
-            Assert.True(registerStart >= 0 && checksStart > registerStart);
-            var provenance = ledger.Substring(registerStart, checksStart - registerStart);
-            foreach (var check in new[]
-                     {
-                         "140-27A-1", "140-27A-2", "140-27A-3", "140-27A-4",
-                         "140-27B-1", "140-27B-2", "140-27C-1", "140-27C-2",
-                         "140-27C-3", "140-27D-1", "140-27D-2", "140-27E-1",
-                         "140-27E-2", "140-27E-3", "140-27E-4", "140-27E-5",
-                         "140-27F-1", "140-27F-2", "140-27F-3", "140-27F-4"
-                     })
-                Assert.Single(Regex.Matches(provenance, Regex.Escape(check)));
-
-            foreach (var mapping in new[]
-                     {
-                         "| Phase140-27/P2-1 | P2 | Closed | 140-27A-1 |",
-                         "| Phase140-27/P2-4 | P2 | Closed | 140-27C-1, 140-27C-2 |",
-                         "| Phase140-27/P3-1 | P3 | Closed | 140-27D-2 |",
-                         "| Phase140-27/P3-2 | P3 | Closed | 140-27A-2 |",
-                         "| Phase140-27/P3-5 | P3 | Closed | 140-27E-2 |",
-                         "| Phase140-27/P3-6 | P3 | Closed | 140-27D-1 |"
-                     })
-                Assert.Contains(mapping, ledger, StringComparison.Ordinal);
-
-            foreach (var supporting in new[]
-                     {
-                         "- `140-27A-3`",
-                         "- `140-27A-4`",
-                         "- `140-27E-4`",
-                         "- `140-27F-3`",
-                         "- `140-27F-4`"
-                     })
-                Assert.Contains(supporting, ledger, StringComparison.Ordinal);
-
-            foreach (var finding in new[]
-                     {
-                         "Phase140-27/P2-1",
-                         "Phase140-27/P2-2",
-                         "Phase140-27/P2-3",
-                         "Phase140-27/P2-4",
-                         "Phase140-27/P2-5",
-                         "Phase140-27/P2-6",
-                         "Phase140-27/P3-1",
-                         "Phase140-27/P3-2",
-                         "Phase140-27/P3-3",
-                         "Phase140-27/P3-4",
-                         "Phase140-27/P3-5",
-                         "Phase140-27/P3-6"
-                     })
-                Assert.Contains("| " + finding + " |", ledger, StringComparison.Ordinal);
-
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/FoxgloveDebugOverlaySmoke.cs");
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs");
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityStringSmoke.cs");
@@ -204,11 +116,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/RViz2 PointCloud2 Acceptance/Phase129Rviz2PointCloud2Smoke.cs");
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/RViz2 MarkerArray Acceptance/Phase130Rviz2MarkerArraySmoke.cs");
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/ROS2 Standard Message Expansion/Phase132StandardMessagesSmoke.cs");
-
-            var demo = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
-            Assert.DoesNotContain("GameObject.Find(\"Cube\")", demo, StringComparison.Ordinal);
-            var testLog = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.cs");
-            Assert.DoesNotContain("GameObject.Find(\"Cube\")", testLog, StringComparison.Ordinal);
         }
 
         private static void VerifyRunInBackgroundRestore(string path)

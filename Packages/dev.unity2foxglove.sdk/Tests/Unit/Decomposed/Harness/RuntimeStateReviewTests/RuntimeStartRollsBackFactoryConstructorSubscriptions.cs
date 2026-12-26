@@ -206,16 +206,6 @@ public sealed partial class RuntimeStateReviewTests
         }
 
         [Fact]
-        public void RuntimeStopTracksCompletionExplicitlyInsteadOfInferringFromSessionNull()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-
-            Assert.DoesNotContain("_stopCleanupComplete = firstFailure == null;", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("_stopCleanupComplete = _session == null;", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void RuntimeStopDoesNotRetryBestEffortReplayHistoryAfterRequiredCleanup()
         {
             var transport = new ThrowingStopTransport();

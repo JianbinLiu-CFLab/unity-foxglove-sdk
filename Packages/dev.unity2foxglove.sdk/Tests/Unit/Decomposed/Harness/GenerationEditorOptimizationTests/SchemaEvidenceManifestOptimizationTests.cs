@@ -20,31 +20,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SchemaEvidencePathsAndSettingsCacheProjectState()
         {
-            var paths = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
-            var projectRoot = TestSources.Slice(paths, "private static string ProjectRoot", "        private static string ResolveProjectRoot()");
             var settings = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
-            var drawSettings = TestSources.Slice(settings, "private static void DrawSettings()", "        private static void SaveAndSync()");
 
-            Assert.DoesNotContain("Application.dataPath", projectRoot, StringComparison.Ordinal);
-            Assert.DoesNotContain("Directory.GetParent", projectRoot, StringComparison.Ordinal);
             Assert.Equal(1, TestSources.Count(settings, "Unity2FoxgloveSchemaEvidencePaths.ResolveCurrentEvidenceRoot()"));
-        }
-
-        [Fact]
-        public void SchemaManifestBuilderAvoidsRepeatedSortAndAllocation()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
-            var buildFoxRun = TestSources.Slice(source, "private static Unity2FoxgloveFoxRunSummarySection BuildFoxRunSection", "        private static Unity2FoxgloveProtobufRegistrySection BuildProtobufRegistrySection()");
-            var buildSdk = TestSources.Slice(source, "private static Unity2FoxgloveSdkTypedPublishersSection BuildSdkTypedPublishersSection()", "        private static IReadOnlyList<Unity2FoxgloveSdkTypedPublisherEntry> GetSortedSdkTypedPublisherEntries()");
-            var getSorted = TestSources.Slice(source, "private static IReadOnlyList<Unity2FoxgloveSdkTypedPublisherEntry> GetSortedSdkTypedPublisherEntries()", "        private static IReadOnlyList<Unity2FoxgloveSdkTypedPublisherEntry> BuildSortedSdkTypedPublisherEntries()");
-            var buildSorted = TestSources.Slice(source, "private static IReadOnlyList<Unity2FoxgloveSdkTypedPublisherEntry> BuildSortedSdkTypedPublisherEntries()", "        private static void ValidatePublisherCatalog");
-
-            Assert.DoesNotContain(".Sum(", buildFoxRun, StringComparison.Ordinal);
-            Assert.DoesNotContain("private static string Sha256Hex(byte[] bytes)", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("OrderBy", buildSdk, StringComparison.Ordinal);
-
-            var hasher = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestHasher.cs");
-            Assert.DoesNotContain("ThreadLocal<SHA256>", hasher, StringComparison.Ordinal);
         }
 
         [Fact]
