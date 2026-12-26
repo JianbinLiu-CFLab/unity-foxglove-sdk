@@ -782,10 +782,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/JazzyRuntimeWrapperOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "f84e80565b87d8aacda3c147314b8acba4d7160787c85fbae1c5e5670c3b4124",
-      "head_signature": "e445570091d023029b6a5ef5f212eae9b564edfd566fadd607e6291157339504",
-      "reason": "Update harness signature for JazzyRuntimeWrapperOptimizationTests.cs after retiring 9 Class C checks in Plan 230-P36.",
-      "replacement": "PackageMetaAndRuntimeDefineContractsTests"
+      "base_signature": "e445570091d023029b6a5ef5f212eae9b564edfd566fadd607e6291157339504",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace Jazzy runtime wrapper allocation negative checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/FoxRunNodeReleaseRetainsOwnershipWhenDriverRejectsRemoval.cs",
@@ -800,10 +800,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "b6044010e288067137ed557ce29e6d5c6df8b394af7056ae264baa6474565dd3",
-      "head_signature": "eed6b88dc79e4ea2fcb3859326b0adf137827977757d4a88f63d67d427db30bb",
-      "reason": "Update harness signature for ManagedWebSocketRedactUrlUsesCachedRegex.cs after retiring 7 Class C checks in Plan 230-P40.",
-      "replacement": "UnitPublisherAndReplayContractsTests"
+      "base_signature": "eed6b88dc79e4ea2fcb3859326b0adf137827977757d4a88f63d67d427db30bb",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace Phase173-087 cached URL regex, samples doc headings, replay test reflection, MCAP reader disposal, and editor symbol wrapper checks with structured Roslyn AST and Markdown contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/RuntimeNodeDisposalCommitsOnlyAfterNativeRemoval.cs",
@@ -1515,10 +1515,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunSubscriptionCatalogTests/AllowsNull.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "b2f0d1c2f4c5cd84b9509a7d2804954a3dcaeb00c85cb20078958eef802c91e7",
-      "head_signature": "bc25a05a52fd470f60f68a716047d76ad58bd2d4e9219c528a7688b459705281",
-      "reason": "Update harness signature for AllowsNull.cs after retiring 8 Class C checks in Plan 230-P49.",
-      "replacement": "UnitSourceCompositionAndBoundaryContractsTests"
+      "base_signature": "bc25a05a52fd470f60f68a716047d76ad58bd2d4e9219c528a7688b459705281",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace FoxRun Publish panel legacy field checks and Manager catalog snapshot negative checks with structured TypeScript token and Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase138QValidation/CameraPublisherDelegatesReadbackTiming.cs",
@@ -3121,10 +3121,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/Ros2ForUnityPackageContractTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "ad4258c9a672c97a4fa7823dcb614291b43bc8629f64c50f1ce3e48fac340382",
-      "head_signature": "2a2a91506cfa18261d245c602081c482a1602db64291c62d621bf8cb76882bb2",
-      "reason": "Update harness signature for Ros2ForUnityPackageContractTests.cs after retiring 8 Class C checks in Plan 230-P36.",
-      "replacement": "PackageMetaAndRuntimeDefineContractsTests"
+      "base_signature": "2a2a91506cfa18261d245c602081c482a1602db64291c62d621bf8cb76882bb2",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace R2FU Native asmdef, define installer, runtime selection, and README checks with structured JsonDocument, Roslyn AST, and MarkdownContractDocument contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.Ros2ForUnityPackageAndReadmeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SampleToolingOptimizationTests.cs",
@@ -4380,10 +4380,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "73518e659e9984c4de8d97236f7adb7ea83d19acef2cd72041d46aafa5cbdfd9",
-      "head_signature": "80629eb84e8aad1d16e777ae5e6e19b786642fad9f9d0e47ccd6c0e37e38753f",
-      "reason": "Update harness signature for RemoteGatewayPackageShapeTests.cs after retiring 2 Class C checks in Plan 230-P49.",
-      "replacement": "UnitSourceCompositionAndBoundaryContractsTests"
+      "base_signature": "80629eb84e8aad1d16e777ae5e6e19b786642fad9f9d0e47ccd6c0e37e38753f",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace Remote Gateway package.json, README, asmdef, Python build/acceptance script, and Publish allocation checks with structured JSON, Markdown, Python AST, and Roslyn contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayPackageDocsAndScriptsContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/ComponentMessagePack/ComponentPublisherSerializationBoundaryTests.cs",
@@ -4459,19 +4459,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "4057d0fca5fd6c9e3ceadf018fdec6b93d332bca31446baaa9f27f5fdb430afc",
-      "head_signature": "dbfe20c34bfbaf5b6364c618aa594f8d083194890796ec3ec02ee6a2042121d6",
-      "reason": "Update harness signature for GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs after retiring 13 Class C checks in Plan 230-P40.",
-      "replacement": "UnitFoxRunAndCodegenContractsTests"
+      "base_signature": "dbfe20c34bfbaf5b6364c618aa594f8d083194890796ec3ec02ee6a2042121d6",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace FoxgloveInputHub OnClientMessage EnableFoxRunInbound negative check with structured Roslyn AST contract (also invoked by Phase190 conformance vector).",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/RouterIsolatesAssignmentExceptionsAndContinuesInRegistrationOrder.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "42364bf2baf7429f7d264be540050917fd2319abbf35b662f2bdfeb1ad46df26",
-      "head_signature": "22db348fc5113be7805238aad87f875de6ae0748a5978e242ead4c857b55d4e1",
-      "reason": "Update harness signature for RouterIsolatesAssignmentExceptionsAndContinuesInRegistrationOrder.cs after retiring 1 Class C checks in Plan 230-P40.",
-      "replacement": "UnitFoxRunAndCodegenContractsTests"
+      "base_signature": "22db348fc5113be7805238aad87f875de6ae0748a5978e242ead4c857b55d4e1",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace FoxRunInputRouter Dispatch .ToArray() negative check with structured Roslyn AST invocation contract.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/InspectorPublisherHardeningTests.cs",
@@ -4506,10 +4506,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/InspectorPublisherHardeningTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "470f972b5afa3a924a3a54a7b176e54030b13b115ba32b8d73da09bf318e7e8a",
-      "head_signature": "8d02d8ae7c5e1b12008ed749df2f3a1dc1dd7fbf9185733999fc276759fd35ec",
-      "reason": "Update harness signature for InspectorPublisherHardeningTests.cs after retiring 34 Class C checks in Plan 230-P32.",
-      "replacement": "InspectorPublisherHardeningContractsTests"
+      "base_signature": "8d02d8ae7c5e1b12008ed749df2f3a1dc1dd7fbf9185733999fc276759fd35ec",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace OpenH264 executable check timeout, camera editor browse/index, Mcap undo/dirty, and manager foldout field checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
@@ -4777,10 +4777,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "fe7afeec02443c87e02d2d11b093a2b2431a53c2a88e0faa9037b7b5ca2bbfec",
-      "head_signature": "b6d049644a40cae82eec0345fbbe4d9ed9de3ed8e406e6844e7860f2196ec97b",
-      "reason": "Update harness signature for FoxgloveRuntimeSourceCompositionTests.cs after retiring 13 Class C checks in Plan 230-P49.",
-      "replacement": "UnitSourceCompositionAndBoundaryContractsTests"
+      "base_signature": "b6d049644a40cae82eec0345fbbe4d9ed9de3ed8e406e6844e7860f2196ec97b",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace SensorRos2OptimizationTests monolithic generator path negative check with structured Roslyn AST string literal contract.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_6Validation.cs",
@@ -6020,10 +6020,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/FoxRunGenerationHostOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "27806bf6de83415e8f4913d7b250ebcc8e2431130056441ac2b3c5d77cb410bb",
-      "head_signature": "2bc88229ba3e3ef978ae96816aac9499b30d9f3b00340567c22661aecc460288",
-      "reason": "Update harness signature for FoxRunGenerationHostOptimizationTests.cs after retiring 28 Class C checks in Plan 230-P33.",
-      "replacement": "FoxRunGenerationHostContractsTests"
+      "base_signature": "2bc88229ba3e3ef978ae96816aac9499b30d9f3b00340567c22661aecc460288",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace Roslyn source generator, descriptor carrier, and Foxrun editor scanner negative checks with structured Roslyn AST contracts across decomposed sections.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.FoxRunGenerationHostNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunTransportProviderTests.cs",
@@ -6333,19 +6333,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBindingShapeTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "d5d35f3bc5b97b66b516ae3620deafe46e0a3635bdbfaf4645cb4a4f63f019c9",
-      "head_signature": "83aced123db1c6aa3e985463fb8a807f6715e1f7e4404836e0fb0cd33132f341",
-      "reason": "Update harness signature for RemoteGatewayBindingShapeTests.cs after retiring 36 Class C checks in Plan 230-P38.",
-      "replacement": "RemoteGatewayAbiAndLifecycleContractsTests"
+      "base_signature": "83aced123db1c6aa3e985463fb8a807f6715e1f7e4404836e0fb0cd33132f341",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace Remote Gateway native ABI, SafeHandle, callback, and event-queue source-text checks with structured multi-profile Roslyn AST contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Architecture/RemoteGatewayBindingShapeTests/MirrorSinkUsesCoreMirrorContractNotTransport.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "6c49ddd976683a289780b89342f9aa901f0212facc5cd7a207f3ea411167dd43",
-      "head_signature": "6052b4e9155aa2a073c89ce32996a4c3be85ab9a1456ab215d8a911a10d7aa55",
-      "reason": "Update harness signature for MirrorSinkUsesCoreMirrorContractNotTransport.cs after retiring 35 Class C checks in Plan 230-P38.",
-      "replacement": "RemoteGatewayAbiAndLifecycleContractsTests"
+      "base_signature": "6052b4e9155aa2a073c89ce32996a4c3be85ab9a1456ab215d8a911a10d7aa55",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace Remote Gateway mirror sink, channel registry, controller token/threading, and capability policy checks with structured multi-profile Roslyn AST contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Runtime/DataTransportInspectorValidation.cs",
@@ -7233,10 +7233,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "7934a1890515f9851448ff7cd8ecf5d7287a0a2bb0d23d46c2545c809cbb9048",
-      "head_signature": "f3cb29a3a9b3b80afc9d95ce8ff66afbd579b4cd3e609d56496e25f6241f73b7",
-      "reason": "Update harness signature for RuntimeStartRollsBackFactoryConstructorSubscriptions.cs after retiring 3 Class C checks in Plan 230-P40.",
-      "replacement": "UnitFoxRunAndCodegenContractsTests"
+      "base_signature": "f3cb29a3a9b3b80afc9d95ce8ff66afbd579b4cd3e609d56496e25f6241f73b7",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace FoxgloveRuntime _stopCleanupComplete assignment checks with structured Roslyn AST contracts across all FoxgloveRuntime partial files.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeStateReviewTests.cs",
@@ -7315,10 +7315,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "65be7d536863a8598b152ecabf1c40172e377ccb96ab028e6afd088e2618b56b",
-      "head_signature": "516f8b8acb4d81e6769263848594b22093f5b18af505a2a3df0fa192c463963e",
-      "reason": "Update harness signature for UnityDemoSamplesAssetsTests.cs after retiring 3 Class C checks in Plan 230-P49.",
-      "replacement": "HarnessToolingEditorAndLongUptimeContractsTests"
+      "base_signature": "516f8b8acb4d81e6769263848594b22093f5b18af505a2a3df0fa192c463963e",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace FoxrunCodeGenerator tuple loop and FullDemo InputActions script/README exclusion checks with structured Roslyn AST, Python AST, and Markdown contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunProtobufContractTests.cs",
@@ -7868,10 +7868,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/SchemaEvidenceManifestOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "73fd9fe034ff4ef7c8d6dab0c84a804ec93195ddf9c7bdb82ff5c2d4f62165ec",
-      "head_signature": "0993fc87506bb5eb029b751dbac0bb88390be926fbad58607b38f38c3689a9c2",
-      "reason": "Update harness signature for SchemaEvidenceManifestOptimizationTests.cs after retiring 18 Class C checks in Plan 230-P34.",
-      "replacement": "SchemaEvidenceAndGeneratorContractsTests"
+      "base_signature": "0993fc87506bb5eb029b751dbac0bb88390be926fbad58607b38f38c3689a9c2",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace SchemaEvidence path cache, manifest builder allocation, and hasher ThreadLocal checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs",
@@ -8786,19 +8786,19 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/GeneratedProtoScriptMetaTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "87cd9f00fbc31c463e5ad97334ad0dd4728bd66c08d5764e6874395744c57839",
-      "head_signature": "d319879bbba0d064dc8aaaf00ab8c5af03c9d72828bbbb2d5b6d36a175dde7ac",
-      "reason": "Update harness signature for GeneratedProtoScriptMetaTests.cs after retiring 8 Class C checks in Plan 230-P36.",
-      "replacement": "PackageMetaAndRuntimeDefineContractsTests"
+      "base_signature": "d319879bbba0d064dc8aaaf00ab8c5af03c9d72828bbbb2d5b6d36a175dde7ac",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace core SDK / proto asmdef / editor ROS2 isolation source-text checks with structured Roslyn AST and JsonDocument contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.GeneratedProtoAndCoreRosIsolationContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Certificates/FoxgloveCertificatePairTransactionTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "f861a3068b6be78f03796b938b155b81d465b5cf4bfc7762370eee124d801cba",
-      "head_signature": "547cfc8a7412bf74a33a2921db9d07c85d680c1c45a123bc0881048fa8f8dcdf",
-      "reason": "Update harness signature for FoxgloveCertificatePairTransactionTests.cs after retiring 6 Class C checks in Plan 230-P36.",
-      "replacement": "SensorCertAndHealthPolicyContractsTests"
+      "base_signature": "547cfc8a7412bf74a33a2921db9d07c85d680c1c45a123bc0881048fa8f8dcdf",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace certificate staging direct-path write negative checks with structured Roslyn AST invocation contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunDeclarationModelTests/ManifestGroupsIdenticalContractsWithOrdinalKeys.cs",
@@ -8840,10 +8840,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/InspectorEditorOptimizationTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "3fe6010c840df7a6339337ad3c637745443b1be557f3dc511abeddd6c4e63694",
-      "head_signature": "42aca8d0822017039d84ca8f0572f971f56105989f5cd76472a0c96c0ca41550",
-      "reason": "Update harness signature for InspectorEditorOptimizationTests.cs after retiring 13 Class C checks in Plan 230-P35.",
-      "replacement": "EditorInspectorAndEmitterContractsTests"
+      "base_signature": "42aca8d0822017039d84ca8f0572f971f56105989f5cd76472a0c96c0ca41550",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace Camera/Base/Manager inspector allocation negative checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/Ros2ForUnityAdapterOptimizationTests.cs",
@@ -8867,10 +8867,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/UnityDemoRuntimeScriptTests.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "8f1d777288338de70b277e21edf5986eaca67e2575fdfd88c2902272eb3d7eef",
-      "head_signature": "7a0806a7c0ba1dbc5fa9df98f976e23ca0d83e6f9bd3e87f2eaae88f85148b3e",
-      "reason": "Update harness signature for UnityDemoRuntimeScriptTests.cs after retiring 43 Class C checks in Plan 230-P30.",
-      "replacement": "UnityDemoAndManualSmokeContractsTests"
+      "base_signature": "7a0806a7c0ba1dbc5fa9df98f976e23ca0d83e6f9bd3e87f2eaae88f85148b3e",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace demo setup/TestLog lookup guards, scene YAML binding checks, manual smoke script checks, and Workstream G ledger assertions with structured Roslyn AST, Unity YAML, and Markdown contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.UnityDemoRuntimeSceneAndLedgerContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/OptionalRos2ValidationOptimizationTests.cs",
@@ -8903,10 +8903,10 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Ros2ForUnity/Ros2ForUnityEditorRestartRelayTests/RuntimeSelectionDelegatesReplacementLaunchToTheExitAwareRelay.cs",
       "validation_flag": "",
       "class": "HARNESS",
-      "base_signature": "760158cf0c328cbd1bbb83c52e989b5760addb9befa4580fcf58ab852cd8bede",
-      "head_signature": "a5b3a63b63fbab60c7ce145b8528d3b9e4d9f2df03ebfd62fc910b9a397b735a",
-      "reason": "Update harness signature for RuntimeSelectionDelegatesReplacementLaunchToTheExitAwareRelay.cs after retiring 6 Class C checks in Plan 230-P40.",
-      "replacement": "UnitRos2AndNodeLifecycleContractsTests"
+      "base_signature": "a5b3a63b63fbab60c7ce145b8528d3b9e4d9f2df03ebfd62fc910b9a397b735a",
+      "head_signature": "966ad5753aadf22f157a7f885b5522fb9b0f7a3546ca3f45d5ae5716d4881462",
+      "reason": "Plan 233-U1: replace Ros2ForUnityRuntimeSelection RestartEditorInCleanProcess direct launch negative checks with structured Roslyn AST assignment contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold"
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxRunLegacyApiRemovalTests.cs",
@@ -13027,10 +13027,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/UnityDemoRuntimeScriptTests.cs",
       "validation_flag": "",
       "class": "A",
-      "base_signature": "2c00d91dc03e1a56a57dbb428d4a42c12352e300181e8639c6e1ce73e68c759d",
-      "head_signature": "4cf676bb1bcfb46caa3d149628052900f3b037de32c8e41efa902f8b3945d946",
-      "reason": "Retain all 13 Class A negative assertions in UnityDemoRuntimeScriptTests.cs while scoping IsAvailable negative checks via Roslyn AST and updating enclosing-context signatures.",
-      "replacement": "UnityDemoAndManualSmokeContractsTests"
+      "base_signature": "4cf676bb1bcfb46caa3d149628052900f3b037de32c8e41efa902f8b3945d946",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace demo setup/TestLog lookup guards, scene YAML binding checks, manual smoke script checks, and Workstream G ledger assertions with structured Roslyn AST, Unity YAML, and Markdown contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.UnityDemoRuntimeSceneAndLedgerContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitDemoReviewAndRestartNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitDemoReviewAndRestartNegativeContractsTests.UnityDemoRuntimeSceneAndLedgerContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "7ea3f4a92ddfb12d8ce78f56c5121d3447fdfa4a563e67a7bfe1924d348d6f31"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173092ReviewTests.cs",
@@ -15625,10 +15633,18 @@
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
       "validation_flag": "",
       "class": "A",
-      "base_signature": "de45ac654d0aa054acebbe26e87cceb4770131e67662a31d54cb39a4324316e6",
-      "head_signature": "4f63ac91081a743e6f068a99223795057b3267f8a5198e79203b7875229c413f",
-      "reason": "Update Class A signature for UnityDemoSamplesAssetsTests.cs after removing retired Class C clauses in Plan 230-P49; all 4 Class A checks remain.",
-      "replacement": "Retained Class A checks in UnityDemoSamplesAssetsTests.cs and HarnessToolingEditorAndLongUptimeContractsTests."
+      "base_signature": "4f63ac91081a743e6f068a99223795057b3267f8a5198e79203b7875229c413f",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace FoxrunCodeGenerator tuple loop and FullDemo InputActions script/README exclusion checks with structured Roslyn AST, Python AST, and Markdown contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "c3ade10f57a88e378de1b4dccb7258012d3d729d499d92c28ddfb41837a9e9e3"
+        }
+      ]
     },
     {
       "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173101ReviewTests.cs",
@@ -15884,6 +15900,560 @@
       "head_signature": "f0f841981da236ae8d7576d5da37cc16729860aff22a56113c13b32b11e1cfb3",
       "reason": "Add TypeScript lexical tokenizer TokenizeTypeScript in RemoteTimelineOptimizationTests.cs replacing raw FindOrdinal/FindChar scanning in Plan 230-P49.",
       "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/GeneratedProtoScriptMetaTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "b397e3e23e2030956c2fbe478d44278e5b6241c14f368f4ab354f46de5639fb0",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace core SDK / proto asmdef / editor ROS2 isolation source-text checks with structured Roslyn AST and JsonDocument contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.GeneratedProtoAndCoreRosIsolationContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.GeneratedProtoAndCoreRosIsolationContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "c3ade10f57a88e378de1b4dccb7258012d3d729d499d92c28ddfb41837a9e9e3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/GeneratedProtoScriptMetaTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "da0dcc3e6b9df3a53962ee378e1d98c563710347",
+      "head_signature": "3e0ddca887312035a748a79808f58df6a9ee3993",
+      "reason": "Plan 233-U1: replace core SDK / proto asmdef / editor ROS2 isolation source-text checks with structured Roslyn AST and JsonDocument contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.GeneratedProtoAndCoreRosIsolationContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBindingShapeTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "801b3ca9843063296d356c92733c163c8b14952444845bd9890eb971e173d341",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace Remote Gateway native ABI, SafeHandle, callback, and event-queue source-text checks with structured multi-profile Roslyn AST contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "c3ade10f57a88e378de1b4dccb7258012d3d729d499d92c28ddfb41837a9e9e3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayBindingShapeTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "89792dd3b535f7142290d9762c6e6bedbf499005",
+      "head_signature": "a0d4bb5919b5fab5699c67bfaebe7ac24f126c1d",
+      "reason": "Plan 233-U1: replace Remote Gateway native ABI, SafeHandle, callback, and event-queue source-text checks with structured multi-profile Roslyn AST contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "a36420c4666633c845fda5e21dd75cf64f8c79702e2163f774004b2b026b4df7",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace Remote Gateway package.json, README, asmdef, Python build/acceptance script, and Publish allocation checks with structured JSON, Markdown, Python AST, and Roslyn contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayPackageDocsAndScriptsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayPackageDocsAndScriptsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "c3ade10f57a88e378de1b4dccb7258012d3d729d499d92c28ddfb41837a9e9e3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs",
+      "validation_flag": "",
+      "class": "B",
+      "base_signature": "4900b3c2d5b481da708def70b73d81dd752e330cb0965a1bada6bb05f58f91eb",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace Remote Gateway package.json, README, asmdef, Python build/acceptance script, and Publish allocation checks with structured JSON, Markdown, Python AST, and Roslyn contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayPackageDocsAndScriptsContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayPackageDocsAndScriptsContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "c3ade10f57a88e378de1b4dccb7258012d3d729d499d92c28ddfb41837a9e9e3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RemoteGatewayPackageShapeTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "6746bdd1184c27664c62c45ec1bc2f565833bb4f",
+      "head_signature": "db4e60195aa86d3adcd58e4c0fca699320c5c3c7",
+      "reason": "Plan 233-U1: replace Remote Gateway package.json, README, asmdef, Python build/acceptance script, and Publish allocation checks with structured JSON, Markdown, Python AST, and Roslyn contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayPackageDocsAndScriptsContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "ee2a833a10bcc2bc0e5ef65f666508543f317922",
+      "head_signature": "3cf7747043f5ed2047a796700b9840e9d1769b56",
+      "reason": "Plan 233-U1: replace FoxrunCodeGenerator tuple loop and FullDemo InputActions script/README exclusion checks with structured Roslyn AST, Python AST, and Markdown contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Certificates/FoxgloveCertificatePairTransactionTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "64c768f0045e83e2b2e43cf5abecf7dd2cd543ca771c22fd3b65c5f571b2edef",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace certificate staging direct-path write negative checks with structured Roslyn AST invocation contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "c3ade10f57a88e378de1b4dccb7258012d3d729d499d92c28ddfb41837a9e9e3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Certificates/FoxgloveCertificatePairTransactionTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "8078e4001d386611002327b4dca4911c85d2cdd0",
+      "head_signature": "71fcfd296169c4e6378a7060d4c5822e716b1f89",
+      "reason": "Plan 233-U1: replace certificate staging direct-path write negative checks with structured Roslyn AST invocation contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Architecture/RemoteGatewayBindingShapeTests/MirrorSinkUsesCoreMirrorContractNotTransport.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "caea6b9d8a57aaadc60944c64bf6239dca03fc8ee9fa2f46b6b9712c53f9eab3",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace Remote Gateway mirror sink, channel registry, controller token/threading, and capability policy checks with structured multi-profile Roslyn AST contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitArchitectureGatewayAndCertNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "c3ade10f57a88e378de1b4dccb7258012d3d729d499d92c28ddfb41837a9e9e3"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Architecture/RemoteGatewayBindingShapeTests/MirrorSinkUsesCoreMirrorContractNotTransport.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "9a628a9073122463aa00d15c1544a77b3a2f3d21",
+      "head_signature": "ad8beb42be90e906d2673533de71028fa14c79ad",
+      "reason": "Plan 233-U1: replace Remote Gateway mirror sink, channel registry, controller token/threading, and capability policy checks with structured multi-profile Roslyn AST contracts.",
+      "replacement": "UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "413441ce849c798160d4cb0795132d9f652c24dbde84924cb5e7ce3c47beffc5",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace FoxgloveInputHub OnClientMessage EnableFoxRunInbound negative check with structured Roslyn AST contract (also invoked by Phase190 conformance vector).",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "93a99f6625d51053783210c5791e4e683faab3541d8762bed223a1938ae05036"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/GeneratedWebSocketStreamFreezesRegisteredInstanceUntilOwnedClear.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "a3206e423aaf03cb5539047157b737c8ed75c86a",
+      "head_signature": "0658eabcb98fdcc65a44bf95427f5f291a862530",
+      "reason": "Plan 233-U1: replace FoxgloveInputHub OnClientMessage EnableFoxRunInbound negative check with structured Roslyn AST contract (also invoked by Phase190 conformance vector).",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/RouterIsolatesAssignmentExceptionsAndContinuesInRegistrationOrder.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "0cdf35ca904911d8536a5a1efcc8e557f0d2794fa81c25eb59eaaf21d1c8d742",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace FoxRunInputRouter Dispatch .ToArray() negative check with structured Roslyn AST invocation contract.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "93a99f6625d51053783210c5791e4e683faab3541d8762bed223a1938ae05036"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunInboundTests/RouterIsolatesAssignmentExceptionsAndContinuesInRegistrationOrder.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "02bc9f75a30c3971d1a5d8ed0e179761eccd2b08",
+      "head_signature": "1e393c1a11adac0f96be02e710fcb82e603b88e7",
+      "reason": "Plan 233-U1: replace FoxRunInputRouter Dispatch .ToArray() negative check with structured Roslyn AST invocation contract.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunSubscriptionCatalogTests/AllowsNull.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "67e802b221fa1ade0dc9352a4f7abe03ea95b567b4d4abda27e46cb7e558e846",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace FoxRun Publish panel legacy field checks and Manager catalog snapshot negative checks with structured TypeScript token and Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "93a99f6625d51053783210c5791e4e683faab3541d8762bed223a1938ae05036"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/FoxRun/FoxRunSubscriptionCatalogTests/AllowsNull.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "5c539a52bd4046b18e32af03935d2a6c1db0c7ed",
+      "head_signature": "0cc325c16bba28385f4c0ca9d8aa25125db665ef",
+      "reason": "Plan 233-U1: replace FoxRun Publish panel legacy field checks and Manager catalog snapshot negative checks with structured TypeScript token and Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/FoxRunGenerationHostOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "4e3093a27d761018c909040b8dc2734813672e8e1050270f75bb0747ce313df6",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace Roslyn source generator, descriptor carrier, and Foxrun editor scanner negative checks with structured Roslyn AST contracts across decomposed sections.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.FoxRunGenerationHostNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.FoxRunGenerationHostNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "93a99f6625d51053783210c5791e4e683faab3541d8762bed223a1938ae05036"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/FoxRunGenerationHostOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "95bb3d1647834f64c87fc62f33775f94ae153185",
+      "head_signature": "cbced85db198cc409e61d41ebbeb320387696e22",
+      "reason": "Plan 233-U1: replace Roslyn source generator, descriptor carrier, and Foxrun editor scanner negative checks with structured Roslyn AST contracts across decomposed sections.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.FoxRunGenerationHostNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/InspectorEditorOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "0e02c2cee187bcae53357ac52404067822bdb84aa06bfec3fa02f199e80de6f3",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace Camera/Base/Manager inspector allocation negative checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "93a99f6625d51053783210c5791e4e683faab3541d8762bed223a1938ae05036"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/InspectorEditorOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "b652cb3dd7fd8217d2043941310c3b8c42f066b3",
+      "head_signature": "d9c3e13d64b044f090d6a3284714be49cdd59bd1",
+      "reason": "Plan 233-U1: replace Camera/Base/Manager inspector allocation negative checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/JazzyRuntimeWrapperOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "d3c0c9c5e9d8c36121bd6fe28edcf66dbc29d7285182226edd566350a1fee849",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace Jazzy runtime wrapper allocation negative checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "93a99f6625d51053783210c5791e4e683faab3541d8762bed223a1938ae05036"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/JazzyRuntimeWrapperOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "11f3b373d2a5c58fdb27ec4f19765f6837782470",
+      "head_signature": "5ef8ef7b49c211568f94872d8ea8f9cab941c728",
+      "reason": "Plan 233-U1: replace Jazzy runtime wrapper allocation negative checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/SchemaEvidenceManifestOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "dc3efccff8435b84b9c34bf65a5b6f1b9b7ac9606705904c3738467bcc429a0b",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace SchemaEvidence path cache, manifest builder allocation, and hasher ThreadLocal checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "93a99f6625d51053783210c5791e4e683faab3541d8762bed223a1938ae05036"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/GenerationEditorOptimizationTests/SchemaEvidenceManifestOptimizationTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "f7e06a36bfd203680440110afa4100c1ecff9061",
+      "head_signature": "a60f62bb6efee0de2fa357ca965fbb796df2471b",
+      "reason": "Plan 233-U1: replace SchemaEvidence path cache, manifest builder allocation, and hasher ThreadLocal checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/InspectorPublisherHardeningTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "4614e71f09169e45ff58d5e6a9ee56f3a64a6ee9b404f52ee39a7dbb6f433684",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace OpenH264 executable check timeout, camera editor browse/index, Mcap undo/dirty, and manager foldout field checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "93a99f6625d51053783210c5791e4e683faab3541d8762bed223a1938ae05036"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/InspectorPublisherHardeningTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "96a7a94657777dbca51d8f2ef0a61e292e10847e",
+      "head_signature": "e837efa13af11a527415b7500dc9dc05d4fa51b3",
+      "reason": "Plan 233-U1: replace OpenH264 executable check timeout, camera editor browse/index, Mcap undo/dirty, and manager foldout field checks with structured Roslyn AST contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/Ros2ForUnityPackageContractTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "fcd2484c2e3bf95f1a7864f484e7d451eda74c866fc8bcff019d2a1cf3b004a8",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace R2FU Native asmdef, define installer, runtime selection, and README checks with structured JsonDocument, Roslyn AST, and MarkdownContractDocument contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.Ros2ForUnityPackageAndReadmeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.Ros2ForUnityPackageAndReadmeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "93a99f6625d51053783210c5791e4e683faab3541d8762bed223a1938ae05036"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/Ros2ForUnityPackageContractTests.cs",
+      "validation_flag": "",
+      "class": "B",
+      "base_signature": "5d392dba8356bcace075bb406883323af4d6feaafb9e59c8aa42b6ed3d7a667c",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace R2FU Native asmdef, define installer, runtime selection, and README checks with structured JsonDocument, Roslyn AST, and MarkdownContractDocument contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.Ros2ForUnityPackageAndReadmeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitFoxRunGenerationAndEditorNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.Ros2ForUnityPackageAndReadmeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "93a99f6625d51053783210c5791e4e683faab3541d8762bed223a1938ae05036"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/Ros2ForUnityPackageContractTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "d6fbe8830f4a6044a32221b23d6f1857bf5c34b6",
+      "head_signature": "2c3471f0c86313e767f882c3499db96e60c56191",
+      "reason": "Plan 233-U1: replace R2FU Native asmdef, define installer, runtime selection, and README checks with structured JsonDocument, Roslyn AST, and MarkdownContractDocument contracts.",
+      "replacement": "UnitFoxRunGenerationAndEditorNegativeContractsTests.Ros2ForUnityPackageAndReadmeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/UnityDemoRuntimeScriptTests.cs",
+      "validation_flag": "",
+      "class": "B",
+      "base_signature": "c2620a97c3dd24bcd731934773f48cc2cdeacfe6f3e28dda6856772d69adca65",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace demo setup/TestLog lookup guards, scene YAML binding checks, manual smoke script checks, and Workstream G ledger assertions with structured Roslyn AST, Unity YAML, and Markdown contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.UnityDemoRuntimeSceneAndLedgerContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitDemoReviewAndRestartNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitDemoReviewAndRestartNegativeContractsTests.UnityDemoRuntimeSceneAndLedgerContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "7ea3f4a92ddfb12d8ce78f56c5121d3447fdfa4a563e67a7bfe1924d348d6f31"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/UnityDemoRuntimeScriptTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "37c81e25b6ff9896aa9001dce010d6427b94875d",
+      "head_signature": "31d01fafb2fb926af97b8a31e40d7798d22d8b07",
+      "reason": "Plan 233-U1: replace demo setup/TestLog lookup guards, scene YAML binding checks, manual smoke script checks, and Workstream G ledger assertions with structured Roslyn AST, Unity YAML, and Markdown contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.UnityDemoRuntimeSceneAndLedgerContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "b2d1082b104c06dc4f0072927469c0ef0635a91937cc5f162e86512fee88de83",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace Phase173-087 cached URL regex, samples doc headings, replay test reflection, MCAP reader disposal, and editor symbol wrapper checks with structured Roslyn AST and Markdown contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitDemoReviewAndRestartNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "7ea3f4a92ddfb12d8ce78f56c5121d3447fdfa4a563e67a7bfe1924d348d6f31"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
+      "validation_flag": "",
+      "class": "B",
+      "base_signature": "ba23214aaaf0013ff01df1e872ae9affdc5600b2a6d9d8fddefa6c6373391e17",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace Phase173-087 cached URL regex, samples doc headings, replay test reflection, MCAP reader disposal, and editor symbol wrapper checks with structured Roslyn AST and Markdown contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitDemoReviewAndRestartNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "7ea3f4a92ddfb12d8ce78f56c5121d3447fdfa4a563e67a7bfe1924d348d6f31"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests/ManagedWebSocketRedactUrlUsesCachedRegex.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "e3fb713d3999678956b515ef756003bee10ddad9",
+      "head_signature": "8d8085fdca0765b90bed95d997ad4693f951b501",
+      "reason": "Plan 233-U1: replace Phase173-087 cached URL regex, samples doc headings, replay test reflection, MCAP reader disposal, and editor symbol wrapper checks with structured Roslyn AST and Markdown contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "3c4dd6deba9ece330ecfbbc3047105c66c814c3cf5b7244a0b03560219d81544",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace FoxgloveRuntime _stopCleanupComplete assignment checks with structured Roslyn AST contracts across all FoxgloveRuntime partial files.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitDemoReviewAndRestartNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "7ea3f4a92ddfb12d8ce78f56c5121d3447fdfa4a563e67a7bfe1924d348d6f31"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeStateReviewTests/RuntimeStartRollsBackFactoryConstructorSubscriptions.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "ec4fe72ff1669fd0d6c7fdfcd7d8d1b7a9f469c7",
+      "head_signature": "83e1b62b7bf976a3aca38dcc7e425a8a64c9fccc",
+      "reason": "Plan 233-U1: replace FoxgloveRuntime _stopCleanupComplete assignment checks with structured Roslyn AST contracts across all FoxgloveRuntime partial files.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "a79614436b3ab16c28a659348f66cdfce6f8548d6b2a1c1ab33d57a33258a6ef",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace SensorRos2OptimizationTests monolithic generator path negative check with structured Roslyn AST string literal contract.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitDemoReviewAndRestartNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "7ea3f4a92ddfb12d8ce78f56c5121d3447fdfa4a563e67a7bfe1924d348d6f31"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "079ae6824b0e567bc1d50998dd3d0340ea8b628a",
+      "head_signature": "b18a90c28192952f6dab78994f7710fed73fc900",
+      "reason": "Plan 233-U1: replace SensorRos2OptimizationTests monolithic generator path negative check with structured Roslyn AST string literal contract.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Ros2ForUnity/Ros2ForUnityEditorRestartRelayTests/RuntimeSelectionDelegatesReplacementLaunchToTheExitAwareRelay.cs",
+      "validation_flag": "",
+      "class": "A",
+      "base_signature": "9dc1f6f199ec7814df9628d02dc3186a3119dff50f32f4dd65e1743e600e6a8a",
+      "head_signature": "8beca9ae652c983f17f39120cec47f40cedbb282f064a061f05bbe7d61213da3",
+      "reason": "Plan 233-U1: replace Ros2ForUnityRuntimeSelection RestartEditorInCleanProcess direct launch negative checks with structured Roslyn AST assignment contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold",
+      "behavior_tests": [
+        {
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/UnitDemoReviewAndRestartNegativeContractsTests.cs",
+          "test": "Unity.FoxgloveSDK.UnitTests.Harness.UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold",
+          "lane": "sdk-xunit",
+          "sha256": "7ea3f4a92ddfb12d8ce78f56c5121d3447fdfa4a563e67a7bfe1924d348d6f31"
+        }
+      ]
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Ros2ForUnity/Ros2ForUnityEditorRestartRelayTests/RuntimeSelectionDelegatesReplacementLaunchToTheExitAwareRelay.cs",
+      "validation_flag": "",
+      "class": "HARNESS_BLOB",
+      "base_signature": "a819b0837f570aebc71a7d12c040071b493eb529",
+      "head_signature": "40dd445040e441070c81111bb80beded03bcaddd",
+      "reason": "Plan 233-U1: replace Ros2ForUnityRuntimeSelection RestartEditorInCleanProcess direct launch negative checks with structured Roslyn AST assignment contracts.",
+      "replacement": "UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold"
     }
   ],
   "required_behavior_runs": {
@@ -16641,7 +17211,17 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.SplitPythonAndDecomposedCsharpSourceCompositionContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.UnitSourceCompositionAndBoundaryContractsTests.FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.BridgeScriptConformanceRunnersAndPackageToolingContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.GeneratedProtoAndCoreRosIsolationContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayNativeAndControllerNegativeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.RemoteGatewayPackageDocsAndScriptsContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests.DemoSampleAssetsAndCertificateStagingContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InputHubRouterAndSubscriptionCatalogNegativeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.FoxRunGenerationHostNegativeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.InspectorJazzySchemaAndHardeningNegativeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitFoxRunGenerationAndEditorNegativeContractsTests.Ros2ForUnityPackageAndReadmeContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitDemoReviewAndRestartNegativeContractsTests.UnityDemoRuntimeSceneAndLedgerContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.UnitDemoReviewAndRestartNegativeContractsTests.Phase173087ReviewAndRuntimeStopNegativeContractsHold"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
