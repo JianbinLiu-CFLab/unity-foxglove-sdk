@@ -26,6 +26,7 @@
 - [10_架构说明](10_架构说明.md)：SDK 架构和数据流。
 - [11_常见问题排查](11_常见问题排查.md)：常见问题排查。
 - [15_Secure_WSS](15_Secure_WSS.md)：可选 Unity-native WSS/TLS、本地开发证书、Root CA 分发和 shared token 限制。
+- [16_从FoxRun迁移到Terun](16_从FoxRun迁移到Terun.md)：把 1.9 版的项目改成 1.10 版的新名称。
 
 ## 英文页面
 

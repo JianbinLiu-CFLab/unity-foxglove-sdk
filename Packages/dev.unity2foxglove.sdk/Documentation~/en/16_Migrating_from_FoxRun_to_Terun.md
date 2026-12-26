@@ -44,7 +44,7 @@ Replace the names of the table by hand, add `using Terun;`, and delete the gener
 
 ## Old recordings
 
-MCAP files of version 1.9 still replay and open in version 1.10. New recordings contain the new names, so version 1.9 cannot read them.
+MCAP files of version 1.9 still replay and open in version 1.10. New recordings contain the new names, which version 1.9 does not know.
 
 ## Foxglove panel and layouts
 
