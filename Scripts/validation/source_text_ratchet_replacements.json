@@ -4616,7 +4616,7 @@
       "validation_flag": "",
       "class": "HARNESS",
       "base_signature": "fe7afeec02443c87e02d2d11b093a2b2431a53c2a88e0faa9037b7b5ca2bbfec",
-      "head_signature": "9a348eed42708c27c951e4b8b5f292482cc7f36a993e8a87a4ac7cbddec65306",
+      "head_signature": "b6d049644a40cae82eec0345fbbe4d9ed9de3ed8e406e6844e7860f2196ec97b",
       "reason": "Update harness signature for FoxgloveRuntimeSourceCompositionTests.cs after retiring 13 Class C checks in Plan 230-P49.",
       "replacement": "UnitSourceCompositionAndBoundaryContractsTests"
     },
@@ -13981,7 +13981,7 @@
       "validation_flag": "ExtractFunction",
       "class": "HELPER",
       "base_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "head_signature": "0d87e737608d7f857e6ce24bbb5277c335002379bf77f7b1d20333a6048da49a",
+      "head_signature": "557d301991e2c02863b86056ae8a3c76e242acb1923476aac346f0984b653bab",
       "reason": "Update or remove text helper ExtractFunction in RemoteTimelineOptimizationTests.cs after migrating Class C checks to HarnessToolingEditorAndLongUptimeContractsTests in Plan 230-P49.",
       "replacement": "HarnessToolingEditorAndLongUptimeContractsTests"
     },
@@ -14083,6 +14083,24 @@
       "head_signature": "faed3eab814cab847f92ff35e1aea859a8d188ad",
       "reason": "Retire all Class C source-text checks in LongUptimeScanTimerTests.cs to zero inventory rows while retaining behavior and AST tests in Plan 230-P49.",
       "replacement": "HarnessToolingEditorAndLongUptimeContractsTests"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RemoteTimelineOptimizationTests.cs",
+      "validation_flag": "IsEscaped",
+      "class": "HELPER",
+      "base_signature": "41020c5a3520fc370d0446d9f6d235688b8bdadbcdd753f06b3e51a5f7d0b703",
+      "head_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "reason": "Remove raw character-scan helper IsEscaped in RemoteTimelineOptimizationTests.cs after upgrading ExtractFunction to a TypeScript token lexer in Plan 230-P49.",
+      "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
+    },
+    {
+      "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RemoteTimelineOptimizationTests.cs",
+      "validation_flag": "TokenizeTypeScript",
+      "class": "HELPER",
+      "base_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "head_signature": "72ebcd4a8aa16cbbb94701a5e70131b38556041460f64572edd7bbc79ae67ebf",
+      "reason": "Add TypeScript lexical tokenizer TokenizeTypeScript in RemoteTimelineOptimizationTests.cs replacing raw FindOrdinal/FindChar scanning in Plan 230-P49.",
+      "replacement": "TokenizeTypeScript in RemoteTimelineOptimizationTests.cs"
     }
   ],
   "required_behavior_runs": {
