@@ -167,7 +167,6 @@ namespace Unity.FoxgloveSDK.Tests
             var readme = Read("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/README.md");
             var importedBootstrap = Read("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs");
             var importedBuilder = Read("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs");
-            var importedReadme = Read("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/README.md");
 
             Check(!bootstrap.Contains("_publishStandardRos2CompressedImage", StringComparison.Ordinal)
                   && !bootstrap.Contains("_publishStandardRos2RawImage", StringComparison.Ordinal),
@@ -185,22 +184,10 @@ namespace Unity.FoxgloveSDK.Tests
                   && !readme.Contains("ROS2 Native (R2FU)", StringComparison.Ordinal)
                   && !readme.Contains("PointCloud2 Native", StringComparison.Ordinal),
                 "138M-7D: Maze Demo README keeps core topics and routes optional transports to companion packages");
-            Check(importedBootstrap.Contains("CartCameraMount", StringComparison.Ordinal)
-                  && importedBootstrap.Contains("FoxgloveCameraInfoPublisher", StringComparison.Ordinal)
-                  && importedBootstrap.Contains("\"_imagePublisher\"", StringComparison.Ordinal)
-                  && importedBootstrap.Contains("PointCloudOutputMode.Draco", StringComparison.Ordinal)
-                  && importedBootstrap.Contains("cartCameraMount.gameObject.SetActive(false)", StringComparison.Ordinal)
-                  && importedBootstrap.Contains("cameraGo.AddComponent<FoxgloveCameraPublisher>()", StringComparison.Ordinal)
-                  && importedBuilder.Contains("CartCameraMount", StringComparison.Ordinal)
-                  && importedBuilder.Contains("FoxgloveCameraInfoPublisher", StringComparison.Ordinal)
-                  && importedBuilder.Contains("\"_imagePublisher\"", StringComparison.Ordinal)
-                  && importedBuilder.Contains("PointCloudOutputMode.Draco", StringComparison.Ordinal)
-                  && importedBuilder.Contains("cartCameraMount.SetActive(false)", StringComparison.Ordinal)
-                  && importedBuilder.Contains("camGo.AddComponent<FoxgloveCameraPublisher>()", StringComparison.Ordinal)
-                  && !importedBootstrap.Contains("_publishStandardRos2", StringComparison.Ordinal)
+            // 138M-7E positive sample checks and imported README topic check migrated to SensorImuPointCloudAndDemoContractsTests.
+            Check(!importedBootstrap.Contains("_publishStandardRos2", StringComparison.Ordinal)
                   && !importedBuilder.Contains("_publishStandardRos2", StringComparison.Ordinal)
-                  && !importedBuilder.Contains("Phase138VirtualLidarPointCloud2Smoke", StringComparison.Ordinal)
-                  && importedReadme.Contains("/unity/sensor/camera/camera_info", StringComparison.Ordinal),
+                  && !importedBuilder.Contains("Phase138VirtualLidarPointCloud2Smoke", StringComparison.Ordinal),
                 "138M-7E: imported Unity sample copy matches the opt-in ROS2 camera path and default demo output");
         }
 
