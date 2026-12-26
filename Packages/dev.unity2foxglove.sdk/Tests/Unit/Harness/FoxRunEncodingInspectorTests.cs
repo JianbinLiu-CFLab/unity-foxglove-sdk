@@ -4,7 +4,6 @@
 // Module: Tests/Unit
 // Purpose: Regression guard for non-zero FoxRunEncoding values in Unity Inspector popups.
 
-using System;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -13,7 +12,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void ManagerPopupMapsSerializedEnumValuesInsteadOfEnumNameIndices()
-            => new UnitSensorsAndFoxRunNegativeContractsTests()
-                .FoxRunLegacyRemovalCompileSurfaceAndCodegenContractsHold();
+            => UnitSensorsAndFoxRunNegativeContractsTests
+                .EnforceFoxRunEncodingEditorLabelsContract();
     }
 }
