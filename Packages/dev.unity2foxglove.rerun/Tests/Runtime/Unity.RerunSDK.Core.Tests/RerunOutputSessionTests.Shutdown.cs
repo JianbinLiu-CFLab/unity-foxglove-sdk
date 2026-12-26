@@ -43,7 +43,7 @@ public sealed partial class RerunOutputSessionTests
                     return new RrdRerunBackend(new RrdWriter(stream));
                 });
 
-            Assert.True(session.IsRunning);
+            Assert.True(SpinWait.SpinUntil(() => session.Diagnostics.IsRunning, 5000));
             Assert.NotNull(fileHandle);
             Assert.False(fileHandle!.IsClosed);
             Assert.True(session.WriteScalar(
@@ -559,6 +559,7 @@ public sealed partial class RerunOutputSessionTests
                     throw new IOException("Simulated backend initialization failure.");
                 });
 
+            Assert.True(session.WorkerTask.Wait(TimeSpan.FromSeconds(5)));
             Assert.False(session.IsRunning);
             Assert.True(session.Diagnostics.IsFaulted);
             Assert.Equal(1, session.Diagnostics.Faulted);

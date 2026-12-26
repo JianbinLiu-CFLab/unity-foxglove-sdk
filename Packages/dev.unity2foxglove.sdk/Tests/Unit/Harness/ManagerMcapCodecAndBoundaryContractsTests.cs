@@ -93,9 +93,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString().EndsWith("VisitSequentialMessages", StringComparison.Ordinal));
 
             var dataLoader = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
+            var getBackfill = dataLoader.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "GetBackfill");
             Assert.Contains(
-                dataLoader.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                getBackfill.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString().EndsWith("ReadLatestBefore", StringComparison.Ordinal));
+            Assert.DoesNotContain(
+                getBackfill.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => a.Left.ToString() == "StartTimeNs" && a.Right.ToString() == "0");
 
             var assetReg = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
             Assert.Contains(
@@ -126,12 +131,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax l && l.Token.ValueText == "Dropped Data Frames"
                 && i.ArgumentList.Arguments[1].Expression.ToString() == "stats.TotalDroppedDataFrames");
 
-            var mgrServer = P45McParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var enableCalls = mgrServer.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Where(i => i.Expression.ToString().EndsWith("EnableMessageEncoding", StringComparison.Ordinal))
-                .ToList();
-            Assert.All(enableCalls, i =>
-                Assert.True(i.ArgumentList.Arguments.Count == 1 && i.ArgumentList.Arguments[0].Expression.ToString() == "MsgPackEncoding"));
+            var mgrServerText = File.ReadAllText(P45McPath("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs"));
+            foreach (var symbols in new[]
+            {
+                Array.Empty<string>(),
+                new[] { "UNITY_EDITOR" },
+                new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN" },
+                new[] { "UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+                new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY" },
+                new[] { "UNITY_STANDALONE" },
+            })
+            {
+                var parseOptions = symbols.Length == 0
+                    ? CSharpParseOptions.Default
+                    : CSharpParseOptions.Default.WithPreprocessorSymbols(symbols);
+                var mgrServer = CSharpSyntaxTree.ParseText(mgrServerText, parseOptions).GetCompilationUnitRoot();
+                var enableCalls = mgrServer.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                    .Where(i => i.Expression.ToString().EndsWith("EnableMessageEncoding", StringComparison.Ordinal))
+                    .ToList();
+                Assert.NotEmpty(enableCalls);
+                Assert.All(enableCalls, i =>
+                    Assert.True(i.ArgumentList.Arguments.Count == 1 && i.ArgumentList.Arguments[0].Expression.ToString() == "MsgPackEncoding"));
+            }
 
             var bridgeCodecs = P45McParse(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs");
@@ -193,17 +214,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 File.ReadAllText(P45McPath(
                     "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityContext.cs")),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN")).GetCompilationUnitRoot();
-            var isAvail = r2fuCtx.DescendantNodes().OfType<PropertyDeclarationSyntax>()
-                .Single(p => p.Identifier.ValueText == "IsAvailable");
-            Assert.DoesNotContain(
-                isAvail.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "TryEnsureReady");
+            foreach (var propName in new[] { "IsAvailable", "Status", "StatusMessage" })
+            {
+                var statusProp = r2fuCtx.DescendantNodes().OfType<PropertyDeclarationSyntax>()
+                    .Single(p => p.Identifier.ValueText == propName);
+                Assert.DoesNotContain(
+                    statusProp.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                    i => i.Expression.ToString() == "TryEnsureReady"
+                         || i.Expression.ToString().EndsWith("AddComponent<ROS2UnityComponent>", StringComparison.Ordinal));
+            }
 
             var pc2Builder = P45McParse(
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
-            Assert.Contains(
-                pc2Builder.DescendantNodes().OfType<MethodDeclarationSyntax>(),
-                m => m.Identifier.ValueText == "Serialize" && m.Modifiers.Any(SyntaxKind.PublicKeyword));
+            var serializeMethods = pc2Builder.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Where(m => m.Identifier.ValueText == "Serialize" || m.Identifier.ValueText == "SerializeOwned")
+                .ToList();
+            Assert.Contains(serializeMethods, m => m.Identifier.ValueText == "Serialize" && m.Modifiers.Any(SyntaxKind.PublicKeyword));
+            Assert.True(serializeMethods.Count >= 4);
+            Assert.All(serializeMethods, m =>
+                Assert.DoesNotContain(
+                    m.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                    i => i.Expression.ToString().EndsWith("EnsureLittleEndianRuntime", StringComparison.Ordinal)));
 
             var pcEditor = CSharpSyntaxTree.ParseText(
                 File.ReadAllText(P45McPath("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs")),

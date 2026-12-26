@@ -58,7 +58,7 @@ namespace Unity.RerunSDK.Unity
 
         private void DriveGeneratedLogSources()
         {
-            if (!IsRecording || _runtime == null || GeneratedLogSources.Count == 0)
+            if (!IsRecording || GeneratedLogSources.Count == 0)
                 return;
 
             _generatedLogSnapshot.Clear();
