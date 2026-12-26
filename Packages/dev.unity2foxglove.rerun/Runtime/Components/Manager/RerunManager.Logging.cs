@@ -52,8 +52,9 @@ namespace Unity.RerunSDK.Unity
         {
             var session = RunningSession;
             if (session == null) return RerunOutputs.None;
-            var takenBy = session.WriteClear(entityPath, recursive, CaptureTimelines(), to);
-            Poses.Remove(entityPath, recursive, takenBy);
+            var timelines = CaptureTimelines();
+            var takenBy = session.WriteClear(entityPath, recursive, timelines, to);
+            Poses.Remove(session, entityPath, recursive, takenBy, timelines);
             return takenBy;
         }
         /// <summary>
@@ -74,10 +75,12 @@ namespace Unity.RerunSDK.Unity
         {
             var session = RunningSession;
             if (session == null) return;
+            var timelines = TimelinesFor(isStatic);
             var position = RerunCoordinateConverter.ToRerunPosition(pose.position);
             var rotation = RerunCoordinateConverter.ToRerunRotation(pose.rotation);
-            Poses.Add(entityPath, pose, session.WritePose(entityPath, position.x, position.y, position.z,
-                rotation.x, rotation.y, rotation.z, rotation.w, TimelinesFor(isStatic), to: to), isStatic);
+            var takenBy = session.WritePose(entityPath, position.x, position.y, position.z,
+                rotation.x, rotation.y, rotation.z, rotation.w, timelines, out var commitOrder, to: to);
+            Poses.Add(session, entityPath, pose, takenBy, timelines, isStatic, isStatic ? commitOrder : timelines.GetLogTick());
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.
@@ -96,7 +99,9 @@ namespace Unity.RerunSDK.Unity
         {
             var session = RunningSession;
             if (session == null) return;
-            session.WritePinhole(entityPath, pinhole, TimelinesFor(isStatic));
+            var timelines = TimelinesFor(isStatic);
+            var takenBy = session.WritePinhole(entityPath, pinhole, timelines, RerunOutputs.All);
+            Poses.RecordPinhole(session, entityPath, takenBy, timelines, isStatic);
         }
         /// <summary>
         /// Logs the requested data under a Rerun entity path.

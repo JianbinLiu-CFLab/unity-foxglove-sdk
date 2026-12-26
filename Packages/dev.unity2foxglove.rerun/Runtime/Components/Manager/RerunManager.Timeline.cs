@@ -49,6 +49,8 @@ namespace Unity.RerunSDK.Unity
                 + "a wrong place at such times. Start a new recording to begin again.");
         }
 
+        internal string[] ActiveUserTimelines() => _timelines.ActiveUserTimelines();
+
         /// <summary>
         /// Captures the timelines of one row. Rows logged in the same frame share their source_time.
         /// </summary>

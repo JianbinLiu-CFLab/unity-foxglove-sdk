@@ -1,0 +1,216 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Rerun contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Runtime/Core
+// Purpose: Tracks sequence-ordered temporal poses, pending rollbacks, and clear tombstones for RerunPoseCache.
+
+using System;
+using System.Collections.Generic;
+
+namespace Unity.RerunSDK.Core
+{
+    internal sealed partial class RerunPoseCache
+    {
+        private readonly struct PoseSequence : IComparable<PoseSequence>
+        {
+            internal PoseSequence(long order, int subOrder)
+            {
+                Order = order;
+                SubOrder = subOrder;
+            }
+
+            internal long Order { get; }
+            internal int SubOrder { get; }
+
+            public int CompareTo(PoseSequence other)
+            {
+                var cmp = Order.CompareTo(other.Order);
+                return cmp != 0 ? cmp : SubOrder.CompareTo(other.SubOrder);
+            }
+        }
+
+        private sealed class PoseEntry
+        {
+            internal PoseEntry(RerunPose3D pose, PoseSequence sequence, bool isPending, PoseEntry previous)
+            {
+                Pose = pose;
+                Sequence = sequence;
+                IsPending = isPending;
+                Previous = previous;
+            }
+
+            internal RerunPose3D Pose { get; }
+            internal PoseSequence Sequence { get; }
+            internal bool IsPending { get; set; }
+            internal PoseEntry Previous { get; set; }
+        }
+
+        private sealed class TemporalPoseMap
+        {
+            private readonly Dictionary<string, PoseEntry> _entries =
+                new Dictionary<string, PoseEntry>(StringComparer.Ordinal);
+            private readonly Dictionary<string, long> _clearedExact =
+                new Dictionary<string, long>(StringComparer.Ordinal);
+            private readonly Dictionary<string, long> _clearedRecursive =
+                new Dictionary<string, long>(StringComparer.Ordinal);
+
+            internal bool TryGetPose(string path, out RerunPose3D pose)
+            {
+                if (_entries.TryGetValue(path, out var entry))
+                {
+                    pose = entry.Pose;
+                    return true;
+                }
+                pose = default;
+                return false;
+            }
+
+            internal void Add(string path, RerunPose3D pose, PoseSequence seq, bool isPending)
+            {
+                if (IsClearedAt(_clearedExact, _clearedRecursive, path, seq.Order)) return;
+                if (!_entries.TryGetValue(path, out var head))
+                {
+                    _entries[path] = new PoseEntry(pose, seq, isPending, null);
+                    return;
+                }
+
+                var cmp = seq.CompareTo(head.Sequence);
+                if (cmp > 0)
+                {
+                    _entries[path] = new PoseEntry(pose, seq, isPending, isPending ? head : null);
+                    return;
+                }
+
+                if (cmp == 0)
+                {
+                    _entries[path] = new PoseEntry(pose, seq, isPending, isPending ? head.Previous : null);
+                    return;
+                }
+
+                if (!head.IsPending) return;
+
+                var prev = head;
+                var cur = head.Previous;
+                while (cur != null)
+                {
+                    var curCmp = seq.CompareTo(cur.Sequence);
+                    if (curCmp > 0)
+                    {
+                        prev.Previous = new PoseEntry(pose, seq, isPending, isPending ? cur : null);
+                        return;
+                    }
+                    if (curCmp == 0)
+                    {
+                        prev.Previous = new PoseEntry(pose, seq, isPending, isPending ? cur.Previous : null);
+                        return;
+                    }
+                    if (!cur.IsPending) return;
+                    prev = cur;
+                    cur = cur.Previous;
+                }
+                prev.Previous = new PoseEntry(pose, seq, isPending, null);
+            }
+
+            internal void CompletePending(string path, PoseSequence seq, bool accepted)
+            {
+                if (!_entries.TryGetValue(path, out var head)) return;
+                PoseEntry prev = null;
+                for (var cur = head; cur != null; prev = cur, cur = cur.Previous)
+                {
+                    if (!cur.IsPending || cur.Sequence.CompareTo(seq) != 0) continue;
+                    if (accepted)
+                    {
+                        cur.IsPending = false;
+                        cur.Previous = null;
+                    }
+                    else if (prev == null)
+                    {
+                        if (cur.Previous != null) _entries[path] = cur.Previous;
+                        else _entries.Remove(path);
+                    }
+                    else
+                    {
+                        prev.Previous = cur.Previous;
+                    }
+                    return;
+                }
+            }
+
+            internal void Remove(string cleared, bool recursive, long order)
+            {
+                var tombstones = recursive ? _clearedRecursive : _clearedExact;
+                if (!tombstones.TryGetValue(cleared, out var existing) || order > existing)
+                    tombstones[cleared] = order;
+
+                List<string> toRemove = null;
+                foreach (var kv in _entries)
+                {
+                    var path = kv.Key;
+                    if (path != cleared && !(recursive && IsSameOrDescendant(path, cleared)))
+                        continue;
+
+                    var head = kv.Value;
+                    if (head.Sequence.Order <= order)
+                    {
+                        toRemove ??= new List<string>();
+                        toRemove.Add(path);
+                        continue;
+                    }
+
+                    var cur = head;
+                    while (cur.Previous != null && cur.Previous.Sequence.Order > order)
+                        cur = cur.Previous;
+                    cur.Previous = null;
+                }
+
+                if (toRemove != null)
+                {
+                    for (var i = 0; i < toRemove.Count; i++)
+                        _entries.Remove(toRemove[i]);
+                }
+            }
+        }
+
+        private sealed class TemporalPresenceMap
+        {
+            private readonly Dictionary<string, long> _latest =
+                new Dictionary<string, long>(StringComparer.Ordinal);
+            private readonly Dictionary<string, long> _clearedExact =
+                new Dictionary<string, long>(StringComparer.Ordinal);
+            private readonly Dictionary<string, long> _clearedRecursive =
+                new Dictionary<string, long>(StringComparer.Ordinal);
+
+            internal bool Has(string path) => _latest.ContainsKey(path);
+
+            internal void Mark(string path, long order)
+            {
+                if (IsClearedAt(_clearedExact, _clearedRecursive, path, order)) return;
+                if (!_latest.TryGetValue(path, out var existing) || order > existing)
+                    _latest[path] = order;
+            }
+
+            internal void Remove(string cleared, bool recursive, long order)
+            {
+                var tombstones = recursive ? _clearedRecursive : _clearedExact;
+                if (!tombstones.TryGetValue(cleared, out var existing) || order > existing)
+                    tombstones[cleared] = order;
+
+                List<string> toRemove = null;
+                foreach (var kv in _latest)
+                {
+                    var path = kv.Key;
+                    if ((path == cleared || (recursive && IsSameOrDescendant(path, cleared))) && kv.Value <= order)
+                    {
+                        toRemove ??= new List<string>();
+                        toRemove.Add(path);
+                    }
+                }
+                if (toRemove != null)
+                {
+                    for (var i = 0; i < toRemove.Count; i++)
+                        _latest.Remove(toRemove[i]);
+                }
+            }
+        }
+    }
+}

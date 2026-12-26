@@ -86,6 +86,26 @@ namespace Unity.RerunSDK.Core
             }
         }
 
+        internal static bool IsBuiltInTimeline(string name)
+            => name == "log_tick" || name == "log_time" || name == "source_time";
+
+        /// <summary>Returns active script timelines other than the always-present built-in ones.</summary>
+        internal string[] ActiveUserTimelines()
+        {
+            lock (_gate)
+            {
+                if (_user.Count == 0) return Array.Empty<string>();
+                List<string> active = null;
+                foreach (var name in _user.Keys)
+                {
+                    if (IsBuiltInTimeline(name)) continue;
+                    active ??= new List<string>(_user.Count);
+                    active.Add(name);
+                }
+                return active == null ? Array.Empty<string>() : active.ToArray();
+            }
+        }
+
         internal RerunTimelineSnapshot Capture(long? sourceTimeNs = null)
         {
             var snapshot = new RerunTimelineSnapshot();

@@ -111,4 +111,26 @@ public sealed class RerunTimelineClockTests
         Assert.Equal(4000, ticks.Distinct().Count());
         Assert.Equal(4000L, ticks.Max());
     }
+
+    [Fact]
+    public void ActiveUserTimelinesExcludeBuiltInsAndFollowReset()
+    {
+        var clock = new RerunTimelineClock();
+        Assert.Empty(clock.ActiveUserTimelines());
+
+        clock.Set("source_time", 100, RerunTimelineKind.TimestampNs);
+        clock.Set("log_tick", 1, RerunTimelineKind.Sequence);
+        clock.Set("log_time", 200, RerunTimelineKind.TimestampNs);
+        Assert.Empty(clock.ActiveUserTimelines());
+
+        clock.Set("step", 0, RerunTimelineKind.Sequence);
+        clock.Set("episode", 1, RerunTimelineKind.Sequence);
+        Assert.Equal(new[] { "episode", "step" }, clock.ActiveUserTimelines().OrderBy(name => name));
+
+        clock.Reset("step");
+        Assert.Equal(new[] { "episode" }, clock.ActiveUserTimelines());
+
+        clock.ResetAll();
+        Assert.Empty(clock.ActiveUserTimelines());
+    }
 }

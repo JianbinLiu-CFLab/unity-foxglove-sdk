@@ -64,6 +64,9 @@ namespace Unity.RerunSDK.Core
             Close();
         }
 
+        /// <summary>Closes an opened row when an output refused it, without counting an encoder skip.</summary>
+        internal void Release() => Close();
+
         private void Close()
         {
             lock (_gate)
