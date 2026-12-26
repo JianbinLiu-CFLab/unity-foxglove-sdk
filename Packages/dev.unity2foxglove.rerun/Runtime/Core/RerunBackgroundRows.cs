@@ -129,4 +129,60 @@ namespace Unity.RerunSDK.Core
             }
         }
     }
+
+    /// <summary>
+    /// Tracks which outputs still show points and need an empty cloud to clear them.
+    /// Reading and consuming pending outputs happen under one lock so concurrent background failures are not lost.
+    /// </summary>
+    internal sealed class RerunPendingClearOutputs
+    {
+        private readonly object _gate = new object();
+        private RerunOutputs _pending;
+        private bool _fromScript;
+
+        internal bool HasPending(bool hasExplicitFrame)
+        {
+            lock (_gate)
+                return !(_fromScript && !hasExplicitFrame) && _pending != RerunOutputs.None;
+        }
+
+        internal RerunOutputs TakePending(bool hasExplicitFrame)
+        {
+            lock (_gate)
+            {
+                if (_fromScript && !hasExplicitFrame)
+                    return RerunOutputs.None;
+                var pending = _pending;
+                _pending = RerunOutputs.None;
+                _fromScript = false;
+                return pending;
+            }
+        }
+
+        internal void MarkShown(bool fromScript)
+        {
+            lock (_gate)
+            {
+                _pending = RerunOutputs.All;
+                _fromScript = fromScript;
+            }
+        }
+
+        internal void MarkClearedAll()
+        {
+            lock (_gate)
+            {
+                _pending = RerunOutputs.None;
+                _fromScript = false;
+            }
+        }
+
+        internal void RecordMissed(RerunOutputs missed)
+        {
+            if (missed == RerunOutputs.None)
+                return;
+            lock (_gate)
+                _pending |= missed;
+        }
+    }
 }

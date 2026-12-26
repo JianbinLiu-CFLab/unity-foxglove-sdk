@@ -49,9 +49,7 @@ namespace Unity.RerunSDK.Unity.Publishers
         private readonly List<float> _radii = new();
         private bool _hasExplicitFrame;
 
-        private readonly object _shownGate = new object();
-        private RerunOutputs _showingPoints;
-        private bool _arePointsFromScript;
+        private readonly RerunPendingClearOutputs _clearOutputs = new RerunPendingClearOutputs();
 
         private readonly RerunBackgroundRows _rows = new RerunBackgroundRows(Debug.LogException);
         private readonly ConcurrentBag<CloudBuffer> _freeBuffers = new ConcurrentBag<CloudBuffer>();
@@ -89,7 +87,12 @@ namespace Unity.RerunSDK.Unity.Publishers
             cloud.ColorCount = Mathf.Min(colors.Length, positions.Length);
             colors.Slice(0, cloud.ColorCount).CopyTo(cloud.Colors);
             cloud.RadiusCount = 0;
-            EncodeInBackground(row, entityPath, cloud, RerunOutputs.All, true);
+            var isEmpty = cloud.Count == 0;
+            if (isEmpty)
+                _clearOutputs.MarkClearedAll();
+            else
+                _clearOutputs.MarkShown(fromScript: true);
+            QueueEncode(row, entityPath, cloud, RerunOutputs.All, isEmpty);
             return true;
         }
 
@@ -139,44 +142,51 @@ namespace Unity.RerunSDK.Unity.Publishers
             if (!_hasExplicitFrame)
                 BuildFromTransforms();
 
-            var outputs = _positions.Count > 0 ? RerunOutputs.All : OutputsToClear();
-            if (outputs == RerunOutputs.None)
+            var isEmpty = _positions.Count == 0;
+            if (isEmpty && !_clearOutputs.HasPending(_hasExplicitFrame))
                 return;
             if (!TryBeginCloud(manager, _positions.Count, out var row, out var cloud))
                 return;
 
-            _positions.CopyTo(cloud.Positions);
-            _colors.CopyTo(cloud.Colors);
-            _radii.CopyTo(cloud.Radii);
-            cloud.ColorCount = cloud.RadiusCount = _positions.Count;
-            EncodeInBackground(row, entityPath, cloud, outputs, false);
-        }
-
-        /// <summary>
-        /// The outputs that need one empty cloud to remove the last points. Points of a script stay until there is a frame.
-        /// </summary>
-        private RerunOutputs OutputsToClear()
-        {
-            lock (_shownGate)
-                return _arePointsFromScript && !_hasExplicitFrame ? RerunOutputs.None : _showingPoints;
-        }
-
-        private void EncodeInBackground(
-            RerunRow row, string entityPath, CloudBuffer cloud, RerunOutputs outputs, bool isFromScript)
-        {
-            var isEmpty = cloud.Count == 0;
-            lock (_shownGate)
+            RerunOutputs outputs;
+            if (isEmpty)
             {
-                _showingPoints = isEmpty ? RerunOutputs.None : RerunOutputs.All;
-                _arePointsFromScript = isFromScript && !isEmpty;
+                outputs = _clearOutputs.TakePending(_hasExplicitFrame);
+                if (outputs == RerunOutputs.None)
+                {
+                    _freeBuffers.Add(cloud);
+                    _rows.Cancel();
+                    return;
+                }
             }
+            else
+            {
+                outputs = RerunOutputs.All;
+                _positions.CopyTo(cloud.Positions);
+                _colors.CopyTo(cloud.Colors);
+                _radii.CopyTo(cloud.Radii);
+                cloud.ColorCount = cloud.RadiusCount = _positions.Count;
+                _clearOutputs.MarkShown(fromScript: false);
+            }
+
+            QueueEncode(row, entityPath, cloud, outputs, isEmpty);
+        }
+
+        private void QueueEncode(RerunRow row, string entityPath, CloudBuffer cloud, RerunOutputs outputs, bool isEmpty)
+        {
             _rows.Run(() =>
             {
-                var missed = outputs & ~EncodeAndWrite(row, entityPath, cloud, outputs) & row.Session.RunningOutputs;
-                // If an empty cloud did not fit into a queue, the next tick sends it there again.
-                if (isEmpty)
-                    lock (_shownGate)
-                        _showingPoints |= missed;
+                var accepted = RerunOutputs.None;
+                try
+                {
+                    accepted = EncodeAndWrite(row, entityPath, cloud, outputs);
+                }
+                finally
+                {
+                    // If an empty cloud did not fit into a queue, the next tick sends it there again.
+                    if (isEmpty)
+                        _clearOutputs.RecordMissed(outputs & ~accepted & row.Session.RunningOutputs);
+                }
             });
         }
 

@@ -223,6 +223,52 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
+        public void InterleavedEmptyClearsDoNotLoseAFailedFileRetry()
+        {
+            _cloudRecorder.StartRecording();
+            var output = typeof(RerunManager).GetField("_session", BindingFlags.Instance | BindingFlags.NonPublic);
+            var recording = output.GetValue(_cloudRecorder);
+            var viewer = ViewerThatNeverAnswers();
+            using (var congested = new RerunOutputSession(new RerunOutputSessionOptions
+                {
+                    RrdPath = Path.Combine(CloudFolder, "congested.rrd"),
+                    OutputMode = RerunOutputMode.FileAndLive,
+                    MaximumQueueBytes = 1
+                }, null, viewer))
+            {
+                output.SetValue(_cloudRecorder, congested);
+                try
+                {
+                    _cloud.SetFrame(new RerunPointCloudFrame(new[] { Vector3.one }));
+                    _cloud.PublishOnce();
+                    _cloud.ClearFrame();
+                    Assert.IsTrue(SpinWait.SpinUntil(() =>
+                    {
+                        _cloud.PublishPoints(Array.Empty<Vector3>());
+                        _cloud.PublishOnce();
+                        return congested.Diagnostics.Dropped >= 4 && viewer.DroppedCount >= 4;
+                    }, 5000));
+                    var rows = (RerunBackgroundRows)typeof(RerunPointCloudPublisher)
+                        .GetField("_rows", BindingFlags.Instance | BindingFlags.NonPublic)
+                        .GetValue(_cloud);
+                    Assert.IsTrue(rows.WaitForAll(5000));
+                }
+                finally
+                {
+                    output.SetValue(_cloudRecorder, recording);
+                }
+            }
+
+            Assert.IsTrue(SpinWait.SpinUntil(() =>
+            {
+                _cloud.PublishOnce();
+                return _cloudRecorder.GetRecordingDiagnostics().Written > 0;
+            }, 2000));
+            FinishCloudFile();
+            Assert.AreEqual(1, _cloudRecorder.GetRecordingDiagnostics().Written);
+        }
+
+        [Test]
         public void NegativeRadiiBecomeZero()
         {
             var positions = new[] { Vector3.one, Vector3.zero, Vector3.one };
