@@ -80,7 +80,7 @@ def _run_editmode_tests(
 def _build_and_capture_player(
     unity: Path, project: Path, mode: str, environment: dict[str, str], timeout: int, output: Path,
 ) -> dict[str, object]:
-    """Build the Windows IL2CPP Player and, for Rerun, verify the recording it writes."""
+    """Build the Windows IL2CPP Player and, for Rerun, verify the recording it writes and replays."""
     il2cpp_log = output / "il2cpp.log"
     il2cpp_output = output / "Player" / "RerunValidation.exe"
     environment["RERUN_IL2CPP_OUTPUT"] = str(il2cpp_output)
@@ -108,8 +108,11 @@ def _build_and_capture_player(
     if (player_code != 0 or "RERUN_PLAYER_CAPTURE_OK" not in log_text
             or len(files) != 1 or files[0].stat().st_size == 0):
         raise RuntimeError(f"Player recording failed, see {player_log}")
+    if "RERUN_PLAYER_REPLAY_OK" not in log_text:
+        raise RuntimeError(f"The Player did not replay its recording, see {player_log}")
     validation = verify_player_rrd(files[0])
     result["player_capture"] = "PASS"
+    result["player_replay"] = "PASS"
     result["player_rrd"] = str(files[0])
     result["player_rrd_validation"] = validation
     return result

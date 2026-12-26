@@ -83,6 +83,9 @@
     <Compile Include="../../../Runtime/IO/Rrd/Query/RrdQueryValues.cs" Link="IO/RrdQueryValues.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/Query/RrdLatestSearch.cs" Link="IO/RrdLatestSearch.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/Query/RrdRangeSearch.cs" Link="IO/RrdRangeSearch.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Replay/RrdReplayReader.cs" Link="IO/RrdReplayReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Replay/RrdReplayValues.cs" Link="IO/RrdReplayValues.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Replay/RrdReplayPlayer.cs" Link="IO/RrdReplayPlayer.cs" />
     <Compile Include="../../../Runtime/Transport/RerunTransportStatsSnapshot.cs" Link="Transport/RerunTransportStatsSnapshot.cs" />
     <Compile Include="../../../Runtime/Transport/RerunViewerLauncher.cs" Link="Transport/RerunViewerLauncher.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcEndpoint.cs" Link="Transport/RerunGrpcEndpoint.cs" />

@@ -61,6 +61,15 @@ namespace Unity.RerunSDK.Unity.Publishers
         /// </summary>
         public void RepublishPinhole() => PublishOnce();
 
+        internal override Transform PosedObject
+        {
+            get
+            {
+                var cam = _publishCameraPose ? ResolveCamera() : null;
+                return cam != null ? cam.transform : null;
+            }
+        }
+
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
             var cam = ResolveCamera();

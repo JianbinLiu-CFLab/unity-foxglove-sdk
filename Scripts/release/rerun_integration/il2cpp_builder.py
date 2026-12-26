@@ -47,6 +47,19 @@ public sealed partial class CapturePlayer : MonoBehaviour
         yield return new WaitForSecondsRealtime(1);
         manager.StopRecording();
         Debug.Log("RERUN_PLAYER_CAPTURE_OK");
+
+        var arm = GameObject.Find("Arm").transform;
+        var recorded = arm.position;
+        arm.position = Vector3.zero;
+        manager.ReplayFilePath = manager.ResolvedOutputPath;
+        manager.StartReplay();
+        var limit = Time.realtimeSinceStartup + 20;
+        while (arm.position != recorded && manager.IsReplaying && Time.realtimeSinceStartup < limit)
+            yield return null;
+        var wasReplayed = arm.position == recorded;
+        manager.StopReplay();
+        if (wasReplayed && arm.position == Vector3.zero)
+            Debug.Log("RERUN_PLAYER_REPLAY_OK");
         Application.Quit(0);
     }
 }
@@ -86,7 +99,7 @@ public static class RerunIl2CppValidation
 
 
 def write_il2cpp_builder(project: Path, mode: str) -> None:
-    """Write the IL2CPP build entry point and, for Rerun, the Player that records its publishers.
+    """Write the IL2CPP build entry point and, for Rerun, the Player that records its publishers and replays the file.
 
     The scripts have no assembly definition, because [RerunLog] only supports Player scripts without one.
     """

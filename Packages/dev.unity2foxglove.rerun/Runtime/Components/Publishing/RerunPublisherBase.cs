@@ -200,6 +200,9 @@ namespace Unity.RerunSDK.Unity
 #endif
         }
 
+        /// <summary>The object whose pose this component writes to its entity path, or null.</summary>
+        internal virtual Transform PosedObject => null;
+
         internal virtual string DefaultEntityPathOnEnable => null;
 
         internal string ResolveEntityPath()

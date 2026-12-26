@@ -32,6 +32,7 @@ namespace Unity.RerunSDK.Unity
         private int _lastPoseCount;
 
         internal override long SkippedCount => _rows.Skipped;
+        internal override Transform PosedObject => _target != null ? _target : transform;
 
         public Transform Target
         {
@@ -55,7 +56,7 @@ namespace Unity.RerunSDK.Unity
 
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
-            var t = _target != null ? _target : transform;
+            var t = PosedObject;
             var parent = _useLocalTransform ? t.parent : null;
             if (!_includeChildren)
             {

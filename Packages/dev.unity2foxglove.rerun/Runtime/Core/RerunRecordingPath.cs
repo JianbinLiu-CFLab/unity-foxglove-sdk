@@ -49,6 +49,25 @@ namespace Unity.RerunSDK.Core
             return Path.GetFullPath(Path.Combine(projectRoot, folder));
         }
 
+        /// <summary>Finds a recording that the user chose. Never throws: opening the returned path names the problem.</summary>
+        internal static string File(string path, string projectRoot, string persistentDataPath)
+        {
+            var file = (path ?? string.Empty).Trim().Replace(PersistentToken, persistentDataPath);
+            try
+            {
+                return file.Length == 0 ? string.Empty : Path.GetFullPath(Path.Combine(projectRoot, file));
+            }
+            catch (Exception error) when (error is ArgumentException || error is NotSupportedException
+                || error is PathTooLongException)
+            {
+                return file;
+            }
+        }
+
+        /// <summary>Opens a recording for reading. Other programs can still write to it or delete it.</summary>
+        internal static FileStream OpenRead(string file)
+            => new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
         /// <summary>
         /// Splits an older output path into a folder and a prefix. Returns false when there is nothing to convert.
         /// </summary>

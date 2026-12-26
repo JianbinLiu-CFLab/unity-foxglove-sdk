@@ -153,8 +153,10 @@ namespace Unity.RerunSDK.Unity
             Application.OpenURL(AuthorizedControlUrl);
         }
 
-        private RerunControlCommandResult EnqueueCommand(RerunControlCommand command)
+        internal RerunControlCommandResult EnqueueCommand(RerunControlCommand command)
         {
+            if (RerunManager.IsSceneReplayed)
+                return RerunControlCommandResult.Failure("A recording is being replayed. Stop the replay to control the object.");
             lock (_gate)
             {
                 if (_pendingCommands.Count >= MaxPendingCommands)
@@ -228,7 +230,8 @@ namespace Unity.RerunSDK.Unity
                     command = _pendingCommands.Dequeue();
                 }
 
-                ApplyCommand(command);
+                if (!RerunManager.IsSceneReplayed)
+                    ApplyCommand(command);
             }
         }
 

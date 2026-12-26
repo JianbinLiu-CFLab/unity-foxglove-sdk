@@ -20,24 +20,26 @@ namespace Unity.RerunSDK.IO.Rrd
     /// </summary>
     internal sealed class RrdLatestSearch
     {
-        private const string ClearColumn = "Clear:is_recursive";
+        internal const string ClearColumn = "Clear:is_recursive";
 
         private readonly RrdDataLoader _loader;
         private readonly long _time;
         private readonly string _timeline;
         private readonly IReadOnlyCollection<string>? _columns;
+        private readonly bool _withCleared;
 
         /// <summary>Chunks of the current entity, because its columns often are in the same chunk.</summary>
         private readonly Dictionary<long, RrdChunk> _chunks = new Dictionary<long, RrdChunk>();
         private readonly Dictionary<string, RrdValue?> _clears = new Dictionary<string, RrdValue?>(StringComparer.Ordinal);
         private RrdValue? _found;
 
-        internal RrdLatestSearch(RrdDataLoader loader, long time, string timeline, IReadOnlyCollection<string>? columns)
+        internal RrdLatestSearch(RrdDataLoader loader, long time, string timeline, IReadOnlyCollection<string>? columns, bool withCleared)
         {
             _loader = loader;
             _time = time;
             _timeline = timeline;
             _columns = columns;
+            _withCleared = withCleared;
         }
 
         internal IEnumerable<RrdQueryStep<RrdValue>> Steps(IEnumerable<string> entities)
@@ -46,7 +48,7 @@ namespace Unity.RerunSDK.IO.Rrd
             {
                 _chunks.Clear();
                 RrdValue? clear = null;
-                for (var path = entity; path != null; path = ParentOf(path))
+                for (var path = _withCleared ? null : entity; path != null; path = ParentOf(path))
                 {
                     if (!_clears.ContainsKey(path))
                     {
@@ -54,7 +56,7 @@ namespace Unity.RerunSDK.IO.Rrd
                         _clears[path] = _found;
                     }
                     var other = _clears[path];
-                    if (other != null && (path == entity || IsRecursive(other)) && (clear == null || other.Age.CompareTo(clear.Age) > 0))
+                    if (other != null && (path == entity || IsRecursive(other.Items)) && (clear == null || other.Age.CompareTo(clear.Age) > 0))
                         clear = other;
                 }
 
@@ -121,11 +123,11 @@ namespace Unity.RerunSDK.IO.Rrd
             }
         }
 
-        private static bool IsRecursive(RrdValue clear)
-            => clear.Items is BooleanArray flags && flags.Length > 0 && flags.GetValue(0) == true;
+        internal static bool IsRecursive(IArrowArray clear)
+            => clear is BooleanArray flags && flags.Length > 0 && flags.GetValue(0) == true;
 
         /// <summary>Returns the path above, or null for the root. A slash that belongs to a name follows a backslash.</summary>
-        private static string? ParentOf(string path)
+        internal static string? ParentOf(string path)
         {
             if (path == "/") return null;
             for (var i = path.Length - 1; i > 0; i--)
