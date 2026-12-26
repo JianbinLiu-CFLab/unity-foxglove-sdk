@@ -1,0 +1,116 @@
+{
+  "globalManifestHash": "b38caf3297778552a430d1b8e8cea1e4969be8b3f0eea8af3365b29878bc301a",
+  "manifestHash": "406eaab77618d60c2efee8a693414d996cd8036630d5f57aa29b811f40d8a51e",
+  "subscriptionManifestHash": "0a8bac66e82232936ac5e49f384f47985c3a1214cb7ba6ae41029a772f42872c",
+  "contracts": [
+    {
+      "declaringType": "Demo.Input",
+      "topic": "/old/input",
+      "encoding": "protobuf",
+      "flow": "Subscribe",
+      "contractHash": "9b00c715fff0228040a185259336b1e3611af5c54a8c36d0835d82836ba7a375",
+      "bindingHash": "c9e1dba20dc6668d111943a550c7084866b89b887bbecc0ab03799ad0c6768d6",
+      "policyHash": "b2972bf794866e985aa7c6530bdc547aedb209b9de35ce27173f12790013065c",
+      "fieldNumbers": [
+        0
+      ]
+    },
+    {
+      "declaringType": "Demo.Input",
+      "topic": "/old/packed",
+      "encoding": "msgpack",
+      "flow": "Publish",
+      "contractHash": "246d0d8a7f8218bdb5493f36f830eb134b90b117b4a597ec9eaf8ff92d07efe2",
+      "bindingHash": "f875dfcda82f0567685dec6d002af53969e5702e45c37032de6435b12919aa10",
+      "policyHash": "b2972bf794866e985aa7c6530bdc547aedb209b9de35ce27173f12790013065c",
+      "fieldNumbers": [
+        0
+      ]
+    },
+    {
+      "declaringType": "Demo.Input",
+      "topic": "/old/packed",
+      "encoding": "msgpack",
+      "flow": "Subscribe",
+      "contractHash": "0b37b4d1fdc5b0a81ca28caedd87be37caeb0ce8fa87937e0896d520a2df260e",
+      "bindingHash": "962643867679f5952cba20e62d5ce3b4e21aeaef1e51f203d9ab9cf819662319",
+      "policyHash": "b2972bf794866e985aa7c6530bdc547aedb209b9de35ce27173f12790013065c",
+      "fieldNumbers": [
+        0
+      ]
+    },
+    {
+      "declaringType": "Demo.Robot",
+      "topic": "/old/inherited",
+      "encoding": "msgpack",
+      "flow": "Publish",
+      "contractHash": "435d5bb584bc967c6dcafaf0ddd571e59e1e29157d6777f03d5c6dfd42b04c26",
+      "bindingHash": "4253c9af2b3a2b9f81f6f761f623d75a658ab96b8f24df1576dbbc08ffe91f41",
+      "policyHash": "b2972bf794866e985aa7c6530bdc547aedb209b9de35ce27173f12790013065c",
+      "fieldNumbers": [
+        0
+      ]
+    },
+    {
+      "declaringType": "Demo.Robot",
+      "topic": "/old/inherited",
+      "encoding": "json",
+      "flow": "Publish",
+      "contractHash": "9ec9864370f23b2bc5da6c6d8161dbc1f0e35054e62f3843d312725cdfae090d",
+      "bindingHash": "a62e336cfbbc7d6c87aad838a461600e38d688d56c2537604a7be8e880a613c0",
+      "policyHash": "b2972bf794866e985aa7c6530bdc547aedb209b9de35ce27173f12790013065c",
+      "fieldNumbers": [
+        0
+      ]
+    },
+    {
+      "declaringType": "Demo.Robot",
+      "topic": "/old/inherited",
+      "encoding": "protobuf",
+      "flow": "Publish",
+      "contractHash": "3df0845c853645b4b9d0fdb29c4eb456f710ecd66f6d7ee8968823060756c11e",
+      "bindingHash": "655ce07b7cbb465801fa86dd22798d25309fa61389c671aa9f40e2bca3f565c7",
+      "policyHash": "b2972bf794866e985aa7c6530bdc547aedb209b9de35ce27173f12790013065c",
+      "fieldNumbers": [
+        0
+      ]
+    },
+    {
+      "declaringType": "Demo.Robot",
+      "topic": "/old/json",
+      "encoding": "json",
+      "flow": "Publish",
+      "contractHash": "1532823209482ec22a921a57a8281d06e50c96bbc216bc5945e338a355afa28c",
+      "bindingHash": "52b5766f3aabdbb7bf53f081c64dda8424346d6780ed6e6120baaba96eeed789",
+      "policyHash": "b2972bf794866e985aa7c6530bdc547aedb209b9de35ce27173f12790013065c",
+      "fieldNumbers": [
+        0
+      ]
+    },
+    {
+      "declaringType": "Demo.Robot",
+      "topic": "/old/named",
+      "encoding": "protobuf",
+      "flow": "Publish",
+      "contractHash": "f6285c00aa37b21520c6c8de86f72be8592350389ecd7fbe7dd50d3ff4025af5",
+      "bindingHash": "7478c3e513611db0e9b5c53911a369f2d35b09e867c6eea0cb90fcaa28044b4b",
+      "policyHash": "b2972bf794866e985aa7c6530bdc547aedb209b9de35ce27173f12790013065c",
+      "fieldNumbers": [
+        17,
+        0
+      ]
+    },
+    {
+      "declaringType": "Demo.Robot",
+      "topic": "/old/unnamed",
+      "encoding": "protobuf",
+      "flow": "PublishAndSubscribe",
+      "contractHash": "c9cd1ff7a5e12cd586e5797b9a95590c3ccd5b4675515b67e3b94e7ad74d43fd",
+      "bindingHash": "0057242cc0235c8d1c11070b270274ef29e05eb18badad8a534b8390e3dbf710",
+      "policyHash": "b2972bf794866e985aa7c6530bdc547aedb209b9de35ce27173f12790013065c",
+      "fieldNumbers": [
+        0
+      ]
+    }
+  ]
+}
