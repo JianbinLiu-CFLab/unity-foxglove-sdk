@@ -463,9 +463,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToDictionary(m => m.Identifier.ValueText, m => m, StringComparer.Ordinal);
             var ownedArrayTest = allocMethods["PointCloud2BuilderUsesOwnedArrayWithoutPooledFrameData"];
             Assert.Contains(ownedArrayTest.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Assert.DoesNotContain"
-                    && i.ArgumentList.Arguments.Count >= 1
-                    && StringLiteralValue(i.ArgumentList.Arguments[0].Expression) == "stream.ToArray()");
+                i => (i.Expression.ToString() == "Assert.DoesNotContain"
+                        && i.ArgumentList.Arguments.Count >= 1
+                        && StringLiteralValue(i.ArgumentList.Arguments[0].Expression) == "stream.ToArray()")
+                    || (i.Expression is MemberAccessExpressionSyntax ma
+                        && ma.Name.Identifier.ValueText == "EnforcePointCloud2OwnedArrayContract"));
             Assert.Contains("PointCloud2BuilderPacksOnlyValidPointsIntoExactSizedData", allocMethods.Keys);
             var dracoTest = allocMethods["DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength"];
             Assert.Contains(dracoTest.DescendantNodes().OfType<InvocationExpressionSyntax>(),
