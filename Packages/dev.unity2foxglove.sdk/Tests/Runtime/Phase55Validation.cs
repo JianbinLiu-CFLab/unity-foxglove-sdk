@@ -171,16 +171,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyReplayAdapterUsesEnableDisableSubscriptionLifecycle()
         {
             var adapter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
-            var startBody = ExtractMethodBody(adapter, "private void Start");
-            var onDisableBody = ExtractMethodBody(adapter, "private void OnDisable");
-            var unsubscribeBody = ExtractMethodBody(adapter, "private void UnsubscribeReplay");
+            var startBody = PhaseValidationSourceHelpers.SourceMethod(adapter, "private void Start");
 
-            Check(adapter.Contains("private void OnEnable()") && adapter.Contains("private void OnDisable()"),
-                "55F-1: replay adapter has explicit OnEnable/OnDisable lifecycle hooks");
+            // 55F-1 and 55F-3 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
             Check(!startBody.Contains("OnReplayMessage +="),
                 "55F-2: replay adapter does not subscribe from Start only");
-            Check(onDisableBody.Contains("UnsubscribeReplay()") && unsubscribeBody.Contains("OnReplayMessageContext -="),
-                "55F-3: replay adapter unsubscribes when the component is disabled");
         }
 
         private static string CreateTempTimedMcap(int messageCount)
@@ -258,26 +253,6 @@ namespace Unity.FoxgloveSDK.Tests
             if (root == null)
                 throw new InvalidOperationException("Could not find repository root.");
             return File.ReadAllText(Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar)));
-        }
-
-        private static string ExtractMethodBody(string source, string methodName)
-        {
-            var index = source.IndexOf(methodName, StringComparison.Ordinal);
-            if (index < 0) return "";
-            var brace = source.IndexOf('{', index);
-            if (brace < 0) return "";
-            var depth = 0;
-            for (var i = brace; i < source.Length; i++)
-            {
-                if (source[i] == '{') depth++;
-                else if (source[i] == '}')
-                {
-                    depth--;
-                    if (depth == 0)
-                        return source.Substring(brace, i - brace + 1);
-                }
-            }
-            return source.Substring(brace);
         }
 
         private static void SetPrivateField(object target, string name, object value)

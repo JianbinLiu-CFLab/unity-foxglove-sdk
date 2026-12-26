@@ -123,18 +123,9 @@ namespace Unity.FoxgloveSDK.Tests
             var playerBuilder = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/Phase179AcceptancePlayerBuilder.cs");
 
-            Check(sample.Contains("std_msgs.msg.String", StringComparison.Ordinal)
-                  && sample.Contains("geometry_msgs.msg.Twist", StringComparison.Ordinal)
-                  && sample.Contains("sensor_msgs.msg.Joy", StringComparison.Ordinal)
-                  && sample.Contains("sensor_msgs.msg.Imu", StringComparison.Ordinal)
-                  && CountOccurrences(
-                      sample,
-                      "FoxRunRos2TransportProvider.IdValue") == 4
-                  && !sample.Contains("FoxRunEndpoint", StringComparison.Ordinal)
-                  && sample.Contains("#if UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal)
-                  && sample.Contains("CopyBounded", StringComparison.Ordinal)
-                  && packageJson.Contains("FoxRun ROS2 Native Subscribe", StringComparison.Ordinal),
-                "public sample exposes four explicit R2FU typed Subscribe contracts with bounded Inspector copies");
+            // Positive sample checks and package.json sample entry check migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
+            Check(!sample.Contains("FoxRunEndpoint", StringComparison.Ordinal),
+                "public sample avoids legacy FoxRunEndpoint references");
 
             Check(sampleReadme.Contains("phase179_humble_fastrtps_acceptance.py", StringComparison.Ordinal)
                   && sampleReadme.Contains("phase179_jazzy_fastrtps_acceptance.py", StringComparison.Ordinal)

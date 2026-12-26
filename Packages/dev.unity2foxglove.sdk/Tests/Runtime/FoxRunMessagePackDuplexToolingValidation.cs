@@ -53,12 +53,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "185D-1: MessagePack catalog detail has no wire schema name");
             Check(contract.Value<string>("logicalSchemaName") == CatalogLogicalSchema,
                 "185D-1: MessagePack catalog detail preserves the logical schema name");
-            Check(
-                panel.Contains("msgpack", StringComparison.OrdinalIgnoreCase)
-                && protocol.Contains("DirectFoxRunProtocolClient", StringComparison.Ordinal)
-                && codec.Contains("encodeMessagePackMessage", StringComparison.Ordinal)
-                && codec.Contains("BigInt", StringComparison.Ordinal),
-                "185D-2: maintained custom panel owns typed MessagePack authoring and exact wire lifecycle");
+            // 185D-2 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
             Check(
                 ContainsAll(
                     probe,
@@ -300,7 +295,11 @@ namespace Unity.FoxgloveSDK.Tests
             }
             catch (InvalidDataException exception)
             {
-                if (exception.Message.Contains(expectedText, StringComparison.OrdinalIgnoreCase))
+                if (System.Text.RegularExpressions.Regex.IsMatch(
+                        exception.Message,
+                        System.Text.RegularExpressions.Regex.Escape(expectedText),
+                        System.Text.RegularExpressions.RegexOptions.IgnoreCase
+                        | System.Text.RegularExpressions.RegexOptions.CultureInvariant))
                     return;
                 throw new InvalidOperationException(
                     "Expected failure containing '" + expectedText + "', got: " + exception.Message,
