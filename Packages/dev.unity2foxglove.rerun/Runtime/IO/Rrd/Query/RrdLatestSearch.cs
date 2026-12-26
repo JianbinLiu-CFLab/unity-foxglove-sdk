@@ -67,8 +67,11 @@ namespace Unity.RerunSDK.IO.Rrd
                 foreach (var name in _loader.ColumnNamesOf(entity).Where(name => _columns == null || _columns.Contains(name)))
                 {
                     foreach (var bytes in Find(entity, name)) yield return RrdQueryStep<RrdValue>.Read(bytes);
-                    if (_found != null && (name == ClearColumn || clear == null || _found.Age.CompareTo(clear.Age) > 0))
-                        yield return RrdQueryStep<RrdValue>.Found(_found, RrdValues.BytesOf(_found.Column, _found.Row));
+                    if (_found == null || (name != ClearColumn && clear != null && _found.Age.CompareTo(clear.Age) <= 0)) continue;
+                    yield return RrdQueryStep<RrdValue>.Found(_found, RrdValues.BytesOf(_found.Column, _found.Row));
+                    if (!_withCleared || name != ClearColumn || IsRecursive(_found.Items)) continue;
+                    foreach (var bytes in Find(entity, name, onlyRecursiveClears: true)) yield return RrdQueryStep<RrdValue>.Read(bytes);
+                    if (_found != null) yield return RrdQueryStep<RrdValue>.Found(_found, RrdValues.BytesOf(_found.Column, _found.Row));
                 }
             }
         }

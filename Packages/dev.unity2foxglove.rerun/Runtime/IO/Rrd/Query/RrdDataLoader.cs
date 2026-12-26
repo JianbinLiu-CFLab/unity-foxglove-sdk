@@ -52,7 +52,8 @@ namespace Unity.RerunSDK.IO.Rrd
 
         /// <summary>
         /// Finds the latest value of every column up to and including the time, as the Rerun Viewer shows it: static values hide
-        /// all others and cleared values are left out, unless they are requested. Sorted by entity and column.
+        /// all others and cleared values are left out, unless they are requested. Then the newest recursive Clear is returned too, if
+        /// another Clear came after it. Sorted by entity and column.
         /// </summary>
         internal RrdQuery<RrdValue> ReadLatest(long time, string? timeline = null,
             IReadOnlyCollection<string>? entities = null, IReadOnlyCollection<string>? columns = null, bool withCleared = false)
