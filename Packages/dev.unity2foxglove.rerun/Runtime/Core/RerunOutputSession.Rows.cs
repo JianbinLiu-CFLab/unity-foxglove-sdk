@@ -84,7 +84,19 @@ namespace Unity.RerunSDK.Core
             float qx, float qy, float qz, float qw,
             RerunTimelineSnapshot snapshot, string parentFrame = null,
             RerunOutputs to = RerunOutputs.All, ReservedRows room = null)
+            => WritePose(entityPath, tx, ty, tz, qx, qy, qz, qw, snapshot, out _, parentFrame, to, room);
+
+        /// <summary>Writes a pose and returns the outputs that took it along with its queue commit order.</summary>
+        internal RerunOutputs WritePose(
+            string entityPath,
+            float tx, float ty, float tz,
+            float qx, float qy, float qz, float qw,
+            RerunTimelineSnapshot snapshot,
+            out long commitOrder,
+            string parentFrame = null,
+            RerunOutputs to = RerunOutputs.All, ReservedRows room = null)
         {
+            commitOrder = 0;
             if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null)
                 return Refuse("Entity path and timeline snapshot are required.", to);
             if (parentFrame != null && string.IsNullOrWhiteSpace(parentFrame))
@@ -103,7 +115,7 @@ namespace Unity.RerunSDK.Core
                     qw,
                     snapshot.Clone().ToEntries(),
                     parentFrame),
-                Math.Max(1024L, (parentFrame?.Length ?? 0) * 3L), to, room);
+                Math.Max(1024L, (parentFrame?.Length ?? 0) * 3L), to, out commitOrder, room);
         }
 
         public bool WriteEncodedImage(
@@ -186,6 +198,11 @@ namespace Unity.RerunSDK.Core
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         public bool WritePinhole(string entityPath, RerunPinhole pinhole, RerunTimelineSnapshot snapshot)
+            => WritePinhole(entityPath, pinhole, snapshot, RerunOutputs.All) != RerunOutputs.None;
+
+        /// <summary>Writes pinhole intrinsics and returns the outputs that took the row.</summary>
+        internal RerunOutputs WritePinhole(
+            string entityPath, RerunPinhole pinhole, RerunTimelineSnapshot snapshot, RerunOutputs to)
         {
             if (string.IsNullOrWhiteSpace(entityPath) || snapshot == null
                 || pinhole.Width <= 0 || pinhole.Height <= 0
@@ -193,9 +210,9 @@ namespace Unity.RerunSDK.Core
                 || pinhole.Fy <= 0 || !IsFinite(pinhole.Fy)
                 || !IsFinite(pinhole.Cx) || !IsFinite(pinhole.Cy)
                 || !IsFinite(pinhole.LineWidth) || !IsFinite(pinhole.ImagePlaneDistance))
-                return Reject("A path, timeline and valid camera intrinsics are required.");
+                return Refuse("A path, timeline and valid camera intrinsics are required.", to);
             return Enqueue(() => _encoder.EncodePinholeMessage(
-                _recordingId, _options.ApplicationId, entityPath, pinhole, snapshot.Clone().ToEntries()), 1024);
+                _recordingId, _options.ApplicationId, entityPath, pinhole, snapshot.Clone().ToEntries()), 1024, to);
         }
 
         public bool WriteBoxes3D(

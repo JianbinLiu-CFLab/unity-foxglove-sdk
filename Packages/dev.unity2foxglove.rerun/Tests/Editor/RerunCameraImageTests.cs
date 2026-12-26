@@ -244,5 +244,61 @@ namespace Unity.RerunSDK.Editor.Tests
 
             Assert.AreEqual(1, PicturesIn(StopAndReadFile(), JpegStart, JpegEnd).Count);
         }
+
+        [Test]
+        public void ImageAlwaysLogsAfterItsCameraPoseAndPinhole([Values] bool publishCameraPoseFromPinhole)
+        {
+            var rig = Track(new GameObject("Rig")).transform;
+            rig.position = new Vector3(2f, 1f, -3f);
+            _images.transform.SetParent(rig, false);
+            _images.transform.localPosition = new Vector3(0f, 0.5f, 1f);
+
+            var rigTransform = rig.gameObject.AddComponent<RerunTransformPublisher>();
+            rigTransform.Manager = _recorder;
+            rigTransform.PublishRateHz = 0f;
+            EnableAutoPublishForImageTest(rigTransform);
+
+            if (!publishCameraPoseFromPinhole)
+            {
+                var cameraTransform = _images.gameObject.AddComponent<RerunTransformPublisher>();
+                cameraTransform.Manager = _recorder;
+                cameraTransform.PublishRateHz = 0f;
+                EnableAutoPublishForImageTest(cameraTransform);
+            }
+
+            var pinhole = _images.gameObject.AddComponent<RerunPinholeCameraPublisher>();
+            pinhole.Manager = _recorder;
+            pinhole.TargetCamera = _images.TargetCamera;
+            pinhole.Width = _images.Width;
+            pinhole.Height = _images.Height;
+            pinhole.PublishRateHz = 0f;
+            var pinholeSettings = new SerializedObject(pinhole);
+            pinholeSettings.FindProperty("_publishCameraPose").boolValue = publishCameraPoseFromPinhole;
+            pinholeSettings.ApplyModifiedPropertiesWithoutUndo();
+            EnableAutoPublishForImageTest(pinhole);
+
+            EnableAutoPublishForImageTest(_images);
+
+            _recorder.StartRecording();
+            // Simulate Unity calling RerunCameraImagePublisher.Update before the transform and pinhole publishers.
+            _images.PublishIfDue(isNeeded: false);
+            _recorder.StopRecording();
+            Assert.AreEqual(string.Empty, _recorder.LastError);
+
+            var rows = RerunRecordedRow.RowsIn(_recorder.ResolvedOutputPath);
+            var rigPose = rows.Single(row => row.Path == "world/Rig" && row.HasColumn("Transform3D:translation"));
+            var cameraPose = rows.Single(row => row.Path == "world/Rig/Camera" && row.HasColumn("Transform3D:translation"));
+            var pinholeRow = rows.Single(row => row.Path == "world/Rig/Camera" && row.HasColumn("Pinhole:image_from_camera"));
+            var imageRow = rows.Single(row => row.Path == "world/Rig/Camera" && row.HasColumn("EncodedImage:blob"));
+
+            Assert.Less(rigPose.Tick, cameraPose.Tick);
+            Assert.Less(cameraPose.Tick, pinholeRow.Tick);
+            Assert.Less(pinholeRow.Tick, imageRow.Tick);
+        }
+
+        private static void EnableAutoPublishForImageTest(RerunPublisherBase publisher)
+            => typeof(RerunPublisherBase)
+                .GetProperty("IsPublishing", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .SetValue(publisher, true);
     }
 }

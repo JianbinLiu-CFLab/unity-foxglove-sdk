@@ -118,6 +118,25 @@ public class EntityPathTests
     public void SlashesInNamesDoNotEndTheParent(string path, string parent)
         => Assert.Equal(parent, RerunEntityPath.ParentOf(path));
 
+    [Theory]
+    [InlineData("robot\\/", "arm", "robot\\//arm")]
+    [InlineData("robot\\///", "arm", "robot\\//arm")]
+    [InlineData("robot\\\\/", "arm", "robot\\\\/arm")]
+    [InlineData("\\/", "arm", "\\//arm")]
+    [InlineData("world/", "arm", "world/arm")]
+    [InlineData("world///", "arm", "world/arm")]
+    [InlineData("/", "arm", "/arm")]
+    public void ChildPreservesTrailingEscapedSlashes(string parent, string childName, string expected)
+    {
+        var combined = RerunEntityPath.Child(parent, childName);
+        Assert.Equal(expected, combined);
+        if (parent != "/")
+        {
+            var canonical = RerunEntityPath.Canonical(combined);
+            Assert.Equal(RerunEntityPath.Canonical(parent), RerunEntityPath.ParentOf(canonical));
+        }
+    }
+
     [Fact]
     public void Double_underscore_prefix_rewritten()
     {
