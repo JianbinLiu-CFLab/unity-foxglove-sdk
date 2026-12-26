@@ -137,13 +137,9 @@ namespace Unity.RerunSDK.Transport.Grpc
                 ? null
                 : expectedServerCertSha256.Trim();
 
-            _sendQueue = Channel.CreateBounded<EncodedRerunMessage>(
-                new BoundedChannelOptions(Math.Max(1, maxQueueMessages))
-                {
-                    FullMode = BoundedChannelFullMode.Wait,
-                    SingleWriter = false,
-                    SingleReader = true
-                });
+            // TryWrite applies the limits, because promised messages have to fit in any case.
+            _sendQueue = Channel.CreateUnbounded<EncodedRerunMessage>(
+                new UnboundedChannelOptions { SingleWriter = false, SingleReader = true });
         }
 
         /// <summary>
@@ -172,7 +168,8 @@ namespace Unity.RerunSDK.Transport.Grpc
 
         internal void RejectData() => Interlocked.Increment(ref _droppedCount);
 
-        internal bool TryWrite(EncodedRerunMessage message)
+        /// <param name="isPromised">This client said yes to the message before, so its limits do not apply.</param>
+        internal bool TryWrite(EncodedRerunMessage message, bool isPromised = false)
         {
             var liveMessage = message.WithoutRrdPayload();
             var bytes = liveMessage.EstimatedRetainedBytes;
@@ -196,8 +193,9 @@ namespace Unity.RerunSDK.Transport.Grpc
                     return true;
                 }
 
-                if (bytes > _maxSingleMessageBytes || bytes > _maxQueueBytes - _queuedDataBytes
-                    || !_sendQueue.Writer.TryWrite(liveMessage))
+                var hasRoom = isPromised || _queuedDataCount < _maxQueueMessages
+                    && bytes <= _maxSingleMessageBytes && bytes <= _maxQueueBytes - _queuedDataBytes;
+                if (!hasRoom || !_sendQueue.Writer.TryWrite(liveMessage))
                 {
                     RejectData();
                     return false;

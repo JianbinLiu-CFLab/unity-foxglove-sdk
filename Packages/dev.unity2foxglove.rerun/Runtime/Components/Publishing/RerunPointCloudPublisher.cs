@@ -182,7 +182,9 @@ namespace Unity.RerunSDK.Unity.Publishers
                 var accepted = RerunOutputs.None;
                 try
                 {
-                    accepted = EncodeAndWrite(row, entityPath, cloud, outputs);
+                    foreach (var (to, place) in cloud.Places)
+                        if ((to & outputs) != 0) accepted |= EncodeAndWrite(row, entityPath, cloud, place, to & outputs);
+                    _freeBuffers.Add(cloud);
                 }
                 finally
                 {
@@ -197,6 +199,8 @@ namespace Unity.RerunSDK.Unity.Publishers
             RerunManager manager, string entityPath, int count, out RerunRow row, out CloudBuffer cloud)
         {
             cloud = null;
+            // This may publish poses above. The points get their time afterwards, so that they are never older.
+            var places = manager.Poses.PlacesOf(entityPath);
             if (!manager.TryBeginRow(_rows, out row))
                 return false;
 
@@ -205,13 +209,13 @@ namespace Unity.RerunSDK.Unity.Publishers
                 if (!_freeBuffers.TryTake(out cloud))
                     cloud = new CloudBuffer();
                 cloud.Reserve(count);
-                cloud.Place = manager.Poses.PlaceOf(entityPath);
             }
             catch
             {
                 _rows.Cancel();
                 throw;
             }
+            cloud.Places = places;
             cloud.DefaultColor = _defaultColor;
             cloud.DefaultRadius = _defaultRadius;
             cloud.VoxelSize = _voxelSizeMeters;
@@ -219,13 +223,14 @@ namespace Unity.RerunSDK.Unity.Publishers
             return true;
         }
 
-        private RerunOutputs EncodeAndWrite(RerunRow row, string entityPath, CloudBuffer cloud, RerunOutputs outputs)
+        private RerunOutputs EncodeAndWrite(
+            RerunRow row, string entityPath, CloudBuffer cloud, Pose place, RerunOutputs outputs)
         {
             // Runs in the background, one cloud after another.
             for (var i = 0; i < cloud.Count; i++)
             {
                 var position = RerunCoordinateConverter.ToRerunPosition(
-                    RerunPublishedPoses.PointIn(cloud.Place, cloud.Positions[i]));
+                    RerunPublishedPoses.PointIn(place, cloud.Positions[i]));
                 var color = i < cloud.ColorCount ? cloud.Colors[i] : cloud.DefaultColor;
                 cloud.Points[i] = new RerunPoint3D(
                     new RerunVec3(position.x, position.y, position.z),
@@ -235,10 +240,8 @@ namespace Unity.RerunSDK.Unity.Publishers
             }
 
             var count = _reduction.Reduce(cloud.Points, cloud.Count, cloud.VoxelSize, cloud.MaxPoints);
-            var accepted = row.Session.WritePointBatch(
+            return row.Session.WritePointBatch(
                 entityPath, new ArraySegment<RerunPoint3D>(cloud.Points, 0, count), row.Timelines, outputs);
-            _freeBuffers.Add(cloud);
-            return accepted;
         }
 
         /// <summary>One captured cloud. The buffers are used again for later clouds.</summary>
@@ -248,7 +251,7 @@ namespace Unity.RerunSDK.Unity.Publishers
             internal Color32[] Colors = Array.Empty<Color32>();
             internal float[] Radii = Array.Empty<float>();
             internal RerunPoint3D[] Points = Array.Empty<RerunPoint3D>();
-            internal Pose Place;
+            internal (RerunOutputs To, Pose Place)[] Places;
             internal int Count;
             internal int ColorCount;
             internal int RadiusCount;
