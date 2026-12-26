@@ -395,6 +395,7 @@ namespace Demo
             var trees = new[]
                 {
                     "TerunAttribute.cs",
+                    "TerunDelivery.cs",
                     "TerunFlow.cs",
                     "TerunPolicy.cs",
                     Path.Combine("..", "..", "Utilities", "TerunUpdatePolicy.cs"),
