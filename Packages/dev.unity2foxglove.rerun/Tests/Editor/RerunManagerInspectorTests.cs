@@ -268,6 +268,82 @@ namespace Unity.RerunSDK.Editor.Tests
                 "Z:/missing/rerun.exe", RerunManagerEditor.OpenViewerAsync(request, default).GetAwaiter().GetResult());
         }
 
+        private void OpenRunningViewer(Action whileOpening = null)
+        {
+            using var mayAnswer = new System.Threading.ManualResetEventSlim();
+            RerunManagerEditor.OpenViewer(_inspected, new RerunViewerLauncher(probe: (endpoint, timeoutMs, pin) =>
+            {
+                mayAnswer.Wait();
+                return true;
+            }));
+            Assert.IsTrue(RerunManagerEditor.IsOpeningViewer);
+            whileOpening?.Invoke();
+            mayAnswer.Set();
+            Assert.IsTrue(System.Threading.SpinWait.SpinUntil(() => !RerunManagerEditor.IsOpeningViewer, 5000));
+        }
+
+        [Test]
+        public void ViewerAnswerBelongsToItsManagerAndSettings()
+        {
+            StatusWith(settings => settings.FindProperty("_autoLaunchViewer").boolValue = false);
+            OpenRunningViewer();
+            StringAssert.Contains("9876", RerunManagerEditor.ViewerAnswer(_inspected));
+
+            StatusWith(settings => settings.FindProperty("_recordingPrefix").stringValue = "other");
+            StringAssert.Contains("9876", RerunManagerEditor.ViewerAnswer(_inspected));
+            var other = new GameObject("Other").AddComponent<RerunManager>();
+            Assert.AreEqual(string.Empty, RerunManagerEditor.ViewerAnswer(other));
+            UnityEngine.Object.DestroyImmediate(other.gameObject);
+            StringAssert.Contains("9876", RerunManagerEditor.ViewerAnswer(_inspected));
+
+            StatusWith(settings => settings.FindProperty("_liveEndpoint").stringValue = "rerun+http://127.0.0.1:9911/proxy");
+            Assert.AreEqual(string.Empty, RerunManagerEditor.ViewerAnswer(_inspected));
+        }
+
+        [Test]
+        public void SettingsThatChangeWhileTheViewerOpensHideItsAnswer()
+        {
+            StatusWith(settings => settings.FindProperty("_autoLaunchViewer").boolValue = false);
+            OpenRunningViewer(() => StatusWith(settings =>
+                settings.FindProperty("_liveEndpoint").stringValue = "rerun+http://127.0.0.1:9911/proxy"));
+            Assert.AreEqual(string.Empty, RerunManagerEditor.ViewerAnswer(_inspected));
+        }
+
+        [Test]
+        public void RepairOfTheViewerPathHidesTheOldAnswer()
+        {
+            StatusWith(settings =>
+            {
+                SetMode(RerunOutputMode.FileAndLive);
+                settings.FindProperty("_autoLaunchViewer").boolValue = false;
+                settings.FindProperty("_viewerExecutablePath").stringValue = "Z:/missing/rerun.exe";
+            });
+            OpenRunningViewer();
+            Assert.IsNotEmpty(RerunManagerEditor.ViewerAnswer(_inspected));
+
+            var repair = RerunInspectorDiagnostics.CollectManagerDiagnostics(_settings, _inspected).Single(
+                message => message.RepairAction == RerunInspectorRepairAction.ClearViewerExecutablePath);
+            Assert.IsTrue(RerunInspectorDiagnostics.ApplyRepair(_settings, repair));
+            Assert.AreEqual(string.Empty, RerunManagerEditor.ViewerAnswer(_inspected));
+        }
+
+        [Test]
+        public void LiveOnlyRunsWithoutAnRrdRecording()
+        {
+            if (RerunGrpcHttpHandler.MissingReason(RerunGrpcEndpoint.Default, null) != null)
+                Assert.Ignore("Live output needs YetAnotherHttpHandler.");
+            StatusWith(settings =>
+            {
+                SetMode(RerunOutputMode.LiveOnly);
+                settings.FindProperty("_autoLaunchViewer").boolValue = false;
+                settings.FindProperty("_liveEndpoint").stringValue =
+                    $"rerun+http://127.0.0.1:{RerunGrpcViewerProbe.FindAvailableLoopbackPort(IPAddress.Loopback)}/proxy";
+            });
+            _inspected.StartRecording();
+            Assert.IsTrue(_inspected.IsRecording);
+            Assert.AreEqual("Off", RerunManagerStatus.From(_inspected, _settings).Recording);
+        }
+
         [Test]
         public void ViewerRequestUsesTheConfiguredPortWhenAutoLaunchIsOff()
         {

@@ -26,7 +26,7 @@ The Inspector starts with the state of the recording. The settings follow in sec
 
 | Item | Meaning |
 | --- | --- |
-| Recording | `Off`, `Recording`, `Stopped` or `Failed`. |
+| RRD Recording | State of the `.rrd` file: `Off`, `Recording`, `Stopped` or `Failed`. It is `Off` when `Output Mode` is `LiveOnly`. |
 | Live | `Off`, or the state of the connection, for example `Launching Viewer` or `Connected`. |
 | File | The current or last `.rrd` file. Point at it to see the full path. |
 | Error box | What went wrong and what to do about it. Shown only when there is a problem. |
