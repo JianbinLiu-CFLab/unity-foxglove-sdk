@@ -18,6 +18,7 @@ Generated `.rrd` recordings should stay outside the package, normally in the def
 
 | Sample | Demonstrates | Dependencies | Expected output | Choose it when |
 | --- | --- | --- | --- | --- |
+| Complete Scene | A ready-made scene: a moving robot with a camera, a laser scan and a point cloud. | Rerun CLI/Viewer. | `.rrd` file with poses, boxes, images, points, plots and logs. | You want to see recording and replay without setting up anything. |
 | Basic Rrd Recording | Minimal TextLog, Scalar, and Transform3D file recording. | Rerun CLI/Viewer. | `.rrd` file with `logs/unity`, `metrics/fps`, and `world/cube`. | You want the smallest file-output smoke test. |
 | Publisher Components | Inspector-driven TextLog, Scalar, and Transform3D publishers. | Rerun CLI/Viewer. | `.rrd` file with `logs/unity`, `metrics/fps`, and `world/cube`. | You want no-code scene instrumentation. |
 | Live Viewer | FileAndLive output to Rerun Viewer. | Rerun Viewer plus Cysharp `YetAnotherHttpHandler` for Unity HTTP/2 gRPC. | Live Viewer updates and an optional `.rrd` file. | You want live streaming behavior. |
@@ -26,7 +27,7 @@ Generated `.rrd` recordings should stay outside the package, normally in the def
 
 ## Suggested Reading Order
 
-1. Start with `01_Installation_and_Quick_Start.md` for a first file recording.
+1. Start with `01_Installation_and_Quick_Start.md`. It records and replays the sample Complete Scene.
 2. Read `02_Publisher_Components.md` if you prefer Inspector workflows.
 3. Read `03_Output_Modes_and_Live_Troubleshooting.md` before using live output.
 4. Use each sample README for exact setup and acceptance steps.

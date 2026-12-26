@@ -125,7 +125,7 @@ Expected streams:
 
 - `world/cube`
 - `world/cube_trajectory`
-- `camera/main`
+- `world/Main Camera`, or the path of the camera you use
 - `metrics/interactive/fps`
 - `metrics/interactive/trajectory_points`
 - `metrics/interactive/command_count`
@@ -135,7 +135,6 @@ Expected streams:
 Optional streams:
 
 - `world/points`
-- `world/Main Camera`, or the path of the camera you use
 - `world/laser_scan`
 - `world/laser_scan_outline`
 

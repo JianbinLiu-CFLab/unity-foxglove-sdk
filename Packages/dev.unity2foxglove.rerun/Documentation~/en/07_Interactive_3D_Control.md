@@ -1,6 +1,6 @@
 # Interactive 3D Control
 
-Phase 8 added a visible end-to-end demo for Unity2Rerun. Phase 10 polished it into the Rerun-first parity sample, and Phase 11 adds sensor-typed publishing:
+This sample shows how Unity scripts publish images and 3D data, and how a local web page controls Unity. It uses:
 
 - `LogEncodedImage` publishes JPEG/PNG bytes as Rerun `EncodedImage`.
 - `LogBox3D` / `LogBoxes3D` publishes Rerun `Boxes3D` using half-extents.
@@ -77,7 +77,7 @@ For point-cloud data, use `RerunPointCloudPublisher.PublishPoints(...)` or `SetF
 Use a manual Rerun Viewer grid layout:
 
 - 3D view: `world`
-- Image view: `camera/main`
+- Image view: `world/Main Camera`, or the path of your camera
 - Time series: `metrics/interactive/fps`
 - Time series: `metrics/interactive/command_count`
 - Time series: `metrics/interactive/trajectory_points`
@@ -91,5 +91,3 @@ Use Unity Profiler markers:
 
 - `RerunCameraImagePublisher.Capture`
 - `RerunInteractive3DPublisher.Spatial`
-
-Record average/peak frame time, GC allocation, and encoded payload size in the Phase 8 acceptance note.

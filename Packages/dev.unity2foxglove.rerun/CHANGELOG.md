@@ -34,14 +34,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - `RerunManager.LogClear(...)` removes an entity, or everything below it, from the Viewer.
 - `isStatic` on the `RerunManager` methods for poses, pinholes, boxes, line strips and points
   writes data that is valid at every time, for example a map.
+- Sample **Complete Scene**: a moving robot with a camera and range sensors, ready to record and
+  replay. The quick start of the manual uses it.
 - The Inspector of every publisher has the same order and shows the measured publish rate in
   Play Mode. It explains objects that are moved twice, objects that share an entity path, and
   images that do not fit their pinhole.
 - `SkippedFrames` and `SkippedClouds` count what a publisher left out because it could
   not encode fast enough.
 - Optional LZ4 compression for `.rrd` file Arrow payloads through `RerunManager.RecordingCompression`.
-- Phase 13 LZ4 smoke `.rrd` writer covering TextLog, Scalar, Transform3D, Points3D, and ViewCoordinates chunks.
-- Bundled minimal K4os LZ4 runtime DLLs and third-party notice coverage for RRD compression.
 
 ### Changed
 

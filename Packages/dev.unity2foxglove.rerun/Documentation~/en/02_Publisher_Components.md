@@ -111,7 +111,7 @@ Publishes Rerun `Pinhole` camera metadata, optionally with the camera pose on th
 
 | Field | Description |
 |-------|-------------|
-| Camera | Camera to describe. Empty = `Camera.main` |
+| Camera | Camera to describe. Filled in when you add the component to an object with a camera. Empty = `Camera.main` |
 | Entity Path | Empty = path of the camera object, for example `world/Main Camera` |
 | Width / Height | Resolution used by `Pinhole:resolution` |
 | Image Plane Distance | Frustum image-plane distance in the 3D view |
@@ -152,7 +152,7 @@ Publishes planar laser-scan ranges as `Points3D` and, optionally, a `LineStrips3
 | Field | Description |
 |-------|-------------|
 | Beam Count | Number of synthetic demo ranges when no external ranges are provided |
-| Angle Min / Max | Scan fan in degrees |
+| Angle Min / Max | Scan fan in degrees. 0 is the right side of the object (its X axis), 90 is its front (its Z axis). For a sensor that looks ahead, use 0 to 180 |
 | Range Min / Max | Valid range window |
 | Publish Points | Emit `world/laser_scan` `Points3D` |
 | Publish Line Strip | Emit `world/laser_scan_outline` `LineStrips3D` |

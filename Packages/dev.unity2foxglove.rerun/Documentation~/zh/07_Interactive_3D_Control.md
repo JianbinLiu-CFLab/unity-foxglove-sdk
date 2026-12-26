@@ -1,6 +1,6 @@
 # Interactive 3D Control
 
-Phase 8 增加一个可见的 Unity2Rerun 闭环 demo：
+这个示例演示脚本怎样发布图像和 3D 数据，以及本地网页怎样控制 Unity。用到：
 
 - `LogEncodedImage` 把 JPEG/PNG 字节发布为 Rerun `EncodedImage`。
 - `LogBox3D` / `LogBoxes3D` 用 half-extent 发布 Rerun `Boxes3D`。
@@ -13,7 +13,7 @@ Sidecar 只绑定 `127.0.0.1`。默认端口是 `18765`；如果端口被占用�
 
 保持 `RerunManager` 上的 `Run In Background` 开启。sidecar 命令先由后台 HTTP 线程接收，再在 Unity `Update` 中应用；浏览器或 Rerun Viewer 获得焦点时，Unity 也必须继续 tick。
 
-Phase 8 的 sidecar 是 Windows Editor sample 能力。它不修改 Rerun Viewer，也不开放远程控制。
+sidecar 是 Windows Editor 中的示例功能。它不修改 Rerun Viewer，也不开放远程控制。
 
 ## Image Publishing
 
@@ -47,5 +47,3 @@ trajectory 会保留最近的点，并作为一个 `LineStrips3D` entity 发布�
 
 - `RerunCameraImagePublisher.Capture`
 - `RerunInteractive3DPublisher.Spatial`
-
-在 Phase 8 acceptance note 中记录平均/峰值单帧耗时、GC alloc 和 encoded payload size。

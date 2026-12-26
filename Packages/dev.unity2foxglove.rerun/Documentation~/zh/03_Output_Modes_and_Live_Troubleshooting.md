@@ -65,7 +65,7 @@ rerun rrd stats path/to/file.rrd
 
 ### rerun rrd verify 失败
 
-**原因：** 文件可能未完整关闭、仍在写入，或来自 Phase 9 footer 支持之前的旧 SDK。
+**原因：** 文件可能未完整关闭、仍在写入，或由 `dev.unity2rerun.sdk` 0.2 及更早版本写出，那些版本不写 footer。
 
 **操作：** 先停止录制，再运行 `rerun rrd verify <file>`。旧 no-footer 文件可直接在 Rerun Viewer 中打开，或用当前 SDK 重新生成。
 
@@ -75,13 +75,13 @@ rerun rrd stats path/to/file.rrd
 
 **原因：** `link.xml` 缺少 assembly 引用，或 plugin 平台设置不兼容。
 
-**修复：** 确认 `Runtime/link.xml` 覆盖全部 11 个 assembly。见 IL2CPP 构建指南。
+**修复：** 确认 `Runtime/Plugins` 下的 DLL 都在，并且 `.meta` 文件没有改动。见 [IL2CPP 构建指南](05_IL2CPP构建指南.md)。
 
 ### Player 中 Protobuf / Arrow 缺少方法
 
 **原因：** IL2CPP stripping 移除了运行时需要的类型。
 
-**修复：** 确保消费项目根目录中存在 SDK 的 `link.xml`，或将其合并到项目级 `link.xml` 中。
+**修复：** 包内的 `Runtime/link.xml` 会保留这些类型，请确认该文件存在。如果缺少的是你自己工程里的类型，把它们写进 `Assets` 下的 `link.xml`。
 
 ### Player 中找不到 live HTTP/2 handler
 
