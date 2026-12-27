@@ -17,13 +17,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     {
         [Fact]
         public void UpdateUsesManagerSuppressionPolicyBeforeDrainingOrPublishing()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var method = TestSources.ExtractMethod(source, "protected virtual void Update()");
-
-            Assert.DoesNotContain("Runtime?.ReplayEnabled", method, StringComparison.Ordinal);
-        }
+            => new UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
 
         [Fact]
         public void DracoVirtualLidarAdmissionUsesManagerSuppressionPolicy()

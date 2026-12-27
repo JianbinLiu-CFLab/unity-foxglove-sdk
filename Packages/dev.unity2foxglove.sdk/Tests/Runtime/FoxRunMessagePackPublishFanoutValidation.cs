@@ -68,10 +68,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "185B-4: Manager keeps live and recording-only MessagePack channels schemaless");
 
             // 185B-5 migrated to ManagerMcapCodecAndBoundaryContractsTests.
-            var ros2Publish = Read("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/Ros2CustomPublishEmitter.cs");
-            Check(
-                !ros2Publish.Contains("msgpack", StringComparison.OrdinalIgnoreCase),
-                "185B-6: ROS2 native publish generation remains on typed ROS2 DTO/CDR contracts");
+            // 185B-6 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
 
             Console.WriteLine("FoxRun MessagePack publish/fanout: " + _passed + " checks passed.\n");
         }

@@ -77,9 +77,10 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
         [Category("R2fuExecutorRace")]
         public void DisposingNodesWhileCoreExecutorSpinsKeepsTheProcessAlive()
         {
+            var ownerThread = Environment.CurrentManagedThreadId;
             RunNodeChurn((core, node, i) =>
             {
-                node.Dispose();
+                DisposeWhenTheExecutorIsFree(node, ownerThread);
                 Assert.That(core.TryRemoveNode(node), Is.True, "Disposed node was not released at iteration " + i + ".");
             });
         }
@@ -142,6 +143,28 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
 
                 blockingNode.RemovePublisher(publisher);
                 core.RemoveNode(blockingNode);
+            }
+        }
+
+        /// <summary>
+        /// Dispose waits only a short time for the executor and can then be repeated, here for three seconds. Every other
+        /// failure is passed on at once: a failed native release, which has an inner exception and which the next Dispose
+        /// would hide, and a call from another thread than the owner's.
+        /// </summary>
+        private static void DisposeWhenTheExecutorIsFree(ROS2Node node, int ownerThread)
+        {
+            var clock = Stopwatch.StartNew();
+            while (true)
+            {
+                try
+                {
+                    node.Dispose();
+                    return;
+                }
+                catch (InvalidOperationException pending) when (pending.InnerException == null
+                    && Environment.CurrentManagedThreadId == ownerThread && clock.Elapsed < TimeSpan.FromSeconds(3))
+                {
+                }
             }
         }
 

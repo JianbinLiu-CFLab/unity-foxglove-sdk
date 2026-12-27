@@ -273,20 +273,13 @@ namespace Unity.FoxgloveSDK.Components
         [Fact]
         public void ProductionSourcesUseClosureGuards()
         {
-            var fullDemo = TestSources.Text("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs");
-            var importedFullDemo = TestSources.Text("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
-            var phase138 = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Samples~/Virtual LiDAR PointCloud2 Digital Twin/Phase138VirtualLidarPointCloud2Smoke.cs");
             var directCleanupSources = new[]
             {
                 TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityStringSmoke.cs"),
                 TestSources.Text("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/ROS2 For Unity External Adapter/Phase110Ros2ForUnityStringSmoke.cs")
             };
 
-            foreach (var source in new[] { fullDemo, importedFullDemo })
-            {
-                Assert.DoesNotContain("_wiringGeneration.Capture()", source, StringComparison.Ordinal);
-            }
-            Assert.DoesNotContain("TransformStamped", phase138, StringComparison.Ordinal);
+            new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
             foreach (var directCleanup in directCleanupSources)
             {
                 Assert.Contains("if (_directRos2Unity == null)", directCleanup, StringComparison.Ordinal);

@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 import shutil
@@ -43,8 +44,9 @@ def create_project(project: Path, package: str, live_transport: bool = False) ->
     shutil.copy2(source_settings / "ProjectVersion.txt", settings / "ProjectVersion.txt")
     write_project_settings(source_settings / "ProjectSettings.asset", settings / "ProjectSettings.asset")
     source = REPO_ROOT / "Packages" / package
+    declared = json.loads((source / "package.json").read_text(encoding="utf-8"))["dependencies"]
     manifest: dict[str, object] = {"dependencies": {
-        **STANDARD_UNITY_PACKAGES,
+        **{name: version for name, version in STANDARD_UNITY_PACKAGES.items() if name not in declared},
         **(LIVE_TRANSPORT_PACKAGES if live_transport else {}),
         package: "file:" + source.resolve().as_posix(),
     }}

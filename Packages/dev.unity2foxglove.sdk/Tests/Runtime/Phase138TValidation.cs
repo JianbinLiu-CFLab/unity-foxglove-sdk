@@ -121,20 +121,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraPublisherApiSurface()
         {
-            // 138T-3A..3I are covered by CameraPublisherVideoAndSensorContractTests.CameraPublisherNeutralSensorClockAndRawImageContracts.
-            var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            Check(!editor.Contains("Publish Raw Image DDS", StringComparison.Ordinal)
-                  && !editor.Contains("publishStandardRos2RawImage", StringComparison.Ordinal),
-                "138T-3I2: Camera Inspector exposes neutral Provider payload controls without DDS opt-ins");
-            Check(!editor.Contains("DrawRos2OutputsSection", StringComparison.Ordinal)
-                  && !editor.Contains("ROS2 Outputs", StringComparison.Ordinal)
-                  && !editor.Contains("Publish CameraInfo DDS", StringComparison.Ordinal),
-                "138T-3I3: Camera Inspector leaves ROS-specific controls to optional Provider packages");
-            Check(!editor.Contains("ROS2", StringComparison.Ordinal)
-                  && !editor.Contains("DDS", StringComparison.Ordinal),
-                "138T-3I4: Camera Inspector contains no ROS2 or DDS wording");
-
-            // 138T-3J..3L migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.CameraRawOutputAndTransformNativeBridgeContractsHold.
+            // 138T-3A..3L migrated to CameraPublisherVideoAndSensorContractTests, DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests, and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static void RawOnlyWiringDoesNotForceJpegOrCompressedDefaults()
@@ -145,31 +132,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void Ros2BridgeDiscoveryAndBinding()
         {
-            var asmdef = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
-            // 138T-6A, 138T-6B, 138T-6G and positive 138T-6H references migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.CameraRawOutputAndTransformNativeBridgeContractsHold.
-            Check(!asmdef.Contains("\"Unity.FoxgloveSDK.Runtime\"", StringComparison.Ordinal),
-                "138T-6H: R2FU native asmdef references valid SDK and active runtime asmdefs");
+            // 138T-6A..6H migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static void TransformNativeDdsBinding()
         {
-            var transformPublisher = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
-            // 138T-7A and 138T-7B migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.CameraRawOutputAndTransformNativeBridgeContractsHold.
-            Check(!transformPublisher.Contains("tf2_msgs", StringComparison.Ordinal)
-                  && !transformPublisher.Contains("ROS2.", StringComparison.Ordinal),
-                "138T-7E: Transform publisher remains free of generated ROS2 APIs");
+            // 138T-7A..7E migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and RuntimeSensorCameraAndReplayContractsTests.
         }
 
         private static void RegistryIncludesPhase138t()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("Ci(\"--phase138t\"", StringComparison.Ordinal),
-                "138T-8A: phase 138t is registered");
-            var phaseEntry = ExtractRegistryEntry(registry, "Ci(\"--phase138t\"");
-            Check(phaseEntry.Contains("includeInDefault: false", StringComparison.Ordinal),
-                "138T-8B: phase 138t is explicit CI-only");
-            Check(registry.Contains("Phase138TValidation.Validate", StringComparison.Ordinal),
-                "138T-8C: phase 138t points at the right validation entrypoint");
+            // 138T-8A..8C migrated to RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static string Read(string relativePath) => PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
@@ -180,15 +153,6 @@ namespace Unity.FoxgloveSDK.Tests
             if (string.IsNullOrEmpty(root))
                 throw new DirectoryNotFoundException("Could not find repository root for Phase138T validation.");
             return Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
-        }
-
-        private static string ExtractRegistryEntry(string registry, string startToken)
-        {
-            var start = registry.IndexOf(startToken, StringComparison.Ordinal);
-            if (start < 0)
-                return "";
-            var end = registry.IndexOf(");", start, StringComparison.Ordinal);
-            return end < start ? registry.Substring(start) : registry.Substring(start, end - start + 2);
         }
 
         private static string ReadCameraPublisherSources()

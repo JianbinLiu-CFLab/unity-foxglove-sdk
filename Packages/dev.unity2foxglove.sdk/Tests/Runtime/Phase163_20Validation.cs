@@ -52,39 +52,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimeSelectionManifestSourceShapeIsHardened()
         {
-            var selection = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
-
-            Check(!selection.Contains("\"file:../../Packages/\" + packageName", StringComparison.Ordinal),
-                "163-20C-3: R2FU runtime dependency paths avoid hardcoded file:../../Packages/ concatenation");
+            // 163-20C-3 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static void RuntimeSelectorInspectorDefersResolveHelpBox()
         {
-            var inspector = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs");
-            var switchMethod = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(inspector, "SwitchAndResolve", "UNITY_EDITOR");
-
-            Check(switchMethod.Length > 0 && !switchMethod.Contains("EditorGUILayout.HelpBox", StringComparison.Ordinal),
-                "163-20D-2: R2FU selector does not emit HelpBox controls inside the change handler");
+            // 163-20D-2 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static void RuntimePlayModeGuardDocumentsReloadResidualRisk()
         {
-            var guard = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs");
-
-            Check(!guard.Contains("\"ROS2.ROS2UnityComponent\"", StringComparison.Ordinal),
-                "163-20E-2: R2FU play-mode guard avoids hardcoded ROS2.ROS2UnityComponent literal");
+            // 163-20E-2 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static void RuntimePlayModeGuardUsesInfoForExpectedLifecycleNotifications()
         {
-            var guard = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs");
-            var lockNotification = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(guard, "LockReloadAssembliesForNativePlayMode", "UNITY_EDITOR");
-            var shutdownNotification = PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(guard, "RequestNativeRuntimeShutdownBeforeReload", "UNITY_EDITOR");
-
-            Check(lockNotification.Length > 0 && !lockNotification.Contains("Debug.LogWarning(", StringComparison.Ordinal),
-                "163-20E-3: expected native Play Mode reload-lock notification avoids warning logs");
-            Check(shutdownNotification.Length > 0 && !shutdownNotification.Contains("Debug.LogWarning(", StringComparison.Ordinal),
-                "163-20E-4: expected native shutdown-request notification avoids warning logs");
+            // 163-20E-3 and 163-20E-4 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static void RuntimePlayModeGuardDoesNotRelockAfterDomainReload()
@@ -101,11 +84,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-20", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_20Validation.Validate", StringComparison.Ordinal),
-                "163-20H-2: validation registry exposes --phase163-20");
+            // 163-20H-2 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)
