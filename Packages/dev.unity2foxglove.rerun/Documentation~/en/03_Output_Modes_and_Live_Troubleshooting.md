@@ -13,35 +13,30 @@
 1. Install `YetAnotherHttpHandler` (see Prerequisites).
 2. Set `Output Mode` to `File And Live`.
 3. Enable `Auto Launch Viewer` or start `rerun` manually.
-4. Enter Play Mode. `Live State` in the `RerunManager` Inspector changes to `Connected`.
+4. Enter Play Mode. `Live` in the Status Summary of the `RerunManager` Inspector changes to `Connected`. If it does not, the reason is shown there.
 
-Starting never waits for the file or the Viewer: both are opened in the background, and rows logged in the meantime are queued. Stopping waits until the file is complete, at most 3 seconds.
+Starting never waits for the file or the Viewer: both are opened in the background, and rows logged in the meantime are queued. Stopping waits until the file is complete, at most 3 seconds. With OpenGL and Metal it also waits until the graphics card has returned the last camera images, and that part has no limit. The file is still complete within the 3 seconds; images that come later are missing, and the Console says so.
+
+Small rows usually wait about 0.2 seconds, so that the file stores several rows of one entity together. This makes recordings of poses, scalars and logs much smaller. Live output does not wait. If Unity crashes, everything that was not on the disk yet is missing from the file. That can be more than these 0.2 seconds, for example when the disk is slow.
 
 ## The Local Viewer
 
 With `Auto Launch Viewer` on, the first start opens one Rerun Viewer on a free port of this computer. It stays open after recording stops, and the next start uses it again. Close its window when you no longer need it; the next start then opens a new one on the same port. Unity finds this Viewer only until Unity itself is closed: after a restart, the first start opens another one, and the old window stays open until you close it.
 
+**Open Rerun Viewer** in the `RerunManager` Inspector opens the same Viewer without recording, for example before entering Play Mode.
+
 - `Allow Attach To Existing Viewer`: first look for a Viewer that you started yourself at `Live Endpoint`. Without one, a Viewer is opened on the port of that endpoint. Turn it on if `Viewer Executable Path` is a script that ends while the Viewer keeps running: otherwise every start opens another Viewer.
 - `Auto Launch Viewer` off, or an endpoint on another computer: no program is started. The connection is tried again every `Reconnect Delay Ms` until the Viewer answers.
 - `Reconnect` off: the first failed or lost connection ends live output for this recording.
 
-## Transport Health
+## Diagnostics
 
-During Play Mode, `RerunManager` exposes a read-only Transport Health section in the Inspector:
+During Play Mode, the **Diagnostics** section of the `RerunManager` Inspector shows both outputs:
 
-- `Live State`
-- `Supported`
-- `Running`
-- `Queue Depth`
-- `Queued Bytes`
-- `Dropped`
-- `Write Timeouts`
-- `Reconnects`
-- `Sent StoreInfo`
-- `Sent Data`
-- `Last Error`
+- RRD File: `Queued Messages`, `Queued Bytes`, `Written`, `Dropped`, `Last Error`
+- Live Connection: `Live State`, `Queued Messages`, `Queued Bytes`, `Sent`, `Dropped`, `Reconnects`, `Write Timeouts`, `Last Error`
 
-The same data is available from `RerunManager.GetTransportStatsSnapshot()` (`WriteTimeoutCount` is tracked separately from pre-admission `DroppedCount` because timed-out writes have uncertain server delivery). These counters are diagnostic only; they do not change the file-first behavior of `FileAndLive`.
+The same data is available from `RerunManager.GetRecordingDiagnostics()` and `RerunManager.GetTransportStatsSnapshot()` (`WriteTimeoutCount` is tracked separately from pre-admission `DroppedCount` because timed-out writes have uncertain server delivery). These counters are diagnostic only; they do not change the file-first behavior of `FileAndLive`.
 
 ## Live Transport Security & Backpressure
 
@@ -76,9 +71,9 @@ rerun rrd stats path/to/file.rrd
 
 ### rerun rrd verify fails
 
-**Cause:** The file may be incomplete, still being written, or produced by an older SDK revision before Phase 9 footer support.
+**Cause:** The file may be incomplete or still being written.
 
-**Action:** Stop recording cleanly, then rerun `rerun rrd verify <file>`. For old no-footer files, open them directly in Rerun Viewer or regenerate them with the current SDK.
+**Action:** Stop recording cleanly, then rerun `rerun rrd verify <file>`. Rerun Viewer opens incomplete files too.
 
 ## Player (IL2CPP) Troubleshooting
 
@@ -86,13 +81,13 @@ rerun rrd stats path/to/file.rrd
 
 **Cause:** Missing assembly references in `link.xml` or incompatible plugin platform settings.
 
-**Fix:** Verify `Runtime/link.xml` covers all 11 assemblies. See IL2CPP Build Guide.
+**Fix:** Check that all DLLs in `Runtime/Plugins` are there and that their `.meta` files are unchanged. See [IL2CPP build guide](05_IL2CPP_Build_Guide.md).
 
 ### Protobuf / Arrow missing method in Player
 
 **Cause:** IL2CPP stripping removed reflection-dependent types.
 
-**Fix:** Ensure the SDK's `link.xml` is present in the consuming project's root or merged into the project-level `link.xml`.
+**Fix:** The package keeps these types with `Runtime/link.xml`. Check that the file is there. If types of your own project are missing, add them to a `link.xml` in your `Assets` folder.
 
 ### Live HTTP/2 handler not found in Player
 

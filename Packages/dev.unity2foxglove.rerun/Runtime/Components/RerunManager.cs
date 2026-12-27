@@ -17,8 +17,8 @@ namespace Unity.RerunSDK.Unity
     [AddComponentMenu("Rerun/Rerun Manager")]
     public partial class RerunManager : MonoBehaviour
     {
-        /// <summary>Polling interval for discovering generated log source components in active scenes.</summary>
-        private const float GeneratedLogDiscoveryIntervalSeconds = 1f;
+        /// <summary>How often the Manager looks for new scripts with [Terun].</summary>
+        private const float TerunDiscoveryIntervalSeconds = 1f;
 
         [SerializeField, Tooltip("Application name shown in Rerun Viewer.")]
         private string _applicationId = "unity_app";
@@ -32,11 +32,7 @@ namespace Unity.RerunSDK.Unity
         [SerializeField, Tooltip("Start of the .rrd file name. The UTC start time is added to every file.")]
         private string _recordingPrefix = RerunRecordingPath.DefaultPrefix;
 
-        // Only read from older scenes; its value moves to the folder and the prefix.
-        [SerializeField, HideInInspector]
-        private string _outputPath = "";
-
-        [SerializeField, Tooltip("Publish rate in Hz for publishers that follow the Manager. 0 or negative = every frame.")]
+        [SerializeField, Tooltip("Publish rate in Hz for publishers that follow the Manager and for [Terun] values without their own rate. 0 or negative = every frame.")]
         private float _defaultPublishRateHz = 10f;
 
         [SerializeField, Tooltip("Compression for .rrd file recording only. Live gRPC output remains uncompressed.")]
@@ -104,13 +100,14 @@ namespace Unity.RerunSDK.Unity
         private bool _fileProblemReported;
         private bool _fileDropReported;
         private bool _liveProblemReported;
+        private bool _timeProblemReported;
         private string _startError = "";
-        private readonly Dictionary<IRerunGeneratedLogSource, float[]> _generatedLogTimers = new();
-        private readonly List<IRerunGeneratedLogSource> _generatedLogSnapshot = new();
-        private readonly List<IRerunGeneratedLogSource> _generatedLogStale = new();
-        /// <summary>Shared registry populated by generated log sources as they become active.</summary>
-        private static readonly List<IRerunGeneratedLogSource> GeneratedLogSources = new();
-        private float _generatedLogDiscoveryTimer;
+        private readonly Dictionary<ITerunSource, float[]> _terunTimers = new();
+        private readonly List<ITerunSource> _terunSnapshot = new();
+        private readonly List<ITerunSource> _terunStale = new();
+        /// <summary>Active scripts with [Terun]. All Managers share this list.</summary>
+        private static readonly List<ITerunSource> TerunSources = new();
+        private float _terunDiscoveryTimer;
         private bool _warnedBoxes3DRotationLengthMismatch;
         private bool _warnedBoxes3DColorLengthMismatch;
         private bool _warnedPoints3DColorLengthMismatch;
@@ -120,7 +117,7 @@ namespace Unity.RerunSDK.Unity
         public bool IsRecording => RunningSession != null;
 
         /// <summary>The session that accepts data, or null. Read it once per call: rows may be logged from any thread.</summary>
-        private RerunOutputSession RunningSession
+        internal RerunOutputSession RunningSession
         {
             get
             {
@@ -128,6 +125,11 @@ namespace Unity.RerunSDK.Unity
                 return session != null && session.IsRunning ? session : null;
             }
         }
+
+        private RerunPublishedPoses _poses;
+
+        /// <summary>Where the Viewer shows the entities of this recording.</summary>
+        internal RerunPublishedPoses Poses => _poses ??= new RerunPublishedPoses(this);
 
         public RerunLiveState LiveState => GetTransportStatsSnapshot().LiveState;
 
@@ -151,7 +153,7 @@ namespace Unity.RerunSDK.Unity
             }
         }
 
-        /// <summary>Publish rate in Hz for publishers that follow the Manager.</summary>
+        /// <summary>Publish rate in Hz for publishers and [Terun] values that follow the Manager.</summary>
         public float DefaultPublishRateHz
         {
             get => _defaultPublishRateHz;

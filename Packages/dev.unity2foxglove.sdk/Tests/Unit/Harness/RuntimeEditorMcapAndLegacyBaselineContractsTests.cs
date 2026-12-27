@@ -66,12 +66,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2NativeOutputPolicy.cs");
             B3R2AssertNoSymbolOrLiteralContaining(outputPolicyRoots, "_ros2NativeEnabled", StringComparison.Ordinal);
 
+            var sdkSamplesBase = Path.Combine(
+                RoslynNegativeContractAssert.LocateRepositoryRoot(),
+                "Unity2Foxglove", "Assets", "Samples", "Unity2Foxglove SDK");
+            var sampleVersionDirs = Directory.GetDirectories(sdkSamplesBase)
+                .Where(d => Directory.Exists(Path.Combine(d, "Virtual LiDAR Maze Demo")))
+                .ToArray();
+            Assert.Single(sampleVersionDirs);
+            var importedDemoRoot = "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/"
+                + Path.GetFileName(sampleVersionDirs[0])
+                + "/Virtual LiDAR Maze Demo";
+
             var mazeCodePaths = new[]
             {
                 "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
                 "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
+                importedDemoRoot + "/Phase138MazeDemoBootstrap.cs",
+                importedDemoRoot + "/Editor/Phase138MazeDemoSceneBuilder.cs",
             };
             foreach (var path in mazeCodePaths)
             {
@@ -82,7 +93,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var builderPath in new[]
             {
                 "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
+                importedDemoRoot + "/Editor/Phase138MazeDemoSceneBuilder.cs",
             })
             {
                 var roots = B3R2ParseRequiredSourceSet(builderPath);

@@ -4,6 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <!-- Tests that wait occupy the thread pool, and the code under test needs threads of it too. -->
+    <ThreadPoolMinThreads>64</ThreadPoolMinThreads>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,6 +24,10 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="OfficialSample/official_recording.*" Exclude="OfficialSample/*.meta" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Compile non-UnityEngine SDK source files directly -->
   <ItemGroup>
     <Compile Include="../../../Runtime/Core/IRerunBackend.cs" Link="Core/IRerunBackend.cs" />
@@ -34,7 +40,17 @@
     <Compile Include="../../../Runtime/Core/RerunOutputSessionOptions.cs" Link="Core/RerunOutputSessionOptions.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputDiagnostics.cs" Link="Core/RerunOutputDiagnostics.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputSession.cs" Link="Core/RerunOutputSession.cs" />
+    <Compile Include="../../../Runtime/Core/RerunOutputSession.Rows.cs" Link="Core/RerunOutputSession.Rows.cs" />
+    <Compile Include="../../../Runtime/Core/RerunOutputSession.Reservations.cs" Link="Core/RerunOutputSession.Reservations.cs" />
+    <Compile Include="../../../Runtime/Core/RerunOutputSession.Worker.cs" Link="Core/RerunOutputSession.Worker.cs" />
+    <Compile Include="../../../Runtime/Core/RerunPose3D.cs" Link="Core/RerunPose3D.cs" />
+    <Compile Include="../../../Runtime/Core/RerunPoseCache.cs" Link="Core/RerunPoseCache.cs" />
+    <Compile Include="../../../Runtime/Core/RerunPoseCache.Temporal.cs" Link="Core/RerunPoseCache.Temporal.cs" />
     <Compile Include="../../../Runtime/Core/RerunPoint3DValue.cs" Link="Core/RerunPoint3DValue.cs" />
+    <Compile Include="../../../Runtime/Core/RerunBackgroundRows.cs" Link="Core/RerunBackgroundRows.cs" />
+    <Compile Include="../../../Runtime/Core/RerunRowMerger.cs" Link="Core/RerunRowMerger.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunRow.cs" Link="Encoding/RerunRow.cs" />
+    <Compile Include="../../../Runtime/Core/RerunPointReduction.cs" Link="Core/RerunPointReduction.cs" />
     <Compile Include="../../../Runtime/Core/RerunLiveState.cs" Link="Core/RerunLiveState.cs" />
     <Compile Include="../../../Runtime/Core/RerunOutputMode.cs" Link="Core/RerunOutputMode.cs" />
     <Compile Include="../../../Runtime/Core/RerunRecordingCompression.cs" Link="Core/RerunRecordingCompression.cs" />
@@ -52,11 +68,30 @@
     <Compile Include="../../../Runtime/Transport/Grpc/Protos/Generated/SdkComms.cs" Link="Grpc/SdkComms.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/Protos/Generated/SdkCommsGrpc.cs" Link="Grpc/SdkCommsGrpc.cs" />
     <Compile Include="../../../Runtime/Encoding/RerunArrowIpcEncoder.cs" Link="Encoding/RerunArrowIpcEncoder.cs" />
+    <Compile Include="../../../Runtime/Encoding/RerunArrowIpcEncoder.Columns.cs" Link="Encoding/RerunArrowIpcEncoder.Columns.cs" />
     <Compile Include="../../../Runtime/Encoding/ManagedRerunEncoder.cs" Link="Encoding/ManagedRerunEncoder.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdWriter.cs" Link="IO/RrdWriter.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdPayloadSpan.cs" Link="IO/RrdPayloadSpan.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdFooterBuilder.cs" Link="IO/RrdFooterBuilder.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdRerunBackend.cs" Link="IO/RrdRerunBackend.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdReadOptions.cs" Link="IO/RrdReadOptions.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdChunk.cs" Link="IO/RrdChunk.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdMessageReader.cs" Link="IO/RrdMessageReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdStreamingReader.cs" Link="IO/RrdStreamingReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/FlatBufferTable.cs" Link="IO/FlatBufferTable.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdArrowTable.cs" Link="IO/RrdArrowTable.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdFileIndex.cs" Link="IO/RrdFileIndex.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdIndexedReader.cs" Link="IO/RrdIndexedReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdChunkEntry.cs" Link="IO/RrdChunkEntry.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdDataLoader.cs" Link="IO/RrdDataLoader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdOverview.cs" Link="IO/RrdOverview.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdQuery.cs" Link="IO/RrdQuery.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdQueryValues.cs" Link="IO/RrdQueryValues.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdLatestSearch.cs" Link="IO/RrdLatestSearch.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Query/RrdRangeSearch.cs" Link="IO/RrdRangeSearch.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Replay/RrdReplayReader.cs" Link="IO/RrdReplayReader.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Replay/RrdReplayValues.cs" Link="IO/RrdReplayValues.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/Replay/RrdReplayPlayer.cs" Link="IO/RrdReplayPlayer.cs" />
     <Compile Include="../../../Runtime/Transport/RerunTransportStatsSnapshot.cs" Link="Transport/RerunTransportStatsSnapshot.cs" />
     <Compile Include="../../../Runtime/Transport/RerunViewerLauncher.cs" Link="Transport/RerunViewerLauncher.cs" />
     <Compile Include="../../../Runtime/Transport/Grpc/RerunGrpcEndpoint.cs" Link="Transport/RerunGrpcEndpoint.cs" />
@@ -70,8 +105,8 @@
     <Compile Include="../../../Runtime/Components/Publishing/RerunScalarSource.cs" Link="Components/Publishing/RerunScalarSource.cs" />
     <Compile Include="../../../Runtime/Components/Publishing/RerunScalarSourceEvaluator.cs" Link="Components/Publishing/RerunScalarSourceEvaluator.cs" />
     <Compile Include="../../../Runtime/Utilities/XxHash32.cs" Link="Utilities/XxHash32.cs" />
-    <Compile Include="../../../Editor/Shared/RerunSourceEmitter.cs" Link="Editor/RerunSourceEmitter.cs" />
-    <Compile Include="../../../Editor/SourceGenerators/src/RerunLogSourceGenerator.cs" Link="Editor/RerunLogSourceGenerator.cs" />
+    <Compile Include="../../../Editor/Shared/TerunSourceEmitter.cs" Link="Editor/TerunSourceEmitter.cs" />
+    <Compile Include="../../../Editor/SourceGenerators/src/TerunSourceGenerator.cs" Link="Editor/TerunSourceGenerator.cs" />
   </ItemGroup>
 
 </Project>
