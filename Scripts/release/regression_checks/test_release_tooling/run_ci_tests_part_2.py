@@ -133,6 +133,7 @@ class _RunCiTestsPart2:
             "optional-ros2-native",
             "optional-ros2-runtime-validation",
             "windows-parity",
+            "windows-xunit",
             "analyzer-freshness",
         ):
             self.assertIn(dependency, job_ids)

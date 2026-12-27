@@ -189,7 +189,7 @@ class WindowsRos2NativeTests(unittest.TestCase):
         healthy = dict.fromkeys((
             "LINUX_XUNIT_RESULT", "LINUX_RUNTIME_RESULT", "LINUX_PYTHON_RESULT",
             "LINUX_CONFORMANCE_RESULT", "ADAPTER_RESULT", "NATIVE_RESULT", "PUSH_EVIDENCE_RESULT",
-            "RUNTIME_VALIDATION_RESULT", "U2R2_RESULT", "WINDOWS_RESULT", "ANALYZER_RESULT",
+            "RUNTIME_VALIDATION_RESULT", "U2R2_RESULT", "WINDOWS_RESULT", "WINDOWS_XUNIT_RESULT", "ANALYZER_RESULT",
         ), "success") | {
             "PULL_REQUEST_DRAFT": "false",
             "WINDOWS_ROS2_NATIVE_REQUIRED": "true",

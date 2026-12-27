@@ -572,7 +572,7 @@ jobs:
           colcon test-result --verbose --test-result-base build/u2r2-native/build
 
   windows-parity:
-    name: "Windows: runtime, xUnit, panel, and package parity"
+    name: "Windows: runtime, panel, and package parity"
     runs-on: windows-latest
     steps:
       - name: Configure Git long paths for Windows parity
@@ -611,12 +611,6 @@ jobs:
         shell: pwsh
         run: python -B Scripts/release/run_ci.py --only mediafoundation-native-smoke
 
-      - name: Run Windows core xUnit tests
-        shell: pwsh
-        env:
-          ThreadPoolMinThreads: "8"
-        run: python -B Scripts/release/run_ci.py --only xunit
-
       - name: Run Windows FoxRun panel tests
         shell: pwsh
         run: python -B Scripts/release/run_ci.py --only foxrun-publish-panel
@@ -632,6 +626,37 @@ jobs:
       - name: Run Windows portable regression inventory lane
         shell: pwsh
         run: python -B Scripts/release/regression_inventory.py --run-lane windows-parity-regression-tooling
+
+  windows-xunit:
+    name: "Windows: core xUnit parity"
+    runs-on: windows-latest
+    steps:
+      - name: Configure Git long paths for Windows xUnit
+        shell: pwsh
+        run: |
+          $globalConfig = Join-Path $env:RUNNER_TEMP ("git-global-{0}.config" -f $env:GITHUB_RUN_ID)
+          "GIT_CONFIG_GLOBAL=$globalConfig" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $env:GIT_CONFIG_GLOBAL = $globalConfig
+          git config --global core.longpaths true
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0"
+
+      - name: Run Windows core xUnit tests
+        shell: pwsh
+        env:
+          ThreadPoolMinThreads: "8"
+        run: python -B Scripts/release/run_ci.py --only xunit
 
   analyzer-freshness:
     runs-on: windows-latest
@@ -698,6 +723,7 @@ jobs:
       - optional-ros2-runtime-validation
       - u2r2-native
       - windows-parity
+      - windows-xunit
       - analyzer-freshness
     runs-on: ubuntu-latest
     steps:
@@ -717,6 +743,7 @@ jobs:
           RUNTIME_VALIDATION_RESULT: ${{ needs['optional-ros2-runtime-validation'].result }}
           U2R2_RESULT: ${{ needs['u2r2-native'].result }}
           WINDOWS_RESULT: ${{ needs['windows-parity'].result }}
+          WINDOWS_XUNIT_RESULT: ${{ needs['windows-xunit'].result }}
           ANALYZER_RESULT: ${{ needs['analyzer-freshness'].result }}
         run: |
           set -eu
@@ -745,6 +772,7 @@ jobs:
             "optional-ros2-runtime-validation=$RUNTIME_VALIDATION_RESULT" \
             "u2r2-native=$U2R2_RESULT" \
             "windows-parity=$WINDOWS_RESULT" \
+            "windows-xunit=$WINDOWS_XUNIT_RESULT" \
             "analyzer-freshness=$ANALYZER_RESULT"; do
             name="${result%%=*}"
             value="${result#*=}"
