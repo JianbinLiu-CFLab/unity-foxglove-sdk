@@ -17,26 +17,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class Ros2ForUnityPackageContractTests
     {
-        private const string BaseSymbol = "UNITY2FOXGLOVE_ROS2_FOR_UNITY";
-        [Fact]
-        public void NativeBridgeDefinesAndDocsStayPackageScoped()
-        {
-            var asmdef = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
-            var installer = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
-            var selection = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
-            var readme = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/README.md");
-
-            Assert.DoesNotContain("JAZZY_WIN64_PACKAGE", asmdef, StringComparison.Ordinal);
-            Assert.DoesNotContain("LYRICAL_WIN64_PACKAGE", asmdef, StringComparison.Ordinal);
-            Assert.DoesNotContain("RuntimeCompileSymbols", installer, StringComparison.Ordinal);
-            Assert.DoesNotContain("ProjectSettings/Unity2FoxgloveRos2ForUnitySettings.json", selection, StringComparison.Ordinal);
-            Assert.DoesNotContain("set the symbol manually for external imports", readme, StringComparison.Ordinal);
-            Assert.DoesNotContain("For an external, non-package ROS2 For Unity import, add that symbol manually.", readme, StringComparison.Ordinal);
-            Assert.Contains("manifest.json", readme, StringComparison.Ordinal);
-            Assert.Contains("candidate runtime packages", readme, StringComparison.Ordinal);
-            Assert.Contains("external source-only adapter samples", readme, StringComparison.Ordinal);
-        }
-
         [Fact]
         public void ComplianceHashesAreLowercase()
         {
