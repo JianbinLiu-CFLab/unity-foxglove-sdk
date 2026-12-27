@@ -38,9 +38,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTrackedStrategyArtifacts()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("--phase138", StringComparison.Ordinal)
-                  && registry.Contains("--phase138b", StringComparison.Ordinal),
+            Check(PhaseValidationRegistry.Find(new[] { "--phase138" }) != null
+                  && PhaseValidationRegistry.Find(new[] { "--phase138b" }) != null,
                 "143A-1: tracked validation registry keeps downstream Jazzy gates explicit");
             Check(RepoFileExists("Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py"),
                 "143A-2: tracked Jazzy Windows build orchestrator is present");
@@ -61,10 +60,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCoreSdkStaysRosFree()
         {
-            var packageJson = ReadRepoText("Packages/dev.unity2foxglove.sdk/package.json");
-            Check(!packageJson.Contains("rclcpp", StringComparison.OrdinalIgnoreCase)
-                  && !packageJson.Contains("Ros2ForUnity", StringComparison.Ordinal),
-                "143E-1: core SDK package manifest remains free of R2FU/rclcpp dependencies");
+            // 143E-1 migrated to R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
 
             var productionRoots = new[]
             {

@@ -64,11 +64,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("--phase121", StringComparison.Ordinal)
-                  && registry.Contains("--phase121-conformance", StringComparison.Ordinal)
-                  && registry.Contains("Phase121Validation.Validate", StringComparison.Ordinal)
-                  && registry.Contains("Phase121Validation.ValidateConformance", StringComparison.Ordinal),
+            var entry = PhaseValidationRegistry.Find(new[] { "--phase121" });
+            var confEntry = PhaseValidationRegistry.Find(new[] { "--phase121-conformance" });
+            Check(entry != null
+                  && entry.Run?.Method.DeclaringType == typeof(Phase121Validation)
+                  && string.Equals(entry.Run.Method.Name, nameof(Validate), StringComparison.Ordinal)
+                  && confEntry != null
+                  && confEntry.Run?.Method.DeclaringType == typeof(Phase121Validation)
+                  && string.Equals(confEntry.Run.Method.Name, nameof(ValidateConformance), StringComparison.Ordinal),
                 "121-A1: PhaseValidationRegistry wires --phase121 and --phase121-conformance");
             // 121-A2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.McapConformanceConsoleAndWrapperContractsHold.
         }
@@ -80,10 +83,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyHarnessOverlay()
         {
-            var script = ReadRepoText("Scripts/mcap/conformance/run_phase121_conformance.py");
-            // 121-C1 and 121-C4 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.McapConformanceConsoleAndWrapperContractsHold.
-            Check(!script.Contains("third-party/mcap/regression_checks/conformance/scripts/run-tests/runners/index.ts", StringComparison.Ordinal),
-                "121-C3: wrapper does not require editing tracked upstream runner index in place");
+            // 121-C1, 121-C3, and 121-C4 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests and McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void VerifyReportContract()

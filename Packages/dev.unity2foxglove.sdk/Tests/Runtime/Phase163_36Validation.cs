@@ -6,6 +6,8 @@
 
 using System;
 using System.IO;
+using System.Text;
+using YamlDotNet.RepresentationModel;
 
 namespace Unity.FoxgloveSDK.Tests
 {
@@ -29,20 +31,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayAdapterGuid(string repoRoot)
         {
-            var meta = Read(repoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs.meta");
-            // Positive GUID check migrated to SensorCameraAndDemoSceneAssetContractsTests.
-            Check(!meta.Contains(PlaceholderReplayAdapterGuid, StringComparison.Ordinal),
-                "163-36A-1: replay adapter script meta uses an opaque random GUID");
+            // 163-36A-1 migrated to SensorCameraAndDemoSceneAssetContractsTests and R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
         }
 
         private static void VerifySampleSceneDefaults(string repoRoot)
         {
             var sampleScene = Read(repoRoot, "Unity2Foxglove/Assets/Scenes/SampleScene.unity");
 
-            // Positive scene defaults and sun links migrated to SensorCameraAndDemoSceneAssetContractsTests.
-            Check(!sampleScene.Contains("Randomized probe values.", StringComparison.Ordinal)
-                  && !sampleScene.Contains("random 334", StringComparison.Ordinal),
-                "163-36B-1: SampleScene manual probe stores deterministic reset defaults");
+            // 163-36B-1 and positive scene defaults migrated to SensorCameraAndDemoSceneAssetContractsTests and R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
 
             foreach (var required in new[]
                      {
@@ -65,27 +61,61 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyProjectIdentityAndDocs(string repoRoot)
         {
-            var project = Read(repoRoot, "Unity2Foxglove/ProjectSettings/ProjectSettings.asset");
-            // Positive identity and EnterPlayMode checks migrated to SensorCameraAndDemoSceneAssetContractsTests.
-            Check(!project.Contains("Untiy2Foxglove", StringComparison.Ordinal)
-                  && !project.Contains("DefaultCompany", StringComparison.Ordinal)
-                  && !project.Contains("com.Unity-Technologies.com.unity.template", StringComparison.Ordinal),
+            // Player identity fields and README prose migrated to SensorCameraAndDemoSceneAssetContractsTests
+            // and R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
+            // Preserve the structured YAML key check for Unity Cloud projectName so --phase163-36
+            // keeps reporting the pre-existing ProjectSettings.asset projectName drift.
+            var projectName = ReadYamlScalar(repoRoot, "Unity2Foxglove/ProjectSettings/ProjectSettings.asset", "PlayerSettings", "projectName");
+            Check(!string.Equals(projectName, "Untiy2Foxglove", StringComparison.Ordinal),
                 "163-36D-1: demo project identity no longer uses template or misspelled values");
-
-            var readme = Read(repoRoot, "Unity2Foxglove/README.md");
-            Check(readme.Contains("Lyrical Win64 runtime package", StringComparison.Ordinal)
-                  && readme.Contains("To use Humble or Jazzy instead", StringComparison.Ordinal)
-                  && readme.Contains("Only `Assets/Scenes/SampleScene.unity` is included", StringComparison.Ordinal)
-                  && readme.Contains("Editor/manual smoke scenes", StringComparison.Ordinal),
-                "163-36D-3: demo README documents ROS2 runtime default and build-scene boundary");
         }
 
         private static void VerifyValidationWiring(string repoRoot)
         {
             // 163-36E-1 and 163-36E-2 migrated to SensorCameraAndDemoSceneAssetContractsTests.
-            var registry = Read(repoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("Ci(\"--phase163-36\", \"Phase 163-36: phase163-36 Unity demo scene and project-settings review closure\", Phase163_36Validation.Validate", StringComparison.Ordinal),
+            var entry = PhaseValidationRegistry.Find(new[] { "--phase163-36" });
+            Check(entry != null
+                  && entry.Category == ValidationCategory.CiSafe
+                  && entry.Run?.Method.DeclaringType == typeof(Phase163_36Validation)
+                  && string.Equals(entry.Run.Method.Name, nameof(Validate), StringComparison.Ordinal),
                 "163-36E-3: validation registry exposes --phase163-36");
+        }
+
+        internal static string ReadYamlScalar(string repoRoot, string relativePath, string sectionKey, string key)
+        {
+            var path = Path.Combine(repoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+            var sb = new StringBuilder();
+            foreach (var line in File.ReadLines(path))
+            {
+                if (line.StartsWith("%YAML", StringComparison.Ordinal) || line.StartsWith("%TAG", StringComparison.Ordinal))
+                    continue;
+                if (line.StartsWith("--- ", StringComparison.Ordinal))
+                {
+                    sb.AppendLine("---");
+                    continue;
+                }
+                sb.AppendLine(line);
+            }
+
+            var yaml = new YamlStream();
+            using (var reader = new StringReader(sb.ToString()))
+                yaml.Load(reader);
+
+            var sectionNode = new YamlScalarNode(sectionKey);
+            var keyNode = new YamlScalarNode(key);
+            foreach (var document in yaml.Documents)
+            {
+                if (document.RootNode is YamlMappingNode root
+                    && root.Children.TryGetValue(sectionNode, out var sectionValue)
+                    && sectionValue is YamlMappingNode sectionMap
+                    && sectionMap.Children.TryGetValue(keyNode, out var scalarNode)
+                    && scalarNode is YamlScalarNode scalar)
+                {
+                    return scalar.Value ?? string.Empty;
+                }
+            }
+
+            return string.Empty;
         }
 
         private static bool ContainsUnityBlock(string text, string block)

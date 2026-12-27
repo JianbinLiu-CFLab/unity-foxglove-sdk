@@ -66,36 +66,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimeSelectionDiscoversCandidatePackages()
         {
-            var source = ReadRepoText(SelectionPath);
-
-            Check(!source.Contains("Uri.UnescapeDataString", StringComparison.Ordinal),
-                "146A-A2b: runtime selector preserves literal percent characters when deriving relative package paths");
-            Check(!source.Contains("KnownRuntimes", StringComparison.Ordinal)
-                  && !source.Contains("KnownRuntimeDescriptors", StringComparison.Ordinal),
-                "146A-A3: runtime selector no longer hardcodes known runtime descriptors");
-            Check(!source.Contains("JazzyWin64CompileSymbol", StringComparison.Ordinal)
-                  && !source.Contains("LyricalWin64CompileSymbol", StringComparison.Ordinal),
-                "146A-A4: runtime selector no longer carries per-distro compile gates");
+            // 146A-A2b, 146A-A3, and 146A-A4 migrated to R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
         }
 
         private static void RuntimeSelectionUsesManifestAsTruth()
         {
-            var source = ReadRepoText(SelectionPath);
-
-            Check(!source.Contains("Unity2FoxgloveRos2ForUnitySettings.json", StringComparison.Ordinal)
-                  && !source.Contains("SaveActiveRuntimePackage", StringComparison.Ordinal),
-                "146A-B3: selector no longer treats ProjectSettings JSON as source of truth");
-            Check(!source.Contains("EditorPrefs", StringComparison.Ordinal),
-                "146A-B5: runtime guard records per-Editor-session runtime state without persistent drift");
+            // 146A-B3 and 146A-B5 migrated to R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
         }
 
         private static void DefineInstallerUsesOnlyBaseRuntimeSymbol()
         {
-            var source = ReadRepoText(InstallerPath);
-
-            Check(!source.Contains("RuntimeCompileSymbols", StringComparison.Ordinal)
-                  && !source.Contains("SelectedRuntime.CompileSymbol", StringComparison.Ordinal),
-                "146A-C4: define installer does not synchronize per-runtime compile symbols");
+            // 146A-C4 migrated to R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
         }
 
         private static void ManagerInspectorHostsOptionalSelector()
@@ -107,7 +88,6 @@ namespace Unity.FoxgloveSDK.Tests
                 .ToArray();
             var r2fuEditorAsmdef =
                 ReadRepoText(R2fuEditorAsmdefPath);
-            var coreAsmdef = ReadRepoText(ManagerInspectorAsmdefPath);
             var dataTransportSource = ReadRepoText(ManagerDataTransportPath);
             var publishDataSource = ReadRepoText(ManagerPublishDataPath);
             var drawerRegistry = ReadRepoText(DrawerRegistryPath);
@@ -147,15 +127,7 @@ namespace Unity.FoxgloveSDK.Tests
                       providerDrawer,
                       "DrawActiveRuntimeSelector") == 0,
                 "146A-D2: the active-runtime-independent setup drawer is separate from native-only typesupport and subscription diagnostics");
-            Check(!coreAsmdef.Contains("Unity2Foxglove.Ros2ForUnity", StringComparison.Ordinal),
-                "146A-D2b: the core stays provider-neutral while the unconstrained R2FU Editor assembly directly hosts first-time runtime selection");
-            Check(!source.Contains("Type.GetType", StringComparison.Ordinal)
-                  && !source.Contains("GetMethod", StringComparison.Ordinal)
-                  && !source.Contains("TargetInvocationException", StringComparison.Ordinal),
-                "146A-D3: setup-drawer selector uses one contained compile-time call while preserving Unity IMGUI ExitGUI control flow");
-            Check(!source.Contains("InnerException.Message", StringComparison.Ordinal)
-                  && !source.Contains("exception.Message", StringComparison.Ordinal),
-                "146A-D3b: provider-owned selector integration exposes no raw reflected exception messages");
+            // 146A-D2b, 146A-D3, and 146A-D3b migrated to R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
             var ensureMethod = FindMethod(
                 publishDataSource,
                 "ShouldEnsureProvider");
@@ -297,10 +269,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimeSelectorUsesOneDropdown()
         {
-            var source = ReadRepoText(InspectorPath);
-
-            Check(!source.Contains("GUILayout.Button(\"Use", StringComparison.Ordinal),
-                "146A-E3: selector has no extra confirmation button and refuses unsafe Play Mode switching");
+            // 146A-E3 migrated to R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
         }
     }
 }
