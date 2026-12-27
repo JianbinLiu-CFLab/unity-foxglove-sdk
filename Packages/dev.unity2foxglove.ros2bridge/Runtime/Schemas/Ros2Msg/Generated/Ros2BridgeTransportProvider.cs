@@ -110,11 +110,14 @@ namespace Unity2Foxglove.Ros2Bridge
 
         internal FoxgloveManager Manager => _manager;
 
+        /// <summary>True while a connection can take <c>/clock</c>.</summary>
+        internal bool CanPublishClock => _activeSession?.CanPublishClock == true;
+
         /// <summary>Publishes a <c>/clock</c> message that is not sent once <paramref name="claim"/> is released.</summary>
         internal FoxRunTransportPublishResult PublishClock(
             in FoxRunTransportPublishRoute route,
-            Ros2BridgeClockClaim claim)
-            => _activeSession?.Publish(in route, claim)
+            ref Ros2BridgeClockClaim claim)
+            => _activeSession?.PublishClock(in route, ref claim)
                ?? FoxRunTransportPublishResult.Unavailable("ROS2 Bridge session has ended.");
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -196,26 +199,40 @@ namespace Unity2Foxglove.Ros2Bridge
 
             try
             {
-                var runtime = new Ros2BridgeRuntime(
-                    NormalizeHost(_host),
-                    Clamp(_port, 1, 65535),
-                    Math.Max(1, _queueCapacity),
-                    Math.Max(1, _reconnectIntervalMs),
-                    Math.Max(1, _sendTimeoutMs),
-                    sinkFactory: null,
-                    retirementOwner: FoxRunTransportRetirementOwner.Shared,
-                    providerId: Id,
-                    direction: FoxRunTransportDirection.Publish,
-                    generation: generation,
-                    joinTimeoutMs: Math.Max(
-                        1000,
-                        Math.Max(1, _sendTimeoutMs) + 250),
-                    requiresSubscription: true);
+                Ros2BridgeRuntime CreateRuntime(
+                    FoxRunTransportId id,
+                    Func<IRos2BridgeSink> sinkFactory,
+                    bool requiresSubscription)
+                    => new Ros2BridgeRuntime(
+                        NormalizeHost(_host),
+                        Clamp(_port, 1, 65535),
+                        Math.Max(1, _queueCapacity),
+                        Math.Max(1, _reconnectIntervalMs),
+                        Math.Max(1, _sendTimeoutMs),
+                        sinkFactory,
+                        retirementOwner: FoxRunTransportRetirementOwner.Shared,
+                        providerId: id,
+                        direction: FoxRunTransportDirection.Publish,
+                        generation: generation,
+                        joinTimeoutMs: Math.Max(
+                            1000,
+                            Math.Max(1, _sendTimeoutMs) + 250),
+                        enableDuplexSession: true,
+                        requiresSubscription: requiresSubscription);
+
+                var runtime = CreateRuntime(Id, sinkFactory: null, requiresSubscription: true);
                 runtime.Start(enabled: true, autoConnect: _autoConnect);
                 var captured = new Session(
                     this,
                     generation,
                     runtime,
+                    new Ros2BridgeClockConnection(
+                        runtime,
+                        transport => CreateRuntime(
+                            new FoxRunTransportId(ProviderId + ".clock"),
+                            () => transport,
+                            requiresSubscription: false),
+                        message => Debug.LogWarning("[Foxglove][ROS2 Bridge] " + message, this)),
                     Math.Max(1, _sendTimeoutMs));
                 session = captured;
                 _activeSession = captured;

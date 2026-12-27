@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+### Changed
+
+- The Clock Publisher of the ROS2 Bridge sends `/clock` on a connection of its own, so
+  large point clouds and images no longer hold it up. Build the sidecar again to get
+  the change. With an older sidecar, or while the separate connection cannot be
+  established, `/clock` uses the shared one and Unity logs one warning.
+
+### Fixed
+
+- The ROS2 Bridge no longer reports a lost connection as connected while it
+  connects again.
+
 ## 1.9.8 - 2026-12-27
 
 ### Added

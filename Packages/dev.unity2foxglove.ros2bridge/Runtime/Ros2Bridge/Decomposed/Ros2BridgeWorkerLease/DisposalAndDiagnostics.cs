@@ -277,14 +277,15 @@ namespace Unity2Foxglove.Ros2Bridge
         private static bool IsRecoverableRuntimeException(Exception exception)
             => Components.FoxRunExceptionPolicy.IsRecoverable(exception);
 
-        private static bool IsExplicitV2Incompatibility(
-            Exception exception)
-            => exception is Ros2BridgeV2IncompatibilityException
-               || exception is U2R2ProtocolException protocol
-               && string.Equals(
-                   protocol.ErrorCode,
-                   "unsupported_protocol",
-                   StringComparison.Ordinal);
+        private bool CanContinueWithV1(Exception exception)
+            => !_requiresSubscription
+               && !(_ownedSink is IRos2BridgeV2OnlyTransport)
+               && (exception is Ros2BridgeV2IncompatibilityException
+                   || exception is U2R2ProtocolException protocol
+                   && string.Equals(
+                       protocol.ErrorCode,
+                       "unsupported_protocol",
+                       StringComparison.Ordinal));
 
         private bool TryReserveSessionTransientUntilAvailable(
             long workerGeneration,
