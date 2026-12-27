@@ -566,26 +566,27 @@ namespace Unity.FoxgloveSDK.IO
             ThrowIfDisposed();
             return string.IsNullOrEmpty(name)
                 ? null
-                : FindMetadata(candidate => string.Equals(candidate, name, StringComparison.Ordinal));
+                : FindMetadata(candidate => string.Equals(candidate, name, StringComparison.Ordinal), _ => true);
         }
 
-        /// <summary>Reads the first metadata record whose name matches, with or without a metadata index.</summary>
-        internal McapMetadata FindMetadata(Func<string, bool> nameMatches)
+        /// <summary>Reads the first metadata record whose name and content match, with or without a metadata index.</summary>
+        internal McapMetadata FindMetadata(Func<string, bool> nameMatches, Func<McapMetadata, bool> contentMatches)
         {
             ThrowIfDisposed();
-            var matchingIndex = false;
+            var hasWrongIndex = false;
             foreach (var index in _summary.MetadataIndexes ?? Enumerable.Empty<McapMetadataIndex>())
             {
                 if (index == null || !nameMatches(index.Name))
                     continue;
 
-                matchingIndex = true;
                 var metadata = _reader.ReadMetadataAt(index.Offset);
-                if (metadata != null && nameMatches(metadata.Name))
+                if (metadata == null || !nameMatches(metadata.Name))
+                    hasWrongIndex = true;
+                else if (contentMatches(metadata))
                     return metadata;
             }
 
-            if (!matchingIndex && HasCompleteMetadataIndex())
+            if (!hasWrongIndex && HasCompleteMetadataIndex())
                 return null;
 
             if (!_metadataFallbackScanComplete)
@@ -594,10 +595,9 @@ namespace Unity.FoxgloveSDK.IO
                 _metadataFallbackScanComplete = true;
             }
 
-            foreach (var fallback in _metadataFallbackCache)
-                if (nameMatches(fallback.Key))
-                    return _reader.ReadMetadataAt(fallback.Value.Offset);
-            return null;
+            return _metadataFallbackCache.Where(fallback => nameMatches(fallback.Key))
+                .Select(fallback => _reader.ReadMetadataAt(fallback.Value.Offset))
+                .FirstOrDefault(metadata => metadata != null && contentMatches(metadata));
         }
 
         private bool HasCompleteMetadataIndex()

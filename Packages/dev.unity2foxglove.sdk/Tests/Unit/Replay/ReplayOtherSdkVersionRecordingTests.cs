@@ -18,7 +18,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
     {
         private const string OtherVersionRecord = "unity2foxglove.earlier.schema";
         private const string OtherVersionJson =
-            "{\"schemaMetadataVersion\":4,\"globalManifestHash\":\"earlier-hash\",\"earlierManifestHash\":\"x\",\"contracts\":[]}";
+            "{\"schemaMetadataVersion\":4,\"globalManifestHash\":\"earlier-hash\",\"manifestHash\":\"x\",\"contracts\":[]}";
+        private const string UnrelatedRecord = "unity2foxglove.myplugin.schema";
 
         [Theory]
         [InlineData(SchemaIdentityMode.Strict, true, false)]
@@ -69,6 +70,68 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                 });
         }
 
+        [Theory]
+        [InlineData("{\"schemaMetadataVersion\":1,\"globalManifestHash\":\"earlier-hash\",\"manifestHash\":\"x\",\"contracts\":[{\"topic\":\"/a\"}]}")]
+        [InlineData("{\"schemaMetadataVersion\":2,\"globalManifestHash\":\"earlier-hash\",\"manifestHash\":\"x\",\"contracts\":[{\"topic\":\"/a\",\"fields\":[]}]}")]
+        [InlineData("{\"schemaMetadataVersion\":3,\"globalManifestHash\":\"earlier-hash\",\"manifestHash\":\"x\",\"contracts\":[],\"sdkWireSchemaHash\":\"y\"}")]
+        public void SchemaRecordsOfAllEarlierFormatsAreRecognized(string json)
+        {
+            WithRecording(
+                recorder => recorder.WriteMetadata(OtherVersionRecord, json),
+                path =>
+                {
+                    using var engine = new McapReplayEngine();
+                    engine.Load(path);
+                    var guard = ReplaySchemaGuard.EvaluateWithMode(engine, SchemaIdentityMode.Strict);
+                    Assert.True(guard.IsBlocking);
+                    Assert.Equal("earlier-hash", guard.RecordedGlobalManifestHash);
+                });
+        }
+
+        [Theory]
+        [InlineData("{}")]
+        [InlineData("not json")]
+        [InlineData("{\"schemaMetadataVersion\":4,\"contracts\":[]}")]
+        [InlineData("{\"globalManifestHash\":\"hash\",\"manifestHash\":\"x\",\"contracts\":[]}")]
+        public void UnrelatedMetadataWithASimilarNameDoesNotAffectReplay(string value)
+        {
+            WithRecording(
+                recorder => recorder.WriteMetadata(UnrelatedRecord, value),
+                path =>
+                {
+                    foreach (var mode in new[] { SchemaIdentityMode.Strict, SchemaIdentityMode.Compatible, SchemaIdentityMode.Warn })
+                    {
+                        using var controller = new ReplayController(new ConsoleLogger(), null, null, new DefaultSchemaRegistry());
+                        controller.Enable(path, mode);
+                        Assert.True(controller.IsEnabled, controller.LastEnableFailureMessage);
+                        Assert.False(controller.LastEnableHadSchemaMismatch);
+                    }
+
+                    using var loader = new McapDataLoader(path);
+                    Assert.Contains(loader.Initialize().Problems, problem => problem.Code == "TerunSchemaMetadataMissing");
+                });
+        }
+
+        [Fact]
+        public void UnrelatedMetadataDoesNotHideASchemaRecordOfAnotherSdkVersion()
+        {
+            WithRecording(
+                recorder =>
+                {
+                    recorder.WriteMetadata(UnrelatedRecord, "{}");
+                    recorder.WriteMetadata(OtherVersionRecord, OtherVersionJson);
+                },
+                path =>
+                {
+                    using var engine = new McapReplayEngine();
+                    engine.Load(path);
+                    Assert.True(ReplaySchemaGuard.EvaluateWithMode(engine, SchemaIdentityMode.Strict).IsBlocking);
+
+                    using var loader = new McapDataLoader(path);
+                    Assert.Contains(loader.Initialize().Problems, problem => problem.Code == "TerunSchemaMetadataMismatch");
+                });
+        }
+
         [Fact]
         public void SchemaRecordOfAnotherSdkVersionIsFoundWithoutAMetadataIndex()
         {
@@ -80,9 +143,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                 {
                     writer.WriteMagic();
                     writer.WriteHeader("", "unity2foxglove");
+                    writer.WriteMetadata(UnrelatedRecord, new Dictionary<string, string> { ["key"] = "x" });
                     writer.WriteMetadata(OtherVersionRecord, new Dictionary<string, string> { ["value"] = OtherVersionJson });
                     writer.WriteDataEnd();
-                    var summary = new McapFileSummary { Statistics = new McapStatistics { MetadataCount = 1 } };
+                    var summary = new McapFileSummary { Statistics = new McapStatistics { MetadataCount = 2 } };
                     McapSummarySerializer.WriteSummaryAndFooter(writer, summary, true, true);
                     writer.WriteMagic();
                     writer.Flush();
@@ -91,6 +155,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                 using var engine = new McapReplayEngine();
                 engine.Load(path);
                 Assert.True(ReplaySchemaGuard.EvaluateWithMode(engine, SchemaIdentityMode.Strict).IsBlocking);
+
+                using var loader = new McapDataLoader(path);
+                Assert.Contains(loader.Initialize().Problems, problem => problem.Code == "TerunSchemaMetadataMismatch");
             }
             finally
             {

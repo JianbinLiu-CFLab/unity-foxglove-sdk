@@ -13,6 +13,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Newtonsoft.Json;
 using Unity.FoxgloveSDK.Core;
+using Unity.FoxgloveSDK.IO;
 
 namespace Unity.FoxgloveSDK.Components
 {
@@ -669,13 +670,19 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         /// <summary>
-        /// Whether a metadata record is the schema identity of an SDK version that this version cannot read.
-        /// Those versions name it "unity2foxglove.&lt;feature&gt;.schema".
+        /// Whether an SDK version that this version cannot read may have used a name for its schema identity.
+        /// Those versions name it "unity2foxglove.&lt;feature&gt;.schema", but other programs may use such a name too.
         /// </summary>
-        internal static bool IsSchemaRecordOfAnotherSdkVersion(string metadataName)
+        internal static bool IsSchemaRecordNameOfAnotherSdkVersion(string metadataName)
             => metadataName != null
                && metadataName.StartsWith("unity2foxglove.", StringComparison.Ordinal)
                && metadataName.EndsWith(".schema", StringComparison.Ordinal);
+
+        /// <summary>Whether a metadata record contains a schema identity, whatever its name is.</summary>
+        internal static bool ContainsSchemaIdentity(McapMetadata metadata)
+            => metadata.Metadata != null
+               && metadata.Metadata.TryGetValue("value", out var json)
+               && TryParseJson(json, out _, out _);
 
         /// <summary>Judges such a record like a schema change that cannot be explained.</summary>
         internal static TerunReplaySchemaGuardResult CreateOtherSdkVersionResult(
