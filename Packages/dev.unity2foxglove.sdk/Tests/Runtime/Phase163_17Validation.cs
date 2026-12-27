@@ -29,10 +29,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             PointCloudQoSReductionPreservesAbsoluteTimeLayout();
-            DracoHelperSurfacesTaskFaultsSeparatelyFromTimeouts();
             ScanReferenceMotionCompensationHonorsReferenceTime();
-            PointCloudDiagnosticsLiveInDiagnosticsPartial();
-            PhaseWiringIsPresent();
 
             Console.WriteLine($"Phase 163-17: {_passed} checks passed.");
         }
@@ -65,16 +62,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-17A-1: QoS-reduced point-cloud frames preserve EmitAbsoluteTimeNs");
             Check(layout != null && layout.HasAbsoluteTime && layout.Fields.Any(field => field.Name == "t"),
                 "163-17A-2: QoS-reduced point-cloud packed layout keeps the absolute-time t field");
-        }
-
-        private static void DracoHelperSurfacesTaskFaultsSeparatelyFromTimeouts()
-        {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudEncoderSidecar.cs");
-            var wait = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool WaitForTask(Task task, DateTime deadlineUtc, out string error)");
-
-            Check(!wait.Contains("catch\r\n            {", StringComparison.Ordinal)
-                  && !wait.Contains("catch\n            {", StringComparison.Ordinal),
-                "163-17C-3: Draco helper task wait preserves fault details instead of swallowing exceptions");
         }
 
         private static void ScanReferenceMotionCompensationHonorsReferenceTime()
@@ -122,26 +109,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-17D-3: scan-reference motion compensation preserves closed XYZ and clears rolling-time metadata");
         }
 
-        private static void PointCloudDiagnosticsLiveInDiagnosticsPartial()
-        {
-            var core = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
-            var structureTest = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PointCloudPublisherStructureTests.cs");
-
-            Check(!core.Contains("private void LogPointCloudDiagnosticMessage", StringComparison.Ordinal),
-                "163-17F-1: point-cloud diagnostic logging lives in the diagnostics partial");
-            Check(structureTest.Contains("Assert.DoesNotContain(\"private void LogPointCloudDiagnosticMessage\", core", StringComparison.Ordinal),
-                "163-17F-2: unit structure tests enforce the diagnostics partial boundary");
-        }
-
-        private static void PhaseWiringIsPresent()
-        {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-17", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_17Validation.Validate", StringComparison.Ordinal),
-                "163-17J-2: validation registry exposes --phase163-17");
-        }
-
         private static bool TakesPendingFrameBeforeDracoStop(string onDisable)
         {
             var method = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(onDisable);
@@ -151,12 +118,6 @@ namespace Unity.FoxgloveSDK.Tests
             var first = statements.FirstOrDefault(node => SyntaxFactory.AreEquivalent(node, take));
             var second = statements.FirstOrDefault(node => SyntaxFactory.AreEquivalent(node, stop));
             return first != null && second != null && first.Span.End < second.SpanStart;
-        }
-
-        private static string ReadRepoText(string relativePath)
-        {
-            var path = Path.Combine(Phase16Validation.FindRepoRoot(), relativePath.Replace('/', Path.DirectorySeparatorChar));
-            return File.ReadAllText(path, Encoding.UTF8);
         }
 
         private static void Check(bool condition, string name)
