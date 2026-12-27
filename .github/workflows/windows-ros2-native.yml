@@ -179,7 +179,7 @@ jobs:
 
       - name: Verify migrated Windows native behavior tests
         shell: pwsh
-        run: python -I -B Scripts/validation/source_text_inventory_behavior.py windows-ros2-native build/TestResults/WindowsRos2Native/unit-tests-windows-native.trx
+        run: python -I -B Scripts/validation/verify_required_behavior_runs.py windows-ros2-native build/TestResults/WindowsRos2Native/unit-tests-windows-native.trx
 
       - name: Upload Windows ROS2 Native test results
         if: always()
