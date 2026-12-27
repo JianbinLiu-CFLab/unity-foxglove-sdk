@@ -18,20 +18,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ServiceAndParameterFacadeLivesInFocusedPartial()
         {
-            const string managerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs";
             const string servicesPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Services.cs";
             const string servicesMetaPath = servicesPath + ".meta";
 
             Assert.True(File.Exists(PathOf(servicesPath)), servicesPath + " should exist.");
             Assert.True(File.Exists(PathOf(servicesMetaPath)), servicesMetaPath + " should exist.");
 
-            var manager = Text(managerPath);
             var meta = Text(servicesMetaPath);
-
-            Assert.DoesNotContain("public void RegisterParameter(", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("public bool UnregisterParameter(", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("public uint RegisterService(", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("public bool UnregisterService(", manager, StringComparison.Ordinal);
 
             Assert.True(HasValidUnityGuid(meta), servicesMetaPath + " should have a valid Unity GUID.");
             Assert.True(HasTopLevelYamlKey(meta, "MonoImporter:"), servicesMetaPath + " should use MonoImporter.");
@@ -40,26 +33,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ClientEventQueueLivesInFocusedPartial()
         {
-            const string managerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs";
             const string clientEventsPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs";
             const string clientEventsMetaPath = clientEventsPath + ".meta";
 
             Assert.True(File.Exists(PathOf(clientEventsPath)), clientEventsPath + " should exist.");
             Assert.True(File.Exists(PathOf(clientEventsMetaPath)), clientEventsMetaPath + " should exist.");
 
-            var manager = Text(managerPath);
-            var clientEvents = Text(clientEventsPath);
             var meta = Text(clientEventsMetaPath);
-
-            Assert.DoesNotContain("public uint ClientId;", clientEvents, StringComparison.Ordinal);
-            Assert.DoesNotContain("public bool IsMessage;", clientEvents, StringComparison.Ordinal);
-
-            Assert.DoesNotContain("private void EnqueueConnect(", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("private void EnqueueDisconnect(", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("private void EnqueueClientLifecycleEvent(", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("private void EnqueueClientMessageEvent(", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("private void DrainClientEventQueue(", manager, StringComparison.Ordinal);
-            Assert.DoesNotContain("internal readonly struct ClientEvent", manager, StringComparison.Ordinal);
 
             Assert.True(HasValidUnityGuid(meta), clientEventsMetaPath + " should have a valid Unity GUID.");
             Assert.True(HasTopLevelYamlKey(meta, "MonoImporter:"), clientEventsMetaPath + " should use MonoImporter.");

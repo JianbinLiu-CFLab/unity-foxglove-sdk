@@ -506,7 +506,6 @@ class VersionBumpTests(unittest.TestCase):
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138HValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138Validation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",

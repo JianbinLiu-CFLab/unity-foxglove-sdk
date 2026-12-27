@@ -83,14 +83,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyChineseTerunDocsDescribeCurrentPolicySurface()
         {
-            var doc = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md");
-
-            Check(!doc.Contains("RateHz =") && doc.Contains("省略 `Hz`")
-                && doc.Contains("Default Subscribe Rate Hz"),
-                "56C-1: Chinese Terun docs use the short Hz declaration and explain directional defaults");
-            Check(doc.Contains("Policy") && doc.Contains("Trigger") && doc.Contains("Tolerance")
-                && doc.Contains("OnlyIf") && doc.Contains("TERUN005"),
-                "56C-2: Chinese Terun docs cover current publish policy and TERUN005 behavior");
+            // 56C-1 and 56C-2 migrated to RuntimeEditorMcapAndLegacyBaselineContractsTests.
         }
 
         private static void VerifySourceGeneratorHasReleaseTracking()

@@ -33,13 +33,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void NullableNumericSinkJsonUsesNumberTokens()
         {
-            var golden = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs");
-
-            // Positive check in 163-23A-3 migrated to TerunDescriptorManifestAndServiceEditorContractsTests.
-            Check(!golden.Contains(
-                      "__AppendTerunJsonString(__json, __terunCapture_3_0 == null ? null : __terunCapture_3_0.ToString())",
-                      StringComparison.Ordinal),
-                "163-23A-3: Terun golden baseline avoids quoting nullable integers as JSON strings");
+            // Positive check in 163-23A-3 migrated to TerunDescriptorManifestAndServiceEditorContractsTests;
+            // negative check migrated to RuntimeEditorMcapAndLegacyBaselineContractsTests.
         }
 
         private static void ConditionDiagnosticsUseStableIds()
@@ -78,33 +73,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void AnalyzerReleaseTrackingPreservesHistory()
         {
-            var shipped = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
-            var unshipped = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
-
-            foreach (var id in new[] { "TERUN006", "TERUN014", "TERUN018" })
-            {
-                Check(shipped.Contains(id + " | Terun |", StringComparison.Ordinal),
-                    "163-23F-1: shipped analyzer release notes include " + id);
-                Check(!unshipped.Contains(id + " | Terun |", StringComparison.Ordinal),
-                    "163-23F-2: unshipped analyzer release notes no longer list shipped " + id);
-            }
-
-            Check(shipped.Contains("TERUN028 | Terun |", StringComparison.Ordinal)
-                  && unshipped.Contains("TERUN203 | Terun |", StringComparison.Ordinal)
-                  && unshipped.Contains(
-                      "TERUN028 | Terun | Error | Retired; renumbered as TERUN203 and permanently reserved.",
-                      StringComparison.Ordinal),
-                "163-23F-3: analyzer release tracking preserves the retired TERUN028 history and records its replacement");
+            // 163-23F-1..163-23F-3 migrated to RuntimeEditorMcapAndLegacyBaselineContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            // 163-23G-1 migrated to TerunDescriptorManifestAndServiceEditorContractsTests.
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("\"--phase163-23\"", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_23Validation.Validate", StringComparison.Ordinal)
-                  && PhaseValidationRegistry.DefaultValidations(false)
+            // 163-23G-1 migrated to TerunDescriptorManifestAndServiceEditorContractsTests;
+            // source-text wiring in 163-23G-2 migrated to RuntimeEditorMcapAndLegacyBaselineContractsTests.
+            Check(PhaseValidationRegistry.DefaultValidations(false)
                       .Any(item => item.Flag == "--phase163-23"),
                 "163-23G-2: validation registry executes --phase163-23 in the default lane");
         }

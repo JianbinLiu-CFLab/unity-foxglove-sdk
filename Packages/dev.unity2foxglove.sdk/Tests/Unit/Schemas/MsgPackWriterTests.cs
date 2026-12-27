@@ -120,12 +120,7 @@ namespace Unity.FoxgloveSDK.UnitTests
 
         [Fact]
         public void WriterUsesPooledUtf8StringEncodingPath()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs");
-            var writeString = TestSources.Slice(source, "public void WriteString", "public void WriteBinary");
-
-            Assert.DoesNotContain("Encoding.UTF8", writeString, StringComparison.Ordinal);
-        }
+            => new UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
 
         [Fact]
         public void WriterRejectsLoneHighSurrogateBeforeRetainingHeaderOrPayload()

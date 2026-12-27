@@ -146,16 +146,10 @@ namespace UnityEngine
         [Fact]
         public void SubscriptionBindingSelectionUsesTheV3CapabilityGate()
         {
-            var builderSource = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestBuilder.cs");
             var legacyV2 = TerunManifestBuilder.Build(
                 Array.Empty<TerunManifestMember>(),
                 manifestVersion: 2);
 
-            Assert.DoesNotContain(
-                "var subscriptionBindings = manifestVersion >= 2",
-                builderSource,
-                StringComparison.Ordinal);
             Assert.Empty(legacyV2.Sections.Subscriptions.Bindings);
             Assert.True(TerunManifestHasher.IsLowercaseSha256Hex(
                 legacyV2.Sections.Subscriptions.ManifestHash));

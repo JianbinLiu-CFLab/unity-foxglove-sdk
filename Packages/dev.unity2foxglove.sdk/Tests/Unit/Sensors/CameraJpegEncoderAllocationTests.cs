@@ -20,11 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     {
         [Fact]
         public void ManagedJpegEncoderUsesPooledFlipScratch()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/ManagedJpegEncoder.cs");
-
-            Assert.DoesNotContain("new byte[expectedBytes]", source, StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
 
         [Fact]
         public void VerticalFlipMatchesPreflippedInput()

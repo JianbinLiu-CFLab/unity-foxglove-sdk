@@ -121,36 +121,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase141b", StringComparison.Ordinal)
-                  && registry.Contains("TerunServiceDeclarativeRpcValidation.Validate", StringComparison.Ordinal),
-                "141B-34: validation registry wires --phase141b");
+            // 141B-34 migrated to RuntimeBridgeTerunServicesAndDocsContractsTests.
         }
 
         private static void VerifyPlayerFallbackGenerationPath()
         {
-            var serviceValidator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs");
-
-            Check(!serviceValidator.Contains("ownersByServiceName", StringComparison.Ordinal),
-                "141B-37b: build-time service fallback skips duplicate services without aborting all generation");
+            // 141B-37b migrated to RuntimeBridgeTerunServicesAndDocsContractsTests.
         }
 
         private static void VerifyFullDemoUsesDeclarativeService()
         {
-            var sampleDemo = ReadRepoText("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs");
-            var sceneDemo = ReadRepoText("Unity2Foxglove/Assets/Scripts/FullDemoVisualization/FoxgloveDemoSetup.cs");
-            var readme = ReadRepoText("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/README.md");
-
-            Check(!sampleDemo.Contains("_resetSvcId", StringComparison.Ordinal)
-                  && !sampleDemo.Contains("RegisterService(new Unity.FoxgloveSDK.Protocol.ServiceDescriptor", StringComparison.Ordinal),
-                "141B-40: Full Demo avoids duplicate manual reset service registration");
-            Check(!sceneDemo.Contains("_resetSvcId", StringComparison.Ordinal)
-                  && !sceneDemo.Contains("RegisterService(new Unity.FoxgloveSDK.Protocol.ServiceDescriptor", StringComparison.Ordinal),
-                "141B-41: Unity project Full Demo scene script uses declarative TerunService");
-            Check(readme.Contains("declarative `/cube/reset_pose`", StringComparison.Ordinal)
-                  || readme.Contains("Declarative `/cube/reset_pose`", StringComparison.Ordinal),
-                "141B-42: Full Demo README documents declarative reset service");
+            // 141B-40..42 migrated to RuntimeBridgeTerunServicesAndDocsContractsTests.
         }
 
         private static GeneratorDriverRunResult RunGenerator(string source)

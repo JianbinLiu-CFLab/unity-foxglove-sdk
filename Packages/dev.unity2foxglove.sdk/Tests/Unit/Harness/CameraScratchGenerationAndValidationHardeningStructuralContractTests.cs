@@ -463,15 +463,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToDictionary(m => m.Identifier.ValueText, m => m, StringComparer.Ordinal);
             var ownedArrayTest = allocMethods["PointCloud2BuilderUsesOwnedArrayWithoutPooledFrameData"];
             Assert.Contains(ownedArrayTest.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Assert.DoesNotContain"
-                    && i.ArgumentList.Arguments.Count >= 1
-                    && StringLiteralValue(i.ArgumentList.Arguments[0].Expression) == "stream.ToArray()");
+                i => (i.Expression.ToString() == "Assert.DoesNotContain"
+                        && i.ArgumentList.Arguments.Count >= 1
+                        && StringLiteralValue(i.ArgumentList.Arguments[0].Expression) == "stream.ToArray()")
+                    || (i.Expression is MemberAccessExpressionSyntax ma
+                        && ma.Name.Identifier.ValueText == "EnforcePointCloud2OwnedArrayContract"));
             Assert.Contains("PointCloud2BuilderPacksOnlyValidPointsIntoExactSizedData", allocMethods.Keys);
-            var dracoTest = allocMethods["DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength"];
-            Assert.Contains(dracoTest.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Assert.DoesNotContain"
-                    && i.ArgumentList.Arguments.Count >= 1
-                    && StringLiteralValue(i.ArgumentList.Arguments[0].Expression) == "new float[checked(pointCount * 3)]");
+            Assert.Contains("DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength", allocMethods.Keys);
+            var u2SensorsRoot = ParseTree(CoreRoot + "/Tests/Unit/Harness/UnitSensorsAndTerunNegativeContractsTests.cs");
+            var enforceDraco = FindMethod(u2SensorsRoot, "EnforceDracoEncoderPooledXyzContract");
+            Assert.Contains(enforceDraco.DescendantNodes().OfType<LiteralExpressionSyntax>(),
+                lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
+                    && lit.Token.ValueText == "checked(pointCount * 3)");
+            Assert.Contains(enforceDraco.DescendantNodes().OfType<LiteralExpressionSyntax>(),
+                lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
+                    && lit.Token.ValueText == "xyz.Length");
             var poolContractRoot = ParseTree(CoreRoot + "/Tests/Unit/Harness/PointCloudPoolAndPackingContractsTests.cs");
             var dracoContract = FindMethod(poolContractRoot, "DracoNativeEncoderAndMsgPackContractsHold");
             Assert.Contains(dracoContract.DescendantNodes().OfType<InvocationExpressionSyntax>(),

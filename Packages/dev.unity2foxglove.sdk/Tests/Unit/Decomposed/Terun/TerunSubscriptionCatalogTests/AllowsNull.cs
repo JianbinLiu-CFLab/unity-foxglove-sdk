@@ -40,13 +40,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void PublishPanelValidatesTheMaintainedCatalogFieldNames()
         {
-            var panel = TestSources.Text(
-                "Tools/foxglove-extensions/terun-publish-panel/src/index.ts");
-
-            // Positive catalog field checks are enforced via the shared AST/TS contract helper.
             UnitSourceCompositionAndBoundaryContractsTests.EnforceTerunPublishPanelCatalogFieldTypes();
-            Assert.DoesNotContain("contract.flowMode", panel, StringComparison.Ordinal);
-            Assert.DoesNotContain("contract.rateHz", panel, StringComparison.Ordinal);
+            UnitTerunGenerationAndEditorNegativeContractsTests.EnforcePublishPanelNoLegacyContractFields();
         }
 
         [Fact]
@@ -119,20 +114,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void ManagerCatalogReadsOneFrozenSnapshotWithEffectiveProviderGating()
         {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
-            var handler = TestSources.ExtractMethod(
-                source,
-                "private JToken HandleTerunSubscriptionCatalogRequest(JToken request)");
-
-            // Positive subscriptionPolicy snapshot checks are enforced via the shared AST contract helper.
             UnitSourceCompositionAndBoundaryContractsTests.EnforceTerunManagerSubscriptionCatalogSnapshot();
-            Assert.DoesNotContain(
-                "subscriptionPolicy.DefaultSubscribeRateHz",
-                handler,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain("subscriptionPolicy.DefaultSource", handler, StringComparison.Ordinal);
-            Assert.DoesNotContain("_defaultTerunSubscriptionSource", handler, StringComparison.Ordinal);
+            UnitTerunGenerationAndEditorNegativeContractsTests.EnforceManagerCatalogSnapshotNoLegacyPolicyReads();
         }
 
         private static TerunSchemaManifestInfo CreateManifest(bool isStream = false)

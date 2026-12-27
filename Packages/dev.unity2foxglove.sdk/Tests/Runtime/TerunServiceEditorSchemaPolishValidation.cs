@@ -121,25 +121,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 141E-14 migrated to TerunDescriptorManifestAndServiceEditorContractsTests.
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase141e", StringComparison.Ordinal)
-                  && registry.Contains("TerunServiceEditorSchemaPolishValidation.Validate", StringComparison.Ordinal),
-                "141E-15: validation registry wires --phase141e");
+            // 141E-14 migrated to TerunDescriptorManifestAndServiceEditorContractsTests; 141E-15 migrated to RuntimeBridgeTerunServicesAndDocsContractsTests.
         }
 
         private static void VerifyDocumentationPolish()
         {
-            var services = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/06_Parameters_and_Services.md");
-            var inspector = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md");
-
-            Check(services.Contains("Generated Service Schemas", StringComparison.Ordinal)
-                  && services.Contains("Copy Service List", StringComparison.Ordinal),
-                "141E-12: services documentation mentions generated schema previews and copy workflow");
-            Check(inspector.Contains("TerunServices", StringComparison.Ordinal)
-                  && inspector.Contains("Copy Service List", StringComparison.Ordinal),
-                "141E-13: Inspector reference documents the TerunServices section");
+            // 141E-12 and 141E-13 migrated to RuntimeBridgeTerunServicesAndDocsContractsTests.
         }
 
         private static GeneratorDriverRunResult RunGenerator(string source)

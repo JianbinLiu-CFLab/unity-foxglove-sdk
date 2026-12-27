@@ -29,6 +29,7 @@ PHASE = "197"
 OUTPUT = audit_lib.BUILD_ROOT / TOPIC
 PLAN = audit_lib.ROOT / "Plan" / "197_PHASE197_EVIDENCE_LED_LIFECYCLE_OWNERSHIP_PLAN.md"
 SCRIPT_REL = "Scripts/validation/plan_audit/lifecycle_ownership.py"
+OWNER_RENAMES_REL = "Scripts/validation/lifecycle_owner_renames.json"
 TEST_REL = "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxgloveManagerTeardownTests.cs"
 TEST_PROJECT_REL = "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj"
 TEARDOWN_REL = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManagerTeardownState.cs"
@@ -162,14 +163,13 @@ def _bound_lifecycle_refs(
 
 
 def _owner_base_paths(owner: str, base_revision: str) -> set[str] | None:
-    """Return canonical owner source paths tracked by the audit base."""
+    """Return owner paths of the audit base and the new paths that the base itself lists for owner files that are gone now."""
     try:
-        return set(
-            _git_output(["git", "ls-tree", "-r", "--name-only", base_revision, "--", OWNER_PATH_PREFIXES[owner]])
-            .splitlines()
-        )
+        tracked = set(_git_output(["git", "ls-tree", "-r", "--name-only", base_revision, "--", OWNER_PATH_PREFIXES[owner], OWNER_RENAMES_REL]).splitlines())
+        renames = json.loads(_git_output(["git", "show", f"{base_revision}:{OWNER_RENAMES_REL}"])) if OWNER_RENAMES_REL in tracked else {}
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return None
+    return tracked | {new for old, new in renames.items() if old in tracked and not (audit_lib.ROOT / old).is_file()}
 
 
 def _writer_refs(

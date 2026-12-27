@@ -4,7 +4,6 @@
 // Module: Tests/Unit
 // Purpose: Regression guard for non-zero TerunEncoding values in Unity Inspector popups.
 
-using System;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -13,14 +12,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void ManagerPopupMapsSerializedEnumValuesInsteadOfEnumNameIndices()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunEncodingEditorLabels.cs");
-            var draw = TestSources.ExtractMethod(
-                source,
-                "public static void DrawTerunEncoding");
-
-            Assert.DoesNotContain("enumValueIndex", draw, StringComparison.Ordinal);
-        }
+            => UnitSensorsAndTerunNegativeContractsTests
+                .EnforceTerunEncodingEditorLabelsContract();
     }
 }

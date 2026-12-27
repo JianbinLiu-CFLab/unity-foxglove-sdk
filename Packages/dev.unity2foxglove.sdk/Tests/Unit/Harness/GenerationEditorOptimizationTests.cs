@@ -17,22 +17,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class TerunSharedEmitterOptimizationTests
     {
         [Fact]
-        public void SharedEmitterHotPathsAvoidRedundantWork()
-        {
-            var validator = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
-            var model = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
-            var comparer = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
-            var reconciler = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGeneratedSourceReconciler.cs");
-
-            Assert.DoesNotContain("new[]", TestSources.ExtractMethod(validator, "private static bool IsUnityNativeContainerTypeName"), StringComparison.Ordinal);
-            Assert.DoesNotContain("NormalizeCSharpTypeName(ElementTypeName)", TestSources.ExtractMethod(model, "private string SelectCanonicalSourceType()"), StringComparison.Ordinal);
-            Assert.DoesNotContain(".Except(", comparer, StringComparison.Ordinal);
-            Assert.DoesNotContain(".Intersect(", comparer, StringComparison.Ordinal);
-            Assert.DoesNotContain("File.ReadAllText(path)", reconciler, StringComparison.Ordinal);
-            Assert.DoesNotContain("using System.Linq", reconciler, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void SharedEmitterOutputSemanticsArePreserved()
         {
             var model = new TerunGenerationModel(new[]

@@ -189,14 +189,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDiagnosticsInventory()
         {
-            // 141A-22 migrated to TerunDescriptorManifestAndServiceEditorContractsTests.
-            var shipped = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
-
-            foreach (var id in new[] { "TERUN015", "TERUN016", "TERUN017" })
-            {
-                Check(shipped.Contains(id, StringComparison.Ordinal),
-                    "141A-23: shipped analyzer docs include " + id);
-            }
+            // 141A-22 migrated to TerunDescriptorManifestAndServiceEditorContractsTests; 141A-23 migrated to RuntimeBridgeTerunServicesAndDocsContractsTests.
         }
 
         private static void VerifyInvalidConditionIdentifiersReportMissingMemberDiagnostic()
@@ -222,13 +215,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
 
         private static void VerifyDocsMentionConditions()
         {
-            var en = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md");
-            var zh = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md");
-
-            Check(en.Contains("`OnlyIf`", StringComparison.Ordinal),
-                "141A-25: English docs mention OnlyIf");
-            Check(zh.Contains("`OnlyIf`", StringComparison.Ordinal),
-                "141A-26: Chinese docs mention OnlyIf");
+            // 141A-25 and 141A-26 migrated to RuntimeBridgeTerunServicesAndDocsContractsTests.
         }
 
         private static void PublishIfAllowed(FoxgloveSession session, Type conditionInterface, object source, int topicIndex, uint channelId, ulong nowNs, ref int expectedFrames)

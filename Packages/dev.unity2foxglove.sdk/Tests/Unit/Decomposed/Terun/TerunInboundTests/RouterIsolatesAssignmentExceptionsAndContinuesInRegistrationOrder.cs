@@ -137,22 +137,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             Assert.Empty(diagnostic);
         }
 
-        [Fact]
-        public void RouterDispatchUsesRegistrationSnapshotWithoutPerMessageArrayCopy()
-        {
-            var source = TestSources.Text(
-                             "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInputRouter.cs")
-                         + Environment.NewLine
-                         + TestSources.Text(
-                             "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/TerunInputRouter/Dispatch.cs");
-            var dispatch = TestSources.Slice(
-                source,
-                "public TerunInputDispatchResult Dispatch",
-                "        private void AddSourceSnapshotEntry");
-
-            Assert.DoesNotContain(".ToArray()", dispatch, StringComparison.Ordinal);
-        }
-
         private sealed class RecordingInput : IFoxgloveInputSource
         {
             private readonly FoxgloveInputTopicInfo _topic;

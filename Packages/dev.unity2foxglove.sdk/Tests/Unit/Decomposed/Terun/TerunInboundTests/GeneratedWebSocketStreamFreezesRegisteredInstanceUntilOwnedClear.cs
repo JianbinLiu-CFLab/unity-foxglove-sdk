@@ -339,12 +339,8 @@ namespace Demo
         {
             new Unity.FoxgloveSDK.UnitTests.Harness.UnitTerunAndCodegenContractsTests()
                 .InputHubDispatchAuthorizationContractHolds();
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveInputHub.cs");
-            var dispatch = TestSources.ExtractMethod(
-                source,
-                "private void OnClientMessage(uint clientId, uint channelId, string topic, string encoding, byte[] payload)");
-            Assert.DoesNotContain("EnableTerunInbound", dispatch, StringComparison.Ordinal);
+            Unity.FoxgloveSDK.UnitTests.Harness.UnitTerunGenerationAndEditorNegativeContractsTests
+                .EnforceInputHubDispatchNoEnableTerunInbound();
         }
 
     }
