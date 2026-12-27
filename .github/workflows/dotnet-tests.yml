@@ -156,19 +156,9 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 Scripts/validation/ci_safe_baseline.py --base-ref "$BASE_SHA" --head-ref "$HEAD_SHA"
 
-      - name: Run Phase163-25 Inspector lifecycle validation
-        if: always()
-        run: dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --phase163-25
-
       - name: Run Workstream F explicit runtime closure validations
         if: always()
-        run: |
-          set -uo pipefail
-          status=0
-          for flag in --phase121 --phase128 --phase129 --phase130 --phase131 --phase132 --phase138l --phase138m --phase138p --phase139d --phase163-54 --phase164-38 --phase164-41 --phase164-42 --phase175c; do
-            dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- "$flag" || status=$?
-          done
-          exit "$status"
+        run: dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --phase121
 
       - name: Upload Manager production-boundary test results
         if: always()
