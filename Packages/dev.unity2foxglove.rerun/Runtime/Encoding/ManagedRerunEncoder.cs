@@ -8,8 +8,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.RerunSDK.Core;
 using static Unity.RerunSDK.IO.Rrd.RrdConstants;
+using RecordBatch = Apache.Arrow.RecordBatch;
 using RerunCommon = Rerun.Common.V1Alpha1;
 
 namespace Unity.RerunSDK.Encoding
@@ -21,6 +23,7 @@ namespace Unity.RerunSDK.Encoding
     {
         private readonly RerunRecordingCompression _recordingCompression;
         private readonly RerunPayloadTargets _payloadTargets;
+        private readonly bool _keepSmallRows;
 
         public ManagedRerunEncoder()
             : this(RerunRecordingCompression.None, RerunPayloadTargets.Both)
@@ -34,8 +37,10 @@ namespace Unity.RerunSDK.Encoding
 
         public ManagedRerunEncoder(
             RerunRecordingCompression recordingCompression,
-            RerunPayloadTargets payloadTargets)
+            RerunPayloadTargets payloadTargets,
+            bool keepSmallRows = false)
         {
+            _keepSmallRows = keepSmallRows && (payloadTargets & RerunPayloadTargets.Rrd) != 0;
             _recordingCompression = recordingCompression;
             _payloadTargets = payloadTargets == 0 ? RerunPayloadTargets.Both : payloadTargets;
         }
@@ -69,14 +74,10 @@ namespace Unity.RerunSDK.Encoding
             var rowId = RerunTuidGenerator.Next();
             var chunkId = RerunTuidGenerator.Next();
 
-            var arrowIpc = RerunArrowIpcEncoder.EncodeTextLogArrowIpc(
-                entityPath, text, level, rowId, chunkId, timelines, out var schema);
-            var manifestInfo = CreateManifestInfo(
-                recordingId, applicationId, entityPath, chunkId, isStatic: false,
-                arrowIpc, schema, timelines);
-
-            return EncodeArrowMessage(recordingId, applicationId, chunkId, arrowIpc,
-                isStatic: false, manifestInfo: manifestInfo);
+            var row = RerunArrowIpcEncoder.BuildTextLogRow(
+                entityPath, text, level, rowId, chunkId, timelines);
+            return EncodeRow(
+                recordingId, applicationId, entityPath, chunkId, row, timelines);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -89,14 +90,10 @@ namespace Unity.RerunSDK.Encoding
             var rowId = RerunTuidGenerator.Next();
             var chunkId = RerunTuidGenerator.Next();
 
-            var arrowIpc = RerunArrowIpcEncoder.EncodeScalarArrowIpc(
-                entityPath, value, rowId, chunkId, timelines, out var schema);
-            var manifestInfo = CreateManifestInfo(
-                recordingId, applicationId, entityPath, chunkId, isStatic: false,
-                arrowIpc, schema, timelines);
-
-            return EncodeArrowMessage(recordingId, applicationId, chunkId, arrowIpc,
-                isStatic: false, manifestInfo: manifestInfo);
+            var row = RerunArrowIpcEncoder.BuildScalarRow(
+                entityPath, value, rowId, chunkId, timelines);
+            return EncodeRow(
+                recordingId, applicationId, entityPath, chunkId, row, timelines);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -119,15 +116,11 @@ namespace Unity.RerunSDK.Encoding
             var rowId = RerunTuidGenerator.Next();
             var chunkId = RerunTuidGenerator.Next();
 
-            var arrowIpc = RerunArrowIpcEncoder.EncodeTransform3DArrowIpc(
+            var row = RerunArrowIpcEncoder.BuildTransform3DRow(
                 entityPath, tx, ty, tz, qx, qy, qz, qw,
-                rowId, chunkId, timelines, out var schema, parentFrame);
-            var manifestInfo = CreateManifestInfo(
-                recordingId, applicationId, entityPath, chunkId, isStatic: false,
-                arrowIpc, schema, timelines);
-
-            return EncodeArrowMessage(recordingId, applicationId, chunkId, arrowIpc,
-                isStatic: false, manifestInfo: manifestInfo);
+                rowId, chunkId, timelines, parentFrame);
+            return EncodeRow(
+                recordingId, applicationId, entityPath, chunkId, row, timelines);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -139,14 +132,10 @@ namespace Unity.RerunSDK.Encoding
             var rowId = RerunTuidGenerator.Next();
             var chunkId = RerunTuidGenerator.Next();
 
-            var arrowIpc = RerunArrowIpcEncoder.EncodeViewCoordinatesArrowIpc(
-                entityPath, x, y, z, rowId, chunkId, out var schema);
-            var manifestInfo = CreateManifestInfo(
-                recordingId, applicationId, entityPath, chunkId, isStatic: true,
-                arrowIpc, schema, Array.Empty<RerunTimelineEntry>());
-
-            return EncodeArrowMessage(recordingId, applicationId, chunkId, arrowIpc,
-                isStatic: true, manifestInfo: manifestInfo);
+            var row = RerunArrowIpcEncoder.BuildViewCoordinatesRow(
+                entityPath, x, y, z, rowId, chunkId);
+            return EncodeRow(
+                recordingId, applicationId, entityPath, chunkId, row, Array.Empty<RerunTimelineEntry>());
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -160,18 +149,13 @@ namespace Unity.RerunSDK.Encoding
             string recordingId, string applicationId,
             string entityPath, RerunPinhole pinhole, IReadOnlyList<RerunTimelineEntry> timelines)
         {
-            var isStatic = timelines.Count == 0;
             var rowId = RerunTuidGenerator.Next();
             var chunkId = RerunTuidGenerator.Next();
 
-            var arrowIpc = RerunArrowIpcEncoder.EncodePinholeArrowIpc(
-                entityPath, pinhole, rowId, chunkId, out var schema, timelines);
-            var manifestInfo = CreateManifestInfo(
-                recordingId, applicationId, entityPath, chunkId, isStatic,
-                arrowIpc, schema, timelines);
-
-            return EncodeArrowMessage(recordingId, applicationId, chunkId, arrowIpc,
-                isStatic, manifestInfo: manifestInfo);
+            var row = RerunArrowIpcEncoder.BuildPinholeRow(
+                entityPath, pinhole, rowId, chunkId, timelines);
+            return EncodeRow(
+                recordingId, applicationId, entityPath, chunkId, row, timelines);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -184,14 +168,10 @@ namespace Unity.RerunSDK.Encoding
             var rowId = RerunTuidGenerator.Next();
             var chunkId = RerunTuidGenerator.Next();
 
-            var arrowIpc = RerunArrowIpcEncoder.EncodeEncodedImageArrowIpc(
-                entityPath, encodedBytes, mediaType, rowId, chunkId, timelines, out var schema);
-            var manifestInfo = CreateManifestInfo(
-                recordingId, applicationId, entityPath, chunkId, isStatic: false,
-                arrowIpc, schema, timelines);
-
-            return EncodeArrowMessage(recordingId, applicationId, chunkId, arrowIpc,
-                isStatic: false, manifestInfo: manifestInfo);
+            var row = RerunArrowIpcEncoder.BuildEncodedImageRow(
+                entityPath, encodedBytes, mediaType, rowId, chunkId, timelines);
+            return EncodeRow(
+                recordingId, applicationId, entityPath, chunkId, row, timelines);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -204,14 +184,10 @@ namespace Unity.RerunSDK.Encoding
             var rowId = RerunTuidGenerator.Next();
             var chunkId = RerunTuidGenerator.Next();
 
-            var arrowIpc = RerunArrowIpcEncoder.EncodeBoxes3DArrowIpc(
-                entityPath, boxes, rowId, chunkId, timelines, out var schema);
-            var manifestInfo = CreateManifestInfo(
-                recordingId, applicationId, entityPath, chunkId, isStatic: false,
-                arrowIpc, schema, timelines);
-
-            return EncodeArrowMessage(recordingId, applicationId, chunkId, arrowIpc,
-                isStatic: false, manifestInfo: manifestInfo);
+            var row = RerunArrowIpcEncoder.BuildBoxes3DRow(
+                entityPath, boxes, rowId, chunkId, timelines);
+            return EncodeRow(
+                recordingId, applicationId, entityPath, chunkId, row, timelines);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -224,14 +200,10 @@ namespace Unity.RerunSDK.Encoding
             var rowId = RerunTuidGenerator.Next();
             var chunkId = RerunTuidGenerator.Next();
 
-            var arrowIpc = RerunArrowIpcEncoder.EncodeLineStrips3DArrowIpc(
-                entityPath, strips, rowId, chunkId, timelines, out var schema);
-            var manifestInfo = CreateManifestInfo(
-                recordingId, applicationId, entityPath, chunkId, isStatic: false,
-                arrowIpc, schema, timelines);
-
-            return EncodeArrowMessage(recordingId, applicationId, chunkId, arrowIpc,
-                isStatic: false, manifestInfo: manifestInfo);
+            var row = RerunArrowIpcEncoder.BuildLineStrips3DRow(
+                entityPath, strips, rowId, chunkId, timelines);
+            return EncodeRow(
+                recordingId, applicationId, entityPath, chunkId, row, timelines);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -244,23 +216,72 @@ namespace Unity.RerunSDK.Encoding
             var rowId = RerunTuidGenerator.Next();
             var chunkId = RerunTuidGenerator.Next();
 
-            var arrowIpc = RerunArrowIpcEncoder.EncodePoints3DArrowIpc(
-                entityPath, points, rowId, chunkId, timelines, out var schema);
-            var manifestInfo = CreateManifestInfo(
-                recordingId, applicationId, entityPath, chunkId, isStatic: false,
-                arrowIpc, schema, timelines);
+            var row = RerunArrowIpcEncoder.BuildPoints3DRow(
+                entityPath, points, rowId, chunkId, timelines);
+            return EncodeRow(
+                recordingId, applicationId, entityPath, chunkId, row, timelines);
+        }
 
-            return EncodeArrowMessage(recordingId, applicationId, chunkId, arrowIpc,
-                isStatic: false, manifestInfo: manifestInfo);
+        internal EncodedRerunMessage EncodeClearMessage(
+            string recordingId, string applicationId,
+            string entityPath, bool recursive, IReadOnlyList<RerunTimelineEntry> timelines)
+        {
+            var chunkId = RerunTuidGenerator.Next();
+            var row = RerunArrowIpcEncoder.BuildClearRow(
+                entityPath, recursive, RerunTuidGenerator.Next(), chunkId, timelines);
+            return EncodeRow(
+                recordingId, applicationId, entityPath, chunkId, row, timelines);
+        }
+
+        /// <summary>A row without timelines is static: it belongs to no time and hides rows that have one.</summary>
+        private EncodedRerunMessage EncodeRow(
+            string recordingId, string applicationId, string entityPath, RerunTuid chunkId,
+            RecordBatch columns, IReadOnlyList<RerunTimelineEntry> timelines)
+        {
+            var row = new RerunRow(recordingId, applicationId, entityPath, chunkId, columns, timelines);
+            if (!_keepSmallRows || timelines.Count == 0 || row.Bytes > RerunRow.MaximumBytes)
+                return EncodeChunk(new[] { row }, chunkId, columns, _payloadTargets);
+
+            var live = (_payloadTargets & RerunPayloadTargets.Grpc) != 0
+                ? EncodeChunk(new[] { row }, chunkId, columns, RerunPayloadTargets.Grpc).GrpcLogMsgBytes
+                : Array.Empty<byte>();
+            return new EncodedRerunMessage(MsgKindArrowMsg, Array.Empty<byte>(), live,
+                isStoreInfo: false, isStatic: false, row: row);
+        }
+
+        /// <summary>Encodes rows with the same entity, columns and timelines as one chunk of a file.</summary>
+        internal EncodedRerunMessage EncodeRows(IReadOnlyList<RerunRow> rows)
+        {
+            if (rows.Count == 1)
+                return EncodeChunk(rows, rows[0].ChunkId, rows[0].Columns, RerunPayloadTargets.Rrd);
+
+            // The Viewer skips a chunk whose ID it already has. The live output sent the rows with their own IDs.
+            var chunkId = RerunTuidGenerator.Next();
+            using var columns = RerunArrowIpcEncoder.Merge(rows, chunkId);
+            return EncodeChunk(rows, chunkId, columns, RerunPayloadTargets.Rrd);
+        }
+
+        private EncodedRerunMessage EncodeChunk(
+            IReadOnlyList<RerunRow> rows, RerunTuid chunkId, RecordBatch columns, RerunPayloadTargets targets)
+        {
+            var first = rows[0];
+            var isStatic = first.Timelines.Count == 0;
+            var arrowIpc = RerunArrowIpcEncoder.Serialize(columns);
+            var manifestInfo = (targets & RerunPayloadTargets.Rrd) == 0 ? null : RrdManifestChunkInfo.FromSchema(
+                first.RecordingId, first.ApplicationId, first.EntityPath, chunkId, isStatic,
+                rowCount: (ulong)rows.Count, uncompressedSize: (ulong)arrowIpc.Length, columns.Schema,
+                rows.SelectMany(row => row.Timelines));
+            return EncodeArrowMessage(
+                first.RecordingId, first.ApplicationId, chunkId, arrowIpc, isStatic, manifestInfo, targets);
         }
 
         private EncodedRerunMessage EncodeArrowMessage(
             string recordingId, string applicationId,
             RerunTuid chunkId, byte[] arrowIpc, bool isStatic,
-            RrdManifestChunkInfo manifestInfo)
+            RrdManifestChunkInfo manifestInfo, RerunPayloadTargets targets)
         {
-            var includeRrd = (_payloadTargets & RerunPayloadTargets.Rrd) != 0;
-            var includeGrpc = (_payloadTargets & RerunPayloadTargets.Grpc) != 0;
+            var includeRrd = (targets & RerunPayloadTargets.Rrd) != 0;
+            var includeGrpc = (targets & RerunPayloadTargets.Grpc) != 0;
 
             byte[] rrdPayload;
             RrdManifestChunkInfo effectiveManifest;
@@ -300,27 +321,6 @@ namespace Unity.RerunSDK.Encoding
 
             return new EncodedRerunMessage(MsgKindArrowMsg, rrdPayload, grpcPayload,
                 isStoreInfo: false, isStatic: isStatic, manifestChunkInfo: effectiveManifest);
-        }
-
-        private RrdManifestChunkInfo CreateManifestInfo(
-            string recordingId, string applicationId,
-            string entityPath, RerunTuid chunkId, bool isStatic,
-            byte[] arrowIpc, Apache.Arrow.Schema schema,
-            IReadOnlyList<RerunTimelineEntry> timelines)
-        {
-            if ((_payloadTargets & RerunPayloadTargets.Rrd) == 0)
-                return null;
-
-            return RrdManifestChunkInfo.FromSchema(
-                recordingId,
-                applicationId,
-                entityPath,
-                chunkId,
-                isStatic,
-                rowCount: 1,
-                uncompressedSize: (ulong)arrowIpc.Length,
-                schema,
-                timelines);
         }
     }
 }

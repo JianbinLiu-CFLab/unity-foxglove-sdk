@@ -9,6 +9,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
 using Apache.Arrow;
 using Apache.Arrow.Arrays;
 using Apache.Arrow.Ipc;
@@ -18,7 +20,7 @@ using Unity.RerunSDK.Core;
 namespace Unity.RerunSDK.Encoding
 {
     /// Produces Arrow IPC stream bytes for Rerun archetype chunks.
-    internal static class RerunArrowIpcEncoder
+    internal static partial class RerunArrowIpcEncoder
     {
         /// <summary>Unity2Rerun currently writes each encoded component batch as a single Rerun row.</summary>
         private const int RowCount = 1;
@@ -30,16 +32,15 @@ namespace Unity.RerunSDK.Encoding
             RerunTuid rowId, RerunTuid chunkId,
             IReadOnlyList<RerunTimelineEntry> timelines)
         {
-            return EncodeTextLogArrowIpc(entityPath, text, level, rowId, chunkId, timelines, out _);
+            return Serialize(BuildTextLogRow(entityPath, text, level, rowId, chunkId, timelines));
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
         /// </summary>
-        internal static byte[] EncodeTextLogArrowIpc(
+        internal static RecordBatch BuildTextLogRow(
             string entityPath, string text, string level,
             RerunTuid rowId, RerunTuid chunkId,
-            IReadOnlyList<RerunTimelineEntry> timelines,
-            out Schema schema)
+            IReadOnlyList<RerunTimelineEntry> timelines)
         {
             var fields = new List<Field> { CreateRowIdField() };
             foreach (var t in timelines)
@@ -48,13 +49,13 @@ namespace Unity.RerunSDK.Encoding
             fields.Add(CreateComponentField("TextLog:text", "rerun.archetypes.TextLog", "rerun.components.Text", textType));
             var levelType = new ListType(new Field("item", StringType.Default, true));
             fields.Add(CreateComponentField("TextLog:level", "rerun.archetypes.TextLog", "rerun.components.TextLogLevel", levelType));
-            schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+            var schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
 
             var arrays = new List<IArrowArray> { CreateTuidColumn(rowId) };
             AppendTimelineValues(arrays, timelines);
             arrays.Add(CreateStringComponentColumn(text ?? ""));
             arrays.Add(CreateStringComponentColumn(level ?? "INFO"));
-            return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
+            return new RecordBatch(schema, arrays, RowCount);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -64,28 +65,45 @@ namespace Unity.RerunSDK.Encoding
             RerunTuid rowId, RerunTuid chunkId,
             IReadOnlyList<RerunTimelineEntry> timelines)
         {
-            return EncodeScalarArrowIpc(entityPath, value, rowId, chunkId, timelines, out _);
+            return Serialize(BuildScalarRow(entityPath, value, rowId, chunkId, timelines));
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
         /// </summary>
-        internal static byte[] EncodeScalarArrowIpc(
+        internal static RecordBatch BuildScalarRow(
             string entityPath, double value,
             RerunTuid rowId, RerunTuid chunkId,
-            IReadOnlyList<RerunTimelineEntry> timelines,
-            out Schema schema)
+            IReadOnlyList<RerunTimelineEntry> timelines)
         {
             var fields = new List<Field> { CreateRowIdField() };
             foreach (var t in timelines)
                 fields.Add(CreateTimelineFieldFor(t.Kind, t.Name));
             fields.Add(CreateComponentField("Scalars:scalars", "rerun.archetypes.Scalars", "rerun.components.Scalar",
                 new ListType(new Field("item", DoubleType.Default, true))));
-            schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+            var schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
 
             var arrays = new List<IArrowArray> { CreateTuidColumn(rowId) };
             AppendTimelineValues(arrays, timelines);
             arrays.Add(CreateDoubleComponentColumn(value));
-            return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
+            return new RecordBatch(schema, arrays, RowCount);
+        }
+        /// <summary>Encodes a row that empties an entity and, if recursive, everything below it.</summary>
+        internal static RecordBatch BuildClearRow(
+            string entityPath, bool recursive,
+            RerunTuid rowId, RerunTuid chunkId,
+            IReadOnlyList<RerunTimelineEntry> timelines)
+        {
+            var fields = new List<Field> { CreateRowIdField() };
+            foreach (var t in timelines)
+                fields.Add(CreateTimelineFieldFor(t.Kind, t.Name));
+            fields.Add(CreateComponentField("Clear:is_recursive", "rerun.archetypes.Clear",
+                "rerun.components.ClearIsRecursive", new ListType(new Field("item", BooleanType.Default, true))));
+            var schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+
+            var arrays = new List<IArrowArray> { CreateTuidColumn(rowId) };
+            AppendTimelineValues(arrays, timelines);
+            arrays.Add(WrapComponentInstancesInList(1, new BooleanArray.Builder().Append(recursive).Build()));
+            return new RecordBatch(schema, arrays, RowCount);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -97,18 +115,17 @@ namespace Unity.RerunSDK.Encoding
             RerunTuid rowId, RerunTuid chunkId,
             IReadOnlyList<RerunTimelineEntry> timelines)
         {
-            return EncodeTransform3DArrowIpc(entityPath, tx, ty, tz, qx, qy, qz, qw, rowId, chunkId, timelines, out _);
+            return Serialize(BuildTransform3DRow(entityPath, tx, ty, tz, qx, qy, qz, qw, rowId, chunkId, timelines));
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
         /// </summary>
-        internal static byte[] EncodeTransform3DArrowIpc(
+        internal static RecordBatch BuildTransform3DRow(
             string entityPath,
             float tx, float ty, float tz,
             float qx, float qy, float qz, float qw,
             RerunTuid rowId, RerunTuid chunkId,
-            IReadOnlyList<RerunTimelineEntry> timelines,
-            out Schema schema, string? parentFrame = null)
+            IReadOnlyList<RerunTimelineEntry> timelines, string? parentFrame = null)
         {
             var fields = new List<Field> { CreateRowIdField() };
             foreach (var t in timelines)
@@ -122,7 +139,7 @@ namespace Unity.RerunSDK.Encoding
             if (parentFrame != null)
                 fields.Add(CreateComponentField("Transform3D:parent_frame", "rerun.archetypes.Transform3D",
                     "rerun.components.TransformFrameId", new ListType(new Field("item", StringType.Default, true))));
-            schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+            var schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
 
             var arrays = new List<IArrowArray> { CreateTuidColumn(rowId) };
             AppendTimelineValues(arrays, timelines);
@@ -130,7 +147,7 @@ namespace Unity.RerunSDK.Encoding
             arrays.Add(CreateFloatVectorComponentColumn(qx, qy, qz, qw));
             if (parentFrame != null)
                 arrays.Add(CreateStringComponentColumn(parentFrame));
-            return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
+            return new RecordBatch(schema, arrays, RowCount);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -139,15 +156,14 @@ namespace Unity.RerunSDK.Encoding
             string entityPath, byte x, byte y, byte z,
             RerunTuid rowId, RerunTuid chunkId)
         {
-            return EncodeViewCoordinatesArrowIpc(entityPath, x, y, z, rowId, chunkId, out _);
+            return Serialize(BuildViewCoordinatesRow(entityPath, x, y, z, rowId, chunkId));
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
         /// </summary>
-        internal static byte[] EncodeViewCoordinatesArrowIpc(
+        internal static RecordBatch BuildViewCoordinatesRow(
             string entityPath, byte x, byte y, byte z,
-            RerunTuid rowId, RerunTuid chunkId,
-            out Schema schema)
+            RerunTuid rowId, RerunTuid chunkId)
         {
             var innerFsl = new FixedSizeListType(new Field("item", new UInt8Type(), false), 3);
             var fields = new Field[] {
@@ -155,13 +171,13 @@ namespace Unity.RerunSDK.Encoding
                 CreateComponentField("ViewCoordinates:xyz", "rerun.archetypes.ViewCoordinates", "rerun.components.ViewCoordinates",
                     new ListType(new Field("item", innerFsl, true)), isStatic: true),
             };
-            schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+            var schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
 
             IArrowArray[] arrays = {
                 CreateTuidColumn(rowId),
                 CreateByteVectorComponentColumn(x, y, z),
             };
-            return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
+            return new RecordBatch(schema, arrays, RowCount);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -170,15 +186,14 @@ namespace Unity.RerunSDK.Encoding
             string entityPath, RerunPinhole pinhole,
             RerunTuid rowId, RerunTuid chunkId)
         {
-            return EncodePinholeArrowIpc(entityPath, pinhole, rowId, chunkId, out _);
+            return Serialize(BuildPinholeRow(entityPath, pinhole, rowId, chunkId));
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
         /// </summary>
-        internal static byte[] EncodePinholeArrowIpc(
+        internal static RecordBatch BuildPinholeRow(
             string entityPath, RerunPinhole pinhole,
-            RerunTuid rowId, RerunTuid chunkId,
-            out Schema schema, IReadOnlyList<RerunTimelineEntry>? timelines = null)
+            RerunTuid rowId, RerunTuid chunkId, IReadOnlyList<RerunTimelineEntry>? timelines = null)
         {
             timelines ??= System.Array.Empty<RerunTimelineEntry>();
             var isStatic = timelines.Count == 0;
@@ -203,7 +218,7 @@ namespace Unity.RerunSDK.Encoding
                 CreateComponentField("Pinhole:line_width", "rerun.archetypes.Pinhole", "rerun.components.Radius",
                     new ListType(new Field("item", FloatType.Default, true)), isStatic: isStatic),
             });
-            schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+            var schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
 
             var arrays = new List<IArrowArray> { CreateTuidColumn(rowId) };
             AppendTimelineValues(arrays, timelines);
@@ -215,13 +230,13 @@ namespace Unity.RerunSDK.Encoding
                 CreateFloatVectorComponentColumn(pinhole.Width, pinhole.Height),
                 CreateByteVectorComponentColumn(
                     RerunPinhole.CameraXyzRight,
-                    RerunPinhole.CameraXyzDown,
-                    RerunPinhole.CameraXyzForward),
+                    RerunPinhole.CameraXyzUp,
+                    RerunPinhole.CameraXyzBack),
                 CreateFloatComponentColumn(pinhole.ImagePlaneDistance),
                 CreateUInt32ComponentColumn(pinhole.ColorRgba),
                 CreateFloatComponentColumn(pinhole.LineWidth),
             });
-            return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
+            return new RecordBatch(schema, arrays, RowCount);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -231,16 +246,15 @@ namespace Unity.RerunSDK.Encoding
             RerunTuid rowId, RerunTuid chunkId,
             IReadOnlyList<RerunTimelineEntry> timelines)
         {
-            return EncodeEncodedImageArrowIpc(entityPath, encodedBytes, mediaType, rowId, chunkId, timelines, out _);
+            return Serialize(BuildEncodedImageRow(entityPath, encodedBytes, mediaType, rowId, chunkId, timelines));
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
         /// </summary>
-        internal static byte[] EncodeEncodedImageArrowIpc(
+        internal static RecordBatch BuildEncodedImageRow(
             string entityPath, byte[] encodedBytes, string mediaType,
             RerunTuid rowId, RerunTuid chunkId,
-            IReadOnlyList<RerunTimelineEntry> timelines,
-            out Schema schema)
+            IReadOnlyList<RerunTimelineEntry> timelines)
         {
             var fields = new List<Field> { CreateRowIdField() };
             foreach (var t in timelines)
@@ -250,13 +264,13 @@ namespace Unity.RerunSDK.Encoding
                 new ListType(new Field("item", blobValueType, true))));
             fields.Add(CreateComponentField("EncodedImage:media_type", "rerun.archetypes.EncodedImage", "rerun.components.MediaType",
                 new ListType(new Field("item", StringType.Default, true))));
-            schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+            var schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
 
             var arrays = new List<IArrowArray> { CreateTuidColumn(rowId) };
             AppendTimelineValues(arrays, timelines);
             arrays.Add(CreateBlobComponentColumn(encodedBytes ?? System.Array.Empty<byte>()));
             arrays.Add(CreateStringComponentColumn(mediaType ?? ""));
-            return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
+            return new RecordBatch(schema, arrays, RowCount);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -266,16 +280,15 @@ namespace Unity.RerunSDK.Encoding
             RerunTuid rowId, RerunTuid chunkId,
             IReadOnlyList<RerunTimelineEntry> timelines)
         {
-            return EncodeBoxes3DArrowIpc(entityPath, boxes, rowId, chunkId, timelines, out _);
+            return Serialize(BuildBoxes3DRow(entityPath, boxes, rowId, chunkId, timelines));
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
         /// </summary>
-        internal static byte[] EncodeBoxes3DArrowIpc(
+        internal static RecordBatch BuildBoxes3DRow(
             string entityPath, IReadOnlyList<RerunBox3D> boxes,
             RerunTuid rowId, RerunTuid chunkId,
-            IReadOnlyList<RerunTimelineEntry> timelines,
-            out Schema schema)
+            IReadOnlyList<RerunTimelineEntry> timelines)
         {
             var fields = new List<Field> { CreateRowIdField() };
             foreach (var t in timelines)
@@ -291,7 +304,7 @@ namespace Unity.RerunSDK.Encoding
                 new ListType(new Field("item", quatInner, true))));
             fields.Add(CreateComponentField("Boxes3D:colors", "rerun.archetypes.Boxes3D", "rerun.components.Color",
                 new ListType(new Field("item", new UInt32Type(), true))));
-            schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+            var schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
 
             var arrays = new List<IArrowArray> { CreateTuidColumn(rowId) };
             AppendTimelineValues(arrays, timelines);
@@ -299,7 +312,7 @@ namespace Unity.RerunSDK.Encoding
             arrays.Add(CreateVec3ComponentColumn(boxes, b => b.Center));
             arrays.Add(CreateQuatComponentColumn(boxes));
             arrays.Add(CreateUInt32ComponentColumn(boxes, b => b.ColorRgba));
-            return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
+            return new RecordBatch(schema, arrays, RowCount);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -309,16 +322,15 @@ namespace Unity.RerunSDK.Encoding
             RerunTuid rowId, RerunTuid chunkId,
             IReadOnlyList<RerunTimelineEntry> timelines)
         {
-            return EncodeLineStrips3DArrowIpc(entityPath, strips, rowId, chunkId, timelines, out _);
+            return Serialize(BuildLineStrips3DRow(entityPath, strips, rowId, chunkId, timelines));
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
         /// </summary>
-        internal static byte[] EncodeLineStrips3DArrowIpc(
+        internal static RecordBatch BuildLineStrips3DRow(
             string entityPath, IReadOnlyList<RerunLineStrip3D> strips,
             RerunTuid rowId, RerunTuid chunkId,
-            IReadOnlyList<RerunTimelineEntry> timelines,
-            out Schema schema)
+            IReadOnlyList<RerunTimelineEntry> timelines)
         {
             var fields = new List<Field> { CreateRowIdField() };
             foreach (var t in timelines)
@@ -330,13 +342,13 @@ namespace Unity.RerunSDK.Encoding
                 new ListType(new Field("item", lineStripValueType, true))));
             fields.Add(CreateComponentField("LineStrips3D:colors", "rerun.archetypes.LineStrips3D", "rerun.components.Color",
                 new ListType(new Field("item", new UInt32Type(), true))));
-            schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+            var schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
 
             var arrays = new List<IArrowArray> { CreateTuidColumn(rowId) };
             AppendTimelineValues(arrays, timelines);
             arrays.Add(CreateLineStripPointsColumn(strips));
             arrays.Add(CreateUInt32ComponentColumn(strips, s => s.ColorRgba));
-            return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
+            return new RecordBatch(schema, arrays, RowCount);
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
@@ -346,16 +358,15 @@ namespace Unity.RerunSDK.Encoding
             RerunTuid rowId, RerunTuid chunkId,
             IReadOnlyList<RerunTimelineEntry> timelines)
         {
-            return EncodePoints3DArrowIpc(entityPath, points, rowId, chunkId, timelines, out _);
+            return Serialize(BuildPoints3DRow(entityPath, points, rowId, chunkId, timelines));
         }
         /// <summary>
         /// Encodes the requested Rerun data into the managed transport representation.
         /// </summary>
-        internal static byte[] EncodePoints3DArrowIpc(
+        internal static RecordBatch BuildPoints3DRow(
             string entityPath, IReadOnlyList<RerunPoint3D> points,
             RerunTuid rowId, RerunTuid chunkId,
-            IReadOnlyList<RerunTimelineEntry> timelines,
-            out Schema schema)
+            IReadOnlyList<RerunTimelineEntry> timelines)
         {
             var fields = new List<Field> { CreateRowIdField() };
             foreach (var t in timelines)
@@ -368,14 +379,14 @@ namespace Unity.RerunSDK.Encoding
                 new ListType(new Field("item", new UInt32Type(), true))));
             fields.Add(CreateComponentField("Points3D:radii", "rerun.archetypes.Points3D", "rerun.components.Radius",
                 new ListType(new Field("item", FloatType.Default, true))));
-            schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
+            var schema = new Schema(fields, MakeBatchMetadata(entityPath, chunkId));
 
             var arrays = new List<IArrowArray> { CreateTuidColumn(rowId) };
             AppendTimelineValues(arrays, timelines);
             arrays.Add(CreateVec3ComponentColumn(points, p => p.Position));
             arrays.Add(CreateUInt32ComponentColumn(points, p => p.ColorRgba));
             arrays.Add(CreateFloatComponentColumn(points, p => p.Radius));
-            return SerializeArrowIpc(schema, new RecordBatch(schema, arrays, RowCount));
+            return new RecordBatch(schema, arrays, RowCount);
         }
 
         // -- field builders --
@@ -433,217 +444,22 @@ namespace Unity.RerunSDK.Encoding
             };
         }
 
+        /// <summary>Puts rows with the same columns into one batch, in the order of their IDs.</summary>
+        internal static RecordBatch Merge(IReadOnlyList<RerunRow> rows, RerunTuid chunkId)
+        {
+            var ordered = rows.OrderBy(row => row.RowId.TimeNs).ThenBy(row => row.RowId.Inc).ToList();
+            var schema = new Schema(rows[0].Columns.Schema.FieldsList, MakeBatchMetadata(rows[0].EntityPath, chunkId));
+            var arrays = new List<IArrowArray>();
+            for (var i = 0; i < schema.FieldsList.Count; i++)
+                arrays.Add(ArrowArrayConcatenator.Concatenate(ordered.Select(row => row.Columns.Column(i)).ToList()));
+            return new RecordBatch(schema, arrays, rows.Count);
+        }
+
         // -- column builders --
-        /// <summary>
-        /// Creates the requested SDK helper object.
-        /// </summary>
-        internal static FixedSizeBinaryArray CreateTuidColumn(RerunTuid tuid)
-        {
-            return CreateFixedSizeBinaryColumn(16, RerunTuidGenerator.ToBytes(tuid));
-        }
-
-        private static FixedSizeBinaryArray CreateFixedSizeBinaryColumn(int width, byte[] data)
-        {
-            return new FixedSizeBinaryArray(new ArrayData(
-                new FixedSizeBinaryType(width), 1, 0, 0,
-                new[] { ValidityForRows(1), new ArrowBuffer(new ReadOnlyMemory<byte>(data)) },
-                null));
-        }
-
-        private static void AppendTimelineValues(List<IArrowArray> arrays,
-            IReadOnlyList<RerunTimelineEntry> timelines)
-        {
-            foreach (var t in timelines)
-            {
-                var b = new Int64Array.Builder();
-                b.Append(t.Value);
-                arrays.Add(b.Build(default));
-            }
-        }
-
-        private static ListArray CreateStringComponentColumn(string value)
-        {
-            var b = new StringArray.Builder();
-            b.Append(value, System.Text.Encoding.UTF8);
-            return WrapComponentInstancesInList(1, b.Build(default));
-        }
-
-        private static ListArray CreateBlobComponentColumn(IReadOnlyList<byte> values)
-        {
-            var b = new UInt8Array.Builder();
-            foreach (var v in values)
-                b.Append(v);
-            var blob = WrapInList(new[] { 0, values.Count }, b.Build(default), false);
-            return WrapComponentInstancesInList(1, blob);
-        }
-
-        private static ListArray CreateDoubleComponentColumn(double value)
-        {
-            var b = new DoubleArray.Builder();
-            b.Append(value);
-            return WrapComponentInstancesInList(1, b.Build(default));
-        }
-
-        private static ListArray CreateFloatComponentColumn(float value)
-        {
-            var b = new FloatArray.Builder();
-            b.Append(value);
-            return WrapComponentInstancesInList(1, b.Build(default));
-        }
-
-        private static ListArray CreateUInt32ComponentColumn(uint value)
-        {
-            var b = new UInt32Array.Builder();
-            b.Append(value);
-            return WrapComponentInstancesInList(1, b.Build(default));
-        }
-
-        private static ListArray CreateFloatVectorComponentColumn(params float[] values)
-        {
-            var b = new FloatArray.Builder();
-            foreach (var v in values) b.Append(v);
-            var arr = b.Build(default);
-            var fsl = WrapInFixedSizeList(arr, values.Length, 1);
-            return WrapComponentInstancesInList(1, fsl);
-        }
-
-        private static ListArray CreateByteVectorComponentColumn(params byte[] values)
-        {
-            var b = new UInt8Array.Builder();
-            foreach (var v in values) b.Append(v);
-            var arr = b.Build(default);
-            var fsl = WrapInFixedSizeList(arr, values.Length, 1);
-            return WrapComponentInstancesInList(1, fsl);
-        }
-
-        private static ListArray CreateVec3ComponentColumn<T>(IReadOnlyList<T> values, Func<T, RerunVec3> selector)
-        {
-            var b = new FloatArray.Builder();
-            for (var i = 0; i < values.Count; i++)
-            {
-                var v = selector(values[i]);
-                b.Append(v.X);
-                b.Append(v.Y);
-                b.Append(v.Z);
-            }
-
-            var arr = b.Build(default);
-            var fsl = WrapInFixedSizeList(arr, 3, values.Count);
-            return WrapComponentInstancesInList(values.Count, fsl);
-        }
-
-        private static ListArray CreateQuatComponentColumn(IReadOnlyList<RerunBox3D> boxes)
-        {
-            var b = new FloatArray.Builder();
-            for (var i = 0; i < boxes.Count; i++)
-            {
-                var q = boxes[i].Rotation;
-                b.Append(q.X);
-                b.Append(q.Y);
-                b.Append(q.Z);
-                b.Append(q.W);
-            }
-
-            var arr = b.Build(default);
-            var fsl = WrapInFixedSizeList(arr, 4, boxes.Count);
-            return WrapComponentInstancesInList(boxes.Count, fsl);
-        }
-
-        private static ListArray CreateUInt32ComponentColumn<T>(IReadOnlyList<T> values, Func<T, uint> selector)
-        {
-            var b = new UInt32Array.Builder();
-            for (var i = 0; i < values.Count; i++)
-                b.Append(selector(values[i]));
-            return WrapComponentInstancesInList(values.Count, b.Build(default));
-        }
-
-        private static ListArray CreateFloatComponentColumn<T>(IReadOnlyList<T> values, Func<T, float> selector)
-        {
-            var b = new FloatArray.Builder();
-            for (var i = 0; i < values.Count; i++)
-                b.Append(selector(values[i]));
-            return WrapComponentInstancesInList(values.Count, b.Build(default));
-        }
-
-        private static ListArray CreateLineStripPointsColumn(IReadOnlyList<RerunLineStrip3D> strips)
-        {
-            var b = new FloatArray.Builder();
-            var pointCount = 0;
-            for (var i = 0; i < strips.Count; i++)
-            {
-                var points = strips[i].Points;
-                for (var j = 0; j < points.Count; j++)
-                {
-                    b.Append(points[j].X);
-                    b.Append(points[j].Y);
-                    b.Append(points[j].Z);
-                    pointCount++;
-                }
-            }
-
-            var arr = b.Build(default);
-            var fsl = WrapInFixedSizeList(arr, 3, pointCount);
-            var offsets = new int[strips.Count + 1];
-            pointCount = 0;
-            for (var i = 0; i < strips.Count; i++)
-            {
-                pointCount += strips[i].Points.Count;
-                offsets[i + 1] = pointCount;
-            }
-            var lineStrips = WrapInList(offsets, fsl, false);
-            return WrapComponentInstancesInList(strips.Count, lineStrips);
-        }
-
-        private static IArrowArray WrapInFixedSizeList(IArrowArray inner, int size, int listCount)
-        {
-            var fslType = new FixedSizeListType(
-                new Field("item", inner.Data.DataType, false), size);
-            return ArrowArrayFactory.BuildArray(
-                new ArrayData(fslType, listCount, 0, 0,
-                    new[] { ValidityForRows(listCount) },
-                    new[] { inner.Data }));
-        }
-
-        private static ListArray WrapComponentInstancesInList(int componentCount, IArrowArray innerArray)
-        {
-            return WrapInList(new[] { 0, componentCount }, innerArray, true);
-        }
-
-        private static ListArray WrapInList(IReadOnlyList<int> offsets, IArrowArray innerArray, bool innerNullable)
-        {
-            var offsetBytes = new byte[offsets.Count * 4];
-            for (var i = 0; i < offsets.Count; i++)
-            {
-                var value = offsets[i];
-                var offset = i * 4;
-                offsetBytes[offset] = (byte)(value & 0xFF);
-                offsetBytes[offset + 1] = (byte)((value >> 8) & 0xFF);
-                offsetBytes[offset + 2] = (byte)((value >> 16) & 0xFF);
-                offsetBytes[offset + 3] = (byte)((value >> 24) & 0xFF);
-            }
-
-            var rowCount = offsets.Count - 1;
-            var offBuf = new ArrowBuffer(new ReadOnlyMemory<byte>(offsetBytes));
-            var listType = new ListType(new Field("item", innerArray.Data.DataType, innerNullable));
-            return new ListArray(new ArrayData(listType, rowCount, 0, 0,
-                new[] { ValidityForRows(rowCount), offBuf },
-                new[] { innerArray.Data }));
-        }
-
-        private static ArrowBuffer ValidityForRows(int rowCount)
-        {
-            var byteCount = (rowCount + 7) / 8;
-            var bytes = new byte[byteCount];
-            for (int i = 0; i < byteCount; i++) bytes[i] = 0xFF;
-            if (rowCount % 8 != 0)
-                bytes[byteCount - 1] &= (byte)((1 << (rowCount % 8)) - 1);
-            return new ArrowBuffer(new ReadOnlyMemory<byte>(bytes));
-        }
-
-        private static byte[] SerializeArrowIpc(Schema schema, RecordBatch batch)
+        internal static byte[] Serialize(RecordBatch batch)
         {
             using var ms = new MemoryStream();
-            using (var writer = new ArrowStreamWriter(ms, schema, leaveOpen: true))
+            using (var writer = new ArrowStreamWriter(ms, batch.Schema, leaveOpen: true))
             {
                 writer.WriteRecordBatch(batch);
             }
