@@ -7,13 +7,11 @@
 using System;
 using Terun;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Unity.FoxgloveSDK.Components
 {
     public partial class FoxgloveManager
     {
-        [FormerlySerializedAs("_defaultFoxRunPublishEncoding")]
         [SerializeField]
         private TerunEncoding _defaultTerunPublishEncoding =
             TerunEncoding.Protobuf;
