@@ -79,16 +79,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void CursorBridgeKeepsDomConstructionOutOfRenderLoop()
-        {
-            var panelSource = Text("Tools/foxglove-extensions/unity-cursor-bridge/src/panel.ts");
-            var render = ExtractFunction(panelSource, "context.onRender =");
-            Assert.NotEmpty(render);
-
-            // Phase 140K Stage 1 promoted the cursor rate to a panel setting. Phase 164 caches the
-            // derived interval outside onRender so the render loop only reads the current value.
-            Assert.DoesNotContain("1000 / state.maxHz", render, StringComparison.Ordinal);
-            Assert.DoesNotContain("replaceChildren", render, StringComparison.Ordinal);
-        }
+            => new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
 
         [Fact]
         public void ExtractFunctionIgnoresLiteralBraces()
