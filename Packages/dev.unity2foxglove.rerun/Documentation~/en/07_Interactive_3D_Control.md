@@ -1,6 +1,6 @@
 # Interactive 3D Control
 
-Phase 8 added a visible end-to-end demo for Unity2Rerun. Phase 10 polished it into the Rerun-first parity sample, and Phase 11 adds sensor-typed publishing:
+This sample shows how Unity scripts publish images and 3D data, and how a local web page controls Unity. It uses:
 
 - `LogEncodedImage` publishes JPEG/PNG bytes as Rerun `EncodedImage`.
 - `LogBox3D` / `LogBoxes3D` publishes Rerun `Boxes3D` using half-extents.
@@ -39,6 +39,11 @@ manager.LogEncodedImage("camera/main", bytes, "image/jpeg");
 
 The default sample profile is `640x480`, JPEG quality `70`, `10Hz`, with a maximum encoded payload size.
 
+The camera is rendered on the main thread. Reading the image back from the graphics device and encoding it do not
+block the main thread. At most three images per component are on their way at a time; `SkippedFrames` counts the
+images left out because of that. PNG takes several times longer to encode than JPEG, so use JPEG for high rates.
+The component publishes nothing on graphics devices without asynchronous readback, for example with `-nographics`.
+
 ## 3D Publishing
 
 For Unity cubes, use half-extents:
@@ -59,20 +64,20 @@ Point publishing uses Rerun `Points3D`:
 manager.LogPoints3D("world/points", pointPositions, Color.cyan, radius: 0.03f);
 ```
 
-For Inspector-driven smoke tests, add `RerunPoints3DPublisher` to a GameObject. It publishes a small synthetic point cloud around the object so the Rerun 3D view has a point-cloud parity slice without adding lidar packet decoding.
+For Inspector-driven smoke tests, add `RerunPoints3DPublisher` to a GameObject. It publishes a small synthetic point cloud around the object so you can check the 3D view without a sensor.
 
 ## Sensor Typed Publishers
 
-For camera metadata, add `RerunPinholeCameraPublisher` to the same camera used by `RerunCameraImagePublisher`. Set both components to the same entity path, for example `world/camera`, so the Rerun Viewer can associate the encoded image and pinhole/frustum metadata. The pinhole camera space uses Rerun `RDF` (`[3, 2, 5]`: right, down, forward), while the world entity remains `RIGHT_HAND_Y_UP` (`[3, 1, 6]`).
+For camera metadata, add `RerunPinholeCameraPublisher` to the same camera used by `RerunCameraImagePublisher`. Both use the path of the camera object by default, so the Rerun Viewer draws the image into the camera frustum. If you set one entity path yourself, set the other one too. The pinhole camera space has the same axes as the world entity: `[3, 1, 6]` (right, up, back).
 
-For point-cloud data, use `RerunPointCloudPublisher.SetFrame(...)` from code, or assign Transform sources in the Inspector for smoke testing. For scan data, use `RerunLaserScanPublisher.SetRanges(...)`; samples outside the configured range window are skipped before publishing.
+For point-cloud data, use `RerunPointCloudPublisher.PublishPoints(...)` or `SetFrame(...)` from code, or assign Transform sources in the Inspector for smoke testing. For scan data, use `RerunLaserScanPublisher.PublishRanges(...)` or `SetRanges(...)`; samples outside the configured range window are skipped before publishing.
 
 ## Recommended Viewer Layout
 
 Use a manual Rerun Viewer grid layout:
 
 - 3D view: `world`
-- Image view: `camera/main`
+- Image view: `world/Main Camera`, or the path of your camera
 - Time series: `metrics/interactive/fps`
 - Time series: `metrics/interactive/command_count`
 - Time series: `metrics/interactive/trajectory_points`
@@ -84,8 +89,5 @@ Rerun Desktop does not currently expose a Foxglove-style Parameters or Service C
 
 Use Unity Profiler markers:
 
-- `RerunCameraImagePublisher.Update`
-- `RerunCameraImagePublisher.ImageEncode`
+- `RerunCameraImagePublisher.Capture`
 - `RerunInteractive3DPublisher.Spatial`
-
-Record average/peak frame time, GC allocation, and encoded payload size in the Phase 8 acceptance note.

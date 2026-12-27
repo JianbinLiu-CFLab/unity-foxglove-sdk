@@ -152,7 +152,7 @@ namespace Unity.RerunSDK.IO.Rrd
                     CreateNullableInt64Array(chunks.Select(c => TimelineValueOrNull(c.Info, timeline.Name)))));
                 columns.Add(new ManifestColumn(
                     CreateTimelineField(TimelineColumnName(timeline.Name, "end"), timeline.DataType, true, timeline.Name, null),
-                    CreateNullableInt64Array(chunks.Select(c => TimelineValueOrNull(c.Info, timeline.Name)))));
+                    CreateNullableInt64Array(chunks.Select(c => TimelineValueOrNull(c.Info, timeline.Name, last: true)))));
 
                 foreach (var component in allComponents.Values.OrderBy(c => ComponentColumnName(c, timeline.Name, "start"), StringComparer.Ordinal))
                 {
@@ -168,7 +168,7 @@ namespace Unity.RerunSDK.IO.Rrd
                         CreateNullableInt64Array(chunks.Select(c => ComponentTimelineValueOrNull(c.Info, component, timeline.Name)))));
                     columns.Add(new ManifestColumn(
                         CreateTimelineField(ComponentColumnName(component, timeline.Name, "end"), timeline.DataType, true, timeline.Name, component),
-                        CreateNullableInt64Array(chunks.Select(c => ComponentTimelineValueOrNull(c.Info, component, timeline.Name)))));
+                        CreateNullableInt64Array(chunks.Select(c => ComponentTimelineValueOrNull(c.Info, component, timeline.Name, last: true)))));
                     columns.Add(new ManifestColumn(
                         CreateTimelineField(ComponentColumnName(component, timeline.Name, "num_rows"), new UInt64Type(), false, timeline.Name, component),
                         CreateUInt64Array(chunks.Select(c => ComponentNumRows(c.Info, component, timeline.Name)))));
@@ -231,21 +231,21 @@ namespace Unity.RerunSDK.IO.Rrd
                 if (result.TryGetValue(name, out var existing))
                 {
                     result[name] = new RrdManifestTimelineInfo(
-                        name, existing.Value, existing.Kind, field.DataType);
+                        name, existing.First, existing.Last, existing.Kind, field.DataType);
                 }
             }
 
             return result;
         }
 
-        private static long? TimelineValueOrNull(RrdManifestChunkInfo info, string timelineName)
+        private static long? TimelineValueOrNull(RrdManifestChunkInfo info, string timelineName, bool last = false)
         {
             if (info.IsStatic)
                 return null;
             foreach (var timeline in info.Timelines)
             {
                 if (timeline.Name == timelineName)
-                    return timeline.Value;
+                    return last ? timeline.Last : timeline.First;
             }
             return null;
         }
@@ -253,12 +253,13 @@ namespace Unity.RerunSDK.IO.Rrd
         private static long? ComponentTimelineValueOrNull(
             RrdManifestChunkInfo info,
             ComponentKey component,
-            string timelineName)
+            string timelineName,
+            bool last = false)
         {
             return !info.IsStatic &&
                    HasTimeline(info, timelineName) &&
                    info.Components.Any(component.Matches)
-                ? TimelineValueOrNull(info, timelineName)
+                ? TimelineValueOrNull(info, timelineName, last)
                 : null;
         }
 
