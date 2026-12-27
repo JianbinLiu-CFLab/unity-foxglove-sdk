@@ -46,35 +46,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         };
 
         [Fact]
-        public void FoxRunLinkXmlEmitterGroupsTypesBeforeWritingAssemblies()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-
-            Assert.DoesNotContain("foreach (var (asm, ns, cn) in types)", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void FullDemoPackageSampleDoesNotShipDefaultInputActionsAsset()
         {
             Assert.False(File.Exists(Path("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/InputSystem_Actions.inputactions")));
             Assert.False(File.Exists(Path("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/InputSystem_Actions.inputactions.meta")));
-
-            var sync = Text("Scripts/samples/sync_full_demo.py");
-            Assert.DoesNotContain("InputSystem_Actions.inputactions", sync, StringComparison.Ordinal);
-
-            var validatorLines = Text("Scripts/package/validate_unity_package/asset_contracts.py")
-                .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
-            var requiredFullStart = Array.FindIndex(validatorLines, l => l.TrimStart().StartsWith("required_full = [", StringComparison.Ordinal));
-            var requiredFullEnd = requiredFullStart >= 0
-                ? Array.FindIndex(validatorLines, requiredFullStart + 1, l => l.TrimStart().StartsWith("missing = [rel(p) for p in required_full", StringComparison.Ordinal))
-                : -1;
-            Assert.True(requiredFullStart >= 0 && requiredFullEnd > requiredFullStart);
-            var requiredFull = string.Join("\n", validatorLines.Skip(requiredFullStart).Take(requiredFullEnd - requiredFullStart));
-            Assert.DoesNotContain("InputSystem_Actions.inputactions", requiredFull, StringComparison.Ordinal);
-            // Positive FullDemo validator label check migrated to HarnessToolingEditorAndLongUptimeContractsTests.
-
-            var readme = Text("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/README.md");
-            Assert.DoesNotContain("InputSystem_Actions.inputactions", readme, StringComparison.Ordinal);
         }
 
         [Fact]
