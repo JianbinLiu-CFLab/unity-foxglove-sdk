@@ -335,9 +335,11 @@ class _Phase186BridgeAcceptanceTests_support:
             (sdk / 'package.json').write_text(json.dumps({'name': 'dev.unity2foxglove.sdk'}), encoding='utf-8')
             (bridge / 'package.json').write_text(json.dumps({'name': 'dev.unity2foxglove.ros2bridge', 'dependencies': {'dev.unity2foxglove.sdk': '1.9.6'}}), encoding='utf-8')
             self.assertEqual('dev.unity2foxglove.ros2bridge', acceptance.validate_package_manifests(repo)['bridgePackage'])
-            (bridge / 'package.json').write_text(json.dumps({'name': 'dev.unity2foxglove.ros2bridge', 'dependencies': {'dev.unity2foxglove.sdk': '1.9.6', 'dev.unity2foxglove.ros2forunity': '0.9.0'}}), encoding='utf-8')
-            with self.assertRaises(protocol.ProtocolFailure):
-                acceptance.validate_package_manifests(repo)
+            for forbidden in ('dev.unity2foxglove.ros2forunity', 'dev.terun.ros2.interfaces.typesupport.jazzy.win64'):
+                with self.subTest(forbidden=forbidden):
+                    (bridge / 'package.json').write_text(json.dumps({'name': 'dev.unity2foxglove.ros2bridge', 'dependencies': {'dev.unity2foxglove.sdk': '1.9.6', forbidden: '0.9.0'}}), encoding='utf-8')
+                    with self.assertRaises(protocol.ProtocolFailure):
+                        acceptance.validate_package_manifests(repo)
     def test_owned_bridge_only_project_contains_no_r2fu_or_typesupport_package(self) -> None:
         """Verify that owned bridge only project contains no r2fu or typesupport package."""
         self.assertIn('Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase186ManualInteractionState.cs', bridge_project._ASSET_PATHS)

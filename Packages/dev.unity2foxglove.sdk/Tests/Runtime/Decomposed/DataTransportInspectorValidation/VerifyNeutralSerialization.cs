@@ -44,6 +44,9 @@ namespace Unity.FoxgloveSDK.Tests
                       "? FoxgloveWebSocketTransport.Id",
                       StringComparison.Ordinal)
                   && !source.Contains(
+                      "FormerlySerializedAs",
+                      StringComparison.Ordinal)
+                  && !source.Contains(
                       "_ros2Native",
                       StringComparison.Ordinal)
                   && !source.Contains(

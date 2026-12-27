@@ -33,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Manager
             // Unity namespaces are empty because this expression uses BCL types only.
             var probe = string.Concat(source.Usings.Select(node => node.ToFullString())) + @"
 namespace Unity.FoxgloveSDK.IO {}
-namespace UnityEngine.Serialization {}
+namespace UnityEngine {}
 public static class CaptureSelectionProbe
 {
     public static string Read(bool _enableTerunInbound, string _terunSubscribeTransportId, string[] _terunPublishTransportIds)

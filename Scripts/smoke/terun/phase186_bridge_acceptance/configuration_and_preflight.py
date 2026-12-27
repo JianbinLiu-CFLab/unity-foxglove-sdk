@@ -373,8 +373,7 @@ def validate_package_manifests(repository: pathlib.Path) -> dict[str, Any]:
     forbidden = sorted(
         key
         for key in dependencies
-        if key.startswith("dev.unity2foxglove.ros2forunity")
-        or key.startswith("dev.unity2foxglove.ros2.")
+        if key.startswith(("dev.unity2foxglove.ros2forunity", "dev.unity2foxglove.ros2.", "dev.terun.ros2."))
     )
     if forbidden:
         raise AcceptanceFailure(
