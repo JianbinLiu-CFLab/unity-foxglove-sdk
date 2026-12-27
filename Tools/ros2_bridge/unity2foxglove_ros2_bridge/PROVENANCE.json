@@ -316,7 +316,7 @@
     },
     {
       "path": "Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/U2R2ProtocolModel.cs",
-      "sha256": "feba4fd497d9ad9761cf81b51969c4648d6718c1bb07d494b1a529fa64a87cc9",
+      "sha256": "ce5141e937d60de481073967feb63976203449d87ee3b3bb38491d38e8c80f27",
       "classification": "original",
       "influence": "Original C# U2R2 v2 protocol and error model.",
       "introducedIn": "c66a694a1e2a1a229598837a5d593d71e93b2c86"

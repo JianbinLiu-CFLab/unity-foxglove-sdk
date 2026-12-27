@@ -53,6 +53,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The ROS2 Bridge sidecar decodes each published message once instead of three times
   and holds fewer copies of it. A message of several MiB passes a few milliseconds
   faster and needs less memory. Build the sidecar again to get the change.
+- The Clock Publisher of the ROS2 Bridge sends `/clock` on a connection of its own, so
+  large point clouds and images no longer hold it up. Build the sidecar again to get
+  the change. With an older sidecar, `/clock` stays on the shared connection and Unity
+  logs one warning.
 
 ### Fixed
 

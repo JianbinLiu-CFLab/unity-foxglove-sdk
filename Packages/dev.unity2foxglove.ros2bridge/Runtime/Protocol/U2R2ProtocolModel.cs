@@ -15,6 +15,8 @@ namespace Unity2Foxglove.Ros2Bridge.Protocol
     {
         Publish = 1,
         Subscribe = 2,
+        /// <summary>The session carries only <c>/clock</c>, beside the data session.</summary>
+        Clock = 3,
     }
 
     public enum U2R2Dialect

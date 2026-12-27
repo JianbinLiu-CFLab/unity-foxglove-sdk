@@ -46,11 +46,19 @@ namespace Unity2Foxglove.Ros2Bridge.Protocol
                     case "subscribe":
                         capability = U2R2Capability.Subscribe;
                         break;
+                    case "clock":
+                        capability = U2R2Capability.Clock;
+                        break;
                     default:
                         throw InvalidFrame("The U2R2 capability is unknown.");
                 }
                 if (!result.Add(capability))
                     throw InvalidFrame("The U2R2 capability list contains duplicates.");
+            }
+            if (result.Contains(U2R2Capability.Clock)
+                && (!result.Contains(U2R2Capability.Publish) || result.Contains(U2R2Capability.Subscribe)))
+            {
+                throw InvalidFrame("The clock capability needs publish and excludes subscribe.");
             }
             return result.ToArray();
         }

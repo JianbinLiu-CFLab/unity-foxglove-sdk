@@ -87,7 +87,8 @@ namespace Unity2Foxglove.Ros2Bridge
                 hello = Ros2BridgeV2SessionCodec.CreateHello(
                     _requestIds.Next(),
                     _requiresSubscription,
-                    _limits);
+                    _limits,
+                    isClockSession: _transport is Ros2BridgeClockTransport);
             }
 
             byte[] response;

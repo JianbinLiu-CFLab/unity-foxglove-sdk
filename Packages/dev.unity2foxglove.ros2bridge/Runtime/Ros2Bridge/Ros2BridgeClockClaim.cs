@@ -16,6 +16,14 @@ namespace Unity2Foxglove.Ros2Bridge
         private Ros2BridgeOutboundWriteLease _lastSend;
         private bool _released;
 
+        internal Ros2BridgeClockClaim(Ros2BridgeRuntime runtime = null)
+        {
+            Runtime = runtime;
+        }
+
+        /// <summary>The connection that has the messages.</summary>
+        internal Ros2BridgeRuntime Runtime { get; }
+
         internal bool IsReleased
         {
             get

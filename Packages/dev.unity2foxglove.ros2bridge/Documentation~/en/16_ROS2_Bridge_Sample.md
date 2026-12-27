@@ -115,9 +115,13 @@ second, so nodes that start later still get a valid time.
   waits.
 - With `System` time, MCAP replay, or **Enable Playback Control**, the component
   publishes nothing and logs a warning.
-- The sidecar publishes one message at a time, so a large message delays
-  `/clock`. With a 2 MB point cloud at 10 Hz, pauses of about 0.1 s were measured
-  between two `/clock` messages. Use R2FU if the nodes need a steadier clock.
+- `/clock` has its own connection to the sidecar, so large point clouds and images
+  on the main connection do not hold it up. It can arrive before sensor data that
+  has an earlier time.
+- An older sidecar has no connection for `/clock`. Unity then uses the main one and
+  logs a warning, and large messages delay `/clock`. Build the sidecar again from the
+  same version as the package.
+- When Unity itself pauses, for example to free memory, `/clock` pauses too.
 - `/clock` stops while the sidecar is not connected and continues with the
   current time after a reconnect. Another Clock Publisher can take over in the
   meantime and then keeps `/clock` until it stops.
@@ -157,9 +161,8 @@ Large messages also need time on the way to ROS 2. In a test with the Unity Edit
 on Windows and the sidecar in WSL on the same computer, point clouds of 4, 7.5 and
 12 MiB at 10 Hz all arrived. Unity kept more than 90 fps up to 7.5 MiB and about
 80 fps with 12 MiB. The Bridge sends one message at a time, so other topics wait
-behind a large cloud: `/clock` lost up to half of its messages with 7.5 MiB clouds
-and about half to two thirds with 12 MiB clouds. Other programs that need the CPU
-make this worse. Reduce the points or the rate in this case.
+behind a large cloud. Only `/clock` has a connection of its own. Other programs that
+need the CPU make this worse. Reduce the points or the rate in this case.
 
 64 MiB is the limit of the protocol, not a size that the default settings can send.
 A message has to reach ROS 2 within **Send Timeout (ms)** of the Bridge settings,
