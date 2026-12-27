@@ -264,6 +264,75 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 stdinText: encodedRawStringWithRegression);
             Assert.Contains("\"no_publisher_create\": false", encodedRegReport, StringComparison.Ordinal);
 
+            const string lineSplicedCommentRegression =
+                "void handle_health_ping(int fd)\n"
+                + "{\n"
+                + "  // spliced comment \\\n"
+                + "  }\n"
+                + "  create_generic_publisher();\n"
+                + "}\n";
+            var splicedCommentReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                stdinText: lineSplicedCommentRegression);
+            Assert.Contains("\"no_publisher_create\": false", splicedCommentReport, StringComparison.Ordinal);
+
+            const string lineSplicedIdentifierRegression =
+                "void handle_health_ping(int fd)\n"
+                + "{\n"
+                + "  create_generic_\\\n"
+                + "publisher();\n"
+                + "}\n";
+            var splicedIdentReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                stdinText: lineSplicedIdentifierRegression);
+            Assert.Contains("\"no_publisher_create\": false", splicedIdentReport, StringComparison.Ordinal);
+
+            const string balancedOuterPreprocessorClean =
+                "void handle_health_ping(int fd)\n"
+                + "{\n"
+                + "  write_health_pong_ok(fd);\n"
+                + "}\n"
+                + "#if RCLCPP_VERSION_MAJOR < 20\n"
+                + "void other_helper() { }\n"
+                + "#else\n"
+                + "void other_helper() { }\n"
+                + "#endif\n";
+            var outerPpReport = RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                stdinText: balancedOuterPreprocessorClean);
+            Assert.Contains("\"no_publisher_create\": true", outerPpReport, StringComparison.Ordinal);
+
+            const string unbalancedPreprocessorInsideBody =
+                "void handle_health_ping(int fd)\n"
+                + "{\n"
+                + "#if 0\n"
+                + "  }\n"
+                + "#endif\n"
+                + "  create_generic_publisher();\n"
+                + "}\n";
+            Assert.Throws<InvalidOperationException>(() =>
+                RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                    B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                    stdinText: unbalancedPreprocessorInsideBody));
+
+            const string conditionalSignatureInsideIf =
+                "#if 0\n"
+                + "void handle_health_ping(int fd) {}\n"
+                + "#endif\n"
+                + "void handle_health_ping(int fd) { write_health_pong_ok(fd); }\n";
+            Assert.Throws<InvalidOperationException>(() =>
+                RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                    B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                    stdinText: conditionalSignatureInsideIf));
+
+            const string macroBraceDefine =
+                "#define CLOSE_BRACE }\n"
+                + "void handle_health_ping(int fd) { CLOSE_BRACE create_generic_publisher(); }\n";
+            Assert.Throws<InvalidOperationException>(() =>
+                RuntimeTransformCursorAndCoreContractsTests.B1dRunPythonReport(
+                    B1dJsBuildCppHealthPingProbeScript(useStdin: true),
+                    stdinText: macroBraceDefine));
+
             const string duplicateDef =
                 "void handle_health_ping(int fd) {}\n"
                 + "void handle_health_ping(int fd) {}\n";
@@ -290,11 +359,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return "import json, pathlib, sys\n"
                 + sourceExpr
                 + "QUALIFIERS = {'const', 'noexcept', 'override', 'final'}\n"
-                + "def tokenize_cpp(s):\n"
+                + "def splice_cpp_outside_raw_strings(s):\n"
+                + "    out, i, n = [], 0, len(s)\n"
+                + "    while i < n:\n"
+                + "        raw_prefix = None\n"
+                + "        for pfx in ('u8R\"', 'uR\"', 'UR\"', 'LR\"', 'R\"'):\n"
+                + "            if s.startswith(pfx, i):\n"
+                + "                raw_prefix = pfx; break\n"
+                + "        if raw_prefix is not None:\n"
+                + "            qpos = i + len(raw_prefix)\n"
+                + "            lp = s.find('(', qpos)\n"
+                + "            if lp < 0: raise ValueError('unterminated raw string delimiter')\n"
+                + "            delim = s[qpos:lp]\n"
+                + "            if len(delim) > 16 or any(ch in ' ()\\\\\\t\\v\\f\\n\\r' for ch in delim):\n"
+                + "                raise ValueError('invalid raw string delimiter')\n"
+                + "            end = s.find(')' + delim + '\"', lp + 1)\n"
+                + "            if end < 0: raise ValueError('unterminated raw string literal')\n"
+                + "            nxt_i = end + len(delim) + 2\n"
+                + "            out.append(s[i:nxt_i]); i = nxt_i; continue\n"
+                + "        if s[i] == '\\\\' and i + 1 < n and s[i+1] == '\\n':\n"
+                + "            i += 2; continue\n"
+                + "        out.append(s[i]); i += 1\n"
+                + "    return ''.join(out)\n"
+                + "def tokenize_cpp(raw_s):\n"
+                + "    s = splice_cpp_outside_raw_strings(raw_s)\n"
                 + "    toks, i, n = [], 0, len(s)\n"
+                + "    at_line_start = True\n"
                 + "    while i < n:\n"
                 + "        c = s[i]\n"
                 + "        nxt = s[i+1] if i+1 < n else ''\n"
+                + "        if c == '\\n': at_line_start = True; i += 1; continue\n"
                 + "        if c.isspace(): i += 1; continue\n"
                 + "        if c == '/' and nxt == '/':\n"
                 + "            i += 2\n"
@@ -304,6 +398,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "            end = s.find('*/', i + 2)\n"
                 + "            if end < 0: raise ValueError('unterminated block comment')\n"
                 + "            i = end + 2; continue\n"
+                + "        if c == '#' and at_line_start:\n"
+                + "            st = i; i += 1\n"
+                + "            while i < n and s[i] != '\\n': i += 1\n"
+                + "            line = s[st:i]\n"
+                + "            rest = line[1:].lstrip()\n"
+                + "            kw = ''\n"
+                + "            for ch in rest:\n"
+                + "                if ch.isalnum() or ch == '_': kw += ch\n"
+                + "                else: break\n"
+                + "            toks.append(('pp', kw, line)); at_line_start = False; continue\n"
+                + "        at_line_start = False\n"
                 + "        raw_prefix = None\n"
                 + "        for pfx in ('u8R\"', 'uR\"', 'UR\"', 'LR\"', 'R\"'):\n"
                 + "            if s.startswith(pfx, i):\n"
@@ -356,6 +461,30 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "            toks.append(('ident', s[st:i])); continue\n"
                 + "        toks.append(('punct', c)); i += 1\n"
                 + "    return toks\n"
+                + "def validate_preprocessor_safety(toks):\n"
+                + "    pp_braces = []\n"
+                + "    pp_depths = []\n"
+                + "    for tk in toks:\n"
+                + "        pp_depths.append(len(pp_braces))\n"
+                + "        if tk[0] == 'pp':\n"
+                + "            kw, line = tk[1], tk[2]\n"
+                + "            if kw == 'define' and any(x in line for x in ('{', '}', 'handle_health_ping', 'create_generic_publisher')):\n"
+                + "                raise ValueError('unsupported #define affecting health ping probe: ' + line)\n"
+                + "            if kw in ('if', 'ifdef', 'ifndef'):\n"
+                + "                pp_braces.append(0)\n"
+                + "            elif kw in ('elif', 'else'):\n"
+                + "                if not pp_braces: raise ValueError('unmatched #' + kw)\n"
+                + "                if pp_braces[-1] != 0: raise ValueError('unbalanced braces in preprocessor branch before #' + kw)\n"
+                + "            elif kw == 'endif':\n"
+                + "                if not pp_braces: raise ValueError('unmatched #endif')\n"
+                + "                if pp_braces.pop() != 0: raise ValueError('unbalanced braces in preprocessor branch before #endif')\n"
+                + "        elif pp_braces:\n"
+                + "            if tk == ('punct', '{'): pp_braces[-1] += 1\n"
+                + "            elif tk == ('punct', '}'):\n"
+                + "                pp_braces[-1] -= 1\n"
+                + "                if pp_braces[-1] < 0: raise ValueError('closing brace escapes preprocessor conditional branch')\n"
+                + "    if pp_braces: raise ValueError('unterminated preprocessor conditional block')\n"
+                + "    return pp_depths\n"
                 + "def match_balanced(toks, open_idx, op, cl):\n"
                 + "    depth, j = 0, open_idx\n"
                 + "    while j < len(toks):\n"
@@ -366,10 +495,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "        j += 1\n"
                 + "    raise ValueError('unterminated ' + op + cl)\n"
                 + "toks = tokenize_cpp(src)\n"
+                + "pp_depths = validate_preprocessor_safety(toks)\n"
                 + "defs = []\n"
                 + "sig = [('ident', 'void'), ('ident', 'handle_health_ping'), ('punct', '(')]\n"
                 + "for idx in range(len(toks) - len(sig) + 1):\n"
                 + "    if toks[idx:idx+len(sig)] == sig:\n"
+                + "        if pp_depths[idx] > 0:\n"
+                + "            raise ValueError('handle_health_ping appears inside conditional compilation')\n"
                 + "        end_p = match_balanced(toks, idx + 2, '(', ')')\n"
                 + "        k = end_p + 1\n"
                 + "        while k < len(toks) and toks[k][0] == 'ident' and toks[k][1] in QUALIFIERS:\n"
@@ -378,7 +510,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "            continue\n"
                 + "        if k < len(toks) and toks[k] == ('punct', '{'):\n"
                 + "            end_b = match_balanced(toks, k, '{', '}')\n"
-                + "            defs.append(toks[k+1:end_b])\n"
+                + "            body_toks = toks[k+1:end_b]\n"
+                + "            if any(t[0] == 'pp' for t in body_toks):\n"
+                + "                raise ValueError('preprocessor directive inside handle_health_ping body')\n"
+                + "            defs.append(body_toks)\n"
                 + "        else:\n"
                 + "            raise ValueError('unexpected handle_health_ping syntax')\n"
                 + "if len(defs) != 1:\n"

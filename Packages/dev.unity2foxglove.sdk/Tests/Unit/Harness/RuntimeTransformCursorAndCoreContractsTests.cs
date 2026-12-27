@@ -162,7 +162,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && string.Equals(innerMa.Expression.ToString(), "origin", StringComparison.Ordinal)
                         && string.Equals(innerMa.Name.Identifier.ValueText, "Trim", StringComparison.Ordinal));
 
-            var tsReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: false));
+            var tsReport = B1dTcRunTypeScriptProbe(useStdin: false);
             Assert.Contains("\"no_inline_headers\": true", tsReport, StringComparison.Ordinal);
             Assert.Contains("\"no_start_spread\": true", tsReport, StringComparison.Ordinal);
             Assert.Contains("\"no_end_spread\": true", tsReport, StringComparison.Ordinal);
@@ -171,7 +171,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var pyReport = B1dRunPythonReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
-                + B1dBuildPythonFacadeAstHelpers()
+                + RuntimeSchemaSessionAndTransportContractsTests.B1dBuildPythonFacadeAstHelpers()
                 + "smoke_files = resolve_facade_files(root / 'Scripts/smoke/test_core_smoke_scripts.py')\n"
                 + "fn_loader = find_unique_func(smoke_files, 'load_smoke_module', require_exported_in_all=True)\n"
                 + "fn_p110 = find_unique_func(smoke_files, 'test_phase110_import_does_not_exit_when_ros2_env_helper_is_missing', require_exported_in_all=True)\n"
@@ -474,6 +474,53 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var prefixBangReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: prefixBangRegexRegression);
             Assert.Contains("\"no_render_interval\": false", prefixBangReport, StringComparison.Ordinal);
 
+            var genericAssertionDivisionClean =
+                "export async function sendCursor(): Promise<void> {}\n"
+                + "export function buildFollowPayload(): { a: number } { return { a: 1 }; }\n"
+                + "context.onRender = (renderState, done) => {\n"
+                + "  const ratio = 8 as NonNullable<number> / 2;\n"
+                + "  const objRatio = +{ valueOf() { return 8; } } / 2;\n"
+                + "  done();\n"
+                + "};\n";
+            var genericAssertionRegression =
+                "export async function sendCursor(): Promise<void> {}\n"
+                + "export function buildFollowPayload(): { a: number } { return { a: 1 }; }\n"
+                + "context.onRender = (renderState, done) => {\n"
+                + "  const ratio = 8 as NonNullable<number> / 2; const minIntervalMs = 1000 / state.maxHz;\n"
+                + "  done();\n"
+                + "};\n";
+            var objectLiteralDivisionRegression =
+                "export async function sendCursor(): Promise<void> {}\n"
+                + "export function buildFollowPayload(): { a: number } { return { a: 1 }; }\n"
+                + "context.onRender = (renderState, done) => {\n"
+                + "  const ratio = +{ valueOf() { return 8; } } / 2; const minIntervalMs = 1000 / state.maxHz;\n"
+                + "  done();\n"
+                + "};\n";
+
+            Assert.Throws<InvalidOperationException>(() =>
+                B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: genericAssertionRegression));
+            Assert.Throws<InvalidOperationException>(() =>
+                B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: objectLiteralDivisionRegression));
+
+            if (RuntimeSchemaSessionAndTransportContractsTests.B1dTcTryLocateTypeScriptRuntime(out _, out _))
+            {
+                var tsAstClean = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: genericAssertionDivisionClean);
+                Assert.Contains("\"no_render_interval\": true", tsAstClean, StringComparison.Ordinal);
+                var tsAstGeneric = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: genericAssertionRegression);
+                Assert.Contains("\"no_render_interval\": false", tsAstGeneric, StringComparison.Ordinal);
+                var tsAstObjDiv = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: objectLiteralDivisionRegression);
+                Assert.Contains("\"no_render_interval\": false", tsAstObjDiv, StringComparison.Ordinal);
+                var tsAstBrace = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: braceInTemplateAndRegexRegression);
+                Assert.Contains("\"no_inline_headers\": false", tsAstBrace, StringComparison.Ordinal);
+                Assert.Throws<InvalidOperationException>(() =>
+                    B1dTcRunTypeScriptProbe(useStdin: true, stdinText:
+                        "export async function sendCursor(): Promise<void> {}\n"
+                        + "export async function sendCursor(): Promise<void> {}\n" + validTail));
+                Assert.Throws<InvalidOperationException>(() =>
+                    B1dTcRunTypeScriptProbe(useStdin: true, stdinText:
+                        "export async function sendCursor(): Promise<void> {\n  const x = 1;\n"));
+            }
+
             var duplicateDefinition =
                 "export async function sendCursor(): Promise<void> {}\n"
                 + "export async function sendCursor(): Promise<void> {}\n" + validTail;
@@ -486,141 +533,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: unterminatedBlock));
         }
 
-        /// <summary>
-        /// Verifies the Python AST facade resolver rejects shadowed duplicate definitions, unimported decoy modules, and unexported symbols.
-        /// </summary>
-        [Fact]
-        public void PythonFacadeAstProbeRejectsDuplicateAndUnexportedDefinitions()
+        private static string B1dTcRunTypeScriptProbe(bool useStdin, string stdinText = null)
         {
-            var tempRoot = Path.Combine(Path.GetTempPath(), "u2f-b1d-pyast-" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(tempRoot);
-            try
-            {
-                var duplicateWaitFile = Path.Combine(tempRoot, "dup_wait.py");
-                File.WriteAllText(duplicateWaitFile,
-                    "import time\n"
-                    + "def wait_for_subscription(remaining):\n"
-                    + "    time.sleep(min(2.0, remaining))\n"
-                    + "def wait_for_subscription(remaining):\n"
-                    + "    time.sleep(2)\n");
-
-                var checkDupScript =
-                    "import ast, json, pathlib, sys\n"
-                    + "root = pathlib.Path(sys.argv[1])\n"
-                    + B1dBuildPythonFacadeAstHelpers()
-                    + "fn = find_unique_func([root / 'dup_wait.py'], 'wait_for_subscription')\n"
-                    + "print(json.dumps({'ok': fn is not None}))\n";
-                Assert.Throws<InvalidOperationException>(() =>
-                    B1dRunPythonReport(checkDupScript, rootOverride: tempRoot));
-
-                var pkgDir = Path.Combine(tempRoot, "my_facade");
-                Directory.CreateDirectory(pkgDir);
-                File.WriteAllText(Path.Combine(tempRoot, "my_facade.py"),
-                    "from my_facade import *\n");
-                File.WriteAllText(Path.Combine(pkgDir, "__init__.py"),
-                    "from . import exported_mod as _m0\n");
-                File.WriteAllText(Path.Combine(pkgDir, "exported_mod.py"),
-                    "__all__ = ['check_text_boundaries']\n"
-                    + "def check_text_boundaries():\n"
-                    + "    return True\n");
-                File.WriteAllText(Path.Combine(pkgDir, "unimported_decoy.py"),
-                    "__all__ = ['check_text_boundaries']\n"
-                    + "def check_text_boundaries():\n"
-                    + "    combined = 'bad'\n");
-
-                var facadeScript =
-                    "import ast, json, pathlib, sys\n"
-                    + "root = pathlib.Path(sys.argv[1])\n"
-                    + B1dBuildPythonFacadeAstHelpers()
-                    + "files = resolve_facade_files(root / 'my_facade.py')\n"
-                    + "fn = find_unique_func(files, 'check_text_boundaries', require_exported_in_all=True)\n"
-                    + "print(json.dumps({'name': fn.name, 'file_count': len(files)}))\n";
-                var cleanFacadeReport = B1dRunPythonReport(facadeScript, rootOverride: tempRoot);
-                Assert.Contains("\"name\": \"check_text_boundaries\"", cleanFacadeReport, StringComparison.Ordinal);
-
-                File.WriteAllText(Path.Combine(pkgDir, "exported_mod.py"),
-                    "__all__ = ['other_fn']\n"
-                    + "def check_text_boundaries():\n"
-                    + "    return True\n");
-                Assert.Throws<InvalidOperationException>(() =>
-                    B1dRunPythonReport(facadeScript, rootOverride: tempRoot));
-
-                File.WriteAllText(Path.Combine(pkgDir, "exported_mod.py"),
-                    "__all__ = ['other_fn']\n"
-                    + "def other_fn():\n"
-                    + "    return True\n");
-                Assert.Throws<InvalidOperationException>(() =>
-                    B1dRunPythonReport(facadeScript, rootOverride: tempRoot));
-            }
-            finally
-            {
-                try { Directory.Delete(tempRoot, recursive: true); } catch { }
-            }
-        }
-
-        internal static string B1dBuildPythonFacadeAstHelpers()
-        {
-            return "def qname(n):\n"
-                + "    if isinstance(n, ast.Name): return n.id\n"
-                + "    if isinstance(n, ast.Attribute):\n"
-                + "        p = qname(n.value)\n"
-                + "        return (p + '.' + n.attr) if p else n.attr\n"
-                + "    return ''\n"
-                + "def resolve_facade_files(facade_path):\n"
-                + "    facade_path = pathlib.Path(facade_path)\n"
-                + "    tree = ast.parse(facade_path.read_text(encoding='utf-8'), filename=str(facade_path))\n"
-                + "    pkg_name = facade_path.stem\n"
-                + "    pkg_dir = facade_path.with_suffix('')\n"
-                + "    init_path = pkg_dir / '__init__.py'\n"
-                + "    imports_pkg = any(\n"
-                + "        isinstance(node, ast.ImportFrom) and node.module == pkg_name\n"
-                + "        for node in ast.walk(tree))\n"
-                + "    if not (imports_pkg and init_path.is_file()):\n"
-                + "        return [facade_path]\n"
-                + "    init_tree = ast.parse(init_path.read_text(encoding='utf-8'), filename=str(init_path))\n"
-                + "    resolved = [facade_path, init_path]\n"
-                + "    seen = {facade_path.resolve(), init_path.resolve()}\n"
-                + "    for node in ast.walk(init_tree):\n"
-                + "        if isinstance(node, ast.ImportFrom) and node.level == 1:\n"
-                + "            if node.module is None:\n"
-                + "                for alias in node.names:\n"
-                + "                    if alias.name == '*': raise ValueError(f'wildcard import in {init_path}')\n"
-                + "                    cand = pkg_dir / (alias.name + '.py')\n"
-                + "                    if not cand.is_file(): raise ValueError(f'missing imported module {cand}')\n"
-                + "                    rc = cand.resolve()\n"
-                + "                    if rc not in seen: seen.add(rc); resolved.append(cand)\n"
-                + "            else:\n"
-                + "                cand = pkg_dir / (node.module.split('.')[0] + '.py')\n"
-                + "                if not cand.is_file(): raise ValueError(f'missing imported module {cand}')\n"
-                + "                rc = cand.resolve()\n"
-                + "                if rc not in seen: seen.add(rc); resolved.append(cand)\n"
-                + "    return resolved\n"
-                + "def _extract_all_exports(tree):\n"
-                + "    for stmt in tree.body:\n"
-                + "        if isinstance(stmt, ast.Assign) and any(isinstance(t, ast.Name) and t.id == '__all__' for t in stmt.targets):\n"
-                + "            if isinstance(stmt.value, (ast.List, ast.Tuple, ast.Set)) and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in stmt.value.elts):\n"
-                + "                return {e.value for e in stmt.value.elts}\n"
-                + "    return None\n"
-                + "def find_unique_func(paths, name, require_exported_in_all=False):\n"
-                + "    matches = []\n"
-                + "    for p in paths:\n"
-                + "        tree = ast.parse(p.read_text(encoding='utf-8'), filename=str(p))\n"
-                + "        exports = _extract_all_exports(tree) if require_exported_in_all else None\n"
-                + "        parent_map = {}\n"
-                + "        for parent in ast.walk(tree):\n"
-                + "            for child in ast.iter_child_nodes(parent):\n"
-                + "                parent_map[child] = parent\n"
-                + "        for n in ast.walk(tree):\n"
-                + "            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name == name:\n"
-                + "                enclosing = parent_map.get(n)\n"
-                + "                export_symbol = enclosing.name if isinstance(enclosing, ast.ClassDef) else name\n"
-                + "                matches.append((p, n, exports, export_symbol))\n"
-                + "    if len(matches) != 1:\n"
-                + "        raise ValueError(f'expected unique function {name}, found {len(matches)} across {[str(p) for p, _, _, _ in matches]}')\n"
-                + "    p, fn, exports, export_symbol = matches[0]\n"
-                + "    if require_exported_in_all and exports is not None and export_symbol not in exports:\n"
-                + "        raise ValueError(f'symbol {export_symbol} for {name} in {p} is not exported via __all__')\n"
-                + "    return fn\n";
+            if (RuntimeSchemaSessionAndTransportContractsTests.B1dTcTryLocateTypeScriptRuntime(out var nodeExe, out var tsModulePath))
+                return RuntimeSchemaSessionAndTransportContractsTests.B1dTcRunNodeTypeScriptAstProbe(nodeExe, tsModulePath, useStdin, stdinText);
+            return B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin), stdinText: stdinText);
         }
 
         private static string B1dTcBuildTypeScriptProbeScript(bool useStdin)
@@ -639,7 +556,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "    brace_depth = 0\n"
                 + "    tpl_depths = []\n"
                 + "    paren_stack = []\n"
-                + "    can_regex = True\n"
+                + "    slash_mode = 'regex'\n"
                 + "    def read_tpl_chunk(idx):\n"
                 + "        buf = []\n"
                 + "        while idx < n:\n"
@@ -677,55 +594,61 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "                else:\n"
                 + "                    buf.append(s[i]); i += 1\n"
                 + "            if i >= n: raise ValueError('unterminated string literal')\n"
-                + "            toks.append(('str', ''.join(buf))); i += 1; can_regex = False; continue\n"
+                + "            toks.append(('str', ''.join(buf))); i += 1; slash_mode = 'div'; continue\n"
                 + "        if c == '`':\n"
                 + "            i, opened_expr = read_tpl_chunk(i + 1)\n"
                 + "            if opened_expr:\n"
                 + "                tpl_depths.append(brace_depth)\n"
                 + "                brace_depth += 1\n"
-                + "                can_regex = True\n"
+                + "                slash_mode = 'regex'\n"
                 + "            else:\n"
-                + "                can_regex = False\n"
+                + "                slash_mode = 'div'\n"
                 + "            continue\n"
-                + "        if c == '/' and can_regex:\n"
-                + "            i += 1; in_cls = False; closed = False\n"
-                + "            while i < n:\n"
-                + "                rc = s[i]\n"
-                + "                if rc == '\\n': raise ValueError('unterminated regex literal')\n"
-                + "                if rc == '\\\\':\n"
-                + "                    if i + 1 >= n: raise ValueError('unterminated regex escape')\n"
-                + "                    i += 2; continue\n"
-                + "                if rc == '[': in_cls = True; i += 1; continue\n"
-                + "                if rc == ']': in_cls = False; i += 1; continue\n"
-                + "                if rc == '/' and not in_cls:\n"
-                + "                    i += 1; closed = True; break\n"
-                + "                i += 1\n"
-                + "            if not closed: raise ValueError('unterminated regex literal')\n"
-                + "            while i < n and (s[i].isalpha() or s[i] == '_'): i += 1\n"
-                + "            toks.append(('regex', '/.../')); can_regex = False; continue\n"
-                + "        if c == '/' and nxt == '=':\n"
-                + "            toks.append(('op', '/=')); i += 2; can_regex = True; continue\n"
+                + "        if c == '/':\n"
+                + "            if slash_mode == 'ambiguous':\n"
+                + "                raise ValueError('ambiguous slash after ' + str(toks[-1] if toks else None))\n"
+                + "            if slash_mode == 'regex':\n"
+                + "                i += 1; in_cls = False; closed = False\n"
+                + "                while i < n:\n"
+                + "                    rc = s[i]\n"
+                + "                    if rc == '\\n': raise ValueError('unterminated regex literal')\n"
+                + "                    if rc == '\\\\':\n"
+                + "                        if i + 1 >= n: raise ValueError('unterminated regex escape')\n"
+                + "                        i += 2; continue\n"
+                + "                    if rc == '[': in_cls = True; i += 1; continue\n"
+                + "                    if rc == ']': in_cls = False; i += 1; continue\n"
+                + "                    if rc == '/' and not in_cls:\n"
+                + "                        i += 1; closed = True; break\n"
+                + "                    i += 1\n"
+                + "                if not closed: raise ValueError('unterminated regex literal')\n"
+                + "                while i < n and (s[i].isalpha() or s[i] == '_'): i += 1\n"
+                + "                toks.append(('regex', '/.../')); slash_mode = 'div'; continue\n"
+                + "            if nxt == '=':\n"
+                + "                toks.append(('op', '/=')); i += 2; slash_mode = 'regex'; continue\n"
+                + "            toks.append(('punct', '/')); i += 1; slash_mode = 'regex'; continue\n"
                 + "        if (c == '+' and nxt == '+') or (c == '-' and nxt == '-'):\n"
                 + "            toks.append(('op', c + nxt)); i += 2; continue\n"
                 + "        if c == '!' and s[i:i+3] == '!==':\n"
-                + "            toks.append(('op', '!==')); i += 3; can_regex = True; continue\n"
+                + "            toks.append(('op', '!==')); i += 3; slash_mode = 'regex'; continue\n"
                 + "        if c == '!' and nxt == '=':\n"
-                + "            toks.append(('op', '!=')); i += 2; can_regex = True; continue\n"
+                + "            toks.append(('op', '!=')); i += 2; slash_mode = 'regex'; continue\n"
                 + "        if c == '!':\n"
                 + "            toks.append(('punct', '!')); i += 1; continue\n"
                 + "        if c == '?' and nxt == '.':\n"
-                + "            toks.append(('op', '?.')); i += 2; can_regex = True; continue\n"
+                + "            toks.append(('op', '?.')); i += 2; slash_mode = 'regex'; continue\n"
                 + "        if c == '.' and s[i:i+3] == '...':\n"
-                + "            toks.append(('op', '...')); i += 3; can_regex = True; continue\n"
+                + "            toks.append(('op', '...')); i += 3; slash_mode = 'regex'; continue\n"
                 + "        if c == '=' and nxt == '>':\n"
-                + "            toks.append(('op', '=>')); i += 2; can_regex = True; continue\n"
+                + "            toks.append(('op', '=>')); i += 2; slash_mode = 'regex'; continue\n"
+                + "        if c == '>' and nxt == '=':\n"
+                + "            toks.append(('op', '>=')); i += 2; slash_mode = 'regex'; continue\n"
                 + "        if c.isalpha() or c in ('_', '$'):\n"
                 + "            st = i; i += 1\n"
                 + "            while i < n and (s[i].isalnum() or s[i] in ('_', '$')): i += 1\n"
                 + "            w = s[st:i]\n"
                 + "            prev_is_dot = bool(toks) and toks[-1] in (('punct', '.'), ('op', '?.'))\n"
                 + "            toks.append(('ident', w))\n"
-                + "            can_regex = (not prev_is_dot) and (w in REGEX_PRECEDING_KW)\n"
+                + "            slash_mode = 'regex' if ((not prev_is_dot) and (w in REGEX_PRECEDING_KW)) else 'div'\n"
                 + "            continue\n"
                 + "        if c.isdigit():\n"
                 + "            st = i; i += 1\n"
@@ -733,29 +656,31 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "                if s[i] in ('e', 'E') and i + 1 < n and s[i+1] in ('+', '-'):\n"
                 + "                    i += 2; continue\n"
                 + "                i += 1\n"
-                + "            toks.append(('num', s[st:i])); can_regex = False; continue\n"
+                + "            toks.append(('num', s[st:i])); slash_mode = 'div'; continue\n"
                 + "        if c == '{':\n"
-                + "            brace_depth += 1; toks.append(('punct', '{')); i += 1; can_regex = True; continue\n"
+                + "            brace_depth += 1; toks.append(('punct', '{')); i += 1; slash_mode = 'regex'; continue\n"
                 + "        if c == '}':\n"
                 + "            if tpl_depths and brace_depth - 1 == tpl_depths[-1]:\n"
                 + "                tpl_depths.pop(); brace_depth -= 1\n"
                 + "                i, opened_expr = read_tpl_chunk(i + 1)\n"
                 + "                if opened_expr:\n"
-                + "                    tpl_depths.append(brace_depth); brace_depth += 1; can_regex = True\n"
+                + "                    tpl_depths.append(brace_depth); brace_depth += 1; slash_mode = 'regex'\n"
                 + "                else:\n"
-                + "                    can_regex = False\n"
+                + "                    slash_mode = 'div'\n"
                 + "                continue\n"
-                + "            brace_depth -= 1; toks.append(('punct', '}')); i += 1; can_regex = True; continue\n"
+                + "            brace_depth -= 1; toks.append(('punct', '}')); i += 1; slash_mode = 'ambiguous'; continue\n"
+                + "        if c == '>':\n"
+                + "            toks.append(('punct', '>')); i += 1; slash_mode = 'ambiguous'; continue\n"
                 + "        if c == '(':\n"
                 + "            prev = toks[-1] if toks else ('', '')\n"
                 + "            paren_stack.append(prev[0] == 'ident' and prev[1] in CONTROL_KW)\n"
-                + "            toks.append(('punct', '(')); i += 1; can_regex = True; continue\n"
+                + "            toks.append(('punct', '(')); i += 1; slash_mode = 'regex'; continue\n"
                 + "        if c == ')':\n"
                 + "            is_ctrl = paren_stack.pop() if paren_stack else False\n"
-                + "            toks.append(('punct', ')')); i += 1; can_regex = is_ctrl; continue\n"
+                + "            toks.append(('punct', ')')); i += 1; slash_mode = 'regex' if is_ctrl else 'div'; continue\n"
                 + "        if c == ']':\n"
-                + "            toks.append(('punct', ']')); i += 1; can_regex = False; continue\n"
-                + "        toks.append(('punct', c)); i += 1; can_regex = True\n"
+                + "            toks.append(('punct', ']')); i += 1; slash_mode = 'div'; continue\n"
+                + "        toks.append(('punct', c)); i += 1; slash_mode = 'regex'\n"
                 + "    if tpl_depths: raise ValueError('unterminated template interpolation')\n"
                 + "    return toks\n"
                 + "def match_balanced(toks, open_idx, op, cl):\n"
