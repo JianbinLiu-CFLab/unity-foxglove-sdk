@@ -22,7 +22,7 @@ Du installierst das Package, fügst einen `FoxgloveManager` hinzu, veröffentlic
 3. **+ > Install package from git URL...** auswählen und eingeben:
 
 ```http
-https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.sdk
+https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.sdk#v1.9.8
 ```
 
 ![package-manager-add-menu](../Pictures/01/package-manager-add-menu.png)
