@@ -246,6 +246,8 @@ struct SessionResourceAuthority::Impl final
   uint64_t connections{0};
   uint64_t data_sessions{0};
   uint64_t probes{0};
+  // The clock session also counts as a probe.
+  bool clock_session{false};
 };
 
 SessionResourceAuthority::SessionResourceAuthority(const ProtocolLimits & limits)
@@ -269,11 +271,16 @@ std::optional<ResourceLease> SessionResourceAuthority::try_acquire(
         return std::nullopt;
       }
       ++state->data_sessions;
-    } else if (role == ConnectionRole::probe) {
-      if (state->probes == state->limits.max_probes()) {
+    } else if (role == ConnectionRole::probe || role == ConnectionRole::clock_session) {
+      const auto is_clock = role == ConnectionRole::clock_session;
+      if (
+        state->probes == state->limits.max_probes() ||
+        (is_clock && state->clock_session))
+      {
         return std::nullopt;
       }
       ++state->probes;
+      state->clock_session = state->clock_session || is_clock;
     } else {
       throw std::invalid_argument("unknown U2R2 connection role");
     }
@@ -295,6 +302,9 @@ std::optional<ResourceLease> SessionResourceAuthority::try_acquire(
           throw std::logic_error("no U2R2 probe lease is active");
         }
         --state->probes;
+        if (role == ConnectionRole::clock_session) {
+          state->clock_session = false;
+        }
       }
       --state->connections;
     });

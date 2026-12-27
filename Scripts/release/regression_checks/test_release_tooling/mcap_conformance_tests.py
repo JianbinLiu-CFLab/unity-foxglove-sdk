@@ -137,6 +137,19 @@ except BaseException:
         self.assertEqual(report.resolve(), facade.REPORT_PATH)
         self.assertEqual(report.resolve(), configuration.REPORT_PATH)
 
+    def test_conformance_report_json_contains_required_schema_fields(self) -> None:
+        """Generated Phase121 reports must expose externalToolingStatus, runners, and verdict."""
+        from Scripts.mcap.conformance import run_phase121_conformance as facade
+
+        with tempfile.TemporaryDirectory() as temporary:
+            report_path = Path(temporary) / "phase121-report.json"
+            self.assertEqual(0, facade.main(["--report-path", str(report_path), "--ci-smoke"]))
+            payload = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual("ci-smoke", payload["externalToolingStatus"])
+            self.assertIsInstance(payload["runners"], list)
+            self.assertGreaterEqual(len(payload["runners"]), 3)
+            self.assertEqual("CI SMOKE ONLY", payload["verdict"])
+
     def test_timeout_failure_details_preserve_the_timeout_reason(self) -> None:
         """Large runner output must not truncate away the actionable timeout diagnosis."""
         stdout = "running csharp-streamed-reader\n" + "\n".join(

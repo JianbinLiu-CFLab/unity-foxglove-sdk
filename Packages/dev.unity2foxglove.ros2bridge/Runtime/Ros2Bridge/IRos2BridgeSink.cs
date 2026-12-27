@@ -67,6 +67,11 @@ namespace Unity2Foxglove.Ros2Bridge
             int timeoutMs);
     }
 
+    /// <summary>A transport that cannot continue with protocol version 1 if the sidecar rejects version 2.</summary>
+    internal interface IRos2BridgeV2OnlyTransport
+    {
+    }
+
     internal sealed class Ros2BridgeV2IncompatibilityException :
         InvalidOperationException
     {

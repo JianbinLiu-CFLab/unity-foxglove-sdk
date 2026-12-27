@@ -258,10 +258,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var tryCapture = FindMethod(providerTrees, "TryCaptureSession");
             Assert.True(tryCapture.Modifiers.Any(SyntaxKind.PublicKeyword));
             Assert.Equal("bool", tryCapture.ReturnType.ToString());
+            var createRuntime = Assert.Single(tryCapture.DescendantNodes().OfType<LocalFunctionStatementSyntax>());
+            Assert.True(createRuntime.ExpressionBody?.Expression is ObjectCreationExpressionSyntax created
+                && created.Type.ToString() == "Ros2BridgeRuntime");
             Assert.Contains(tryCapture.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "runtime"
-                    && v.Initializer?.Value is ObjectCreationExpressionSyntax oc
-                    && oc.Type.ToString() == "Ros2BridgeRuntime");
+                    && v.Initializer?.Value is InvocationExpressionSyntax call
+                    && call.Expression.ToString() == createRuntime.Identifier.ValueText);
 
             var managerProviders = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var configure = GetMethod(managerProviders, "ConfigureTerunTransports");

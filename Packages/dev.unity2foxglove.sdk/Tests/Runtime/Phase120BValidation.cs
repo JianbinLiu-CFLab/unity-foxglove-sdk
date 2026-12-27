@@ -130,13 +130,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "120B-D1: direct fallback backfill returns latest-at per channel");
             }
 
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            var getBackfill = PhaseValidationSourceHelpers.SourceMethod(
-                source,
-                "public IReadOnlyList<McapDataLoaderMessage> GetBackfill(McapDataLoaderBackfillQuery query)");
-            // Positive ReadLatestBefore check in 120B-C2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
-            Check(!getBackfill.Contains("StartTimeNs = 0", StringComparison.Ordinal),
-                "120B-C2: DataLoader backfill source avoids unbounded StartTimeNs = 0 materialization");
+            // 120B-C2 migrated to ManagerMcapCodecAndBoundaryContractsTests and McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void VerifySparseIndexedBackfillEarlyStop()
@@ -221,10 +215,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "120B-G1: summary-less chunk scan still collects schema/channel/message records");
             }
 
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapReader.cs");
-            Check(!source.Contains("schemaContent = new byte[recordLength]", StringComparison.Ordinal)
-                  && !source.Contains("channelContent = new byte[recordLength]", StringComparison.Ordinal),
-                "120B-G2: chunk schema/channel decode avoids record-sized temp arrays");
+            // 120B-G2 migrated to McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void VerifySegmentDecodeBounds()
@@ -246,9 +237,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublicHardeningCoverageAndWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("--phase120b", StringComparison.Ordinal)
-                  && registry.Contains("Phase120BValidation.Validate", StringComparison.Ordinal),
+            var entry = PhaseValidationRegistry.Find(new[] { "--phase120b" });
+            Check(entry != null
+                  && entry.Run?.Method.DeclaringType == typeof(Phase120BValidation)
+                  && string.Equals(entry.Run.Method.Name, nameof(Validate), StringComparison.Ordinal),
                 "120B-H1: PhaseValidationRegistry wires --phase120b");
             // 120B-H2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
         }

@@ -54,6 +54,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         return true;
                     }
                 }
+                _connected = false;
                 _connecting = true;
             }
 
@@ -107,8 +108,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         dialect = U2R2Dialect.V2;
                     }
                     catch (Exception exception)
-                        when (!_requiresSubscription
-                              && IsExplicitV2Incompatibility(exception))
+                        when (CanContinueWithV1(exception))
                     {
                         duplexConnection.Dispose();
                         duplexConnection = null;
@@ -164,8 +164,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         dialect = U2R2Dialect.V2;
                     }
                     catch (Exception exception)
-                        when (!_requiresSubscription
-                              && IsExplicitV2Incompatibility(exception))
+                        when (CanContinueWithV1(exception))
                     {
                         DisconnectSink(_ownedSink);
                         if (ShouldStop(generation))

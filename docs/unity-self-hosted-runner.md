@@ -6,10 +6,11 @@ project on a self-hosted Windows runner. Branch protection requires its `unity-r
 - Unity import inputs require Unity CI. These include package Runtime, Editor, Plugins, Tests/Runtime and Tests/Unit
   paths, package manifests, Unity project inputs, and `.asmdef`, `.asmref` and `.meta` files.
 - Under `Packages/dev.unity2foxglove.sdk/Tests/Runtime/` and `Packages/dev.unity2foxglove.sdk/Tests/Unit/`, scope exempts
-  modifications to `.cs` and `.csproj` files and deletions of `.cs` and `.meta` files. Additions, renames, `.meta`
-  modifications and other changes in those directories require Unity.
-- Changing `unity-editmode` or `unity-playmode` in `required_behavior_runs` in the
-  [source-text ratchet catalog](../Scripts/validation/source_text_ratchet_replacements.json) requires Unity. Changes
+  additions of `.cs` and `.cs.meta` files, modifications to `.cs` and `.csproj` files, and deletions of `.cs` and `.meta`
+  files. Folder `.meta` additions, `.meta` modifications, `.asmdef`/`.asmref`, and other changes in those directories
+  still require Unity.
+- Changing `unity-editmode` or `unity-playmode` in the
+  [required behavior runs catalog](../Scripts/validation/required_behavior_runs.json) requires Unity. Changes
   limited to other lanes use the regular path rules.
 - When scope succeeds with Unity unneeded, the Unity jobs skip and `unity-required` passes.
 - When no runner is online, a Unity-scoped pull request waits. Merging it requires a runner; the gate does not fall
@@ -59,14 +60,14 @@ explicit error when the runner is missing or too old.
 
    ```powershell
    cd "$env:SystemDrive\actions-runner"
-   .\config.cmd --url https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk --token <registration token> --name <machine name> --labels unity2foxglove-phase186-live --work _work --unattended
+   .\config.cmd --url https://github.com/Brotarbeiter/unity-foxglove-sdk --token <registration token> --name <machine name> --labels unity2foxglove-phase186-live --work _work --unattended
    ```
 
    `self-hosted`, `Windows` and `X64` are added automatically. Run the runner as the user who owns the Unity license;
    running it as a Windows service has not been validated for Unity licensing.
 
 3. Make sure the repository variable `UNITY_SELF_HOSTED_RUNNER` is `enabled`. It is set once per repository, not per
-   machine: `gh variable set UNITY_SELF_HOSTED_RUNNER --repo JianbinLiu-CFLab/unity-foxglove-sdk --body enabled`.
+   machine: `gh variable set UNITY_SELF_HOSTED_RUNNER --repo Brotarbeiter/unity-foxglove-sdk --body enabled`.
 
 ## Start the runner at logon
 

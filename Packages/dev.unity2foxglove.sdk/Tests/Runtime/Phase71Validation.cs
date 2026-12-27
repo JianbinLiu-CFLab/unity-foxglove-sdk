@@ -34,11 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublisherBaseRateResolution()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var shouldPublish = PhaseValidationSourceHelpers.SourceMethod(source, "protected bool ShouldPublishNow()");
-
-            Check(!shouldPublish.Contains("1f / _publishRateHz"),
-                "71C-7: ShouldPublishNow avoids dividing directly by raw local publish rate");
+            // 71C-7 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static void VerifyPolicyResolve(

@@ -36,12 +36,14 @@ namespace Unity2Foxglove.Ros2Bridge
             private Ros2BridgeRuntime _runtime;
             private Ros2BridgeGeneratedSubscriptionRuntime
                 _subscriptions;
+            private Ros2BridgeClockConnection _clock;
             private readonly int _sendTimeoutMs;
 
             internal Session(
                 Ros2BridgeTransportProvider owner,
                 ulong generation,
                 Ros2BridgeRuntime runtime,
+                Ros2BridgeClockConnection clock,
                 int sendTimeoutMs)
             {
                 _owner = owner ?? throw new ArgumentNullException(nameof(owner));
@@ -53,6 +55,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         runtime,
                         Id,
                         generation);
+                _clock = clock ?? throw new ArgumentNullException(nameof(clock));
                 _sendTimeoutMs = sendTimeoutMs;
             }
 
@@ -148,7 +151,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     request.DeliveryPolicy,
                     contribution.MessageEncoding,
                     contribution.SchemaEncoding);
-                return Publish(in route, clockClaim: null, ownsPayload: true);
+                return Publish(in route, _runtime, clockClaim: null, ownsPayload: true);
             }
 
             public IMcapMessageDecoderFactory CreateFactory()
@@ -288,19 +291,26 @@ namespace Unity2Foxglove.Ros2Bridge
 
             public TerunTransportPublishResult Publish(
                 in TerunTransportPublishRoute route)
-                => Publish(in route, clockClaim: null);
+                => Publish(in route, _runtime, clockClaim: null, ownsPayload: false);
 
-            internal TerunTransportPublishResult Publish(
+            internal bool CanPublishClock => _clock?.IsConnected == true;
+
+            internal TerunTransportPublishResult PublishClock(
                 in TerunTransportPublishRoute route,
-                Ros2BridgeClockClaim clockClaim)
-                => Publish(in route, clockClaim, ownsPayload: false);
+                ref Ros2BridgeClockClaim claim)
+            {
+                Ros2BridgeRuntime runtime = null;
+                return _clock?.TrySelect(ref claim, out runtime) == false
+                    ? TerunTransportPublishResult.Unavailable("The connection for /clock is not ready.")
+                    : Publish(in route, runtime, claim, ownsPayload: false);
+            }
 
             private TerunTransportPublishResult Publish(
                 in TerunTransportPublishRoute route,
+                Ros2BridgeRuntime runtime,
                 Ros2BridgeClockClaim clockClaim,
                 bool ownsPayload)
             {
-                var runtime = _runtime;
                 if (runtime == null)
                 {
                     return TerunTransportPublishResult.Unavailable(
@@ -391,6 +401,8 @@ namespace Unity2Foxglove.Ros2Bridge
                 _runtime = null;
                 var subscriptions = _subscriptions;
                 _subscriptions = null;
+                var clock = _clock;
+                _clock = null;
                 var owner = _owner;
                 _owner = null;
                 try
@@ -401,11 +413,18 @@ namespace Unity2Foxglove.Ros2Bridge
                 {
                     try
                     {
-                        runtime?.Dispose();
+                        clock?.Dispose();
                     }
                     finally
                     {
-                        owner?.ReleaseSession(Generation);
+                        try
+                        {
+                            runtime?.Dispose();
+                        }
+                        finally
+                        {
+                            owner?.ReleaseSession(Generation);
+                        }
                     }
                 }
             }

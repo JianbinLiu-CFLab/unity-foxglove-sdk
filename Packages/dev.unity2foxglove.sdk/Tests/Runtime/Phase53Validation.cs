@@ -135,12 +135,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTriggerApiSourceContract()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
-            var trigger = PhaseValidationSourceHelpers.SourceMethod(source, "Trigger");
-            // 53D-1 and 53D-3..53D-5 source checks migrated to TerunInboundHubAndPublishingContractsTests.
-            Check(!trigger.Contains("StartServer", StringComparison.Ordinal)
-                  && !trigger.Contains("Start(", StringComparison.Ordinal),
-                "53D-6: trigger API does not start or create manager lifecycle");
+            // 53D-1 and 53D-3..53D-6 source checks migrated to TerunInboundHubAndPublishingContractsTests and LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

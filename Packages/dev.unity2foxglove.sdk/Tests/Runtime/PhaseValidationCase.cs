@@ -19,6 +19,19 @@ namespace Unity.FoxgloveSDK.Tests
             Action run,
             bool includeInDefault,
             params string[] aliases)
+            : this(flag, name, category, evidence, run, includeInDefault, isMigrated: false, aliases)
+        {
+        }
+
+        public PhaseValidationCase(
+            string flag,
+            string name,
+            ValidationCategory category,
+            ValidationEvidence evidence,
+            Action run,
+            bool includeInDefault,
+            bool isMigrated,
+            params string[] aliases)
         {
             ValidationEvidenceFormatter.Validate(evidence);
             Flag = flag;
@@ -27,6 +40,7 @@ namespace Unity.FoxgloveSDK.Tests
             Evidence = evidence;
             Run = run;
             IncludeInDefault = includeInDefault;
+            IsMigrated = isMigrated;
             Aliases = aliases ?? Array.Empty<string>();
         }
 
@@ -36,7 +50,39 @@ namespace Unity.FoxgloveSDK.Tests
         public ValidationEvidence Evidence { get; }
         public Action Run { get; }
         public bool IncludeInDefault { get; }
+        public bool IsMigrated { get; }
         public IReadOnlyList<string> Aliases { get; }
+
+        /// <summary>Splits completed validation counts into passed, migrated, and failed totals.</summary>
+        public static (int Passed, int Migrated, int Failed) SummarizeOutcomes(
+            IReadOnlyList<PhaseValidationCase> validations,
+            IReadOnlyCollection<string> failedKeys,
+            Func<PhaseValidationCase, string> keySelector)
+        {
+            if (validations == null)
+                throw new ArgumentNullException(nameof(validations));
+            if (failedKeys == null)
+                throw new ArgumentNullException(nameof(failedKeys));
+            if (keySelector == null)
+                throw new ArgumentNullException(nameof(keySelector));
+
+            var failedSet = new HashSet<string>(failedKeys, StringComparer.Ordinal);
+            var passed = 0;
+            var migrated = 0;
+            var failed = 0;
+            for (var i = 0; i < validations.Count; i++)
+            {
+                var validation = validations[i];
+                if (failedSet.Contains(keySelector(validation)))
+                    failed++;
+                else if (validation.IsMigrated)
+                    migrated++;
+                else
+                    passed++;
+            }
+
+            return (passed, migrated, failed);
+        }
 
         public IEnumerable<string> AllFlags()
         {

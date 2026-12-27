@@ -29,9 +29,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyMediaFoundationBitrateValidation()
         {
-            var sidecar = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            Check(!sidecar.Contains("checked((int)Math.Max(1, options.BitrateKbps) * 1000)"),
-                "86C-3: Media Foundation sidecar uses validated bitrate calculation");
+            // 86C-3 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static void VerifyAssetRegistryPathGuard()

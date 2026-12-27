@@ -475,10 +475,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Assert.Single(commentedSteps.Items);
 
             var workflow = StructuredYamlContract.LoadGitHubWorkflow(".github/workflows/dotnet-tests.yml");
-            Assert.True(workflow.Jobs.ContainsKey("linux-source-text-inventory"));
-            Assert.True(workflow.Jobs["linux-source-text-inventory"].Steps.Count > 0);
+            Assert.True(workflow.Jobs.ContainsKey("linux-xunit"));
+            Assert.True(workflow.Jobs["linux-xunit"].Steps.Count > 0);
             Assert.True(workflow.Jobs.ContainsKey("test"));
-            Assert.True(workflow.Jobs["test"].Needs.Any(n => string.Equals(n, "linux-source-text-inventory", StringComparison.Ordinal)));
+            Assert.True(workflow.Jobs["test"].Needs.Any(n => string.Equals(n, "linux-xunit", StringComparison.Ordinal)));
             var scopeStep = workflow.Jobs["push-evidence"].Steps
                 .Single(s => string.Equals(s.Id, "scope", StringComparison.Ordinal));
             Assert.Equal(

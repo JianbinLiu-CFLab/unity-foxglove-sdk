@@ -178,16 +178,19 @@ namespace Unity2Foxglove.Ros2Bridge
         internal static Ros2BridgeV2Request CreateHello(
             ulong requestId,
             bool requiresSubscription,
-            U2R2ProtocolLimits limits)
+            U2R2ProtocolLimits limits,
+            bool isClockSession = false)
         {
             limits ??= U2R2ProtocolLimits.Default;
-            var capabilities = requiresSubscription
-                ? new[]
-                {
-                    U2R2Capability.Publish,
-                    U2R2Capability.Subscribe,
-                }
-                : new[] { U2R2Capability.Publish };
+            var capabilities = isClockSession
+                ? new[] { U2R2Capability.Publish, U2R2Capability.Clock }
+                : requiresSubscription
+                    ? new[]
+                    {
+                        U2R2Capability.Publish,
+                        U2R2Capability.Subscribe,
+                    }
+                    : new[] { U2R2Capability.Publish };
             var header = new JObject
             {
                 ["capabilities"] = new JArray(
@@ -656,6 +659,8 @@ namespace Unity2Foxglove.Ros2Bridge
                     return "publish";
                 case U2R2Capability.Subscribe:
                     return "subscribe";
+                case U2R2Capability.Clock:
+                    return "clock";
                 default:
                     throw new ArgumentOutOfRangeException(
                         nameof(capability));

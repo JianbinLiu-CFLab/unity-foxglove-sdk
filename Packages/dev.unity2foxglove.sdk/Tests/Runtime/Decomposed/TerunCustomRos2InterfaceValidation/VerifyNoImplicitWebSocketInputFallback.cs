@@ -26,14 +26,7 @@ namespace Unity.FoxgloveSDK.Tests
             string emitter,
             string r2fuAnalyzerPipeline)
         {
-            Check(!validator.Contains("CustomNativeBidirectionalContractDiagnosticId", StringComparison.Ordinal)
-                  && !validator.Contains("NativeSubscribeDiagnosticId", StringComparison.Ordinal)
-                  && !validator.Contains("NativeEncodingDiagnosticId", StringComparison.Ordinal)
-                  && !validator.Contains("NativeSourcePublishDiagnosticId", StringComparison.Ordinal),
-                "181A-7: neutral validation rejects WebSocket-only encoding on Provider-only routes without restoring legacy ROS diagnostics");
-
-            Check(!emitter.Contains("Ros2InputDispatchEmitter", StringComparison.Ordinal),
-                "181A-8: the R2FU analyzer owns selected Provider partials outside the core emitter");
+            // 181A-7 and 181A-8 migrated to CustomRos2InterfaceAndDataTransportContractsTests.
         }
 
         private static void VerifyDiagnosticRanges(
@@ -44,25 +37,7 @@ namespace Unity.FoxgloveSDK.Tests
             string r2fuUnshippedLedger)
         {
             // Positive FOXR2F008..013 literal and R2FU unshipped ledger checks migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
-            Check(!r2fuUnshippedLedger.Contains("TERUN", StringComparison.Ordinal)
-                  && !diagnostics.Contains("\"TERUN402\"", StringComparison.Ordinal)
-                  && !diagnostics.Contains("\"TERUN606\"", StringComparison.Ordinal)
-                  && !diagnostics.Contains("\"TERUN607\"", StringComparison.Ordinal)
-                  && !diagnostics.Contains("\"TERUN608\"", StringComparison.Ordinal)
-                  && !diagnostics.Contains("\"TERUN612\"", StringComparison.Ordinal)
-                  && unshippedLedger.Contains(
-                      "TERUN204, TERUN207-TERUN212, TERUN402, TERUN606-TERUN608, and TERUN611-TERUN615 are retired before release with the removed closed transport model and remain permanently reserved.",
-                      StringComparison.Ordinal)
-                  && !diagnostics.Contains("\"TERUN205\"", StringComparison.Ordinal)
-                  && !diagnostics.Contains("\"TERUN206\"", StringComparison.Ordinal)
-                  && !diagnostics.Contains("\"TERUN214\"", StringComparison.Ordinal)
-                  && unshippedLedger.Contains("TERUN205 | Terun | Error | Retired before release;", StringComparison.Ordinal)
-                  && unshippedLedger.Contains("TERUN206 | Terun | Error | Retired before release;", StringComparison.Ordinal)
-                  && unshippedLedger.Contains("TERUN214 | Terun | Error | Retired before release;", StringComparison.Ordinal)
-                  && !diagnostics.Contains("\"TERUN036\"", StringComparison.Ordinal)
-                  && shippedLedger.Contains("TERUN036 | Terun |", StringComparison.Ordinal)
-                  && unshippedLedger.Contains("TERUN036 | Terun | Error | Retired;", StringComparison.Ordinal),
-                "181A-9: R2FU owns active custom/directional diagnostics while legacy core IDs and TERUN036 stay reserved");
+            // 181A-9 migrated to CustomRos2InterfaceAndDataTransportContractsTests.
         }
 
         private static void VerifyStaticSourcePackageBoundary(
@@ -76,29 +51,8 @@ namespace Unity.FoxgloveSDK.Tests
             string staticCmake,
             string descriptorWriter)
         {
-            Check(!interfaceIdentity.Contains("ROS2.", StringComparison.Ordinal),
-                "181B-1: one ROS-free static interface identity freezes a chosen package stem across explicit revisions");
-
-            Check(!interfaceRenderer.Contains("Typesupport", StringComparison.Ordinal),
-                "181B-2: renderer keeps generated ROS interface sources independent of typesupport");
-
-            Check(!interfaceWriter.Contains("ROS2.", StringComparison.Ordinal),
-                "181B-3: writer stages outside Packages and preserves the prior source package on cancellation or failure");
-
-            Check(!interfacePreflight.Contains("using ROS2", StringComparison.Ordinal)
-                  && !interfacePreflight.Contains("DllImport", StringComparison.Ordinal)
-                  && !interfacePreflight.Contains("Assembly.Load", StringComparison.Ordinal)
-                  && !interfacePreflight.Contains("Ros2ForUnityRuntimeSelection", StringComparison.Ordinal)
-                  && !interfacePreflight.Contains("RMW_IMPLEMENTATION", StringComparison.Ordinal),
-                "181B-4: R2FU source preflight remains independent of RMW selection and native loading");
-
+            // 181B-1..4 and 181B-8 migrated to CustomRos2InterfaceAndDataTransportContractsTests.
             // 181B-6 (including coupled staticPackageJson name check) migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
-
-            Check(!sourceGeneratorProject.Contains("TerunRos2InterfaceDigest.cs", StringComparison.Ordinal)
-                  && !sourceGeneratorProject.Contains("TerunRos2InterfaceLock.cs", StringComparison.Ordinal)
-                  && !sourceGeneratorProject.Contains("TerunRos2InterfaceJsonWriter.cs", StringComparison.Ordinal)
-                  && !descriptorWriter.Contains("using Unity.FoxgloveSDK.Components;", StringComparison.Ordinal),
-                "181B-8: static-package editor helpers stay out of the analyzer compile surface");
 
             var mapperDirectory = Path.Combine(
                 PhaseValidationSourceHelpers.FindRequiredRepoRoot(),
@@ -193,8 +147,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTypedNativeTransport(string customOutboundPolicy)
         {
-            Check(!customOutboundPolicy.Contains("terunRos2NativeCopyBudget", StringComparison.Ordinal),
-                "181D-5: outbound mapping is independent of the inbound copy budget and retains timestamp and disposal wiring");
+            // 181D-5 migrated to CustomRos2InterfaceAndDataTransportContractsTests.
         }
     }
 }

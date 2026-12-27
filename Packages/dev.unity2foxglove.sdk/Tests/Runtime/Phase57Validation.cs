@@ -34,9 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyProtobufSchemaSetupDoesNotStronglyRetainRegistries()
         {
-            var setup = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemasSetup.cs");
-            Check(!setup.Contains("HashSet<ISchemaRegistry>") && !setup.Contains("_seenRegistries"),
-                "57A-1: protobuf setup no longer keeps a static strong set of schema registries");
+            // 57A-1 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
 
             var first = new DefaultSchemaRegistry();
             var second = new DefaultSchemaRegistry();

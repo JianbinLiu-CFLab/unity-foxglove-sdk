@@ -65,14 +65,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CameraPublisherUsesCapturedDimensionsForOpenH264Conversion()
         {
-            var method = PhaseValidationSourceHelpers.SourceMethod(
-                Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs"),
-                "public CameraVideoSubmitResult SubmitVideoFrame");
-
-            // 138K-2A migrated to SensorLidarCameraAndImuBridgeContractsTests.
-            Check(!method.Contains("Math.Max(1, _width)", StringComparison.Ordinal)
-                  && !method.Contains("Math.Max(1, _height)", StringComparison.Ordinal),
-                "138K-2B: video submission does not use mutable Inspector dimensions after readback");
+            // 138K-2A and 138K-2B migrated to SensorLidarCameraAndImuBridgeContractsTests and SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void CameraPublisherKeepsVideoFailureOutOfJpegFallback()

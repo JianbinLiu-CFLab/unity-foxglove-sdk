@@ -26,6 +26,7 @@ enum class Capability
 {
   Publish = 1,
   Subscribe = 2,
+  Clock = 3,
 };
 
 enum class Dialect

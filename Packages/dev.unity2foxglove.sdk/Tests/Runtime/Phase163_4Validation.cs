@@ -163,12 +163,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SourceContractsRemainExplicit()
         {
-            var root = Phase16Validation.FindRepoRoot();
-            var subscriptions = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
-
-            // Positive asset/service/parameter/registry checks migrated to SessionReplayAndTransportSecurityContractsTests.
-            Check(!subscriptions.Contains("RemoveEmptyClientEntriesLocked", StringComparison.Ordinal),
-                "163-4J: SubscriptionRegistry does not reintroduce removed empty-client lock helpers");
+            // 163-4J and positive asset/service/parameter/registry checks migrated to SessionReplayAndTransportSecurityContractsTests and R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.
         }
 
         private static string Read(string root, string relativePath)

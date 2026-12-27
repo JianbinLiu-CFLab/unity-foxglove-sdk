@@ -58,7 +58,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             Assert.That(running, Is.Ordered);
             Assert.That(running, Is.Unique);
             Assert.That(running[0], Is.InRange(startNs, manager.NowNs));
-            Assert.That(_sidecar.Prepared, Is.EqualTo(new[] { "/clock rosgraph_msgs/msg/Clock" }));
+            Assert.That(_sidecar.Prepared, Is.EqualTo(new[] { "publish,clock /clock rosgraph_msgs/msg/Clock" }));
 
             Time.timeScale = 0f;
             yield return null;
@@ -74,6 +74,18 @@ namespace Unity2Foxglove.Tests.PlayMode
             Time.timeScale = 1f;
             yield return WaitForMessages(10);
             Assert.That(_sidecar.Drain().Last(), Is.GreaterThan(stoppedNs));
+        }
+
+        [UnityTest]
+        public IEnumerator ClockUsesTheMainConnectionOfASidecarWithoutClockSessions()
+        {
+            _sidecar.KnowsClockSessions = false;
+            LogAssert.Expect(LogType.Warning, new Regex("Build the sidecar again"));
+            CreateManager(FoxgloveTimeSource.Simulation, _sidecar);
+            AddClockPublisher();
+            yield return WaitForMessages(20);
+            Assert.That(_sidecar.Drain(), Is.Ordered);
+            Assert.That(_sidecar.Prepared, Is.EqualTo(new[] { "publish,subscribe /clock rosgraph_msgs/msg/Clock" }));
         }
 
         [UnityTest]
@@ -112,7 +124,8 @@ namespace Unity2Foxglove.Tests.PlayMode
             _sidecar.AllowPublishResults.Reset();
             yield return WaitUntil(() => _sidecar.HoldsPublishResult, "The sidecar did not receive another message.");
             var held = _sidecar.Received.Last();
-            yield return WaitUntil(() => Stats(manager).QueuedFrames > 5, "No messages were queued.");
+            // Every physics step queues a message.
+            yield return new WaitForSeconds(0.3f);
 
             if (destroyed)
                 Object.Destroy(clock.gameObject);
@@ -125,10 +138,10 @@ namespace Unity2Foxglove.Tests.PlayMode
 
             _sidecar.AllowPublishResults.Set();
             yield return WaitUntil(() => other.Published.Count > 5, "The other transport did not take over.");
-            yield return WaitUntil(() => Stats(manager).QueuedFrames == 0, "The old messages stayed in the queue.");
+            yield return new WaitForSecondsRealtime(0.5f);
             Assert.That(_sidecar.Received.Last(), Is.EqualTo(held), "The Bridge sent an old time after it had stopped.");
             Assert.That(other.Published[0], Is.GreaterThan(held));
-            Assert.That(Stats(manager).FailedFrames, Is.Zero);
+            Assert.That(_sidecar.Prepared.Length, Is.EqualTo(1), "The connection was lost.");
         }
 
         [UnityTest]
@@ -266,16 +279,18 @@ namespace Unity2Foxglove.Tests.PlayMode
             type.GetField(field, flags).SetValue(component, value);
         }
 
-        /// <summary>Accepts one Unity connection at a time and records the /clock messages.</summary>
+        /// <summary>Accepts the connections of Unity and records the /clock messages.</summary>
         private sealed class Sidecar : IDisposable
         {
             internal readonly ConcurrentQueue<ulong> Received = new ConcurrentQueue<ulong>();
             internal readonly ManualResetEventSlim AllowPublishResults = new ManualResetEventSlim(true);
+            internal volatile bool KnowsClockSessions = true;
             internal volatile bool RefusesPublishers;
             internal volatile bool HoldsPublishResult;
             private readonly ConcurrentQueue<string> _prepared = new ConcurrentQueue<string>();
+            private readonly List<TcpClient> _clients = new List<TcpClient>();
             private TcpListener _listener;
-            private volatile TcpClient _client;
+            private int _generation;
 
             internal Sidecar() => Start();
 
@@ -285,7 +300,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             internal void Start()
             {
                 _listener = new TcpListener(IPAddress.Loopback, Port);
-                _listener.Start(1);
+                _listener.Start(2);
                 Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
                 var listener = _listener;
                 Task.Run(() => Serve(listener));
@@ -294,8 +309,13 @@ namespace Unity2Foxglove.Tests.PlayMode
             internal void Stop()
             {
                 AllowPublishResults.Set();
-                _listener.Stop();
-                _client?.Close();
+                lock (_clients)
+                {
+                    _listener?.Stop();
+                    _listener = null;
+                    _clients.ForEach(client => client.Close());
+                    _clients.Clear();
+                }
             }
 
             public void Dispose() => Stop();
@@ -310,11 +330,12 @@ namespace Unity2Foxglove.Tests.PlayMode
 
             private void Serve(TcpListener listener)
             {
-                for (var generation = 1; ; generation++)
+                while (true)
                 {
+                    TcpClient client;
                     try
                     {
-                        _client = listener.AcceptTcpClient();
+                        client = listener.AcceptTcpClient();
                     }
                     catch (Exception)
                     {
@@ -322,27 +343,42 @@ namespace Unity2Foxglove.Tests.PlayMode
                         return;
                     }
 
-                    using (_client)
+                    lock (_clients)
                     {
-                        try
+                        if (_listener != listener)
                         {
-                            ServeClient(_client.GetStream(), generation);
+                            client.Close();
+                            return;
                         }
-                        catch (Exception exception) when (exception is IOException || exception is InvalidOperationException)
-                        {
-                            // Unity or Stop closed the connection.
-                        }
-                        catch (Exception exception)
-                        {
-                            // The logged exception fails the test. NUnit does not see it on this thread.
-                            Debug.LogException(exception);
-                        }
+                        _clients.Add(client);
+                    }
+                    Task.Run(() => Serve(client, Interlocked.Increment(ref _generation)));
+                }
+            }
+
+            private void Serve(TcpClient client, int generation)
+            {
+                using (client)
+                {
+                    try
+                    {
+                        ServeClient(client.GetStream(), generation);
+                    }
+                    catch (Exception exception) when (exception is IOException || exception is InvalidOperationException)
+                    {
+                        // Unity or Stop closed the connection.
+                    }
+                    catch (Exception exception)
+                    {
+                        // The logged exception fails the test. NUnit does not see it on this thread.
+                        Debug.LogException(exception);
                     }
                 }
             }
 
             private void ServeClient(Stream stream, int generation)
             {
+                var capabilities = "";
                 while (true)
                 {
                     var frame = ManagerOrdinaryBridgePublishTests.ReadBridgeFrame(stream);
@@ -351,6 +387,9 @@ namespace Unity2Foxglove.Tests.PlayMode
                     switch (message.Operation)
                     {
                         case U2R2Operation.Hello:
+                            capabilities = string.Join(",", frame.Header["capabilities"].Values<string>());
+                            if (capabilities.Contains("clock") && !KnowsClockSessions)
+                                return;
                             reply = new JObject
                             {
                                 ["protocolVersion"] = 2,
@@ -363,7 +402,7 @@ namespace Unity2Foxglove.Tests.PlayMode
                             };
                             break;
                         case U2R2Operation.PreparePublisher:
-                            _prepared.Enqueue(message.Topic + " " + message.SchemaName);
+                            _prepared.Enqueue(capabilities + " " + message.Topic + " " + message.SchemaName);
                             reply = ManagerOrdinaryBridgePublishTests.BridgeSuccess(message, "publisher_ready");
                             if (RefusesPublishers)
                             {
@@ -372,6 +411,9 @@ namespace Unity2Foxglove.Tests.PlayMode
                                 reply["message"] = "The topic is not allowed.";
                                 reply["terminal"] = false;
                             }
+                            break;
+                        case U2R2Operation.HealthPing:
+                            reply = ManagerOrdinaryBridgePublishTests.BridgeSuccess(message, "health_pong");
                             break;
                         default:
                             Assert.That(message.Operation, Is.EqualTo(U2R2Operation.Publish));

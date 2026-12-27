@@ -28,18 +28,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTypedBusBehaviorShape()
         {
-            var bus = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunTopicBus.cs");
-
-            Check(!bus.Contains("(object)envelope.Payload", StringComparison.Ordinal),
-                "TerunTopicBus contains no payload boxing cast");
+            // Migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyGeneratedSourceSurface()
         {
-            var golden = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs");
-
-            Check(!golden.Contains("topic=/debug/value\\nencoding=json\\nschema=", StringComparison.Ordinal),
-                "Roslyn golden baseline omits retired non-injective v1 identity");
+            // Migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyValidationCoverage()

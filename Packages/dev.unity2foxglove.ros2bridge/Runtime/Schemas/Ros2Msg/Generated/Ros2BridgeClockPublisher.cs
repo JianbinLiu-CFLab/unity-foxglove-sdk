@@ -38,14 +38,13 @@ namespace Unity2Foxglove.Ros2Bridge
         }
 
         protected override bool CanPublish(FoxgloveManager manager)
-            => TryGetProvider(manager, out var provider) && provider.GetStatsSnapshot().Connected;
+            => TryGetProvider(manager, out var provider) && provider.CanPublishClock;
 
         protected override bool TryPublish(FoxgloveManager manager, ulong unixNanoseconds)
         {
             if (!TryGetProvider(manager, out var provider))
                 return false;
 
-            _claim ??= new Ros2BridgeClockClaim();
             var clock = new Ros2CdrWriter(ClockCdrBytes);
             Ros2CdrGeometryWriter.WriteTime(clock, unixNanoseconds);
             var route = new TerunTransportPublishRoute(
@@ -57,13 +56,13 @@ namespace Unity2Foxglove.Ros2Bridge
                 ++_sequence,
                 TerunDeliveryPolicy.ProviderDefault,
                 Ros2BridgeMcapCodecs.MessageEncoding);
-            var result = provider.PublishClock(in route, _claim);
+            var result = provider.PublishClock(in route, ref _claim);
             switch (result.State)
             {
                 case TerunTransportRouteResultState.Accepted:
                     return true;
                 case TerunTransportRouteResultState.Unavailable:
-                    // Large messages can fill the queue for a moment.
+                    // The connection for /clock is not ready yet, or its queue is full.
                     return false;
                 default:
                     throw new InvalidOperationException(result.Reason);

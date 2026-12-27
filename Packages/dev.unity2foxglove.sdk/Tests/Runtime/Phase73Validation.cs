@@ -42,7 +42,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySubscriptionDemand()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
             // 73A-2 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.SubscriptionDemandGatingAndPublisherPreflightContractsHold.
 
             var method = typeof(SubscriptionRegistry).GetMethod(
@@ -96,9 +95,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(removed.Count == 1 && !InvokeHasSubscribers(method, registry, 43),
                 "73A-12: removing a channel clears reverse-index demand");
 
-            var hasDemandBody = PhaseValidationSourceHelpers.SourceMethod(source, "HasSubscribersForChannel");
-            Check(!hasDemandBody.Contains("_clients.Values"),
-                "73A-13: HasSubscribersForChannel uses the reverse index instead of a full client scan");
+            // 73A-13 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
 
             registry.AddSubscription(clientId: 12, subscriptionId: 22, channelId: 44);
             registry.AddSubscription(clientId: 13, subscriptionId: 23, channelId: 44);
@@ -110,11 +107,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySessionRuntimeAndManagerDemandSurface()
         {
-            var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
-
-            // 73B-1, 73B-4..73B-8 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.SubscriptionDemandGatingAndPublisherPreflightContractsHold.
-            Check(!sessionSource.Contains("_subscriptions.GetSubscribersForChannel(channelId)"),
-                "73B-11: session publish paths reuse caller-owned subscriber snapshots");
+            // 73B-1, 73B-4..73B-8, and 73B-11 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
 
             VerifyCompiledSessionDemand();
             VerifyCompiledRuntimeDemandSurface();
@@ -203,12 +196,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublisherPreflightSurface()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-
-            // 73E-1..73E-5, 73E-7 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests.SubscriptionDemandGatingAndPublisherPreflightContractsHold.
-            Check(!source.Contains("PublisherEffectiveEncoding.Ros2")
-                  && !source.Contains("TryPrepareRos2Publish"),
-                "73E-6: WebSocket preflight maps wire encodings while ordinary Provider demand stays separate");
+            // 73E-1..73E-7 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static void VerifyHeavyPublisherGuards()

@@ -40,7 +40,6 @@ namespace Unity.FoxgloveSDK.Tests
             var lower = PhaseValidationSourceHelpers.SourceMethod(
                 roslynLowerer,
                 "Lower");
-            var publish = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
 
             Check(Regex.IsMatch(
                       lower,
@@ -54,17 +53,12 @@ namespace Unity.FoxgloveSDK.Tests
                 "Source generator derives an aggregate schema name from its declaring type");
 
             // Invalid aggregate message shape diagnostics (TERUN018/019/020/022) are covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests.
-            // Positive attribute, PublishTerunJsonBytes, Manager cadence, and Aggregate metadata checks migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests.TerunAggregateAttributeAndSchemaInfoContractsHold.
-            Check(!publish.Contains("JsonConvert.SerializeObject", StringComparison.Ordinal),
-                "Aggregate publish path emits explicit JSON bytes without runtime reflection serialization");
+            // Positive attribute, PublishTerunJsonBytes, Manager cadence, Aggregate metadata, and JsonConvert negative checks migrated to R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifySchemaInferenceRegistrationBoundary()
         {
-            var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunJsonSchemaBuilder.cs");
-
-            Check(!builder.Contains("default:\r\n                    sb.Append(\"{\\\"type\\\":\\\"string\\\"}\");", StringComparison.Ordinal),
-                "Terun JSON schema builder emits inline Unity shapes and rejects unsupported aggregate field types");
+            // Negative default string fallback check migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
 
             TerunSchemaInfoRegistry.ClearForTests();
             try

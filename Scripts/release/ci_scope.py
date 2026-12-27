@@ -25,7 +25,7 @@ import sys
 
 EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 ZERO_SHA = "0" * 40
-CATALOG_PATH = "Scripts/validation/source_text_ratchet_replacements.json"
+CATALOG_PATH = "Scripts/validation/required_behavior_runs.json"
 UNITY_WORKFLOW_PATH = ".github/workflows/unity-compile.yml"
 
 _WINDOWS_ROS2_NATIVE_PATTERNS = (
@@ -50,10 +50,8 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity\.runtime\.jazzy\.win64/"),
     re.compile(r"^Packages/dev\.terun\.ros2\.interfaces/"),
     re.compile(r"^Packages/dev\.terun\.ros2\.interfaces\.typesupport\.jazzy\.win64/"),
-    re.compile(r"^Tools/source_text_delegate_targets/"),
-    re.compile(r"^Scripts/validation/source_text_delegate_targets\.tsv$"),
     re.compile(r"^NuGet\.config$"),
-    re.compile(r"^Scripts/validation/source_text_inventory_behavior\.py$"),
+    re.compile(r"^Scripts/validation/verify_required_behavior_runs\.py$"),
     re.compile(r"^Scripts/release/(?:ci_scope|push_evidence|windows_ros2_native_filter)\.py$"),
     re.compile(r"^\.github/workflows/(?:dotnet-tests|windows-ros2-native)\.yml$"),
 )
@@ -228,9 +226,9 @@ def _read_changed_entries(repo: Path, diff_base: str, head: str) -> list[tuple[s
 
 
 def _load_behavior_catalog_validator():
-    """Load source_text_inventory_behavior read-only without relying on sys.path."""
-    validator_path = Path(__file__).resolve().parents[1] / "validation" / "source_text_inventory_behavior.py"
-    spec = importlib.util.spec_from_file_location("_u2f_source_text_inventory_behavior", validator_path)
+    """Load verify_required_behavior_runs read-only without relying on sys.path."""
+    validator_path = Path(__file__).resolve().parents[1] / "validation" / "verify_required_behavior_runs.py"
+    spec = importlib.util.spec_from_file_location("_u2f_verify_required_behavior_runs", validator_path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Unable to load behavior catalog validator from {validator_path}")
     module = importlib.util.module_from_spec(spec)
@@ -239,11 +237,11 @@ def _load_behavior_catalog_validator():
 
 
 def _read_catalog_lanes(repo: Path, revision: str, exists: bool) -> dict[str, set[str]]:
-    """Read and validate required_behavior_runs via source_text_inventory_behavior."""
+    """Read and validate required behavior runs via verify_required_behavior_runs."""
     if not exists or revision == EMPTY_TREE_SHA:
         return {}
     validator = _load_behavior_catalog_validator()
-    document = validator.approval_document(repo, revision)
+    document = validator.load_catalog(repo, revision)
     runs = validator.registered_runs(document)
     grouped: dict[str, set[str]] = {lane: set() for lane in validator.LANES}
     for lane, method_name in runs:
@@ -299,6 +297,12 @@ def _is_sdk_non_import_test_change(status: str, path: str) -> bool:
     """Return whether a change stays within the exempted SDK unit/runtime test subset."""
     if not path.startswith(_SDK_NON_IMPORT_TEST_PREFIXES):
         return False
+    name = Path(path).name
+    if status == "A":
+        return (
+            (name.endswith(".cs") and len(name) > len(".cs"))
+            or (name.endswith(".cs.meta") and len(name) > len(".cs.meta"))
+        )
     suffix = Path(path).suffix.lstrip(".")
     return f"{status}:{suffix}" in {"M:cs", "M:csproj", "D:cs", "D:meta"}
 

@@ -54,32 +54,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase132TimestampCarry()
         {
-            var source = ReadRepoText(Phase132SmokePath);
-            Check(!source.Contains("Math.Min(999999999d", StringComparison.Ordinal)
-                  && !source.Contains("nanosec == 1000000000u", StringComparison.Ordinal),
-                "134-27A-2: Phase132 timestamp carry branch is no longer made unreachable by clamping");
+            // 134-27A-2 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyPhase132CameraAndCleanup()
         {
-            var camera = ReadRepoText(Phase132CameraPath);
-            Check(!camera.Contains("data.Length != expectedLength", StringComparison.Ordinal),
-                "134-27B-2: Phase132 camera source no longer contains the dead post-allocation length check");
+            // 134-27B-2 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyPhase132RuntimeRootEvidence()
         {
-            var source = ReadRepoText(Phase132SmokePath);
-            Check(!source.Contains("GetDirectories(packagesRoot", StringComparison.Ordinal)
-                  && !source.Contains("dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal),
-                "134-27C-2: Phase132 runtime-root evidence no longer scans package runtime directories");
+            // 134-27C-2 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyMarkerArrayDeleteAllAndFrameOverride()
         {
-            var source = ReadRepoText(Phase130BuilderPath);
-            Check(!source.Contains("CreateBaseMarker(\"delete_all\"", StringComparison.Ordinal),
-                "134-27D-1: MarkerArray DELETEALL uses ignored namespace/id values explicitly");
+            // 134-27D-1 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyImportedSamplesAreSynchronized()

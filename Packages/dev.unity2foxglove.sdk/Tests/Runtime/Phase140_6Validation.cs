@@ -48,12 +48,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SendQueueWaitUsesMonotonicElapsedTime()
         {
-            var source = ReadRepoText(WsSendQueuePath);
-            var wait = PhaseValidationSourceHelpers.SourceMethod(source, "public bool WaitUntilEmpty");
-
-            // Positive Stopwatch/Diagnostics checks migrated to SessionReplayAndTransportSecurityContractsTests.
-            Check(!wait.Contains("DateTime.UtcNow", StringComparison.Ordinal),
-                "140-6C-1: WsSendQueue.WaitUntilEmpty measures timeout with a monotonic clock");
+            // 140-6C-1 migrated to SessionReplayAndTransportSecurityContractsTests and McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void PlaybackClockHandlesInvalidRangesAndUnknownCommands()
@@ -76,11 +71,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CertificateDistributorHonorsCancellationAndAvoidsSizeCheckRace()
         {
-            var source = ReadRepoText(CertificateDistributorPath);
-
-            // Positive cancellation and ReadFileWithinLimit checks migrated to SessionReplayAndTransportSecurityContractsTests.
-            Check(!source.Contains("new FileInfo(", StringComparison.Ordinal),
-                "140-6E-2: certificate distributor enforces response size while reading the file");
+            // 140-6E-2 migrated to SessionReplayAndTransportSecurityContractsTests and McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void CertificateDistributorStopDrainsAcceptLoopAndCountsReadLineBytes()
@@ -98,23 +89,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void TlsOptionsDoesNotMarkLoadedPrivateKeysExportable()
         {
-            var source = ReadRepoText(TlsOptionsPath);
-
-            // Positive DefaultKeySet check migrated to SessionReplayAndTransportSecurityContractsTests.
-            Check(!source.Contains("X509KeyStorageFlags.Exportable", StringComparison.Ordinal),
-                "140-6F-1: TLS PFX loading avoids marking private keys exportable");
+            // 140-6F-1 migrated to SessionReplayAndTransportSecurityContractsTests and McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void FrameDecodeUsesStackBuffers()
         {
-            var source = ReadRepoText(WsFrameCodecPath);
-            var readFrame = PhaseValidationSourceHelpers.SourceMethod(source, "internal static bool TryReadFrame");
-
-            // Positive stackalloc checks migrated to SessionReplayAndTransportSecurityContractsTests.
-            Check(!readFrame.Contains("new byte[2]", StringComparison.Ordinal)
-                  && !readFrame.Contains("new byte[4]", StringComparison.Ordinal)
-                  && !readFrame.Contains("new byte[8]", StringComparison.Ordinal),
-                "140-6G-1: inbound frame fixed-size headers use stack buffers");
+            // 140-6G-1 migrated to SessionReplayAndTransportSecurityContractsTests and McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

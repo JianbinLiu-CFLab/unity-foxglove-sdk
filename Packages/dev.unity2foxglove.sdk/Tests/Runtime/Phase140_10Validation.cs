@@ -123,24 +123,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void LoadUsesNullSafeChunkIndexCount()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            Check(!source.Contains("_summary.ChunkIndexes.Count > 0", StringComparison.Ordinal),
-                "140-10D-1: Load does not directly dereference ChunkIndexes for CanSeek");
+            // 140-10D-1 migrated to McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void PendingDocDoesNotClaimTimestampMutation()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            Check(!source.Contains("Dequeues the oldest pending message and updates the last emitted time.", StringComparison.Ordinal),
-                "140-10E-1: PopPending XML doc does not claim it mutates last emitted time");
+            // 140-10E-1 migrated to McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void HistorySortsOnceBeforeTrimmingCappedQueries()
         {
-            var history = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            // Positive Sort-before-Trim ordering check migrated to SessionReplayAndTransportSecurityContractsTests.
-            Check(!history.Contains("result.Insert(", StringComparison.Ordinal),
-                "140-10F-1: capped History sorts once before retaining its latest-message window");
+            // 140-10F-1 migrated to SessionReplayAndTransportSecurityContractsTests and McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void DisposedReplayEngineRejectsRetainedReferences()
@@ -169,9 +162,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void TickHasNoUnreachablePendingBufferingBranch()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            Check(!source.Contains("PeekPending().LogTime <= clampedNow", StringComparison.Ordinal),
-                "140-10H-1: Tick no longer keeps unreachable pending buffering branch");
+            // 140-10H-1 migrated to McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void ReplayFiltersBeforeCopyingPayloads()
@@ -181,18 +172,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SnapshotAvoidsLinqSorting()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/Load.cs");
-            var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Snapshot(ulong timeNs, List<McapMessage> result)");
-            Check(!snapshot.Contains(".OrderBy(", StringComparison.Ordinal)
-                  && !snapshot.Contains(".ThenBy(", StringComparison.Ordinal),
-                "140-10J-1: Snapshot sorts its caller-owned result without LINQ sorting");
+            // 140-10J-1 migrated to McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static void ReplayEngineHasNoDeadCrcWarningHelper()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            Check(!source.Contains("private void LogCrcWarning(", StringComparison.Ordinal),
-                "140-10K-1: replay engine removes the unused CRC warning helper");
+            // 140-10K-1 migrated to McapConformanceReplayAndTransportSecurityClosureContractsTests.
         }
 
         private static int GetPendingCount(McapReplayEngine engine)
