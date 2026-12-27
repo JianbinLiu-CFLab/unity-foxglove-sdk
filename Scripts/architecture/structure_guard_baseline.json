@@ -1,7 +1,7 @@
 {
   "files": {
     "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/FoxgloveRos2MsgSchemaCatalog.cs": 1490,
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs": 1560
+    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs": 1561
   },
   "partial_types": {
     "Packages/dev.unity2foxglove.ros2bridge|Unity2Foxglove.Ros2Bridge.Editor|TerunBridgeSourceEmitter": 2079,
