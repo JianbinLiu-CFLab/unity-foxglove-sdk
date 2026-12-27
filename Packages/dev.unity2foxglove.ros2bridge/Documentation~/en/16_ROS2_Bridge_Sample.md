@@ -121,6 +121,9 @@ second, so nodes that start later still get a valid time.
 - An older sidecar has no connection for `/clock`. Unity then uses the main one and
   logs a warning, and large messages delay `/clock`. Build the sidecar again from the
   same version as the package.
+- If this connection breaks and does not come back within 2 seconds, Unity also uses
+  the main one and logs a warning. It returns to the separate connection as soon as
+  that works again.
 - When Unity itself pauses, for example to free memory, `/clock` pauses too.
 - `/clock` stops while the sidecar is not connected and continues with the
   current time after a reconnect. Another Clock Publisher can take over in the

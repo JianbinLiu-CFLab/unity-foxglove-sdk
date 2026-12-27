@@ -5,12 +5,14 @@
 // Purpose: Keep /clock on a connection of its own, away from large messages.
 
 using System;
+using System.Diagnostics;
 
 namespace Unity2Foxglove.Ros2Bridge
 {
     /// <summary>
     /// Chooses the connection for <c>/clock</c>. A large message occupies the main connection until the sidecar has
-    /// published it, so <c>/clock</c> has a second one. A sidecar without clock sessions gets it on the main one.
+    /// published it, so <c>/clock</c> has a second one. The main one has <c>/clock</c> while the second one cannot be
+    /// established, for example by a sidecar without clock sessions.
     /// </summary>
     internal sealed class Ros2BridgeClockConnection : IDisposable
     {
@@ -19,8 +21,12 @@ namespace Unity2Foxglove.Ros2Bridge
         private readonly Action<string> _warn;
         private Ros2BridgeClockTransport _transport;
         private Ros2BridgeRuntime _own;
+
+        /// <summary>Time since the own connection was up.</summary>
+        private readonly Stopwatch _wait = new Stopwatch();
+        private long _waitSession;
         private long? _mainOnlySession;
-        private string _mainOnlyReason;
+        private string _mainReason;
         private bool _hasWarned;
 
         internal Ros2BridgeClockConnection(
@@ -32,6 +38,9 @@ namespace Unity2Foxglove.Ros2Bridge
             _createRuntime = createRuntime;
             _warn = warn;
         }
+
+        /// <summary>How long <c>/clock</c> waits for its own connection before it uses the main one.</summary>
+        internal int MaximumWaitMs { get; set; } = 2000;
 
         /// <summary>True while a connection can take <c>/clock</c>.</summary>
         internal bool IsConnected => _main.IsConnected || _own?.IsConnected == true;
@@ -50,7 +59,7 @@ namespace Unity2Foxglove.Ros2Bridge
             if (ReferenceEquals(runtime, _main) && !_hasWarned)
             {
                 _hasWarned = true;
-                _warn("Large messages can delay /clock because it has no connection of its own. " + _mainOnlyReason);
+                _warn("Large messages can delay /clock because it has no connection of its own. " + _mainReason);
             }
             if (claim != null && !claim.IsReleased && ReferenceEquals(claim.Runtime, runtime))
                 return true;
@@ -84,12 +93,22 @@ namespace Unity2Foxglove.Ros2Bridge
             }
             else if (!_transport.IsRefused)
             {
-                return _own;
+                // Both connections end if the sidecar stops. The main one can come back first.
+                if (_own.IsConnected || _waitSession != mainSession)
+                {
+                    _waitSession = mainSession;
+                    _wait.Restart();
+                }
+                if (_wait.ElapsedMilliseconds < MaximumWaitMs)
+                    return _own;
+
+                _mainReason = "Unity keeps trying to get one. " + _own.GetStatsSnapshot().LastError;
+                return _main;
             }
 
             Dispose();
             _mainOnlySession = mainSession;
-            _mainOnlyReason = reason;
+            _mainReason = reason;
             return _main;
         }
     }

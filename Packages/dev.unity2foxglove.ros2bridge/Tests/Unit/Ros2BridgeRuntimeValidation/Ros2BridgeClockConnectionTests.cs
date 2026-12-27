@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Ros2BridgeRuntimeValidation
-// Purpose: Tests that /clock gets a connection of its own, and falls back to the main one with an old sidecar.
+// Purpose: Tests that /clock gets a connection of its own, and uses the main one if that is not possible.
 
 using System;
 using System.Collections.Generic;
@@ -37,12 +37,16 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             _clock = new Ros2BridgeClockConnection(
                 _main,
                 transport => Runtime("test.clock", () => transport, requiresSubscription: false),
-                message => _warnings.Add(message));
+                message => _warnings.Add(message))
+            {
+                MaximumWaitMs = int.MaxValue,
+            };
         }
 
         public void Dispose()
         {
             _sidecar.CloudResult.Set();
+            _sidecar.HelloAnswer.Set();
             _clock.Dispose();
             _main.Dispose();
             _sidecar.Dispose();
@@ -160,6 +164,47 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Equal(0, _sidecar.BusyClockHellos);
             AssertClockConnections(Own);
             Assert.Empty(_warnings);
+        }
+
+        [Fact]
+        public void AConnectionIsNotConnectedWhileItIsEstablishedAgain()
+        {
+            StartMain();
+            _sidecar.HelloAnswer.Reset();
+            _sidecar.CloseConnections();
+
+            var stats = _main.GetStatsSnapshot();
+            WaitFor(() => (stats = _main.GetStatsSnapshot()).Connecting, "The main connection did not start again.");
+            Assert.False(stats.Connected);
+        }
+
+        [Fact]
+        public void ClockUsesTheMainConnectionUntilItsOwnComesBack()
+        {
+            StartMain();
+            PublishClockUntil(() => HasClockOn(Own));
+
+            _clock.MaximumWaitMs = 100;
+            _sidecar.HelloAnswer.Reset();
+            _sidecar.CloseClockConnection();
+            PublishClockUntil(() => HasClockOn(Main));
+            _sidecar.HelloAnswer.Set();
+            PublishClockUntil(() => _sidecar.Received("/clock").Last().Capabilities == Own);
+
+            AssertClockConnections(Own, Main);
+            Assert.Contains("Unity keeps trying", Assert.Single(_warnings), StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void ClockUsesTheMainConnectionIfTheSidecarRejectsTheProtocolVersion()
+        {
+            _clock.MaximumWaitMs = 100;
+            _sidecar.RejectsClockProtocol = true;
+            StartMain();
+            PublishClockUntil(() => HasClockOn(Main));
+
+            AssertClockConnections(Main);
+            Assert.Single(_warnings);
         }
 
         [Fact]
@@ -298,15 +343,18 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             private readonly object _gate = new object();
             private readonly TcpListener _listener = new TcpListener(IPAddress.Loopback, 0);
             private readonly List<TcpClient> _clients = new List<TcpClient>();
+            private volatile TcpClient _clockClient;
             private readonly List<(string Capabilities, string Topic, ulong Sequence)> _received =
                 new List<(string Capabilities, string Topic, ulong Sequence)>();
 
             internal volatile bool KnowsClock = true;
             internal volatile bool RefusesMain;
             internal volatile bool RefusesPublishers;
+            internal volatile bool RejectsClockProtocol;
             internal volatile int BusyClockHellos;
             internal volatile int RefusedHellos;
             internal readonly ManualResetEventSlim CloudResult = new ManualResetEventSlim(true);
+            internal readonly ManualResetEventSlim HelloAnswer = new ManualResetEventSlim(true);
 
             internal Sidecar()
             {
@@ -321,6 +369,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 lock (_gate)
                     return _received.Where(item => item.Topic == topic).ToArray();
             }
+
+            internal void CloseClockConnection() => _clockClient.Dispose();
 
             internal void CloseConnections()
             {
@@ -362,15 +412,19 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     Start(() =>
                     {
                         using (client)
-                            Serve(client.GetStream());
+                            Serve(client);
                     });
                 }
             }
 
-            private void Serve(Stream stream)
+            private void Serve(TcpClient client)
             {
+                var stream = client.GetStream();
                 var hello = Read(stream);
                 var isClock = hello.Capabilities.Contains(U2R2Capability.Clock);
+                if (isClock)
+                    _clockClient = client;
+                HelloAnswer.Wait();
                 if (!isClock && RefusesMain)
                     return;
                 if (isClock && !KnowsClock)
@@ -381,16 +435,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 if (isClock && BusyClockHellos > 0)
                 {
                     BusyClockHellos--;
-                    Write(stream, new JObject
-                    {
-                        ["errorCode"] = "busy",
-                        ["message"] = "a clock session is already active",
-                        ["op"] = "busy",
-                        ["protocolVersion"] = 2,
-                        ["requestId"] = hello.RequestId,
-                        ["status"] = "error",
-                        ["terminal"] = true,
-                    });
+                    Write(stream, Error("busy", "busy", hello));
+                    return;
+                }
+                if (isClock && RejectsClockProtocol)
+                {
+                    Write(stream, Error("fault", "unsupported_protocol", hello));
                     return;
                 }
 
@@ -428,6 +478,18 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     }
                 }
             }
+
+            private static JObject Error(string operation, string errorCode, U2R2Message hello)
+                => new JObject
+                {
+                    ["errorCode"] = errorCode,
+                    ["message"] = "The test sidecar rejects the connection.",
+                    ["op"] = operation,
+                    ["protocolVersion"] = 2,
+                    ["requestId"] = hello.RequestId,
+                    ["status"] = "error",
+                    ["terminal"] = true,
+                };
 
             private static JObject Response(string operation, U2R2Message request, params object[] fields)
                 => new JObject(fields)

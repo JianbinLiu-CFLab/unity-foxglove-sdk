@@ -5,7 +5,6 @@
 // Purpose: TCP connection for the clock session of the sidecar.
 
 using System;
-using System.IO;
 using Unity2Foxglove.Ros2Bridge.Protocol;
 
 namespace Unity2Foxglove.Ros2Bridge
@@ -14,7 +13,8 @@ namespace Unity2Foxglove.Ros2Bridge
     internal sealed class Ros2BridgeClockTransport :
         IRos2BridgeSink,
         IRos2BridgeV2SessionTransport,
-        IRos2BridgeSessionTransport
+        IRos2BridgeSessionTransport,
+        IRos2BridgeV2OnlyTransport
     {
         private readonly Ros2BridgeTcpClient _client = new Ros2BridgeTcpClient();
         private volatile bool _isRefused;
@@ -28,10 +28,6 @@ namespace Unity2Foxglove.Ros2Bridge
 
         public void Connect(string host, int port, int timeoutMs)
         {
-            // The runtime would now go on with protocol version 1, which has no clock session.
-            if (_isRefused)
-                throw new IOException("The ROS2 Bridge sidecar does not support a separate /clock connection.");
-
             _hasAnswer = false;
             _isClosed = false;
             _client.Connect(host, port, timeoutMs);
