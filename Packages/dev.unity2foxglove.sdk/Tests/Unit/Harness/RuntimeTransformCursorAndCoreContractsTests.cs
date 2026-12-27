@@ -502,10 +502,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  return { startTime: startTime ? { ...startTime } : undefined, endTime: endTime ? { ...endTime } : undefined };\n"
                 + "}\n"
                 + "context.onRender = (renderState, done) => { done(); };\n";
+            var scaledRenderIntervalRegression =
+                "export async function sendCursor(): Promise<void> {}\n"
+                + "export function buildFollowPayload(): { a: number } { return { a: 1 }; }\n"
+                + "context.onRender = (renderState, done) => {\n"
+                + "  const minIntervalMs = 1000 / state.maxHz * 1.1;\n"
+                + "  done();\n"
+                + "};\n";
 
             var nestedSpreadFallback = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: nestedSpreadRegression);
             Assert.Contains("\"no_start_spread\": false", nestedSpreadFallback, StringComparison.Ordinal);
             Assert.Contains("\"no_end_spread\": false", nestedSpreadFallback, StringComparison.Ordinal);
+            var scaledIntervalFallback = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: scaledRenderIntervalRegression);
+            Assert.Contains("\"no_render_interval\": false", scaledIntervalFallback, StringComparison.Ordinal);
 
             Assert.Throws<InvalidOperationException>(() =>
                 B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: genericAssertionRegression));
@@ -523,6 +532,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var tsAstNestedSpread = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: nestedSpreadRegression);
                 Assert.Contains("\"no_start_spread\": false", tsAstNestedSpread, StringComparison.Ordinal);
                 Assert.Contains("\"no_end_spread\": false", tsAstNestedSpread, StringComparison.Ordinal);
+                var tsAstScaledInterval = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: scaledRenderIntervalRegression);
+                Assert.Contains("\"no_render_interval\": false", tsAstScaledInterval, StringComparison.Ordinal);
                 var tsAstBrace = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: braceInTemplateAndRegexRegression);
                 Assert.Contains("\"no_inline_headers\": false", tsAstBrace, StringComparison.Ordinal);
                 Assert.Throws<InvalidOperationException>(() =>
