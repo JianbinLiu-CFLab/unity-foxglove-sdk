@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 
 namespace Unity.FoxgloveSDK.IO
@@ -563,40 +564,28 @@ namespace Unity.FoxgloveSDK.IO
         public McapMetadata FindMetadata(string name)
         {
             ThrowIfDisposed();
-            if (string.IsNullOrEmpty(name))
-                return null;
+            return string.IsNullOrEmpty(name)
+                ? null
+                : FindMetadata(candidate => string.Equals(candidate, name, StringComparison.Ordinal));
+        }
 
-            var indexes = _summary.MetadataIndexes;
+        /// <summary>Reads the first metadata record whose name matches, with or without a metadata index.</summary>
+        internal McapMetadata FindMetadata(Func<string, bool> nameMatches)
+        {
+            ThrowIfDisposed();
             var matchingIndex = false;
-            for (var i = 0; indexes != null && i < indexes.Count; i++)
+            foreach (var index in _summary.MetadataIndexes ?? Enumerable.Empty<McapMetadataIndex>())
             {
-                var index = indexes[i];
-                if (index != null && string.Equals(index.Name, name, StringComparison.Ordinal))
-                {
-                    matchingIndex = true;
-                    var metadata = _reader.ReadMetadataAt(index.Offset);
-                    if (metadata != null && string.Equals(metadata.Name, name, StringComparison.Ordinal))
-                        return metadata;
-                }
+                if (index == null || !nameMatches(index.Name))
+                    continue;
+
+                matchingIndex = true;
+                var metadata = _reader.ReadMetadataAt(index.Offset);
+                if (metadata != null && nameMatches(metadata.Name))
+                    return metadata;
             }
 
             if (!matchingIndex && HasCompleteMetadataIndex())
-                return null;
-
-            if (indexes != null && indexes.Count > 0)
-            {
-                if (!_metadataFallbackScanComplete)
-                {
-                    _metadataFallbackCache = _reader.BuildMetadataIndexInDataSection(_summary.DataSectionEndOffset);
-                    _metadataFallbackScanComplete = true;
-                }
-
-                return _metadataFallbackCache.TryGetValue(name, out var fallback)
-                    ? _reader.ReadMetadataAt(fallback.Offset)
-                    : null;
-            }
-
-            if (HasCompleteMetadataIndex())
                 return null;
 
             if (!_metadataFallbackScanComplete)
@@ -605,9 +594,10 @@ namespace Unity.FoxgloveSDK.IO
                 _metadataFallbackScanComplete = true;
             }
 
-            return _metadataFallbackCache.TryGetValue(name, out var fallbackIndex)
-                ? _reader.ReadMetadataAt(fallbackIndex.Offset)
-                : null;
+            foreach (var fallback in _metadataFallbackCache)
+                if (nameMatches(fallback.Key))
+                    return _reader.ReadMetadataAt(fallback.Value.Offset);
+            return null;
         }
 
         private bool HasCompleteMetadataIndex()

@@ -72,7 +72,16 @@ namespace Unity.FoxgloveSDK.Core
         {
             var metadata = replayEngine?.FindMetadata(TerunSchemaMcapMetadata.MetadataName);
             if (metadata == null)
-                return TerunSchemaMcapMetadata.CreateMissingRecordedResult();
+            {
+                metadata = replayEngine?.FindMetadata(TerunSchemaMcapMetadata.IsSchemaRecordOfAnotherSdkVersion);
+                if (metadata == null)
+                    return TerunSchemaMcapMetadata.CreateMissingRecordedResult();
+
+                string otherVersionJson = null;
+                metadata.Metadata?.TryGetValue("value", out otherVersionJson);
+                return TerunSchemaMcapMetadata.CreateOtherSdkVersionResult(
+                    otherVersionJson, TerunSchemaInfoRegistry.Current, identityMode);
+            }
 
             if (metadata.Metadata == null || !metadata.Metadata.TryGetValue("value", out var value))
                 return TerunSchemaMcapMetadata.CreateMalformedRecordedResult(

@@ -157,7 +157,7 @@ MCAP 文件包含以下数据类型：
 
 如果当前项目生成了 Terun runtime schema info，MCAP 录制会写入名为 `terun.schema` 的 metadata。它的 `value` 是紧凑 JSON，包含 `globalManifestHash`、Terun section 的 `manifestHash`、manifest/generator 版本、计数和每个 contract 的诊断 hash。
 
-Unity replay 会在 MCAP 文件 load 完成后、正式 playback 前读取这条 metadata。recorded `globalManifestHash` 和当前 runtime `globalManifestHash` 不一致时，先由 Terun compatibility analyzer 分类为 `Exact`、`PolicyOnlyChange`、`BindingOnlyChange`、`BackwardCompatible`、`ForwardCompatible`、`Breaking` 或 `Unknown`，再由 schema identity mode 决定继续、告警或阻断。缺少 recorded metadata、缺少当前 schema info、或 recorded metadata malformed 只会 warning，以便旧 MCAP 文件还能回放。
+Unity replay 会在 MCAP 文件 load 完成后、正式 playback 前读取这条 metadata。recorded `globalManifestHash` 和当前 runtime `globalManifestHash` 不一致时，先由 Terun compatibility analyzer 分类为 `Exact`、`PolicyOnlyChange`、`BindingOnlyChange`、`BackwardCompatible`、`ForwardCompatible`、`Breaking` 或 `Unknown`，再由 schema identity mode 决定继续、告警或阻断。缺少 recorded metadata、缺少当前 schema info、或 recorded metadata malformed 只会 warning，以便旧 MCAP 文件还能回放。如果录制里的 schema metadata 只有其他版本的 SDK 才能读取，同样按 `Unknown` 处理：`Strict` 和 `Compatible` 阻断回放，`Warn` 给出告警。请用录制时的版本回放，或重新录制。
 
 ## 严格验证与互操作门禁
 

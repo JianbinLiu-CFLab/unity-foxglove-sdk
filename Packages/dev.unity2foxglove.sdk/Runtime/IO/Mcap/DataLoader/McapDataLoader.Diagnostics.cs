@@ -6,6 +6,7 @@
 
 using System;
 using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Core;
 
 namespace Unity.FoxgloveSDK.IO
 {
@@ -65,6 +66,13 @@ namespace Unity.FoxgloveSDK.IO
         private void AddTerunSchemaMetadataProblems(McapDataLoaderInitialization initialization)
         {
             var metadata = _reader.FindMetadata(TerunSchemaMcapMetadata.MetadataName);
+            if (metadata == null && _reader.FindMetadata(TerunSchemaMcapMetadata.IsSchemaRecordOfAnotherSdkVersion) != null)
+            {
+                initialization.Problems.Add(ToProblem(TerunSchemaMcapMetadata.CreateOtherSdkVersionResult(
+                    null, TerunSchemaInfoRegistry.Current, SchemaIdentityMode.Warn)));
+                return;
+            }
+
             if (metadata == null)
             {
                 initialization.Problems.Add(new McapDataLoaderProblem(

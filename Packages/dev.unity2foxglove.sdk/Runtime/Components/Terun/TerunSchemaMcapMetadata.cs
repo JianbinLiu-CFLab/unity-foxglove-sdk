@@ -668,6 +668,34 @@ namespace Unity.FoxgloveSDK.Components
                 current?.GlobalManifestHash ?? string.Empty);
         }
 
+        /// <summary>
+        /// Whether a metadata record is the schema identity of an SDK version that this version cannot read.
+        /// Those versions name it "unity2foxglove.&lt;feature&gt;.schema".
+        /// </summary>
+        internal static bool IsSchemaRecordOfAnotherSdkVersion(string metadataName)
+            => metadataName != null
+               && metadataName.StartsWith("unity2foxglove.", StringComparison.Ordinal)
+               && metadataName.EndsWith(".schema", StringComparison.Ordinal);
+
+        /// <summary>Judges such a record like a schema change that cannot be explained.</summary>
+        internal static TerunReplaySchemaGuardResult CreateOtherSdkVersionResult(
+            string recordedJson,
+            TerunSchemaManifestInfo current,
+            SchemaIdentityMode identityMode)
+        {
+            TryParseJson(recordedJson, out var recorded, out _);
+            var decision = new TerunCompatibilityResult(TerunCompatibilityClass.Unknown, null, null).Decide(identityMode);
+            var isBlocking = decision == TerunCompatibilityDecision.Block;
+            return new TerunReplaySchemaGuardResult(
+                TerunReplaySchemaGuardState.Mismatch,
+                isBlocking,
+                "The recording was made with an SDK version whose schema metadata this version cannot read. "
+                + "Replay it with that version or record it again."
+                + (isBlocking ? "\nReplay blocked." : "\nReplay continued."),
+                recorded?.GlobalManifestHash,
+                current?.GlobalManifestHash);
+        }
+
         internal static TerunReplaySchemaGuardResult CreateSkippedResult()
             => new TerunReplaySchemaGuardResult(
                 TerunReplaySchemaGuardState.Skipped,
