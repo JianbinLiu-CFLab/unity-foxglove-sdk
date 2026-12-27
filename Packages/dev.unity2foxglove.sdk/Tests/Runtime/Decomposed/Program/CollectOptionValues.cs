@@ -289,9 +289,12 @@ partial class Program
                 failures.Add(validation.Name);
         }
 
-        var passed = validations.Count - failures.Count;
+        var (passed, migrated, failed) = PhaseValidationCase.SummarizeOutcomes(
+            validations,
+            failures,
+            validation => validation.Name);
         Console.WriteLine(
-            $"\nCI-safe registry coverage: passed={passed} failed={failures.Count} total={validations.Count}");
+            $"\nCI-safe registry coverage: passed={passed} migrated={migrated} failed={failed} total={validations.Count}");
         if (failures.Count == 0)
         {
             Console.WriteLine("All CI-safe validations passed.");
@@ -327,8 +330,12 @@ partial class Program
             validations.Select(CiSafeFailureKey).ToList(),
             failing,
             known);
+        var (_, migrated, failed) = PhaseValidationCase.SummarizeOutcomes(
+            validations,
+            failing,
+            CiSafeFailureKey);
         Console.WriteLine(
-            $"\nCI-safe ratchet: failed={failing.Count} known={known.Count} total={validations.Count}");
+            $"\nCI-safe ratchet: failed={failed} migrated={migrated} known={known.Count} total={validations.Count}");
         if (problems.Count == 0)
         {
             Console.WriteLine("CI-safe ratchet passed: the failing set matches " + CiSafeKnownFailuresPath + ".");

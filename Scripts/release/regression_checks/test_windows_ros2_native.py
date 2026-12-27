@@ -21,7 +21,7 @@ from Scripts.release.regression_checks.test_release_tooling.foundation import (
 )
 
 
-CATALOG = Path("Scripts/validation/source_text_ratchet_replacements.json")
+CATALOG = Path("Scripts/validation/required_behavior_runs.json")
 FILTER_SCRIPT = ROOT / "Scripts/release/windows_ros2_native_filter.py"
 SDK_UNIT = ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit"
 DEFERRED = "Draft pull request: self-hosted windows-ros2-native deferred until ready_for_review"
@@ -187,9 +187,9 @@ class WindowsRos2NativeTests(unittest.TestCase):
         jobs = parse_workflow_jobs(DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8"))
         script = jobs["test"]["steps"][0]["run"]
         healthy = dict.fromkeys((
-            "LINUX_XUNIT_RESULT", "LINUX_RUNTIME_RESULT", "LINUX_PYTHON_RESULT", "SOURCE_TEXT_INVENTORY_RESULT",
+            "LINUX_XUNIT_RESULT", "LINUX_RUNTIME_RESULT", "LINUX_PYTHON_RESULT",
             "LINUX_CONFORMANCE_RESULT", "ADAPTER_RESULT", "NATIVE_RESULT", "PUSH_EVIDENCE_RESULT",
-            "RUNTIME_VALIDATION_RESULT", "U2R2_RESULT", "WINDOWS_RESULT", "ANALYZER_RESULT",
+            "RUNTIME_VALIDATION_RESULT", "U2R2_RESULT", "WINDOWS_RESULT", "WINDOWS_XUNIT_RESULT", "ANALYZER_RESULT",
         ), "success") | {
             "PULL_REQUEST_DRAFT": "false",
             "WINDOWS_ROS2_NATIVE_REQUIRED": "true",
@@ -240,7 +240,7 @@ class WindowsRos2NativeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         expression = result.stdout.strip()
         registry = json.loads((ROOT / CATALOG).read_text(encoding="utf-8"))
-        registered = registry["required_behavior_runs"]["windows-ros2-native"]
+        registered = registry["windows-ros2-native"]
         self.assertTrue(registered)
         for method in registered:
             with self.subTest(method=method):

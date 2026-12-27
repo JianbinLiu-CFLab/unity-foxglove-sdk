@@ -99,9 +99,10 @@ namespace Unity.FoxgloveSDK.Tests
             string name,
             System.Action run,
             ValidationEvidence evidence,
-            bool includeInDefault = true)
+            bool includeInDefault = true,
+            bool migrated = false)
         {
-            return new PhaseValidationCase(flag, name, ValidationCategory.CiSafe, evidence, run, includeInDefault);
+            return new PhaseValidationCase(flag, name, ValidationCategory.CiSafe, evidence, run, includeInDefault, migrated);
         }
 
         /// <summary>

@@ -74,7 +74,7 @@ def _catalog_json(
     sdk_xunit: list[str] | None = None,
     bridge_xunit: list[str] | None = None,
 ) -> str:
-    """Build a minimal source_text_ratchet_replacements.json payload."""
+    """Build a minimal required_behavior_runs.json payload."""
     runs = {
         "unity-editmode": editmode if editmode is not None else ["Edit.One"],
         "unity-playmode": playmode if playmode is not None else ["Play.One"],
@@ -83,7 +83,7 @@ def _catalog_json(
     }
     if bridge_xunit is not None:
         runs["bridge-xunit"] = bridge_xunit
-    return json.dumps({"replacements": [], "required_behavior_runs": runs})
+    return json.dumps(runs)
 
 
 class CiScopeTests(unittest.TestCase):
@@ -249,11 +249,9 @@ class CiScopeTests(unittest.TestCase):
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Node.cs",
                 "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Runtime/Msg.cs",
                 "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Foo.dll",
-                "Tools/source_text_delegate_targets/FoxDelegateTargets.props",
-                "Scripts/validation/source_text_delegate_targets.tsv",
                 "NuGet.config",
                 "Scripts/release/windows_ros2_native_filter.py",
-                "Scripts/validation/source_text_inventory_behavior.py",
+                "Scripts/validation/verify_required_behavior_runs.py",
                 "Scripts/release/ci_scope.py",
                 "Scripts/release/push_evidence.py",
                 ".github/workflows/dotnet-tests.yml",
@@ -271,7 +269,7 @@ class CiScopeTests(unittest.TestCase):
             must_skip = (
                 "docs/guide.md",
                 "Scripts/release/run_ci.py",
-                "Scripts/validation/trusted_inventory_artifact_cache.py",
+                "Scripts/validation/ci_safe_baseline.py",
                 "Packages/dev.unity2foxglove.rerun/README.md",
                 "Packages/dev.unity2foxglove.rerun/Runtime/Core/RerunRuntime.cs",
                 "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TransportTests.cs",
@@ -496,7 +494,7 @@ class CiScopeTests(unittest.TestCase):
             self.assertFalse(decision_bridge.windows_ros2_native)
             self.assertFalse(decision_bridge.unity_required)
 
-            # 4. Exact-content rename emits D + A (--no-renames), so SDK test rename still triggers Unity.
+            # 4. Exact-content rename emits D + A (--no-renames); SDK .cs test rename skips Unity while Bridge test rename triggers it.
             subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
             head_rename = _commit_changes(
                 repo,
@@ -506,17 +504,28 @@ class CiScopeTests(unittest.TestCase):
                 },
             )
             decision_rename, entries = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_rename)
-            self.assertTrue(decision_rename.unity_required)
+            self.assertFalse(decision_rename.unity_required)
             self.assertTrue(all(not status.startswith("R") for status, _ in entries))
+
+            subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+            head_folder_meta = _commit_changes(
+                repo,
+                {
+                    "Packages/dev.unity2foxglove.sdk/Tests/Unit/NewFolder.meta": "folder meta\n",
+                },
+            )
+            decision_folder_meta, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_folder_meta)
+            self.assertTrue(decision_folder_meta.unity_required)
 
             # 5. Malformed JSON and valid JSON with invalid catalog structure must fail closed under -I -B.
             invalid_catalogs = (
                 ("malformed json", "{not valid json"),
-                ("unknown lane", json.dumps({"replacements": [], "required_behavior_runs": {"bogus-lane": ["A.B"]}})),
-                ("invalid test name", json.dumps({"replacements": [], "required_behavior_runs": {"sdk-xunit": ["Unqualified"]}})),
-                ("missing replacements key", json.dumps({"required_behavior_runs": {"sdk-xunit": ["A.B"]}})),
-                ("unexpected top-level key", json.dumps({"replacements": [], "required_behavior_runs": {}, "extra": 1})),
-                ("non-list lane value", json.dumps({"replacements": [], "required_behavior_runs": {"sdk-xunit": "A.B"}})),
+                ("unknown lane", json.dumps({"bogus-lane": ["A.B"]})),
+                ("invalid test name", json.dumps({"sdk-xunit": ["Unqualified"]})),
+                ("legacy replacements key", json.dumps({"replacements": [], "required_behavior_runs": {"sdk-xunit": ["A.B"]}})),
+                ("empty lane list", json.dumps({"sdk-xunit": []})),
+                ("duplicate test name", json.dumps({"sdk-xunit": ["A.B", "A.B"]})),
+                ("non-list lane value", json.dumps({"sdk-xunit": "A.B"})),
             )
             for label, payload in invalid_catalogs:
                 with self.subTest(invalid_catalog=label):
@@ -966,13 +975,9 @@ class CiScopeTests(unittest.TestCase):
                 for item_tag, raw in raw_paths:
                     normalized = (
                         raw.replace("$(MSBuildThisFileDirectory)", "")
-                        .replace("$(FoxDelegateTargetsRepoRoot)", "")
                         .replace("\\", "/")
                     )
-                    if raw.startswith("$(FoxDelegateTargetsRepoRoot)"):
-                        resolved = posixpath.normpath(normalized)
-                    else:
-                        resolved = posixpath.normpath(posixpath.join(base_dir, normalized))
+                    resolved = posixpath.normpath(posixpath.join(base_dir, normalized))
                     sample = resolved.replace("**/*", "Sub/Sample").replace("*", "Sample")
                     checked_inputs.add(sample)
                     self.assertTrue(
@@ -984,11 +989,7 @@ class CiScopeTests(unittest.TestCase):
                         self.assertTrue(nested.is_file(), f"Missing transitive MSBuild file: {resolved}")
                         queue.append(nested)
         visited_rel = {path.relative_to(ROOT.resolve()).as_posix() for path in visited}
-        self.assertIn("Tools/source_text_delegate_targets/FoxDelegateTargets.props", visited_rel)
-        self.assertIn("Tools/source_text_delegate_targets/Directory.Build.props", visited_rel)
-        self.assertIn("Tools/source_text_delegate_targets/Unity2Foxglove.SourceTextDelegateTargets.csproj", visited_rel)
         self.assertIn("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props", visited_rel)
-        self.assertIn("Scripts/validation/source_text_delegate_targets.tsv", checked_inputs)
         self.assertTrue(ci_scope.matches_windows_ros2_native("NuGet.config"))
         self.assertGreater(len(checked_inputs), 60)
 

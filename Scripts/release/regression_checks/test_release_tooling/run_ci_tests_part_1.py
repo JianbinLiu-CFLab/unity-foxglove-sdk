@@ -334,15 +334,19 @@ class _RunCiTestsPart1:
         self.assertNotIn("Scripts.smoke.ros2.regression_checks.test_i10_native_cleanup", package_runner)
 
     def test_dotnet_workflow_runs_workstream_f_runtime_closure_validations(self) -> None:
-        """The required workflow runs every explicit Workstream F runtime selector."""
+        """The required workflow runs local-evidence --phase121 alongside ci-safe-ratchet."""
         workflow = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8")
-        step = active_workflow_line_index(workflow, "- name: Run Workstream F explicit runtime closure validations")
-        command = active_workflow_line_index(workflow, "dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- \"$flag\" || status=$?")
-        self.assertLess(step, command)
-        self.assertIn("status=0", workflow)
-        self.assertIn('exit "$status"', workflow)
-        for flag in ("--phase138l", "--phase138m", "--phase138p", "--phase163-54"):
-            self.assertIn(flag, workflow)
+        ratchet_step = active_workflow_line_index(workflow, "- name: Run CI-safe known-failure ratchet")
+        workstream_step = active_workflow_line_index(
+            workflow,
+            "- name: Run Workstream F explicit runtime closure validations",
+        )
+        command = active_workflow_line_index(
+            workflow,
+            "run: dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --phase121",
+        )
+        self.assertLess(ratchet_step, workstream_step)
+        self.assertLess(workstream_step, command)
 
     def test_dotnet_workflow_collects_independent_gate_results_after_early_failure(self) -> None:
         """Independent remote gates must execute after an earlier step fails."""
@@ -365,51 +369,10 @@ class _RunCiTestsPart1:
                 step,
             )
 
-    def test_dotnet_workflow_runs_source_inventory_gate_from_trusted_revision(self) -> None:
-        """The source inventory ratchet must execute a checker archived from a trusted revision."""
-        workflow = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8")
-        start = active_workflow_line_index(workflow, "- name: Run live source-text inventory")
-        end = active_workflow_line_index(workflow, "- name: Upload live source-text inventory")
-        gate = "\n".join(workflow.splitlines()[start:end])
-        self.assertIn("SOURCE_TEXT_INVENTORY_BASE_SHA", gate)
-        self.assertIn("trusted_minimum_revision", gate)
-        self.assertIn("fe195f288a3df0c9754056ef2d84c095c2e98cf7", gate)
-        self.assertIn("git archive", gate)
-        self.assertIn("trusted_checker", gate)
-        self.assertIn('trusted_tree="$RUNNER_TEMP/source-text-inventory-trusted-tree"', gate)
-        self.assertIn('git archive "$trusted_revision" | tar -x -C "$trusted_tree"', gate)
-        self.assertNotIn('git archive "$trusted_revision" -- \\\n', gate)
-        self.assertIn('--root "$trusted_tree" --output build/review/source-text-inventory-trusted', gate)
-        self.assertIn("--base-ref", gate)
-        self.assertIn("--trusted-base-inventory build/review/source-text-inventory-trusted", gate)
-        self.assertIn(":(glob)Scripts/validation/source_text_inventory*.py", gate)
-        self.assertIn("--parser-migration-approval", gate)
-        self.assertIn("actual_migration_checker_sha", gate)
-        self.assertIn("trusted_checker_sha", gate)
-        self.assertIn("immutable base checker", gate)
-        self.assertIn("expected_migration_checker_sha", gate)
-        self.assertIn("base_inventory_sha256", gate)
-        self.assertIn("current_inventory_sha256", gate)
-        self.assertIn("hashlib.sha256()", gate)
-        self.assertNotIn("16763361a8c6d009eb2bfb4e7dab7af9efb94ca7", gate)
-        self.assertNotIn("using reviewed bootstrap checker", gate)
-        self.assertIn("build/review/source-text-inventory/", workflow)
-        self.assertIn("build/review/source-text-inventory-trusted/", workflow)
-
-    def test_source_inventory_runs_in_its_dedicated_job(self) -> None:
-        """Keep source inventory ownership separate from Python package regressions."""
+    def test_dotnet_workflow_omits_retired_source_inventory_job(self) -> None:
+        """Keep the retired source-text inventory steps out of dotnet-tests.yml and python regressions."""
         lines = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8").splitlines()
-        inventory_start = next(
-            index
-            for index, line in enumerate(lines)
-            if line.strip() == "linux-source-text-inventory:"
-        )
-        inventory_end = next(
-            index
-            for index in range(inventory_start + 1, len(lines))
-            if re.fullmatch(r"  [A-Za-z0-9_-]+:", lines[index])
-        )
-        inventory_job = "\n".join(lines[inventory_start:inventory_end])
+        self.assertFalse(any(line.strip() == "linux-source-text-inventory:" for line in lines))
         python_start = next(
             index
             for index, line in enumerate(lines)
@@ -422,11 +385,6 @@ class _RunCiTestsPart1:
         )
         python_job = "\n".join(lines[python_start:python_end])
 
-        self.assertIn("- name: Run live source-text inventory", inventory_job)
-        self.assertIn("- name: Upload live source-text inventory", inventory_job)
-        self.assertIn("fetch-depth: 0", inventory_job)
-        self.assertIn("persist-credentials: false", inventory_job)
-        self.assertIn("actions/setup-python", inventory_job)
         self.assertNotIn("Run live source-text inventory", python_job)
         self.assertNotIn("Upload live source-text inventory", python_job)
 

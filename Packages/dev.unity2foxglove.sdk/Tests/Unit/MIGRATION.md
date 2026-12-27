@@ -41,7 +41,7 @@ with its existing failure behavior. `--phase31` is the reference split.
 - **Summaries.** Give each member that the move makes `internal` a one-line `/// <summary>` that says what the check guarantees. Then `--phase137g` reports no new summary gap. Moved code keeps any gap it already had.
 - **Helpers.** A helper stays private to its class unless another domain class needs it. In that case only that helper becomes `internal`, and callers call it through its class name, for example `RecordingAndIntegrityChecks.BuildMinimalSummaryOnlyMcap()`. A non-private helper needs a name that no other test source uses.
 - **Wiring.** `FoxgloveSdk.Tests.csproj` sets `EnableDefaultCompileItems` to false, so each new file needs one explicit `<Compile Include>`. Each new file and folder needs a Unity `.meta` with a new 32-hex GUID. When a `Decomposed/PhaseNN…` folder is removed, also remove its `phase_paths` entry from `Scripts/architecture/structure_guard_baseline.json`.
-- **Order of work.** Start with files that have no source-text inventory rows and no path readers. A file that has them moves only after a separate, earlier PR adds its exact approval to `Scripts/validation/source_text_ratchet_replacements.json`.
+- **Order of work.** Moves and migrations land in one PR. Keep `NoSourceTextAssertionsContractTests` green by lowering or removing legacy allowlist entries in the same PR whenever source-text assertions are removed, and register required replacement tests in `Scripts/validation/required_behavior_runs.json`.
 - **Proof.** For every split, check the following:
   - each moved body is unchanged apart from its modifier and qualifier;
   - `Validate()` calls the same checks in the same order;
@@ -114,16 +114,15 @@ Plan 221 batch A is the reference for moving runtime behavior to xUnit.
 
 - **Place.** Put the tests in `Tests/Unit/<Domain>/<Feature>Tests.cs`. Tests of another package's code go to that package's unit project, for example ROS2 CDR builders to `dev.unity2foxglove.ros2bridge/Tests/Unit/`. Name the class after the feature, not the phase. One runtime type may split into several classes when it covers unrelated features.
 - **Shape.** Use namespace `Unity.FoxgloveSDK.UnitTests.<Domain>`. In `Protocol/` and `Schemas/` use `Unity.FoxgloveSDK.UnitTests`, as the existing files there do, because a `.Protocol` or `.Schemas` segment hides the product namespace of the same name. Declare a `public sealed class` with `[Trait("Domain", "<Domain>")]` and a one-line `/// <summary>`, and give the file a Unity `.meta`.
-- **Port.** Each old check method becomes one `[Fact]`, named without its `Test` or `Verify` prefix. `Check(condition, message)` becomes `Assert.True(condition, message)` with the same message. Drop pass counters, console output and `Validate()`. Fixtures and nested fakes keep their bodies and names, and helpers stay `private`. Write a lambda instead of a method group, so that `source_text_delegate_targets.tsv` gains no rows.
+- **Port.** Each old check method becomes one `[Fact]`, named without its `Test` or `Verify` prefix. `Check(condition, message)` becomes `Assert.True(condition, message)` with the same message. Drop pass counters, console output and `Validate()`. Fixtures and nested fakes keep their bodies and names, and helpers stay `private`.
 - **Already covered.** When an existing xUnit test has the same setup, input, observation and failure, delete the runtime check. When the existing test is weaker, copy the missing assertions into it.
 - **Source-text sub-checks.** Replace them with behavior, such as a call, a thrown exception or a compile-time typed read, or drop them with a reason listed below. Never move a source-text assertion into xUnit.
-- **Retire.** Remove the registry entry, the runtime file and its `Decomposed/` partials with their `.meta`, the `Compile Include`, the delegate manifest rows, and the stale `phase_paths` in `structure_guard_baseline.json`. Update the external callers of the flag. Keep any manual tool on its flag under `Runtime/<Module>/`.
-- **Stay in the runner.** A check stays when it has a path reader whose required Ratchet approval is pending, needs Unity, ROS2 or Foxglove Desktop, or only reads source.
+- **Retire.** Remove the registry entry, the runtime file and its `Decomposed/` partials with their `.meta`, the `Compile Include`, any allowlist entry in `NoSourceTextAssertionsContractTests`, and the stale `phase_paths` in `structure_guard_baseline.json`. Update the external callers of the flag. Keep any manual tool on its flag under `Runtime/<Module>/`.
+- **Stay in the runner.** A check stays when it needs Unity, ROS2 or Foxglove Desktop, or only reads source.
 
 ## Retired runtime flags
 
-Phase 221 W3 retires redundant checks once equivalent coverage is verified and
-any required Ratchet approval is on the trusted base. When all checks under a
+Phase 221 W3 retires redundant checks once equivalent coverage is verified. When all checks under a
 flag can retire, remove the registry entry, implementation and runner wiring.
 When a flag still serves an independent check, keep that entry and describe the
 evidence it provides. The table records each retired flag's replacement and
