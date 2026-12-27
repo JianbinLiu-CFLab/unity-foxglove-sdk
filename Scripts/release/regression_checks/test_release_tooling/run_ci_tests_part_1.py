@@ -343,7 +343,7 @@ class _RunCiTestsPart1:
         )
         command = active_workflow_line_index(
             workflow,
-            "dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --phase121",
+            "run: dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --phase121",
         )
         self.assertLess(ratchet_step, workstream_step)
         self.assertLess(workstream_step, command)
