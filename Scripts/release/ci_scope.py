@@ -50,8 +50,6 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity\.runtime\.jazzy\.win64/"),
     re.compile(r"^Packages/dev\.unity2foxglove\.foxrun\.ros2\.interfaces/"),
     re.compile(r"^Packages/dev\.unity2foxglove\.foxrun\.ros2\.interfaces\.typesupport\.jazzy\.win64/"),
-    re.compile(r"^Tools/source_text_delegate_targets/"),
-    re.compile(r"^Scripts/validation/source_text_delegate_targets\.tsv$"),
     re.compile(r"^NuGet\.config$"),
     re.compile(r"^Scripts/validation/verify_required_behavior_runs\.py$"),
     re.compile(r"^Scripts/release/(?:ci_scope|push_evidence|windows_ros2_native_filter)\.py$"),

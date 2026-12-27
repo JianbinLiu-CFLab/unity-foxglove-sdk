@@ -249,8 +249,6 @@ class CiScopeTests(unittest.TestCase):
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Node.cs",
                 "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Runtime/Msg.cs",
                 "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Foo.dll",
-                "Tools/source_text_delegate_targets/FoxDelegateTargets.props",
-                "Scripts/validation/source_text_delegate_targets.tsv",
                 "NuGet.config",
                 "Scripts/release/windows_ros2_native_filter.py",
                 "Scripts/validation/verify_required_behavior_runs.py",
@@ -271,7 +269,7 @@ class CiScopeTests(unittest.TestCase):
             must_skip = (
                 "docs/guide.md",
                 "Scripts/release/run_ci.py",
-                "Scripts/validation/trusted_inventory_artifact_cache.py",
+                "Scripts/validation/ci_safe_baseline.py",
                 "Packages/dev.unity2foxglove.rerun/README.md",
                 "Packages/dev.unity2foxglove.rerun/Runtime/Core/RerunRuntime.cs",
                 "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TransportTests.cs",
@@ -967,13 +965,9 @@ class CiScopeTests(unittest.TestCase):
                 for item_tag, raw in raw_paths:
                     normalized = (
                         raw.replace("$(MSBuildThisFileDirectory)", "")
-                        .replace("$(FoxDelegateTargetsRepoRoot)", "")
                         .replace("\\", "/")
                     )
-                    if raw.startswith("$(FoxDelegateTargetsRepoRoot)"):
-                        resolved = posixpath.normpath(normalized)
-                    else:
-                        resolved = posixpath.normpath(posixpath.join(base_dir, normalized))
+                    resolved = posixpath.normpath(posixpath.join(base_dir, normalized))
                     sample = resolved.replace("**/*", "Sub/Sample").replace("*", "Sample")
                     checked_inputs.add(sample)
                     self.assertTrue(
@@ -985,11 +979,7 @@ class CiScopeTests(unittest.TestCase):
                         self.assertTrue(nested.is_file(), f"Missing transitive MSBuild file: {resolved}")
                         queue.append(nested)
         visited_rel = {path.relative_to(ROOT.resolve()).as_posix() for path in visited}
-        self.assertIn("Tools/source_text_delegate_targets/FoxDelegateTargets.props", visited_rel)
-        self.assertIn("Tools/source_text_delegate_targets/Directory.Build.props", visited_rel)
-        self.assertIn("Tools/source_text_delegate_targets/Unity2Foxglove.SourceTextDelegateTargets.csproj", visited_rel)
         self.assertIn("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props", visited_rel)
-        self.assertIn("Scripts/validation/source_text_delegate_targets.tsv", checked_inputs)
         self.assertTrue(ci_scope.matches_windows_ros2_native("NuGet.config"))
         self.assertGreater(len(checked_inputs), 60)
 
