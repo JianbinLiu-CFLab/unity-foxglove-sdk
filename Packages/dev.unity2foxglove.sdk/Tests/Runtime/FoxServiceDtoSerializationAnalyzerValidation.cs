@@ -187,18 +187,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiringAndReleaseMetadata(ValidationRun run)
         {
-            // 141C-14, 141C-17, and 141C-19 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var releases = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
-
-            run.Check(registry.Contains("--phase141c", StringComparison.Ordinal)
-                  && registry.Contains("FoxServiceDtoSerializationAnalyzerValidation.Validate", StringComparison.Ordinal),
-                "141C-15: validation registry wires --phase141c");
-            run.Check(releases.Contains("FOXSERVICE007", StringComparison.Ordinal)
-                  && releases.Contains("FOXSERVICE008", StringComparison.Ordinal),
-                "141C-16: analyzer release metadata lists DTO warning and cycle diagnostics");
-            run.Check(releases.Contains("FOXSERVICE009", StringComparison.Ordinal),
-                "141D-12: analyzer release metadata lists DTO depth-limit diagnostic");
+            // 141C-14, 141C-17, and 141C-19 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests;
+            // 141C-15, 141C-16, and 141D-12 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
         }
 
         private static bool HasDiagnostic(IEnumerable<Diagnostic> diagnostics, string id, string pathFragment, string typeFragment)
