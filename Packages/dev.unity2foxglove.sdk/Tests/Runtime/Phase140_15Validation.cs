@@ -71,10 +71,10 @@ namespace Unity.FoxgloveSDK.Tests
         // finding|title|xUnit behavior tests|architecture guards
         private static readonly string[] Module7Coverage =
         {
-            "M7-01|Raw and async JPEG ownership copy|RawSnapshotOwnsPixelsBeforeSubscriberMutation|164-15D-2",
+            "M7-01|Raw and async JPEG ownership copy|RawSnapshotOwnsPixelsBeforeSubscriberMutation|",
             "M7-02|Video caller-thread copy and conversion|FrameSourceCopiesOnlyLogicalBytesIntoOversizedPoolBuffer;PublishPipelineHandsEachFrameToEncoderWithExactlyOneCopy|140-15N-4;164-15C-3",
             "M7-03|Media Foundation submit and lifecycle, plus --phase82-native-smoke|MediaFoundationSubmissionRejectsFrameWhenStopped;MediaFoundationInputQueueReportsDroppedInputFrames;MediaFoundationWorkerReleaseClearsManagedStateOnWorkerThread;MediaFoundationTimestampTrackingEvictsOnlyTheOldestSample;VideoSidecarArchitectureContracts|",
-            "M7-04|VirtualImu global physics ownership|ExtremeTargetRateIsNormalizedAndTickWorkIsBounded|140-17B-1;140-17B-3;140-17C-2",
+            "M7-04|VirtualImu global physics ownership|ExtremeTargetRateIsNormalizedAndTickWorkIsBounded|",
             "M7-05|IMU cumulative drop counter|ResizePreservesLifetimeDroppedCount|",
             "M7-06|LiDAR Complete() stall|PendingScanCompletionRequiresACompletedScheduledBatch|",
             "M7-07|Draco MsgPack fail-closed|DracoMsgPackFailureNeverPublishesProtobufFallback|",
@@ -94,7 +94,11 @@ namespace Unity.FoxgloveSDK.Tests
             "164-15B-3|CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem",
             "138Q-5D3|JpegQueueAdmitsNewestFrameAndReportsReplacedFrame",
             "140-17L-1|VirtualSensorLifecycleAndCameraReviewContractsHold",
-            "164-15D-1|CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold"
+            "164-15D-1|CameraCaptureDirtySyncScratchReuseAndInspectorCacheHold",
+            "164-15D-2|Phase16413To16416TimingHubAndCameraHotPathContractsHold",
+            "140-17B-1|Phase14017VirtualLidarAndImuLifecycleContractsHold",
+            "140-17B-3|Phase14017VirtualLidarAndImuLifecycleContractsHold",
+            "140-17C-2|Phase14017VirtualLidarAndImuLifecycleContractsHold"
         };
 
         private static readonly Regex MethodHeader = new Regex(
