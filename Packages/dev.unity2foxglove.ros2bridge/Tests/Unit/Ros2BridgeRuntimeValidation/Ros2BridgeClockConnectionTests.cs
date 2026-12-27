@@ -196,6 +196,55 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         }
 
         [Fact]
+        public void ABusyClockSessionRemainsBusyAcrossATransientHandshakeDropUntilReady()
+        {
+            _sidecar.BusyClockHellos = 1000;
+            StartMain();
+            PublishClockUntil(() => _clock.State == Ros2BridgeClockConnectionState.Busy);
+
+            _clock.MaximumWaitMs = 50;
+            _sidecar.DropNextClockHellos = 2;
+            WaitFor(
+                () =>
+                {
+                    Assert.False(_clock.TrySelect(ref _claim, out _));
+                    Assert.Equal(Ros2BridgeClockConnectionState.Busy, _clock.State);
+                    Thread.Sleep(5);
+                    return _sidecar.DroppedClockHellos == 2;
+                },
+                "The busy clock session did not encounter the transient handshake drops.");
+
+            var busyBefore = _sidecar.BusyClockHellos;
+            WaitFor(
+                () =>
+                {
+                    Assert.False(_clock.TrySelect(ref _claim, out _));
+                    Assert.Equal(Ros2BridgeClockConnectionState.Busy, _clock.State);
+                    Thread.Sleep(5);
+                    return _sidecar.BusyClockHellos < busyBefore;
+                },
+                "The clock session did not continue retrying in Busy after handshake drops.");
+
+            var deadline = DateTime.UtcNow.AddMilliseconds(150);
+            while (DateTime.UtcNow < deadline)
+            {
+                Assert.False(_clock.TrySelect(ref _claim, out _));
+                Assert.Equal(Ros2BridgeClockConnectionState.Busy, _clock.State);
+                Thread.Sleep(5);
+            }
+
+            Assert.Empty(_sidecar.Received("/clock"));
+            Assert.Empty(_warnings);
+
+            _sidecar.BusyClockHellos = 0;
+            PublishClockUntil(() => HasClockOn(Own));
+
+            Assert.Equal(Ros2BridgeClockConnectionState.Ready, _clock.State);
+            AssertClockConnections(Own);
+            Assert.Empty(_warnings);
+        }
+
+        [Fact]
         public void ATransientHandshakeDropAfterClockConnectedDoesNotDisableTheOwnConnection()
         {
             StartMain();

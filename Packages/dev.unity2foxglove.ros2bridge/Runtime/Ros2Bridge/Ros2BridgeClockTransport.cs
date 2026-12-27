@@ -48,15 +48,7 @@ namespace Unity2Foxglove.Ros2Bridge
         {
             _hasAnswer = false;
             _isClosed = false;
-            try
-            {
-                _client.Connect(host, port, timeoutMs);
-            }
-            catch
-            {
-                _isBusy = false;
-                throw;
-            }
+            _client.Connect(host, port, timeoutMs);
         }
 
         public void Send(Ros2BridgeFrame frame, int timeoutMs) => throw new NotSupportedException();
@@ -106,13 +98,17 @@ namespace Unity2Foxglove.Ros2Bridge
             }
             catch (Exception exception) when (!_hasAnswer)
             {
-                _isBusy = false;
                 var currentSession = Interlocked.Read(ref _currentMainSession);
                 var supportedInCurrentSession =
                     currentSession != 0
                     && Interlocked.Read(ref _supportedMainSession) == currentSession;
-                if (!_isClosed && !(exception is U2R2ProtocolException) && !supportedInCurrentSession)
+                if (!_isClosed
+                    && !(exception is U2R2ProtocolException)
+                    && !_isBusy
+                    && !supportedInCurrentSession)
+                {
                     _isRefused = true;
+                }
                 throw;
             }
         }
@@ -128,24 +124,30 @@ namespace Unity2Foxglove.Ros2Bridge
                 {
                     _isBusy = true;
                     _isRefused = false;
+                    MarkCurrentSessionSupported();
                     return;
                 }
 
-                _isBusy = false;
                 if (message.Operation == U2R2Operation.HelloAck
                     && string.Equals(message.Status, "ok", StringComparison.Ordinal)
                     && HasClockCapability(message))
                 {
+                    _isBusy = false;
                     _isRefused = false;
-                    var currentSession = Interlocked.Read(ref _currentMainSession);
-                    if (currentSession != 0)
-                        Interlocked.Exchange(ref _supportedMainSession, currentSession);
+                    MarkCurrentSessionSupported();
                 }
             }
             catch (Exception)
             {
-                _isBusy = false;
+                // Malformed frames are rejected by the v2 session reader without clearing a known busy lease.
             }
+        }
+
+        private void MarkCurrentSessionSupported()
+        {
+            var currentSession = Interlocked.Read(ref _currentMainSession);
+            if (currentSession != 0)
+                Interlocked.Exchange(ref _supportedMainSession, currentSession);
         }
 
         private static bool HasClockCapability(U2R2Message message)
