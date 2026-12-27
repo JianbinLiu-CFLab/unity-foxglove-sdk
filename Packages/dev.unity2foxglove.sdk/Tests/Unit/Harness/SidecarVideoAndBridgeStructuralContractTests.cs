@@ -681,7 +681,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = AppContext.BaseDirectory;
             while (!string.IsNullOrEmpty(dir))
             {
-                if (File.Exists(Path.Combine(dir, "Scripts", "validation", "source_text_inventory.py"))
+                if (File.Exists(Path.Combine(dir, "Scripts", "architecture", "structure_guards.py"))
                     && Directory.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk")))
                 {
                     return dir;

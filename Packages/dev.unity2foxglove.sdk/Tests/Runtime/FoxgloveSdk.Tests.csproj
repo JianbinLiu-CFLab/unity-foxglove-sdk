@@ -17,11 +17,9 @@
     <AssemblyName Condition="'$(IncludeRos2ForUnityNative)' == 'true'">Unity2Foxglove.Ros2ForUnity.Native</AssemblyName>
     <OutputPath>$(BaseOutputPath)$(Phase179OptionalCompilationLane)\$(Configuration)\</OutputPath>
     <IntermediateOutputPath>$(BaseIntermediateOutputPath)$(Phase179OptionalCompilationLane)\$(Configuration)\$(TargetFramework)\</IntermediateOutputPath>
-    <FoxDelegateTargetsProject>runtime</FoxDelegateTargetsProject>
     <FoxgloveSdkTestSurfaceRos2NativeOnly>true</FoxgloveSdkTestSurfaceRos2NativeOnly>
   </PropertyGroup>
 
-  <Import Project="../../../../Tools/source_text_delegate_targets/FoxDelegateTargets.props" />
   <Import Project="../FoxgloveSdk.TestSurface.props" />
   <ItemGroup>
     <PackageReference Include="K4os.Compression.LZ4.Streams" Version="1.3.8" />
