@@ -22,23 +22,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyWarningDedupUsesIntegerKeysForFallbacks()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            var fallback = PhaseValidationSourceHelpers.SourceMethod(source, "private void WarnIfEncodingFallback");
-            var mismatch = PhaseValidationSourceHelpers.SourceMethod(source, "private void WarnEncodingMismatch");
-
-            Check(!fallback.Contains("$\"fallback:", StringComparison.Ordinal),
-                "164-14B-2: encoding fallback dedupe avoids interpolated string keys");
-            Check(!mismatch.Contains("$\"mismatch:", StringComparison.Ordinal),
-                "164-14B-3: encoding mismatch dedupe avoids interpolated string keys");
+            // 164-14B-2..3 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
         private static void VerifyFoxRunHubCachesTopicMetadata()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            var scheduled = PhaseValidationSourceHelpers.SourceMethod(source, "private void TryPublishScheduled");
-
-            Check(!scheduled.Contains("FoxgloveLog_GetTopic(topicIndex)", StringComparison.Ordinal),
-                "164-14C-3: scheduled FoxRun publish path avoids per-frame topic metadata dispatch");
+            // 164-14C-3 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
 
             var state = default(FixedRatePublishState);
             var first = FixedRatePublishScheduler.ShouldPublish(0d, 10f, ref state, false);
@@ -50,12 +39,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
+            // Registry source string check migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
             var defaultFlags = PhaseValidationRegistry.DefaultValidations(false)
                 .Select(item => item.Flag)
                 .ToHashSet(StringComparer.Ordinal);
-            Check(registry.Contains("\"--phase164-14\"", StringComparison.Ordinal)
-                  && defaultFlags.Contains("--phase164-14"),
+            Check(defaultFlags.Contains("--phase164-14"),
                 "164-14E-1: Phase164-14 executes in the default validation lane");
         }
 

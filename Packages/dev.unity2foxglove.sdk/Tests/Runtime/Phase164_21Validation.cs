@@ -22,20 +22,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPendingRegistrationsUseSetAndDrainBuffer()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            var register = PhaseValidationSourceHelpers.SourceMethod(source, "public static void RegisterSource");
-
-            Check(!register.Contains("Pending.Contains(source)", StringComparison.Ordinal),
-                "164-21A-2: FoxRun source registration avoids linear Pending.Contains lookup");
+            // 164-21A-2 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifySchedulerUsesCachedTopicMetadata()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            var tryPublish = PhaseValidationSourceHelpers.SourceMethod(source, "private void TryPublishScheduled");
-
-            Check(!tryPublish.Contains("source.FoxgloveLog_GetTopic(topicIndex)", StringComparison.Ordinal),
-                "164-21B-2: scheduled publish path avoids uncached FoxgloveLog_GetTopic lookup");
+            // 164-21B-2 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyUpdateUsesSingleMonoBehaviourCast()
@@ -49,12 +41,11 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
+            // Source registry string check migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
             var defaultFlags = PhaseValidationRegistry.DefaultValidations(false)
                 .Select(item => item.Flag)
                 .ToHashSet(StringComparer.Ordinal);
-            Check(registry.Contains("\"--phase164-21\"", StringComparison.Ordinal)
-                  && defaultFlags.Contains("--phase164-14")
+            Check(defaultFlags.Contains("--phase164-14")
                   && defaultFlags.Contains("--phase164-21"),
                 "164-21D-1: both maintained publish selectors execute in the default validation lane");
         }
