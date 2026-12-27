@@ -232,48 +232,20 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyExtensionScaffold()
         {
-            var packageJson = Read("Tools/foxglove-extensions/unity-cursor-bridge/package.json");
-            var source = Read("Tools/foxglove-extensions/unity-cursor-bridge/src/index.ts");
-            var readme = Read("Tools/foxglove-extensions/unity-cursor-bridge/README.md");
-
-            Check(packageJson.Contains("\"name\": \"unity-cursor-bridge\"", StringComparison.Ordinal)
-                  && packageJson.Contains("\"displayName\": \"Unity Replay Sync\"", StringComparison.Ordinal)
-                  && packageJson.Contains("foxglove-extension build", StringComparison.Ordinal),
-                "139D-1A: extension package declares the Unity replay sync panel");
-            // Positive extension TS checks (139D-1B..1D, 139D-1G positive, 139D-1H) migrated to CursorBridgeAndPublishPanelContractsTests.
-            Check(!source.Contains("/v1/data", StringComparison.Ordinal),
-                "139D-1E: extension does not infer cursor state from Remote Data Loader ranges");
-            Check(readme.Contains("sync switch is enabled by default", StringComparison.OrdinalIgnoreCase)
-                  && readme.Contains("/v1/data", StringComparison.Ordinal)
-                  && readme.Contains("playhead signal", StringComparison.OrdinalIgnoreCase),
-                "139D-1F: extension README documents the enabled panel default and DataLoader boundary");
-            Check(!source.Contains("Current time", StringComparison.Ordinal)
-                  && !source.Contains("Sent sequence", StringComparison.Ordinal)
-                  && !source.Contains("Unity rejected sequence", StringComparison.Ordinal),
-                "139D-1G: extension avoids legacy raw sequence and current time labels");
-            Check(!source.Contains("fetchUnityState", StringComparison.Ordinal)
-                  && !source.Contains("suppressForwardUntilMs", StringComparison.Ordinal),
-                "139D-1I: follow mode is forward-only ACK-paced via seekPlayback; it does not poll Unity state for reverse follow");
+            // 139D-1A, 139D-1E..1I migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
+            // Positive extension TS checks migrated to CursorBridgeAndPublishPanelContractsTests.
         }
 
         private static void VerifySmokeScript()
         {
-            var script = Read("Scripts/smoke/replay/phase139d_unity_cursor_bridge_acceptance.py");
-
-            // Positive smoke helper checks (139D-5A..5D) migrated to CursorBridgeAndPublishPanelContractsTests.
-            Check(!script.Contains("supports_unity_to_foxglove_follow", StringComparison.Ordinal)
-                  && !script.Contains("polls_unity_state_without_echo", StringComparison.Ordinal),
-                "139D-5E: smoke helper does not validate reverse follow as a product feature");
+            // Positive smoke helper checks migrated to CursorBridgeAndPublishPanelContractsTests.
+            // 139D-5E migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
 
         private static void VerifyRuntimeWiring()
         {
-            var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Mcap.cs");
-
-            // Positive runtime/manager checks (139D-7A..7F) migrated to CursorBridgeAndPublishPanelContractsTests.
-            Check(!editor.Contains("Cursor Bridge (Advanced)", StringComparison.Ordinal)
-                  && !editor.Contains("_enableReplayCursorBridge", StringComparison.Ordinal),
-                "139D-7H: manager Inspector does not expose unfinished cursor bridge controls");
+            // Positive runtime/manager checks migrated to CursorBridgeAndPublishPanelContractsTests.
+            // 139D-7H migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
 
         private static string Read(string relativePath)

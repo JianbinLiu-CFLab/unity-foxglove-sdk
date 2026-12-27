@@ -30,14 +30,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public void CameraHealthValidationUsesLocalRepoRootLookup()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/CameraHealthCaptureAdmissionValidation.cs");
-
-            Assert.DoesNotContain("Phase16Validation.FindRepoRoot()", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void R2fuBuilderTestsValidateRepoRootAndDepsHashPatch()
         {
             foreach (var distro in new[] { "humble", "jazzy", "lyrical" })

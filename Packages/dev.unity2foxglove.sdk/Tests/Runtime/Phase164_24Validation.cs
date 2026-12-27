@@ -25,22 +25,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPlayModeRefreshUsesChangedSignal()
         {
-            var hook = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs");
-
-            Check(!hook.Contains("ReadExistingText", StringComparison.Ordinal)
-                  && !hook.Contains("File.ReadAllText", StringComparison.Ordinal),
-                "164-24A-1: Play Mode refresh uses schema-info changed signal instead of rereading generated source");
+            // 164-24A-1 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyBuildPreprocessReusesGeneratedTypeList()
         {
-            var build = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
-            var preprocess = PhaseValidationSourceHelpers.SourceMethod(build, "public void OnPreprocessBuild");
-
-            Check(!preprocess.Contains("CollectFoxRunTypes()", StringComparison.Ordinal),
-                "164-24B-1: build preprocess passes generated FoxRun type list into link.xml writer");
-            Check(!build.Contains("static void EnsureFoxRunLinkXml(string linkPath)", StringComparison.Ordinal),
-                "164-24B-2: link.xml writer has one cached-type path and no duplicate standalone scan");
+            // 164-24B-1..2 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyManifestWritersDeferReportsAndStreamCompare()
@@ -82,29 +72,18 @@ namespace Unity.FoxgloveSDK.Tests
                     "164-24C-2: manifest writer uses length-first streaming equality: " + path);
             }
 
-            var build = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
-            var writeText = PhaseValidationSourceHelpers.SourceMethod(build, "private static void WriteTextIfChanged");
-            Check(!writeText.Contains("ReadAllBytes", StringComparison.Ordinal),
-                "164-24C-3: build link.xml writer uses length-first streaming equality");
+            // 164-24C-3 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifySchemaInfoWriterAvoidsHotGenerationAllocations()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
-            var write = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool WriteIfChanged");
-            var appendLiteral = PhaseValidationSourceHelpers.SourceMethod(source, "private static void AppendStringLiteral");
-
-            Check(!write.Contains("ReadAllBytes", StringComparison.Ordinal),
-                "164-24D-2: schema-info writer uses length-first streaming equality");
-            Check(!appendLiteral.Contains("new StringBuilder", StringComparison.Ordinal),
-                "164-24D-4: schema-info string literal emission appends into the active builder");
+            // 164-24D-2 and 164-24D-4 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-24\"", StringComparison.Ordinal)
-                  && PhaseValidationRegistry.DefaultValidations(false)
+            // Source registry string check migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
+            Check(PhaseValidationRegistry.DefaultValidations(false)
                       .Any(item => item.Flag == "--phase164-24"),
                 "164-24E-1: validation registry executes Phase164-24 in the default lane");
         }

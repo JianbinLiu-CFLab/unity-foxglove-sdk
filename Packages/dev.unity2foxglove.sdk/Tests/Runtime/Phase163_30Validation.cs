@@ -30,19 +30,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void HumbleRuntimeLifecycleLogsAvoidEditorStackTraceExtraction()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-
-            Check(!source.Contains("StackTrace", StringComparison.Ordinal),
-                "163-30A-3: Humble runtime lifecycle logs avoid Editor stack trace extraction");
+            // 163-30A-3 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-30", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_30Validation.Validate", StringComparison.Ordinal),
-                "163-30G-2: validation registry exposes --phase163-30");
+            // 163-30G-2 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static string ExtractMethod(string source, string methodName)

@@ -192,12 +192,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         [Fact]
         public void HealthPolicyDoesNotOwnSourceCadenceGate()
-        {
-            var policyText = Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/CameraPipelineHealthPolicy.cs");
-
-            Assert.DoesNotContain("CadenceAllowed", policyText, StringComparison.Ordinal);
-            Assert.DoesNotContain("CadenceBudget", policyText, StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
 
         [Fact]
         public void CameraHealthModesHaveDistinctQueuePressureThresholds()
@@ -286,12 +281,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                     .Any(p => p.Identifier.ValueText == "MaxOutputQueue"));
             }
 
-            var openH264Protocol = Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/Decomposed/OpenH264EncoderSidecar/ProtocolAndOutput.cs");
-            Assert.DoesNotContain(
-                "while (_outputCount >= _maxOutputQueue && _outputAccessUnits.TryDequeue(out _))",
-                openH264Protocol,
-                StringComparison.Ordinal);
+            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
         [Fact]

@@ -129,19 +129,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SidecarResetsPerClientStateAndRejectsMalformedFrames()
         {
-            var source = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge.cpp");
             var cmake = File.ReadAllText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/CMakeLists.txt");
             var packageXml = File.ReadAllText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/package.xml");
 
-            Check(!source.Contains("BridgeNode bridge(node, options.payload_format);", StringComparison.Ordinal),
-                "134-16H-2: each sidecar client session owns fresh publisher maps so restarted sessions may apply replacement QoS");
-            Check(!source.Contains("value(\"op\", \"publish\")", StringComparison.Ordinal),
-                "134-16H-3: sidecar rejects missing op fields and malformed topics");
-            Check(!source.Contains("Phase 94 accepts only IPv4 loopback hosts", StringComparison.Ordinal),
-                "134-16H-4: sidecar argument errors are explicit and avoid stale phase wording");
-            Check(!source.Contains("socket read timed out", StringComparison.Ordinal),
-                "134-16H-5: sidecar spins ROS executor while waiting for idle client data");
+            // 134-16H-2..5 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
             Check(cmake.Contains("if(BUILD_TESTING)", StringComparison.Ordinal)
                   && cmake.Contains("ament_add_gtest(test_bridge_smoke", StringComparison.Ordinal)
                   && packageXml.Contains("<test_depend>ament_cmake_gtest</test_depend>", StringComparison.Ordinal),

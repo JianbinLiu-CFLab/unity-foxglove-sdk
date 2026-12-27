@@ -34,22 +34,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCursorEndpointUsesPooledBodyAndPreencodedResponses()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var readBody = PhaseValidationSourceHelpers.SourceMethod(source, "private string ReadBody(");
-
-            // 164-55B-1 and positive 164-55B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CursorEndpointPreencodedResponseAndCorsCacheContractsHold.
-            Check(!readBody.Contains("new char[maxBodyBytes + 1]", StringComparison.Ordinal),
-                "164-55B-2: cursor endpoint rents request body buffers");
+            // 164-55B-1 and 164-55B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyCursorEndpointResolvesCorsOncePerHandledRequest()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var tryWriteBytes = PhaseValidationSourceHelpers.SourceMethod(source, "private void TryWrite(HttpListenerContext context, int statusCode, byte[] bytes, CorsDecision cors)");
-
-            // 164-55C-1, 164-55C-2 and positive 164-55C-3 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CursorEndpointPreencodedResponseAndCorsCacheContractsHold.
-            Check(!tryWriteBytes.Contains("IsCorsOriginAllowed", StringComparison.Ordinal),
-                "164-55C-3: cursor response writer does not rescan allowed origins");
+            // 164-55C-1..3 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyRemoteRouterParsesIsoTimesWithoutIntermediateStrings()

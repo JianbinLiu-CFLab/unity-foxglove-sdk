@@ -91,23 +91,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPublisherIntegration()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-            Check(!source.Contains("_lastPublishTime"),
-                "72B-3: ordinary publishers no longer use remainder-losing last-publish timestamps");
+            // 72B-3 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static void VerifyFoxRunIntegration()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
-            var scheduledPublish = PhaseValidationSourceHelpers.SourceMethod(
-                source,
-                "private void TryPublishScheduled");
-            Check(!scheduledPublish.Contains("var dt = Time.deltaTime")
-                  && !scheduledPublish.Contains("t[i] -= dt"),
-                "72C-4: FoxRun no longer uses frame countdown timers for publish cadence");
-            var oldCountdownFallback = "t[i] = info.RateHz > 0 ? 1f / " + "info.RateHz : 1f";
-            Check(!scheduledPublish.Contains(oldCountdownFallback),
-                "72C-5: FoxRun no longer resets countdown timers from elapsed frames");
+            // 72C-4 and 72C-5 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static int SimulatePublishes(float rateHz, double frameHz, double seconds, bool nonPositivePublishesEveryFrame)
