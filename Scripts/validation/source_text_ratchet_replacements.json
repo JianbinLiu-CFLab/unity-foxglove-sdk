@@ -1731,7 +1731,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CoreSensorHotPathAndMcapRegistryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CoreSensorHotPathAndMcapRegistryContractsTests.Phase13417And138SensorDecompositionAndHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "c4b86756055375426dbaf60a80e5cefeeec7f26038e24cf0ee8417b41fab03d2"
+          "sha256": "4b12fd608d22f6ea810d9b67a8a312b5a3a86ff034197d2fdf2652428cf218a1"
         }
       ]
     },
@@ -7012,7 +7012,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CoreSensorHotPathAndMcapRegistryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CoreSensorHotPathAndMcapRegistryContractsTests.Phase51CoreTransportMcapSessionAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "c4b86756055375426dbaf60a80e5cefeeec7f26038e24cf0ee8417b41fab03d2"
+          "sha256": "4b12fd608d22f6ea810d9b67a8a312b5a3a86ff034197d2fdf2652428cf218a1"
         }
       ]
     },
@@ -7205,7 +7205,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CoreSensorHotPathAndMcapRegistryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CoreSensorHotPathAndMcapRegistryContractsTests.Phase51CoreTransportMcapSessionAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "c4b86756055375426dbaf60a80e5cefeeec7f26038e24cf0ee8417b41fab03d2"
+          "sha256": "4b12fd608d22f6ea810d9b67a8a312b5a3a86ff034197d2fdf2652428cf218a1"
         }
       ]
     },
@@ -9631,7 +9631,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CoreSensorHotPathAndMcapRegistryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CoreSensorHotPathAndMcapRegistryContractsTests.Phase13417And138SensorDecompositionAndHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "c4b86756055375426dbaf60a80e5cefeeec7f26038e24cf0ee8417b41fab03d2"
+          "sha256": "4b12fd608d22f6ea810d9b67a8a312b5a3a86ff034197d2fdf2652428cf218a1"
         }
       ]
     },
@@ -9665,7 +9665,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CoreSensorHotPathAndMcapRegistryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CoreSensorHotPathAndMcapRegistryContractsTests.Phase13417And138SensorDecompositionAndHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "c4b86756055375426dbaf60a80e5cefeeec7f26038e24cf0ee8417b41fab03d2"
+          "sha256": "4b12fd608d22f6ea810d9b67a8a312b5a3a86ff034197d2fdf2652428cf218a1"
         }
       ]
     },
@@ -11040,7 +11040,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CoreSensorHotPathAndMcapRegistryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CoreSensorHotPathAndMcapRegistryContractsTests.Phase13417And138SensorDecompositionAndHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "c4b86756055375426dbaf60a80e5cefeeec7f26038e24cf0ee8417b41fab03d2"
+          "sha256": "4b12fd608d22f6ea810d9b67a8a312b5a3a86ff034197d2fdf2652428cf218a1"
         }
       ]
     },
@@ -14269,7 +14269,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CoreSensorHotPathAndMcapRegistryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CoreSensorHotPathAndMcapRegistryContractsTests.Phase13417And138SensorDecompositionAndHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "c4b86756055375426dbaf60a80e5cefeeec7f26038e24cf0ee8417b41fab03d2"
+          "sha256": "4b12fd608d22f6ea810d9b67a8a312b5a3a86ff034197d2fdf2652428cf218a1"
         }
       ]
     },
@@ -14701,7 +14701,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CoreSensorHotPathAndMcapRegistryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CoreSensorHotPathAndMcapRegistryContractsTests.Phase13417And138SensorDecompositionAndHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "c4b86756055375426dbaf60a80e5cefeeec7f26038e24cf0ee8417b41fab03d2"
+          "sha256": "4b12fd608d22f6ea810d9b67a8a312b5a3a86ff034197d2fdf2652428cf218a1"
         }
       ]
     },

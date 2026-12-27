@@ -35,25 +35,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(manifestBuilderRoots, "SupportsRos2");
             R1P51AssertNoLiteral(manifestBuilderRoots, "SupportsRos2");
 
-            var validatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var validatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                validatorRoots,
-                "AddError",
-                inv => inv.ArgumentList.Arguments.Count >= 3
-                       && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "diagnostics", StringComparison.Ordinal)
-                       && inv.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax lit
-                       && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                       && string.Equals(lit.Token.ValueText, "FOXRUN001", StringComparison.Ordinal)
-                       && inv.ArgumentList.Arguments[2].Expression.ToString().StartsWith("member", StringComparison.Ordinal));
-            foreach (var root in validatorRoots)
-            {
-                Assert.DoesNotContain(
-                    root.DescendantNodes().OfType<ForEachStatementSyntax>(),
-                    fe => string.Equals(fe.Identifier.ValueText, "prefix", StringComparison.Ordinal)
-                          && (fe.Expression is ImplicitArrayCreationExpressionSyntax
-                              || fe.Expression is ArrayCreationExpressionSyntax));
-            }
+            Assert.Contains(validatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationRules.cs", StringComparison.Ordinal));
+            Assert.Contains(validatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationTopology.cs", StringComparison.Ordinal));
+            R1P51AssertFoxRunValidatorContracts(validatorRoots);
 
             var descWriterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorJsonWriter.cs");
@@ -71,16 +57,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                          && string.Equals(lit.Token.ValueText, "FoxRunSource", StringComparison.Ordinal));
             }
 
-            var modelRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var modelRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                modelRoots,
-                "NormalizeCSharpTypeName",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "FoxRunEmissionTypeNameFormatter", StringComparison.Ordinal)
-                       && inv.ArgumentList.Arguments.Count == 1
-                       && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "rawTypeName", StringComparison.Ordinal)
-                       && inv.Ancestors().OfType<ConstructorInitializerSyntax>().Any());
+            Assert.Contains(modelRoots, r => r.SyntaxTree.FilePath.EndsWith("GenerationMember.cs", StringComparison.Ordinal));
+            R1P51AssertFoxRunModelConstructorContracts(modelRoots);
 
             var imuRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
@@ -436,6 +416,95 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                               .Select(v => v.Identifier.ValueText)
                               .SequenceEqual(new[] { "clientId", "subs" }, StringComparer.Ordinal));
             }
+        }
+
+        /// <summary>
+        /// Verifies that the Phase134_17 decomposed validator and generation-model negative contracts catch
+        /// regressions injected into decomposed implementation sections (134-17-D1, 134-17-D4, and 134-17-E4).
+        /// </summary>
+        [Fact]
+        public void Phase13417DecomposedValidatorAndModelContractsCatchMutations()
+        {
+            var cleanValidator = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class V { static readonly string[] Prefixes = { \"NativeArray\" }; void Check(object diagnostics, object member) { AddError(diagnostics, \"FOXRUN008\", member, \"bad\"); foreach (var prefix in Prefixes) { } } }",
+                "Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs");
+            R1P51AssertFoxRunValidatorContracts(cleanValidator);
+
+            var badDiagValidator = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class V { void Check(object diagnostics, object member) { AddError(diagnostics, \"FOXRUN001\", member, \"bad\"); } }",
+                "Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertFoxRunValidatorContracts(badDiagValidator));
+
+            var badPrefixAllocValidator = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class V { void Check() { foreach (var prefix in new[] { \"NativeArray\", \"NativeSlice\" }) { } } }",
+                "Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertFoxRunValidatorContracts(badPrefixAllocValidator));
+
+            var cleanModel = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class M { public M(string rawTypeName) : this(rawTypeName, null) {} public M(string rawTypeName, string normalized) { var x = FoxRunEmissionTypeNameFormatter.NormalizeCSharpTypeName(rawTypeName); } }",
+                "Decomposed/FoxRunGenerationModel/GenerationMember.cs");
+            R1P51AssertFoxRunModelConstructorContracts(cleanModel);
+
+            var badModelChaining = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class M { public M(string rawTypeName) : this(rawTypeName, FoxRunEmissionTypeNameFormatter.NormalizeCSharpTypeName(rawTypeName)) {} public M(string rawTypeName, string normalized) {} }",
+                "Decomposed/FoxRunGenerationModel/GenerationMember.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertFoxRunModelConstructorContracts(badModelChaining));
+
+            var badQualifiedModelChaining = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class M { public M(string rawTypeName) : this(rawTypeName, Unity.FoxgloveSDK.Editor.FoxRunEmissionTypeNameFormatter.NormalizeCSharpTypeName(rawTypeName)) {} public M(string rawTypeName, string normalized) {} }",
+                "Decomposed/FoxRunGenerationModel/GenerationMember.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertFoxRunModelConstructorContracts(badQualifiedModelChaining));
+        }
+
+        private static void R1P51AssertFoxRunValidatorContracts(IReadOnlyList<CompilationUnitSyntax> validatorRoots)
+        {
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                validatorRoots,
+                "AddError",
+                inv => inv.ArgumentList.Arguments.Count >= 3
+                       && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "diagnostics", StringComparison.Ordinal)
+                       && inv.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax lit
+                       && lit.IsKind(SyntaxKind.StringLiteralExpression)
+                       && string.Equals(lit.Token.ValueText, "FOXRUN001", StringComparison.Ordinal)
+                       && inv.ArgumentList.Arguments[2].Expression.ToString().StartsWith("member", StringComparison.Ordinal));
+            foreach (var root in validatorRoots)
+            {
+                Assert.DoesNotContain(
+                    root.DescendantNodes().OfType<ForEachStatementSyntax>(),
+                    fe => string.Equals(fe.Identifier.ValueText, "prefix", StringComparison.Ordinal)
+                          && (fe.Expression is ImplicitArrayCreationExpressionSyntax
+                              || fe.Expression is ArrayCreationExpressionSyntax));
+            }
+        }
+
+        private static void R1P51AssertFoxRunModelConstructorContracts(IReadOnlyList<CompilationUnitSyntax> modelRoots)
+        {
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                modelRoots,
+                "NormalizeCSharpTypeName",
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                       && string.Equals(R1P51ExtractTerminalIdentifier(ma.Expression), "FoxRunEmissionTypeNameFormatter", StringComparison.Ordinal)
+                       && inv.ArgumentList.Arguments.Count == 1
+                       && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "rawTypeName", StringComparison.Ordinal)
+                       && inv.Ancestors().OfType<ConstructorInitializerSyntax>().Any());
+        }
+
+        private static string R1P51ExtractTerminalIdentifier(ExpressionSyntax expr)
+        {
+            while (expr is ParenthesizedExpressionSyntax paren)
+                expr = paren.Expression;
+
+            if (expr is IdentifierNameSyntax id)
+                return id.Identifier.ValueText;
+            if (expr is GenericNameSyntax gen)
+                return gen.Identifier.ValueText;
+            if (expr is MemberAccessExpressionSyntax ma)
+                return ma.Name.Identifier.ValueText;
+            if (expr is AliasQualifiedNameSyntax aq)
+                return aq.Name.Identifier.ValueText;
+            if (expr is QualifiedNameSyntax qn)
+                return qn.Right.Identifier.ValueText;
+            return null;
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> R1P51ParseWithPartials(string primaryRelativePath)
