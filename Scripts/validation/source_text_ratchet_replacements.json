@@ -3957,7 +3957,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase138MCameraMazeBoundariesDocsAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -6756,7 +6756,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase163ReleaseLedgerRvizQosAndCursorBridgeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -7765,7 +7765,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase134HardeningBoundariesLedgerAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -11355,7 +11355,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase132StandardMessagesScriptDocsAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -11462,7 +11462,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase134HardeningBoundariesLedgerAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -12053,7 +12053,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase138LPointCloudBridgeDocsAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -12198,7 +12198,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase54To70DocsAndManagerInspectorWorkflowContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -12492,7 +12492,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase163ReleaseLedgerRvizQosAndCursorBridgeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -12791,7 +12791,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase134HardeningBoundariesLedgerAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -14652,7 +14652,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase163ReleaseLedgerRvizQosAndCursorBridgeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -15978,7 +15978,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase132StandardMessagesScriptDocsAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -16004,7 +16004,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase134HardeningBoundariesLedgerAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -16030,7 +16030,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase134HardeningBoundariesLedgerAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -16047,7 +16047,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase134HardeningBoundariesLedgerAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -16082,7 +16082,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase134HardeningBoundariesLedgerAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -16108,7 +16108,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase134HardeningBoundariesLedgerAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -16134,7 +16134,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase134HardeningBoundariesLedgerAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -16160,7 +16160,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeR2fuLidarAndCameraContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeR2fuLidarAndCameraContractsTests.Phase138LPointCloudBridgeDocsAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "945c7c68d19c22d9255a86f231da0261628394c257f88d4fdbacaa31d430893d"
+          "sha256": "7a95545bc6b77f73b9bb4fa9e6790b1a99a8cbbaf81dab7ba0edf3f39a16f7f9"
         }
       ]
     },
@@ -16186,7 +16186,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase138MCameraMazeBoundariesDocsAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -16212,7 +16212,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase163ReleaseLedgerRvizQosAndCursorBridgeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -16238,7 +16238,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase163ReleaseLedgerRvizQosAndCursorBridgeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -16264,7 +16264,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase163ReleaseLedgerRvizQosAndCursorBridgeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -16290,7 +16290,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase54To70DocsAndManagerInspectorWorkflowContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -16307,7 +16307,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase54To70DocsAndManagerInspectorWorkflowContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -16342,7 +16342,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase54To70DocsAndManagerInspectorWorkflowContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -16359,7 +16359,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase54To70DocsAndManagerInspectorWorkflowContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },
@@ -16385,7 +16385,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeEditorMcapAndLegacyBaselineContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeEditorMcapAndLegacyBaselineContractsTests.Phase54To70DocsAndManagerInspectorWorkflowContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "51b135007f4d9dd36315d44392b414ec361dcd9f4a06952b1be8f8d889d54dd4"
+          "sha256": "99744be762151db4757a6d3e6aca867f97d4eb9c6fcd3de965a00c62657f0b34"
         }
       ]
     },

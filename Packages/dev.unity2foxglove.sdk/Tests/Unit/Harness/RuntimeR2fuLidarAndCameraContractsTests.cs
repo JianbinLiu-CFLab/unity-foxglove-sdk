@@ -339,8 +339,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 var sampleDir = Path.Combine(tempRoot, "Sub");
                 Directory.CreateDirectory(sampleDir);
-                File.WriteAllText(Path.Combine(sampleDir, "Sample.cs"), "public partial class Sample {}");
-                File.WriteAllText(Path.Combine(sampleDir, "Sample.PartA.cs"), "public partial class Sample {}");
+                File.WriteAllText(Path.Combine(sampleDir, "Sample.cs"),
+                    "namespace Demo { public partial class Sample { private sealed partial class Binding {} } }");
+                File.WriteAllText(Path.Combine(sampleDir, "Sample.PartA.cs"),
+                    "namespace Demo { public partial class Sample {} }");
+                File.WriteAllText(Path.Combine(sampleDir, "OtherBridge.cs"),
+                    "namespace Demo { public partial class OtherBridge { private sealed partial class Binding {} } }");
 
                 var okRoots = B3R1ParseRequiredSourceSetFromRoot(tempRoot, "Sub/Sample.cs", new[] { "Sample.PartA.cs" });
                 Assert.NotEmpty(okRoots);
@@ -351,13 +355,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Throws<InvalidDataException>(() =>
                     B3R1ParseRequiredSourceSetFromRoot(tempRoot, "Sub/Sample.cs", Array.Empty<string>()));
 
-                File.WriteAllText(Path.Combine(sampleDir, "HiddenPartial.cs"), "public partial class Sample {}");
+                File.WriteAllText(Path.Combine(sampleDir, "HiddenPartial.cs"),
+                    "namespace Demo { public partial class Sample {} }");
                 Assert.Throws<InvalidDataException>(() =>
                     B3R1ParseRequiredSourceSetFromRoot(tempRoot, "Sub/Sample.cs", new[] { "Sample.PartA.cs" }));
                 File.Delete(Path.Combine(sampleDir, "HiddenPartial.cs"));
 
                 File.WriteAllText(Path.Combine(sampleDir, "SampleLegacy.cs"),
-                    "#if UNITY_EDITOR\npublic partial class Sample {}\n#endif\n");
+                    "#if UNITY_EDITOR\nnamespace Demo { public partial class Sample {} }\n#endif\n");
                 Assert.Throws<InvalidDataException>(() =>
                     B3R1ParseRequiredSourceSetFromRoot(tempRoot, "Sub/Sample.cs", new[] { "Sample.PartA.cs" }));
             }
@@ -413,6 +418,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static readonly string[] B3R1PointCloudPublisherSiblings =
         {
+            "ComponentMessagePackPointCloudPublishing.cs",
             "FoxglovePointCloudPublisher.Diagnostics.cs",
             "FoxglovePointCloudPublisher.Draco.cs",
             "FoxglovePointCloudPublisher.MotionCompensation.cs",
@@ -498,16 +504,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     expectedNames.Add(sibling);
             }
 
+            var missingExpected = expectedNames
+                .Where(n => !File.Exists(Path.Combine(dir, n)))
+                .OrderBy(n => n, StringComparer.Ordinal)
+                .ToArray();
             var actualStemSiblings = Directory.GetFiles(dir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
                 .Select(p => Path.GetFileName(p))
                 .Append(primaryName)
                 .ToHashSet(StringComparer.Ordinal);
-            if (!expectedNames.SetEquals(actualStemSiblings))
+            var unexpectedStemSiblings = actualStemSiblings
+                .Except(expectedNames)
+                .OrderBy(n => n, StringComparer.Ordinal)
+                .ToArray();
+            if (missingExpected.Length > 0 || unexpectedStemSiblings.Length > 0)
             {
                 throw new InvalidDataException(
                     "Partial source set mismatch for " + primaryRelativePath
-                    + ". Missing: " + string.Join(", ", expectedNames.Except(actualStemSiblings).OrderBy(n => n, StringComparer.Ordinal))
-                    + "; unexpected: " + string.Join(", ", actualStemSiblings.Except(expectedNames).OrderBy(n => n, StringComparer.Ordinal)));
+                    + ". Missing: " + string.Join(", ", missingExpected)
+                    + "; unexpected: " + string.Join(", ", unexpectedStemSiblings));
             }
 
             var roots = new List<CompilationUnitSyntax>();
@@ -517,7 +531,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var primaryPartialTypes = primaryRoots
                 .SelectMany(r => r.DescendantNodes().OfType<TypeDeclarationSyntax>())
                 .Where(t => t.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword)))
-                .Select(t => t.Identifier.ValueText)
+                .Select(t => B3R1GetQualifiedTypeKey(t))
                 .ToHashSet(StringComparer.Ordinal);
 
             var dirRel = Path.GetRelativePath(rootDir, dir).Replace('\\', '/');
@@ -543,17 +557,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     var unexpectedPartial = otherRoots
                         .SelectMany(r => r.DescendantNodes().OfType<TypeDeclarationSyntax>())
                         .FirstOrDefault(t => t.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword))
-                                             && primaryPartialTypes.Contains(t.Identifier.ValueText));
+                                             && primaryPartialTypes.Contains(B3R1GetQualifiedTypeKey(t)));
                     if (unexpectedPartial != null)
                     {
                         throw new InvalidDataException(
-                            "Unexpected partial declaration of '" + unexpectedPartial.Identifier.ValueText
+                            "Unexpected partial declaration of '" + B3R1GetQualifiedTypeKey(unexpectedPartial)
                             + "' found in unlisted file '" + fileName + "' alongside " + primaryRelativePath + ".");
                     }
                 }
             }
 
             return roots;
+        }
+
+        private static string B3R1GetQualifiedTypeKey(TypeDeclarationSyntax typeDecl)
+        {
+            var typeParts = typeDecl.AncestorsAndSelf()
+                .OfType<TypeDeclarationSyntax>()
+                .Reverse()
+                .Select(t => t.Identifier.ValueText + (t.Arity > 0 ? "`" + t.Arity : string.Empty));
+            var nsParts = typeDecl.Ancestors()
+                .OfType<BaseNamespaceDeclarationSyntax>()
+                .Reverse()
+                .Select(ns => ns.Name.ToString());
+            var nsPrefix = string.Join(".", nsParts);
+            var typeChain = string.Join("+", typeParts);
+            return string.IsNullOrEmpty(nsPrefix) ? typeChain : nsPrefix + "." + typeChain;
         }
 
         private static void B3R1AssertNoSymbolOrLiteralContaining(
