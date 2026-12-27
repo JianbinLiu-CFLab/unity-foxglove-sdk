@@ -161,33 +161,82 @@ class ReleasePublisher:
             raise ValueError(f"Invalid GitHub repository slug '{repo}'. Expected OWNER/REPO.")
         return repo
 
-    def _verify_required_ci_checks(self, repo: str, head_sha: str) -> None:
-        """Ensure the latest run of each required GitHub check completed successfully on HEAD."""
-        raw = self._run_cmd(["gh", "api", f"repos/{repo}/commits/{head_sha}/check-runs?per_page=100"]).stdout
-        payload = json.loads(raw)
-        latest: dict[str, tuple[int, dict[str, object]]] = {}
-        for index, run in enumerate(payload.get("check_runs", [])):
-            name = run.get("name")
-            if not isinstance(name, str):
-                continue
-            raw_id = run.get("id")
-            rank = raw_id if isinstance(raw_id, int) else index
-            existing = latest.get(name)
-            if existing is None or rank >= existing[0]:
-                latest[name] = (rank, run)
+    def _verify_origin_matches_repo(self, repo: str) -> None:
+        """Verify git remote 'origin' points to the exact same GitHub repository as target repo."""
+        origin_url = self._run_cmd(["git", "remote", "get-url", "origin"]).stdout.strip()
+        origin_repo = parse_github_repo_from_remote_url(origin_url)
+        if origin_repo is None:
+            raise ValueError(
+                f"Cannot match git remote 'origin' ({origin_url}) to GitHub repository '{repo}'."
+            )
+        if origin_repo.casefold() != repo.casefold():
+            raise ValueError(
+                f"Git remote 'origin' points to '{origin_repo}', which does not match target repository '{repo}'."
+            )
 
-        failures = []
-        for required in REQUIRED_RELEASE_CHECKS:
-            entry = latest.get(required)
-            if entry is None:
-                failures.append(f"{required}=missing")
+    def _verify_required_ci_checks(self, repo: str, head_sha: str) -> None:
+        """Ensure required main push workflow runs and jobs completed successfully on HEAD."""
+        failures: list[str] = []
+        for workflow, required_jobs in REQUIRED_RELEASE_WORKFLOWS:
+            raw_runs = self._run_cmd(
+                [
+                    "gh",
+                    "api",
+                    f"repos/{repo}/actions/workflows/{workflow}/runs"
+                    f"?branch=main&event=push&head_sha={head_sha}&per_page=20",
+                ]
+            ).stdout
+            runs_payload = json.loads(raw_runs)
+            matching_runs = [
+                run
+                for run in runs_payload.get("workflow_runs", [])
+                if isinstance(run.get("id"), int)
+                and run.get("event") == "push"
+                and run.get("head_branch") == "main"
+                and run.get("head_sha") == head_sha
+                and (not isinstance(run.get("path"), str) or run["path"].endswith(f"/{workflow}"))
+            ]
+            if not matching_runs:
+                failures.append(f"{workflow}=missing(push/main)")
                 continue
-            run = entry[1]
-            if run.get("status") != "completed" or run.get("conclusion") != "success":
-                failures.append(f"{required}={run.get('status')}/{run.get('conclusion')}")
+
+            latest_run = max(matching_runs, key=lambda item: int(item["id"]))
+            run_id = int(latest_run["id"])
+            if latest_run.get("status") != "completed" or latest_run.get("conclusion") != "success":
+                failures.append(
+                    f"{workflow}#{run_id}={latest_run.get('status')}/{latest_run.get('conclusion')}"
+                )
+                continue
+
+            raw_jobs = self._run_cmd(
+                ["gh", "api", f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=100"]
+            ).stdout
+            jobs_payload = json.loads(raw_jobs)
+            latest_jobs: dict[str, tuple[int, dict[str, object]]] = {}
+            for index, job in enumerate(jobs_payload.get("jobs", [])):
+                name = job.get("name")
+                if not isinstance(name, str):
+                    continue
+                raw_id = job.get("id")
+                rank = raw_id if isinstance(raw_id, int) else index
+                existing = latest_jobs.get(name)
+                if existing is None or rank >= existing[0]:
+                    latest_jobs[name] = (rank, job)
+
+            for required in required_jobs:
+                entry = latest_jobs.get(required)
+                if entry is None:
+                    failures.append(f"{workflow}:{required}=missing")
+                    continue
+                job = entry[1]
+                if job.get("status") != "completed" or job.get("conclusion") != "success":
+                    failures.append(
+                        f"{workflow}:{required}={job.get('status')}/{job.get('conclusion')}"
+                    )
+
         if failures:
             raise ValueError(
-                f"Required CI check(s) not green on {head_sha[:9]}: " + ", ".join(failures)
+                f"Required CI check(s) not green on main push {head_sha[:9]}: " + ", ".join(failures)
             )
 
     def _inspect_tag_state(self, tag: str, head_sha: str) -> tuple[bool, bool]:
@@ -217,6 +266,7 @@ class ReleasePublisher:
         self._verify_package_manifest_version()
         notes_path = self._resolve_release_notes()
         repo = self._resolve_repo()
+        self._verify_origin_matches_repo(repo)
         self._verify_required_ci_checks(repo, head_sha)
         tag, title = self._tag_and_title()
         has_local, has_remote = self._inspect_tag_state(tag, head_sha)

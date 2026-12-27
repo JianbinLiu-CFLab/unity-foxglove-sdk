@@ -31,6 +31,10 @@ del _Phase192Path, _PHASE192_FACADE_FILE
 # Semantic version grammar accepted by the release helper. Numbers have no leading zeros.
 VERSION_RE = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}\Z")
 REPO_SLUG_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
+GITHUB_REMOTE_URL_PATTERNS = (
+    re.compile(r"^https?://(?:[^@/\s]+@)?github\.com/(?P<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$"),
+    re.compile(r"^(?:ssh://)?git@github\.com[:/](?P<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$"),
+)
 SDK_DEPENDENT_PACKAGE_MANIFESTS = (
     "Packages/dev.unity2foxglove.ros2forunity/package.json",
     "Packages/dev.unity2foxglove.ros2bridge/package.json",
@@ -47,11 +51,13 @@ SDK_INSTALL_URL_DOC_PATHS = (
     "Packages/dev.unity2foxglove.sdk/Documentation~/deu/02_Installation_und_Schnellstart.md",
 )
 IMPORTED_SDK_SAMPLE_ROOT = "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK"
-REQUIRED_RELEASE_CHECKS = (
-    "check",
-    "test",
-    "analyzer-freshness",
-    "unity-required",
+REQUIRED_RELEASE_WORKFLOWS = (
+    ("package-check.yml", ("check",)),
+    ("dotnet-tests.yml", ("test", "analyzer-freshness")),
+    ("unity-compile.yml", ("unity-required",)),
+)
+REQUIRED_RELEASE_CHECKS = tuple(
+    job for _, jobs in REQUIRED_RELEASE_WORKFLOWS for job in jobs
 )
 RELEASE_NOTE_PLACEHOLDERS = (
     "Replace this summary",
@@ -89,6 +95,18 @@ def parse_release_date(value: str) -> str:
             f"'{value}' is not a canonical YYYY-MM-DD release date"
         )
     return value
+
+
+def parse_github_repo_from_remote_url(url: str) -> str | None:
+    """Extract OWNER/REPO from an HTTPS or SSH GitHub remote URL, or None if unrecognized."""
+    cleaned = url.strip()
+    for pattern in GITHUB_REMOTE_URL_PATTERNS:
+        match = pattern.match(cleaned)
+        if match is not None:
+            slug = match.group("slug")
+            if REPO_SLUG_RE.match(slug):
+                return slug
+    return None
 
 
 def resolve_repo_root() -> Path:

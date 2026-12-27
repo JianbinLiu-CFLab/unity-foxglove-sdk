@@ -60,11 +60,18 @@ def main() -> int:
     bump = RerunVersionBump if args.package == "rerun" else VersionBump
     try:
         code = bump(root, args.version, args.date, args.dry_run).run()
-        if args.verify and not args.dry_run:
-            return run_release_verification(root, args.package)
-        return code
     except (OSError, ValueError) as error:
         raise SystemExit(f"Nothing was changed. {error}") from error
+
+    if args.verify and not args.dry_run:
+        try:
+            return run_release_verification(root, args.package)
+        except (OSError, ValueError) as error:
+            raise SystemExit(
+                f"Version files were updated, but local verification failed. "
+                f"Do not tag or publish until fixed. {error}"
+            ) from error
+    return code
 
 
 __all__ = [name for name in globals() if not name.startswith("__")]
