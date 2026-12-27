@@ -162,17 +162,25 @@ class ReleasePublisher:
         return repo
 
     def _verify_origin_matches_repo(self, repo: str) -> None:
-        """Verify git remote 'origin' points to the exact same GitHub repository as target repo."""
-        origin_url = self._run_cmd(["git", "remote", "get-url", "origin"]).stdout.strip()
-        origin_repo = parse_github_repo_from_remote_url(origin_url)
-        if origin_repo is None:
-            raise ValueError(
-                f"Cannot match git remote 'origin' ({origin_url}) to GitHub repository '{repo}'."
-            )
-        if origin_repo.casefold() != repo.casefold():
-            raise ValueError(
-                f"Git remote 'origin' points to '{origin_repo}', which does not match target repository '{repo}'."
-            )
+        """Verify every fetch and push URL of git remote 'origin' matches the target repository."""
+        for label, command in (
+            ("fetch", ["git", "remote", "get-url", "--all", "origin"]),
+            ("push", ["git", "remote", "get-url", "--push", "--all", "origin"]),
+        ):
+            urls = [line.strip() for line in self._run_cmd(command).stdout.splitlines() if line.strip()]
+            if not urls:
+                raise ValueError(f"Git remote 'origin' has no {label} URL configured.")
+            for url in urls:
+                origin_repo = parse_github_repo_from_remote_url(url)
+                if origin_repo is None:
+                    raise ValueError(
+                        f"Cannot match git remote 'origin' {label} URL ({url}) to GitHub repository '{repo}'."
+                    )
+                if origin_repo.casefold() != repo.casefold():
+                    raise ValueError(
+                        f"Git remote 'origin' {label} URL points to '{origin_repo}', "
+                        f"which does not match target repository '{repo}'."
+                    )
 
     def _verify_required_ci_checks(self, repo: str, head_sha: str) -> None:
         """Ensure required main push workflow runs and jobs completed successfully on HEAD."""

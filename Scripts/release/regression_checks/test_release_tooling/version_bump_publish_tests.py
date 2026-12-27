@@ -99,7 +99,7 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                     return self._completed(f"{sha}\n")
                 if "gh repo view" in joined:
                     return self._completed("Brotarbeiter/unity-foxglove-sdk\n")
-                if "remote get-url origin" in joined:
+                if "remote get-url" in joined:
                     return self._completed("https://github.com/Brotarbeiter/unity-foxglove-sdk.git\n")
                 wf_resp = self._green_workflow_response(joined, sha)
                 if wf_resp is not None:
@@ -196,15 +196,36 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                     return self._completed("")
                 if "rev-parse HEAD" in joined or "rev-parse origin/main" in joined:
                     return self._completed(f"{sha}\n")
-                if "remote get-url origin" in joined:
-                    return self._completed("git@github.com:OrgA/repo-a.git\n")
+                if "remote get-url" in joined:
+                    if "--push" in cmd:
+                        return self._completed("git@github.com:OrgB/wrong-push-target.git\n")
+                    return self._completed("https://github.com/OrgA/repo-a.git\n")
                 raise AssertionError(f"Should have aborted before running: {cmd}")
 
-            publisher = self.bump_module.ReleasePublisher(root, "1.9.8", "foxglove", dry_run=False, repo="OrgB/repo-b")
+            publisher = self.bump_module.ReleasePublisher(root, "1.9.8", "foxglove", dry_run=False, repo="OrgA/repo-a")
             with mock.patch.object(subprocess, "run", side_effect=fake_run):
-                with self.assertRaisesRegex(ValueError, "does not match target repository"):
+                with self.assertRaisesRegex(ValueError, "push URL points to 'OrgB/wrong-push-target'"):
                     publisher.run()
             self.assertFalse(any("gh" == cmd[0] for cmd in commands))
+
+            git_repo = root / "real-git-remote"
+            git_repo.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=str(git_repo), check=True)
+            subprocess.run(
+                ["git", "remote", "add", "origin", "https://github.com/Brotarbeiter/unity-foxglove-sdk.git"],
+                cwd=str(git_repo),
+                check=True,
+            )
+            subprocess.run(
+                ["git", "remote", "set-url", "--push", "origin", "git@github.com:OtherOrg/other-repo.git"],
+                cwd=str(git_repo),
+                check=True,
+            )
+            real_pub = self.bump_module.ReleasePublisher(
+                git_repo, "1.9.8", "foxglove", dry_run=True, repo="Brotarbeiter/unity-foxglove-sdk"
+            )
+            with self.assertRaisesRegex(ValueError, "push URL points to 'OtherOrg/other-repo'"):
+                real_pub._verify_origin_matches_repo("Brotarbeiter/unity-foxglove-sdk")
 
     def test_publish_rejects_stub_notes_and_bad_repo_slug(self) -> None:
         """Placeholder release notes and malformed --repo slugs fail closed."""
@@ -242,7 +263,7 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                         return self._completed(f"{sha}\n")
                     if "gh repo view" in joined:
                         return self._completed("Brotarbeiter/unity-foxglove-sdk\n")
-                    if "remote get-url origin" in joined:
+                    if "remote get-url" in joined:
                         return self._completed("https://github.com/Brotarbeiter/unity-foxglove-sdk.git\n")
                     wf_resp = self._green_workflow_response(joined, sha)
                     if wf_resp is not None:
