@@ -185,27 +185,7 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(RepoFileExists(path), "113-D1: schema info source file exists: " + path);
             }
 
-            var writer = ReadRepoText(SchemaWriterPath);
-            foreach (var token in new[] { "FoxRunManifestHasher", "WriteCanonical", "SHA256", "generatedAtUtc", "MCAP", "replay", "typed-publisher" })
-            {
-                Check(!writer.Contains(token, StringComparison.OrdinalIgnoreCase),
-                    "113-D2: schema writer avoids second hash path or out-of-scope token: " + token);
-            }
-            // Positive checks (113-D3..D8) migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests.
-            var playModeHook = ReadRepoText(PlayModeHookPath);
-            Check(!playModeHook.Contains("GenerateSourceFiles()", StringComparison.Ordinal),
-                "113-D4: Editor Play Mode refresh writes manifest and schema info without physical publisher fallback files");
-
-            var playModeRefresh = PhaseValidationSourceHelpers.SourceMethod(
-                playModeHook,
-                "private static void OnPlayModeStateChanged");
-            Check(!playModeRefresh.Contains("AssetDatabase.Refresh", StringComparison.Ordinal),
-                "113-D6c: Play Mode refresh cancels before queueing the synchronous import in a stable Editor update");
-
-            var validationRegistry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(validationRegistry.Contains("--phase113", StringComparison.Ordinal)
-                  && validationRegistry.Contains("Phase113Validation.Validate", StringComparison.Ordinal),
-                "113-D8: validation registry dispatches --phase113 and full validation includes Phase113");
+            // 113-D2..D8 migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and RuntimeCiWorkflowAndCoreTimelineContractsTests.
         }
 
         private static FoxRunCanonicalManifest FixtureManifest() => FixtureManifestCache.Value;

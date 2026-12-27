@@ -58,6 +58,7 @@ namespace Unity.RerunSDK.Editor
 
     internal static class RerunInspectorDiagnostics
     {
+        internal const string NoIssues = "No preflight issues detected.";
         internal const int DefaultConnectTimeoutMs = 3000;
         internal const int DefaultReconnectDelayMs = 1000;
         internal const int DefaultMaxLiveQueueMessages = 2048;
