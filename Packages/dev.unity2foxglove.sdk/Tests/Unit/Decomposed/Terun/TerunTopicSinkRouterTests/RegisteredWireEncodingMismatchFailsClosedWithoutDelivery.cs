@@ -10,24 +10,24 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 {
-    public sealed partial class FoxTopicSinkRouterTests
+    public sealed partial class TerunTopicSinkRouterTests
     {
         [Fact]
         [Trait("Phase", "185-F")]
         public void RegisteredWireEncodingMismatchFailsClosedWithoutDelivery()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var sink =
                 new RecordingSink("sink", new List<string>());
             router.AddSink(sink);
-            var logical = new FoxTopicContract(
+            var logical = new TerunTopicContract(
                 "/phase185f/wire-mismatch",
                 "Demo.Payload",
                 "inherit",
                 "canonical",
                 "fingerprint",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
 
             Assert.True(
                 router.Register(
@@ -51,19 +51,19 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Trait("Phase", "185-F")]
         public void FreshEquivalentLogicalContractUsesCanonicalRegisteredWireView()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var sink =
                 new RecordingSink("sink", new List<string>());
             router.AddSink(sink);
-            var first = new FoxTopicContract(
+            var first = new TerunTopicContract(
                 "/phase185f/equivalent",
                 "Demo.Payload",
                 "protobuf",
                 "canonical",
                 "fingerprint",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter);
-            var equivalent = new FoxTopicContract(
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
+            var equivalent = new TerunTopicContract(
                 first.Topic,
                 first.SchemaName,
                 first.Encoding,
@@ -89,8 +89,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Trait("Phase", "185-F")]
         public void ThrowingDiagnosticGettersDoNotInterruptAdditiveFanout()
         {
-            var router = new FoxTopicSinkRouter();
-            var faults = new List<FoxTopicSinkFault>();
+            var router = new TerunTopicSinkRouter();
+            var faults = new List<TerunTopicSinkFault>();
             router.SinkFaulted += fault => faults.Add(fault);
             router.AddSink(new ThrowingDiagnosticGetterSink());
             var healthy =
@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void RemovedSinkStopsReceivingPayloads()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var sink = new RecordingSink("a", new List<string>());
             router.AddSink(sink);
             Assert.True(router.RemoveSink(sink));
@@ -132,7 +132,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void UnregisteredContractIsNotReplayedToLaterSinks()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var first = Exported("/telemetry");
             router.Register(first);
 
@@ -147,7 +147,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void UnregisteredContractCannotPublishWithStaleReference()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var sink = new RecordingSink("a", new List<string>());
             router.AddSink(sink);
             var contract = Exported("/telemetry");
@@ -162,8 +162,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure()
         {
-            var router = new FoxTopicSinkRouter();
-            var faults = new List<FoxTopicSinkFault>();
+            var router = new TerunTopicSinkRouter();
+            var faults = new List<TerunTopicSinkFault>();
             router.SinkFaulted += fault => faults.Add(fault);
             var bad = new ThrowingUnregisterSink("bad");
             var good = new LifecycleRecordingSink("good");
@@ -192,7 +192,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void FatalUnregisterStillCleansLaterSinksAndRemovesRoute()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var fatal = new FatalUnregisterSink("fatal");
             var good = new LifecycleRecordingSink("good");
             router.AddSink(fatal);
@@ -213,7 +213,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void FatalRegisterRollsBackRouteAndAttemptedLifecycleSinks()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var good = new LifecycleRecordingSink("good");
             var fatal = new FatalRegisterSink("fatal");
             router.AddSink(good);
@@ -234,7 +234,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void DisposeDisposesEverySinkAndClearsRouter()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var a = new RecordingSink("a", new List<string>());
             var b = new RecordingSink("b", new List<string>());
             router.AddSink(a);
@@ -250,7 +250,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void FatalDisposeStillDisposesLaterSinksAndClearsRouter()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var fatal = new FatalDisposeSink("fatal");
             var good = new RecordingSink("good", new List<string>());
             router.AddSink(fatal);
@@ -265,7 +265,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void DisposePreventsReusingRouter()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             router.Dispose();
 
             Assert.Throws<ObjectDisposedException>(() => router.AddSink(new RecordingSink("late", new List<string>())));
@@ -273,22 +273,22 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             Assert.Equal(0, router.SinkCount);
         }
 
-        private static FoxTopicContract Exported(
+        private static TerunTopicContract Exported(
             string topic,
-            FoxTopicWriterPolicy writerPolicy =
-                FoxTopicWriterPolicy.SingleWriter)
-            => new FoxTopicContract(
+            TerunTopicWriterPolicy writerPolicy =
+                TerunTopicWriterPolicy.SingleWriter)
+            => new TerunTopicContract(
                 topic,
                 "terun.Test",
                 "json",
                 "terun.Test",
                 "abc123",
-                FoxTopicVisibility.Exported,
+                TerunTopicVisibility.Exported,
                 writerPolicy);
 
         private static byte[] Bytes(string value) => Encoding.UTF8.GetBytes(value);
 
-        private sealed class RecordingSink : IFoxTopicSink
+        private sealed class RecordingSink : ITerunTopicSink
         {
             private readonly List<string> _order;
 
@@ -299,16 +299,16 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             }
 
             public string Name { get; }
-            public FoxTopicSinkCapabilities Capabilities => FoxTopicSinkCapabilities.Test;
-            public List<FoxTopicContract> Registered { get; } = new List<FoxTopicContract>();
-            public List<FoxTopicContract> PublishedContracts { get; } =
-                new List<FoxTopicContract>();
+            public TerunTopicSinkCapabilities Capabilities => TerunTopicSinkCapabilities.Test;
+            public List<TerunTopicContract> Registered { get; } = new List<TerunTopicContract>();
+            public List<TerunTopicContract> PublishedContracts { get; } =
+                new List<TerunTopicContract>();
             public List<(string Topic, ulong TimestampNs, byte[] Payload, string Origin)> Published { get; } = new();
             public bool Disposed { get; private set; }
 
-            public void Register(FoxTopicContract contract) => Registered.Add(contract);
+            public void Register(TerunTopicContract contract) => Registered.Add(contract);
 
-            public void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin)
+            public void Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin)
             {
                 _order.Add(Name);
                 PublishedContracts.Add(contract);
@@ -319,34 +319,34 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             public void Dispose() => Disposed = true;
         }
 
-        private sealed class ThrowingSink : IFoxTopicSink
+        private sealed class ThrowingSink : ITerunTopicSink
         {
             public ThrowingSink(string name) => Name = name;
 
             public string Name { get; }
-            public FoxTopicSinkCapabilities Capabilities => FoxTopicSinkCapabilities.Test;
+            public TerunTopicSinkCapabilities Capabilities => TerunTopicSinkCapabilities.Test;
 
-            public void Register(FoxTopicContract contract) { }
-            public void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin)
+            public void Register(TerunTopicContract contract) { }
+            public void Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin)
                 => throw new InvalidOperationException("boom");
             public void Flush() { }
             public void Dispose() { }
         }
 
-        private sealed class ThrowingDiagnosticGetterSink : IFoxTopicSink
+        private sealed class ThrowingDiagnosticGetterSink : ITerunTopicSink
         {
             public string Name =>
                 throw new InvalidOperationException(
                     "name getter failed");
 
-            public FoxTopicSinkCapabilities Capabilities =>
+            public TerunTopicSinkCapabilities Capabilities =>
                 throw new InvalidOperationException(
                     "capabilities getter must not be consulted");
 
-            public void Register(FoxTopicContract contract) { }
+            public void Register(TerunTopicContract contract) { }
 
             public void Publish(
-                FoxTopicContract contract,
+                TerunTopicContract contract,
                 ulong timestampNs,
                 byte[] payload,
                 string origin)
@@ -357,70 +357,70 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             public void Dispose() { }
         }
 
-        private sealed class ThrowingRegisterSink : IFoxTopicSink
+        private sealed class ThrowingRegisterSink : ITerunTopicSink
         {
             public ThrowingRegisterSink(string name) => Name = name;
 
             public string Name { get; }
-            public FoxTopicSinkCapabilities Capabilities => FoxTopicSinkCapabilities.Test;
+            public TerunTopicSinkCapabilities Capabilities => TerunTopicSinkCapabilities.Test;
 
-            public void Register(FoxTopicContract contract)
+            public void Register(TerunTopicContract contract)
                 => throw new InvalidOperationException("register boom");
-            public void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
+            public void Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
             public void Flush() { }
             public void Dispose() { }
         }
 
-        private sealed class LifecycleRecordingSink : IFoxTopicSink, IFoxTopicSinkContractLifecycle
+        private sealed class LifecycleRecordingSink : ITerunTopicSink, ITerunTopicSinkContractLifecycle
         {
             public LifecycleRecordingSink(string name) => Name = name;
 
             public string Name { get; }
-            public FoxTopicSinkCapabilities Capabilities => FoxTopicSinkCapabilities.Test;
+            public TerunTopicSinkCapabilities Capabilities => TerunTopicSinkCapabilities.Test;
             public int RegisterCalls { get; private set; }
             public int UnregisterCalls { get; private set; }
 
-            public void Register(FoxTopicContract contract) => RegisterCalls++;
+            public void Register(TerunTopicContract contract) => RegisterCalls++;
             public void Unregister(string topic) => UnregisterCalls++;
-            public void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
+            public void Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
             public void Flush() { }
             public void Dispose() { }
         }
 
-        private sealed class FatalUnregisterSink : IFoxTopicSink, IFoxTopicSinkContractLifecycle
+        private sealed class FatalUnregisterSink : ITerunTopicSink, ITerunTopicSinkContractLifecycle
         {
             public FatalUnregisterSink(string name) => Name = name;
             public string Name { get; }
-            public FoxTopicSinkCapabilities Capabilities => FoxTopicSinkCapabilities.Test;
+            public TerunTopicSinkCapabilities Capabilities => TerunTopicSinkCapabilities.Test;
             public int UnregisterCalls { get; private set; }
-            public void Register(FoxTopicContract contract) { }
+            public void Register(TerunTopicContract contract) { }
             public void Unregister(string topic)
             {
                 UnregisterCalls++;
                 throw new OutOfMemoryException("fatal unregister");
             }
-            public void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
+            public void Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
             public void Flush() { }
             public void Dispose() { }
         }
 
-        private sealed class FatalRegisterSink : IFoxTopicSink, IFoxTopicSinkContractLifecycle
+        private sealed class FatalRegisterSink : ITerunTopicSink, ITerunTopicSinkContractLifecycle
         {
             public FatalRegisterSink(string name) => Name = name;
             public string Name { get; }
-            public FoxTopicSinkCapabilities Capabilities => FoxTopicSinkCapabilities.Test;
+            public TerunTopicSinkCapabilities Capabilities => TerunTopicSinkCapabilities.Test;
             public int UnregisterCalls { get; private set; }
-            public void Register(FoxTopicContract contract)
+            public void Register(TerunTopicContract contract)
                 => throw new OutOfMemoryException("fatal register");
             public void Unregister(string topic) => UnregisterCalls++;
-            public void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
+            public void Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
             public void Flush() { }
             public void Dispose() { }
         }
 
         private sealed class FatalReplaySink :
-            IFoxTopicSink,
-            IFoxTopicSinkContractLifecycle
+            ITerunTopicSink,
+            ITerunTopicSinkContractLifecycle
         {
             private readonly string _fatalTopic;
 
@@ -430,13 +430,13 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             }
 
             public string Name => "fatal-replay";
-            public FoxTopicSinkCapabilities Capabilities =>
-                FoxTopicSinkCapabilities.Test;
+            public TerunTopicSinkCapabilities Capabilities =>
+                TerunTopicSinkCapabilities.Test;
             public List<string> RegisteredTopics { get; } = new List<string>();
             public List<string> UnregisteredTopics { get; } = new List<string>();
             public int PublishCalls { get; private set; }
 
-            public void Register(FoxTopicContract contract)
+            public void Register(TerunTopicContract contract)
             {
                 RegisteredTopics.Add(contract.Topic);
                 if (string.Equals(
@@ -453,7 +453,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                 => UnregisteredTopics.Add(topic);
 
             public void Publish(
-                FoxTopicContract contract,
+                TerunTopicContract contract,
                 ulong timestampNs,
                 byte[] payload,
                 string origin)
@@ -463,32 +463,32 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             public void Dispose() { }
         }
 
-        private sealed class FatalDisposeSink : IFoxTopicSink
+        private sealed class FatalDisposeSink : ITerunTopicSink
         {
             public FatalDisposeSink(string name) => Name = name;
             public string Name { get; }
-            public FoxTopicSinkCapabilities Capabilities => FoxTopicSinkCapabilities.Test;
-            public void Register(FoxTopicContract contract) { }
-            public void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
+            public TerunTopicSinkCapabilities Capabilities => TerunTopicSinkCapabilities.Test;
+            public void Register(TerunTopicContract contract) { }
+            public void Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
             public void Flush() { }
             public void Dispose() => throw new OutOfMemoryException("fatal dispose");
         }
 
-        private sealed class ThrowingUnregisterSink : IFoxTopicSink, IFoxTopicSinkContractLifecycle
+        private sealed class ThrowingUnregisterSink : ITerunTopicSink, ITerunTopicSinkContractLifecycle
         {
             public ThrowingUnregisterSink(string name) => Name = name;
 
             public string Name { get; }
-            public FoxTopicSinkCapabilities Capabilities => FoxTopicSinkCapabilities.Test;
+            public TerunTopicSinkCapabilities Capabilities => TerunTopicSinkCapabilities.Test;
             public int UnregisterCalls { get; private set; }
 
-            public void Register(FoxTopicContract contract) { }
+            public void Register(TerunTopicContract contract) { }
             public void Unregister(string topic)
             {
                 UnregisterCalls++;
                 throw new InvalidOperationException("unregister boom");
             }
-            public void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
+            public void Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
             public void Flush() { }
             public void Dispose() { }
         }

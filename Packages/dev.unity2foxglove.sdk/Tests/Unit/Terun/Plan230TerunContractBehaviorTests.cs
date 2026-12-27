@@ -70,8 +70,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void TopicBusReportsSubscriberPresenceBeforeAndAfterUnsubscribe()
         {
-            var bus = new FoxTopicBus();
-            Action<FoxTopicEnvelope<int>> callback = _ => { };
+            var bus = new TerunTopicBus();
+            Action<TerunTopicEnvelope<int>> callback = _ => { };
 
             bus.Subscribe("/demo", callback);
             Assert.True(bus.HasSubscribers("/demo"));

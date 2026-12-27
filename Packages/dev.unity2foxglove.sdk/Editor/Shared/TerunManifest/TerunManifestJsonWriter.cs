@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.Editor
             AppendString(sb, declaringType);
             sb.Append(',');
             AppendPropertyName(sb, "schemaName");
-            AppendString(sb, TerunContractIdentity.SchemaName(schemaName, encoding));
+            AppendString(sb, schemaName);
             sb.Append(',');
             AppendPropertyName(sb, "logicalSchemaName");
             AppendString(sb, logicalSchemaName);
@@ -122,11 +122,11 @@ namespace Unity.FoxgloveSDK.Editor
                 sb,
                 publishAvailable,
                 subscribeAvailable,
-                TerunContractIdentity.DiagnosticId(unavailableDiagnosticId),
+                unavailableDiagnosticId,
                 unavailableReason,
-                TerunContractIdentity.DiagnosticId(publishUnavailableDiagnosticId),
+                publishUnavailableDiagnosticId,
                 publishUnavailableReason,
-                TerunContractIdentity.DiagnosticId(subscribeUnavailableDiagnosticId),
+                subscribeUnavailableDiagnosticId,
                 subscribeUnavailableReason);
             sb.Append(',');
             if (!IsDefaultFlow(flow))
@@ -160,7 +160,7 @@ namespace Unity.FoxgloveSDK.Editor
             AppendString(sb, topic);
             sb.Append(',');
             AppendPropertyName(sb, "schemaName");
-            AppendString(sb, TerunContractIdentity.SchemaName(schemaName, encoding));
+            AppendString(sb, schemaName);
             sb.Append(',');
             AppendPropertyName(sb, "encoding");
             AppendString(sb, encoding);
@@ -199,7 +199,7 @@ namespace Unity.FoxgloveSDK.Editor
             var sb = new StringBuilder();
             sb.Append('{');
             AppendPropertyName(sb, "types");
-            WriteTypes(sb, types, forIdentity: true);
+            WriteTypes(sb, types);
             sb.Append('}');
             return sb.ToString();
         }
@@ -231,11 +231,11 @@ namespace Unity.FoxgloveSDK.Editor
             AppendString(sb, packageName);
             sb.Append(',');
             AppendPropertyName(sb, "generator");
-            WriteGenerator(sb, new TerunManifestGenerator(TerunContractIdentity.Generator(generator.Name), generator.MajorVersion));
+            WriteGenerator(sb, generator);
             sb.Append(',');
             AppendPropertyName(sb, "sections");
             sb.Append('{');
-            AppendPropertyName(sb, TerunContractIdentity.SectionKey);
+            AppendPropertyName(sb, "terun");
             AppendString(sb, terunSectionHash);
             if (manifestVersion >= 2 && subscriptionSectionHash != null)
             {
@@ -272,7 +272,7 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.Append(',');
             }
             AppendPropertyName(sb, "types");
-            WriteTypes(sb, section.Types, forIdentity: false);
+            WriteTypes(sb, section.Types);
             sb.Append('}');
         }
 
@@ -349,54 +349,52 @@ namespace Unity.FoxgloveSDK.Editor
             sb.Append('}');
         }
 
-        private static void WriteTypes(StringBuilder sb, IReadOnlyList<TerunManifestType> types, bool forIdentity)
+        private static void WriteTypes(StringBuilder sb, IReadOnlyList<TerunManifestType> types)
         {
             sb.Append('[');
             for (var i = 0; i < types.Count; i++)
             {
                 if (i > 0)
                     sb.Append(',');
-                WriteType(sb, types[i], forIdentity);
+                WriteType(sb, types[i]);
             }
             sb.Append(']');
         }
 
-        private static void WriteType(StringBuilder sb, TerunManifestType type, bool forIdentity)
+        private static void WriteType(StringBuilder sb, TerunManifestType type)
         {
             sb.Append('{');
             AppendPropertyName(sb, "declaringType");
             AppendString(sb, type.DeclaringType);
             sb.Append(',');
             AppendPropertyName(sb, "contracts");
-            WriteContracts(sb, type.Contracts, forIdentity);
+            WriteContracts(sb, type.Contracts);
             sb.Append('}');
         }
 
-        private static void WriteContracts(StringBuilder sb, IReadOnlyList<TerunManifestContract> contracts, bool forIdentity)
+        private static void WriteContracts(StringBuilder sb, IReadOnlyList<TerunManifestContract> contracts)
         {
             sb.Append('[');
             for (var i = 0; i < contracts.Count; i++)
             {
                 if (i > 0)
                     sb.Append(',');
-                WriteContract(sb, contracts[i], forIdentity);
+                WriteContract(sb, contracts[i]);
             }
             sb.Append(']');
         }
 
-        private static void WriteContract(StringBuilder sb, TerunManifestContract contract, bool forIdentity)
+        private static void WriteContract(StringBuilder sb, TerunManifestContract contract)
         {
-            string SchemaName(string name) => forIdentity ? TerunContractIdentity.SchemaName(name, contract.Encoding) : name;
-            string DiagnosticId(string id) => forIdentity ? TerunContractIdentity.DiagnosticId(id) : id;
             sb.Append('{');
             AppendPropertyName(sb, "topic");
             AppendString(sb, contract.Topic);
             sb.Append(',');
             AppendPropertyName(sb, "schemaName");
-            AppendString(sb, SchemaName(contract.SchemaName));
+            AppendString(sb, contract.SchemaName);
             sb.Append(',');
             AppendPropertyName(sb, "wireSchemaName");
-            AppendString(sb, SchemaName(contract.WireSchemaName));
+            AppendString(sb, contract.WireSchemaName);
             sb.Append(',');
             AppendPropertyName(sb, "logicalSchemaName");
             AppendString(sb, contract.LogicalSchemaName);
@@ -417,11 +415,11 @@ namespace Unity.FoxgloveSDK.Editor
                 sb,
                 contract.PublishAvailable,
                 contract.SubscribeAvailable,
-                DiagnosticId(contract.UnavailableDiagnosticId),
+                contract.UnavailableDiagnosticId,
                 contract.UnavailableReason,
-                DiagnosticId(contract.PublishUnavailableDiagnosticId),
+                contract.PublishUnavailableDiagnosticId,
                 contract.PublishUnavailableReason,
-                DiagnosticId(contract.SubscribeUnavailableDiagnosticId),
+                contract.SubscribeUnavailableDiagnosticId,
                 contract.SubscribeUnavailableReason);
             sb.Append(',');
             AppendPropertyName(sb, "contractHash");

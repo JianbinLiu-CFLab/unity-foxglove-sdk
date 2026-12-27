@@ -70,8 +70,7 @@ namespace Unity.FoxgloveSDK.Core
             McapReplayEngine replayEngine,
             SchemaIdentityMode identityMode)
         {
-            var metadata = replayEngine?.FindMetadata(TerunSchemaMcapMetadata.MetadataName)
-                ?? replayEngine?.FindMetadata(TerunOldNames.SchemaMetadata);
+            var metadata = replayEngine?.FindMetadata(TerunSchemaMcapMetadata.MetadataName);
             if (metadata == null)
                 return TerunSchemaMcapMetadata.CreateMissingRecordedResult();
 
@@ -89,12 +88,10 @@ namespace Unity.FoxgloveSDK.Core
             SchemaIdentityMode identityMode,
             ISchemaRegistry schemaRegistry)
         {
-            var oldMetadata = replayEngine?.FindMetadata(TerunOldNames.SchemaMetadata);
-            schemaRegistry = OldRecordingSchemas.SchemasFor(schemaRegistry, oldMetadata != null);
             var metadata = replayEngine?.FindMetadata(SdkWireSchemaMcapMetadata.MetadataName);
             if (metadata == null)
             {
-                var terunMetadata = replayEngine?.FindMetadata(TerunSchemaMcapMetadata.MetadataName) ?? oldMetadata;
+                var terunMetadata = replayEngine?.FindMetadata(TerunSchemaMcapMetadata.MetadataName);
                 if (terunMetadata?.Metadata == null
                     || !terunMetadata.Metadata.TryGetValue("value", out var terunValue)
                     || !TerunSchemaMcapMetadata.TryParseJson(terunValue, out var terunRecord, out _)

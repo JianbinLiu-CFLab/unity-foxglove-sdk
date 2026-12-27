@@ -108,10 +108,10 @@ TerunQosResolution
 TerunResolvedPublishContract
 TerunResolvedQos
 TerunResolvedTopology
-FoxTopicSinkPublishResult
+TerunTopicSinkPublishResult
 IFoxglovePublishTargetSource
-IFoxTopicResolvedContractSink
-IFoxTopicTargetSink
+ITerunTopicResolvedContractSink
+ITerunTopicTargetSink
 ```
 
 ### Relocated to or replaced by R2FU

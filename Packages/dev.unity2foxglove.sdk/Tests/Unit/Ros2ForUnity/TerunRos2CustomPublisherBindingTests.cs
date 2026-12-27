@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void BindingSubscribesPublishesAndUnsubscribesBeforeReleasingItsEndpoint()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend();
             var binding = CreateBinding(bus, backend, initialSequence: 7UL);
 
@@ -55,7 +55,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void MapperFailureDoesNotConsumeTheNextSequence()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend();
             var calls = 0;
             var binding = CreateBinding(
@@ -89,7 +89,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void RecoverableBackendPublishFailureIsIsolatedAndTheNextSampleCanPublish()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend
             {
                 PublishFailure = new InvalidOperationException("native publisher unavailable")
@@ -124,7 +124,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void FatalBackendPublishFailurePassesThroughTheTypedTransportBoundary()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend
             {
                 PublishFailure = new OutOfMemoryException("fatal")
@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void FatalPublishRemainsPrimaryWhenEnvelopeDisposeAlsoFails()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend
             {
                 PublishFailure = new OutOfMemoryException("publish-primary")
@@ -189,7 +189,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void FatalTokenUsabilityGetterStillOwnsAndCleansPublisher()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend
             {
                 TokenUsabilityFailure =
@@ -217,7 +217,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void SequenceExhaustionStopsTheBindingWithoutWrappingTheOriginPair()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend();
             var binding = CreateBinding(bus, backend, initialSequence: ulong.MaxValue);
 
@@ -235,7 +235,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void NonReadyTypesupportPreventsEndpointCreationAndLeavesNoBusDelegate()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend();
             var binding = CreateBinding(
                 bus,
@@ -257,7 +257,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void FailedPublishDisposesOwnedEnvelopeAndStopRunsOriginCleanupOnlyOnce()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend { PublishSucceeds = false };
             var originCleanupCount = 0;
             var binding = CreateBinding(
@@ -283,7 +283,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void StopRetainsPublisherRemovalFailureForAControlledRetry()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend
             {
                 RemoveFailure = new InvalidOperationException("native runtime already shut down")
@@ -309,7 +309,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void PersistentPublisherRemovalFailureStopsRetryingAfterTheBound()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend
             {
                 RemoveFailure = new InvalidOperationException("native endpoint gone")
@@ -340,7 +340,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void StopRetainsNodeReleaseFailureForAControlledRetry()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var backend = new FakePublisherBackend
             {
                 ReleaseFailure = new InvalidOperationException("node graph already stopped")

@@ -6,7 +6,6 @@
 // path helpers.
 
 using System.IO;
-using System.Reflection;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Transport;
 using UnityEngine;

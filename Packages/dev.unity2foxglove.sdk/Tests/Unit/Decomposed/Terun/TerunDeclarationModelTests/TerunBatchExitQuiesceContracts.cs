@@ -12,7 +12,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Terun;
-using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
@@ -258,7 +257,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         {
             var result = RunGenerator($@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Demo
 {{
     public partial class Streams
@@ -277,7 +275,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Demo
 {
     public partial class Streams

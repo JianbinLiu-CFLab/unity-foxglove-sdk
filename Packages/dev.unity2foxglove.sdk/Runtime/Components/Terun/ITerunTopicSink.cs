@@ -14,7 +14,7 @@ namespace Unity.FoxgloveSDK.Components
     /// neutral Provider SPI.
     /// </summary>
     [Flags]
-    public enum FoxTopicSinkCapabilities
+    public enum TerunTopicSinkCapabilities
     {
         None = 0,
         /// <summary>Live visualization output such as the Foxglove WebSocket.</summary>
@@ -41,26 +41,26 @@ namespace Unity.FoxgloveSDK.Components
     /// All methods run on the Terun publishing thread (Unity main thread by
     /// default) and must not block indefinitely.
     /// </remarks>
-    public interface IFoxTopicSink : IDisposable
+    public interface ITerunTopicSink : IDisposable
     {
         /// <summary>Stable diagnostic name for this sink.</summary>
         string Name { get; }
 
         /// <summary>Coarse capability flags for diagnostics and routing.</summary>
-        FoxTopicSinkCapabilities Capabilities { get; }
+        TerunTopicSinkCapabilities Capabilities { get; }
 
         /// <summary>
         /// Register a topic contract with this sink. Called once per exported
         /// contract before any <see cref="Publish"/> for that topic.
         /// </summary>
-        void Register(FoxTopicContract contract);
+        void Register(TerunTopicContract contract);
 
         /// <summary>
         /// Deliver one already-serialized payload for the contract's topic.
         /// The same <paramref name="payload"/> instance may be shared with other
         /// sinks; implementations must not mutate it.
         /// </summary>
-        void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin);
+        void Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin);
 
         /// <summary>Flush any buffered output. Best-effort.</summary>
         void Flush();
@@ -71,11 +71,11 @@ namespace Unity.FoxgloveSDK.Components
     /// exported topic contract before that contract is removed or replaced.
     /// </summary>
     /// <remarks>
-    /// Kept separate from <see cref="IFoxTopicSink"/> so existing additive
+    /// Kept separate from <see cref="ITerunTopicSink"/> so existing additive
     /// sinks remain source- and binary-compatible. Sinks that create external
     /// endpoints per topic should implement this interface.
     /// </remarks>
-    public interface IFoxTopicSinkContractLifecycle
+    public interface ITerunTopicSinkContractLifecycle
     {
         /// <summary>Release resources owned by the exported <paramref name="topic"/>.</summary>
         void Unregister(string topic);

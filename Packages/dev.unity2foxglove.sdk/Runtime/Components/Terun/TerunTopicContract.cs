@@ -10,35 +10,35 @@ using Terun;
 
 namespace Unity.FoxgloveSDK.Components
 {
-    public enum FoxTopicVisibility
+    public enum TerunTopicVisibility
     {
         LocalOnly = 0,
         Exported = 1
     }
 
-    public enum FoxTopicWriterPolicy
+    public enum TerunTopicWriterPolicy
     {
         SingleWriter = 0,
         MultiWriter = 1
     }
 
     /// <summary>Stable metadata for one Terun-authored topic.</summary>
-    public sealed class FoxTopicContract
+    public sealed class TerunTopicContract
     {
-        private readonly FoxTopicContract _logicalContract;
+        private readonly TerunTopicContract _logicalContract;
         private readonly string _protobufSchemaName;
-        private FoxTopicContract _protobufWireContract;
-        private FoxTopicContract _jsonWireContract;
-        private FoxTopicContract _messagePackWireContract;
+        private TerunTopicContract _protobufWireContract;
+        private TerunTopicContract _jsonWireContract;
+        private TerunTopicContract _messagePackWireContract;
 
-        public FoxTopicContract(
+        public TerunTopicContract(
             string topic,
             string schemaName,
             string encoding,
             string canonicalType,
             string stableFingerprint,
-            FoxTopicVisibility visibility,
-            FoxTopicWriterPolicy writerPolicy)
+            TerunTopicVisibility visibility,
+            TerunTopicWriterPolicy writerPolicy)
             : this(
                 topic,
                 schemaName,
@@ -51,14 +51,14 @@ namespace Unity.FoxgloveSDK.Components
         {
         }
 
-        public FoxTopicContract(
+        public TerunTopicContract(
             string topic,
             string schemaName,
             string encoding,
             string canonicalType,
             string stableFingerprint,
-            FoxTopicVisibility visibility,
-            FoxTopicWriterPolicy writerPolicy,
+            TerunTopicVisibility visibility,
+            TerunTopicWriterPolicy writerPolicy,
             string protobufSchemaName)
             : this(
                 topic,
@@ -73,16 +73,16 @@ namespace Unity.FoxgloveSDK.Components
         {
         }
 
-        private FoxTopicContract(
+        private TerunTopicContract(
             string topic,
             string schemaName,
             string encoding,
             string canonicalType,
             string stableFingerprint,
-            FoxTopicVisibility visibility,
-            FoxTopicWriterPolicy writerPolicy,
+            TerunTopicVisibility visibility,
+            TerunTopicWriterPolicy writerPolicy,
             string protobufSchemaName,
-            FoxTopicContract logicalContract)
+            TerunTopicContract logicalContract)
         {
             if (string.IsNullOrWhiteSpace(topic))
                 throw new ArgumentException("Topic is required.", nameof(topic));
@@ -103,14 +103,14 @@ namespace Unity.FoxgloveSDK.Components
         public string Encoding { get; }
         public string CanonicalType { get; }
         public string StableFingerprint { get; }
-        public FoxTopicVisibility Visibility { get; }
-        public FoxTopicWriterPolicy WriterPolicy { get; }
+        public TerunTopicVisibility Visibility { get; }
+        public TerunTopicWriterPolicy WriterPolicy { get; }
 
         /// <summary>
         /// Returns one stable contract view for the concrete serialized wire
         /// encoding. Repeated hot-path calls reuse the same immutable instance.
         /// </summary>
-        public FoxTopicContract ForWireEncoding(TerunEncoding wireEncoding)
+        public TerunTopicContract ForWireEncoding(TerunEncoding wireEncoding)
         {
             if (!ReferenceEquals(_logicalContract, this))
                 return _logicalContract.ForWireEncoding(wireEncoding);
@@ -134,7 +134,7 @@ namespace Unity.FoxgloveSDK.Components
             if (existing != null)
                 return existing;
 
-            var created = new FoxTopicContract(
+            var created = new TerunTopicContract(
                 Topic,
                 schemaName,
                 protocolEncoding,
@@ -148,7 +148,7 @@ namespace Unity.FoxgloveSDK.Components
                    ?? created;
         }
 
-        private ref FoxTopicContract WireContractSlot(
+        private ref TerunTopicContract WireContractSlot(
             TerunEncoding wireEncoding)
         {
             switch (wireEncoding)

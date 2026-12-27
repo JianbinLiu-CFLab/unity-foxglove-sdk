@@ -57,10 +57,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyProviderOriginScoping()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract(
                 "/phase184/provider-origin",
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicWriterPolicy.SingleWriter);
             var providerA = 0;
             var providerB = 0;
             bus.SubscribeResult<int>(
@@ -103,10 +103,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyObserverIsolation()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract(
                 "/phase184/observer",
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicWriterPolicy.SingleWriter);
             var observerCalls = 0;
             var targetCalls = 0;
             bus.Subscribe<int>(
@@ -146,13 +146,13 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyWriterOwnership()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var single = Contract(
                 "/phase184/single-writer",
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicWriterPolicy.SingleWriter);
             var multi = Contract(
                 "/phase184/multi-writer",
-                FoxTopicWriterPolicy.MultiWriter);
+                TerunTopicWriterPolicy.MultiWriter);
             var first = bus.Register(single, "writer.a");
             var rejected = bus.Register(single, "writer.b");
             var multiA = bus.Register(multi, "writer.a");
@@ -295,16 +295,16 @@ namespace Unity.FoxgloveSDK.Tests
                 .Select(property => property.Name)
                 .ToHashSet(StringComparer.Ordinal);
 
-        private static FoxTopicContract Contract(
+        private static TerunTopicContract Contract(
             string topic,
-            FoxTopicWriterPolicy writerPolicy)
+            TerunTopicWriterPolicy writerPolicy)
             => new(
                 topic,
                 "Demo.Value",
                 "json",
                 "int32",
                 "demo-value-v1",
-                FoxTopicVisibility.Exported,
+                TerunTopicVisibility.Exported,
                 writerPolicy);
 
         private static bool Throws<TException>(

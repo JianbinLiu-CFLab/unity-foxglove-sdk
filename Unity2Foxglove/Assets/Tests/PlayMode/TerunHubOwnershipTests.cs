@@ -39,12 +39,12 @@ namespace Unity2Foxglove.Tests.PlayMode
             SuspendSceneHubs<FoxgloveLogHub>();
             var first = TrackObject("FirstBusOwner").AddComponent<FoxgloveLogHub>();
             var second = TrackObject("NextBusOwner").AddComponent<FoxgloveLogHub>();
-            var contract = new FoxTopicContract("/handoff", "Value", "json", "", "",
-                FoxTopicVisibility.Exported, FoxTopicWriterPolicy.SingleWriter);
+            var contract = new TerunTopicContract("/handoff", "Value", "json", "", "",
+                TerunTopicVisibility.Exported, TerunTopicWriterPolicy.SingleWriter);
             Assert.IsTrue(FoxgloveLogHub.TryGetTopicBus(out var bus));
             Assert.IsTrue(FoxgloveLogHub.TryGetTopicSinkRouter(out var router));
             var received = 0;
-            Action<FoxTopicEnvelope<int>> observer = _ => received++;
+            Action<TerunTopicEnvelope<int>> observer = _ => received++;
             var sink = new HandoffSink();
             bus.Subscribe(contract.Topic, observer);
             router.AddSink(sink);
@@ -71,14 +71,14 @@ namespace Unity2Foxglove.Tests.PlayMode
             }
         }
 
-        private sealed class HandoffSink : IFoxTopicSink
+        private sealed class HandoffSink : ITerunTopicSink
         {
             public string Name => "handoff";
-            public FoxTopicSinkCapabilities Capabilities => default;
+            public TerunTopicSinkCapabilities Capabilities => default;
             public int Received;
             public bool Disposed;
-            public void Register(FoxTopicContract contract) { }
-            public void Publish(FoxTopicContract contract, ulong time, byte[] payload, string origin) => Received++;
+            public void Register(TerunTopicContract contract) { }
+            public void Publish(TerunTopicContract contract, ulong time, byte[] payload, string origin) => Received++;
             public void Flush() { }
             void IDisposable.Dispose() => Disposed = true;
         }

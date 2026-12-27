@@ -20,19 +20,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase155SinkBoundaryHubOwnershipAndEmitterContracts()
         {
-            var sinkRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/IFoxTopicSink.cs");
-            var sinkIface = Assert.Single(sinkRoot.DescendantNodes().OfType<InterfaceDeclarationSyntax>(), i => i.Identifier.ValueText == "IFoxTopicSink");
+            var sinkRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/ITerunTopicSink.cs");
+            var sinkIface = Assert.Single(sinkRoot.DescendantNodes().OfType<InterfaceDeclarationSyntax>(), i => i.Identifier.ValueText == "ITerunTopicSink");
             Assert.True(sinkIface.Modifiers.Any(SyntaxKind.PublicKeyword));
             Assert.Contains(sinkIface.BaseList?.Types ?? default, t => t.Type.ToString() == "IDisposable");
             Assert.Contains(sinkIface.Members.OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "Register"
                      && m.ReturnType.ToString() == "void"
                      && m.ParameterList.Parameters.Count == 1
-                     && m.ParameterList.Parameters[0].Type?.ToString() == "FoxTopicContract");
-            Assert.Contains(sinkRoot.DescendantNodes().OfType<EnumDeclarationSyntax>(), e => e.Identifier.ValueText == "FoxTopicSinkCapabilities");
+                     && m.ParameterList.Parameters[0].Type?.ToString() == "TerunTopicContract");
+            Assert.Contains(sinkRoot.DescendantNodes().OfType<EnumDeclarationSyntax>(), e => e.Identifier.ValueText == "TerunTopicSinkCapabilities");
 
-            var routerRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxTopicSinkRouter.cs");
-            var routerClass = Assert.Single(routerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "FoxTopicSinkRouter");
+            var routerRoot = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunTopicSinkRouter.cs");
+            var routerClass = Assert.Single(routerRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "TerunTopicSinkRouter");
             Assert.True(routerClass.Modifiers.Any(SyntaxKind.PublicKeyword));
             Assert.True(routerClass.Modifiers.Any(SyntaxKind.SealedKeyword));
             Assert.Contains(routerClass.BaseList?.Types ?? default, t => t.Type.ToString() == "IDisposable");
@@ -55,7 +55,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.Identifier.ValueText == "TryGetTopicSinkRouter"
                      && m.Modifiers.Any(SyntaxKind.PublicKeyword)
                      && m.Modifiers.Any(SyntaxKind.StaticKeyword)
-                     && m.ParameterList.Parameters.Any(p => p.Modifiers.Any(SyntaxKind.OutKeyword) && p.Type?.ToString() == "FoxTopicSinkRouter"));
+                     && m.ParameterList.Parameters.Any(p => p.Modifiers.Any(SyntaxKind.OutKeyword) && p.Type?.ToString() == "TerunTopicSinkRouter"));
             Assert.Contains(hubLifecycle.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.IsKind(SyntaxKind.AddAssignmentExpression) && a.Left.ToString() == "_sinkRouter.SinkFaulted" && a.Right.ToString() == "OnSinkFaulted");
             Assert.Contains(hubLifecycle.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => i.Expression.ToString() == "_sinkRouter.Dispose");
@@ -76,7 +76,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && lit.Token.ValueText == "IFoxgloveTopicSinkSource");
             var pubEmitter = ParseStructuralCSharp("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
             var pubEmitterTexts = pubEmitter.DescendantNodes().OfType<InterpolatedStringExpressionSyntax>().Select(s => s.ToString()).ToArray();
-            Assert.Contains(pubEmitterTexts, s => s.Contains("IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, FoxTopicSinkRouter router, ulong nowNs)", StringComparison.Ordinal));
+            Assert.Contains(pubEmitterTexts, s => s.Contains("IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, TerunTopicSinkRouter router, ulong nowNs)", StringComparison.Ordinal));
             Assert.Contains(pubEmitterTexts, s => s.Contains("if (router == null || !router.HasSinks)", StringComparison.Ordinal));
             Assert.Contains(pubEmitterTexts, s => s.Contains("router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract(", StringComparison.Ordinal));
             Assert.DoesNotContain(pubEmitterTexts, s => s.Contains("router.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract(", StringComparison.Ordinal));

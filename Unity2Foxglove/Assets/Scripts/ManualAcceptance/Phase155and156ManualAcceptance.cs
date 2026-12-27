@@ -49,7 +49,7 @@ public sealed partial class Phase155and156ManualAcceptance : MonoBehaviour
     [SerializeField] private bool autoStartManager = true;
 
     [Header("Phase155 Local Sink")]
-    [Tooltip("Attach a deterministic in-process IFoxTopicSink that records exported Terun payloads.")]
+    [Tooltip("Attach a deterministic in-process ITerunTopicSink that records exported Terun payloads.")]
     [SerializeField] private bool attachLocalSink = true;
     [Tooltip("Seconds to wait for the local sink to observe both Phase155 topics.")]
     [SerializeField] private float observationTimeoutSeconds = 10f;
@@ -87,7 +87,7 @@ public sealed partial class Phase155and156ManualAcceptance : MonoBehaviour
     [Tooltip("Last acceptance status written by this component.")]
     [SerializeField] private string lastStatus;
 
-    private FoxTopicSinkRouter sinkRouter;
+    private TerunTopicSinkRouter sinkRouter;
     private RecordingSink recordingSink;
     private bool loggedVehiclePayload;
     private bool loggedStatusPayload;
@@ -190,7 +190,7 @@ public sealed partial class Phase155and156ManualAcceptance : MonoBehaviour
         }
     }
 
-    private void OnSinkPayload(FoxTopicContract contract, byte[] payload)
+    private void OnSinkPayload(TerunTopicContract contract, byte[] payload)
     {
         observedPayloads++;
         var json = payload == null ? "<null>" : Encoding.UTF8.GetString(payload);
@@ -234,26 +234,26 @@ public sealed partial class Phase155and156ManualAcceptance : MonoBehaviour
         return $"{message} Manager running: {(manager != null && manager.IsRunning)}. Local sink: {localSinkAttached}. Vehicle: {observedVehiclePayload}. Status: {observedStatusPayload}. Payloads: {observedPayloads}.";
     }
 
-    private sealed class RecordingSink : IFoxTopicSink
+    private sealed class RecordingSink : ITerunTopicSink
     {
-        private readonly Action<FoxTopicContract, byte[]> onPayload;
+        private readonly Action<TerunTopicContract, byte[]> onPayload;
 
-        public RecordingSink(Action<FoxTopicContract, byte[]> onPayload)
+        public RecordingSink(Action<TerunTopicContract, byte[]> onPayload)
         {
             this.onPayload = onPayload;
         }
 
         public string Name => "phase155-manual-recording";
 
-        public FoxTopicSinkCapabilities Capabilities => FoxTopicSinkCapabilities.Test;
+        public TerunTopicSinkCapabilities Capabilities => TerunTopicSinkCapabilities.Test;
 
-        public void Register(FoxTopicContract contract)
+        public void Register(TerunTopicContract contract)
         {
             // Registration is intentionally passive. The manual probe verifies
             // payload delivery rather than maintaining its own contract cache.
         }
 
-        public void Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin)
+        public void Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin)
         {
             onPayload?.Invoke(contract, payload);
         }

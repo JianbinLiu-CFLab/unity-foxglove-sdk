@@ -310,7 +310,7 @@ public partial class WireHost
             var json = FindTopicIndex(host, "/json");
             var proto = FindTopicIndex(host, "/proto");
             var sink = new GeneratedRecordingSink();
-            using var router = new FoxTopicSinkRouter();
+            using var router = new TerunTopicSinkRouter();
             router.AddSink(sink);
             Assert.True(router.Register(GetContract(host, json)));
             Assert.True(router.Register(GetContract(host, proto), TerunEncoding.Protobuf));

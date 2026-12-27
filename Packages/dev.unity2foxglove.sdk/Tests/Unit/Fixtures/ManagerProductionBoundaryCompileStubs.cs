@@ -192,15 +192,6 @@ namespace UnityEngine
     public sealed class DisallowMultipleComponentAttribute : Attribute { }
 }
 
-namespace UnityEngine.Serialization
-{
-    [AttributeUsage(AttributeTargets.Field, AllowMultiple = true)]
-    public sealed class FormerlySerializedAsAttribute : Attribute
-    {
-        public FormerlySerializedAsAttribute(string oldName) { }
-    }
-}
-
 namespace UnityEngine.Profiling
 {
     public static class Profiler

@@ -440,28 +440,28 @@ namespace Unity.FoxgloveSDK.Components
     public interface IFoxgloveTopicContractSource
     {
         string FoxgloveLog_Origin { get; }
-        FoxTopicContract FoxgloveLog_GetContract(int index);
+        TerunTopicContract FoxgloveLog_GetContract(int index);
     }
 
     public interface IFoxgloveTopicBusSource
     {
-        void FoxgloveLog_PublishToBus(int topicIndex, FoxTopicBus bus, ulong nowNs);
+        void FoxgloveLog_PublishToBus(int topicIndex, TerunTopicBus bus, ulong nowNs);
     }
 
     public interface IFoxgloveTopicBusDemandSource
     {
-        bool FoxgloveLog_HasBusSubscribers(int topicIndex, FoxTopicBus bus);
+        bool FoxgloveLog_HasBusSubscribers(int topicIndex, TerunTopicBus bus);
     }
 
     public interface IFoxgloveTopicObserverSource
     {
-        bool FoxgloveLog_HasObservers(int topicIndex, FoxTopicBus bus);
-        void FoxgloveLog_PublishCapturedToObservers(int topicIndex, FoxTopicBus bus, ulong nowNs);
+        bool FoxgloveLog_HasObservers(int topicIndex, TerunTopicBus bus);
+        void FoxgloveLog_PublishCapturedToObservers(int topicIndex, TerunTopicBus bus, ulong nowNs);
     }
 
     public interface IFoxgloveTopicSinkSource
     {
-        void FoxgloveLog_PublishToSinks(int topicIndex, FoxTopicSinkRouter router, ulong nowNs);
+        void FoxgloveLog_PublishToSinks(int topicIndex, TerunTopicSinkRouter router, ulong nowNs);
     }
 
     public interface IFoxglovePublishCaptureSource

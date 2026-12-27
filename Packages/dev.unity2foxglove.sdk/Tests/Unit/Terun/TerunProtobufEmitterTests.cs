@@ -104,14 +104,14 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                 "Demo.Count",
                 "Demo.Counter",
                 "/phase175/contract-schema");
-            var logical = new FoxTopicContract(
+            var logical = new TerunTopicContract(
                 "/phase175/contract-schema",
                 "Demo.Count",
                 "json",
                 "Demo.Count",
                 "fingerprint",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter,
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter,
                 generatedSchema);
 
             var wire = logical.ForWireEncoding(TerunEncoding.Protobuf);
@@ -225,7 +225,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                 "mgr.PublishProto(\"/phase175/implicit\", \"" + expectedSchemaName + "\"",
                 source);
             var expectedFieldNumber = TerunProtobufFieldNumber.Resolve(
-                "Demo.Counter|/phase175/implicit|" + TerunContractIdentity.SchemaName(expectedSchemaName, "protobuf") + "|_count",
+                "Demo.Counter|/phase175/implicit|" + expectedSchemaName + "|_count",
                 0);
             Assert.Contains(
                 "TerunProtobufWire.WriteInt32(__payload, " + expectedFieldNumber + ", __terunCapture_0_0)",
@@ -251,7 +251,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                 "Demo.InputProbe",
                 "/phase175/samples");
             var expectedFieldNumber = TerunProtobufFieldNumber.Resolve(
-                "Demo.InputProbe|/phase175/samples|" + TerunContractIdentity.SchemaName(expectedSchemaName, "protobuf") + "|_samples",
+                "Demo.InputProbe|/phase175/samples|" + expectedSchemaName + "|_samples",
                 0);
 
             var source = FoxgloveSourceEmitter.EmitClass("Demo", "InputProbe", new[] { member });

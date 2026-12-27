@@ -28,10 +28,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTypedBusBehaviorShape()
         {
-            var bus = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxTopicBus.cs");
+            var bus = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunTopicBus.cs");
 
             Check(!bus.Contains("(object)envelope.Payload", StringComparison.Ordinal),
-                "FoxTopicBus contains no payload boxing cast");
+                "TerunTopicBus contains no payload boxing cast");
         }
 
         private static void VerifyGeneratedSourceSurface()

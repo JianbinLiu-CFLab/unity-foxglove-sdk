@@ -7,15 +7,15 @@
 namespace Unity.FoxgloveSDK.Components
 {
     /// <summary>Typed local envelope for a Terun topic publish.</summary>
-    public readonly struct FoxTopicEnvelope<T>
+    public readonly struct TerunTopicEnvelope<T>
     {
-        public FoxTopicEnvelope(FoxTopicContract contract, ulong timestampNs, T payload, string origin)
+        public TerunTopicEnvelope(TerunTopicContract contract, ulong timestampNs, T payload, string origin)
             : this(contract, timestampNs, payload, origin, sequence: 0)
         {
         }
 
-        public FoxTopicEnvelope(
-            FoxTopicContract contract,
+        public TerunTopicEnvelope(
+            TerunTopicContract contract,
             ulong timestampNs,
             T payload,
             string origin,
@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.Components
             Sequence = sequence;
         }
 
-        public FoxTopicContract Contract { get; }
+        public TerunTopicContract Contract { get; }
         public ulong TimestampNs { get; }
         public T Payload { get; }
         public string Origin { get; }

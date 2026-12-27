@@ -17,7 +17,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     {
         private void AddBinding<TDto, TEnvelope>(
             MonoBehaviour source,
-            FoxTopicBus bus,
+            TerunTopicBus bus,
             TerunResolvedQos inheritedQos,
             TerunRos2RouteEndpoint defaultSource,
             TerunRos2RouteEndpoint defaultTargets,
@@ -244,7 +244,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         internal static bool TryGetAcceptedSourceOrigin(
             IFoxgloveLogSource source,
-            FoxTopicBus bus,
+            TerunTopicBus bus,
             string topic,
             out string origin)
         {

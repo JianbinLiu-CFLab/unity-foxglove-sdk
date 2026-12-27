@@ -11,9 +11,9 @@ using Terun;
 
 namespace Unity.FoxgloveSDK.Components
 {
-    public sealed class FoxTopicSinkFault
+    public sealed class TerunTopicSinkFault
     {
-        public FoxTopicSinkFault(
+        public TerunTopicSinkFault(
             string sinkName,
             string topic,
             string operation,
@@ -36,15 +36,15 @@ namespace Unity.FoxgloveSDK.Components
     /// Provider SPI; this router remains available for observers, recorders,
     /// and test sinks that consume an already-serialized payload.
     /// </summary>
-    public sealed class FoxTopicSinkRouter : IDisposable
+    public sealed class TerunTopicSinkRouter : IDisposable
     {
-        private readonly List<IFoxTopicSink> _sinks =
-            new List<IFoxTopicSink>();
-        private readonly Dictionary<string, FoxTopicContract> _contracts =
-            new Dictionary<string, FoxTopicContract>(
+        private readonly List<ITerunTopicSink> _sinks =
+            new List<ITerunTopicSink>();
+        private readonly Dictionary<string, TerunTopicContract> _contracts =
+            new Dictionary<string, TerunTopicContract>(
                 StringComparer.Ordinal);
-        private readonly Dictionary<string, FoxTopicContract> _wireContracts =
-            new Dictionary<string, FoxTopicContract>(
+        private readonly Dictionary<string, TerunTopicContract> _wireContracts =
+            new Dictionary<string, TerunTopicContract>(
                 StringComparer.Ordinal);
         private readonly Dictionary<string, int> _ownerCounts =
             new Dictionary<string, int>(
@@ -53,12 +53,12 @@ namespace Unity.FoxgloveSDK.Components
             new HashSet<string>(StringComparer.Ordinal);
         private bool _disposed;
 
-        public event Action<FoxTopicSinkFault> SinkFaulted;
+        public event Action<TerunTopicSinkFault> SinkFaulted;
 
         public int SinkCount => _sinks.Count;
         public bool HasSinks => _sinks.Count > 0;
 
-        public void AddSink(IFoxTopicSink sink)
+        public void AddSink(ITerunTopicSink sink)
         {
             ThrowIfDisposed();
             if (sink == null)
@@ -103,12 +103,12 @@ namespace Unity.FoxgloveSDK.Components
             }
         }
 
-        public bool RemoveSink(IFoxTopicSink sink)
+        public bool RemoveSink(ITerunTopicSink sink)
         {
             if (sink == null || !_sinks.Remove(sink))
                 return false;
             ExceptionDispatchInfo fatal = null;
-            if (sink is IFoxTopicSinkContractLifecycle lifecycle)
+            if (sink is ITerunTopicSinkContractLifecycle lifecycle)
             {
                 foreach (var topic in _contracts.Keys)
                 {
@@ -159,19 +159,19 @@ namespace Unity.FoxgloveSDK.Components
             return true;
         }
 
-        public bool Register(FoxTopicContract contract)
+        public bool Register(TerunTopicContract contract)
             => Register(
                 contract,
                 DefaultWireEncoding(contract));
 
         public bool Register(
-            FoxTopicContract contract,
+            TerunTopicContract contract,
             TerunEncoding wireEncoding)
         {
             ThrowIfDisposed();
             if (contract == null)
                 throw new ArgumentNullException(nameof(contract));
-            if (contract.Visibility == FoxTopicVisibility.LocalOnly)
+            if (contract.Visibility == TerunTopicVisibility.LocalOnly)
                 return false;
             var wireContract =
                 contract.ForWireEncoding(wireEncoding);
@@ -194,7 +194,7 @@ namespace Unity.FoxgloveSDK.Components
                 return true;
             }
 
-            var attempted = new List<IFoxTopicSink>();
+            var attempted = new List<ITerunTopicSink>();
             try
             {
                 foreach (var sink in _sinks)
@@ -258,7 +258,7 @@ namespace Unity.FoxgloveSDK.Components
             foreach (var sink in _sinks)
             {
                 if (!(sink
-                      is IFoxTopicSinkContractLifecycle lifecycle))
+                      is ITerunTopicSinkContractLifecycle lifecycle))
                 {
                     continue;
                 }
@@ -290,7 +290,7 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         public void Publish(
-            FoxTopicContract contract,
+            TerunTopicContract contract,
             ulong timestampNs,
             byte[] payload,
             string origin)
@@ -302,7 +302,7 @@ namespace Unity.FoxgloveSDK.Components
                 origin);
 
         public void PublishCompatible(
-            FoxTopicContract contract,
+            TerunTopicContract contract,
             TerunEncoding encoding,
             ulong timestampNs,
             byte[] payload,
@@ -310,7 +310,7 @@ namespace Unity.FoxgloveSDK.Components
         {
             ThrowIfDisposed();
             if (contract == null
-                || contract.Visibility == FoxTopicVisibility.LocalOnly
+                || contract.Visibility == TerunTopicVisibility.LocalOnly
                 || !_contracts.TryGetValue(
                     contract.Topic,
                     out var registered)
@@ -415,8 +415,8 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         private static bool ContractsMatch(
-            FoxTopicContract left,
-            FoxTopicContract right)
+            TerunTopicContract left,
+            TerunTopicContract right)
             => ReferenceEquals(left, right)
                || (left != null
                    && right != null
@@ -443,8 +443,8 @@ namespace Unity.FoxgloveSDK.Components
                    && left.Visibility == right.Visibility
                    && left.WriterPolicy == right.WriterPolicy);
 
-        private FoxTopicContract ResolveWireContract(
-            FoxTopicContract logicalContract,
+        private TerunTopicContract ResolveWireContract(
+            TerunTopicContract logicalContract,
             TerunEncoding wireEncoding)
         {
             var requested =
@@ -469,7 +469,7 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         private static TerunEncoding DefaultWireEncoding(
-            FoxTopicContract contract)
+            TerunTopicContract contract)
             => contract != null
                && string.Equals(
                    contract.Encoding,
@@ -479,7 +479,7 @@ namespace Unity.FoxgloveSDK.Components
                 : TerunEncoding.JSON;
 
         private static void RollBackRegistration(
-            IReadOnlyList<IFoxTopicSink> sinks,
+            IReadOnlyList<ITerunTopicSink> sinks,
             string topic)
         {
             for (var index = sinks.Count - 1;
@@ -487,7 +487,7 @@ namespace Unity.FoxgloveSDK.Components
                  index--)
             {
                 if (sinks[index]
-                    is IFoxTopicSinkContractLifecycle lifecycle)
+                    is ITerunTopicSinkContractLifecycle lifecycle)
                 {
                     try
                     {
@@ -503,11 +503,11 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         private static void RollBackAddedSink(
-            IFoxTopicSink sink,
+            ITerunTopicSink sink,
             IReadOnlyList<string> topics)
         {
             if (!(sink
-                  is IFoxTopicSinkContractLifecycle lifecycle))
+                  is ITerunTopicSinkContractLifecycle lifecycle))
             {
                 return;
             }
@@ -528,7 +528,7 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         private void ReportFault(
-            IFoxTopicSink sink,
+            ITerunTopicSink sink,
             string topic,
             string operation,
             Exception exception)
@@ -555,7 +555,7 @@ namespace Unity.FoxgloveSDK.Components
                       + exception?.GetType().FullName;
             if (!_reportedFaults.Add(key))
                 return;
-            var fault = new FoxTopicSinkFault(
+            var fault = new TerunTopicSinkFault(
                 sinkName,
                 topic,
                 operation,
@@ -563,7 +563,7 @@ namespace Unity.FoxgloveSDK.Components
             var observers = SinkFaulted;
             if (observers == null)
                 return;
-            foreach (Action<FoxTopicSinkFault> observer
+            foreach (Action<TerunTopicSinkFault> observer
                      in observers.GetInvocationList())
             {
                 try
@@ -585,7 +585,7 @@ namespace Unity.FoxgloveSDK.Components
             if (_disposed)
             {
                 throw new ObjectDisposedException(
-                    nameof(FoxTopicSinkRouter));
+                    nameof(TerunTopicSinkRouter));
             }
         }
 

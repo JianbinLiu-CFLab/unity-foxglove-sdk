@@ -19,18 +19,18 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 {
-    public sealed partial class FoxTopicSinkRouterTests
+    public sealed partial class TerunTopicSinkRouterTests
     {
         [Theory]
         [InlineData("json")]
         [InlineData("msgpack")]
         public void ConveniencePublishUsesTheRegisteredContractEncoding(string encoding)
         {
-            using var router = new FoxTopicSinkRouter();
+            using var router = new TerunTopicSinkRouter();
             var sink = new RecordingSink("probe", new List<string>());
             router.AddSink(sink);
-            var contract = new FoxTopicContract("/sample", "Value", encoding, "", "",
-                FoxTopicVisibility.Exported, FoxTopicWriterPolicy.SingleWriter);
+            var contract = new TerunTopicContract("/sample", "Value", encoding, "", "",
+                TerunTopicVisibility.Exported, TerunTopicWriterPolicy.SingleWriter);
             var payload = encoding == "msgpack" ? new byte[] { 0x81, 0xa1, 0x76, 0x01 }
                 : Encoding.UTF8.GetBytes("{\"v\":1}");
             Assert.True(router.Register(contract));

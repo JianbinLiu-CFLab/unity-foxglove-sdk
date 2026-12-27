@@ -46,7 +46,7 @@ public static class Phase190TerunPlayerAcceptance
             var log = host.AddComponent<TestLog>();
             var capture = (IFoxglovePublishCaptureSource)log;
             var observers = (IFoxgloveTopicObserverSource)log;
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var healths = new List<object>();
             var positions = new List<object>();
             bus.Subscribe<Dictionary<string, object>>(
@@ -126,7 +126,7 @@ public static class Phase190TerunPlayerAcceptance
     private static void Transfer(
         IFoxglovePublishCaptureSource capture,
         IFoxgloveTopicObserverSource observers,
-        FoxTopicBus bus,
+        TerunTopicBus bus,
         int topicIndex)
     {
         Require(capture.FoxgloveLog_BeginCapture(topicIndex), "begin capture topic " + topicIndex);

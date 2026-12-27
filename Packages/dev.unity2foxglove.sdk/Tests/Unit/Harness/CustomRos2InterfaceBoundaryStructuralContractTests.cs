@@ -339,7 +339,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var pubBinding = ParseTree(AdapterRoot + "/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs", R2fuEditorSymbols);
             var pubIds = CollectIdentifiers(pubBinding);
-            Assert.Contains("FoxTopicBus", pubIds);
+            Assert.Contains("TerunTopicBus", pubIds);
             Assert.Contains("TerunRos2CustomSequenceSource", pubIds);
             Assert.Contains("CreateContext", pubIds);
             Assert.Contains(pubBinding.DescendantNodes().OfType<InvocationExpressionSyntax>(),

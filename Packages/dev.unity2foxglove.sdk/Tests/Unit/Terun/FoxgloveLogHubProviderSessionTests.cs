@@ -210,7 +210,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             var enumerator = sources.GetEnumerator();
             Assert.True(enumerator.MoveNext());
             var deferred = new RecordingSource(
-                FoxTopicVisibility.LocalOnly,
+                TerunTopicVisibility.LocalOnly,
                 "/phase187/reentrant-trigger",
                 "phase187-reentrant-trigger-source");
 
@@ -256,8 +256,8 @@ namespace Unity.FoxgloveSDK.Tests.Terun
 
                 Source = new RecordingSource(
                     addSink
-                        ? FoxTopicVisibility.Exported
-                        : FoxTopicVisibility.LocalOnly,
+                        ? TerunTopicVisibility.Exported
+                        : TerunTopicVisibility.LocalOnly,
                     policy: policy,
                     sourceEncoding: sourceEncoding);
                 var manager = new FoxgloveManager
@@ -337,12 +337,12 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             IFoxglovePublishRecordingPolicySource,
             ITerunWebSocketCaptureSource
         {
-            private readonly FoxTopicContract _contract;
+            private readonly TerunTopicContract _contract;
             private readonly TerunPolicy _policy;
             private int _recordedRevision = -1;
 
             internal RecordingSource(
-                FoxTopicVisibility visibility,
+                TerunTopicVisibility visibility,
                 string topic = "/phase186/frozen-provider",
                 string origin = "phase186-frozen-provider-source",
                 TerunPolicy policy = TerunPolicy.Trigger,
@@ -350,14 +350,14 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             {
                 Origin = origin;
                 _policy = policy;
-                _contract = new FoxTopicContract(
+                _contract = new TerunTopicContract(
                     topic,
                     string.Empty,
                     sourceEncoding,
                     "phase186.frozen-provider",
                     origin,
                     visibility,
-                    FoxTopicWriterPolicy.SingleWriter);
+                    TerunTopicWriterPolicy.SingleWriter);
             }
 
             public int WebSocketPublishes { get; private set; }
@@ -399,7 +399,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                     : throw new ArgumentOutOfRangeException(
                         nameof(index));
 
-            public FoxTopicContract FoxgloveLog_GetContract(
+            public TerunTopicContract FoxgloveLog_GetContract(
                 int index)
                 => index == 0
                     ? _contract
@@ -463,7 +463,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
 
             public void FoxgloveLog_PublishToSinks(
                 int topicIndex,
-                FoxTopicSinkRouter router,
+                TerunTopicSinkRouter router,
                 ulong nowNs)
                 => router.PublishCompatible(
                     _contract,
@@ -473,24 +473,24 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                     FoxgloveLog_Origin);
         }
 
-        private sealed class RecordingSink : IFoxTopicSink
+        private sealed class RecordingSink : ITerunTopicSink
         {
             public string Name => "phase186-recording-sink";
 
-            public FoxTopicSinkCapabilities Capabilities =>
-                FoxTopicSinkCapabilities.Test;
+            public TerunTopicSinkCapabilities Capabilities =>
+                TerunTopicSinkCapabilities.Test;
 
-            public List<FoxTopicContract> Registered { get; } =
-                new List<FoxTopicContract>();
+            public List<TerunTopicContract> Registered { get; } =
+                new List<TerunTopicContract>();
 
-            public List<FoxTopicContract> Published { get; } =
-                new List<FoxTopicContract>();
+            public List<TerunTopicContract> Published { get; } =
+                new List<TerunTopicContract>();
 
-            public void Register(FoxTopicContract contract)
+            public void Register(TerunTopicContract contract)
                 => Registered.Add(contract);
 
             public void Publish(
-                FoxTopicContract contract,
+                TerunTopicContract contract,
                 ulong timestampNs,
                 byte[] payload,
                 string origin)

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Native/Terun
-// Purpose: Main-thread custom DTO native-output registration over FoxTopicBus.
+// Purpose: Main-thread custom DTO native-output registration over TerunTopicBus.
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;

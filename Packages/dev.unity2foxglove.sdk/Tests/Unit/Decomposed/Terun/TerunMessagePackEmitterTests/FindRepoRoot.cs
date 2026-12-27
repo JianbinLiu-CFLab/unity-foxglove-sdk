@@ -106,7 +106,7 @@ public sealed partial class TerunMessagePackEmitterTests
             method.Invoke(source, new object[] { topicIndex });
         }
 
-        private static FoxTopicContract GetContract(
+        private static TerunTopicContract GetContract(
             object source,
             int topicIndex)
         {
@@ -116,14 +116,14 @@ public sealed partial class TerunMessagePackEmitterTests
             var method = interfaceType.GetMethod("FoxgloveLog_GetContract")
                          ?? throw new InvalidOperationException(
                              "Generated source is missing FoxgloveLog_GetContract.");
-            return Assert.IsType<FoxTopicContract>(
+            return Assert.IsType<TerunTopicContract>(
                 method.Invoke(source, new object[] { topicIndex }));
         }
 
         private static bool HasObservers(
             object source,
             int topicIndex,
-            FoxTopicBus bus)
+            TerunTopicBus bus)
         {
             var interfaceType = FindGeneratedInterface(
                 source,
@@ -140,7 +140,7 @@ public sealed partial class TerunMessagePackEmitterTests
         private static void PublishCapturedToObservers(
             object source,
             int topicIndex,
-            FoxTopicBus bus,
+            TerunTopicBus bus,
             ulong timestampNs)
         {
             var interfaceType = FindGeneratedInterface(
@@ -158,7 +158,7 @@ public sealed partial class TerunMessagePackEmitterTests
         private static void PublishToBus(
             object source,
             int topicIndex,
-            FoxTopicBus bus,
+            TerunTopicBus bus,
             ulong timestampNs)
         {
             var interfaceType = FindGeneratedInterface(
@@ -175,7 +175,7 @@ public sealed partial class TerunMessagePackEmitterTests
         private static void PublishToSinks(
             object source,
             int topicIndex,
-            FoxTopicSinkRouter router,
+            TerunTopicSinkRouter router,
             ulong timestampNs)
         {
             var interfaceType = FindGeneratedInterface(
@@ -232,23 +232,23 @@ public sealed partial class TerunMessagePackEmitterTests
                ?? throw new InvalidOperationException(
                    "Generated capture field is missing for topic " + topicIndex + ".");
 
-        private sealed class GeneratedRecordingSink : IFoxTopicSink
+        private sealed class GeneratedRecordingSink : ITerunTopicSink
         {
             public string Name => "generated-recording";
-            public FoxTopicSinkCapabilities Capabilities =>
-                FoxTopicSinkCapabilities.Test;
+            public TerunTopicSinkCapabilities Capabilities =>
+                TerunTopicSinkCapabilities.Test;
             public int PublishCalls { get; private set; }
-            public FoxTopicContract RegisteredContract { get; private set; }
-            public FoxTopicContract LastContract { get; private set; }
+            public TerunTopicContract RegisteredContract { get; private set; }
+            public TerunTopicContract LastContract { get; private set; }
             public byte[] LastPayload { get; private set; }
 
-            public void Register(FoxTopicContract contract)
+            public void Register(TerunTopicContract contract)
             {
                 RegisteredContract = contract;
             }
 
             public void Publish(
-                FoxTopicContract contract,
+                TerunTopicContract contract,
                 ulong timestampNs,
                 byte[] payload,
                 string origin)
@@ -267,19 +267,19 @@ public sealed partial class TerunMessagePackEmitterTests
             }
         }
 
-        private sealed class GeneratedExternalSink : IFoxTopicSink
+        private sealed class GeneratedExternalSink : ITerunTopicSink
         {
             public string Name => "generated-external";
-            public FoxTopicSinkCapabilities Capabilities =>
-                FoxTopicSinkCapabilities.External;
+            public TerunTopicSinkCapabilities Capabilities =>
+                TerunTopicSinkCapabilities.External;
             public int PublishCalls { get; private set; }
 
-            public void Register(FoxTopicContract contract)
+            public void Register(TerunTopicContract contract)
             {
             }
 
             public void Publish(
-                FoxTopicContract contract,
+                TerunTopicContract contract,
                 ulong timestampNs,
                 byte[] payload,
                 string origin)

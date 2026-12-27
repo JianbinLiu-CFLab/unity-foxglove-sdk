@@ -8,16 +8,16 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 {
-    public sealed partial class FoxTopicBusTests
+    public sealed partial class TerunTopicBusTests
     {
         [Fact]
         public void PublicContractRetainsTheSevenParameterConstructor()
         {
-            var constructor = typeof(FoxTopicContract).GetConstructor(
+            var constructor = typeof(TerunTopicContract).GetConstructor(
                 new[]
                 {
                     typeof(string), typeof(string), typeof(string), typeof(string),
-                    typeof(string), typeof(FoxTopicVisibility), typeof(FoxTopicWriterPolicy)
+                    typeof(string), typeof(TerunTopicVisibility), typeof(TerunTopicWriterPolicy)
                 });
 
             Assert.NotNull(constructor);
@@ -26,23 +26,23 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void ContractNormalizesNullInputsAndRejectsMissingTopic()
         {
-            Assert.Throws<ArgumentException>(() => new FoxTopicContract(null, "", "json", "", "", FoxTopicVisibility.Exported, FoxTopicWriterPolicy.SingleWriter));
+            Assert.Throws<ArgumentException>(() => new TerunTopicContract(null, "", "json", "", "", TerunTopicVisibility.Exported, TerunTopicWriterPolicy.SingleWriter));
 
-            var contract = new FoxTopicContract("/pose", null, null, null, null, FoxTopicVisibility.LocalOnly, FoxTopicWriterPolicy.SingleWriter);
+            var contract = new TerunTopicContract("/pose", null, null, null, null, TerunTopicVisibility.LocalOnly, TerunTopicWriterPolicy.SingleWriter);
 
             Assert.Equal("/pose", contract.Topic);
             Assert.Equal(string.Empty, contract.SchemaName);
             Assert.Equal("json", contract.Encoding);
             Assert.Equal(string.Empty, contract.CanonicalType);
             Assert.Equal(string.Empty, contract.StableFingerprint);
-            Assert.Equal(FoxTopicVisibility.LocalOnly, contract.Visibility);
-            Assert.Equal(FoxTopicWriterPolicy.SingleWriter, contract.WriterPolicy);
+            Assert.Equal(TerunTopicVisibility.LocalOnly, contract.Visibility);
+            Assert.Equal(TerunTopicWriterPolicy.SingleWriter, contract.WriterPolicy);
         }
 
         [Fact]
         public void BusDispatchesTypedPayloadWithoutObjectEnvelope()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/scalar");
             var received = new List<int>();
 
@@ -58,7 +58,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void SingleWriterRejectsSecondOriginAndKeepsFirstActive()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/pose");
 
             var first = bus.Register(contract, "source-a");
@@ -73,16 +73,16 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void SameOriginCannotReplaceItsAcceptedContract()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var accepted = Contract("/pose");
-            var conflicting = new FoxTopicContract(
+            var conflicting = new TerunTopicContract(
                 accepted.Topic,
                 "terun.Other",
                 "json",
                 "terun.Other",
                 "other",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
 
             Assert.True(bus.Register(accepted, "source-a").Accepted);
             var result = bus.Register(conflicting, "source-a");
@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void UnregisterReleasesSingleWriterTopicForReplacementOrigin()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/pose");
 
             Assert.True(bus.Register(contract, "source-a").Accepted);
@@ -110,8 +110,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void MultiWriterPolicyAcceptsMultipleOrigins()
         {
-            var bus = new FoxTopicBus();
-            var contract = new FoxTopicContract("/multi", "", "json", "", "", FoxTopicVisibility.Exported, FoxTopicWriterPolicy.MultiWriter);
+            var bus = new TerunTopicBus();
+            var contract = new TerunTopicContract("/multi", "", "json", "", "", TerunTopicVisibility.Exported, TerunTopicWriterPolicy.MultiWriter);
 
             Assert.True(bus.Register(contract, "source-a").Accepted);
             Assert.True(bus.Register(contract, "source-b").Accepted);
@@ -120,9 +120,9 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void MultiWriterRejectsMismatchedContract()
         {
-            var bus = new FoxTopicBus();
-            var first = new FoxTopicContract("/multi", "terun.A", "json", "terun.A", "a", FoxTopicVisibility.Exported, FoxTopicWriterPolicy.MultiWriter);
-            var second = new FoxTopicContract("/multi", "terun.B", "json", "terun.B", "b", FoxTopicVisibility.Exported, FoxTopicWriterPolicy.MultiWriter);
+            var bus = new TerunTopicBus();
+            var first = new TerunTopicContract("/multi", "terun.A", "json", "terun.A", "a", TerunTopicVisibility.Exported, TerunTopicWriterPolicy.MultiWriter);
+            var second = new TerunTopicContract("/multi", "terun.B", "json", "terun.B", "b", TerunTopicVisibility.Exported, TerunTopicWriterPolicy.MultiWriter);
 
             Assert.True(bus.Register(first, "source-a").Accepted);
             var result = bus.Register(second, "source-b");
@@ -135,23 +135,23 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Trait("Phase", "187")]
         public void MultiWriterRejectsSingleWriterCandidateWithAccurateDiagnostic()
         {
-            var bus = new FoxTopicBus();
-            var existing = new FoxTopicContract(
+            var bus = new TerunTopicBus();
+            var existing = new TerunTopicContract(
                 "/multi",
                 "terun.A",
                 "json",
                 "terun.A",
                 "a",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.MultiWriter);
-            var candidate = new FoxTopicContract(
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.MultiWriter);
+            var candidate = new TerunTopicContract(
                 "/multi",
                 "terun.A",
                 "json",
                 "terun.A",
                 "a",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
 
             Assert.True(bus.Register(existing, "source-a").Accepted);
             var result = bus.Register(candidate, "source-b");
@@ -164,10 +164,10 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/health");
             var received = 0;
-            var faults = new List<FoxTopicSubscriberFault>();
+            var faults = new List<TerunTopicSubscriberFault>();
 
             bus.Register(contract, "source-a");
             bus.SubscriberFaulted += fault => faults.Add(fault);
@@ -186,10 +186,10 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void UnsubscribeRemovesMatchingTypedCallbackOnly()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/health");
             var received = 0;
-            Action<FoxTopicEnvelope<int>> callback = _ => received++;
+            Action<TerunTopicEnvelope<int>> callback = _ => received++;
 
             bus.Subscribe("/health", callback);
             Assert.True(bus.HasSubscribers("/health"));
@@ -206,16 +206,16 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void PublishUsesTheStartingSubscriberSnapshotDuringSelfUnsubscribe()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/snapshot/publish");
             var deliveries = new List<string>();
-            Action<FoxTopicEnvelope<int>> first = null;
+            Action<TerunTopicEnvelope<int>> first = null;
             first = _ =>
             {
                 deliveries.Add("first");
                 Assert.True(bus.Unsubscribe(contract.Topic, first));
             };
-            Action<FoxTopicEnvelope<int>> second = _ => deliveries.Add("second");
+            Action<TerunTopicEnvelope<int>> second = _ => deliveries.Add("second");
             bus.Subscribe(contract.Topic, first);
             bus.Subscribe(contract.Topic, second);
             var payload = 14;
@@ -231,13 +231,13 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void ObserverPublishDefersReentrantAddAndRemoveUntilTheNextEnvelope()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/snapshot/observers");
             var firstCalls = 0;
             var secondCalls = 0;
             var lateCalls = 0;
-            Action<FoxTopicEnvelope<int>> late = _ => lateCalls++;
-            Action<FoxTopicEnvelope<int>> first = null;
+            Action<TerunTopicEnvelope<int>> late = _ => lateCalls++;
+            Action<TerunTopicEnvelope<int>> first = null;
             first = _ =>
             {
                 firstCalls++;
@@ -264,11 +264,11 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void ResultPublishCountsTheStartingSnapshotDuringSelfUnsubscribe()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/snapshot/results");
             var firstCalls = 0;
             var secondCalls = 0;
-            Func<FoxTopicEnvelope<int>, bool> first = null;
+            Func<TerunTopicEnvelope<int>, bool> first = null;
             first = _ =>
             {
                 firstCalls++;
@@ -313,9 +313,9 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void TypeMismatchedSubscriberIsReportedInsteadOfSilentlySkipped()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/health");
-            var faults = new List<FoxTopicSubscriberFault>();
+            var faults = new List<TerunTopicSubscriberFault>();
             bus.SubscriberFaulted += fault => faults.Add(fault);
 
             bus.Subscribe<string>("/health", _ => { });
@@ -332,10 +332,10 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void UnsubscribeClearsReportedFaultForNewSubscription()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/health");
-            var faults = new List<FoxTopicSubscriberFault>();
-            Action<FoxTopicEnvelope<int>> throwing = _ => throw new InvalidOperationException("boom");
+            var faults = new List<TerunTopicSubscriberFault>();
+            Action<TerunTopicEnvelope<int>> throwing = _ => throw new InvalidOperationException("boom");
             bus.SubscriberFaulted += fault => faults.Add(fault);
 
             bus.Subscribe("/health", throwing);
@@ -351,11 +351,11 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void TransportResultsAndOrdinaryObserversUseIndependentPublishPaths()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/native/result");
             var observerCalls = 0;
             var transportCalls = 0;
-            var faults = new List<FoxTopicSubscriberFault>();
+            var faults = new List<TerunTopicSubscriberFault>();
             bus.SubscriberFaulted += faults.Add;
             bus.Subscribe<int>(
                 contract.Topic,

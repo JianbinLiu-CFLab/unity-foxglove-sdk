@@ -286,7 +286,7 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("|member=8#_samples|canonical=7#float32|shape=", StringComparison.Ordinal)
                   && source.Contains("#S|kind=0|type=7#float32|canonical=7#float32", StringComparison.Ordinal)
                   && !source.Contains("|canonical=7#float[]", StringComparison.Ordinal),
-                "163-22E-1: emitted FoxTopicContract fingerprint shape uses canonical array element type");
+                "163-22E-1: emitted TerunTopicContract fingerprint shape uses canonical array element type");
         }
 
         private static void JsonWritersEscapeSurrogatePairs()

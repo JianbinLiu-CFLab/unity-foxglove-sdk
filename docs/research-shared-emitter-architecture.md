@@ -314,7 +314,7 @@ Generated-code tests must cover both directions. A source file that compiles but
 | Shared emitter | `Editor/Shared/FoxgloveSourceEmitter/` |
 | Roslyn host | `Editor/SourceGenerators/` |
 | Physical Player-build host | `Editor/Terun/` |
-| Output bus and sink fanout | `Runtime/Components/Terun/FoxTopicBus.cs`, `FoxTopicSinkRouter.cs`, `FoxgloveLogHub.cs` |
+| Output bus and sink fanout | `Runtime/Components/Terun/TerunTopicBus.cs`, `TerunTopicSinkRouter.cs`, `FoxgloveLogHub.cs` |
 | Input admission and routing | `Runtime/Components/Terun/FoxgloveInputHub.cs`, `TerunInputRouter.cs`, `TerunInputSource.cs` |
 | Schema and replay guard | `Runtime/Components/Terun/TerunSchemaInfoRegistry.cs`, `TerunSchemaMcapMetadata.cs` |
 | Optional ROS2 facade | `Packages/dev.unity2foxglove.ros2forunity/` |

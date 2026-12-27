@@ -415,12 +415,6 @@ namespace Unity.FoxgloveSDK.Components
                 return false;
             }
 
-            foreach (var contract in record.Contracts ?? Enumerable.Empty<TerunSchemaMcapContractMetadata>())
-            {
-                if (contract != null)
-                    contract.SchemaName = OldRecordingSchemas.CurrentSchemaName(contract.SchemaName, contract.Encoding);
-            }
-
             if (record.Contracts == null)
             {
                 error = "contracts array is missing";

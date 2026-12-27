@@ -94,7 +94,7 @@ namespace Unity.FoxgloveSDK.Components
             var timers =
                 new FixedRatePublishState[count];
             var contracts =
-                new FoxTopicContract[count];
+                new TerunTopicContract[count];
             var contractSource =
                 source as IFoxgloveTopicContractSource;
             var origin =
@@ -132,7 +132,7 @@ namespace Unity.FoxgloveSDK.Components
                     }
 
                     if (contract.Visibility
-                            == FoxTopicVisibility.Exported
+                            == TerunTopicVisibility.Exported
                         && !_sinkRouter.Register(
                             contract,
                             ResolveAdditiveSinkEncoding(

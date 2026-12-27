@@ -28,7 +28,6 @@ If you only want to run the ready-made demo project, start with `Unity2Foxglove/
 - [13_Schema_Coverage](en/13_Schema_Coverage.md): official protobuf schema coverage, generic parity, and typed publisher UX boundaries.
 - [14_Typed_Sensor_Publishers](en/14_Typed_Sensor_Publishers.md): PointCloud, LaserScan, and CameraCalibration publishers.
 - [15_Secure_WSS](en/15_Secure_WSS.md): optional Unity-native WSS/TLS setup, root CA distribution, and token-gate limitations.
-- [16_Migrating_from_FoxRun_to_Terun](en/16_Migrating_from_FoxRun_to_Terun.md): move a project of version 1.9 to the new names of version 1.10.
 - ROS-specific setup and sample guides are shipped by the relevant companion package.
 
 ## Related Entry Points

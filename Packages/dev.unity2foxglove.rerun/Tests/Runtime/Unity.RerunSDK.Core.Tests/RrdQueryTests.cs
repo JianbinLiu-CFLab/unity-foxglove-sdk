@@ -14,7 +14,11 @@ using Xunit;
 using static RrdHandmadeFiles;
 using static RrdSampleFiles;
 
-/// <summary>Tests of the queries. The rules are those of the official library.</summary>
+/// <summary>
+/// Tests of the queries. The rules are those of the official library.
+/// They do not run together with other tests, because one of them measures the memory of the whole process.
+/// </summary>
+[Collection(nameof(RerunBusyThreadPoolTests))]
 public class RrdQueryTests
 {
     private const string ClearColumn = "Clear:is_recursive";

@@ -60,12 +60,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 testLogGen.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "FoxgloveMsgPackReader");
 
-            var foxAttr = P44FrParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunAttribute.cs");
+            var terunAttr = P44FrParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunAttribute.cs");
             Assert.Contains(
-                foxAttr.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
+                terunAttr.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Type.ToString() == "TerunEncoding" && p.Identifier.ValueText == "Encoding");
             Assert.Contains(
-                foxAttr.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
+                terunAttr.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "ProtobufFieldNumber");
 
             var inputHubTrees = P44FrParseWithPartials("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveInputHub.cs");

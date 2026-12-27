@@ -35,7 +35,6 @@ You will follow the same path most users need: install the package, connect Foxg
 - [13_Schema_Coverage](13_Schema_Coverage.md): official protobuf schema coverage and typed publisher boundaries.
 - [14_Typed_Sensor_Publishers](14_Typed_Sensor_Publishers.md): PointCloud, LaserScan, and CameraCalibration publisher workflows.
 - [15_Secure_WSS](15_Secure_WSS.md): optional Unity-native WSS/TLS setup, root CA distribution, and token gate notes.
-- [16_Migrating_from_FoxRun_to_Terun](16_Migrating_from_FoxRun_to_Terun.md): move a project of version 1.9 to the new names of version 1.10.
 
 ## 7. Project Selection
 

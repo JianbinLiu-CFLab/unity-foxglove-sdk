@@ -25,14 +25,14 @@ namespace Unity.FoxgloveSDK.Components
     public interface IFoxgloveTopicContractSource
     {
         string FoxgloveLog_Origin { get; }
-        FoxTopicContract FoxgloveLog_GetContract(int index);
+        TerunTopicContract FoxgloveLog_GetContract(int index);
     }
 
     public interface IFoxgloveTopicBusSource
     {
         void FoxgloveLog_PublishToBus(
             int topicIndex,
-            FoxTopicBus bus,
+            TerunTopicBus bus,
             ulong nowNs);
     }
 
@@ -40,17 +40,17 @@ namespace Unity.FoxgloveSDK.Components
     {
         bool FoxgloveLog_HasBusSubscribers(
             int topicIndex,
-            FoxTopicBus bus);
+            TerunTopicBus bus);
     }
 
     public interface IFoxgloveTopicObserverSource
     {
         bool FoxgloveLog_HasObservers(
             int topicIndex,
-            FoxTopicBus bus);
+            TerunTopicBus bus);
         void FoxgloveLog_PublishCapturedToObservers(
             int topicIndex,
-            FoxTopicBus bus,
+            TerunTopicBus bus,
             ulong nowNs);
     }
 
@@ -58,7 +58,7 @@ namespace Unity.FoxgloveSDK.Components
     {
         void FoxgloveLog_PublishToSinks(
             int topicIndex,
-            FoxTopicSinkRouter router,
+            TerunTopicSinkRouter router,
             ulong nowNs);
     }
 
@@ -157,9 +157,9 @@ namespace Unity.FoxgloveSDK.Components
             new List<IFoxgloveLogSource>();
         private readonly List<DeferredTrigger> _deferredTriggers =
             new List<DeferredTrigger>();
-        private static FoxTopicBus _topicBus = new FoxTopicBus();
-        private static FoxTopicSinkRouter _sinkRouter =
-            new FoxTopicSinkRouter();
+        private static TerunTopicBus _topicBus = new TerunTopicBus();
+        private static TerunTopicSinkRouter _sinkRouter =
+            new TerunTopicSinkRouter();
         private readonly HashSet<string> _reportedFailures =
             new HashSet<string>(StringComparer.Ordinal);
         private readonly Queue<string> _reportedFailureOrder =
@@ -171,7 +171,7 @@ namespace Unity.FoxgloveSDK.Components
         private float _scanTimer;
         private float _scanInterval = ScanIntervalSeconds;
 
-        public FoxTopicBus TopicBus => _topicBus;
-        public FoxTopicSinkRouter TopicSinkRouter => _sinkRouter;
+        public TerunTopicBus TopicBus => _topicBus;
+        public TerunTopicSinkRouter TopicSinkRouter => _sinkRouter;
     }
 }

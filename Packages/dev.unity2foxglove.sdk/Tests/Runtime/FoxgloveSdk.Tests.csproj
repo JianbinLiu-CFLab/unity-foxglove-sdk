@@ -40,13 +40,12 @@
     <Compile Include="../../Runtime/Components/Terun/Terun*.cs" />
     <Compile Include="../../Runtime/Components/Terun/Decomposed/TerunInputRouter/*.cs" />
     <Compile Include="../../Runtime/Components/Terun/ITerun*.cs" />
-    <Compile Include="../../Runtime/Components/Terun/OldRecordings/*.cs" />
     <Compile Include="../../Runtime/Components/Terun/Transport/*.cs" />
     <Compile Include="../../Runtime/Components/Terun/FoxgloveLogHub.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="../../Runtime/Components/Terun/Decomposed/FoxgloveLogHub/*.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="../../Runtime/Components/Terun/IFoxgloveLogConditionSource.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="../../Runtime/Components/Terun/FoxTopic*.cs" />
-    <Compile Include="../../Runtime/Components/Terun/IFoxTopic*.cs" />
+    <Compile Include="../../Runtime/Components/Terun/TerunTopic*.cs" />
+    <Compile Include="../../Runtime/Components/Terun/ITerunTopic*.cs" />
     <Compile Include="../../Runtime/Components/Publishing/FoxglovePublisherEncoding.cs" />
     <Compile Include="../../Runtime/Components/Publishing/FoxglovePublisherRate.cs" />
     <Compile Include="../../Runtime/Components/Publishing/MessagePack/**/*.cs" />

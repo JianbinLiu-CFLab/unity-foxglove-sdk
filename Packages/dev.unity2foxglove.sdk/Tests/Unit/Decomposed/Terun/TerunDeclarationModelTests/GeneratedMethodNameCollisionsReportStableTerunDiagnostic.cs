@@ -12,10 +12,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Terun;
-using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
-using Unity.FoxgloveSDK.Util;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Unit.Terun
@@ -27,7 +25,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 using static Terun.TerunFlow;
 using static Terun.TerunPolicy;
 
@@ -78,7 +75,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -108,7 +104,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -198,7 +193,6 @@ namespace Demo
             var result = RunGenerator(@"
 using System.Collections.Generic;
 using Terun;
-using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
 namespace Demo
@@ -339,7 +333,6 @@ namespace Phase187R4C5
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace A.B
 {

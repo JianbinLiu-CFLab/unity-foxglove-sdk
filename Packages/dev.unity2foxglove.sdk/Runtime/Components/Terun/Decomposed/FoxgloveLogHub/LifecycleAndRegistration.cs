@@ -20,8 +20,8 @@ namespace Unity.FoxgloveSDK.Components
         {
             _instance = null;
             DisposeSessionSinks();
-            _topicBus = new FoxTopicBus();
-            _sinkRouter = new FoxTopicSinkRouter();
+            _topicBus = new TerunTopicBus();
+            _sinkRouter = new TerunTopicSinkRouter();
             _sinkRouter.SinkFaulted += OnSinkFaulted;
             Application.quitting -= DisposeSessionSinks;
             Application.quitting += DisposeSessionSinks;
@@ -97,7 +97,7 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         public static bool TryGetTopicBus(
-            out FoxTopicBus bus)
+            out TerunTopicBus bus)
         {
             var instance = EnsureInstance();
             bus = instance != null ? instance.TopicBus : null;
@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         public static bool TryGetTopicSinkRouter(
-            out FoxTopicSinkRouter router)
+            out TerunTopicSinkRouter router)
         {
             var instance = EnsureInstance();
             router = instance != null ? instance.TopicSinkRouter : null;

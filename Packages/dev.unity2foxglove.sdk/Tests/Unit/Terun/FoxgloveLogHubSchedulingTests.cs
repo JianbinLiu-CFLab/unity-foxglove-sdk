@@ -230,7 +230,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             IFoxgloveLogPolicySource
         {
             private readonly FoxgloveLogTopicInfo _info;
-            private readonly FoxTopicContract _contract;
+            private readonly TerunTopicContract _contract;
 
             internal CountingSource(int id, TerunPolicy policy, float hz, bool hasExplicitHz)
             {
@@ -249,14 +249,14 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                     deliveryPolicy: TerunDeliveryPolicy.ProviderDefault,
                     hasExplicitDeliveryPolicy: false,
                     hasExplicitHz: hasExplicitHz);
-                _contract = new FoxTopicContract(
+                _contract = new TerunTopicContract(
                     topic,
                     string.Empty,
                     "msgpack",
                     "plan198.hub-scheduling",
                     FoxgloveLog_Origin,
-                    FoxTopicVisibility.LocalOnly,
-                    FoxTopicWriterPolicy.SingleWriter);
+                    TerunTopicVisibility.LocalOnly,
+                    TerunTopicWriterPolicy.SingleWriter);
             }
 
             internal int Publishes { get; private set; }
@@ -285,7 +285,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                 };
             }
 
-            public FoxTopicContract FoxgloveLog_GetContract(int index)
+            public TerunTopicContract FoxgloveLog_GetContract(int index)
                 => index switch
                 {
                     0 => _contract,
