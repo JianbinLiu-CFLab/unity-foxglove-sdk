@@ -377,9 +377,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies that the Python smoke AST contract scans Decomposed sections via sections.manifest,
-        /// catches attribute/alias references to forbidden constants, enforces dynamic channel_id subscription,
-        /// and kills hung subprocesses before reading stdout/stderr synchronously.
+        /// Verifies that the Python smoke AST and behavioral contracts validate Decomposed manifests and
+        /// plain Python package __init__.py section completeness, catch identifier/attribute/alias/string-literal
+        /// references to forbidden constants, prove dynamic advertise-sourced channel_id discovery and subscription,
+        /// and kill hung subprocesses before reading stdout/stderr synchronously.
         /// </summary>
         [Fact]
         public void Phase13427And13430PythonDecomposedAndIdentifierContractsCatchMutations()
@@ -402,23 +403,54 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
                 File.Delete(extraShard);
 
+                var mcapPkgDir = Path.Combine(tempRepo, "Scripts", "smoke", "mcap", "phase34_attachment_mcap");
+                var mcapValidator = Path.Combine(mcapPkgDir, "fixture_validator.py");
+                File.Delete(mcapValidator);
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                File.WriteAllText(mcapValidator, R4SrcCleanMcapValidatorSource);
+
+                var extraMcapShard = Path.Combine(mcapPkgDir, "unlisted.py");
+                File.WriteAllText(extraMcapShard, "x = 1\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                File.Delete(extraMcapShard);
+
+                File.WriteAllText(mcapValidator, "def self_check():\n    return 'NONZERO_CRC_SENTINEL'\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                File.WriteAllText(mcapValidator, R4SrcCleanMcapValidatorSource);
+
                 var tfSmoke = Path.Combine(tempRepo, "Scripts", "smoke", "websocket", "tf_websocket_smoke.py");
+
                 File.WriteAllText(tfSmoke,
-                    "async def run(ws, args, channel):\n"
-                    + "    args.TF_CHANNEL_ID = 1\n"
-                    + "    await ws.send(build_subscribe_payload(args.TF_CHANNEL_ID, args.subscription_id))\n");
+                    "import os\n"
+                    + R4SrcCleanTfSmokeSource.Replace(
+                        "channel_id=int(raw.get('id', 0))",
+                        "channel_id=int(os.environ.get('TF_CHANNEL_ID', '1'))"));
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
 
                 File.WriteAllText(tfSmoke,
-                    "from constants import value as TF_CHANNEL_ID\n"
-                    + "async def run(ws, args, channel):\n"
-                    + "    await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))\n");
+                    R4SrcCleanTfSmokeSource.Replace(
+                        "channel_id=int(raw.get('id', 0))",
+                        "channel_id=1"));
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
 
                 File.WriteAllText(tfSmoke,
-                    "async def run(ws, args, channel):\n"
-                    + "    await ws.send(build_subscribe_payload(1, args.subscription_id))\n");
+                    R4SrcCleanTfSmokeSource.Replace(
+                        "await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))",
+                        "args.TF_CHANNEL_ID = 1\n    await ws.send(build_subscribe_payload(args.TF_CHANNEL_ID, args.subscription_id))"));
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+
+                File.WriteAllText(tfSmoke,
+                    "from constants import value as TF_CHANNEL_ID\n" + R4SrcCleanTfSmokeSource);
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+
+                File.WriteAllText(tfSmoke,
+                    R4SrcCleanTfSmokeSource.Replace(
+                        "build_subscribe_payload(channel.channel_id, args.subscription_id)",
+                        "build_subscribe_payload(1, args.subscription_id)"));
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+
+                File.WriteAllText(tfSmoke, R4SrcCleanTfSmokeSource);
+                R4SrcAssertPythonSmokeContractsFromRoot(tempRepo);
 
                 var sw = Stopwatch.StartNew();
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
@@ -433,6 +465,33 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
+        private const string R4SrcCleanMcapValidatorSource = "def self_check():\n    return True\n";
+
+        private const string R4SrcCleanTfSmokeSource =
+            "import json\n"
+            + "from dataclasses import dataclass\n"
+            + "@dataclass(frozen=True)\n"
+            + "class ChannelInfo:\n"
+            + "    channel_id: int\n"
+            + "    topic: str\n"
+            + "    encoding: str\n"
+            + "def build_subscribe_payload(channel_id, subscription_id):\n"
+            + "    return json.dumps({'op': 'subscribe', 'subscriptions': [{'id': subscription_id, 'channelId': channel_id}]})\n"
+            + "async def wait_for_channel(ws, topic, timeout_seconds):\n"
+            + "    while True:\n"
+            + "        msg = json.loads(await ws.recv())\n"
+            + "        if msg.get('op') != 'advertise':\n"
+            + "            continue\n"
+            + "        for raw in msg.get('channels', []):\n"
+            + "            if raw.get('topic') == topic:\n"
+            + "                return ChannelInfo(channel_id=int(raw.get('id', 0)), topic=topic, encoding=str(raw.get('encoding', '')))\n"
+            + "async def drain_for_seconds(ws, seconds):\n"
+            + "    return None\n"
+            + "async def run(ws, args):\n"
+            + "    channel = await wait_for_channel(ws, args.topic, args.advertise_timeout_seconds)\n"
+            + "    await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))\n"
+            + "    await drain_for_seconds(ws, args.settle_seconds)\n";
+
         private static void R4SrcCreateCleanSyntheticPythonRepo(string repoRoot)
         {
             void WriteRel(string rel, string content)
@@ -442,9 +501,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 File.WriteAllText(full, content);
             }
 
-            WriteRel("Scripts/smoke/websocket/tf_websocket_smoke.py",
-                "async def run(ws, args, channel):\n    await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))\n");
+            WriteRel("Scripts/smoke/websocket/tf_websocket_smoke.py", R4SrcCleanTfSmokeSource);
             WriteRel("Scripts/smoke/mcap/phase34_attachment_mcap.py", "def ok():\n    return True\n");
+            WriteRel("Scripts/smoke/mcap/phase34_attachment_mcap/__init__.py",
+                "from . import fixture_constants as _s0\nfrom . import fixture_validator as _s1\n");
+            WriteRel("Scripts/smoke/mcap/phase34_attachment_mcap/fixture_constants.py", "ZERO_CRC_SENTINEL = 0\n");
+            WriteRel("Scripts/smoke/mcap/phase34_attachment_mcap/fixture_validator.py", R4SrcCleanMcapValidatorSource);
             WriteRel("Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py", "def main():\n    return 0\n");
             WriteRel("Scripts/ros2forunity/windows/jazzy/Decomposed/phase138b_r2fu_jazzy_windows_build/sections.manifest",
                 "safety_and_environment.py\nbuild_pipeline.py\nevidence.py\n");
@@ -467,14 +529,43 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static void R4SrcAssertPythonSmokeContractsFromRoot(string repoRoot)
         {
             const string script =
-                "import ast, pathlib, sys\n"
+                "import ast, asyncio, importlib.util, json, pathlib, sys, types\n"
                 + "repo = pathlib.Path(sys.argv[1])\n"
                 + "def load_pkg(rel):\n"
                 + "    p = repo / rel\n"
                 + "    if not p.is_file(): sys.exit('MISSING_PY_FILE:' + rel)\n"
                 + "    files = [p]\n"
                 + "    pkg = p.parent / p.stem\n"
-                + "    if pkg.is_dir(): files.extend(sorted(pkg.rglob('*.py')))\n"
+                + "    if pkg.is_dir():\n"
+                + "        init_py = pkg / '__init__.py'\n"
+                + "        if not init_py.is_file(): sys.exit('MISSING_PKG_INIT:' + rel)\n"
+                + "        init_tree = ast.parse(init_py.read_text(encoding='utf-8'), filename=str(init_py))\n"
+                + "        declared, seen = [], set()\n"
+                + "        for stmt in init_tree.body:\n"
+                + "            if isinstance(stmt, ast.ImportFrom) and stmt.level == 1:\n"
+                + "                if stmt.module:\n"
+                + "                    m = stmt.module.split('.')[0]\n"
+                + "                    if m != '__init__':\n"
+                + "                        if m in seen: sys.exit('DUPLICATE_PKG_SECTION:' + rel + ':' + m)\n"
+                + "                        seen.add(m); declared.append(m)\n"
+                + "                else:\n"
+                + "                    for al in stmt.names:\n"
+                + "                        if al.name == '*': sys.exit('STAR_PKG_SECTION:' + rel)\n"
+                + "                        if al.name == '__init__': continue\n"
+                + "                        if al.name in seen: sys.exit('DUPLICATE_PKG_SECTION:' + rel + ':' + al.name)\n"
+                + "                        seen.add(al.name); declared.append(al.name)\n"
+                + "        if not declared: sys.exit('EMPTY_PKG_SECTIONS:' + rel)\n"
+                + "        files.append(init_py)\n"
+                + "        declared_rel = set()\n"
+                + "        for name in declared:\n"
+                + "            sec = pkg / (name + '.py')\n"
+                + "            if not sec.is_file(): sys.exit('MISSING_PKG_SECTION:' + rel + ':' + name)\n"
+                + "            declared_rel.add(name + '.py')\n"
+                + "            files.append(sec)\n"
+                + "        main_py = pkg / '__main__.py'\n"
+                + "        if main_py.is_file(): files.append(main_py)\n"
+                + "        actual_rel = {x.relative_to(pkg).as_posix() for x in pkg.rglob('*.py') if x.relative_to(pkg).as_posix() not in ('__init__.py', '__main__.py')}\n"
+                + "        if actual_rel != declared_rel: sys.exit('PKG_SECTION_MISMATCH:' + rel)\n"
                 + "    dec = p.parent / 'Decomposed' / p.stem\n"
                 + "    if dec.is_dir():\n"
                 + "        mf = dec / 'sections.manifest'\n"
@@ -496,19 +587,71 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name in forbidden: return n.name\n"
                 + "        if isinstance(n, ast.arg) and n.arg in forbidden: return n.arg\n"
                 + "        if isinstance(n, ast.keyword) and n.arg in forbidden: return n.arg\n"
+                + "        if isinstance(n, ast.Constant) and isinstance(n.value, str):\n"
+                + "            for tok in forbidden:\n"
+                + "                if tok in n.value: return tok\n"
                 + "    return None\n"
                 + "tf_mods = load_pkg('Scripts/smoke/websocket/tf_websocket_smoke.py')\n"
-                + "has_discovered_sub = False\n"
+                + "run_funcs = []\n"
                 + "for f, t in tf_mods:\n"
                 + "    hit = find_forbidden_ident(t, {'TF_CHANNEL_ID', 'DEFAULT_STARTUP_FRAMES_TO_DRAIN'})\n"
                 + "    if hit: sys.exit('FORBIDDEN_WS_CONST:' + hit)\n"
                 + "    for n in ast.walk(t):\n"
-                + "        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'build_subscribe_payload' and n.args:\n"
-                + "            arg0 = n.args[0]\n"
-                + "            if isinstance(arg0, ast.Attribute) and arg0.attr == 'channel_id':\n"
-                + "                has_discovered_sub = True\n"
-                + "if not has_discovered_sub: sys.exit('MISSING_DISCOVERED_CHANNEL_ID_SUBSCRIBE')\n"
-                + "for f, t in load_pkg('Scripts/smoke/mcap/phase34_attachment_mcap.py'):\n"
+                + "        if isinstance(n, ast.AsyncFunctionDef) and n.name == 'run': run_funcs.append(n)\n"
+                + "if len(run_funcs) != 1: sys.exit('EXPECTED_ONE_RUN_FUNC:' + str(len(run_funcs)))\n"
+                + "run_fn = run_funcs[0]\n"
+                + "chan_vars, assigned_vars, mutated_attrs = set(), {}, set()\n"
+                + "for n in ast.walk(run_fn):\n"
+                + "    if isinstance(n, ast.Assign):\n"
+                + "        is_wait = isinstance(n.value, ast.Await) and isinstance(n.value.value, ast.Call) and isinstance(n.value.value.func, ast.Name) and n.value.value.func.id == 'wait_for_channel'\n"
+                + "        for tgt in n.targets:\n"
+                + "            if isinstance(tgt, ast.Name):\n"
+                + "                assigned_vars[tgt.id] = assigned_vars.get(tgt.id, 0) + 1\n"
+                + "                if is_wait: chan_vars.add(tgt.id)\n"
+                + "            elif isinstance(tgt, ast.Attribute) and isinstance(tgt.value, ast.Name) and tgt.attr == 'channel_id':\n"
+                + "                mutated_attrs.add(tgt.value.id)\n"
+                + "    elif isinstance(n, ast.AnnAssign) and n.value is not None:\n"
+                + "        is_wait = isinstance(n.value, ast.Await) and isinstance(n.value.value, ast.Call) and isinstance(n.value.value.func, ast.Name) and n.value.value.func.id == 'wait_for_channel'\n"
+                + "        if isinstance(n.target, ast.Name):\n"
+                + "            assigned_vars[n.target.id] = assigned_vars.get(n.target.id, 0) + 1\n"
+                + "            if is_wait: chan_vars.add(n.target.id)\n"
+                + "        elif isinstance(n.target, ast.Attribute) and isinstance(n.target.value, ast.Name) and n.target.attr == 'channel_id':\n"
+                + "            mutated_attrs.add(n.target.value.id)\n"
+                + "    elif isinstance(n, ast.AugAssign) and isinstance(n.target, ast.Attribute) and isinstance(n.target.value, ast.Name) and n.target.attr == 'channel_id':\n"
+                + "        mutated_attrs.add(n.target.value.id)\n"
+                + "chan_vars = {v for v in chan_vars if assigned_vars.get(v, 0) == 1 and v not in mutated_attrs}\n"
+                + "if not chan_vars: sys.exit('MISSING_WAIT_FOR_CHANNEL_BINDING')\n"
+                + "sub_calls = [n for n in ast.walk(run_fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'build_subscribe_payload']\n"
+                + "if not sub_calls: sys.exit('MISSING_SUBSCRIBE_CALL')\n"
+                + "for call in sub_calls:\n"
+                + "    arg0 = call.args[0] if call.args else next((kw.value for kw in call.keywords if kw.arg == 'channel_id'), None)\n"
+                + "    if not (isinstance(arg0, ast.Attribute) and isinstance(arg0.value, ast.Name) and arg0.value.id in chan_vars and arg0.attr == 'channel_id'):\n"
+                + "        sys.exit('NON_DISCOVERED_CHANNEL_ID_SUBSCRIBE')\n"
+                + "if not any(isinstance(n, ast.Await) and isinstance(n.value, ast.Call) and isinstance(n.value.func, ast.Name) and n.value.func.id == 'drain_for_seconds' for n in ast.walk(run_fn)):\n"
+                + "    sys.exit('MISSING_BOUNDED_DRAIN_CALL')\n"
+                + "if 'websockets' not in sys.modules:\n"
+                + "    ws_stub = types.ModuleType('websockets'); ws_stub.WebSocketClientProtocol = object; sys.modules['websockets'] = ws_stub\n"
+                + "tf_path = repo / 'Scripts/smoke/websocket/tf_websocket_smoke.py'\n"
+                + "spec = importlib.util.spec_from_file_location('_r4_tf_smoke', str(tf_path))\n"
+                + "tf_mod = importlib.util.module_from_spec(spec); sys.modules['_r4_tf_smoke'] = tf_mod; spec.loader.exec_module(tf_mod)\n"
+                + "class _FakeWs:\n"
+                + "    def __init__(self, frames): self._frames = list(frames)\n"
+                + "    async def recv(self):\n"
+                + "        if not self._frames: await asyncio.sleep(5.0)\n"
+                + "        return self._frames.pop(0)\n"
+                + "async def _verify_tf_behavior():\n"
+                + "    for expected_id, enc in ((42, 'protobuf'), (9001, 'json')):\n"
+                + "        ws = _FakeWs([json.dumps({'op': 'advertise', 'channels': [{'id': 1, 'topic': '/other', 'encoding': 'json'}]}), json.dumps({'op': 'advertise', 'channels': [{'id': expected_id, 'topic': '/tf', 'encoding': enc}]})])\n"
+                + "        info = await tf_mod.wait_for_channel(ws, '/tf', 1.0)\n"
+                + "        if getattr(info, 'channel_id', None) != expected_id: sys.exit('WAIT_FOR_CHANNEL_NOT_DYNAMIC')\n"
+                + "        payload = json.loads(tf_mod.build_subscribe_payload(info.channel_id, 77))\n"
+                + "        subs = payload.get('subscriptions', [])\n"
+                + "        if payload.get('op') != 'subscribe' or len(subs) != 1 or subs[0].get('channelId') != expected_id or subs[0].get('id') != 77:\n"
+                + "            sys.exit('SUBSCRIBE_PAYLOAD_MISMATCH')\n"
+                + "asyncio.run(_verify_tf_behavior())\n"
+                + "mcap_mods = load_pkg('Scripts/smoke/mcap/phase34_attachment_mcap.py')\n"
+                + "if len(mcap_mods) < 2: sys.exit('MISSING_MCAP_PKG_SECTIONS:' + str(len(mcap_mods)))\n"
+                + "for f, t in mcap_mods:\n"
                 + "    hit = find_forbidden_ident(t, {'MESSAGE_RECORD_OFFSET_IN_CHUNK', 'NONZERO_CRC_SENTINEL', 'SUMMARY_OFFSET_ENTRY_COUNT'})\n"
                 + "    if hit: sys.exit('FORBIDDEN_MCAP_CONST:' + hit)\n"
                 + "jazzy_mods = load_pkg('Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py')\n"
