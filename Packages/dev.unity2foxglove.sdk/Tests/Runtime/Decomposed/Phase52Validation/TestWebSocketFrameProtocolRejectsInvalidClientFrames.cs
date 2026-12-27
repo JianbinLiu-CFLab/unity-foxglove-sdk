@@ -160,11 +160,7 @@ namespace Unity.FoxgloveSDK.Tests
                 redactToken: true);
             Check(redacted.Contains("ws%3A%2F%2F127.0.0.1%3A8765%3Ftoken%3DREDACTED"),
                 "52A-5d: displayed web URL maps wildcard bind host to loopback and redacts token");
-
-            var secureDocs = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/15_Secure_WSS.md");
-            Check(secureDocs.Contains("official Foxglove SDK")
-                  && secureDocs.Contains("WSS is not required for hosted Foxglove Web on local loopback"),
-                "52A-5e: WSS docs explain official SDK plain loopback Web behavior");
+            // 52A-5e migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
 
         private static void TestRemoteFileDesktopUrlMatchesFoxgloveShareableLinks()
@@ -239,21 +235,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void TestManagerSourceClosesBackendSelectionPath()
         {
-            var certGeneratorSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
-
-            Check(!certGeneratorSource.Contains("certutil")
-                  && !certGeneratorSource.Contains("security add-trusted-cert")
-                  && !certGeneratorSource.Contains("update-ca-certificates"),
-                "52C-1l: certificate generator does not silently import OS trust");
-            Check(!certGeneratorSource.Contains("winget", StringComparison.OrdinalIgnoreCase)
-                  && !certGeneratorSource.Contains("choco", StringComparison.OrdinalIgnoreCase)
-                  && !certGeneratorSource.Contains("brew install", StringComparison.OrdinalIgnoreCase)
-                  && !certGeneratorSource.Contains("apt install", StringComparison.OrdinalIgnoreCase),
-                "52C-1l2: certificate generator does not silently install OpenSSL");
-            Check(!certGeneratorSource.Contains("new CertificateRequest"),
-                "52C-1m1: built-in certificate backend does not depend on CertificateRequest");
-            Check(!certGeneratorSource.Contains("Array.Empty<string>(),\n                ToArray(context.IpAddresses)"),
-                "52C-1m1b: built-in certificate backend writes 127.0.0.1 as an IP SAN, not a URI SAN");
+            // 52C-1l, 52C-1l2, 52C-1m1, and 52C-1m1b migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
     }
 }

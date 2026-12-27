@@ -119,20 +119,6 @@ namespace Unity.FoxgloveSDK.Tests.Manager
 
         [Fact]
         public void ManagerDrainUsesStampedEpochAndAvoidsPerEventLivenessClosures()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
-            var serverSource = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs")
-                + TestSources.Text(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.RuntimeForwarders.cs");
-
-            Assert.DoesNotContain("InvokeIfLive", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("System.Func<bool>", source, StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "_runtime.Session.OnClientMessageWithEncoding += _clientMessageForwarder",
-                serverSource,
-                StringComparison.Ordinal);
-        }
+            => new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
     }
 }

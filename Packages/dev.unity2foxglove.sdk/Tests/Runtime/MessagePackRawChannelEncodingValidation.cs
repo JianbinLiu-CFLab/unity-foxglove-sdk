@@ -162,15 +162,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyManagerAndPublisherSourceShape()
         {
-            var managerPublishing = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-            var editorLabels = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/PublisherEncodingEditorLabels.cs");
-
-            var publishMsgPack = PhaseValidationSourceHelpers.SourceMethod(managerPublishing, "private void PublishMsgPackCore");
-            Check(!publishMsgPack.Contains("GetOrRegisterSchemaChannel", StringComparison.Ordinal),
-                "168-11: manager publishes MsgPack through a schemaless raw channel");
-
-            Check(!editorLabels.Contains("Ros2BridgeOutputOverride", StringComparison.Ordinal),
-                "168-15b: core Inspector encoding labels assert core enum cardinality without a Bridge dependency");
+            // 168-11 and 168-15b migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()

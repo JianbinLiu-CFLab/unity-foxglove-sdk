@@ -45,41 +45,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         [Fact]
         public void PointCloud2BuilderUsesOwnedArrayWithoutPooledFrameData()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
-
-            Assert.DoesNotContain("stream.ToArray()", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("ArrayPool<byte>.Shared.Rent", source, StringComparison.Ordinal);
-        }
+            => Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests.EnforcePointCloud2OwnedArrayContract();
 
         [Fact]
         public void ProtobufCompositeDecodersParseNestedPayloadOnlyOnce()
         {
             var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunProtobufWire.cs");
 
-            Assert.DoesNotContain("TryReadOptionalFloat(payload", source, StringComparison.Ordinal);
             Assert.Equal(4, CountOccurrences(source, "TryReadCompositeFields(payload"));
+            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
         }
 
         [Fact]
         public void PointCloud2BuilderWritesPackedBytesWithoutStreamWriters()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PackedPointCloudDataBuilder.cs");
-
-            Assert.DoesNotContain("new MemoryStream", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("new BinaryWriter", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("BitConverter.TryWriteBytes", source, StringComparison.Ordinal);
-        }
+            => Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests.EnforcePointCloud2OwnedArrayContract();
 
         [Fact]
         public void PackedPointCloudWorkerPoolsDeskewScratchAndFinalFrameData()
-        {
-            var worker = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs");
-            var compensator = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudMotionCompensator.cs");
-
-            Assert.DoesNotContain("Dictionary<uint, Matrix4x4>", compensator, StringComparison.Ordinal);
-            Assert.DoesNotContain("ArrayPool<byte>.Shared.Rent", worker, StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
 
         [Fact]
         public void PackedPointCloudEventDispatchContinuesAfterASubscriberThrows()
@@ -193,32 +176,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         [Fact]
         public void PointCloud2DeskewRateGateUsesSeparateDiagnosticCounter()
-        {
-            var motionPublisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.MotionCompensation.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-
-            Assert.DoesNotContain("_diagnostics.RecordDrop(_logPerformanceDiagnostics);\n                return false;", motionPublisher, StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
 
         [Fact]
         public void NativeDracoRateGateUsesSeparateDiagnosticCounter()
-        {
-            var dracoPublisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-
-            Assert.DoesNotContain("_diagnostics.RecordDrop(_logPerformanceDiagnostics);\n                return false;", dracoPublisher, StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
 
         [Fact]
         public void SpikeDracoSidecarIsObsoleteAndNotUsedByProductionPublishers()
-        {
-            var publishers = string.Concat(
-                Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs"),
-                Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs"),
-                Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/PointCloudWorkerEncoders.cs"));
-
-            Assert.DoesNotContain("DracoPointCloudEncoderSidecar", publishers, StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
 
         [Fact]
         public void NativeDracoRateGateThrottlesTenHzInputAndResetsOnBackwardClockJump()
