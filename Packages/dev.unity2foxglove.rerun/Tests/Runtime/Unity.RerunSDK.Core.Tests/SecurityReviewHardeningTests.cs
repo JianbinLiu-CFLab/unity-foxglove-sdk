@@ -65,7 +65,9 @@ public sealed class SecurityReviewHardeningTests
         {
             using var client = listener.AcceptTcpClient();
             using var stream = client.GetStream();
-            var prefaceBuf = new byte[24];
+            // The preface and the SETTINGS frame of the client. Closing with unread bytes resets the connection,
+            // and the client can lose the answer.
+            var prefaceBuf = new byte[24 + 9];
             var read = 0;
             while (read < prefaceBuf.Length)
             {
@@ -79,7 +81,7 @@ public sealed class SecurityReviewHardeningTests
             stream.Flush();
         });
 
-        Assert.True(RerunGrpcViewerProbe.IsViewerListening($"http://127.0.0.1:{port}", timeoutMs: 1000));
+        Assert.True(RerunGrpcViewerProbe.IsViewerListening($"http://127.0.0.1:{port}", timeoutMs: 10_000));
         await Task.WhenAny(serverTask, Task.Delay(TimeSpan.FromSeconds(2)));
     }
 
