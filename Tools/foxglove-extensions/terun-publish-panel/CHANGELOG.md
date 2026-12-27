@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-- The panel is now called Terun Publish and needs `dev.unity2foxglove.sdk` 1.10 or later.
+- The panel is now called Terun Publish and needs `dev.unity2foxglove.sdk` 1.9.9 or later.
   Remove the old extension `foxrun-publish-panel`.
 
 ## 0.1.0
