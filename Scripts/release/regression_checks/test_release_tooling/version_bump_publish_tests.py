@@ -391,6 +391,29 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Local tag 'v1.9.8' points to"):
                     publisher.run()
 
+    def test_publish_selects_latest_check_run_by_id_and_rejects_bad_repo(self) -> None:
+        """Check-run selection uses the highest check-run id even when API returns older failures later."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bad_pub = self.bump_module.ReleasePublisher(root, "1.9.8", "foxglove", dry_run=True, repo="../evil/repo")
+            with self.assertRaisesRegex(ValueError, "Invalid GitHub repository slug"):
+                bad_pub._resolve_repo()
+
+            checks_json = json.dumps(
+                {
+                    "check_runs": [
+                        {"id": 200, "name": "test", "status": "completed", "conclusion": "success"},
+                        {"id": 100, "name": "test", "status": "completed", "conclusion": "failure"},
+                        {"id": 201, "name": "check", "status": "completed", "conclusion": "success"},
+                        {"id": 202, "name": "analyzer-freshness", "status": "completed", "conclusion": "success"},
+                        {"id": 203, "name": "unity-required", "status": "completed", "conclusion": "success"},
+                    ]
+                }
+            )
+            pub = self.bump_module.ReleasePublisher(root, "1.9.8", "foxglove", dry_run=True, repo="owner/repo")
+            with mock.patch.object(subprocess, "run", return_value=self._completed(checks_json)):
+                pub._verify_required_ci_checks("owner/repo", "f" * 40)
+
 
 VersionBumpSingleEntryTests.__module__ = "Scripts.release.regression_checks.test_release_tooling"
 

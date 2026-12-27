@@ -142,7 +142,8 @@ class ReleasePublisher:
         if not text.strip():
             raise ValueError(f"Release notes file is empty: {notes_path.relative_to(self.root).as_posix()}")
         for marker in RELEASE_NOTE_PLACEHOLDERS:
-            if marker in text:
+            pattern = rf"\b{re.escape(marker)}\b" if marker.isalpha() else re.escape(marker)
+            if re.search(pattern, text):
                 raise ValueError(
                     f"Release notes still contain placeholder text '{marker}' in "
                     f"{notes_path.relative_to(self.root).as_posix()}."
@@ -150,27 +151,39 @@ class ReleasePublisher:
         return notes_path
 
     def _resolve_repo(self) -> str:
-        """Return OWNER/REPO from explicit argument or gh CLI."""
-        if self.repo:
-            return self.repo
-        return self._run_cmd(["gh", "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"]).stdout.strip()
+        """Return validated OWNER/REPO from explicit argument or gh CLI."""
+        repo = (
+            self.repo
+            if self.repo is not None
+            else self._run_cmd(["gh", "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"]).stdout.strip()
+        )
+        if not REPO_SLUG_RE.match(repo):
+            raise ValueError(f"Invalid GitHub repository slug '{repo}'. Expected OWNER/REPO.")
+        return repo
 
     def _verify_required_ci_checks(self, repo: str, head_sha: str) -> None:
-        """Ensure all required GitHub check runs completed successfully on HEAD."""
+        """Ensure the latest run of each required GitHub check completed successfully on HEAD."""
         raw = self._run_cmd(["gh", "api", f"repos/{repo}/commits/{head_sha}/check-runs?per_page=100"]).stdout
         payload = json.loads(raw)
-        latest: dict[str, dict[str, object]] = {}
-        for run in payload.get("check_runs", []):
+        latest: dict[str, tuple[int, dict[str, object]]] = {}
+        for index, run in enumerate(payload.get("check_runs", [])):
             name = run.get("name")
-            if isinstance(name, str):
-                latest[name] = run
+            if not isinstance(name, str):
+                continue
+            raw_id = run.get("id")
+            rank = raw_id if isinstance(raw_id, int) else index
+            existing = latest.get(name)
+            if existing is None or rank >= existing[0]:
+                latest[name] = (rank, run)
 
         failures = []
         for required in REQUIRED_RELEASE_CHECKS:
-            run = latest.get(required)
-            if run is None:
+            entry = latest.get(required)
+            if entry is None:
                 failures.append(f"{required}=missing")
-            elif run.get("status") != "completed" or run.get("conclusion") != "success":
+                continue
+            run = entry[1]
+            if run.get("status") != "completed" or run.get("conclusion") != "success":
                 failures.append(f"{required}={run.get('status')}/{run.get('conclusion')}")
         if failures:
             raise ValueError(

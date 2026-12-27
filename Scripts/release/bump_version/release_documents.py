@@ -205,6 +205,7 @@ class ReleaseDocumentUpdatesMixin:
                 "```text\n"
                 f"{SDK_GIT_URL_BASE}#v{self.version}\n"
                 "```\n\n"
+                "## Changes\n\n"
                 f"{promoted}\n\n"
                 "## Verification\n\n"
                 "```bash\n"
