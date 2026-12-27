@@ -4,15 +4,10 @@
 #
 # Purpose: Synchronize Unity2Foxglove package version references.
 # Usage: python Scripts/release/bump_version.py 1.3.0 --date 2026-05-12
-# Inputs: Target semantic version, optional --date, optional --dry-run.
-# Outputs: Updates package metadata, changelog, README, and release-note stubs unless --dry-run.
+# Inputs: Target semantic version, optional --date, optional --dry-run, --verify, --publish.
+# Outputs: Updates package metadata, changelog, README, install URLs, samples, release notes, or publishes a merged release.
 
-"""Synchronize Unity2Foxglove package version references.
-
-This script updates the package version, the runtime package-metadata
-validation assertion, README badges/notes, and release document stubs.
-It intentionally does not create git commits, tags, or GitHub releases.
-"""
+"""Synchronize Unity2Foxglove package version references and publish merged releases."""
 
 from __future__ import annotations
 
@@ -21,6 +16,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -31,12 +27,36 @@ from pathlib import Path as _Phase192Path
 _PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "bump_version.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
+
 # Semantic version grammar accepted by the release helper. Numbers have no leading zeros.
 VERSION_RE = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}\Z")
 SDK_DEPENDENT_PACKAGE_MANIFESTS = (
     "Packages/dev.unity2foxglove.ros2forunity/package.json",
     "Packages/dev.unity2foxglove.ros2bridge/package.json",
     "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
+)
+SDK_GIT_URL_BASE = (
+    "https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git"
+    "?path=/Packages/dev.unity2foxglove.sdk"
+)
+SDK_INSTALL_URL_DOC_PATHS = (
+    "README.md",
+    "Packages/dev.unity2foxglove.sdk/Documentation~/en/02_Installation_and_Quick_Start.md",
+    "Packages/dev.unity2foxglove.sdk/Documentation~/zh/02_安装与快速上手.md",
+    "Packages/dev.unity2foxglove.sdk/Documentation~/deu/02_Installation_und_Schnellstart.md",
+)
+IMPORTED_SDK_SAMPLE_ROOT = "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK"
+REQUIRED_RELEASE_CHECKS = (
+    "check",
+    "test",
+    "analyzer-freshness",
+    "unity-required",
+)
+RELEASE_NOTE_PLACEHOLDERS = (
+    "Replace this summary",
+    "Version prepared for the next",
+    "TODO",
+    "TBD",
 )
 
 # Process exit code for a successful synchronization or dry run.
@@ -86,8 +106,6 @@ class PlannedChange:
 
     path: Path
     action: str
-
-
 
 
 __all__ = [name for name in globals() if not name.startswith("__")]

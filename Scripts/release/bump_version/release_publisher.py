@@ -1,0 +1,264 @@
+# Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+# SPDX-License-Identifier: Apache-2.0
+
+"""Local release verification and post-merge tag / GitHub Release publishing."""
+
+from __future__ import annotations
+
+from .rerun_version_bump import *
+
+_PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "bump_version.py"
+__file__ = str(_PHASE192_FACADE_FILE)
+del _PHASE192_FACADE_FILE
+
+
+def run_release_verification(root: Path, package: str) -> int:
+    """Run fast local release validation checks for the selected package."""
+    if package == "rerun":
+        commands = (
+            [sys.executable, "-B", "Scripts/package/validate_rerun_package.py"],
+            [sys.executable, "-B", "-m", "unittest", "Scripts.release.regression_checks.test_bump_rerun_version"],
+        )
+    else:
+        commands = (
+            [sys.executable, "-B", "Scripts/package/validate_unity_package.py"],
+            [sys.executable, "-B", "Scripts/package/validate_phase186_package_matrix.py"],
+            [
+                sys.executable,
+                "-B",
+                "-m",
+                "unittest",
+                "Scripts.release.regression_checks.test_release_tooling.VersionBumpTests",
+                "Scripts.release.regression_checks.test_release_tooling.VersionBumpContractTests",
+                "Scripts.release.regression_checks.test_release_tooling.VersionBumpSingleEntryTests",
+                "Scripts.release.regression_checks.test_bump_rerun_version",
+            ],
+        )
+
+    for command in commands:
+        print(f"[verify] running: {' '.join(command)}")
+        result = subprocess.run(command, cwd=str(root), check=False)
+        if result.returncode != 0:
+            raise ValueError(f"Release verification failed (exit {result.returncode}): {' '.join(command)}")
+    print("[verify] all local release checks passed.")
+    return EXIT_SUCCESS
+
+
+class ReleasePublisher:
+    """Validates a merged main commit, pushes the release tag, and publishes the GitHub Release."""
+
+    def __init__(
+        self,
+        root: Path,
+        version: str,
+        package: str,
+        dry_run: bool,
+        repo: str | None = None,
+    ) -> None:
+        """Store publish target metadata."""
+        self.root = root
+        self.version = version
+        self.package = package
+        self.dry_run = dry_run
+        self.repo = repo
+
+    def _run_cmd(self, command: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
+        """Execute a subprocess command in the repository root."""
+        result = subprocess.run(
+            command,
+            cwd=str(self.root),
+            check=False,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        if check and result.returncode != 0:
+            detail = (result.stderr or result.stdout).strip()
+            raise ValueError(f"Command failed ({' '.join(command)}): {detail}")
+        return result
+
+    def _tag_and_title(self) -> tuple[str, str]:
+        """Return the Git tag name and GitHub Release title for the selected package."""
+        if self.package == "rerun":
+            return f"rerun-v{self.version}", f"Unity2Rerun v{self.version}"
+        return f"v{self.version}", f"Unity2Foxglove v{self.version}"
+
+    def _verify_clean_synced_main(self) -> str:
+        """Verify checkout is clean on main and equals origin/main, returning HEAD SHA."""
+        branch = self._run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"]).stdout.strip()
+        if branch != "main":
+            raise ValueError(f"Publishing requires branch 'main', currently on '{branch}'.")
+        dirty = self._run_cmd(["git", "status", "--porcelain", "--untracked-files=no"]).stdout.strip()
+        if dirty:
+            raise ValueError("Working tree has uncommitted tracked changes; commit or clean before publishing.")
+        self._run_cmd(["git", "fetch", "origin", "main", "--tags"])
+        head_sha = self._run_cmd(["git", "rev-parse", "HEAD"]).stdout.strip()
+        origin_sha = self._run_cmd(["git", "rev-parse", "origin/main"]).stdout.strip()
+        if head_sha != origin_sha:
+            raise ValueError(
+                f"Local main ({head_sha[:9]}) does not match origin/main ({origin_sha[:9]}). Fast-forward first."
+            )
+        return head_sha
+
+    def _verify_package_manifest_version(self) -> None:
+        """Verify the target package manifest carries the exact release version."""
+        manifest = (
+            self.root / RERUN_PACKAGE / "package.json"
+            if self.package == "rerun"
+            else self.root / "Packages/dev.unity2foxglove.sdk/package.json"
+        )
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        actual = data.get("version")
+        if actual != self.version:
+            raise ValueError(
+                f"{manifest.relative_to(self.root).as_posix()} version is '{actual}', expected '{self.version}'."
+            )
+
+    def _resolve_release_notes(self) -> Path:
+        """Validate and return the markdown file path containing final release notes."""
+        if self.package == "rerun":
+            changelog = self.root / RERUN_PACKAGE / "CHANGELOG.md"
+            text = changelog.read_text(encoding="utf-8")
+            match = re.search(
+                rf"(?ms)^## {re.escape(self.version)} - [^\n]*\r?\n(?P<body>.*?)(?=^## \d+\.\d+\.\d+ - |\Z)",
+                text,
+            )
+            if match is None or not match.group("body").strip():
+                raise ValueError(f"Missing released changelog section for {self.version} in {changelog.name}.")
+            notes_path = self.root / "build" / "tmp" / f"RELEASE_NOTES_rerun_v{self.version}.md"
+            if not self.dry_run:
+                notes_path.parent.mkdir(parents=True, exist_ok=True)
+                notes_path.write_text(
+                    f"# Unity2Rerun v{self.version}\n\n{match.group('body').strip()}\n",
+                    encoding="utf-8",
+                    newline="\n",
+                )
+            return notes_path
+
+        notes_path = self.root / "docs/releases" / f"RELEASE_NOTES_v{self.version}.md"
+        if not notes_path.is_file():
+            raise ValueError(f"Missing release notes file: {notes_path.relative_to(self.root).as_posix()}")
+        text = notes_path.read_text(encoding="utf-8")
+        if not text.strip():
+            raise ValueError(f"Release notes file is empty: {notes_path.relative_to(self.root).as_posix()}")
+        for marker in RELEASE_NOTE_PLACEHOLDERS:
+            if marker in text:
+                raise ValueError(
+                    f"Release notes still contain placeholder text '{marker}' in "
+                    f"{notes_path.relative_to(self.root).as_posix()}."
+                )
+        return notes_path
+
+    def _resolve_repo(self) -> str:
+        """Return OWNER/REPO from explicit argument or gh CLI."""
+        if self.repo:
+            return self.repo
+        return self._run_cmd(["gh", "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner"]).stdout.strip()
+
+    def _verify_required_ci_checks(self, repo: str, head_sha: str) -> None:
+        """Ensure all required GitHub check runs completed successfully on HEAD."""
+        raw = self._run_cmd(["gh", "api", f"repos/{repo}/commits/{head_sha}/check-runs?per_page=100"]).stdout
+        payload = json.loads(raw)
+        latest: dict[str, dict[str, object]] = {}
+        for run in payload.get("check_runs", []):
+            name = run.get("name")
+            if isinstance(name, str):
+                latest[name] = run
+
+        failures = []
+        for required in REQUIRED_RELEASE_CHECKS:
+            run = latest.get(required)
+            if run is None:
+                failures.append(f"{required}=missing")
+            elif run.get("status") != "completed" or run.get("conclusion") != "success":
+                failures.append(f"{required}={run.get('status')}/{run.get('conclusion')}")
+        if failures:
+            raise ValueError(
+                f"Required CI check(s) not green on {head_sha[:9]}: " + ", ".join(failures)
+            )
+
+    def _inspect_tag_state(self, tag: str, head_sha: str) -> tuple[bool, bool]:
+        """Verify existing local/remote tags match HEAD and return (has_local, has_remote)."""
+        local_probe = self._run_cmd(["git", "rev-parse", "-q", "--verify", f"refs/tags/{tag}^{{commit}}"], check=False)
+        has_local = local_probe.returncode == 0
+        if has_local:
+            local_sha = local_probe.stdout.strip()
+            if local_sha != head_sha:
+                raise ValueError(f"Local tag '{tag}' points to {local_sha[:9]}, expected {head_sha[:9]}.")
+
+        remote_probe = self._run_cmd(
+            ["git", "ls-remote", "--tags", "origin", f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}"]
+        )
+        remote_lines = [line.split("\t") for line in remote_probe.stdout.splitlines() if "\t" in line]
+        has_remote = bool(remote_lines)
+        if has_remote:
+            peeled = [sha for sha, ref in remote_lines if ref == f"refs/tags/{tag}^{{}}"]
+            remote_sha = peeled[0] if peeled else remote_lines[0][0]
+            if remote_sha != head_sha:
+                raise ValueError(f"Remote tag '{tag}' points to {remote_sha[:9]}, expected {head_sha[:9]}.")
+        return has_local, has_remote
+
+    def run(self) -> int:
+        """Run preflight checks and create/update the release tag and GitHub Release."""
+        head_sha = self._verify_clean_synced_main()
+        self._verify_package_manifest_version()
+        notes_path = self._resolve_release_notes()
+        repo = self._resolve_repo()
+        self._verify_required_ci_checks(repo, head_sha)
+        tag, title = self._tag_and_title()
+        has_local, has_remote = self._inspect_tag_state(tag, head_sha)
+        release_exists = self._run_cmd(["gh", "release", "view", tag, "--repo", repo], check=False).returncode == 0
+
+        if self.dry_run:
+            print(f"[DRY-RUN] publish preflight passed on main ({head_sha[:9]}) for {repo}:")
+            if not has_local:
+                print(f"  - git tag -a {tag} -m \"{title}\" {head_sha}")
+            if not has_remote:
+                print(f"  - git push origin refs/tags/{tag}")
+            action = "edit" if release_exists else "create"
+            print(f"  - gh release {action} {tag} --repo {repo} --title \"{title}\" --notes-file {notes_path}")
+            return EXIT_SUCCESS
+
+        if not has_local:
+            self._run_cmd(["git", "tag", "-a", tag, "-m", title, head_sha])
+        if not has_remote:
+            self._run_cmd(["git", "push", "origin", f"refs/tags/{tag}"])
+
+        if release_exists:
+            result = self._run_cmd(
+                [
+                    "gh",
+                    "release",
+                    "edit",
+                    tag,
+                    "--repo",
+                    repo,
+                    "--title",
+                    title,
+                    "--notes-file",
+                    str(notes_path),
+                ]
+            )
+            print(f"[publish] updated GitHub release {tag}: {result.stdout.strip() or f'https://github.com/{repo}/releases/tag/{tag}'}")
+        else:
+            cmd = [
+                "gh",
+                "release",
+                "create",
+                tag,
+                "--repo",
+                repo,
+                "--title",
+                title,
+                "--notes-file",
+                str(notes_path),
+                "--verify-tag",
+            ]
+            if self.package == "rerun":
+                cmd.append("--latest=false")
+            result = self._run_cmd(cmd)
+            print(f"[publish] created GitHub release {tag}: {result.stdout.strip()}")
+        return EXIT_SUCCESS
+
+
+__all__ = [name for name in globals() if not name.startswith("__")]
