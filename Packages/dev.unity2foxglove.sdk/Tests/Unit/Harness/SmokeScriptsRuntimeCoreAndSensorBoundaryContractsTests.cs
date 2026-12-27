@@ -376,27 +376,144 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
+        /// <summary>
+        /// Verifies that the Python smoke AST contract scans Decomposed sections via sections.manifest,
+        /// catches attribute/alias references to forbidden constants, enforces dynamic channel_id subscription,
+        /// and kills hung subprocesses before reading stdout/stderr synchronously.
+        /// </summary>
+        [Fact]
+        public void Phase13427And13430PythonDecomposedAndIdentifierContractsCatchMutations()
+        {
+            var tempRepo = Path.Combine(Path.GetTempPath(), "r4src_py_guard_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                R4SrcCreateCleanSyntheticPythonRepo(tempRepo);
+                R4SrcAssertPythonSmokeContractsFromRoot(tempRepo);
+
+                var jazzySafety = Path.Combine(
+                    tempRepo, "Scripts", "ros2forunity", "windows", "jazzy",
+                    "Decomposed", "phase138b_r2fu_jazzy_windows_build", "safety_and_environment.py");
+                File.WriteAllText(jazzySafety, "def clean(cleaned, merged_path):\n    cleaned['Path'] = merged_path\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+
+                File.WriteAllText(jazzySafety, "def clean(cleaned, merged_path):\n    cleaned['PATH'] = merged_path\n");
+                var extraShard = Path.Combine(Path.GetDirectoryName(jazzySafety), "unlisted.py");
+                File.WriteAllText(extraShard, "x = 1\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                File.Delete(extraShard);
+
+                var tfSmoke = Path.Combine(tempRepo, "Scripts", "smoke", "websocket", "tf_websocket_smoke.py");
+                File.WriteAllText(tfSmoke,
+                    "async def run(ws, args, channel):\n"
+                    + "    args.TF_CHANNEL_ID = 1\n"
+                    + "    await ws.send(build_subscribe_payload(args.TF_CHANNEL_ID, args.subscription_id))\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+
+                File.WriteAllText(tfSmoke,
+                    "from constants import value as TF_CHANNEL_ID\n"
+                    + "async def run(ws, args, channel):\n"
+                    + "    await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+
+                File.WriteAllText(tfSmoke,
+                    "async def run(ws, args, channel):\n"
+                    + "    await ws.send(build_subscribe_payload(1, args.subscription_id))\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+
+                var sw = Stopwatch.StartNew();
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R4SrcRunPythonScript("import time; time.sleep(10)\n", tempRepo, timeoutMs: 400));
+                sw.Stop();
+                Assert.True(sw.ElapsedMilliseconds < 5000, "Hung Python probe must terminate promptly on timeout.");
+            }
+            finally
+            {
+                if (Directory.Exists(tempRepo))
+                    Directory.Delete(tempRepo, recursive: true);
+            }
+        }
+
+        private static void R4SrcCreateCleanSyntheticPythonRepo(string repoRoot)
+        {
+            void WriteRel(string rel, string content)
+            {
+                var full = Path.Combine(repoRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(full));
+                File.WriteAllText(full, content);
+            }
+
+            WriteRel("Scripts/smoke/websocket/tf_websocket_smoke.py",
+                "async def run(ws, args, channel):\n    await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))\n");
+            WriteRel("Scripts/smoke/mcap/phase34_attachment_mcap.py", "def ok():\n    return True\n");
+            WriteRel("Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py", "def main():\n    return 0\n");
+            WriteRel("Scripts/ros2forunity/windows/jazzy/Decomposed/phase138b_r2fu_jazzy_windows_build/sections.manifest",
+                "safety_and_environment.py\nbuild_pipeline.py\nevidence.py\n");
+            WriteRel("Scripts/ros2forunity/windows/jazzy/Decomposed/phase138b_r2fu_jazzy_windows_build/safety_and_environment.py",
+                "def clean(cleaned, merged_path):\n    cleaned['PATH'] = merged_path\n");
+            WriteRel("Scripts/ros2forunity/windows/jazzy/Decomposed/phase138b_r2fu_jazzy_windows_build/build_pipeline.py",
+                "def build():\n    return True\n");
+            WriteRel("Scripts/ros2forunity/windows/jazzy/Decomposed/phase138b_r2fu_jazzy_windows_build/evidence.py",
+                "def write_evidence():\n    return True\n");
+            WriteRel("Scripts/smoke/ros2/launch_phase128_rviz2.py", "def launch():\n    return 0\n");
+            WriteRel("Scripts/smoke/ros2/phase130_markerarray_acceptance.py", "def check():\n    return True\n");
+            WriteRel("Scripts/smoke/ros2/phase131_standard_visualization_acceptance.py", "def check():\n    return True\n");
+        }
+
         private static void R4SrcAssertPythonSmokeContracts()
+        {
+            R4SrcAssertPythonSmokeContractsFromRoot(RoslynNegativeContractAssert.LocateRepositoryRoot());
+        }
+
+        private static void R4SrcAssertPythonSmokeContractsFromRoot(string repoRoot)
         {
             const string script =
                 "import ast, pathlib, sys\n"
                 + "repo = pathlib.Path(sys.argv[1])\n"
                 + "def load_pkg(rel):\n"
                 + "    p = repo / rel\n"
+                + "    if not p.is_file(): sys.exit('MISSING_PY_FILE:' + rel)\n"
                 + "    files = [p]\n"
                 + "    pkg = p.parent / p.stem\n"
                 + "    if pkg.is_dir(): files.extend(sorted(pkg.rglob('*.py')))\n"
+                + "    dec = p.parent / 'Decomposed' / p.stem\n"
+                + "    if dec.is_dir():\n"
+                + "        mf = dec / 'sections.manifest'\n"
+                + "        if not mf.is_file(): sys.exit('MISSING_DECOMPOSED_MANIFEST:' + rel)\n"
+                + "        expected = [l.strip() for l in mf.read_text(encoding='utf-8').splitlines() if l.strip() and not l.strip().startswith('#')]\n"
+                + "        actual = sorted(x.relative_to(dec).as_posix() for x in dec.rglob('*.py'))\n"
+                + "        if not expected or len(expected) != len(set(expected)) or sorted(expected) != actual:\n"
+                + "            sys.exit('DECOMPOSED_MANIFEST_MISMATCH:' + rel)\n"
+                + "        for name in expected:\n"
+                + "            files.append(dec / name)\n"
                 + "    return [(f, ast.parse(f.read_text(encoding='utf-8'), filename=str(f))) for f in files]\n"
-                + "for f, t in load_pkg('Scripts/smoke/websocket/tf_websocket_smoke.py'):\n"
+                + "def find_forbidden_ident(tree, forbidden):\n"
+                + "    for n in ast.walk(tree):\n"
+                + "        if isinstance(n, ast.Name) and n.id in forbidden: return n.id\n"
+                + "        if isinstance(n, ast.Attribute) and n.attr in forbidden: return n.attr\n"
+                + "        if isinstance(n, ast.alias):\n"
+                + "            if n.name in forbidden: return n.name\n"
+                + "            if n.asname in forbidden: return n.asname\n"
+                + "        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and n.name in forbidden: return n.name\n"
+                + "        if isinstance(n, ast.arg) and n.arg in forbidden: return n.arg\n"
+                + "        if isinstance(n, ast.keyword) and n.arg in forbidden: return n.arg\n"
+                + "    return None\n"
+                + "tf_mods = load_pkg('Scripts/smoke/websocket/tf_websocket_smoke.py')\n"
+                + "has_discovered_sub = False\n"
+                + "for f, t in tf_mods:\n"
+                + "    hit = find_forbidden_ident(t, {'TF_CHANNEL_ID', 'DEFAULT_STARTUP_FRAMES_TO_DRAIN'})\n"
+                + "    if hit: sys.exit('FORBIDDEN_WS_CONST:' + hit)\n"
                 + "    for n in ast.walk(t):\n"
-                + "        if isinstance(n, ast.Name) and n.id in ('TF_CHANNEL_ID', 'DEFAULT_STARTUP_FRAMES_TO_DRAIN'):\n"
-                + "            sys.exit('FORBIDDEN_WS_CONST:' + n.id)\n"
+                + "        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'build_subscribe_payload' and n.args:\n"
+                + "            arg0 = n.args[0]\n"
+                + "            if isinstance(arg0, ast.Attribute) and arg0.attr == 'channel_id':\n"
+                + "                has_discovered_sub = True\n"
+                + "if not has_discovered_sub: sys.exit('MISSING_DISCOVERED_CHANNEL_ID_SUBSCRIBE')\n"
                 + "for f, t in load_pkg('Scripts/smoke/mcap/phase34_attachment_mcap.py'):\n"
-                + "    for n in ast.walk(t):\n"
-                + "        if isinstance(n, ast.Name) and n.id in ('MESSAGE_RECORD_OFFSET_IN_CHUNK', 'NONZERO_CRC_SENTINEL', 'SUMMARY_OFFSET_ENTRY_COUNT'):\n"
-                + "            sys.exit('FORBIDDEN_MCAP_CONST:' + n.id)\n"
-                + "for f, t in load_pkg('Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py'):\n"
-                + "    src_text = f.read_text(encoding='utf-8')\n"
+                + "    hit = find_forbidden_ident(t, {'MESSAGE_RECORD_OFFSET_IN_CHUNK', 'NONZERO_CRC_SENTINEL', 'SUMMARY_OFFSET_ENTRY_COUNT'})\n"
+                + "    if hit: sys.exit('FORBIDDEN_MCAP_CONST:' + hit)\n"
+                + "jazzy_mods = load_pkg('Scripts/ros2forunity/windows/jazzy/phase138b_r2fu_jazzy_windows_build.py')\n"
+                + "if len(jazzy_mods) < 4: sys.exit('MISSING_JAZZY_DECOMPOSED_SHARDS:' + str(len(jazzy_mods)))\n"
+                + "for f, t in jazzy_mods:\n"
                 + "    for n in ast.walk(t):\n"
                 + "        if isinstance(n, ast.Call):\n"
                 + "            for kw in n.keywords:\n"
@@ -421,8 +538,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "            if isinstance(n, ast.Compare) and isinstance(n.left, ast.Constant) and n.left.value == 'action: 3' and any(isinstance(op, ast.In) for op in n.ops):\n"
                 + "                sys.exit('FORBIDDEN_DELETEALL_ONLY_ACCEPT:' + rel)\n";
 
+            R4SrcRunPythonScript(script, repoRoot, timeoutMs: 30000);
+        }
+
+        private static void R4SrcRunPythonScript(string script, string repoRoot, int timeoutMs)
+        {
             string pythonExe = null;
-            foreach (var candidate in new[] { "python3", "python" })
+            foreach (var candidate in OperatingSystem.IsWindows() ? new[] { "python", "python3" } : new[] { "python3", "python" })
             {
                 try
                 {
@@ -437,7 +559,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     probe.ArgumentList.Add("--version");
                     using (var p = Process.Start(probe))
                     {
-                        if (p != null && p.WaitForExit(5000) && p.ExitCode == 0)
+                        if (p == null)
+                            continue;
+                        var probeOut = p.StandardOutput.ReadToEndAsync();
+                        var probeErr = p.StandardError.ReadToEndAsync();
+                        if (!p.WaitForExit(5000))
+                        {
+                            try { p.Kill(entireProcessTree: true); } catch { }
+                            continue;
+                        }
+                        _ = probeOut.GetAwaiter().GetResult();
+                        _ = probeErr.GetAwaiter().GetResult();
+                        if (p.ExitCode == 0)
                         {
                             pythonExe = candidate;
                             break;
@@ -462,14 +595,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             psi.ArgumentList.Add("-B");
             psi.ArgumentList.Add("-c");
             psi.ArgumentList.Add(script);
-            psi.ArgumentList.Add(RoslynNegativeContractAssert.LocateRepositoryRoot());
+            psi.ArgumentList.Add(repoRoot);
 
             using (var proc = Process.Start(psi))
             {
                 Assert.NotNull(proc);
-                var stdout = proc.StandardOutput.ReadToEnd();
-                var stderr = proc.StandardError.ReadToEnd();
-                Assert.True(proc.WaitForExit(30000), "Python AST smoke probe timed out.");
+                var stdoutTask = proc.StandardOutput.ReadToEndAsync();
+                var stderrTask = proc.StandardError.ReadToEndAsync();
+                if (!proc.WaitForExit(timeoutMs))
+                {
+                    try { proc.Kill(entireProcessTree: true); } catch { }
+                    Assert.Fail("Python AST smoke probe timed out after " + timeoutMs + " ms.");
+                }
+                var stdout = stdoutTask.GetAwaiter().GetResult();
+                var stderr = stderrTask.GetAwaiter().GetResult();
                 Assert.True(proc.ExitCode == 0, "Python smoke script violated AST guard: " + stderr + stdout);
             }
         }
