@@ -344,7 +344,7 @@
     },
     {
       "path": "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/Fixtures/pre_move_sdk_ros_inventory.json",
-      "sha256": "487852aa37b5463e0ab3359a8b57660621056079af60de19a94ab4c4fe868132",
+      "sha256": "5cee57f592d562a18c31475720e7df6ba2c108fdff0c1f58ff36ce2cfbcaa2b4",
       "classification": "original",
       "influence": "Original immutable Git-tree inventory of the pre-extraction SDK ROS ownership surface."
     },

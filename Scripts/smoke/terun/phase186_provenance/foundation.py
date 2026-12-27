@@ -240,14 +240,14 @@ _INVENTORY_SCOPE_AUTHORITY = (
         "id": "provider_generation_split",
         "action": "split_between_providers",
         "globs": [
-            "Packages/dev.unity2foxglove.sdk/Editor/*Run*Ros2*.cs*",
+            "Packages/dev.unity2foxglove.sdk/Editor/Fox*/*Ros2*.cs*",
             (
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/"
                 "FoxgloveSourceEmitter/*Ros2*.cs*"
             ),
             (
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/"
-                "*Descriptor/*Ros2*.cs*"
+                "Fox*Descriptor/*Ros2*.cs*"
             ),
             "Packages/dev.unity2foxglove.sdk/Editor/Shared/*Ros2*.cs*",
             (
@@ -266,7 +266,7 @@ _INVENTORY_SCOPE_AUTHORITY = (
         "globs": [
             (
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/"
-                "*RunRos2*.cs*"
+                "Fox*/Fox*Ros2*.cs*"
             ),
             (
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/"

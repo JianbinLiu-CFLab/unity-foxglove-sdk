@@ -56,9 +56,9 @@
       "id": "provider_generation_split",
       "action": "split_between_providers",
       "globs": [
-        "Packages/dev.unity2foxglove.sdk/Editor/*Run*Ros2*.cs*",
+        "Packages/dev.unity2foxglove.sdk/Editor/Fox*/*Ros2*.cs*",
         "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/*Ros2*.cs*",
-        "Packages/dev.unity2foxglove.sdk/Editor/Shared/*Descriptor/*Ros2*.cs*",
+        "Packages/dev.unity2foxglove.sdk/Editor/Shared/Fox*Descriptor/*Ros2*.cs*",
         "Packages/dev.unity2foxglove.sdk/Editor/Shared/*Ros2*.cs*",
         "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/*Ros2*.cs*"
       ],
@@ -69,7 +69,7 @@
       "id": "r2fu_runtime_edge",
       "action": "move_to_r2fu",
       "globs": [
-        "Packages/dev.unity2foxglove.sdk/Runtime/Components/*RunRos2*.cs*",
+        "Packages/dev.unity2foxglove.sdk/Runtime/Components/Fox*/Fox*Ros2*.cs*",
         "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/Ros2NativeOutputPolicy.cs*"
       ],
       "pathCount": 10,
