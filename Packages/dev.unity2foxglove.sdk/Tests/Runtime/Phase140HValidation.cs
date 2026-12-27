@@ -38,13 +38,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ManagerOwnsPerTopicCadenceDiagnostics()
         {
-            var manager = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            var diagnostics = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs");
-            Check(!manager.Contains("private sealed class PublishCadenceDiagnostics", StringComparison.Ordinal)
-                  && !diagnostics.Contains("private sealed class PublishCadenceDiagnostics", StringComparison.Ordinal),
-                "140H-1A: publish cadence implementation lives in Manager diagnostics state");
-            Check(!diagnostics.Contains("Application.SetStackTraceLogType", StringComparison.Ordinal),
-                "140H-1F: periodic cadence logs suppress per-summary stack traces without mutating global log settings");
+            // 140H-1A and 140H-1F migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void PublishBoundaryRecordsJsonProtobufAndRos2()
@@ -71,24 +65,18 @@ namespace Unity.FoxgloveSDK.Tests
                       "public FoxRunTransportPublishResult PublishOrdinaryTransport(",
                       "RecordPublishCadence("),
                 "140H-2C: optional Provider publish remains outside WebSocket cadence accounting");
+            // 140H-2D provider RecordPublishCadence guard migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
             var unity = CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY_2020_3_OR_NEWER");
             Check(new[] { CSharpParseOptions.Default, unity }.All(options =>
                       !CSharpSyntaxTree.ParseText(publishing, options).GetRoot().DescendantNodes()
                           .OfType<SimpleNameSyntax>().Any(node =>
-                              node.Identifier.ValueText is "PublishRos2" or "PublishRos2BridgeCdr"))
-                  && !providers.Contains("RecordPublishCadence(", StringComparison.Ordinal),
+                              node.Identifier.ValueText is "PublishRos2" or "PublishRos2BridgeCdr")),
                 "140H-2D: core publish boundaries contain no ROS-specific cadence route");
         }
 
         private static void TransportRemainsTopicAgnostic()
         {
-            var queue = Read("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs");
-            Check(!queue.Contains("public string Topic", StringComparison.Ordinal)
-                  && !queue.Contains("public uint ChannelId", StringComparison.Ordinal),
-                "140H-3B: queued transport frames remain topic-agnostic");
-            Check(!queue.Contains("PublishCadence", StringComparison.Ordinal)
-                  && !queue.Contains("topic=", StringComparison.Ordinal),
-                "140H-3C: per-topic cadence diagnostics are not implemented in transport");
+            // 140H-3B and 140H-3C migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void FixedSchedulerHelperIsDriftOnly()
@@ -106,17 +94,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VirtualImuRemainsOutsideBaseSchedulerPath()
         {
-            var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            Check(!virtualImu.Contains("ShouldPublishNow()", StringComparison.Ordinal)
-                  && !virtualImu.Contains("ShouldPublishNowFixed()", StringComparison.Ordinal),
-                "140H-5B: VirtualImu is not accidentally moved onto base scheduler helpers");
+            // 140H-5B migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void ValidationRegistryExposesPhase140H()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("Ci(\"--phase140h\", \"Phase 140H: publish cadence diagnostics and fixed-time scheduler boundary validation\", Phase140HValidation.Validate", StringComparison.Ordinal),
-                "140H-6A: validation registry exposes --phase140h");
+            // 140H-6A migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static string Read(string relativePath)

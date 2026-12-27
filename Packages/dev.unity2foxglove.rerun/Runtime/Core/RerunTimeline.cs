@@ -47,6 +47,9 @@ namespace Unity.RerunSDK.Core
 
         private long _logTick;
 
+        /// <summary>Counts the rows of a recording. Unlike <c>log_tick</c>, scripts cannot set it.</summary>
+        internal long CaptureOrder { get; set; }
+
         public RerunTimelineSnapshot()
         {
         }
@@ -83,6 +86,7 @@ namespace Unity.RerunSDK.Core
         {
             var clone = new RerunTimelineSnapshot();
             clone._logTick = _logTick;
+            clone.CaptureOrder = CaptureOrder;
             foreach (var (name, value, kind) in All())
                 clone.Set(name, value, kind);
             return clone;

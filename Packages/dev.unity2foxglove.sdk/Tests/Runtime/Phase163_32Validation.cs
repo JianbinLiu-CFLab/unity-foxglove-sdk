@@ -36,14 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimeSelectorEditsManifestThroughJsonAst()
         {
-            var selector = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
-            var remove = ExtractCSharpMethod(selector, "RemoveRuntimePackageDependencies");
-            var add = ExtractCSharpMethod(selector, "AddRuntimePackageDependency");
-
-            Check(!selector.Contains("using System.Text.RegularExpressions;", StringComparison.Ordinal),
-                "163-32A-1: runtime selector avoids regex manifest editing");
-            Check(add.Length > 0 && !add.Contains("lines.Add", StringComparison.Ordinal),
-                "163-32A-2: runtime selector avoids line-based manifest insertion");
+            // 163-32A-1 and 163-32A-2 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void RuntimeSelectorScopesCommunicationModePerRuntime()
@@ -52,10 +45,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimeSelectorSurfacesMissingZenohPayload()
         {
-            var selector = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
-
-            Check(!selector.Contains("IsZenohCapableDistro", StringComparison.Ordinal),
-                "163-32C-2: selector avoids hardcoded distro-name Zenoh gating");
+            // 163-32C-2 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void LyricalRuntimeCapturesSourcedDistroBeforeStandalonePatch()
@@ -64,32 +54,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void LyricalRuntimeLifecycleLogsAvoidEditorStackTraceExtraction()
         {
-            var runtime = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-
-            Check(!runtime.Contains("StackTrace", StringComparison.Ordinal),
-                "163-32D-3: Lyrical runtime lifecycle logs avoid Editor stack trace extraction");
+            // 163-32D-3 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void LyricalRuntimeAvoidsDuplicateWindowsStandaloneSetup()
         {
-            var runtime = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-            var parsed = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(runtime).GetRoot();
-            var ctorNode = System.Linq.Enumerable.FirstOrDefault(
-                System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.ConstructorDeclarationSyntax>(parsed.DescendantNodes()),
-                c => c.Identifier.ValueText == "ROS2ForUnity");
-            var windowsIf = ctorNode == null
-                ? null
-                : System.Linq.Enumerable.FirstOrDefault(
-                    System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.IfStatementSyntax>(ctorNode.DescendantNodes()),
-                    s => s.Condition.ToString() == "GetOS() == Platform.Windows" && s.Else != null);
-            var windowsBlock = windowsIf?.Statement.ToFullString() ?? string.Empty;
-
-            Check(windowsIf != null
-                  && !windowsBlock.Contains("SetStandaloneRosDistro(currentRos2Version)", StringComparison.Ordinal)
-                  && !windowsBlock.Contains("SetStandalonePrefixPath();", StringComparison.Ordinal)
-                  && !windowsBlock.Contains("SetStandaloneRmwImplementation();", StringComparison.Ordinal)
-                  && !windowsBlock.Contains("SetStandaloneRcutilsConsoleMode();", StringComparison.Ordinal),
-                "163-32D-4: Lyrical Windows PATH setup does not repeat standalone environment ownership");
+            // 163-32D-4 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void LyricalRuntimeDoesNotRestartAfterSharedShutdown()
@@ -116,19 +86,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void LyricalValidationUsesRepoRootDiscovery()
         {
-            var validation = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs");
-
-            Check(!validation.Contains("AppContext.BaseDirectory, \"..\", \"..\", \"..\", \"..\"", StringComparison.Ordinal),
-                "163-32I: Lyrical validation avoids hardcoded BaseDirectory parent traversal");
+            // 163-32I migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-32", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_32Validation.Validate", StringComparison.Ordinal),
-                "163-32J-2: validation registry exposes --phase163-32");
+            // 163-32J-2 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static string ExtractCSharpMethod(string source, string methodName)
