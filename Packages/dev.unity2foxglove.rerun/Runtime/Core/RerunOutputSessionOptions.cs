@@ -34,6 +34,8 @@ namespace Unity.RerunSDK.Core
         public int MaximumQueueMessages { get; set; } = 256;
         public long MaximumQueueBytes { get; set; } = 16 * 1024 * 1024;
         public int ShutdownTimeoutMilliseconds { get; set; } = 1000;
+        /// <summary>The longest time a small row waits, so that the file stores it with other rows.</summary>
+        internal int RowDelayMilliseconds { get; set; } = 200;
 
         /// <summary>Starts or finds a Viewer on a background thread and returns its endpoint.</summary>
         internal Func<CancellationToken, RerunGrpcEndpoint> PrepareLiveEndpoint { get; set; }

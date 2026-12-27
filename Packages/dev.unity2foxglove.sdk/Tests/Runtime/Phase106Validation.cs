@@ -94,13 +94,8 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var text = ReadRepoText(AcceptancePath);
 
-            // Positive 106C-1..106C-7a checks migrated to HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.R2fuStandaloneAcceptanceComponentContractsHold.
-            Check(!text.Contains("ROS2UnityComponent.Ok()", StringComparison.Ordinal),
-                "106C-4: acceptance component uses the ROS2UnityComponent instance Ok() method");
-            Check(!text.Contains("QualityOfServiceProfile", StringComparison.Ordinal),
-                "106C-8: acceptance component does not construct custom QoS");
-            Check(!text.Contains("SpinOnce", StringComparison.Ordinal),
-                "106C-9: acceptance component does not manually spin ROS2");
+            // Positive 106C-1..106C-7a checks migrated to HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.R2fuStandaloneAcceptanceComponentContractsHold;
+            // 106C-4, 106C-8, and 106C-9 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
             Check(AllR2fuReferencesAreGuarded(text, out var guardError),
                 "106C-10: ROS2 For Unity API references stay inside compile guard" + guardError);
         }
@@ -141,21 +136,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDocsBoundary()
         {
-            var readme = ReadRepoText("README.md");
-            var roadmap = ReadRepoText("ROADMAP.md");
-            var combined = readme + "\n" + roadmap;
-
-            Check(readme.Contains("does not require ROS for its core WebSocket, MCAP, Replay, or FoxRun workflows", StringComparison.Ordinal)
-                  && readme.Contains("dev.unity2foxglove.ros2forunity", StringComparison.Ordinal)
-                  && readme.Contains("optional", StringComparison.OrdinalIgnoreCase),
-                "106E-1: README preserves the no-ROS core default while naming the optional ROS2 For Unity facade");
-            Check(combined.Contains("RobotecAI ROS2 For Unity", StringComparison.Ordinal)
-                  && combined.Contains("Apache-2.0", StringComparison.Ordinal),
-                "106E-2: docs attribute RobotecAI ROS2 For Unity before any bundled adoption");
-            Check(roadmap.Contains("supersedes the embedded rclcpp spike route", StringComparison.Ordinal)
-                  && roadmap.Contains("Jazzy", StringComparison.Ordinal)
-                  && roadmap.Contains("Humble", StringComparison.Ordinal),
-                "106E-3: roadmap records Jazzy-first, Humble-fallback ROS2 For Unity direction");
+            // 106E-1..106E-3 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static bool AllR2fuReferencesAreGuarded(string text, out string error)

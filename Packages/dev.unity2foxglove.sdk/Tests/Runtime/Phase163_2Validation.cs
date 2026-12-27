@@ -16,13 +16,9 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine();
             Console.WriteLine("=== Phase 163-2: Runtime Manager Lifecycle Review ===");
 
-            var root = Phase16Validation.FindRepoRoot();
-            var registry = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
+            // 163-2J migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
 
-            Check(registry.Contains("Ci(\"--phase163-2\", \"Phase 163-2: phase163-2 review regression checks for FoxgloveManager lifecycle contracts\", Phase163_2Validation.Validate", StringComparison.Ordinal),
-                "163-2J: PhaseValidationRegistry wires --phase163-2");
-
-            Console.WriteLine("Phase 163-2: 1 check passed.");
+            Console.WriteLine("Phase 163-2: 0 local checks passed.");
             Console.WriteLine();
         }
 

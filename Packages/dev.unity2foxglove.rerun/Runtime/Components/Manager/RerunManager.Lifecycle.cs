@@ -14,42 +14,36 @@ namespace Unity.RerunSDK.Unity
         {
             if (_runInBackground)
                 Application.runInBackground = true;
-
-            MigrateLegacyOutputPath();
-        }
-
-        private void OnValidate()
-        {
-            MigrateLegacyOutputPath();
         }
 
         private void OnEnable()
         {
-            if (_startedOnce && _recordOnStart)
-                StartRecording();
+            if (_startedOnce)
+                StartAutomatically();
         }
 
         private void Start()
         {
             _startedOnce = true;
-            if (_recordOnStart)
-                StartRecording();
+            StartAutomatically();
         }
 
         private void Update()
         {
             ReportOutputProblems();
-            DiscoverGeneratedLogSourcesIfDue();
-            DriveGeneratedLogSources();
+            DiscoverTerunSourcesIfDue();
+            DriveTerunSources();
         }
 
         private void OnDisable()
         {
+            StopReplay();
             StopRecording();
         }
 
         private void OnDestroy()
         {
+            StopReplay();
             StopRecording();
         }
     }
