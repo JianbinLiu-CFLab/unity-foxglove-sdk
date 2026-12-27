@@ -55,7 +55,7 @@ class RerunVersionBump(VersionBump):
         code = super().run()
         tag = f"rerun-v{self.version}"
         print(f"After the merge into main, create the tag {tag}. Users can then install "
-              f"https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git?path=/{RERUN_PACKAGE}#{tag}")
+              f"https://github.com/Brotarbeiter/unity-foxglove-sdk.git?path=/{RERUN_PACKAGE}#{tag}")
         return code
 
 

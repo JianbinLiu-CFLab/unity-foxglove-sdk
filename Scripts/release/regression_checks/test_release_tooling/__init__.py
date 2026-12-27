@@ -14,6 +14,8 @@ if str(_PHASE192_PARENT) not in _phase192_sys.path:
 
 from . import foundation as _phase192_section_0
 from . import version_bump_tests as _phase192_section_1
+from . import version_bump_contract_tests as _phase192_section_14
+from . import version_bump_publish_tests as _phase192_section_13
 from . import run_ci_tests_part_1 as _phase192_section_2
 from . import run_ci_tests_part_2 as _phase192_section_3
 from . import run_ci_tests_part_3 as _phase192_section_4
@@ -40,6 +42,8 @@ _PHASE192_SECTION_MODULES = (
     _phase192_section_10,
     _phase192_section_11,
     _phase192_section_12,
+    _phase192_section_13,
+    _phase192_section_14,
 )
 _PHASE192_EXPORT_NAMES = set()
 for _phase192_section in _PHASE192_SECTION_MODULES:

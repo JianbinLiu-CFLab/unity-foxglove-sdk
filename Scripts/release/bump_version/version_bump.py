@@ -1,41 +1,59 @@
 from __future__ import annotations
-from .foundation import *
+
+from .release_documents import *
+
 _PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "bump_version.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _PHASE192_FACADE_FILE
 
-class VersionBump:
+
+class VersionBump(ReleaseDocumentUpdatesMixin):
     """Coordinates all package-version edits for one target release."""
 
     RELEASE_PIN_EXCLUSIONS = {
         "docs/releases",
         "Scripts/release/regression_checks/test_release_tooling/version_bump_tests.py",
+        "Scripts/release/regression_checks/test_release_tooling/version_bump_contract_tests.py",
+        "Scripts/release/regression_checks/test_release_tooling/version_bump_publish_tests.py",
     }
 
     def __init__(self, root: Path, version: str, release_date: str, dry_run: bool) -> None:
-        """Store the release context and initialize the change log."""
+        """Store the release context and initialize the transactional change log."""
         self.root = root
         self.version = version
         self.release_date = release_date
         self.dry_run = dry_run
         self.changes: list[PlannedChange] = []
         self._original_files: dict[Path, bytes | None] = {}
+        self._pending_texts: dict[Path, str] = {}
+        self._moved_paths: list[tuple[Path, Path]] = []
+        self._promoted_changelog_body = ""
 
     def rel(self, path: Path) -> str:
         """Format a path relative to the repository root for console output."""
         return path.relative_to(self.root).as_posix()
 
     def read(self, path: Path) -> str:
-        """Read a UTF-8 text file."""
+        """Read a UTF-8 text file, honoring staged in-memory edits during dry runs."""
+        if path in self._pending_texts:
+            return self._pending_texts[path]
         return path.read_text(encoding="utf-8")
 
     def write_if_changed(self, path: Path, content: str, action: str) -> None:
         """Record and optionally write a file when the generated content differs."""
-        original = self.read(path) if path.exists() else None
+        if path in self._pending_texts:
+            original: str | None = self._pending_texts[path]
+        else:
+            original = path.read_text(encoding="utf-8") if path.exists() else None
         if original == content:
             return
 
-        self.changes.append(PlannedChange(path, action))
+        self._pending_texts[path] = content
+        existing = next((change for change in self.changes if change.path == path), None)
+        if existing is None:
+            self.changes.append(PlannedChange(path, action))
+        else:
+            existing.action = f"{existing.action}; {action}"
         if not self.dry_run:
             self._original_files.setdefault(path, path.read_bytes() if path.is_file() else None)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -83,10 +101,16 @@ class VersionBump:
         return sorted(unplanned)
 
     def _restore_on_failure(self) -> None:
-        """Restore every file touched by a failed non-dry bump, also when one of them cannot be restored."""
+        """Restore every file and moved path touched by a failed non-dry bump."""
         if self.dry_run:
             return
         failed = []
+        for source, destination in reversed(self._moved_paths):
+            try:
+                if destination.exists() and not source.exists():
+                    destination.rename(source)
+            except OSError as error:
+                failed.append(f"{self.rel(destination)} -> {self.rel(source)} ({error})")
         for path, original in reversed(tuple(self._original_files.items())):
             try:
                 if original is None:
@@ -277,17 +301,11 @@ class VersionBump:
         if not isinstance(dependencies, dict):
             raise ValueError(f"Expected dependencies object in {self.rel(path)}")
 
-        package_names = (
-            "dev.unity2foxglove.ros2bridge",
-            "dev.unity2foxglove.ros2forunity",
-        )
-        for package_name in package_names:
+        for package_name in ("dev.unity2foxglove.ros2bridge", "dev.unity2foxglove.ros2forunity"):
             package_data = dependencies.get(package_name)
             package_dependencies = package_data.get("dependencies") if isinstance(package_data, dict) else None
             if not isinstance(package_dependencies, dict) or "dev.unity2foxglove.sdk" not in package_dependencies:
-                raise ValueError(
-                    f"Expected {package_name} SDK dependency in {self.rel(path)}"
-                )
+                raise ValueError(f"Expected {package_name} SDK dependency in {self.rel(path)}")
             package_dependencies["dev.unity2foxglove.sdk"] = self.version
 
         updated = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
@@ -308,18 +326,14 @@ class VersionBump:
         )
         del old_version
         maze_path_pattern = re.compile(
-            r"(Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/)"
-            r"\d+\.\d+\.\d+"
-            r"(/Virtual LiDAR Maze Demo)"
+            r"(Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/)\d+\.\d+\.\d+(/Virtual LiDAR Maze Demo)"
         )
         maze_segments_pattern = re.compile(
-            r'("Unity2Foxglove SDK",\s*")\d+\.\d+\.\d+('
-            r'"\s*,\s*"Virtual LiDAR Maze Demo")'
+            r'("Unity2Foxglove SDK",\s*")\d+\.\d+\.\d+("\s*,\s*"Virtual LiDAR Maze Demo")'
         )
         full_demo_path_pattern = re.compile(
             r"(build/phase185/imported-full-demo/Assets/Samples/Unity2Foxglove SDK/)"
-            r"\d+\.\d+\.\d+"
-            r"(/Full Demo Visualization/Scripts)"
+            r"\d+\.\d+\.\d+(/Full Demo Visualization/Scripts)"
         )
         for path in paths:
             if not path.is_file():
@@ -328,178 +342,43 @@ class VersionBump:
             updated = maze_path_pattern.sub(rf"\g<1>{self.version}\g<2>", text)
             updated = maze_segments_pattern.sub(rf"\g<1>{self.version}\g<2>", updated)
             updated = full_demo_path_pattern.sub(rf"\g<1>{self.version}\g<2>", updated)
-            self.write_if_changed(
-                path,
-                updated,
-                f"update imported sample path to {self.version}",
+            self.write_if_changed(path, updated, f"update imported sample path to {self.version}")
+
+    def move_imported_sample_directory(self, old_version: str) -> None:
+        """Rename the Unity demo imported SDK sample directory and its .meta while keeping its GUID."""
+        samples_root = self.root / IMPORTED_SDK_SAMPLE_ROOT
+        if old_version == self.version or not samples_root.is_dir():
+            return
+        old_dir = samples_root / old_version
+        new_dir = samples_root / self.version
+        old_meta = samples_root / f"{old_version}.meta"
+        new_meta = samples_root / f"{self.version}.meta"
+
+        old_present = old_dir.exists() or old_meta.exists()
+        new_present = new_dir.exists() or new_meta.exists()
+        if old_present and new_present:
+            raise ValueError(
+                f"Both old and target sample directories exist under {self.rel(samples_root)}: "
+                f"{old_version} and {self.version}."
+            )
+        if not old_present:
+            if new_present and (new_dir.is_dir() != new_meta.is_file()):
+                raise ValueError(f"Incomplete target sample directory/meta pair for {self.version}.")
+            return
+        if not old_dir.is_dir() or not old_meta.is_file():
+            raise ValueError(
+                f"Expected both sample directory and .meta for {old_version} under {self.rel(samples_root)}."
             )
 
-    # README exposes only the current release; historical notes remain in docs/releases.
-    KEEP_RELEASE_NOTES = 1
-
-    def update_readme(self, old_version: str) -> None:
-        """Update root README badges and release-note links for the target version."""
-        path = self.root / "README.md"
-        text = self.read(path)
-        old = re.escape(old_version)
-        text = self.sub_exactly_once(
-            path,
-            text,
-            rf"(?m)^(\[!\[Release\]\(https://img\.shields\.io/badge/release-)v{old}(-green\)\]\([^)]+\))$",
-            rf"\g<1>v{self.version}\g<2>",
-            "README release badge",
+        self.changes.append(PlannedChange(new_dir, f"move imported sample directory {old_version} -> {self.version}"))
+        self.changes.append(
+            PlannedChange(new_meta, f"move imported sample folder meta {old_version}.meta -> {self.version}.meta")
         )
-        text = self.sub_exactly_once(
-            path,
-            text,
-            rf"(?m)^(.*Windows is verified for )v{old}(;.*)$",
-            rf"\g<1>v{self.version}\g<2>",
-            "README verified Windows version note",
-        )
-
-        release_note_link = (
-            r"\[v(?P<ver>\d+\.\d+\.\d+) release notes\]"
-            r"\(docs/releases/RELEASE_NOTES_v(?P=ver)\.md\)"
-        )
-        release_note_re = re.compile(release_note_link)
-        current_release_note = (
-            f"[v{self.version} release notes]"
-            f"(docs/releases/RELEASE_NOTES_v{self.version}.md)"
-        )
-        text = self.sub_exactly_once(
-            path,
-            text,
-            rf"\[v{old} release notes\]"
-            rf"\(docs/releases/RELEASE_NOTES_v{old}\.md\)",
-            current_release_note,
-            "README current release-note link",
-        )
-
-        # Keep the first link in place (inline navigation or a legacy bullet) and
-        # remove only historical standalone bullets. Ambiguous inline duplicates
-        # fail closed instead of silently corrupting prose.
-        hits = list(release_note_re.finditer(text))
-        if len(hits) > self.KEEP_RELEASE_NOTES:
-            for hit in reversed(hits[self.KEEP_RELEASE_NOTES :]):
-                line_start = text.rfind("\n", 0, hit.start()) + 1
-                line_end = text.find("\n", hit.end())
-                if line_end < 0:
-                    line_end = len(text)
-                line = text[line_start:line_end].rstrip("\r")
-                if line != "- " + hit.group(0):
-                    raise ValueError(
-                        "Historical README release-note links must be standalone bullets "
-                        f"in {self.rel(path)}."
-                    )
-                remove_end = line_end + (1 if line_end < len(text) else 0)
-                text = text[:line_start] + text[remove_end:]
-
-        text = re.sub(
-            r"(?m)^- \[Release notes archive\]\(docs/releases/\)\r?\n?",
-            "",
-            text,
-        )
-
-        self.write_if_changed(path, text, f"update README version references to {self.version}")
-
-    def update_package_readme(self, old_version: str) -> None:
-        """Update the package README verified-version note."""
-        path = self.root / "Packages/dev.unity2foxglove.sdk/README.md"
-        text = self.read(path)
-        text = self.sub_exactly_once(
-            path,
-            text,
-            rf"(?m)^(- Editor \+ Standalone Player\. Windows is verified for )v{re.escape(old_version)}(;.*)$",
-            rf"\g<1>v{self.version}\g<2>",
-            "package README verified Windows version note",
-        )
-        self.write_if_changed(path, text, f"update package README verified version to {self.version}")
-
-    def update_citation(self) -> None:
-        """Update software citation release metadata."""
-        path = self.root / "CITATION.cff"
-        text = self.read(path)
-        text = self.sub_exactly_once(
-            path,
-            text,
-            r'(?m)^version:\s*"[0-9]+\.[0-9]+\.[0-9]+"\s*$',
-            f'version: "{self.version}"',
-            "CITATION.cff version",
-        )
-        text = self.sub_exactly_once(
-            path,
-            text,
-            r'(?m)^date-released:\s*"[0-9]{4}-[0-9]{2}-[0-9]{2}"\s*$',
-            f'date-released: "{self.release_date}"',
-            "CITATION.cff release date",
-        )
-        self.write_if_changed(path, text, f"update CITATION.cff metadata to {self.version}")
-
-    def update_changelog(self) -> None:
-        """Promote Unreleased notes or insert a stub for the target version."""
-        path = self.root / "CHANGELOG.md"
-        text = self.read(path)
-        heading = f"## {self.version} - "
-        if heading in text:
-            return
-
-        stub_entry = (
-            f"## {self.version} - {self.release_date}\n\n"
-            "### Added\n\n"
-            "- Version prepared for the next Unity2Foxglove package release.\n\n"
-            "### Changed\n\n"
-            "- Release notes and package metadata are synchronized for this version.\n\n"
-            "### Verified\n\n"
-            "- Runtime validation suite should be run before tagging this release.\n"
-            "- Release package validation should be run before tagging this release.\n\n"
-        )
-
-        unreleased = re.search(
-            r"(?ms)^## Unreleased[ \t]*\r?\n(?P<body>.*?)(?=^## \d+\.\d+\.\d+ - )",
-            text,
-        )
-        if unreleased is not None:
-            body = unreleased.group("body").strip()
-            entry = (
-                f"## {self.version} - {self.release_date}\n\n{body}\n\n"
-                if body
-                else stub_entry
-            )
-            replacement = "## Unreleased\n\n" + entry
-            text = text[: unreleased.start()] + replacement + text[unreleased.end() :]
-            self.write_if_changed(path, text, f"promote Unreleased notes to {self.version}")
-            return
-
-        insertion = re.search(r"(?m)^---\n\n(?=## \d+\.\d+\.\d+ - )", text)
-        if insertion is None:
-            raise ValueError(f"Cannot find changelog insertion point in {self.rel(path)}")
-        text = text[: insertion.end()] + stub_entry + text[insertion.end() :]
-        self.write_if_changed(path, text, f"insert changelog section for {self.version}")
-
-    def create_release_notes(self) -> None:
-        """Create a release-note stub for the target version when missing."""
-        path = self.root / "docs/releases" / f"RELEASE_NOTES_v{self.version}.md"
-        if path.exists():
-            return
-
-        content = (
-            f"# Unity2Foxglove v{self.version} Release Notes\n\n"
-            f"Release date: {self.release_date}\n\n"
-            f"Unity2Foxglove v{self.version} prepares the next package release. Replace this summary "
-            "with the final user-facing release description before publishing.\n\n"
-            "## Highlights\n\n"
-            "- Version metadata and release documents have been prepared.\n\n"
-            "## Compatibility Notes\n\n"
-            "- Existing Unity scenes keep serialized Inspector values unless changed manually.\n\n"
-            "## Verification\n\n"
-            "Run before publishing the release:\n\n"
-            "```bash\n"
-            "dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj\n"
-            "python Scripts/package/validate_unity_package.py\n"
-            "python Scripts/performance/run_baseline.py --quick --output build/performance/release\n"
-            "```\n"
-        )
-        self.write_if_changed(path, content, f"create release notes for {self.version}")
+        if not self.dry_run:
+            old_dir.rename(new_dir)
+            self._moved_paths.append((old_dir, new_dir))
+            old_meta.rename(new_meta)
+            self._moved_paths.append((old_meta, new_meta))
 
     @contextmanager
     def _transaction_lock(self):
@@ -538,7 +417,9 @@ class VersionBump:
         self.update_package_matrix_assertions(old_version)
         self.update_packages_lock()
         self.update_imported_sample_paths(old_version)
+        self.move_imported_sample_directory(old_version)
         self.update_readme(old_version)
+        self.update_install_doc_urls()
         self.update_package_readme(old_version)
         self.update_citation()
         self.update_changelog()

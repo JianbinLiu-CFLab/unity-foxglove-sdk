@@ -221,7 +221,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "dev.unity2foxglove.sdk": "1.9.7"
+        "dev.unity2foxglove.sdk": "1.9.8"
       }
     },
     "dev.unity2foxglove.ros2forunity": {
@@ -229,7 +229,7 @@
       "depth": 0,
       "source": "local",
       "dependencies": {
-        "dev.unity2foxglove.sdk": "1.9.7"
+        "dev.unity2foxglove.sdk": "1.9.8"
       }
     },
     "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64": {

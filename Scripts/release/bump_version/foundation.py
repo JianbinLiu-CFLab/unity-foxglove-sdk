@@ -4,15 +4,10 @@
 #
 # Purpose: Synchronize Unity2Foxglove package version references.
 # Usage: python Scripts/release/bump_version.py 1.3.0 --date 2026-05-12
-# Inputs: Target semantic version, optional --date, optional --dry-run.
-# Outputs: Updates package metadata, changelog, README, and release-note stubs unless --dry-run.
+# Inputs: Target semantic version, optional --date, optional --dry-run, --verify, --publish.
+# Outputs: Updates package metadata, changelog, README, install URLs, samples, release notes, or publishes a merged release.
 
-"""Synchronize Unity2Foxglove package version references.
-
-This script updates the package version, the runtime package-metadata
-validation assertion, README badges/notes, and release document stubs.
-It intentionally does not create git commits, tags, or GitHub releases.
-"""
+"""Synchronize Unity2Foxglove package version references and publish merged releases."""
 
 from __future__ import annotations
 
@@ -21,6 +16,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -31,12 +27,43 @@ from pathlib import Path as _Phase192Path
 _PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "bump_version.py"
 __file__ = str(_PHASE192_FACADE_FILE)
 del _Phase192Path, _PHASE192_FACADE_FILE
+
 # Semantic version grammar accepted by the release helper. Numbers have no leading zeros.
 VERSION_RE = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}\Z")
+REPO_SLUG_RE = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
+GITHUB_REMOTE_URL_PATTERNS = (
+    re.compile(r"^https?://(?:[^@/\s]+@)?github\.com/(?P<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$"),
+    re.compile(r"^(?:ssh://)?git@github\.com[:/](?P<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$"),
+)
 SDK_DEPENDENT_PACKAGE_MANIFESTS = (
     "Packages/dev.unity2foxglove.ros2forunity/package.json",
     "Packages/dev.unity2foxglove.ros2bridge/package.json",
     "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
+)
+SDK_GIT_URL_BASE = (
+    "https://github.com/Brotarbeiter/unity-foxglove-sdk.git"
+    "?path=/Packages/dev.unity2foxglove.sdk"
+)
+SDK_INSTALL_URL_DOC_PATHS = (
+    "README.md",
+    "Packages/dev.unity2foxglove.sdk/Documentation~/en/02_Installation_and_Quick_Start.md",
+    "Packages/dev.unity2foxglove.sdk/Documentation~/zh/02_安装与快速上手.md",
+    "Packages/dev.unity2foxglove.sdk/Documentation~/deu/02_Installation_und_Schnellstart.md",
+)
+IMPORTED_SDK_SAMPLE_ROOT = "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK"
+REQUIRED_RELEASE_WORKFLOWS = (
+    ("package-check.yml", ("check",)),
+    ("dotnet-tests.yml", ("test", "analyzer-freshness")),
+    ("unity-compile.yml", ("unity-required",)),
+)
+REQUIRED_RELEASE_CHECKS = tuple(
+    job for _, jobs in REQUIRED_RELEASE_WORKFLOWS for job in jobs
+)
+RELEASE_NOTE_PLACEHOLDERS = (
+    "Replace this summary",
+    "Version prepared for the next",
+    "TODO",
+    "TBD",
 )
 
 # Process exit code for a successful synchronization or dry run.
@@ -70,6 +97,18 @@ def parse_release_date(value: str) -> str:
     return value
 
 
+def parse_github_repo_from_remote_url(url: str) -> str | None:
+    """Extract OWNER/REPO from an HTTPS or SSH GitHub remote URL, or None if unrecognized."""
+    cleaned = url.strip()
+    for pattern in GITHUB_REMOTE_URL_PATTERNS:
+        match = pattern.match(cleaned)
+        if match is not None:
+            slug = match.group("slug")
+            if REPO_SLUG_RE.match(slug):
+                return slug
+    return None
+
+
 def resolve_repo_root() -> Path:
     """Return the repository root and fail loudly if the script is moved."""
     root = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
@@ -86,8 +125,6 @@ class PlannedChange:
 
     path: Path
     action: str
-
-
 
 
 __all__ = [name for name in globals() if not name.startswith("__")]
