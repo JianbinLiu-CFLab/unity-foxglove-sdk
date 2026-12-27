@@ -723,35 +723,35 @@ partial class TestLog : IFoxgloveLogSource, IFoxgloveTopicContractSource, IFoxgl
     private byte[] __BuildTerunProtobuf_0()
     {
         var __payload = new global::System.Collections.Generic.List<byte>(64);
-        TerunProtobufWire.WriteInt32(__payload, 243307063, __terunCapture_0_0);
+        TerunProtobufWire.WriteInt32(__payload, 424440368, __terunCapture_0_0);
         return __payload.ToArray();
     }
 
     private byte[] __BuildTerunProtobuf_1()
     {
         var __payload = new global::System.Collections.Generic.List<byte>(64);
-        TerunProtobufWire.WriteVector3(__payload, 296537303, __terunCapture_1_0);
+        TerunProtobufWire.WriteVector3(__payload, 352139208, __terunCapture_1_0);
         return __payload.ToArray();
     }
 
     private byte[] __BuildTerunProtobuf_2()
     {
         var __payload = new global::System.Collections.Generic.List<byte>(64);
-        TerunProtobufWire.WriteFloat(__payload, 305219031, __terunCapture_2_0);
+        TerunProtobufWire.WriteFloat(__payload, 510551721, __terunCapture_2_0);
         return __payload.ToArray();
     }
 
     private byte[] __BuildTerunProtobuf_3()
     {
         var __payload = new global::System.Collections.Generic.List<byte>(64);
-        TerunProtobufWire.WriteVector3(__payload, 357058840, __terunCapture_3_0);
+        TerunProtobufWire.WriteVector3(__payload, 304860371, __terunCapture_3_0);
         return __payload.ToArray();
     }
 
     private byte[] __BuildTerunProtobuf_4()
     {
         var __payload = new global::System.Collections.Generic.List<byte>(64);
-        TerunProtobufWire.WriteVector3(__payload, 445095909, __terunCapture_4_0);
+        TerunProtobufWire.WriteVector3(__payload, 196886749, __terunCapture_4_0);
         return __payload.ToArray();
     }
     private byte[] __terunLastMessagePack_0;
