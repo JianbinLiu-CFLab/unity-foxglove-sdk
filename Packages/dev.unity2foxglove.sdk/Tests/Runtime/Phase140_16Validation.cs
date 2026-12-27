@@ -73,10 +73,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("Ci(\"--phase140-16\",", StringComparison.Ordinal)
-                  && registry.Contains("Phase140_16Validation.Validate", StringComparison.Ordinal),
-                "140-16K-2: validation registry exposes --phase140-16");
+            // 140-16K-2 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static string Read(string path)

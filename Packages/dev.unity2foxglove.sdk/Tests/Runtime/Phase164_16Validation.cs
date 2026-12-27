@@ -78,19 +78,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyMediaFoundationOutputQueueCapacityIsCached()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
-            var enqueue = PhaseValidationSourceHelpers.SourceMethod(source, "private void EnqueueAccessUnit");
-
-            // 164-16C-1 and positive check in 164-16C-2 migrated to SensorLidarCameraAndImuBridgeContractsTests.
-            Check(!enqueue.Contains("_options?.MaxOutputQueue", StringComparison.Ordinal),
-                "164-16C-2: Media Foundation output enqueue avoids repeated option lookup inside the lock");
+            // 164-16C-1..2 migrated to SensorLidarCameraAndImuBridgeContractsTests and RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-16\"", StringComparison.Ordinal), "164-16D-1: validation registry exposes Phase164-16");
-            // 164-16D-2 migrated to SensorLidarCameraAndImuBridgeContractsTests.
+            // 164-16D-1..2 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests and SensorLidarCameraAndImuBridgeContractsTests.
         }
 
         private static string Read(string relativePath)

@@ -67,20 +67,8 @@ public sealed partial class PointCloudHotPathAllocationTests
 
         [Fact]
         public void DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/PointCloud/DracoPointCloudNativeEncoder.cs");
-
-            Assert.DoesNotContain("new float[checked(pointCount * 3)]", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("xyz.Length * sizeof(float)", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void DracoMsgPackPathDoesNotFallbackToProtobuf()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.Draco.cs");
-
-            Assert.DoesNotContain("&& TryPublishComponentMessagePackDraco", source, StringComparison.Ordinal);
-        }
+            => Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndFoxRunNegativeContractsTests
+                .EnforceDracoEncoderPooledXyzContract();
 
         private static void AssertPoint(
             BinaryReader reader,

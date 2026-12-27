@@ -67,45 +67,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         public void RegistryEntriesRequireExplicitEvidenceClassification()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var definitions = source.Substring(0, source.IndexOf("        static PhaseValidationRegistry()", StringComparison.Ordinal));
-
-            Assert.DoesNotContain("ValidationEvidence evidence =", definitions);
-            Assert.Equal(
-                Regex.Matches(definitions, @"\b(?:DefaultOnly|Ci|Local|Manual)\(").Count,
-                Regex.Matches(definitions, @"\bevidence:\s*ValidationEvidence\.").Count);
-
-            Assert.DoesNotContain("evidence: ValidationEvidence.None", definitions, StringComparison.Ordinal);
-            var phase16 = Regex.Match(
-                definitions,
-                @"Ci\(""--phase16""(?<call>.*?)\),\s*(?:\r?\n|$)",
-                RegexOptions.Singleline);
-            Assert.True(phase16.Success);
-            Assert.Contains(
-                "evidence: ValidationEvidence.Structural",
-                phase16.Groups["call"].Value,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "ValidationEvidence.Behavior",
-                phase16.Groups["call"].Value,
-                StringComparison.Ordinal);
-
-            var phase16423 = Regex.Match(
-                definitions,
-                @"Ci\(""--phase164-23""(?<call>.*?)\),\s*(?:\r?\n|$)",
-                RegexOptions.Singleline);
-            Assert.True(phase16423.Success);
-            Assert.Contains(
-                "evidence: ValidationEvidence.Structural",
-                phase16423.Groups["call"].Value,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "ValidationEvidence.Behavior",
-                phase16423.Groups["call"].Value,
-                StringComparison.Ordinal);
-        }
+            => new UnitPublisherTimelineEvidenceAndClosureContractsTests().RegistryEvidenceAndSourceGeneratorDecompositionContractsHold();
 
         [Fact]
         public void McapStrictAndFaultMatrixTestsExposeEvidenceTraits()

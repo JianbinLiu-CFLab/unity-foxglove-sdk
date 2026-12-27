@@ -42,22 +42,29 @@ namespace Unity.RerunSDK.Unity
         public RerunOutputDiagnostics GetRecordingDiagnostics() => _session?.Diagnostics ?? default;
 
         /// <summary>
-        /// Starts file and live output. Opening the file and starting the Viewer happen in the background.
+        /// Starts file and live output. Opening the file and starting the Viewer happen in the background. Does nothing
+        /// during a replay.
         /// </summary>
         public void StartRecording()
         {
             if (IsRecording) return;
+            if (IsReplaying)
+            {
+                Debug.LogWarning("[Rerun] Nothing is recorded during a replay. Stop the replay first.");
+                return;
+            }
+            _replayError = "";
             StopRecording();
 
             _session = null;
             _startError = string.Empty;
-            _fileProblemReported = _fileDropReported = _liveProblemReported = false;
+            _fileProblemReported = _fileDropReported = _liveProblemReported = _timeProblemReported = false;
             _mainThreadId = Thread.CurrentThread.ManagedThreadId;
             _playing = Application.isPlaying;
-            _timelines.ResetAll();
+            _timelines.Restart();
+            Poses.Clear();
             try
             {
-                MigrateLegacyOutputPath();
                 _session = new RerunOutputSession(CreateSessionOptions());
                 _sessionOpen = IsRecording;
                 if (!_sessionOpen)
@@ -66,8 +73,8 @@ namespace Unity.RerunSDK.Unity
                     ReportOutputProblems();
                     return;
                 }
-                _generatedLogDiscoveryTimer = 0f;
-                DiscoverGeneratedLogSources();
+                _terunDiscoveryTimer = 0f;
+                DiscoverTerunSources();
                 Debug.Log($"[Rerun] Recording started mode={_outputMode}" + PathForLog());
             }
             catch (Exception ex)
@@ -79,14 +86,15 @@ namespace Unity.RerunSDK.Unity
 
         /// <summary>
         /// Stops both outputs and waits at most 3 seconds until the recording file is complete.
-        /// After a timeout the file may be incomplete; <see cref="LastError"/> then says so.
+        /// After a timeout the file may be incomplete; <see cref="LastError"/> then says so. With OpenGL and Metal, this can
+        /// return later if the graphics card is still busy, but the file is complete within the 3 seconds.
         /// </summary>
         public void StopRecording()
         {
             if (!_sessionOpen) return;
             _sessionOpen = false;
-            _generatedLogTimers.Clear();
-            _session.Stop();
+            _terunTimers.Clear();
+            _session.Stop(StopTimeoutMilliseconds - FinishBackgroundRows());
             ReportOutputProblems();
             Debug.Log("[Rerun] Recording stopped" + PathForLog());
         }

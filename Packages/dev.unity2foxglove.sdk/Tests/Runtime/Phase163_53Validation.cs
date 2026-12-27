@@ -35,25 +35,20 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRepositoryRootAndFileGuards()
         {
-            var phase13435 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_35Validation.cs");
-            Check(!phase13435.Contains("&& Directory.Exists(Path.Combine(dir.FullName, \"Scripts\"))", StringComparison.Ordinal),
-                "163-53B-1: Phase134-35 uses the shared repository root helper");
+            // 163-53B-1 migrated to RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static void VerifyRuntimeTypeResolution()
         {
-            var phase137 = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase137Validation.cs");
-            Check(!phase137.Contains("Type.GetType(typeName)", StringComparison.Ordinal),
-                "163-53C-1: Phase137 resolves DTO types from loaded assemblies instead of Type.GetType");
+            // 163-53C-1 migrated to RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static void VerifyPhase137GExplicitOptIn()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
+            // Registry comment check migrated to RuntimePhase1633To1638SessionCiAndReplayContractsTests.
             var entry = PhaseValidationRegistry.Find(new[] { "--phase137g" });
 
-            Check(registry.Contains("Phase 137G is an explicit governance audit", StringComparison.Ordinal)
-                  && entry != null
+            Check(entry != null
                   && entry.Category == ValidationCategory.CiSafe
                   && entry.Evidence == ValidationEvidence.Structural
                   && !entry.IncludeInDefault

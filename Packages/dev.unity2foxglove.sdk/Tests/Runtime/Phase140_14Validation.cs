@@ -78,45 +78,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void OutputModeWarningIsNotLoggedFromPropertyGetter()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs");
-            var property = PhaseValidationSourceHelpers.SourceProperty(source, "private CameraOutputMode ResolvedOutputMode");
-
-            Check(!property.Contains("Debug.LogWarning", StringComparison.Ordinal),
-                "140-14F-1: output mode warning is emitted from an explicit method, not a property getter");
+            // 140-14F-1 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void VideoFrameFactoryNullCheckRunsBeforeOtherValidation()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
-            var method = PhaseValidationSourceHelpers.SourceMethod(
-                source.Replace("\r\n", "\n", StringComparison.Ordinal),
-                "public CameraVideoSubmitResult SubmitVideoFrame<TFrameBytes>(\n            TFrameBytes frameBytes,\n            CameraCaptureIdentity identity)");
-
-            Check(!method.Contains("Func<byte[]>", StringComparison.Ordinal),
-                "architecture guard: 140-14G-1: video submit accepts a frame byte source and reuses the pipeline RGB scratch buffer");
+            // 140-14G-1 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void VideoFrameSubmitAvoidsPerFrameClosure()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs");
-            var method = PhaseValidationSourceHelpers.SourceMethod(
-                source.Replace("\r\n", "\n", StringComparison.Ordinal),
-                "private void SubmitVideoFrame(\n            AsyncGPUReadbackRequest req,\n            CameraVideoOutputProfile profile,\n            CameraCaptureIdentity identity)");
-
-            Check(!method.Contains("() => readbackData.ToArray()", StringComparison.Ordinal),
-                "architecture guard: 140-14G-2: camera video readback submit does not allocate a per-frame bytes factory closure");
-
-            Check(!source.Contains("_data.CopyTo(destination);", StringComparison.Ordinal),
-                "architecture guard: 140-14G-2b: camera video readback byte source copies exactly the NativeArray length into pooled destinations");
+            // 140-14G-2 and 140-14G-2b migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("\"--phase140-14\"", StringComparison.Ordinal)
-                  && registry.Contains("Phase140_14Validation.Validate", StringComparison.Ordinal),
-                "140-14I-2: validation registry exposes --phase140-14");
+            // 140-14I-2 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)
