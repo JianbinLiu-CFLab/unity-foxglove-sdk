@@ -21,7 +21,7 @@ from Scripts.release.regression_checks.test_release_tooling.foundation import (
 )
 
 
-CATALOG = Path("Scripts/validation/source_text_ratchet_replacements.json")
+CATALOG = Path("Scripts/validation/required_behavior_runs.json")
 FILTER_SCRIPT = ROOT / "Scripts/release/windows_ros2_native_filter.py"
 SDK_UNIT = ROOT / "Packages/dev.unity2foxglove.sdk/Tests/Unit"
 DEFERRED = "Draft pull request: self-hosted windows-ros2-native deferred until ready_for_review"
@@ -240,7 +240,7 @@ class WindowsRos2NativeTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         expression = result.stdout.strip()
         registry = json.loads((ROOT / CATALOG).read_text(encoding="utf-8"))
-        registered = registry["required_behavior_runs"]["windows-ros2-native"]
+        registered = registry["windows-ros2-native"]
         self.assertTrue(registered)
         for method in registered:
             with self.subTest(method=method):

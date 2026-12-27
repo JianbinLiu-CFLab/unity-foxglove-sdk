@@ -47,14 +47,14 @@ TestIdentity = tuple[str, str]
 
 def build_filter(root: Path) -> str:
     """Combine the maintained Native groups with the current registered methods."""
-    path = Path(__file__).resolve().parents[1] / "validation" / "source_text_inventory_behavior.py"
-    spec = importlib.util.spec_from_file_location("_u2f_source_text_inventory_behavior", path)
+    path = Path(__file__).resolve().parents[1] / "validation" / "verify_required_behavior_runs.py"
+    spec = importlib.util.spec_from_file_location("_u2f_verify_required_behavior_runs", path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Unable to load behavior catalog validator from {path}")
     validator = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(validator)
     registered = {
-        name for lane, name in validator.registered_runs(validator.approval_document(root))
+        name for lane, name in validator.registered_runs(validator.load_catalog(root))
         if lane == "windows-ros2-native"
     }
     if not registered or any(not _QUALIFIED_NAME.fullmatch(name) for name in registered):

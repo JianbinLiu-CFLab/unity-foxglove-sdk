@@ -68,6 +68,7 @@ class _RunCiTestsPart2:
             "Scripts.validation.regression_checks.test_lifecycle_ownership",
             "Scripts.validation.regression_checks.test_lifecycle_owner_renames",
             "Scripts.validation.regression_checks.test_performance_evidence",
+            "Scripts.validation.regression_checks.test_required_behavior_runs",
             "Scripts.validation.regression_checks.test_source_text_inventory",
             "Scripts.validation.regression_checks.test_source_text_inventory_gate",
             "Scripts.validation.regression_checks.test_source_text_inventory_semantics",
@@ -439,18 +440,21 @@ class _RunCiTestsPart2:
         sdk = "Packages/dev.unity2foxglove.sdk"
         runtime = f"{sdk}/Tests/Runtime"
         bridge_test = "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/BridgeTests.cs"
-        catalog = "Scripts/validation/source_text_ratchet_replacements.json"
+        catalog = "Scripts/validation/required_behavior_runs.json"
         edit = "Unity.Tests.EditMode.First"
+        edit_second = "Unity.Tests.EditMode.Second"
         play = "Unity.Tests.PlayMode.First"
+        play_second = "Unity.Tests.PlayMode.Second"
         sdk_test = "Unity.Tests.Sdk.First"
+        sdk_second = "Unity.Tests.Sdk.Second"
 
         def registrations(editmode: list[str], playmode: list[str], sdk_xunit: list[str]) -> str:
             """Serialize a fixture catalog with the three relevant lane arrays."""
-            return json.dumps({"replacements": [], "required_behavior_runs": {
+            return json.dumps({
                 "unity-editmode": editmode, "unity-playmode": playmode, "sdk-xunit": sdk_xunit,
-            }})
+            })
 
-        original_catalog = registrations([edit], [play], [sdk_test])
+        original_catalog = registrations([edit, edit_second], [play, play_second], [sdk_test, sdk_second])
         scripts = unity_scope_fixture_files()
         unity_workflow = ".github/workflows/unity-compile.yml"
         workflow = (ROOT / unity_workflow).read_text(encoding="utf-8")
@@ -488,10 +492,11 @@ class _RunCiTestsPart2:
             ("SDK modified project meta", {f"{project}.meta": "updated"}, unity),
             ("SDK deleted project", {project: None}, unity),
             ("SDK modified Unit test", {f"{sdk}/Tests/Unit/Existing.cs": "updated"}, skip),
-            ("EditMode enrollment", {catalog: registrations([edit, "Unity.Tests.EditMode.Second"], [play], [sdk_test])}, unity),
-            ("EditMode removal", {catalog: registrations([], [play], [sdk_test])}, unity),
-            ("PlayMode removal", {catalog: registrations([edit], [], [sdk_test])}, unity),
-            ("SDK enrollment only", {catalog: registrations([edit], [play], [])}, skip),
+            ("EditMode enrollment", {catalog: registrations([edit, edit_second, "Unity.Tests.EditMode.Third"], [play, play_second], [sdk_test, sdk_second])}, unity),
+            ("EditMode removal", {catalog: registrations([edit], [play, play_second], [sdk_test, sdk_second])}, unity),
+            ("PlayMode removal", {catalog: registrations([edit, edit_second], [play], [sdk_test, sdk_second])}, unity),
+            ("SDK enrollment only", {catalog: registrations([edit, edit_second], [play, play_second], [sdk_test])}, skip),
+            ("empty lane list", {catalog: registrations([], [play], [sdk_test])}, None),
             ("catalog formatting only", {catalog: json.dumps(json.loads(original_catalog), indent=2)}, skip),
             ("unreadable catalog", {catalog: "{"}, None),
             ("Unity workflow", {unity_workflow: workflow.replace("name: Unity batch compile and path-aware gate", "name: Unity CI", 1)}, full_editor),

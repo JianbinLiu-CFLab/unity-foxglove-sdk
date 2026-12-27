@@ -200,6 +200,7 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.validation.regression_checks.test_lifecycle_ownership",
     "Scripts.validation.regression_checks.test_lifecycle_owner_renames",
     "Scripts.validation.regression_checks.test_performance_evidence",
+    "Scripts.validation.regression_checks.test_required_behavior_runs",
     "Scripts.validation.regression_checks.test_source_text_inventory",
     "Scripts.validation.regression_checks.test_source_text_inventory_gate",
     "Scripts.validation.regression_checks.test_source_text_inventory_semantics",

@@ -74,7 +74,7 @@ def _catalog_json(
     sdk_xunit: list[str] | None = None,
     bridge_xunit: list[str] | None = None,
 ) -> str:
-    """Build a minimal source_text_ratchet_replacements.json payload."""
+    """Build a minimal required_behavior_runs.json payload."""
     runs = {
         "unity-editmode": editmode if editmode is not None else ["Edit.One"],
         "unity-playmode": playmode if playmode is not None else ["Play.One"],
@@ -83,7 +83,7 @@ def _catalog_json(
     }
     if bridge_xunit is not None:
         runs["bridge-xunit"] = bridge_xunit
-    return json.dumps({"replacements": [], "required_behavior_runs": runs})
+    return json.dumps(runs)
 
 
 class CiScopeTests(unittest.TestCase):
@@ -253,7 +253,7 @@ class CiScopeTests(unittest.TestCase):
                 "Scripts/validation/source_text_delegate_targets.tsv",
                 "NuGet.config",
                 "Scripts/release/windows_ros2_native_filter.py",
-                "Scripts/validation/source_text_inventory_behavior.py",
+                "Scripts/validation/verify_required_behavior_runs.py",
                 "Scripts/release/ci_scope.py",
                 "Scripts/release/push_evidence.py",
                 ".github/workflows/dotnet-tests.yml",
@@ -512,11 +512,12 @@ class CiScopeTests(unittest.TestCase):
             # 5. Malformed JSON and valid JSON with invalid catalog structure must fail closed under -I -B.
             invalid_catalogs = (
                 ("malformed json", "{not valid json"),
-                ("unknown lane", json.dumps({"replacements": [], "required_behavior_runs": {"bogus-lane": ["A.B"]}})),
-                ("invalid test name", json.dumps({"replacements": [], "required_behavior_runs": {"sdk-xunit": ["Unqualified"]}})),
-                ("missing replacements key", json.dumps({"required_behavior_runs": {"sdk-xunit": ["A.B"]}})),
-                ("unexpected top-level key", json.dumps({"replacements": [], "required_behavior_runs": {}, "extra": 1})),
-                ("non-list lane value", json.dumps({"replacements": [], "required_behavior_runs": {"sdk-xunit": "A.B"}})),
+                ("unknown lane", json.dumps({"bogus-lane": ["A.B"]})),
+                ("invalid test name", json.dumps({"sdk-xunit": ["Unqualified"]})),
+                ("legacy replacements key", json.dumps({"replacements": [], "required_behavior_runs": {"sdk-xunit": ["A.B"]}})),
+                ("empty lane list", json.dumps({"sdk-xunit": []})),
+                ("duplicate test name", json.dumps({"sdk-xunit": ["A.B", "A.B"]})),
+                ("non-list lane value", json.dumps({"sdk-xunit": "A.B"})),
             )
             for label, payload in invalid_catalogs:
                 with self.subTest(invalid_catalog=label):

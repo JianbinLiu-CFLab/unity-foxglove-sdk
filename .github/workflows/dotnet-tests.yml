@@ -43,7 +43,7 @@ jobs:
         run: dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj --logger "trx;LogFileName=unit-tests.trx" --results-directory build/TestResults/Unit
 
       - name: Verify migrated SDK behavior tests
-        run: python3 -I -B Scripts/validation/source_text_inventory_behavior.py sdk-xunit build/TestResults/Unit/unit-tests.trx
+        run: python3 -I -B Scripts/validation/verify_required_behavior_runs.py sdk-xunit build/TestResults/Unit/unit-tests.trx
 
       - name: Restore ROS2 Bridge behavioral xUnit tests
         if: always()
@@ -54,7 +54,7 @@ jobs:
         run: dotnet test --no-restore Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj --logger "trx;LogFileName=unit-tests-ros2bridge.trx" --results-directory build/TestResults/Ros2Bridge
 
       - name: Verify migrated ROS2 Bridge behavior tests
-        run: python3 -I -B Scripts/validation/source_text_inventory_behavior.py bridge-xunit build/TestResults/Ros2Bridge/unit-tests-ros2bridge.trx
+        run: python3 -I -B Scripts/validation/verify_required_behavior_runs.py bridge-xunit build/TestResults/Ros2Bridge/unit-tests-ros2bridge.trx
 
       - name: Remove generated ROS2 Bridge test intermediates
         if: always()
