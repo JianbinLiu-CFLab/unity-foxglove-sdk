@@ -23,40 +23,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyHumbleRuntimeValidatorFastPaths()
         {
-            var source = Read("Scripts/ros2forunity/windows/humble/validate_r2fu_runtime_package_sections/checks_runtime.py");
-            var boundaries = Slice(source, "def check_package_boundaries", "\n\ndef core_runtime_has_forbidden_tokens");
-
-            Check(!boundaries.Contains("\"\\n\".join", StringComparison.Ordinal),
-                "164-30A-3: core SDK runtime boundary scan uses early exit instead of concatenating all files");
+            // 164-30A-3 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyHumbleBuildAndInspectFastPaths()
         {
-            var builder = Read("Scripts/ros2forunity/windows/humble/build_r2fu_runtime_package.py");
-            var inspect = Read("Scripts/ros2forunity/windows/humble/inspect_r2fu_runtime_artifact.py");
-            var ensureMeta = Slice(builder, "def ensure_generated_meta", "\n\ndef write_generated_metas");
-            var cachedInventory = Slice(inspect, "def read_cached_inventory", "\n\ndef write_inventory");
-
-            Check(!ensureMeta.Contains("path_exists(meta)", StringComparison.Ordinal),
-                "164-30B-1: Humble meta generation reuses rglob results instead of statting each meta path");
-            Check(!cachedInventory.Contains("except Exception:", StringComparison.Ordinal),
-                "164-30B-3: Humble artifact inspect validates repo root and does not swallow filesystem errors");
+            // 164-30B-1 and 164-30B-3 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyHumbleAdapterAndSmokeFastPaths()
         {
-            var adapterValidator = Read("Scripts/ros2forunity/windows/humble/validate_ros2forunity_package.py");
-            var textBoundaries = Slice(adapterValidator, "def check_text_boundaries", "\n\ndef check_sample_assets");
-
-            Check(!textBoundaries.Contains("runtime_inventory = RUNTIME_INVENTORY.read_text", StringComparison.Ordinal)
-                  && !textBoundaries.Contains("+ \"\\n\" + runtime_inventory", StringComparison.Ordinal),
-                "164-30C-1: Humble adapter public-doc text scan excludes generated runtime inventory");
+            // 164-30C-1 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-30\"", StringComparison.Ordinal), "164-30E-1: validation registry exposes Phase164-30");
+            // 164-30E-1 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static string Slice(string source, string startMarker, string endMarker)

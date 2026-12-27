@@ -257,45 +257,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDocsBoundary()
         {
-            var readme = ReadRepoText("README.md");
-            var roadmap = ReadRepoText("ROADMAP.md");
-            var optionalReadme = ReadRepoText(OptionalPackage + "/README.md");
-            var notices = ReadRepoText(OptionalPackage + "/THIRD_PARTY_NOTICES.md");
-            var combined = readme + "\n" + roadmap + "\n" + optionalReadme + "\n" + notices;
-
-            Check(readme.Contains("Packages/dev.unity2foxglove.sdk", StringComparison.Ordinal)
-                  && readme.Contains("Packages/dev.unity2foxglove.ros2forunity", StringComparison.Ordinal)
-                  && readme.Contains("Unity2Foxglove demo project", StringComparison.Ordinal),
-                "107-D1: README describes core, optional ROS2, and demo project package model");
-            Check(readme.Contains("does not require ROS for its core WebSocket, MCAP, Replay, or FoxRun workflows", StringComparison.Ordinal)
-                  && readme.IndexOf("Quick Start", StringComparison.Ordinal) < readme.IndexOf("Package Combinations", StringComparison.Ordinal),
-                "107-D2: README keeps no-ROS default prominent");
-            Check(combined.Contains("Windows Firewall", StringComparison.Ordinal)
-                  && combined.Contains("Fast DDS", StringComparison.Ordinal)
-                  && combined.Contains("WSL2", StringComparison.Ordinal),
-                "107-D3: docs explain Windows Firewall is the root cause, not WSL2 NAT");
-            Check(roadmap.Contains("one-repo, multi-package", StringComparison.Ordinal)
-                  && roadmap.Contains("ROS2 For Unity adapter/runtime package line", StringComparison.Ordinal)
-                  && roadmap.Contains("deferred", StringComparison.Ordinal),
-                "107-D4: roadmap marks R2FU optional packages as ROS2 mainline and defers old ROS2 plans");
-            Check(optionalReadme.Contains("runtime binaries are not bundled", StringComparison.OrdinalIgnoreCase)
-                  && (optionalReadme.Contains("future adapter", StringComparison.OrdinalIgnoreCase)
-                      || optionalReadme.Contains("external adapter", StringComparison.OrdinalIgnoreCase)),
-                "107-D5: optional package README preserves runtime non-bundling boundary");
-            Check(notices.Contains("RobotecAI ROS2 For Unity", StringComparison.Ordinal)
-                  && notices.Contains("ros2cs", StringComparison.Ordinal)
-                  && notices.Contains("not bundle", StringComparison.OrdinalIgnoreCase)
-                  && notices.Contains("complete transitive inventory", StringComparison.OrdinalIgnoreCase),
-                "107-D6: optional package notices distinguish upstream ownership and future binary inventory");
+            // 107-D1..107-D6 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("--phase107", StringComparison.Ordinal)
-                  && registry.Contains("Phase107Validation.Validate", StringComparison.Ordinal),
-                "107-E1: registry wires --phase107");
-            // 107-E2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+            // 107-E1 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests; 107-E2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
             Check(RepoFileExists(OptionalPackageValidator),
                 "107-E3: optional package release validator exists");
         }

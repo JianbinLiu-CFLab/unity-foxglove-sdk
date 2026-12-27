@@ -15,9 +15,8 @@ namespace Unity.RerunSDK.Encoding
     {
         /// <summary>
         /// Builds a first-pass pinhole model from Unity's vertical FOV.
-        /// The generated camera space uses Rerun RDF coordinates
-        /// (right, down, forward), which differs from the world
-        /// RIGHT_HAND_Y_UP coordinates. This approximation assumes fx == fy,
+        /// The camera space has the axes of the recorded world and pose
+        /// (right, up, back). This approximation assumes fx == fy,
         /// so non-square images are suitable for visualization but not camera
         /// calibration.
         /// </summary>
