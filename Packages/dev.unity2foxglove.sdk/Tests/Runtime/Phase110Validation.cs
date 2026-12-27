@@ -133,7 +133,6 @@ namespace Unity.FoxgloveSDK.Tests
             var factory = ReadRepoText(FactoryPath);
             var context = ReadRepoText(ContextPath);
             var smoke = ReadRepoText(SmokePath);
-            var combined = factory + "\n" + context + "\n" + smoke;
 
             var factoryGuarded = AllR2fuReferencesAreGuarded(factory, out var factoryGuardError);
             var contextGuarded = AllR2fuReferencesAreGuarded(context, out var contextGuardError);
@@ -141,25 +140,12 @@ namespace Unity.FoxgloveSDK.Tests
             Check(factoryGuarded && contextGuarded && smokeGuarded,
                 "110-D2: sample R2FU references stay inside compile guard"
                 + FirstGuardError(factoryGuardError, contextGuardError, smokeGuardError));
-            Check(!combined.Contains("SpinOnce", StringComparison.Ordinal)
-                  && !combined.Contains("QualityOfServiceProfile", StringComparison.Ordinal),
-                "110-D6: sample adapter does not manually spin or construct QoS");
-
-            var defineInstaller = ReadRepoText(DefineInstallerPath);
-            var runtimeSelection = ReadRepoText(OptionalPackage + "/Editor/Ros2ForUnityRuntimeSelection.cs");
-            Check(!runtimeSelection.Contains(RuntimePackageName, StringComparison.Ordinal)
-                  && !defineInstaller.Contains("RuntimeCompileSymbols", StringComparison.Ordinal)
-                  && !defineInstaller.Contains("using ROS2;", StringComparison.Ordinal)
-                  && !defineInstaller.Contains("ROS2UnityComponent", StringComparison.Ordinal),
-                "110-D12: adapter keeps define installer free of hardcoded runtime symbols and ROS2 references");
+            // 110-D6 and 110-D12 migrated to R2fuExternalAdapterAndPointCloudAcceptanceContractsTests.
         }
 
         private static void VerifyFacadeBoundary()
         {
-            var factory = ReadRepoText(OptionalRuntime + "/Unity2FoxgloveRos2ContextFactory.cs");
-            Check(!factory.Contains("GameObject", StringComparison.Ordinal)
-                  && !factory.Contains("UnityEngine", StringComparison.Ordinal),
-                "110-E1: optional Runtime factory remains host-agnostic and unavailable by default");
+            // 110-E1 migrated to R2fuExternalAdapterAndPointCloudAcceptanceContractsTests.
 
             var offenders = TextFiles(OptionalRuntime)
                 .SelectMany(path =>
@@ -239,26 +225,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDocs()
         {
-            var readme = ReadRepoText(OptionalPackage + "/README.md");
-            var sampleReadme = ReadRepoText(SampleReadmePath);
-            var combined = readme + "\n" + sampleReadme;
-
-            Check(readme.Contains("external ROS2 For Unity", StringComparison.OrdinalIgnoreCase)
-                  && readme.Contains("ROS2 For Unity External Adapter", StringComparison.Ordinal)
-                  && readme.Contains("not_bundled", StringComparison.Ordinal),
-                "110-H1: optional README documents external-R2FU productization status");
-            Check(sampleReadme.Contains(RuntimePackageName, StringComparison.Ordinal)
-                  && sampleReadme.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal)
-                  && sampleReadme.Contains("Windows ROS2 Jazzy", StringComparison.Ordinal)
-                  && sampleReadme.Contains("topic echo --once " + OutTopic, StringComparison.Ordinal)
-                  && sampleReadme.Contains("topic pub --once " + InTopic, StringComparison.Ordinal),
-                "110-H2: sample README gives concrete setup and live smoke commands");
-            Check(combined.Contains("Windows Firewall", StringComparison.Ordinal)
-                  && combined.Contains("WSL2", StringComparison.Ordinal),
-                "110-H3: docs explain Windows Firewall root cause, not WSL2 NAT");
-            Check(combined.Contains("standard ROS2 visualization", StringComparison.OrdinalIgnoreCase)
-                  && combined.Contains("external R2FU path is stable", StringComparison.Ordinal),
-                "110-H4: docs defer standard ROS2 visualization mapping");
+            // 110-H1..H4 migrated to R2fuExternalAdapterAndPointCloudAcceptanceContractsTests.
         }
 
         private static void VerifyTrackedAssetBoundary()
