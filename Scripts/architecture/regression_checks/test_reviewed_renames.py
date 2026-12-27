@@ -6,6 +6,7 @@ import contextlib
 import io
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -177,6 +178,43 @@ class ReviewedRenameTests(unittest.TestCase):
         )
         self.assertEqual([f"NEW_PHASE_PATH {NEW_PART}", f"NEW_PHASE_PATH {NEW_TOOL}"], self._path_errors())
 
+    def test_a_type_that_the_base_already_declares_inherits_nothing(self) -> None:
+        """A small type of the base cannot take over the ceiling of the original, whatever its declaration is."""
+        existing = "Packages/pkg/Runtime/Existing.cs"
+        rejected = [f"BASELINE partial_types added={NEW_TYPE} limit=2100"]
+        cases = (
+            (existing, "namespace Demo;\npublic partial class NewThing { }\n", rejected),
+            (existing, "namespace Demo;\npublic sealed class NewThing { }\n", rejected),
+            (existing, "namespace Demo;\npublic record NewThing;\n", rejected),
+            (existing, "namespace Demo;\npublic record struct NewThing;\n", rejected),
+            (existing, "namespace Demo;\npublic enum NewThing { A }\n", rejected),
+            ("Packages/pkg/Runtime/Generated/Existing.g.cs", "namespace Demo;\npublic class NewThing { }\n", rejected),
+            (existing, "namespace Other;\npublic class NewThing { }\n", []),
+            ("Packages/other/Runtime/Existing.cs", "namespace Demo;\npublic class NewThing { }\n", []),
+            (existing, "namespace Demo;\npublic class NewThingUser { }\n", []),
+        )
+        bases = []
+        for path, source, _ in cases:
+            self._write(path, source)
+            self._commit_base()
+            bases.append(self.base)
+            (self.root / path).unlink()
+        self._rename_everything()
+        for (path, source, expected), self.base in zip(cases, bases):
+            with self.subTest(path=path, source=source):
+                self.assertEqual(expected, self._structure_errors())
+
+    def test_an_original_type_that_stays_in_any_form_is_rejected(self) -> None:
+        """The original has to be gone, not only no longer partial."""
+        self._commit_base()
+        self._rename_everything()
+        for path in (OLD_TYPE_FILES[0], "Packages/pkg/Runtime/Generated/OldThing.g.cs"):
+            with self.subTest(path=path):
+                self._write(path, "namespace Demo;\npublic sealed class OldThing { }\n")
+                self.assertEqual([f"BASELINE partial_types added={NEW_TYPE} limit=2100"], self._structure_errors())
+                (self.root / path).unlink()
+        self.assertEqual([], self._structure_errors())
+
     def test_moves_swapped_between_folders_are_rejected(self) -> None:
         """A file that leaves a folder cannot vouch for another one that enters it."""
         outside = "Scripts/other/phase3_oldname_tool.py"
@@ -258,6 +296,13 @@ class ReviewedRenameTests(unittest.TestCase):
                     self._structure_errors()
                 with self.assertRaises(ValueError):
                     self._path_errors()
+
+    def test_both_guards_run_as_plain_scripts(self) -> None:
+        """Both guards find their shared module without `-m` and from any folder."""
+        for module in (structure_guards, maintained_name_path_guard):
+            with self.subTest(module=module.__name__):
+                completed = subprocess.run([sys.executable, "-B", module.__file__, "--help"], cwd=self.root, capture_output=True, text=True, check=False)
+                self.assertEqual((0, ""), (completed.returncode, completed.stderr))
 
     def test_an_unknown_revision_is_an_error(self) -> None:
         """A base that cannot be read does not count as a base without a list."""
