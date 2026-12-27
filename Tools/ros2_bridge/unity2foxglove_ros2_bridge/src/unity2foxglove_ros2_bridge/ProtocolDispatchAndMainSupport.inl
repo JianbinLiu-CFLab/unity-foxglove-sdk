@@ -366,6 +366,36 @@ bridge_runtime::ReplayMutationResult dispatch_owned_v2_request(
           true);
 }
 
+struct DataSessionOverflowGuard final
+{
+  explicit DataSessionOverflowGuard(SocketHandle socket)
+  : fd(socket)
+  {
+  }
+
+  void trigger() noexcept
+  {
+    triggered.store(true, std::memory_order_release);
+    std::lock_guard<std::mutex> lock(mutex);
+    if (!closed && !shutdown_requested && fd != kInvalidSocket) {
+      shutdown_requested = true;
+      shutdown_socket_both(fd);
+    }
+  }
+
+  void disarm() noexcept
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    closed = true;
+  }
+
+  std::mutex mutex;
+  bool closed{false};
+  bool shutdown_requested{false};
+  SocketHandle fd{kInvalidSocket};
+  std::atomic<bool> triggered{false};
+};
+
 void run_owned_v2_data_session(
   SocketHandle client_fd,
   bridge_runtime::ProcessConnectionAuthority & authority,
@@ -374,15 +404,42 @@ void run_owned_v2_data_session(
   const RosContextOk & context_ok)
 {
   protocol.bind_v2_identity(authority.allocate_session_identity());
+  auto overflow_guard = std::make_shared<DataSessionOverflowGuard>(client_fd);
+  std::shared_ptr<void> overflow_observer;
+  struct OverflowGuardScope final
+  {
+    std::shared_ptr<DataSessionOverflowGuard> guard;
+    std::shared_ptr<void> & observer;
+    ~OverflowGuardScope()
+    {
+      observer.reset();
+      guard->disarm();
+    }
+  } overflow_scope{overflow_guard, overflow_observer};
+
+  const RosContextOk session_ok =
+    [&context_ok, overflow_guard]() {
+      return context_ok() &&
+             !overflow_guard->triggered.load(std::memory_order_acquire);
+    };
+
   SessionSocketWriter writer(client_fd, protocol);
   try {
-    while (context_ok()) {
+    while (session_ok()) {
       const auto wire =
-        read_accounted_wire_frame(client_fd, protocol, context_ok);
+        read_accounted_wire_frame(client_fd, protocol, session_ok);
       try {
         auto frame = u2r2::decode_frame(wire.bytes, protocol.limits());
         const auto request = protocol.parse_v2_request(frame);
         if (request.operation == u2r2::Operation::RegisterSubscription) {
+          if (!overflow_observer) {
+            if (const auto origins = require_bridge().origin_registry()) {
+              overflow_observer = origins->add_overflow_observer(
+                [overflow_guard]() noexcept {
+                  overflow_guard->trigger();
+                });
+            }
+          }
           (void)protocol.register_subscription(
             wire.bytes,
             request,
@@ -430,7 +487,7 @@ void run_owned_v2_data_session(
           wire.bytes,
           error,
           protocol,
-          context_ok);
+          session_ok);
         if (!responded || error.terminal()) {
           throw;
         }
@@ -439,10 +496,15 @@ void run_owned_v2_data_session(
   } catch (const ClientClosedException &) {
   } catch (...) {
     writer.stop_and_join();
+    if (overflow_guard->triggered.load(std::memory_order_acquire)) {
+      return;
+    }
     throw;
   }
   writer.stop_and_join();
-  writer.rethrow_failure();
+  if (!overflow_guard->triggered.load(std::memory_order_acquire)) {
+    writer.rethrow_failure();
+  }
 }
 
 void verify_session_auth_token(
