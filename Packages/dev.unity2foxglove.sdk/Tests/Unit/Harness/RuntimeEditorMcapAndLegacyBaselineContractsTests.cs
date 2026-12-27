@@ -403,6 +403,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Throws<InvalidDataException>(() =>
                     B3R2ParseRequiredSourceSetFromRoot(tempRoot, "Editor/CamEd.cs",
                         new[] { "CamEd.Paths.cs", "CamEd.Sections.cs", "CamEd.Windows.cs" }));
+                File.Delete(Path.Combine(edDir, "UnlistedPartial.cs"));
+
+                File.WriteAllText(Path.Combine(edDir, "CamEdLegacy.cs"),
+                    "#if UNITY_EDITOR\nnamespace Unity.FoxgloveSDK.Editor { public partial class CamEd { private string L => \"ROS2 Outputs\"; } }\n#endif\n");
+                Assert.Throws<InvalidDataException>(() =>
+                    B3R2ParseRequiredSourceSetFromRoot(tempRoot, "Editor/CamEd.cs",
+                        new[] { "CamEd.Paths.cs", "CamEd.Sections.cs", "CamEd.Windows.cs" }));
             }
             finally
             {
@@ -511,9 +518,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     if (expectedNames.Contains(fileName))
                         continue;
 
-                    var otherRoot = CSharpSyntaxTree.ParseText(File.ReadAllText(otherFile)).GetCompilationUnitRoot();
-                    var unexpectedPartial = otherRoot.DescendantNodes()
-                        .OfType<TypeDeclarationSyntax>()
+                    var otherRoots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(File.ReadAllText(otherFile), fileName);
+                    var unexpectedPartial = otherRoots
+                        .SelectMany(r => r.DescendantNodes().OfType<TypeDeclarationSyntax>())
                         .FirstOrDefault(t => t.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword))
                                              && primaryPartialTypes.Contains(t.Identifier.ValueText));
                     if (unexpectedPartial != null)

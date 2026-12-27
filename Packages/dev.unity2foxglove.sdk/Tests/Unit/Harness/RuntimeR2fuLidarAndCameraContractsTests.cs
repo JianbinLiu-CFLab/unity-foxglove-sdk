@@ -354,6 +354,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 File.WriteAllText(Path.Combine(sampleDir, "HiddenPartial.cs"), "public partial class Sample {}");
                 Assert.Throws<InvalidDataException>(() =>
                     B3R1ParseRequiredSourceSetFromRoot(tempRoot, "Sub/Sample.cs", new[] { "Sample.PartA.cs" }));
+                File.Delete(Path.Combine(sampleDir, "HiddenPartial.cs"));
+
+                File.WriteAllText(Path.Combine(sampleDir, "SampleLegacy.cs"),
+                    "#if UNITY_EDITOR\npublic partial class Sample {}\n#endif\n");
+                Assert.Throws<InvalidDataException>(() =>
+                    B3R1ParseRequiredSourceSetFromRoot(tempRoot, "Sub/Sample.cs", new[] { "Sample.PartA.cs" }));
             }
             finally
             {
@@ -533,9 +539,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     if (expectedNames.Contains(fileName))
                         continue;
 
-                    var otherRoot = CSharpSyntaxTree.ParseText(File.ReadAllText(otherFile)).GetCompilationUnitRoot();
-                    var unexpectedPartial = otherRoot.DescendantNodes()
-                        .OfType<TypeDeclarationSyntax>()
+                    var otherRoots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(File.ReadAllText(otherFile), fileName);
+                    var unexpectedPartial = otherRoots
+                        .SelectMany(r => r.DescendantNodes().OfType<TypeDeclarationSyntax>())
                         .FirstOrDefault(t => t.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword))
                                              && primaryPartialTypes.Contains(t.Identifier.ValueText));
                     if (unexpectedPartial != null)
