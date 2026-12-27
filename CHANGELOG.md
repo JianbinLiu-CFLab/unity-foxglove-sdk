@@ -40,10 +40,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Breaking:** FoxRun is now called **Terun** (Telemetry Runtime for Unity
   Robotics). `[FoxRun]` is `[Terun]`, `[FoxService]` is `[TerunService]`, and the
   types that you use in your own code are in the namespace `Terun`. There are no
-  aliases for the old names. Close Unity and run
-  `Packages/dev.unity2foxglove.sdk/Tools~/foxrun_to_terun.py` on your project; it
-  shows the changes before it writes them. Scenes and prefabs need no change, and
-  recordings of version 1.9 still replay.
+  aliases for the old names. Close Unity and run the migration tool on your
+  project before you open it with this version. The tool and its guide are on the
+  release page. It shows the changes before it writes them, and it also renames the
+  Manager settings in scenes and prefabs.
+- **Breaking:** The types `FoxTopicBus`, `FoxTopicContract` and the others that
+  start with `FoxTopic` are now called `TerunTopic...`.
+- **Breaking:** Recordings of version 1.9 can no longer be compared with your
+  declarations, because contract hashes and automatic Protobuf field numbers now
+  use the new names. Replay them with version 1.9.7, or record the data again.
 - **Breaking:** The generated ROS 2 interfaces have new names too:
   `terun_interfaces_v1` instead of `unity2foxglove_foxrun_interfaces_v1`, in the
   Unity packages `dev.terun.ros2.interfaces*`. Old and new nodes do not see each
