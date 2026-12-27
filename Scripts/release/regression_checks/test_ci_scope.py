@@ -332,11 +332,11 @@ class CiScopeTests(unittest.TestCase):
                     {"Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/A.cs": "x"},
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
-                (
-                    "shared r2fu race test triggers both distros",
-                    {"Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs": "x"},
+                *((
+                    f"shared r2fu race test {name} triggers both distros",
+                    {f"Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/{name}.cs": "x"},
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="both", rerun_modes=(), rerun_il2cpp="none"),
-                ),
+                ) for name in ("R2fuNodeDisposalRaceEditModeTests", "R2fuShutdownReadinessTests")),
                 (
                     "non-camera sdk runtime skips graphics",
                     {f"{sdk}/Runtime/IO/Mcap/Writer/McapWriter.cs": "x"},
