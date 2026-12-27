@@ -26,13 +26,13 @@
 
 ### IL2CPP stripping / missing method
 
-- Ensure `link.xml` from the SDK is present in the consuming project
-- If using a custom `link.xml`, merge the SDK's preservation rules
+- The package brings its own `Runtime/link.xml`. You do not need to copy it
+- A `link.xml` in your `Assets` folder is used in addition to it
 
 ### Protobuf / Arrow missing methods
 
 - Google.Protobuf and Apache.Arrow require reflection support
-- Both are preserved in the SDK `link.xml`
+- Both are kept by the `link.xml` of the package
 
 ### RRD footer verify fails
 

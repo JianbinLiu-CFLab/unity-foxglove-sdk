@@ -100,6 +100,7 @@ _SHARED_DISTRO_EXACT_PATHS = _UNITY_GATE_INPUTS | frozenset(
         "Scripts/release/restore_unity_distro_workspace.py",
         "Scripts/release/run_unity_batch_compile.py",
         "Scripts/release/run_unity_tests.py",
+        "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuNodeDisposalRaceEditModeTests.cs",
         "Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/R2fuShutdownReadinessTests.cs",
         "Unity2Foxglove/Assets/Tests/PlayMode/R2fuExecutorRace/R2fuExecutorRacePlayModeTests.cs",
     }
@@ -130,7 +131,7 @@ _PRODUCT_RULES = (
     (
         re.compile(
             r"^Packages/dev\.unity2foxglove\.rerun/(?:Runtime/|package\.json$|"
-            r"Editor/(?:RerunLog(?:BuildPreprocess|CodeGenerator)\.cs$|Shared/|SourceGenerators/))"
+            r"Editor/(?:Terun(?:BuildPreprocess|CodeGenerator)\.cs$|Shared/|SourceGenerators/))"
         ),
         ("rerun-only",),
         True,

@@ -81,12 +81,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "52A-1b: stats expose max queued frames per client");
             Check(snap.MaxQueuedBytesPerClient == ManagedWebSocketOptions.DefaultMaxQueuedBytes,
                 "52A-1c: stats expose max queued bytes per client");
-
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
-            Check(!source.Contains("ManagedWsBackend.MaxQueuedFrames"),
-                "52A-1d: replay headroom no longer reads ManagedWsBackend.MaxQueuedFrames");
-            Check(!source.Contains("ManagedWsBackend.MaxQueuedBytes"),
-                "52A-1e: replay headroom no longer reads ManagedWsBackend.MaxQueuedBytes");
+            // 52A-1d and 52A-1e migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
 
         private static void TestRuntimeOriginGuardUsesInterface()

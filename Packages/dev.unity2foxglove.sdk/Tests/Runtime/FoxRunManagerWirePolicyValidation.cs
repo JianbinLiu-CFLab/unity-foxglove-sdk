@@ -123,50 +123,14 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyIndependentSubscriptionSessionLifecycleAndMigration()
         {
-            var policy = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSubscriptionSessionPolicy.cs");
-            var session = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionSession.cs");
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-            var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
-            var inbound = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-            var migration = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
-            var providers = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
-
-            Check(!policy.Contains("ulong.MaxValue ? 1UL", StringComparison.Ordinal),
-                "175C-3A: subscription snapshots fail closed before generation reuse");
-
-            Check(!session.Contains("FoxRunSubscriptionSessionChanged?.Invoke", StringComparison.Ordinal),
-                "175C-3B: subscription lifecycle isolates transition observers");
-
-            var stopServer = PhaseValidationSourceHelpers.SourceMethod(server, "private void StopServer(bool restoreLivePublishers)");
-            Check(!stopServer.Contains("EndFoxRunPublishSession", StringComparison.Ordinal)
-                  && !stopServer.Contains("EndFoxRunSubscriptionSession", StringComparison.Ordinal),
-                "175C-3C: server restart preserves Manager-lifetime directional session snapshots");
-
-            var onValidate = PhaseValidationSourceHelpers.SourceMethod(manager, "private void OnValidate()");
-            Check(!inbound.Contains("public FoxRunEncoding DefaultFoxRunEncoding", StringComparison.Ordinal)
-                  && !inbound.Contains("public FoxRunEncoding ActiveFoxRunDefaultWireEncoding", StringComparison.Ordinal)
-                  && !inbound.Contains("public FoxRunEncoding ResolveFoxRunEncoding(FoxRunEncoding declaredEncoding)", StringComparison.Ordinal)
-                  && !inbound.Contains("Ros2", StringComparison.Ordinal)
-                  && !providers.Contains("Ros2", StringComparison.Ordinal)
-                  && !onValidate.Contains("FoxRunEncodingPolicyMigration.Migrate", StringComparison.Ordinal)
-                  && !migration.Contains("BeginFoxRunSubscriptionSession", StringComparison.Ordinal)
-                  && !session.Contains("SerializeField", StringComparison.Ordinal),
-                "175C-3D: deserialization keeps legacy directional APIs retired while Provider selection and input limits remain ROS-free");
+            // 175C-3A..3D negative source guards migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
             foreach (var (passed, detail) in LegacyDirectionalDefaultsChecks())
                 Check(passed, "175C-3D: " + detail);
         }
 
         private static void VerifyInspectorContract()
         {
-            var labels = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunEncodingEditorLabels.cs");
-            var main = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-
-            Check(!main.Contains("DrawSection(\"Publish Data\"", StringComparison.Ordinal)
-                  && !main.Contains("DrawSection(\"Subscribe Data\"", StringComparison.Ordinal),
-                "175C-7: retired Publish Data and Subscribe Data sections stay removed");
-            Check(!labels.Contains("property.enumValueIndex", StringComparison.Ordinal)
-                  && !labels.Contains("ROS2", StringComparison.Ordinal),
-                "175C-8: Manager dropdown avoids enumValueIndex and ROS2 labels");
+            // 175C-7 and 175C-8 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()

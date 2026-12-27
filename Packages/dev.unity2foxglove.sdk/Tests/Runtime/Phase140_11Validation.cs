@@ -43,18 +43,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RangeWriterAvoidsFullMaterialization()
         {
-            var rangeWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapRangeWriter.cs");
-
-            Check(!rangeWriter.Contains(".ToList()", StringComparison.Ordinal),
-                "140-11A-3: range writer no longer materializes the entire requested range before applying the cap");
+            // 140-11A-3 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void RemoteHttpDisposeDoesNotWaitTwoSeconds()
         {
-            var server = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs");
-
-            Check(!server.Contains("TimeSpan.FromSeconds(2)", StringComparison.Ordinal),
-                "140-11B-1: remote MCAP HTTP dispose no longer waits two seconds on shutdown");
+            // 140-11B-1 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
             // 140-11B-2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
         }
 
@@ -83,26 +77,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void DecodeRegistryAvoidsDiscardedRawPayload()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs");
-            var decode = PhaseValidationSourceHelpers.SourceMethod(registry, "public McapDecodedMessage Decode(");
-            Check(!decode.Contains("Payload = McapDecodedPayload.Raw(raw.Data)", StringComparison.Ordinal),
-                "140-11I-1: Decode does not allocate a raw payload before resolving the decoder");
+            // 140-11I-1 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void RemoteRangeCopyUsesPooledBuffer()
         {
-            var router = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs");
-            var copy = PhaseValidationSourceHelpers.SourceMethodContaining(router, "CopyAndCloseAsync", "ArrayPool<byte>.Shared.Rent");
-            Check(!copy.Contains("new byte[81920]", StringComparison.Ordinal),
-                "140-11I-2: ranged HTTP copies reuse an ArrayPool buffer");
+            // 140-11I-2 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void RemoteManifestCachesSerializedBytes()
         {
-            var router = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpRouter.cs");
-            // Positive 140-11I-3 checks migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
-            Check(!router.Contains("RemoteMcapOfficialManifestSerializer.Serialize(manifest.Manifest)", StringComparison.Ordinal),
-                "140-11I-3: HTTP manifest responses reuse serialized bytes from the data source cache");
+            // 140-11I-3 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests and McapConformanceDataLoaderSessionAndSensorStructuralContractTests.
         }
 
         private static void DataLoaderUsesSharedEmptyArrays()
@@ -112,20 +97,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void NoMatchQueriesUseSharedEmptyResults()
         {
-            var loader = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
-            // Positive 140-11I-5 check migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
-            Check(!loader.Contains("return new List<McapDataLoaderMessage>();", StringComparison.Ordinal),
-                "140-11I-5: no-match DataLoader queries return shared empty results");
+            // 140-11I-5 migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests and McapConformanceDataLoaderSessionAndSensorStructuralContractTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            // 140-11H-1 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.DataLoaderAndRemoteHttpHardeningContractsHold.
-            Check(registry.Contains("--phase140-11", StringComparison.Ordinal)
-                  && registry.Contains("Phase140_11Validation.Validate", StringComparison.Ordinal),
-                "140-11H-2: validation registry exposes --phase140-11");
+            // 140-11H-1 and 140-11H-2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests and RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.
         }
 
         private static void CheckThrowsArgumentNull(Action action, string expectedParamName, string label)

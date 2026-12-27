@@ -217,40 +217,16 @@ namespace Unity.FoxgloveSDK.Tests
                 .FirstOrDefault(block => block.Replace("\r\n", "\n").Split('\n')
                     .Any(line => string.Equals(line.Trim(), controllerMarker, StringComparison.Ordinal)));
             Check(!string.IsNullOrEmpty(controllerBlock), "98A-5b: sample scene serializes its Bridge controller");
-            Check(!controllerBlock.Contains("_manager: {fileID:", StringComparison.Ordinal)
-                  && !scene.Contains("_ros2BridgeEnabled:", StringComparison.Ordinal)
-                  && !scene.Contains("_ros2BridgeOutput:", StringComparison.Ordinal),
-                "98A-5: sample scene avoids retired manager and legacy bridge fields");
+            // 98A-5 migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
 
         private static void VerifyDocsAndLayout()
         {
-            var sampleReadme = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md");
-            var docs = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/16_ROS2_Bridge_Sample.md");
-            var samplesDoc = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/03_Samples_and_Demo_Project.md");
-
-            Check(sampleReadme.Contains("ros2 launch")
-                  && docs.Contains("## Lifecycle and diagnostics")
-                  && docs.Contains("health/provenance probes"),
-                "98B-1: docs document runtime diagnostics and explicit sidecar launch");
-            Check(samplesDoc.Contains("dev.unity2foxglove.ros2bridge", StringComparison.Ordinal)
-                  && samplesDoc.Contains("companion package", StringComparison.OrdinalIgnoreCase),
-                "98B-2: core sample overview routes Bridge users to the companion package");
-            Check(sampleReadme.Contains("## Ordinary Publisher Topics", StringComparison.Ordinal)
-                  && sampleReadme.Contains("Foxglove WebSocket topics", StringComparison.Ordinal)
-                  && sampleReadme.Contains("Bridge CDR", StringComparison.Ordinal),
-                "98B-3: sample README distinguishes direct Foxglove topics from ROS2 bridge topics");
-            Check(docs.Contains("RViz2-native") && docs.Contains("outside this sample"),
-                "98B-4: docs defer native RViz2 message compatibility");
-
+            // 98B-1..4 and 98B-8 migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
             var layoutText = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/FoxgloveRos2BridgeLayout.json");
             Check(ParseJson(layoutText, "98B-6: Foxglove layout is valid JSON") != null,
                 "98B-6: Foxglove layout is valid JSON");
             // 98B-7 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
-
-            Check(!layoutText.Contains("/unity2foxglove/")
-                  && !layoutText.Contains("foxglove_msgs/msg/"),
-                "98B-8: layout avoids ROS2 bridge namespace and ros2msg schema names");
         }
 
         private static void VerifyLaunchKit()
@@ -264,23 +240,7 @@ namespace Unity.FoxgloveSDK.Tests
                 Check(File.Exists(RepoPath(relativePath)), "98C-1: launch kit file exists " + relativePath);
 
             // 98C-2..98C-6 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
-            var bash = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.sh");
-            var ps1 = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/scripts/run_bridge_sample.ps1");
-
-            foreach (var script in new[] { bash, ps1 })
-            {
-                Check(!script.Contains("apt install") && !script.Contains("sudo ")
-                      && !script.Contains("setx ") && !script.Contains(">> ~/.")
-                      && !script.Contains("PATH="),
-                    "98C-7: launch helper does not install packages or mutate shell profile");
-            }
-
-            var readme = ReadRepoText("Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md");
-            Check(readme.Contains("ros2 launch unity2foxglove_ros2_bridge unity2foxglove_bridge.launch.py")
-                  && readme.Contains("ros2 topic list")
-                  && readme.Contains("ros2 topic echo")
-                  && readme.Contains("ros2 bag record"),
-                "98C-8: sidecar README documents launch and topic verification commands");
+            // 98C-7..98C-8 migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
     }
 

@@ -167,9 +167,6 @@ namespace Unity.FoxgloveSDK.Tests
             var startServer = PhaseValidationSourceHelpers.SourceMethod(
                 server,
                 "public void StartServer()");
-            var stopServer = PhaseValidationSourceHelpers.SourceMethod(
-                server,
-                "private void StopServer(bool restoreLivePublishers)");
             Check(OccursBefore(
                       startServer,
                       "BeginFoxRunPublishSessionIfNeeded();",
@@ -177,31 +174,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && OccursBefore(
                       startServer,
                       "BeginFoxRunSubscriptionSessionIfNeeded();",
-                      "if (!_foxgloveOutputEnabled)")
-                  && !stopServer.Contains("EndFoxRunSubscriptionSession", StringComparison.Ordinal)
-                  && !stopServer.Contains("EndFoxRunPublishSession", StringComparison.Ordinal),
-                "WebSocket start ensures both Manager-lifetime directional snapshots before the output gate and restart preserves them");
+                      "if (!_foxgloveOutputEnabled)"),
+                "WebSocket start ensures both Manager-lifetime directional snapshots before the output gate");
         }
 
         private static void VerifyLegacyProviderMigrationDefaultsToWebSocket()
         {
-            var inbound = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-            var providers = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
-            var managerMigration = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
-            var attribute = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/Attributes/FoxRunAttribute.cs");
-
-            Check(!providers.Contains(
-                      "string.IsNullOrWhiteSpace(_foxRunSubscribeTransportId)",
-                      StringComparison.Ordinal)
-                  && !managerMigration.Contains(
-                      "_defaultFoxRunSubscriptionSource",
-                      StringComparison.Ordinal)
-                  && !attribute.Contains("FoxRunEndpoint", StringComparison.Ordinal),
-                "neutral Provider selections default to WebSocket and the retired serialized endpoint model is absent");
+            // Migrated to FoxRunRos2NativeSubAndCiContractsTests.
         }
 
         private static void VerifyExistingR2fuSinkRemainsOutboundOnly()
@@ -221,25 +200,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTypedGenerationAndNativeCatalogExclusion()
         {
-            var emitter = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/Ros2InputDispatchEmitter.cs");
-            var router = PhaseValidationSourceHelpers.ReadRegisteredCSharpSource(
-                CorePackageRoot + "/Runtime/Components/FoxRun/FoxRunInputRouter.cs",
-                CorePackageRoot + "/Runtime/Components/FoxRun/Decomposed/FoxRunInputRouter/Dispatch.cs",
-                CorePackageRoot + "/Runtime/Components/FoxRun/Decomposed/FoxRunInputRouter/Lifetime.cs");
-            var catalog = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/FoxRun/FoxRunSubscriptionCatalog.cs");
-
-            Check(!emitter.Contains("MakeGenericMethod", StringComparison.Ordinal)
-                  && !emitter.Contains("Activator", StringComparison.Ordinal)
-                  && !emitter.Contains("dynamic", StringComparison.Ordinal)
-                  && !emitter.Contains("EnqueueRaw", StringComparison.Ordinal),
-                "generated native registration is closed-generic and supplies owned copy before apply without raw enqueue");
-
+            // Emitter and catalog negative guards migrated to FoxRunRos2NativeSubAndCiContractsTests.
             Check(Phase176Validation.CatalogProjectsUnambiguousWebSocketProvider()
-                  && FoxRunMessagePackDuplexToolingValidation.CatalogProjectsWebSocketWithNativeOnlyBinding()
-                  && !catalog.Contains("\"cdr\"", StringComparison.OrdinalIgnoreCase),
-                "byte router and subscription catalog exclude effective native contracts and never advertise cdr");
+                  && FoxRunMessagePackDuplexToolingValidation.CatalogProjectsWebSocketWithNativeOnlyBinding(),
+                "byte router and subscription catalog exclude effective native contracts");
         }
 
         private static void VerifyDiagnosticIdSemanticRanges()
@@ -248,10 +212,6 @@ namespace Unity.FoxgloveSDK.Tests
                 CorePackageRoot + "/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
             var unshipped = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 CorePackageRoot + "/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
-            var r2fuDiagnostics = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/FoxRunR2fuDiagnostics.cs");
-            var r2fuUnshipped = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
             var subscribe = new[]
             {
                 new KeyValuePair<string, string>("UnsupportedInboundShape", "FOXRUN200"),
@@ -278,36 +238,11 @@ namespace Unity.FoxgloveSDK.Tests
                 new KeyValuePair<string, string>("InvalidDirectionalTransport", "FOXRUN621"),
                 new KeyValuePair<string, string>("InvalidDeliveryPolicy", "FOXRUN622"),
             };
-            var retiredClosedTransport = new[]
-            {
-                "FOXRUN204",
-                "FOXRUN207",
-                "FOXRUN208",
-                "FOXRUN209",
-                "FOXRUN210",
-                "FOXRUN211",
-                "FOXRUN212",
-                "FOXRUN402",
-                "FOXRUN606",
-                "FOXRUN607",
-                "FOXRUN608",
-                "FOXRUN611",
-                "FOXRUN612",
-                "FOXRUN613",
-                "FOXRUN614",
-                "FOXRUN615",
-            };
-            var r2fuOwned = Enumerable.Range(1, 16)
-                .Select(number => "FOXR2F" + number.ToString("000"))
-                .ToArray();
 
-            Check(!diagnostics.Contains("PublishAndSubscribe diagnostics", StringComparison.Ordinal),
-                "core FoxRun diagnostics retain only neutral publish, subscribe, and cross-direction ranges");
-
+            // Negative diagnostic and R2FU unshipped ledger checks migrated to FoxRunRos2NativeSubAndCiContractsTests.
             // Positive FOXR2F diagnostics and unshipped ledger checks migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
             var expected = subscribe.Concat(infrastructure).ToArray();
             Check(expected.All(pair => HasDiagnosticDescriptorId(diagnostics, pair.Key, pair.Value))
-                  && !diagnostics.Contains("IgnoredSubscribePolicy", StringComparison.Ordinal)
                   && HasReservedBeforeReleaseRow(
                       unshipped,
                       "FOXRUN201",
@@ -339,11 +274,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && HasReservedBeforeReleaseRow(
                       unshipped,
                       "FOXRUN601",
-                      "Retired before release with the removed Unless declaration and remains permanently reserved.")
-                  && retiredClosedTransport.All(id =>
-                      !diagnostics.Contains(id, StringComparison.Ordinal))
-                  && !r2fuUnshipped.Contains("FOXRUN", StringComparison.Ordinal),
-                "core reserves removed ROS diagnostics while R2FU unshipped release notes exclude FOXRUN");
+                      "Retired before release with the removed Unless declaration and remains permanently reserved."),
+                "core reserves removed ROS diagnostics in the unshipped ledger");
         }
     }
 }

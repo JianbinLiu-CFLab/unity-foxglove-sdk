@@ -250,10 +250,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceShape()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Recording/McapAmendmentWriter.cs");
-            // Positive amendment checks in 149B-21 and 149B-22 migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
-            Check(!source.Contains("SetLength", StringComparison.Ordinal),
-                "149B-21: amendment avoids in-place SetLength truncation");
+            // 149B-21 and 149B-22 migrated to McapReplayRemoteAndDecodeRegistryContractsTests and SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()

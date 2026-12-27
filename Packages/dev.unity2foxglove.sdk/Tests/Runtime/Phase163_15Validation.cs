@@ -79,11 +79,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-15", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_15Validation.Validate", StringComparison.Ordinal),
-                "163-15G-2: validation registry exposes --phase163-15");
+            // 163-15G-2 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static bool CameraStatementPrecedes(string source, string first, string second)

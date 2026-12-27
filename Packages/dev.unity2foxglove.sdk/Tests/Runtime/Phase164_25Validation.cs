@@ -22,60 +22,36 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyManagerEditorCachesSerializedPropertiesAndUrls()
         {
-            var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var compactStatus = PhaseValidationSourceHelpers.SourceMethod(editor, "private void DrawCompactStatus");
-
-            Check(compactStatus.Length > 0
-                  && !compactStatus.Contains("BuildWebSocketEndpoint", StringComparison.Ordinal)
-                  && !compactStatus.Contains("BuildHostedWebSocketUrl", StringComparison.Ordinal),
-                "164-25A-4: compact status does not rebuild endpoint or Foxglove Web URL strings inline");
+            // 164-25A-4 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyManagerEditorCachesRuntimeSnapshotsPerRepaint()
         {
-            var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var diagnostics = Read("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
-            var compactStatus = PhaseValidationSourceHelpers.SourceMethod(editor, "private void DrawCompactStatus");
-            var drawHealth = PhaseValidationSourceHelpers.SourceMethod(diagnostics, "private void DrawTransportHealth");
-
-            Check(compactStatus.Length > 0
-                  && drawHealth.Length > 0
-                  && !compactStatus.Contains("GetTransportStatsSnapshot()", StringComparison.Ordinal)
-                  && !drawHealth.Contains("GetTransportStatsSnapshot()", StringComparison.Ordinal),
-                "164-25B-3: status and diagnostics panels avoid direct GetTransportStatsSnapshot calls");
+            // 164-25B-3 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyR2fuProviderOwnsSelectorDirectly()
         {
-            var source = Read(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs");
+            // Type.GetType and GetMethod checks migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
             var providerDrawer = Read(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs");
 
-            Check(source.Length > 0
-                  && providerDrawer.Length > 0
+            Check(providerDrawer.Length > 0
                   && PhaseValidationSourceHelpers
                       .InvocationCount(
                           providerDrawer,
-                          "DrawActiveRuntimeSelector") == 0
-                  && !source.Contains("Type.GetType", StringComparison.Ordinal)
-                  && !source.Contains("GetMethod", StringComparison.Ordinal),
+                          "DrawActiveRuntimeSelector") == 0,
                 "164-25C-2: the unconstrained setup drawer avoids reflection and native-drawer duplication");
         }
 
         private static void VerifyPointCloudEditorCachesSerializedProperties()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
-
-            // 164-25E-4 and 164-25F-2 migrated to ManagerMcapCodecAndBoundaryContractsTests.
-            Check(source.Length > 0 && !source.Contains("_ros2BridgeOutput", StringComparison.Ordinal),
-                "164-25E-1: point-cloud editor avoids legacy _ros2BridgeOutput field references");
+            // 164-25E-1, 164-25E-4, and 164-25F-2 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests and ManagerMcapCodecAndBoundaryContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-25\"", StringComparison.Ordinal), "164-25F-1: validation registry exposes Phase164-25");
+            // 164-25F-1 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static string Read(string relativePath)
