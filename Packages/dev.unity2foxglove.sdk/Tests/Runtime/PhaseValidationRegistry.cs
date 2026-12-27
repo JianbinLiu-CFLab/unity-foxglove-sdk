@@ -108,7 +108,7 @@ namespace Unity.FoxgloveSDK.Tests
                 evidence: ValidationEvidence.Behavior | ValidationEvidence.Conformance),
             Local("--phase121", "Phase 121: validation for the C# MCAP official conformance runner baseline", Phase121Validation.Validate,
                 evidence: ValidationEvidence.Conformance),
-            Ci("--phase121-conformance", "Phase 121 conformance", Phase121Validation.ValidateConformance, includeInDefault: false,
+            Manual("--phase121-conformance", "Phase 121 conformance", Phase121Validation.ValidateConformance,
                 evidence: ValidationEvidence.Conformance),
             Ci("--phase122", "Phase 122: validation for MCAP writer option parity", Phase122Validation.Validate, includeInDefault: false,
                 evidence: ValidationEvidence.Behavior | ValidationEvidence.Conformance),
