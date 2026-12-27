@@ -81,12 +81,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VirtualImuUsesAxialAngularVelocityConversion()
         {
-            var imu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var createSample = PhaseValidationSourceHelpers.SourceMethod(imu, "private static ImuSample CreateSample");
-
             // 138P-3 and positive check in 138P-4 migrated to SensorLidarCameraAndImuBridgeContractsTests.
-            Check(!createSample.Contains("UnityToFoxglovePosition(angularBody)", StringComparison.Ordinal),
-                "138P-4: VirtualImu avoids position conversion for axial gyro data");
+            // Negative check in 138P-4 migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void CameraVideoAccessUnitsUseResolvedFrameId()
@@ -162,10 +158,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(ReadSingle(packed.Data, 52) == 0.075f, "138P-8D: second valid row stores seconds offset after compaction");
             Check(ReadUInt32(packed.Data, 56) == ExpectedNanoseconds(0.075f), "138P-8E: compacted second row absolute t is derived from seconds");
 
-            var packedBuilder = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/PointCloudPackedDataBuilder.cs");
-            var nsMethod = PhaseValidationSourceHelpers.SourceMethod(packedBuilder, "internal static uint TimeOffsetSecondsToNanoseconds");
-            Check(!nsMethod.Contains("decimal", StringComparison.Ordinal),
-                "138P-8F: hot-path time-offset nanosecond conversion avoids decimal arithmetic");
+            // 138P-8F migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
 
             var converter = typeof(PointCloudPackedDataBuilder).GetMethod(
                 "TimeOffsetSecondsToNanoseconds",
@@ -192,11 +185,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SubscriptionRegistryUsesSetReverseIndex()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
             // Positive reverse-index type check in 138P-9A migrated to SensorLidarCameraAndImuBridgeContractsTests.
-            Check(!source.Contains("new HashSet<(uint, uint)>()", StringComparison.Ordinal)
-                  && !source.Contains("subscribers.Contains((clientId, subscriptionId))", StringComparison.Ordinal),
-                "138P-9A: SubscriptionRegistry reverse index avoids per-copy dedupe allocation");
+            // Negative dedupe allocation checks in 138P-9A migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
 
             var registry = new SubscriptionRegistry();
             Check(registry.TryAddSubscriptions(1, new[] { (10U, 42U), (10U, 42U) }, out _, out _),

@@ -24,11 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayEngineHotPathCaches()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var tick = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Tick(ulong nowNs)");
-            // 164-11A-2 and 164-11A-3 source checks migrated to ManagerReplayAndTransportSecurityContractsTests.
-            Check(!tick.Contains("new List<McapMessage>()", StringComparison.Ordinal),
-                "164-11A-1: default Tick avoids constructing a new message list");
+            // 164-11A-1..3 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests and ManagerReplayAndTransportSecurityContractsTests.
         }
 
         private static void VerifyReplayControllerChannelContextCache()
@@ -72,18 +68,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyExistingCursorEndpointOptimizationsRemainInPlace()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
-            var readBody = PhaseValidationSourceHelpers.SourceMethod(source, "private string ReadBody");
-            // 164-11D-1 and positive pooling checks in 164-11D-2 migrated to ManagerReplayAndTransportSecurityContractsTests.
-            Check(!readBody.Contains("new char[maxBodyBytes + 1]", StringComparison.Ordinal),
-                "164-11D-2: cursor endpoint keeps request body reads off char buffer allocations");
+            // 164-11D-1..2 migrated to ManagerReplayAndTransportSecurityContractsTests and RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            // 164-11E-2 migrated to ManagerReplayAndTransportSecurityContractsTests.
-            Check(registry.Contains("\"--phase164-11\"", StringComparison.Ordinal), "164-11E-1: validation registry exposes Phase164-11");
+            // 164-11E-1..2 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests and ManagerReplayAndTransportSecurityContractsTests.
         }
 
         private static string Read(string relativePath)

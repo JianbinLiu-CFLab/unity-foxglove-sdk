@@ -19,19 +19,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var transaction = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs");
-            var coordinator = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityInteractiveSelectionCoordinator.cs");
-            var selection = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
 
             Assert.NotEmpty(transaction);
-            Assert.DoesNotContain("rollbackManifest", coordinator, StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "Ros2ForUnityRuntimeDefineInstaller.ReconcileCompileSymbolForEditor();",
-                TestSources.ExtractMethod(
-                    selection,
-                    "public static void SwitchActiveRuntimePackage"),
-                StringComparison.Ordinal);
+            new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
         }
 
         [Fact]
@@ -291,14 +281,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var manager = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs");
-            var custom = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/FoxRunRos2CustomTypesupportInspector.cs");
             var coordinator = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityInteractiveSelectionCoordinator.cs");
 
             Assert.NotEmpty(manager);
             Assert.NotEmpty(coordinator);
-            Assert.DoesNotContain("+ exception.Message", custom, StringComparison.Ordinal);
+            new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
         }
 
         [Fact]
@@ -313,8 +301,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void BuildOnlyLinkAndOpenH264PlatformBoundariesAreExplicit()
         {
-            var build = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
             var installer = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
             var camera = TestSources.Text(
@@ -322,10 +308,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var batch = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Phase181Ros2RuntimeBatchSelection.cs");
 
-            Assert.DoesNotContain(
-                "GeneratedLinkMarker + Environment.NewLine + linkXml",
-                build,
-                StringComparison.Ordinal);
+            new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
             Assert.NotEmpty(installer);
             Assert.NotEmpty(camera);
             Assert.NotEmpty(batch);

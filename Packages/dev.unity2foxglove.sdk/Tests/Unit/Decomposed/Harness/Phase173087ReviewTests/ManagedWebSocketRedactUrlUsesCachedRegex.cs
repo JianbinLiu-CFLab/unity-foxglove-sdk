@@ -25,12 +25,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManagedWebSocketRedactUrlUsesCachedRegex()
         {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWebSocketOptions.cs");
-
             Assert.Equal(
                 "wss://127.0.0.1:8765?token=REDACTED&foo=bar",
                 ManagedWebSocketOptions.RedactUrl("wss://127.0.0.1:8765?token=secret&foo=bar"));
-            Assert.DoesNotContain("return Regex.Replace(", source, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -42,43 +39,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertRos2WarningThrottle("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs");
             AssertRos2WarningThrottle("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs");
             AssertRos2WarningThrottle("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs");
-        }
-
-        [Fact]
-        public void SamplesDocumentKeepsBridgeOutOfCoreAndSequentialHeadings()
-        {
-            var doc = TestSources.Text("Packages/dev.unity2foxglove.sdk/Documentation~/en/03_Samples_and_Demo_Project.md");
-
-            Assert.DoesNotContain("## 5. ROS2 Bridge Sample", doc, StringComparison.Ordinal);
-            Assert.Contains("## 5. Repository Demo Project", doc, StringComparison.Ordinal);
-            Assert.Contains("## 6. Sample Promotion Rule", doc, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ReplayPendingQueueExposesTestOnlyDebugHeadIndexWithoutReflection()
-        {
-            var testSource = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/McapReplayHelperExtractionTests.cs");
-
-            Assert.DoesNotContain("BindingFlags", testSource, StringComparison.Ordinal);
-            Assert.DoesNotContain("GetField(", testSource, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void McapDirectMessageTestsDisposeReaderAndUseValueAssertions()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapDirectMessageRecordsTests.cs");
-
-            Assert.DoesNotContain("\n            var reader = new McapReader(ms);", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Assert.True(summary.Statistics.MessageCount ==", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void EditorCompileSymbolEntryPointUsesSafeWrapper()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeDefineInstaller.cs");
-            var method = TestSources.ExtractMethod(source, "public static void ReconcileCompileSymbolForEditor()");
-
-            Assert.DoesNotContain("ReconcileCompileSymbol();", method, StringComparison.Ordinal);
         }
 
         [Theory]

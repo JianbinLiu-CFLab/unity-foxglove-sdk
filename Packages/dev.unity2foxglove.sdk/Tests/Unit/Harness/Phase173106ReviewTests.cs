@@ -10,12 +10,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void SharedSensorClockGuardsDoubleToUlongOverflow()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
-
-            Assert.DoesNotContain("checked(_epochUnixNs + (ulong)System.Math.Round", source);
-        }
+            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
         public void ChangeHelperTreatsNegativeEpsilonAsZero()

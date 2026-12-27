@@ -169,22 +169,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VirtualImuGuardsConflictingPhysicsOverrides()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-
-            // Positive 163-18I-1, 163-18I-4 and 163-18I-5 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.VirtualLidarAndImuSafetyGuardContractsHold.
-            Check(!source.Contains("_fixedDeltaOverrideTargetHz", StringComparison.Ordinal)
-                  && !source.Contains("Time.fixedDeltaTime =", StringComparison.Ordinal),
-                "architecture guard: 163-18I-1: VirtualImu treats the configured rate as local sampling state without global conflict ownership");
+            // 163-18I-1, 163-18I-4, and 163-18I-5 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests and RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            // 163-18J-1 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.VirtualLidarAndImuSafetyGuardContractsHold.
-            Check(registry.Contains("--phase163-18", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_18Validation.Validate", StringComparison.Ordinal),
-                "163-18J-2: validation registry exposes --phase163-18");
+            // 163-18J-1 and 163-18J-2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests and RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

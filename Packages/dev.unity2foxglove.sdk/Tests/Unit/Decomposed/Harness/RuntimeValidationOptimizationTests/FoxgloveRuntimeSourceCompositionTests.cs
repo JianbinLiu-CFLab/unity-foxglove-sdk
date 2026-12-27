@@ -143,7 +143,6 @@ print('OK')
                     .ToHashSet(StringComparer.Ordinal);
                 Assert.True(sensorLits.Any(v => string.Equals(v, "Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py", StringComparison.Ordinal)));
                 Assert.True(sensorLits.Any(v => string.Equals(v, "Scripts/schema/generate_ros2_cdr_serializers/serialization.py", StringComparison.Ordinal)));
-                Assert.DoesNotContain("Scripts/schema/generate_ros2_cdr_serializers.py\")", sensor, StringComparison.Ordinal);
             }
             [Fact]
             public void MessagePackInputDispatchEmitterCompositionPreservesDeclaredSections()
