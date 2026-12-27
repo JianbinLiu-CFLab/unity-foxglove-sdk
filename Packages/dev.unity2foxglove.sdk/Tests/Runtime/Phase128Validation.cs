@@ -99,10 +99,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(AllR2fuReferencesAreGuarded(script),
                 "128C-1: sample script guards ROS2 For Unity and generated message references");
-            Check(!script.Contains("QualityOfServiceProfile", StringComparison.Ordinal),
-                "128C-4: sample script does not override default R2FU QoS");
-            Check(!script.Contains("\"/clock\"", StringComparison.Ordinal),
-                "128C-7: sample script does not publish /clock");
+            // 128C-4 and 128C-7 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static void VerifyRvizConfig()
@@ -121,12 +118,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyAcceptanceHelper()
         {
-            var script = ReadRepoText(AcceptanceScriptPath);
-
-            Check(!script.Contains("\"run\", \"rviz2\"", StringComparison.Ordinal),
-                "128E-6: helper avoids ros2 run rviz2");
-            Check(!script.Contains("env[\"ROS_AUTOMATIC_DISCOVERY_RANGE\"] = \"SUBNET\"", StringComparison.Ordinal),
-                "128E-8: helper does not force SUBNET discovery by default");
+            // 128E-6 and 128E-8 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static void VerifyDocsAndEvidenceTemplate()
@@ -136,38 +128,7 @@ namespace Unity.FoxgloveSDK.Tests
             var evidence = ReadRepoText(EvidenceTemplatePath);
             var combined = optionalReadme + "\n" + sampleReadme + "\n" + evidence;
 
-            Check(optionalReadme.Contains("RViz2 Standard Visualization Acceptance", StringComparison.Ordinal)
-                  && optionalReadme.Contains("/tf", StringComparison.Ordinal)
-                  && optionalReadme.Contains("/scan", StringComparison.Ordinal),
-                "128F-1: optional package README mentions the RViz2 acceptance kit");
-            Check(sampleReadme.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal)
-                  && sampleReadme.Contains("external ROS2 For Unity", StringComparison.OrdinalIgnoreCase)
-                  && sampleReadme.Contains("python Scripts\\smoke\\ros2\\phase128_rviz2_acceptance.py", StringComparison.Ordinal)
-                  && sampleReadme.Contains("--ros2-root ros2-windows\\ros2_jazzy", StringComparison.Ordinal)
-                  && sampleReadme.Contains("--rviz-config", StringComparison.Ordinal)
-                  && sampleReadme.Contains("ROS_AUTOMATIC_DISCOVERY_RANGE", StringComparison.Ordinal)
-                  && sampleReadme.Contains("launch_phase128_rviz2.py", StringComparison.Ordinal)
-                  && sampleReadme.Contains("ros2-script.py", StringComparison.Ordinal)
-                  && !sampleReadme.Contains("\nros2 topic", StringComparison.Ordinal),
-                "128F-2: sample README gives Python helper/launcher paths and does not make bare ros2 primary");
-            Check(evidence.Contains("OS", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("Unity version", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("ROS2 distro", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("RMW implementation", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("ROS2 For Unity version/source", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("runtime mode", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("runtime root", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("Assets/Ros2ForUnity", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("node list", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("topic info -v /tf", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("topic info -v /scan", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("/tf echo", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("/scan echo", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("RViz2 TF observation", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("RViz2 LaserScan observation", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("screenshot", StringComparison.OrdinalIgnoreCase)
-                  && evidence.Contains("verdict", StringComparison.OrdinalIgnoreCase),
-                "128F-3: evidence template captures CLI, runtime, RViz2, screenshot, and verdict evidence");
+            // 128F-1..128F-3 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
             Check(!ContainsAny(combined, new[]
                   {
                       "supports PointCloud2",
@@ -223,11 +184,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("Ci(\"--phase128\"", StringComparison.Ordinal)
-                  && registry.Contains("Phase128Validation.Validate", StringComparison.Ordinal),
-                "128H-1: validation registry wires --phase128");
+            // 128H-1 migrated to RuntimeR2fuDocsAcceptanceAndRvizContractsTests.
         }
 
         private static void VerifyRuntimePackageIdentityStillPresent()

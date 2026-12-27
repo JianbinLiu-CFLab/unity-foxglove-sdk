@@ -52,11 +52,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void R2fuProviderRejectsUntypedPayloads()
         {
-            var binding = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs");
-            // Positive checks in 163-28F migrated to SensorImuPointCloudAndDemoContractsTests.
-            Check(!binding.Contains("payload ?? Array.Empty<byte>()", StringComparison.Ordinal),
-                "163-28F: typed bindings do not coerce null payloads to empty byte arrays");
+            // 163-28F migrated to SensorImuPointCloudAndDemoContractsTests and RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void NativeCallbackThreadAssumptionsRemainAuditable()
@@ -73,11 +69,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            // 163-28H-1 migrated to SensorImuPointCloudAndDemoContractsTests.
-            Check(registry.Contains("--phase163-28", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_28Validation.Validate", StringComparison.Ordinal),
-                "163-28H-2: validation registry exposes --phase163-28");
+            // 163-28H-1 and 163-28H-2 migrated to SensorImuPointCloudAndDemoContractsTests and RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

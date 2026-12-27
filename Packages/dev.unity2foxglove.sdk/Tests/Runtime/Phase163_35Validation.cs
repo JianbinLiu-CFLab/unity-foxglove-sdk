@@ -40,8 +40,8 @@ namespace Unity.FoxgloveSDK.Tests
                 .OfType<ClassDeclarationSyntax>()
                 .FirstOrDefault(candidate => candidate.Identifier.ValueText == "CoordinateConverterFloat3");
 
+            // [SerializeField] negative guard migrated to RuntimePhase1633To1638SessionCiAndReplayContractsTests.
             Check(converter != null
-                  && !source.Contains("[SerializeField]", StringComparison.Ordinal)
                   && !converter.Members.OfType<FieldDeclarationSyntax>().Any(),
                 "163-35B: float3 coordinate converter is stateless static math");
         }
@@ -70,10 +70,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("Ci(\"--phase163-35\", \"Phase 163-35: validation for demo sensor and manual smoke review boundaries\", Phase163_35Validation.Validate", StringComparison.Ordinal),
-                "163-35H: validation registry exposes --phase163-35");
+            // 163-35H migrated to RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static string ReadRepoText(string relativePath) => File.ReadAllText(RepoPath(relativePath));

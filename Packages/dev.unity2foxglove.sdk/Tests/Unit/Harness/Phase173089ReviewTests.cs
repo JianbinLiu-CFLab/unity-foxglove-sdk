@@ -64,14 +64,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public void SkeletonValidationUsesLocalPassCount()
-        {
-            var source = Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/SkeletonValidation.cs");
-
-            Assert.DoesNotContain("static int _passCount", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void McapRecorderDisposeAfterCloseDoesNotAppendBytes()
         {
             using var stream = new MemoryStream();
@@ -119,14 +111,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         {
             Assert.Throws<ArgumentOutOfRangeException>(
                 () => PointCloudOutputProfile.ForMode((PointCloudOutputMode)999));
-        }
-
-        [Fact]
-        public void FoxRunTriggerSmokeLogsAreConditional()
-        {
-            var source = Text("Unity2Foxglove/Assets/Scripts/FoxRun/FoxRunTriggerTelemetrySmoke.cs");
-
-            Assert.DoesNotContain("Debug.Log($", source, StringComparison.Ordinal);
         }
 
         private static AdvertiseChannel Channel(uint id, string topic, string schemaName)

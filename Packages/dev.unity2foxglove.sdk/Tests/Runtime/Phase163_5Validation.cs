@@ -91,12 +91,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && backendIdentifiers.Any(id => string.Equals(id, "StartLivenessMonitor", StringComparison.Ordinal)),
                 "163-5D2: established clients have an explicit idle/frame-progress deadline");
 
-            // 163-5F migrated to SensorLidarCameraAndImuBridgeContractsTests.
-            Check(registry.Contains("Ci(\"--phase163-5\",", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_5Validation.Validate, includeInDefault: false", StringComparison.Ordinal),
-                "163-5G: PhaseValidationRegistry wires --phase163-5");
+            // 163-5F migrated to SensorLidarCameraAndImuBridgeContractsTests; 163-5G migrated to RuntimePhase1633To1638SessionCiAndReplayContractsTests.
 
-            Console.WriteLine("Phase 163-5: 6 checks passed.");
+            Console.WriteLine("Phase 163-5: 4 local checks passed.");
             Console.WriteLine();
         }
 

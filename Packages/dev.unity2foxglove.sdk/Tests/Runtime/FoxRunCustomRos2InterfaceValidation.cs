@@ -268,9 +268,7 @@ namespace Unity.FoxgloveSDK.Tests
             string reflectionBuilder,
             string roslynBuilder)
         {
-            Check(!customShape.Contains("public readonly bool ImplementsRos2Message", StringComparison.Ordinal),
-                "181A-1: custom DTO and packaged ROS2 message are explicit, separate contract kinds");
-
+            // 181A-1 migrated to CustomRos2InterfaceAndDataTransportContractsTests.
             var customSources = string.Concat(customShape, reflectionBuilder, roslynBuilder);
             Check(!customSources.Contains("using ROS2", StringComparison.Ordinal)
                   && !customSources.Contains("ROS2.", StringComparison.Ordinal),

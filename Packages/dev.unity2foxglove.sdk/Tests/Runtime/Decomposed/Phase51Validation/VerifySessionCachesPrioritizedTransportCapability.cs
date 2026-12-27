@@ -47,9 +47,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyClientIdAllocationCannotWrapToZero()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/ManagedWsBackend.cs");
-            Check(!source.Contains("(uint)Interlocked.Increment(ref _nextClientId)"),
-                "51B-21: client ID allocation excludes an unchecked increment-to-uint cast");
+            // 51B-21 migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifySubscribeBroadcastFailuresAreCaught()
@@ -82,10 +80,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySessionGraphMetadataFlushIsSeparatedAndDirtyGated()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs");
-            var flush = PhaseValidationSourceHelpers.SourceMethod(source, "FlushClaimedMetadataSnapshot");
-            Check(!flush.Contains("_transport.SendText", StringComparison.Ordinal),
-                "51B-29: SessionGraphHandler separates websocket broadcast from MCAP metadata flush");
+            // 51B-29 migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyRuntimeTickLockBoundaryIsDocumented()
@@ -100,55 +95,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyMcapReplayAvoidsPendingHeadRemovalAndDeadSeekGuard()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var pendingQueue = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayPendingQueue.cs");
-            var tick = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Tick(ulong nowNs, List<McapMessage> result)");
-            var popPending = PhaseValidationSourceHelpers.SourceMethod(source, "private McapMessage PopPending");
-            var seek = PhaseValidationSourceHelpers.SourceMethod(source, "public void Seek");
-            Check(!tick.Contains("_pending.RemoveAt(0)")
-                  && !popPending.Contains("RemoveAt(0)")
-                  && !pendingQueue.Contains("RemoveAt(0)", StringComparison.Ordinal),
-                "51C-2d: replay pending dequeue path avoids List.RemoveAt(0)");
-            Check(!seek.Contains("_currentChunkIdx < -1"),
-                "51C-2e: replay seek no longer carries an unreachable chunk-index guard");
+            // 51C-2d..2e migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyMcapReplayHistoryCapAvoidsRepeatedFullSort()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            Check(!source.Contains("private static void AddHistoryMessage", StringComparison.Ordinal)
-                  && !source.Contains("FindHistoryInsertIndex", StringComparison.Ordinal),
-                "51C-2f: capped history retention sorts once after load and trims the latest messages");
+            // 51C-2f migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyMcapReplayUsesLoggerForCrcWarnings()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            Check(!source.Contains("Console.Error.WriteLine"),
-                "51C-2h: McapReplayEngine does not write CRC warnings directly to stderr");
+            // 51C-2h migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyMcapWriterAvoidsPerRecordToArray()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Writer/McapWriter.cs");
-
-            var commonRecordMethods = new[]
-            {
-                "public void WriteHeader",
-                "public void WriteSchema",
-                "public void WriteChannel",
-                "public void WriteMessage",
-                "public void WriteMetadata",
-                "public void WriteDataEnd",
-                "public void WriteFooter",
-                "public void WriteSummaryOffset"
-            };
-            foreach (var method in commonRecordMethods)
-            {
-                var body = PhaseValidationSourceHelpers.SourceMethod(source, method);
-                Check(!body.Contains("new MemoryStream") && !body.Contains(".ToArray()"),
-                    $"51C-2b: {method} avoids per-record MemoryStream allocation and ToArray copy");
-            }
+            // 51C-2b migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyMcapRecorderAvoidsChunkToArrayCopy()
@@ -163,19 +125,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyConnectionGraphSnapshotAvoidsLinqInsideLock()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/ConnectionGraphRegistry.cs");
-            var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "public ConnectionGraphUpdate GetSnapshot");
-            Check(!snapshot.Contains(".Select(") && !snapshot.Contains(".ToList()"),
-                "51C-3c: connection graph snapshot avoids LINQ allocation while holding the registry lock");
+            // 51C-3c migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifySubscriptionRegistryRemoveChannelUsesReverseIndex()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs");
-            var removeChannel = PhaseValidationSourceHelpers.SourceMethod(source, "public List<(uint clientId, uint subscriptionId, uint channelId)> RemoveChannel");
-            Check(!removeChannel.Contains("new List<uint>")
-                  && !removeChannel.Contains("foreach (var (clientId, subs) in _clients)"),
-                "51C-3f: RemoveChannel removes via reverse index without per-client removal buffers");
+            // 51C-3f migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyUnityAllocationFixes()
