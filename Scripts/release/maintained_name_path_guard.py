@@ -7,10 +7,16 @@ import argparse
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from typing import Iterable
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+if str(REPOSITORY_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPOSITORY_ROOT))
+
+from Scripts.architecture.reviewed_renames import completed_renames, load_reviewed_renames  # noqa: E402
+
 PHASE_PATH_PATTERN = re.compile(r"(?i)phase\d+")
 ALLOWED_TYPESUPPORT_ARTIFACT_PATTERN = re.compile(
     r"^Packages/dev\.unity2foxglove\.foxrun\.ros2\.interfaces\.typesupport\."
@@ -104,7 +110,8 @@ def main(argv: list[str] | None = None) -> int:
     repository = args.repository.resolve()
     baseline = _git_paths(repository, base)
     current = _git_paths(repository, head)
-    errors = check_new_paths(current, baseline_paths=baseline)
+    renamed = completed_renames(load_reviewed_renames(repository, base)["paths"], baseline, current)
+    errors = check_new_paths(current, baseline_paths=baseline | set(renamed))
     if errors:
         for error in errors:
             print(error)

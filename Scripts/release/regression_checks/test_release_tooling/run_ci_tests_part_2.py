@@ -70,6 +70,7 @@ class _RunCiTestsPart2:
             "Scripts.validation.regression_checks.test_performance_evidence",
             "Scripts.validation.regression_checks.test_required_behavior_runs",
             "Scripts.architecture.regression_checks.test_structure_guards",
+            "Scripts.architecture.regression_checks.test_reviewed_renames",
             "Scripts.release.regression_checks.test_regression_inventory",
             "Scripts.release.regression_checks.test_unity_workspace_recovery",
             "Scripts.release.regression_checks.test_rerun_integration_validation",

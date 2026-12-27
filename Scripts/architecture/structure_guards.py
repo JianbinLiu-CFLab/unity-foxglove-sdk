@@ -8,7 +8,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Mapping
+
+from Scripts.architecture.reviewed_renames import completed_renames, load_reviewed_renames
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -207,15 +209,16 @@ def baseline_integrity_violations(
     baseline: dict[str, object],
     base_baseline: dict[str, object] | None,
     base_phase_paths: set[str] | None = None,
+    renamed_ceilings: Mapping[str, Mapping[str, int]] | None = None,
 ) -> list[str]:
-    """Reject baseline additions and ceiling growth relative to the trusted base."""
+    """Reject baseline additions and ceiling growth relative to the trusted base and its reviewed renames."""
     if base_baseline is None:
         return []
 
     errors: list[str] = []
     for section in ("files", "partial_types"):
         current = baseline[section]
-        base = base_baseline[section]
+        base = {**base_baseline[section], **(renamed_ceilings or {}).get(section, {})}
         for key, limit in sorted(current.items()):
             if key not in base:
                 errors.append(f"BASELINE {section} added={key} limit={limit}")
@@ -230,6 +233,27 @@ def baseline_integrity_violations(
     added_phase_paths = sorted(added_phase_paths)
     errors.extend(f"BASELINE phase_paths added={path}" for path in added_phase_paths)
     return errors
+
+
+def reviewed_rename_ceilings(
+    root: Path,
+    revision: str,
+    base_paths: Iterable[str],
+    paths: Iterable[str],
+    base_baseline: dict[str, object],
+) -> tuple[set[str], dict[str, dict[str, int]]]:
+    """Return the renamed paths and the baseline ceilings that the trusted base lists for this tree."""
+    renames = load_reviewed_renames(root, revision)
+    renamed_paths = completed_renames(renames["paths"], set(base_paths), set(paths))
+    files = base_baseline["files"]
+    ceilings = {
+        "files": {new: renames["file_ceilings"].get(new, files[old]) for new, old in renamed_paths.items() if old in files}
+    }
+    if renames["partial_types"]:
+        types = base_baseline["partial_types"]
+        renamed_types = completed_renames(renames["partial_types"], types, _partial_totals(root, _source_paths(root, paths)))
+        ceilings["partial_types"] = {new: types[old] for new, old in renamed_types.items()}
+    return set(renamed_paths), ceilings
 
 
 def stale_baseline_violations(
@@ -331,15 +355,22 @@ def main(argv: list[str] | None = None) -> int:
     baseline = load_baseline()
     base_baseline = load_baseline_at_revision(REPOSITORY_ROOT, args.base_ref) if args.base_ref else None
     base_phase_paths = None
+    renamed_ceilings = None
     if args.base_ref:
         base_paths = tracked_paths_at_revision(REPOSITORY_ROOT, args.base_ref)
         base_phase_paths = _phase_prefixes(_source_paths(REPOSITORY_ROOT, base_paths))
+        if base_baseline is not None:
+            renamed_paths, renamed_ceilings = reviewed_rename_ceilings(
+                REPOSITORY_ROOT, args.base_ref, base_paths, paths, base_baseline
+            )
+            base_phase_paths |= _phase_prefixes(renamed_paths)
     errors = stale_baseline_violations(REPOSITORY_ROOT, paths, baseline)
     errors.extend(
         baseline_integrity_violations(
             baseline,
             base_baseline,
             base_phase_paths,
+            renamed_ceilings,
         )
     )
     errors.extend(violations(REPOSITORY_ROOT, paths, baseline))
