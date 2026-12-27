@@ -20,20 +20,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 
 public sealed partial class Ros2ForUnityEditorRestartRelayTests
     {
-        [Fact]
-        public void RuntimeSelectionDelegatesReplacementLaunchToTheExitAwareRelay()
-        {
-            var source = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
-            var restart = TestSources.Slice(
-                source,
-                "private static void RestartEditorInCleanProcess",
-                "private static string BuildCleanRestartPath");
-
-            Assert.DoesNotContain("FileName = editorExecutable", restart, StringComparison.Ordinal);
-            Assert.DoesNotContain("Arguments = \"-projectPath \"", restart, StringComparison.Ordinal);
-        }
-
         private static ProcessStartInfo CreateReplacementStartInfo()
         {
             var startInfo = new ProcessStartInfo

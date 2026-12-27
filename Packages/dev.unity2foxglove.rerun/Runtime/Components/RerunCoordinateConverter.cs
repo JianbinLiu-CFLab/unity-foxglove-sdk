@@ -31,6 +31,15 @@ namespace Unity.RerunSDK.Unity
             return r.rotation;
         }
 
+        /// <summary>Reads the position with this number from a list of Rerun positions.</summary>
+        internal static Vector3 ToUnityPosition(float[] positions, int index)
+            => new Vector3(positions[3 * index], positions[3 * index + 1], -positions[3 * index + 2]);
+
+        /// <summary>Reads the rotation with this number from a list of Rerun rotations.</summary>
+        internal static Quaternion ToUnityRotation(float[] rotations, int index)
+            => Quaternion.Normalize(new Quaternion(
+                -rotations[4 * index], -rotations[4 * index + 1], rotations[4 * index + 2], rotations[4 * index + 3]));
+
         private static void FlipColumnSign(ref Matrix4x4 m, int col)
         {
             m[0, col] = -m[0, col];
