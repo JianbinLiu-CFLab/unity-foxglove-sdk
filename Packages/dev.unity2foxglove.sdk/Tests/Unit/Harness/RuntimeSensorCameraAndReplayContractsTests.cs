@@ -145,12 +145,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(combinedDocs.Any(s => s.IndexOf("Packed Provider Frame", StringComparison.Ordinal) >= 0));
             Assert.True(combinedDocs.Any(s => s.IndexOf("Optional ROS2", StringComparison.Ordinal) >= 0));
 
+            var sdkSamplesBase = Path.Combine(
+                RoslynNegativeContractAssert.LocateRepositoryRoot(),
+                "Unity2Foxglove", "Assets", "Samples", "Unity2Foxglove SDK");
+            var sampleVersionDirs = Directory.GetDirectories(sdkSamplesBase)
+                .Where(d => Directory.Exists(Path.Combine(d, "Virtual LiDAR Maze Demo")))
+                .ToArray();
+            Assert.Single(sampleVersionDirs);
+            var importedDemoRoot = "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/"
+                + Path.GetFileName(sampleVersionDirs[0])
+                + "/Virtual LiDAR Maze Demo";
+
             foreach (var demoScriptPath in new[]
                      {
                          "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
                          "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
-                         "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
-                         "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.7/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
+                         importedDemoRoot + "/Editor/Phase138MazeDemoSceneBuilder.cs",
+                         importedDemoRoot + "/Phase138MazeDemoBootstrap.cs",
                      })
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(demoScriptPath);

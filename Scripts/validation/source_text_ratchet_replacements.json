@@ -3948,13 +3948,13 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -9705,13 +9705,13 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -11085,13 +11085,13 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -12214,7 +12214,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -18727,13 +18727,13 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase138ILidarThroughputAndDracoContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -18759,13 +18759,13 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -18791,13 +18791,13 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -18823,7 +18823,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -18849,7 +18849,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -18875,7 +18875,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -18901,7 +18901,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
@@ -18918,7 +18918,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeSensorCameraAndReplayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "b295642f15ae1d39230ef281becb1004e9a82086ae1956a1e763f8191e9c6557"
+          "sha256": "077b660a5a6376bb14bce1d2372e65243c0cf6e76da240c139915659f82b4cfe"
         }
       ]
     },
