@@ -167,6 +167,54 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         }
 
         [Fact]
+        public void ABusyClockSessionDoesNotFallBackToTheMainConnectionAfterMaximumWait()
+        {
+            _sidecar.BusyClockHellos = 1000;
+            StartMain();
+            PublishClockUntil(() => _clock.State == Ros2BridgeClockConnectionState.Busy);
+
+            _clock.MaximumWaitMs = 50;
+            var retriesBefore = _sidecar.BusyClockHellos;
+            var deadline = DateTime.UtcNow.AddMilliseconds(250);
+            while (DateTime.UtcNow < deadline)
+            {
+                Assert.False(_clock.TrySelect(ref _claim, out _));
+                Assert.Equal(Ros2BridgeClockConnectionState.Busy, _clock.State);
+                Thread.Sleep(5);
+            }
+
+            Assert.True(_sidecar.BusyClockHellos < retriesBefore, "The clock session did not retry while busy.");
+            Assert.Empty(_sidecar.Received("/clock"));
+            Assert.Empty(_warnings);
+
+            _sidecar.BusyClockHellos = 0;
+            PublishClockUntil(() => HasClockOn(Own));
+
+            Assert.Equal(Ros2BridgeClockConnectionState.Ready, _clock.State);
+            AssertClockConnections(Own);
+            Assert.Empty(_warnings);
+        }
+
+        [Fact]
+        public void ATransientHandshakeDropAfterClockConnectedDoesNotDisableTheOwnConnection()
+        {
+            StartMain();
+            PublishClockUntil(() => HasClockOn(Own));
+            var mainSession = _main.GetStatsSnapshot().LastConnectedUnixMs;
+            var before = _sidecar.Received("/clock").Length;
+
+            _sidecar.DropNextClockHellos = 2;
+            _sidecar.CloseClockConnection();
+            PublishClockUntil(() =>
+                _sidecar.DroppedClockHellos == 2 && _sidecar.Received("/clock").Length >= before + 3);
+
+            Assert.Equal(mainSession, _main.GetStatsSnapshot().LastConnectedUnixMs);
+            Assert.Equal(Ros2BridgeClockConnectionState.Ready, _clock.State);
+            AssertClockConnections(Own);
+            Assert.Empty(_warnings);
+        }
+
+        [Fact]
         public void AConnectionIsNotConnectedWhileItIsEstablishedAgain()
         {
             StartMain();
@@ -352,6 +400,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             internal volatile bool RefusesPublishers;
             internal volatile bool RejectsClockProtocol;
             internal volatile int BusyClockHellos;
+            internal volatile int DropNextClockHellos;
+            internal volatile int DroppedClockHellos;
             internal volatile int RefusedHellos;
             internal readonly ManualResetEventSlim CloudResult = new ManualResetEventSlim(true);
             internal readonly ManualResetEventSlim HelloAnswer = new ManualResetEventSlim(true);
@@ -430,6 +480,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 if (isClock && !KnowsClock)
                 {
                     RefusedHellos++;
+                    return;
+                }
+                if (isClock && DropNextClockHellos > 0)
+                {
+                    DropNextClockHellos--;
+                    DroppedClockHellos++;
                     return;
                 }
                 if (isClock && BusyClockHellos > 0)

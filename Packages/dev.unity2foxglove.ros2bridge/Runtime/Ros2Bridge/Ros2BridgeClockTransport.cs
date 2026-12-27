@@ -5,6 +5,7 @@
 // Purpose: TCP connection for the clock session of the sidecar.
 
 using System;
+using System.Threading;
 using Unity2Foxglove.Ros2Bridge.Protocol;
 
 namespace Unity2Foxglove.Ros2Bridge
@@ -18,19 +19,44 @@ namespace Unity2Foxglove.Ros2Bridge
     {
         private readonly Ros2BridgeTcpClient _client = new Ros2BridgeTcpClient();
         private volatile bool _isRefused;
+        private volatile bool _isBusy;
         private volatile bool _hasAnswer;
         private volatile bool _isClosed;
+        private long _currentMainSession;
+        private long _supportedMainSession;
 
         /// <summary>True after the sidecar closed a connection instead of answering its <c>hello</c>.</summary>
         internal bool IsRefused => _isRefused;
 
+        /// <summary>True while the sidecar explicitly answered <c>hello</c> with <c>busy</c>.</summary>
+        internal bool IsBusy => _isBusy;
+
         public bool IsConnected => _client.IsConnected;
+
+        /// <summary>Associates handshake observations with the active main connection session.</summary>
+        internal void SetMainSession(long mainSession)
+        {
+            var previous = Interlocked.Exchange(ref _currentMainSession, mainSession);
+            if (previous != 0 && previous != mainSession)
+            {
+                _isBusy = false;
+                _isRefused = false;
+            }
+        }
 
         public void Connect(string host, int port, int timeoutMs)
         {
             _hasAnswer = false;
             _isClosed = false;
-            _client.Connect(host, port, timeoutMs);
+            try
+            {
+                _client.Connect(host, port, timeoutMs);
+            }
+            catch
+            {
+                _isBusy = false;
+                throw;
+            }
         }
 
         public void Send(Ros2BridgeFrame frame, int timeoutMs) => throw new NotSupportedException();
@@ -71,15 +97,66 @@ namespace Unity2Foxglove.Ros2Bridge
             try
             {
                 var frame = ((IRos2BridgeSessionTransport)_client).ReadV2(limits, timeoutMs);
-                _hasAnswer = true;
+                if (!_hasAnswer)
+                {
+                    ObserveHelloAnswer(frame, limits);
+                    _hasAnswer = true;
+                }
                 return frame;
             }
-            catch (Exception exception) when (
-                !_hasAnswer && !_isClosed && !(exception is U2R2ProtocolException))
+            catch (Exception exception) when (!_hasAnswer)
             {
-                _isRefused = true;
+                _isBusy = false;
+                var currentSession = Interlocked.Read(ref _currentMainSession);
+                var supportedInCurrentSession =
+                    currentSession != 0
+                    && Interlocked.Read(ref _supportedMainSession) == currentSession;
+                if (!_isClosed && !(exception is U2R2ProtocolException) && !supportedInCurrentSession)
+                    _isRefused = true;
                 throw;
             }
+        }
+
+        private void ObserveHelloAnswer(byte[] frame, U2R2ProtocolLimits limits)
+        {
+            try
+            {
+                var message = U2R2ProtocolCodec.ParseV2(
+                    U2R2ProtocolCodec.DecodeFrame(frame, limits));
+                if (message.Operation == U2R2Operation.Busy
+                    || string.Equals(message.ErrorCode, "busy", StringComparison.Ordinal))
+                {
+                    _isBusy = true;
+                    _isRefused = false;
+                    return;
+                }
+
+                _isBusy = false;
+                if (message.Operation == U2R2Operation.HelloAck
+                    && string.Equals(message.Status, "ok", StringComparison.Ordinal)
+                    && HasClockCapability(message))
+                {
+                    _isRefused = false;
+                    var currentSession = Interlocked.Read(ref _currentMainSession);
+                    if (currentSession != 0)
+                        Interlocked.Exchange(ref _supportedMainSession, currentSession);
+                }
+            }
+            catch (Exception)
+            {
+                _isBusy = false;
+            }
+        }
+
+        private static bool HasClockCapability(U2R2Message message)
+        {
+            for (var index = 0; index < message.Capabilities.Count; index++)
+            {
+                if (message.Capabilities[index] == U2R2Capability.Clock)
+                    return true;
+            }
+
+            return false;
         }
     }
 }

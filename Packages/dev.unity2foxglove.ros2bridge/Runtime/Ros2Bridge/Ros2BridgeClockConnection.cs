@@ -9,6 +9,15 @@ using System.Diagnostics;
 
 namespace Unity2Foxglove.Ros2Bridge
 {
+    /// <summary>Finite state of the dedicated <c>/clock</c> session relative to the main connection.</summary>
+    internal enum Ros2BridgeClockConnectionState
+    {
+        Ready,
+        Retrying,
+        Busy,
+        Unsupported,
+    }
+
     /// <summary>
     /// Chooses the connection for <c>/clock</c>. A large message occupies the main connection until the sidecar has
     /// published it, so <c>/clock</c> has a second one. The main one has <c>/clock</c> while the second one cannot be
@@ -42,6 +51,9 @@ namespace Unity2Foxglove.Ros2Bridge
         /// <summary>How long <c>/clock</c> waits for its own connection before it uses the main one.</summary>
         internal int MaximumWaitMs { get; set; } = 2000;
 
+        /// <summary>Current connection state evaluated by the most recent selection.</summary>
+        internal Ros2BridgeClockConnectionState State { get; private set; } = Ros2BridgeClockConnectionState.Retrying;
+
         /// <summary>True while a connection can take <c>/clock</c>.</summary>
         internal bool IsConnected => _main.IsConnected || _own?.IsConnected == true;
 
@@ -74,6 +86,7 @@ namespace Unity2Foxglove.Ros2Bridge
         {
             _own?.Dispose();
             _own = null;
+            _transport = null;
         }
 
         private Ros2BridgeRuntime Select()
@@ -81,34 +94,66 @@ namespace Unity2Foxglove.Ros2Bridge
             // The main connection may have reached a newer sidecar since the last refusal.
             var mainSession = _main.GetStatsSnapshot().LastConnectedUnixMs;
             if (_mainOnlySession == mainSession)
+            {
+                State = Ros2BridgeClockConnectionState.Unsupported;
                 return _main;
+            }
 
             var reason = "Build the sidecar again to get one.";
             if (_own == null)
             {
                 _transport = new Ros2BridgeClockTransport();
+                _transport.SetMainSession(mainSession);
                 _own = _createRuntime(_transport);
                 if (_own.TryStart(enabled: true, autoConnect: true, out reason))
-                    return _own;
-            }
-            else if (!_transport.IsRefused)
-            {
-                // Both connections end if the sidecar stops. The main one can come back first.
-                if (_own.IsConnected || _waitSession != mainSession)
                 {
                     _waitSession = mainSession;
                     _wait.Restart();
-                }
-                if (_wait.ElapsedMilliseconds < MaximumWaitMs)
+                    State = Ros2BridgeClockConnectionState.Retrying;
                     return _own;
+                }
+            }
+            else
+            {
+                _transport.SetMainSession(mainSession);
+                if (!_transport.IsRefused)
+                {
+                    if (_own.IsConnected)
+                    {
+                        _waitSession = mainSession;
+                        _wait.Restart();
+                        State = Ros2BridgeClockConnectionState.Ready;
+                        return _own;
+                    }
 
-                _mainReason = "Unity keeps trying to get one. " + _own.GetStatsSnapshot().LastError;
-                return _main;
+                    if (_transport.IsBusy)
+                    {
+                        _waitSession = mainSession;
+                        _wait.Restart();
+                        State = Ros2BridgeClockConnectionState.Busy;
+                        return _own;
+                    }
+
+                    // Both connections end if the sidecar stops. The main one can come back first.
+                    if (_waitSession != mainSession)
+                    {
+                        _waitSession = mainSession;
+                        _wait.Restart();
+                    }
+
+                    State = Ros2BridgeClockConnectionState.Retrying;
+                    if (_wait.ElapsedMilliseconds < MaximumWaitMs)
+                        return _own;
+
+                    _mainReason = "Unity keeps trying to get one. " + _own.GetStatsSnapshot().LastError;
+                    return _main;
+                }
             }
 
             Dispose();
             _mainOnlySession = mainSession;
             _mainReason = reason;
+            State = Ros2BridgeClockConnectionState.Unsupported;
             return _main;
         }
     }

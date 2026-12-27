@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+### Changed
+
+- The Clock Publisher of the ROS2 Bridge sends `/clock` on a connection of its own, so
+  large point clouds and images no longer hold it up. Build the sidecar again to get
+  the change. With an older sidecar, or while the separate connection cannot be
+  established, `/clock` uses the shared one and Unity logs one warning.
+
+### Fixed
+
+- The ROS2 Bridge no longer reports a lost connection as connected while it
+  connects again.
+
 ## 1.9.8 - 2026-12-27
 
 ### Added
@@ -55,10 +67,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The ROS2 Bridge sidecar decodes each published message once instead of three times
   and holds fewer copies of it. A message of several MiB passes a few milliseconds
   faster and needs less memory. Build the sidecar again to get the change.
-- The Clock Publisher of the ROS2 Bridge sends `/clock` on a connection of its own, so
-  large point clouds and images no longer hold it up. Build the sidecar again to get
-  the change. With an older sidecar, or while the separate connection cannot be
-  established, `/clock` uses the shared one and Unity logs one warning.
 
 ### Fixed
 
@@ -70,8 +78,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   `PointCloud2` publishers with every frame. Since 1.9.7 the raw and the deskewed
   topic replaced each other's publisher, so subscribers had to discover them again
   each time.
-- The ROS2 Bridge no longer reports a lost connection as connected while it
-  connects again.
 - In the Unity Editor, a new or removed GameObject no longer makes the ROS 2 For
   Unity bridges drop their publishers and subscriptions.
 - `FoxgloveManager` clears topic contracts and publishing channel caches when
