@@ -268,6 +268,49 @@ TEST(BridgeV2Session, HelloAckNegotiatesSubscribeOnlyAndDuplexCapabilities)
   }
 }
 
+TEST(BridgeV2Session, ClockCapabilityGetsItsOwnRoleAndIsConfirmed)
+{
+  runtime::ProcessConnectionAuthority process(
+    u2r2::ProtocolLimits::defaults());
+  runtime::BridgeSessionProtocol session(u2r2::ProtocolLimits::defaults());
+  EXPECT_EQ(
+    runtime::FirstFrameRole::clock_session,
+    session.accept_first_frame(
+      Hello(24, nlohmann::json::array({"publish", "clock"}))).role);
+  session.bind_v2_identity(process.allocate_session_identity());
+
+  auto write = session.try_begin_write();
+  ASSERT_TRUE(write.has_value());
+  const std::vector<u2r2::Capability> expected{
+    u2r2::Capability::Publish, u2r2::Capability::Clock};
+  EXPECT_EQ(
+    expected,
+    u2r2::parse_v2(u2r2::decode_frame(write->frame().bytes())).capabilities);
+  write->release();
+}
+
+TEST(BridgeV2Session, ClockCapabilityNeedsPublishAndExcludesSubscribe)
+{
+  const std::vector<nlohmann::json> offers{
+    nlohmann::json::array({"clock"}),
+    nlohmann::json::array({"clock", "subscribe"}),
+    nlohmann::json::array({"publish", "subscribe", "clock"}),
+  };
+  for (const auto & offer : offers) {
+    SCOPED_TRACE(offer.dump());
+    runtime::BridgeSessionProtocol session(u2r2::ProtocolLimits::defaults());
+    try {
+      (void)session.accept_first_frame(Hello(1, offer));
+      ADD_FAILURE() << "the capabilities were accepted";
+    } catch (const u2r2::ProtocolError & error) {
+      EXPECT_EQ("invalid_frame", error.code());
+      EXPECT_STREQ(
+        "the clock capability needs publish and excludes subscribe",
+        error.what());
+    }
+  }
+}
+
 TEST(BridgeV2Session, SubscribeOnlySessionRejectsPublishOperations)
 {
   runtime::ProcessConnectionAuthority process(

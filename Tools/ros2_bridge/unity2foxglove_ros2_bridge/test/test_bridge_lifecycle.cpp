@@ -106,6 +106,35 @@ TEST(BridgeConnectionAuthority, BoundsPreclassificationAndRoleLeasesIndependentl
   EXPECT_TRUE(authority.try_acquire_accepted().has_value());
 }
 
+TEST(BridgeConnectionAuthority, OneClockSessionUsesAProbeSlotBesideTheDataSession)
+{
+  using Role = u2r2::ConnectionRole;
+  const auto limits = u2r2::ProtocolLimits::defaults().with({
+    {"maxConnections", 3},
+    {"maxDataSessions", 1},
+    {"maxProbes", 2},
+  });
+  runtime::ProcessConnectionAuthority authority(limits);
+
+  auto data = authority.try_acquire_role(Role::data_session);
+  auto clock = authority.try_acquire_role(Role::clock_session);
+  ASSERT_TRUE(data.has_value());
+  ASSERT_TRUE(clock.has_value());
+  EXPECT_FALSE(authority.try_acquire_role(Role::clock_session).has_value());
+
+  auto probe = authority.try_acquire_role(Role::probe);
+  EXPECT_TRUE(probe.has_value());
+  EXPECT_FALSE(authority.try_acquire_role(Role::probe).has_value());
+
+  clock->release();
+  auto second_probe = authority.try_acquire_role(Role::probe);
+  EXPECT_TRUE(second_probe.has_value());
+  EXPECT_FALSE(authority.try_acquire_role(Role::clock_session).has_value());
+
+  second_probe->release();
+  EXPECT_TRUE(authority.try_acquire_role(Role::clock_session).has_value());
+}
+
 struct TrackedGeneration final
 {
   explicit TrackedGeneration(std::size_t * destroyed)

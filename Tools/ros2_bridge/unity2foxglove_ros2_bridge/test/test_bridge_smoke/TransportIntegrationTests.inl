@@ -506,6 +506,196 @@ TEST(
   context->shutdown("Phase186-D owned subscription probe complete");
 }
 
+// The sessions of one sidecar, connected to a real ROS node.
+struct RosSessions
+{
+  using Admission = bridge_runtime::BridgeSerializedAdmission;
+
+  std::unique_ptr<PublishSession> connect()
+  {
+    return std::make_unique<PublishSession>(
+      PayloadFormat::CdrWithEncapsulation, authority, factory);
+  }
+
+  void open_clock()
+  {
+    clock = connect();
+    clock->prepare("/clock", kClockCapabilities);
+  }
+
+  void open_data()
+  {
+    data = connect();
+    const auto hello_ack =
+      data->hello(nlohmann::json::array({"publish", "subscribe"}));
+    ASSERT_EQ(u2r2::Operation::HelloAck, hello_ack.operation);
+    const auto ready = data->request(
+      {
+        {"op", "register_subscription"},
+        {"protocolVersion", 2},
+        {"requestId", 2},
+        {"sessionId", hello_ack.session_id},
+        {"connectionGeneration", hello_ack.connection_generation},
+        {"contractId", 1},
+        {"topic", "/clock"},
+        {"schemaName", "std_msgs/msg/String"},
+        {"encoding", "cdr"},
+        {"qos", {
+            {"profile", "default"},
+            {"reliability", "reliable"},
+            {"durability", "volatile"},
+            {"history", "keep_last"},
+            {"depth", 10},
+          }},
+      });
+    ASSERT_EQ(u2r2::Operation::SubscriptionReady, ready.operation);
+    ASSERT_EQ("ok", ready.status);
+  }
+
+  void publish_clock_until_suppressed()
+  {
+    const auto before = suppressed.load();
+    const auto deadline =
+      std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    while (suppressed.load() == before) {
+      ASSERT_LT(std::chrono::steady_clock::now(), deadline)
+        << "the data session did not recognize /clock as local";
+      ASSERT_NO_FATAL_FAILURE(clock->publish_next({0, 1, 0, 0, 2, 0, 0, 0, 'A', 0}));
+      std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+  }
+
+  std::shared_ptr<rclcpp::Context> context = []() {
+      auto result = std::make_shared<rclcpp::Context>();
+      result->init(0, nullptr);
+      return result;
+    }();
+  bridge_runtime::ProcessRosOwner ros_owner{"cross_session_origin_test", context};
+  std::atomic<uint64_t> suppressed{0U};
+  std::shared_ptr<PublishSession::Authority> authority =
+    std::make_shared<PublishSession::Authority>(u2r2::ProtocolLimits::defaults());
+  BridgeGenerationFactory factory = make_generation_factory(
+    ros_owner,
+    u2r2::ProtocolLimits::defaults(),
+    PayloadFormat::CdrWithEncapsulation,
+    {},
+    [this](const std::string &, Admission admission, uint64_t) {
+      if (admission == Admission::suppressed_local) {
+        ++suppressed;
+      }
+    });
+  std::unique_ptr<PublishSession> data;
+  std::unique_ptr<PublishSession> clock;
+};
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  DataSessionGetsClockOnlyFromPublishersOutsideTheSidecar)
+{
+  RosSessions sessions;
+  ASSERT_NO_FATAL_FAILURE(sessions.open_data());
+  ASSERT_NO_FATAL_FAILURE(sessions.open_clock());
+  ASSERT_NO_FATAL_FAILURE(sessions.publish_clock_until_suppressed());
+
+  EXPECT_EQ("", sessions.data->finish());
+  ASSERT_NO_FATAL_FAILURE(sessions.open_data());
+  ASSERT_NO_FATAL_FAILURE(sessions.publish_clock_until_suppressed());
+
+  EXPECT_EQ("", sessions.clock->finish());
+  ASSERT_NO_FATAL_FAILURE(sessions.open_clock());
+  ASSERT_NO_FATAL_FAILURE(sessions.publish_clock_until_suppressed());
+
+  rclcpp::NodeOptions options;
+  options.context(sessions.context);
+  const auto external = std::make_shared<rclcpp::Node>("external_clock", options);
+  const auto publisher = external->create_generic_publisher(
+    "/clock", "std_msgs/msg/String", rclcpp::QoS(10));
+  const auto deadline =
+    std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  while (publisher->get_subscription_count() == 0U) {
+    ASSERT_LT(std::chrono::steady_clock::now(), deadline);
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  const std::vector<uint8_t> payload{0, 1, 0, 0, 2, 0, 0, 0, 'B', 0};
+  rclcpp::SerializedMessage serialized(payload.size());
+  auto & raw = serialized.get_rcl_serialized_message();
+  std::memcpy(raw.buffer, payload.data(), payload.size());
+  raw.buffer_length = payload.size();
+  publisher->publish(serialized);
+
+  EXPECT_EQ(
+    payload,
+    u2r2::decode_frame(ReadSocketWireFrame(sessions.data->client.get())).payload);
+  EXPECT_EQ("", sessions.data->finish());
+  EXPECT_EQ("", sessions.clock->finish());
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  ClockSessionCanReconnectMoreOftenThanTheSidecarHasPublishers)
+{
+  RosSessions sessions;
+  ASSERT_NO_FATAL_FAILURE(sessions.open_data());
+  const auto maximum = u2r2::ProtocolLimits::defaults().max_contracts();
+  for (uint64_t index = 0U; index < maximum + 2U; ++index) {
+    SCOPED_TRACE(index);
+    ASSERT_NO_FATAL_FAILURE(sessions.open_clock());
+    ASSERT_NO_FATAL_FAILURE(
+      sessions.clock->publish_next({0, 1, 0, 0, 2, 0, 0, 0, 'A', 0}));
+    ASSERT_EQ("", sessions.clock->finish());
+  }
+
+  // Overflow while subscriptions are active closes the data session so it
+  // rebuilds cleanly instead of dropping external samples indefinitely.
+  uint8_t eof_byte = 0;
+  std::ptrdiff_t eof_read = -1;
+  const auto close_deadline =
+    std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  while (std::chrono::steady_clock::now() < close_deadline) {
+    eof_read = receive_socket(sessions.data->client.get(), &eof_byte, 1);
+    if (eof_read >= 0) {
+      break;
+    }
+    const auto error = last_socket_error();
+    if (!socket_error_is_interrupted(error) &&
+      !socket_error_is_retryable_timeout(error))
+    {
+      break;
+    }
+  }
+  EXPECT_EQ(0, eof_read);
+  EXPECT_EQ("", sessions.data->finish());
+
+  ASSERT_NO_FATAL_FAILURE(sessions.open_data());
+  ASSERT_NO_FATAL_FAILURE(sessions.open_clock());
+  ASSERT_NO_FATAL_FAILURE(sessions.publish_clock_until_suppressed());
+
+  rclcpp::NodeOptions options;
+  options.context(sessions.context);
+  const auto external =
+    std::make_shared<rclcpp::Node>("external_clock_after_overflow", options);
+  const auto publisher = external->create_generic_publisher(
+    "/clock", "std_msgs/msg/String", rclcpp::QoS(10));
+  const auto deadline =
+    std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  while (publisher->get_subscription_count() == 0U) {
+    ASSERT_LT(std::chrono::steady_clock::now(), deadline);
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  const std::vector<uint8_t> payload{0, 1, 0, 0, 2, 0, 0, 0, 'C', 0};
+  rclcpp::SerializedMessage serialized(payload.size());
+  auto & raw = serialized.get_rcl_serialized_message();
+  std::memcpy(raw.buffer, payload.data(), payload.size());
+  raw.buffer_length = payload.size();
+  publisher->publish(serialized);
+
+  EXPECT_EQ(
+    payload,
+    u2r2::decode_frame(ReadSocketWireFrame(sessions.data->client.get())).payload);
+  EXPECT_EQ("", sessions.data->finish());
+  EXPECT_EQ("", sessions.clock->finish());
+}
+
 #ifdef TCP_QUICKACK
 // The other tests use Unix sockets, which have no acknowledgements.
 struct TcpPair

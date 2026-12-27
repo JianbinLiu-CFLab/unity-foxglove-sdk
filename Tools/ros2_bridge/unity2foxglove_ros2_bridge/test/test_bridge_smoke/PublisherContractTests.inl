@@ -578,13 +578,25 @@ struct LargeBlockCounter
 };
 
 // A whole session with a client that sends publish requests for one topic.
+// Sessions with the same authority belong to one sidecar.
 struct PublishSession
 {
   static constexpr size_t kLargePayloadBytes = 4U * 1024U * 1024U;
 
-  explicit PublishSession(PayloadFormat payload_format)
-  : format(payload_format)
+  using Authority = bridge_runtime::ProcessConnectionAuthority;
+
+  explicit PublishSession(
+    PayloadFormat payload_format,
+    std::shared_ptr<Authority> shared_authority =
+    std::make_shared<Authority>(u2r2::ProtocolLimits::defaults()),
+    BridgeGenerationFactory ros_generation_factory = {})
+  : format(payload_format),
+    authority(std::move(shared_authority)),
+    generation_factory(std::move(ros_generation_factory))
   {
+    if (!generation_factory) {
+      generation_factory = [this]() {return make_recording_bridge();};
+    }
     configure_client_timeouts(client.get());
     configure_client_timeouts(server.get());
     // Reserved here, so that the copy test does not count this block.
@@ -592,24 +604,27 @@ struct PublishSession
     thread = std::thread([this]() {serve();});
   }
 
+  std::unique_ptr<BridgeNode> make_recording_bridge()
+  {
+    return std::make_unique<BridgeNode>(
+      format,
+      [this](const std::string &, const std::string &, const rclcpp::QoS &) {
+        return [this](const rclcpp::SerializedMessage & message) {
+                 const auto & bytes = message.get_rcl_serialized_message();
+                 published.assign(
+                   bytes.buffer, bytes.buffer + bytes.buffer_length);
+                 ++publish_count;
+               };
+      });
+  }
+
   void serve()
   {
     try {
       process_owned_client(
         server.get(),
-        authority,
-        [this]() {
-          return std::make_unique<BridgeNode>(
-            format,
-            [this](const std::string &, const std::string &, const rclcpp::QoS &) {
-              return [this](const rclcpp::SerializedMessage & message) {
-                       const auto & bytes = message.get_rcl_serialized_message();
-                       published.assign(
-                         bytes.buffer, bytes.buffer + bytes.buffer_length);
-                       ++publish_count;
-                     };
-            });
-        },
+        *authority,
+        generation_factory,
         rclcpp::get_logger("publish_session_test"),
         []() {return true;});
     } catch (const u2r2::ProtocolError & error) {
@@ -625,20 +640,31 @@ struct PublishSession
     return ReadSocketWireFrame(client.get());
   }
 
-  void prepare()
+  u2r2::Message request(
+    const nlohmann::json & request_header,
+    const std::vector<uint8_t> & payload = {})
   {
-    const auto hello_ack = u2r2::parse_v2(
-      u2r2::decode_frame(
-        exchange(
-          u2r2::encode_frame(
-            {
-              {"op", "hello"},
-              {"protocolVersion", 2},
-              {"requestId", 1},
-              {"clientName", "publish-session"},
-              {"capabilities", nlohmann::json::array({"publish"})},
-            },
-            {}))));
+    return u2r2::parse_v2(
+      u2r2::decode_frame(exchange(u2r2::encode_frame(request_header, payload))));
+  }
+
+  u2r2::Message hello(const nlohmann::json & capabilities)
+  {
+    return request(
+      {
+        {"op", "hello"},
+        {"protocolVersion", 2},
+        {"requestId", 1},
+        {"clientName", "publish-session"},
+        {"capabilities", capabilities},
+      });
+  }
+
+  void prepare(
+    const std::string & topic = "/publish_session",
+    const nlohmann::json & capabilities = nlohmann::json::array({"publish"}))
+  {
+    const auto hello_ack = hello(capabilities);
     ASSERT_EQ(u2r2::Operation::HelloAck, hello_ack.operation);
     header = {
       {"op", "prepare_publisher"},
@@ -646,7 +672,7 @@ struct PublishSession
       {"requestId", 2},
       {"sessionId", hello_ack.session_id},
       {"connectionGeneration", hello_ack.connection_generation},
-      {"topic", "/publish_session"},
+      {"topic", topic},
       {"schemaName", "std_msgs/msg/String"},
       {"encoding", "cdr"},
       {"qos", {
@@ -657,15 +683,20 @@ struct PublishSession
           {"depth", 10},
         }},
     };
-    ASSERT_EQ(
-      "ok",
-      u2r2::parse_v2(
-        u2r2::decode_frame(exchange(u2r2::encode_frame(header, {})))).status);
+    ASSERT_EQ("ok", request(header).status);
     header["op"] = "publish";
     header["requestId"] = 3;
     header["messageId"] = 1;
     header["sequence"] = 1;
     header["logTimeNs"] = 1;
+  }
+
+  void publish_next(const std::vector<uint8_t> & payload)
+  {
+    ASSERT_EQ("ok", request(header, payload).status);
+    for (const auto * field : {"requestId", "messageId", "sequence"}) {
+      header[field] = header[field].get<uint64_t>() + 1U;
+    }
   }
 
   // Returns the error that ended the session.
@@ -680,8 +711,8 @@ struct PublishSession
   std::array<SocketHandle, 2> sockets = MakeConnectedSocketPair();
   ScopedFd client{sockets[0]};
   ScopedFd server{sockets[1]};
-  bridge_runtime::ProcessConnectionAuthority authority{
-    u2r2::ProtocolLimits::defaults()};
+  std::shared_ptr<Authority> authority;
+  BridgeGenerationFactory generation_factory;
   nlohmann::json header;
   std::atomic<int> publish_count{0};
   // The session thread writes these two, so read them only after finish().
@@ -773,4 +804,81 @@ TEST(
   std::vector<uint8_t> expected{0x00, 0x01, 0x00, 0x00};
   expected.insert(expected.end(), body.begin(), body.end());
   EXPECT_EQ(expected, session.published);
+}
+
+const nlohmann::json kClockCapabilities =
+  nlohmann::json::array({"publish", "clock"});
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  ClockSessionPublishesWhileALargeMessageIsStillArriving)
+{
+  const auto authority = std::make_shared<PublishSession::Authority>(
+    u2r2::ProtocolLimits::defaults());
+  PublishSession data(PayloadFormat::CdrWithEncapsulation, authority);
+  ASSERT_NO_FATAL_FAILURE(data.prepare());
+  std::vector<uint8_t> payload(PublishSession::kLargePayloadBytes);
+  payload[1] = 1U;
+  const auto large = u2r2::encode_frame(data.header, payload);
+  const auto middle =
+    large.begin() + static_cast<std::ptrdiff_t>(large.size() / 2U);
+  write_all(data.client.get(), {large.begin(), middle});
+
+  PublishSession clock(PayloadFormat::CdrWithEncapsulation, authority);
+  ASSERT_NO_FATAL_FAILURE(clock.prepare("/clock", kClockCapabilities));
+  const std::vector<uint8_t> time{0, 1, 0, 0, 7, 0, 0, 0, 9, 0, 0, 0};
+  EXPECT_EQ("ok", clock.request(clock.header, time).status);
+  EXPECT_EQ(0, data.publish_count.load());
+  EXPECT_EQ("", clock.finish());
+  EXPECT_EQ(time, clock.published);
+
+  write_all(data.client.get(), {middle, large.end()});
+  EXPECT_EQ(
+    "ok",
+    u2r2::parse_v2(
+      u2r2::decode_frame(ReadSocketWireFrame(data.client.get()))).status);
+  EXPECT_EQ("", data.finish());
+  EXPECT_TRUE(data.published == payload);
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  SecondClockSessionIsBusyUntilTheFirstOneEnds)
+{
+  const auto authority = std::make_shared<PublishSession::Authority>(
+    u2r2::ProtocolLimits::defaults());
+  PublishSession first(PayloadFormat::CdrWithEncapsulation, authority);
+  ASSERT_NO_FATAL_FAILURE(first.prepare("/clock", kClockCapabilities));
+
+  PublishSession second(PayloadFormat::CdrWithEncapsulation, authority);
+  EXPECT_EQ(
+    u2r2::Operation::Busy,
+    second.hello(kClockCapabilities).operation);
+  EXPECT_EQ("", second.finish());
+
+  EXPECT_EQ("", first.finish());
+  PublishSession third(PayloadFormat::CdrWithEncapsulation, authority);
+  EXPECT_NO_FATAL_FAILURE(third.prepare("/clock", kClockCapabilities));
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  ClockSessionRejectsOtherTopicsAndContinues)
+{
+  PublishSession clock(PayloadFormat::CdrWithEncapsulation);
+  ASSERT_NO_FATAL_FAILURE(clock.prepare("/clock", kClockCapabilities));
+  auto other = clock.header;
+  other["op"] = "prepare_publisher";
+  other["topic"] = "/tf";
+  for (const auto * field : {"messageId", "sequence", "logTimeNs"}) {
+    other.erase(field);
+  }
+  const auto rejected = clock.request(other);
+  EXPECT_EQ(u2r2::Operation::PublisherReady, rejected.operation);
+  EXPECT_EQ("invalid_contract", rejected.error_code);
+
+  clock.header["requestId"] = 4;
+  EXPECT_EQ("ok", clock.request(clock.header, {0, 1, 0, 0, 1}).status);
+  EXPECT_EQ("", clock.finish());
+  EXPECT_EQ(1, clock.publish_count.load());
 }

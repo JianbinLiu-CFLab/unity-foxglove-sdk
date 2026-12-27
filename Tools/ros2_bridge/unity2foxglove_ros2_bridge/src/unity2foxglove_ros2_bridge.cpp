@@ -91,19 +91,11 @@ int main(int argc, char ** argv)
     const auto context = rclcpp::contexts::get_global_default_context();
     bridge_runtime::ProcessRosOwner ros_owner(kSidecarName, context);
     ConnectionWorkerSet workers(limits.max_connections());
-    const BridgeGenerationFactory generation_factory =
-      [&ros_owner,
-      payload_format = options.payload_format,
-      maximum_publishers = limits.max_contracts(),
-      allowed_topics = options.allowed_topics]() {
-        return std::make_unique<BridgeNode>(
-          ros_owner.require_node(),
-          payload_format,
-          maximum_publishers,
-          BridgeAdmissionDiagnosticSink {},
-          BridgePublisherLifecycleObserver {},
-          allowed_topics);
-      };
+    const BridgeGenerationFactory generation_factory = make_generation_factory(
+      ros_owner,
+      limits,
+      options.payload_format,
+      options.allowed_topics);
     ScopedFd listen_fd(create_listen_socket(options.host, options.port, logger));
 
     RCLCPP_INFO(

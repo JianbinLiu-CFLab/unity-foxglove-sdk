@@ -377,6 +377,7 @@ public:
       registry_lifetime = origin_registry_;
     // Keep origin authority alive until the publisher can no longer emit.
     publisher_.reset();
+    origin_registry_->retire_local(gid_);
     notify(
       BridgePublisherLifecycleStage::retired,
       publisher_lifetime,
@@ -426,11 +427,14 @@ public:
     u2r2::ProtocolLimits::defaults().max_contracts(),
     BridgeAdmissionDiagnosticSink admission_diagnostic_sink = {},
     BridgePublisherLifecycleObserver publisher_lifecycle_observer = {},
-    std::vector<std::string> allowed_topics = {})
+    std::vector<std::string> allowed_topics = {},
+    std::shared_ptr<bridge_runtime::BridgeOriginRegistry> shared_origin_registry = {})
   : node_(std::move(node)),
     payload_format_(payload_format),
     origin_registry_(
-      std::make_shared<bridge_runtime::BridgeOriginRegistry>(
+      shared_origin_registry
+      ? std::move(shared_origin_registry)
+      : std::make_shared<bridge_runtime::BridgeOriginRegistry>(
         maximum_publishers)),
     admission_diagnostic_sink_(std::move(admission_diagnostic_sink)),
     maximum_publishers_(maximum_publishers),
@@ -513,6 +517,12 @@ public:
     if (maximum_publishers_ == 0) {
       throw std::invalid_argument("publisher capacity must be positive");
     }
+  }
+
+  std::shared_ptr<bridge_runtime::BridgeOriginRegistry>
+  origin_registry() const noexcept
+  {
+    return origin_registry_;
   }
 
 #ifdef UNITY2FOXGLOVE_ROS2_BRIDGE_TESTING
@@ -642,6 +652,42 @@ public:
     auto qos = make_qos(contract);
     const auto logger = node_->get_logger();
     const auto origin_registry = origin_registry_;
+    struct SubscriptionDeliveryGate final
+    {
+      std::mutex mutex;
+      bool active{true};
+    };
+    auto delivery_gate = std::make_shared<SubscriptionDeliveryGate>();
+
+    struct SubscriptionHandle final
+    {
+      std::shared_ptr<bridge_runtime::BridgeOriginRegistry> origin_registry;
+      std::shared_ptr<SubscriptionDeliveryGate> delivery_gate;
+      std::shared_ptr<void> subscription;
+
+      SubscriptionHandle(
+        std::shared_ptr<bridge_runtime::BridgeOriginRegistry> registry,
+        std::shared_ptr<SubscriptionDeliveryGate> gate) noexcept
+      : origin_registry(std::move(registry)),
+        delivery_gate(std::move(gate))
+      {
+        origin_registry->acquire_subscription();
+      }
+
+      ~SubscriptionHandle()
+      {
+        {
+          std::lock_guard<std::mutex> lock(delivery_gate->mutex);
+          delivery_gate->active = false;
+        }
+        subscription.reset();
+        origin_registry->release_subscription();
+      }
+    };
+
+    auto handle = std::make_shared<SubscriptionHandle>(
+      origin_registry,
+      delivery_gate);
     auto admission_diagnostics =
       std::make_shared<BridgeAdmissionDiagnostics>(
       identity.topic,
@@ -650,10 +696,15 @@ public:
       [callback = std::move(callback),
       logger,
       origin_registry,
+      delivery_gate = std::move(delivery_gate),
       admission_diagnostics = std::move(admission_diagnostics)](
         std::shared_ptr<rclcpp::SerializedMessage> message,
         const rclcpp::MessageInfo & info) {
         if (!message) {
+          return;
+        }
+        std::lock_guard<std::mutex> gate_lock(delivery_gate->mutex);
+        if (!delivery_gate->active) {
           return;
         }
         const auto & serialized =
@@ -718,7 +769,8 @@ public:
       identity.qos.durability.c_str(),
       identity.qos.history.c_str(),
       identity.qos.depth);
-    return std::static_pointer_cast<void>(subscription);
+    handle->subscription = std::static_pointer_cast<void>(subscription);
+    return std::static_pointer_cast<void>(handle);
   }
 
 private:
