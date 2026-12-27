@@ -225,7 +225,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.ActiveRuntimeSelectorAndLyricalZenohClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -8420,7 +8420,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceReplayAndTransportSecurityClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.ReplayEngineAndTransportSecurityClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "695ce7fad158f9c54d3fdb43ab2c6d46a9b8cb3df6c9e5bf5ab7c3fd6a24021c"
+          "sha256": "b64eaae857522c89d5d45071a965680a6abf1feaef23e87efa9969abc00160aa"
         }
       ]
     },
@@ -9376,7 +9376,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.ActiveRuntimeSelectorAndLyricalZenohClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -14744,7 +14744,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceReplayAndTransportSecurityClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.McapCompatibilityConformanceAndDataLoaderClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "695ce7fad158f9c54d3fdb43ab2c6d46a9b8cb3df6c9e5bf5ab7c3fd6a24021c"
+          "sha256": "b64eaae857522c89d5d45071a965680a6abf1feaef23e87efa9969abc00160aa"
         }
       ]
     },
@@ -15412,7 +15412,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceReplayAndTransportSecurityClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.ReplayEngineAndTransportSecurityClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "695ce7fad158f9c54d3fdb43ab2c6d46a9b8cb3df6c9e5bf5ab7c3fd6a24021c"
+          "sha256": "b64eaae857522c89d5d45071a965680a6abf1feaef23e87efa9969abc00160aa"
         }
       ]
     },
@@ -15473,7 +15473,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.DemoSceneProjectSettingsCdrGenAndSubscriptionClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -15542,7 +15542,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.DemoSceneProjectSettingsCdrGenAndSubscriptionClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -15576,7 +15576,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.DemoSceneProjectSettingsCdrGenAndSubscriptionClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -15971,7 +15971,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.ActiveRuntimeSelectorAndLyricalZenohClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -16006,7 +16006,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.ActiveRuntimeSelectorAndLyricalZenohClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -16032,7 +16032,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.ActiveRuntimeSelectorAndLyricalZenohClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -16049,7 +16049,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.ActiveRuntimeSelectorAndLyricalZenohClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -16075,7 +16075,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.DemoSceneProjectSettingsCdrGenAndSubscriptionClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -16101,7 +16101,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.DemoSceneProjectSettingsCdrGenAndSubscriptionClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8ab5d92fcd05defdbcb4fb899b5917c845045a9bd5636d693b175b0a3ac5daf7"
+          "sha256": "9354bdd9b0b26002a62690a154bfcbf3bd739f71c6485f67be6e26191d604ceb"
         }
       ]
     },
@@ -16110,7 +16110,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "faa86e21ee842a25d18853a44f3996f467bf394a",
-      "head_signature": "d4f4761a27f4a949994959192ebea83e56fe3688",
+      "head_signature": "1e8b749a918507a1df9100d3d47d882cb4dc194b",
       "reason": "Plan 233-R6: replace Phase163_36 Unity asset/scene/project-settings, README, and registry checks with structured YAML/Markdown/Registry contracts.",
       "replacement": "R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.DemoSceneProjectSettingsCdrGenAndSubscriptionClosureContractsHold"
     },
@@ -16119,7 +16119,7 @@
       "validation_flag": "ReadYamlScalar",
       "class": "READER",
       "base_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "head_signature": "05c37b6879841cb84b7e5c0ee95ff42b378b37b3896e87efe9e9b10f35fb6568",
+      "head_signature": "5ec826b2415c87674d0f5ba0a3dcaa6af69d321c617659289723353b7f52b78c",
       "reason": "Update/remove tracked helper ReadYamlScalar after migrating source-text assertions to structured contracts.",
       "replacement": "R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.DemoSceneProjectSettingsCdrGenAndSubscriptionClosureContractsHold"
     },
@@ -16145,7 +16145,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceReplayAndTransportSecurityClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.McapCompatibilityConformanceAndDataLoaderClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "695ce7fad158f9c54d3fdb43ab2c6d46a9b8cb3df6c9e5bf5ab7c3fd6a24021c"
+          "sha256": "b64eaae857522c89d5d45071a965680a6abf1feaef23e87efa9969abc00160aa"
         }
       ]
     },
@@ -16171,7 +16171,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceReplayAndTransportSecurityClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.McapCompatibilityConformanceAndDataLoaderClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "695ce7fad158f9c54d3fdb43ab2c6d46a9b8cb3df6c9e5bf5ab7c3fd6a24021c"
+          "sha256": "b64eaae857522c89d5d45071a965680a6abf1feaef23e87efa9969abc00160aa"
         }
       ]
     },
@@ -16197,7 +16197,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceReplayAndTransportSecurityClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.McapCompatibilityConformanceAndDataLoaderClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "695ce7fad158f9c54d3fdb43ab2c6d46a9b8cb3df6c9e5bf5ab7c3fd6a24021c"
+          "sha256": "b64eaae857522c89d5d45071a965680a6abf1feaef23e87efa9969abc00160aa"
         }
       ]
     },
@@ -16214,7 +16214,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapConformanceReplayAndTransportSecurityClosureContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.McapCompatibilityConformanceAndDataLoaderClosureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "695ce7fad158f9c54d3fdb43ab2c6d46a9b8cb3df6c9e5bf5ab7c3fd6a24021c"
+          "sha256": "b64eaae857522c89d5d45071a965680a6abf1feaef23e87efa9969abc00160aa"
         }
       ]
     },
@@ -17004,8 +17004,10 @@
       "Unity.FoxgloveSDK.UnitTests.Harness.HarnessToolingEditorAndLongUptimeContractsTests.EditorReviewMcapOwnershipAndLongUptimeContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.ActiveRuntimeSelectorAndLyricalZenohClosureContractsHold",
       "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.DemoSceneProjectSettingsCdrGenAndSubscriptionClosureContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.R6CdrSplitPackageSampleSceneBindingsAndYamlExemptionMutationsAreCaught",
       "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.McapCompatibilityConformanceAndDataLoaderClosureContractsHold",
-      "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.ReplayEngineAndTransportSecurityClosureContractsHold"
+      "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.ReplayEngineAndTransportSecurityClosureContractsHold",
+      "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.R6ConformanceSplitPackageAndQualifiedTlsExportableMutationsAreCaught"
     ],
     "unity-editmode": [
       "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
