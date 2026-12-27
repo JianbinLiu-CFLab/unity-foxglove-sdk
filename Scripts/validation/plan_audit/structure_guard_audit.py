@@ -147,7 +147,7 @@ def _ci_placement() -> audit_lib.Check:
     dotnet = min((index for index in (section.find("setup-dotnet"), section.find("dotnet ")) if index >= 0), default=-1)
     placement = job_start >= 0 and 0 <= setup < guard < install < dotnet
     required = _run(
-        ["gh", "api", "repos/JianbinLiu-CFLab/unity-foxglove-sdk/branches/main/protection/required_status_checks"],
+        ["gh", "api", "repos/Brotarbeiter/unity-foxglove-sdk/branches/main/protection/required_status_checks"],
         "196-required-status",
         timeout=120.0,
     )
