@@ -3,10 +3,10 @@
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 [![Unity](https://img.shields.io/badge/Unity-6000.0%2B-black?logo=unity)](https://unity.com/)
 [![.NET tests](https://img.shields.io/badge/.NET%20tests-10.0-purple?logo=dotnet)](https://dotnet.microsoft.com/)
-[![Release](https://img.shields.io/badge/release-v1.9.7-green)](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/releases)
+[![Release](https://img.shields.io/badge/release-v1.9.8-green)](https://github.com/Brotarbeiter/unity-foxglove-sdk/releases)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20112833.svg)](https://doi.org/10.5281/zenodo.20112833)
-[![Tests](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/actions/workflows/dotnet-tests.yml/badge.svg)](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/actions/workflows/dotnet-tests.yml)
-[![Docs Check](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/actions/workflows/docs-check.yml/badge.svg)](https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/actions/workflows/docs-check.yml)
+[![Tests](https://github.com/Brotarbeiter/unity-foxglove-sdk/actions/workflows/dotnet-tests.yml/badge.svg)](https://github.com/Brotarbeiter/unity-foxglove-sdk/actions/workflows/dotnet-tests.yml)
+[![Docs Check](https://github.com/Brotarbeiter/unity-foxglove-sdk/actions/workflows/docs-check.yml/badge.svg)](https://github.com/Brotarbeiter/unity-foxglove-sdk/actions/workflows/docs-check.yml)
 
 Unity2Foxglove is a Unity-focused SDK for live Foxglove visualization and control, MCAP recording/replay, generated FoxRun bindings, and optional ROS2 data exchange. The server runs in-process in Unity; the project is independent and is not an official Foxglove product.
 
@@ -25,7 +25,7 @@ Unity2Foxglove does not require ROS for its core WebSocket, MCAP, Replay, or Fox
    Or use the Git URL:
 
    ```text
-   https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.sdk
+   https://github.com/Brotarbeiter/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.sdk#v1.9.8
    ```
 
 2. Add `FoxgloveManager` to a scene and enter Play Mode.
@@ -221,11 +221,11 @@ The matrix below describes the maintained package paths. Each supported cell poi
 | Understand subsystem boundaries | [Architecture patterns](docs/architecture-patterns.md) |
 | See completed and remaining work | [Roadmap](ROADMAP.md) |
 
-Release and compliance: [v1.9.7 release notes](docs/releases/RELEASE_NOTES_v1.9.7.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+Release and compliance: [v1.9.8 release notes](docs/releases/RELEASE_NOTES_v1.9.8.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## Support Boundaries
 
-- Core WebSocket/MCAP: Windows is verified for v1.9.7; macOS and Linux are intended targets but are not yet certified for this release.
+- Core WebSocket/MCAP: Windows is verified for v1.9.8; macOS and Linux are intended targets but are not yet certified for this release.
 - WebGL is unsupported because the in-process server requires socket APIs unavailable on WebGL.
 - Replay reproduces recorded scene state; it does not rewind physics, random state, external services, or arbitrary user scripts.
 - The local token gate and development certificates are not a production identity/authorization system.

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+## 1.9.8 - 2026-12-27
+
 ### Added
 
 - The bundled Foxglove schemas now include `CompressedAudio` and `Event` for

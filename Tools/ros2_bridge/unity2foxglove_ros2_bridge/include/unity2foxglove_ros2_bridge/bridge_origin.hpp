@@ -36,8 +36,12 @@ public:
   /**
    * Makes room for another publisher. The last samples of this one can still
    * wait in a subscription, so the newest retired publishers stay local.
+   * If a retired publisher must be evicted while subscriptions are active,
+   * unknown GIDs fail closed as ambiguous until all subscriptions end.
    */
   void retire_local(const rmw_gid_t & publisher_gid) noexcept;
+  void acquire_subscription() noexcept;
+  void release_subscription() noexcept;
   BridgeSampleOrigin classify(const rmw_gid_t & publisher_gid) const;
   uint64_t size() const;
 
@@ -52,5 +56,7 @@ private:
   mutable std::mutex mutex_;
   std::vector<GidBytes> local_publishers_;
   std::vector<GidBytes> retired_publishers_;
+  uint64_t active_subscriptions_{0U};
+  bool retired_overflowed_{false};
 };
 }  // namespace unity2foxglove::ros2_bridge::runtime
