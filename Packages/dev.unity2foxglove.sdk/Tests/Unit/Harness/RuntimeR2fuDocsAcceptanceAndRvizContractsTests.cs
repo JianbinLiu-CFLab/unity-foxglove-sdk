@@ -32,11 +32,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var phase106Roots = B2R2ParseAcrossProfiles(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(phase106Roots, "Ok",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "ROS2UnityComponent", StringComparison.Ordinal));
+            B2R2AssertNoStaticRos2UnityComponentOk(phase106Roots);
             B2R2AssertNoIdentifierNamed(phase106Roots, "QualityOfServiceProfile");
-            B2R2AssertNoIdentifierNamed(phase106Roots, "SpinOnce");
+            B2R2AssertNoIdentifierOrStringReference(phase106Roots, "SpinOnce");
 
             var phase107Roots = B2R2ParseAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs");
@@ -53,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Concat(B2R2ParseAcrossProfiles(
                     "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs"))
                 .ToArray();
-            B2R2AssertNoIdentifierNamed(manualAdapterRoots, "SpinOnce");
+            B2R2AssertNoIdentifierOrStringReference(manualAdapterRoots, "SpinOnce");
             B2R2AssertNoIdentifierNamed(manualAdapterRoots, "QualityOfServiceProfile");
 
             var phase128SampleRoots = B2R2ParseAcrossProfiles(
@@ -307,6 +305,140 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "SyntheticInterpolatedPhase107.cs");
             Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
                 B2R2AssertNoNegatedRuntimeDirCheck(interpolatedConditionalRegression));
+        }
+
+        /// <summary>
+        /// Verifies that Phase106 static ROS2UnityComponent.Ok() checks catch simple, namespace-qualified,
+        /// global::-qualified, and using-static forms while permitting instance calls, and that SpinOnce checks
+        /// catch direct calls as well as Unity SendMessage/Invoke/reflection string targets.
+        /// </summary>
+        [Fact]
+        public void Phase106And109StaticOkAndDynamicSpinOnceContractsCatchMutations()
+        {
+            var cleanInstanceOk = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class C { bool Run() { return _ros2Unity.Ok() && this._ros2Unity.Ok(); } }",
+                "SyntheticCleanInstanceOk.cs");
+            B2R2AssertNoStaticRos2UnityComponentOk(cleanInstanceOk);
+            B2R2AssertNoIdentifierOrStringReference(cleanInstanceOk, "SpinOnce");
+
+            foreach (var badOk in new[]
+            {
+                "class C { bool Run() => ROS2UnityComponent.Ok(); }",
+                "class C { bool Run() => ROS2.ROS2UnityComponent.Ok(); }",
+                "class C { bool Run() => global::ROS2.ROS2UnityComponent.Ok(); }",
+                "class C { bool Run() => global::ROS2UnityComponent.Ok(); }",
+                "using static ROS2.ROS2UnityComponent; class C { bool Run() => Ok(); }",
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badOk, "SyntheticBadStaticOk.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => B2R2AssertNoStaticRos2UnityComponentOk(roots));
+            }
+
+            foreach (var badSpin in new[]
+            {
+                "class C { void Run() { _ros2Unity.SpinOnce(); } }",
+                "class C { void Run() { _ros2Unity.SendMessage(\"SpinOnce\"); } }",
+                "class C { void Run() { Invoke(\"SpinOnce\", 0f); } }",
+                "class C { void Run() { typeof(ROS2UnityComponent).GetMethod(\"SpinOnce\"); } }",
+                "class C { void Run() { _ros2Unity.SendMessage($\"SpinOnce\"); } }",
+                "class C { void Run() { _ros2Unity.SendMessage(\"Spin\" + \"Once\"); } }",
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badSpin, "SyntheticBadSpinOnce.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => B2R2AssertNoIdentifierOrStringReference(roots, "SpinOnce"));
+            }
+        }
+
+        private static void B2R2AssertNoStaticRos2UnityComponentOk(IReadOnlyList<CompilationUnitSyntax> roots)
+        {
+            foreach (var root in roots)
+            {
+                var staticUsingHit = root.DescendantNodes()
+                    .OfType<UsingDirectiveSyntax>()
+                    .FirstOrDefault(u => u.StaticKeyword.IsKind(SyntaxKind.StaticKeyword)
+                                         && string.Equals(B2R2ExtractTerminalIdentifier(u.Name), "ROS2UnityComponent", StringComparison.Ordinal));
+                Assert.True(staticUsingHit == null,
+                    "Forbidden 'using static ...ROS2UnityComponent' found at "
+                    + (staticUsingHit == null ? string.Empty : B2R2FormatSpan(staticUsingHit.GetLocation().GetLineSpan())));
+            }
+
+            RoslynNegativeContractAssert.AssertNoInvocation(roots, "Ok",
+                call => call.Expression is MemberAccessExpressionSyntax ma
+                        && string.Equals(B2R2ExtractTerminalIdentifier(ma.Expression), "ROS2UnityComponent", StringComparison.Ordinal));
+        }
+
+        private static string B2R2ExtractTerminalIdentifier(ExpressionSyntax expr)
+        {
+            while (expr is ParenthesizedExpressionSyntax paren)
+                expr = paren.Expression;
+
+            if (expr is IdentifierNameSyntax id)
+                return id.Identifier.ValueText;
+            if (expr is GenericNameSyntax gen)
+                return gen.Identifier.ValueText;
+            if (expr is MemberAccessExpressionSyntax ma)
+                return ma.Name.Identifier.ValueText;
+            if (expr is AliasQualifiedNameSyntax aq)
+                return aq.Name.Identifier.ValueText;
+            if (expr is QualifiedNameSyntax qn)
+                return qn.Right.Identifier.ValueText;
+            return null;
+        }
+
+        private static void B2R2AssertNoIdentifierOrStringReference(
+            IReadOnlyList<CompilationUnitSyntax> roots,
+            string target)
+        {
+            B2R2AssertNoIdentifierNamed(roots, target);
+            foreach (var root in roots)
+            {
+                var litHit = root.DescendantNodes()
+                    .OfType<LiteralExpressionSyntax>()
+                    .FirstOrDefault(l => l.IsKind(SyntaxKind.StringLiteralExpression)
+                                         && l.Token.ValueText.IndexOf(target, StringComparison.Ordinal) >= 0);
+                Assert.True(litHit == null,
+                    "Forbidden string literal referencing '" + target + "' found at "
+                    + (litHit == null ? string.Empty : B2R2FormatSpan(litHit.GetLocation().GetLineSpan()) + ": " + litHit));
+
+                var interpHit = root.DescendantNodes()
+                    .OfType<InterpolatedStringTextSyntax>()
+                    .FirstOrDefault(t => t.TextToken.ValueText.IndexOf(target, StringComparison.Ordinal) >= 0);
+                Assert.True(interpHit == null,
+                    "Forbidden interpolated string referencing '" + target + "' found at "
+                    + (interpHit == null ? string.Empty : B2R2FormatSpan(interpHit.GetLocation().GetLineSpan()) + ": " + interpHit.TextToken.ValueText));
+
+                var concatHit = root.DescendantNodes()
+                    .OfType<BinaryExpressionSyntax>()
+                    .FirstOrDefault(b => b.IsKind(SyntaxKind.AddExpression)
+                                         && B2R2TryEvalConstantString(b, out var combined)
+                                         && combined.IndexOf(target, StringComparison.Ordinal) >= 0);
+                Assert.True(concatHit == null,
+                    "Forbidden constant-concatenated string referencing '" + target + "' found at "
+                    + (concatHit == null ? string.Empty : B2R2FormatSpan(concatHit.GetLocation().GetLineSpan()) + ": " + concatHit));
+            }
+        }
+
+        private static bool B2R2TryEvalConstantString(ExpressionSyntax expr, out string value)
+        {
+            while (expr is ParenthesizedExpressionSyntax paren)
+                expr = paren.Expression;
+
+            if (expr is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.StringLiteralExpression))
+            {
+                value = lit.Token.ValueText;
+                return true;
+            }
+
+            if (expr is BinaryExpressionSyntax bin && bin.IsKind(SyntaxKind.AddExpression)
+                && B2R2TryEvalConstantString(bin.Left, out var left)
+                && B2R2TryEvalConstantString(bin.Right, out var right))
+            {
+                value = left + right;
+                return true;
+            }
+
+            value = null;
+            return false;
         }
 
         private static void B2R2AssertNoNegatedRuntimeDirCheck(IReadOnlyList<CompilationUnitSyntax> roots)
