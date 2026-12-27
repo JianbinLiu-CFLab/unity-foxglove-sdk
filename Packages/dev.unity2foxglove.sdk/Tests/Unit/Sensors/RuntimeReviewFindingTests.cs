@@ -332,12 +332,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Rgb24Orientation.CopyRows(copyInPlace, copyInPlace, 2, 2, flipVertical: true);
             Assert.Equal(expected, copyInPlace);
 
-            var managedJpeg = Text("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/ManagedJpegEncoder.cs");
-            var rawBuilder = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraRawImageFrameBuilder.cs");
-            var captureResources = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraCaptureResources.cs");
-            Assert.DoesNotContain("FlipRgb24Rows", managedJpeg, StringComparison.Ordinal);
-            Assert.DoesNotContain("FlipRgb24Rows", rawBuilder, StringComparison.Ordinal);
-            Assert.DoesNotContain("FlipRgb24Rows", captureResources, StringComparison.Ordinal);
+            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
         [Fact]
@@ -366,16 +361,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(identity.Height, request.Height);
             Assert.Equal(identity.Generation, request.Generation);
 
-            var jpegPipeline = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraJpegPublishPipeline.cs");
-            var videoPipeline = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraVideoPublishPipeline.cs");
-            var rawPublisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Raw.cs");
-            var jpegPublisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs");
-            var videoPublisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs");
-            Assert.DoesNotContain("new CameraCaptureIdentity(0", jpegPipeline, StringComparison.Ordinal);
-            Assert.DoesNotContain("new CameraCaptureIdentity(0", videoPipeline, StringComparison.Ordinal);
-            Assert.DoesNotContain("new CameraCaptureIdentity(0", rawPublisher, StringComparison.Ordinal);
-            Assert.DoesNotContain("new CameraCaptureIdentity(0", jpegPublisher, StringComparison.Ordinal);
-            Assert.DoesNotContain("new CameraCaptureIdentity(0", videoPublisher, StringComparison.Ordinal);
+            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
     }
