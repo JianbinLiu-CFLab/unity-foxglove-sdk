@@ -158,7 +158,7 @@ namespace Unity.FoxgloveSDK.Editor
                 nativeBusMembers = null;
             sb.AppendLine();
             sb.AppendLine($"{pad}    [Preserve]");
-            sb.AppendLine($"{pad}    bool IFoxgloveTopicBusDemandSource.FoxgloveLog_HasBusSubscribers(int topicIndex, FoxTopicBus bus)");
+            sb.AppendLine($"{pad}    bool IFoxgloveTopicBusDemandSource.FoxgloveLog_HasBusSubscribers(int topicIndex, TerunTopicBus bus)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        if (bus == null)");
             sb.AppendLine($"{pad}            return false;");
@@ -175,7 +175,7 @@ namespace Unity.FoxgloveSDK.Editor
 
             sb.AppendLine();
             sb.AppendLine($"{pad}    [Preserve]");
-            sb.AppendLine($"{pad}    bool IFoxgloveTopicObserverSource.FoxgloveLog_HasObservers(int topicIndex, FoxTopicBus bus)");
+            sb.AppendLine($"{pad}    bool IFoxgloveTopicObserverSource.FoxgloveLog_HasObservers(int topicIndex, TerunTopicBus bus)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        if (bus == null)");
             sb.AppendLine($"{pad}            return false;");
@@ -236,7 +236,7 @@ namespace Unity.FoxgloveSDK.Editor
 
             sb.AppendLine();
             sb.AppendLine($"{pad}    [Preserve]");
-            sb.AppendLine($"{pad}    void IFoxgloveTopicObserverSource.FoxgloveLog_PublishCapturedToObservers(int topicIndex, FoxTopicBus bus, ulong nowNs)");
+            sb.AppendLine($"{pad}    void IFoxgloveTopicObserverSource.FoxgloveLog_PublishCapturedToObservers(int topicIndex, TerunTopicBus bus, ulong nowNs)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        if (bus == null)");
             sb.AppendLine($"{pad}            return;");
@@ -335,7 +335,7 @@ namespace Unity.FoxgloveSDK.Editor
 
             sb.AppendLine();
             sb.AppendLine($"{pad}    [Preserve]");
-            sb.AppendLine($"{pad}    void IFoxgloveTopicBusSource.FoxgloveLog_PublishToBus(int topicIndex, FoxTopicBus bus, ulong nowNs)");
+            sb.AppendLine($"{pad}    void IFoxgloveTopicBusSource.FoxgloveLog_PublishToBus(int topicIndex, TerunTopicBus bus, ulong nowNs)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        if (bus == null)");
             sb.AppendLine($"{pad}            return;");
@@ -427,7 +427,7 @@ namespace Unity.FoxgloveSDK.Editor
         {
             sb.AppendLine();
             sb.AppendLine($"{pad}    [Preserve]");
-            sb.AppendLine($"{pad}    void IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, FoxTopicSinkRouter router, ulong nowNs)");
+            sb.AppendLine($"{pad}    void IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, TerunTopicSinkRouter router, ulong nowNs)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        if (router == null || !router.HasSinks)");
             sb.AppendLine($"{pad}            return;");

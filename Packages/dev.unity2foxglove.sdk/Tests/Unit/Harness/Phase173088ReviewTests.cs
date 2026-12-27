@@ -70,9 +70,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void FoxTopicBusTestsDoNotDependOnObjectPayloadSourceSubstring()
+        public void TerunTopicBusTestsDoNotDependOnObjectPayloadSourceSubstring()
         {
-            var tests = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicBusTests.cs");
+            var tests = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicBusTests.cs");
             var runtimeValidation = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs");
 
             Assert.DoesNotContain("object Payload", tests, StringComparison.Ordinal);

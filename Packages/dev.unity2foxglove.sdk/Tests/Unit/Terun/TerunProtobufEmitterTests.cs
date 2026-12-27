@@ -104,14 +104,14 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                 "Demo.Count",
                 "Demo.Counter",
                 "/phase175/contract-schema");
-            var logical = new FoxTopicContract(
+            var logical = new TerunTopicContract(
                 "/phase175/contract-schema",
                 "Demo.Count",
                 "json",
                 "Demo.Count",
                 "fingerprint",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter,
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter,
                 generatedSchema);
 
             var wire = logical.ForWireEncoding(TerunEncoding.Protobuf);

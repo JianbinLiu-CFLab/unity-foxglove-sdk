@@ -399,13 +399,13 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                 _calls.Add("LivePublish");
             }
 
-            void IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, FoxTopicSinkRouter router, ulong nowNs)
+            void IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, TerunTopicSinkRouter router, ulong nowNs)
             {
                 _calls.Add("PublishToSinks");
             }
         }
 
-        private sealed class NoopTopicSink : IFoxTopicSink
+        private sealed class NoopTopicSink : ITerunTopicSink
         {
             private readonly string _name;
 
@@ -414,11 +414,11 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                 _name = name;
             }
 
-            string IFoxTopicSink.Name => _name;
-            FoxTopicSinkCapabilities IFoxTopicSink.Capabilities => FoxTopicSinkCapabilities.None;
-            void IFoxTopicSink.Register(FoxTopicContract contract) { }
-            void IFoxTopicSink.Publish(FoxTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
-            void IFoxTopicSink.Flush() { }
+            string ITerunTopicSink.Name => _name;
+            TerunTopicSinkCapabilities ITerunTopicSink.Capabilities => TerunTopicSinkCapabilities.None;
+            void ITerunTopicSink.Register(TerunTopicContract contract) { }
+            void ITerunTopicSink.Publish(TerunTopicContract contract, ulong timestampNs, byte[] payload, string origin) { }
+            void ITerunTopicSink.Flush() { }
             void IDisposable.Dispose() { }
         }
     }

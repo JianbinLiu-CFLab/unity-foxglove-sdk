@@ -121,9 +121,9 @@ namespace Demo
                 logicalContract,
                 GetContract(instance, topicIndex));
 
-            var messagePackBus = new FoxTopicBus();
+            var messagePackBus = new TerunTopicBus();
             var messagePackEnvelopes =
-                new List<FoxTopicEnvelope<byte[]>>();
+                new List<TerunTopicEnvelope<byte[]>>();
             messagePackBus.Subscribe<byte[]>(
                 topic,
                 envelope => messagePackEnvelopes.Add(envelope));
@@ -174,9 +174,9 @@ namespace Demo
             Assert.True(reader.TryComplete(), reader.Error);
             EndCapture(instance, topicIndex);
 
-            var jsonBus = new FoxTopicBus();
+            var jsonBus = new TerunTopicBus();
             var jsonEnvelopes =
-                new List<FoxTopicEnvelope<Dictionary<string, object>>>();
+                new List<TerunTopicEnvelope<Dictionary<string, object>>>();
             jsonBus.Subscribe<Dictionary<string, object>>(
                 topic,
                 envelope => jsonEnvelopes.Add(envelope));
@@ -247,8 +247,8 @@ namespace Demo
                 logicalContract,
                 GetContract(instance, topicIndex));
 
-            var bus = new FoxTopicBus();
-            var envelopes = new List<FoxTopicEnvelope<byte[]>>();
+            var bus = new TerunTopicBus();
+            var envelopes = new List<TerunTopicEnvelope<byte[]>>();
             bus.Subscribe<byte[]>(
                 topic,
                 envelope => envelopes.Add(envelope));
@@ -313,7 +313,7 @@ namespace Demo
             var contract = GetContract(instance, topicIndex);
             var additive = new GeneratedRecordingSink();
             var external = new GeneratedExternalSink();
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             router.AddSink(additive);
             router.AddSink(external);
             Assert.True(

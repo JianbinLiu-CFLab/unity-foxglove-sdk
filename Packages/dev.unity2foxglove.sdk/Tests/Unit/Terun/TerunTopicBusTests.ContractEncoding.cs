@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 {
-    public sealed partial class FoxTopicBusTests
+    public sealed partial class TerunTopicBusTests
     {
         [Theory]
         [InlineData("")]
@@ -14,8 +14,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [InlineData("\t")]
         public void ContractNormalizesEmptyAndWhitespaceEncodingToJson(string encoding)
         {
-            var contract = new FoxTopicContract(
-                "/pose", "", encoding, "", "", FoxTopicVisibility.LocalOnly, FoxTopicWriterPolicy.SingleWriter);
+            var contract = new TerunTopicContract(
+                "/pose", "", encoding, "", "", TerunTopicVisibility.LocalOnly, TerunTopicWriterPolicy.SingleWriter);
 
             Assert.Equal("json", contract.Encoding);
         }

@@ -8,12 +8,12 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 {
-    public sealed partial class FoxTopicBusTests
+    public sealed partial class TerunTopicBusTests
     {
         [Fact]
         public void RecoverableFaultObserverDoesNotBlockLaterTransportSubscriberOrFaultObserver()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/native/fault-observer");
             var transportCalls = 0;
             var reportedFaults = 0;
@@ -54,7 +54,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void FatalFaultObserverPropagates()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = Contract("/native/fatal-fault-observer");
             bus.SubscriberFaulted += _ => throw new OutOfMemoryException("fatal diagnostic");
             bus.Subscribe<int>(
@@ -69,7 +69,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void ResultReadinessRequiresExactPayloadType()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             bus.SubscribeResult<string>(
                 "/native/typed",
                 "source-a",
@@ -89,15 +89,15 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void ResultSubscribersAreIsolatedByExactOrigin()
         {
-            var bus = new FoxTopicBus();
-            var contract = new FoxTopicContract(
+            var bus = new TerunTopicBus();
+            var contract = new TerunTopicContract(
                 "/native/multi",
                 "terun.Test",
                 "json",
                 "terun.Test",
                 "abc123",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.MultiWriter);
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.MultiWriter);
             var firstCalls = 0;
             var secondCalls = 0;
             Assert.True(bus.Register(contract, "source-a").Accepted);
@@ -137,7 +137,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             Assert.Equal(1, secondCalls);
         }
 
-        private static FoxTopicContract Contract(string topic)
-            => new FoxTopicContract(topic, "terun.Test", "json", "terun.Test", "abc123", FoxTopicVisibility.Exported, FoxTopicWriterPolicy.SingleWriter);
+        private static TerunTopicContract Contract(string topic)
+            => new TerunTopicContract(topic, "terun.Test", "json", "terun.Test", "abc123", TerunTopicVisibility.Exported, TerunTopicWriterPolicy.SingleWriter);
     }
 }

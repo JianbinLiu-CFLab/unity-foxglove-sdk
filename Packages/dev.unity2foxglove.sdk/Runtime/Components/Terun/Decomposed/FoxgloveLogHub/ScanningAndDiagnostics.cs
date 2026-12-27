@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.Components
                     contract.Topic,
                     state.Origin);
                 if (contract.Visibility
-                    == FoxTopicVisibility.Exported)
+                    == TerunTopicVisibility.Exported)
                 {
                     _sinkRouter.Unregister(
                         contract.Topic);
@@ -92,9 +92,9 @@ namespace Unity.FoxgloveSDK.Components
             }
         }
 
-        private static FoxTopicContract FallbackContract(
+        private static TerunTopicContract FallbackContract(
             FoxgloveLogTopicInfo info)
-            => new FoxTopicContract(
+            => new TerunTopicContract(
                 info.Topic,
                 string.Empty,
                 info.HasExplicitEncoding
@@ -104,8 +104,8 @@ namespace Unity.FoxgloveSDK.Components
                     : "json",
                 string.Empty,
                 string.Empty,
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
 
         private static string SourceOrigin(
             IFoxgloveLogSource source)
@@ -155,7 +155,7 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         private static void OnSinkFaulted(
-            FoxTopicSinkFault fault)
+            TerunTopicSinkFault fault)
         {
             if (fault?.Exception != null)
                 Debug.LogException(fault.Exception);
@@ -209,7 +209,7 @@ namespace Unity.FoxgloveSDK.Components
                 FoxgloveLogTopicInfo[] topics,
                 FixedRatePublishState[] timers,
                 bool[] accepted,
-                FoxTopicContract[] contracts,
+                TerunTopicContract[] contracts,
                 string origin)
             {
                 Topics = topics;
@@ -222,7 +222,7 @@ namespace Unity.FoxgloveSDK.Components
             internal FoxgloveLogTopicInfo[] Topics { get; }
             internal FixedRatePublishState[] Timers { get; }
             internal bool[] Accepted { get; }
-            internal FoxTopicContract[] Contracts { get; }
+            internal TerunTopicContract[] Contracts { get; }
             internal string Origin { get; }
         }
 

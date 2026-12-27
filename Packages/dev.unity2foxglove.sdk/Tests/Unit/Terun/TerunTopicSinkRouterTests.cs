@@ -10,12 +10,12 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 {
-    public sealed partial class FoxTopicSinkRouterTests
+    public sealed partial class TerunTopicSinkRouterTests
     {
         [Fact]
         public void FanoutDeliversToEverySinkInRegistrationOrder()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var order = new List<string>();
             var a = new RecordingSink("a", order);
             var b = new RecordingSink("b", order);
@@ -37,11 +37,11 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void LocalOnlyContractIsNeverExported()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var sink = new RecordingSink("a", new List<string>());
             router.AddSink(sink);
 
-            var contract = new FoxTopicContract("/local", "", "json", "", "", FoxTopicVisibility.LocalOnly, FoxTopicWriterPolicy.SingleWriter);
+            var contract = new TerunTopicContract("/local", "", "json", "", "", TerunTopicVisibility.LocalOnly, TerunTopicWriterPolicy.SingleWriter);
             router.Register(contract);
             router.Publish(contract, 1UL, Bytes("{}"), "source-a");
 
@@ -52,8 +52,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void FailingSinkIsIsolatedAndReportedOnce()
         {
-            var router = new FoxTopicSinkRouter();
-            var faults = new List<FoxTopicSinkFault>();
+            var router = new TerunTopicSinkRouter();
+            var faults = new List<TerunTopicSinkFault>();
             router.SinkFaulted += fault => faults.Add(fault);
             var bad = new ThrowingSink("bad");
             var good = new RecordingSink("good", new List<string>());
@@ -75,7 +75,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void RecoverableFaultObserverFailureDoesNotBlockHealthySink()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             router.SinkFaulted += _ =>
                 throw new InvalidOperationException("diagnostic failed");
             var bad = new ThrowingSink("bad");
@@ -93,8 +93,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void RecoverableFaultObserverFailureDoesNotBlockLaterObserver()
         {
-            var router = new FoxTopicSinkRouter();
-            var observed = new List<FoxTopicSinkFault>();
+            var router = new TerunTopicSinkRouter();
+            var observed = new List<TerunTopicSinkFault>();
             router.SinkFaulted += _ =>
                 throw new InvalidOperationException("diagnostic failed");
             router.SinkFaulted += fault => observed.Add(fault);
@@ -113,7 +113,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void FatalFaultObserverFailurePassesThroughRouter()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             router.SinkFaulted += _ =>
                 throw new OutOfMemoryException("fatal diagnostic");
             router.AddSink(new ThrowingSink("bad"));
@@ -127,8 +127,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void FailingRegisterSinkIsIsolatedAndReportedOnce()
         {
-            var router = new FoxTopicSinkRouter();
-            var faults = new List<FoxTopicSinkFault>();
+            var router = new TerunTopicSinkRouter();
+            var faults = new List<TerunTopicSinkFault>();
             router.SinkFaulted += fault => faults.Add(fault);
             var bad = new ThrowingRegisterSink("bad");
             var good = new RecordingSink("good", new List<string>());
@@ -149,8 +149,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void AddSinkWithThrowingRegisterIsolatesAndContinues()
         {
-            var router = new FoxTopicSinkRouter();
-            var faults = new List<FoxTopicSinkFault>();
+            var router = new TerunTopicSinkRouter();
+            var faults = new List<TerunTopicSinkFault>();
             router.SinkFaulted += fault => faults.Add(fault);
             var contract = Exported("/telemetry");
             router.Register(contract);
@@ -169,7 +169,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void FatalAddSinkReplayRollsBackEveryAttemptAndNeverAttachesSink()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var first = Exported("/phase184/add-sink/first");
             var fatal = Exported("/phase184/add-sink/fatal");
             router.Register(first);
@@ -195,7 +195,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void RemoveSinkUnregistersOwnedContractsBeforeDetaching()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var sink = new LifecycleRecordingSink("lifecycle");
             router.AddSink(sink);
             router.Register(Exported("/phase184/remove-sink/first"));
@@ -210,7 +210,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void EverySinkSharesOneSerializedPayloadBuffer()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var a = new RecordingSink("a", new List<string>());
             var b = new RecordingSink("b", new List<string>());
             router.AddSink(a);
@@ -229,18 +229,18 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Trait("Phase", "185-B")]
         public void MessagePackSinkFanoutBorrowsOneArrayAndRetainersMustCopyPastCapture()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var healthy = new RecordingSink("healthy", new List<string>());
             router.AddSink(new ThrowingSink("failing"));
             router.AddSink(healthy);
-            var contract = new FoxTopicContract(
+            var contract = new TerunTopicContract(
                 "/phase185/msgpack",
                 "Demo.MessagePack",
                 "msgpack",
                 "",
                 "phase185-msgpack-v1",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
             router.Register(contract);
             var borrowed = new byte[] { 0x81, 0xa1, 0x76, 0x01 };
 
@@ -272,18 +272,18 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Trait("Phase", "185-F")]
         public void ProtobufLogicalContractRegistersAndPublishesOneJsonWireView()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var initial =
                 new RecordingSink("initial", new List<string>());
             router.AddSink(initial);
-            var logical = new FoxTopicContract(
+            var logical = new TerunTopicContract(
                 "/phase185f/protobuf-json-view",
                 "Demo.Payload",
                 "protobuf",
                 "canonical",
                 "fingerprint",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
 
             Assert.True(router.Register(logical));
             var late =
@@ -312,18 +312,18 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Trait("Phase", "185-F")]
         public void InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks()
         {
-            var router = new FoxTopicSinkRouter();
+            var router = new TerunTopicSinkRouter();
             var initial =
                 new RecordingSink("initial", new List<string>());
             router.AddSink(initial);
-            var logical = new FoxTopicContract(
+            var logical = new TerunTopicContract(
                 "/phase185f/inherited-msgpack",
                 "Demo.Payload",
                 "inherit",
                 "canonical",
                 "fingerprint",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
 
             Assert.True(
                 router.Register(

@@ -23,7 +23,7 @@ public sealed partial class TerunRos2CustomPublisherBindingTests
         public void GeneratedProviderSeamPublishesTheCapturedDtoThroughItsTypedBinding()
         {
             var backend = new FakePublisherBackend();
-            var binding = CreateBinding(new FoxTopicBus(), backend, initialSequence: 3UL);
+            var binding = CreateBinding(new TerunTopicBus(), backend, initialSequence: 3UL);
             Assert.True(binding.TryStart().Succeeded);
             var bindings = Hosted(17, binding);
             var source = new GeneratedSource(new TestDto { Value = 42 });
@@ -68,7 +68,7 @@ public sealed partial class TerunRos2CustomPublisherBindingTests
         public void GeneratedProviderSeamOwnsOnlyStartedBindingsForTheSameSourceAndTopic()
         {
             var backend = new FakePublisherBackend();
-            var binding = CreateBinding(new FoxTopicBus(), backend, initialSequence: 0UL);
+            var binding = CreateBinding(new TerunTopicBus(), backend, initialSequence: 0UL);
             Assert.True(binding.TryStart().Succeeded);
             var bindings = Hosted(17, binding);
             var request = new TerunGeneratedTransportPublishRequest(
@@ -97,7 +97,7 @@ public sealed partial class TerunRos2CustomPublisherBindingTests
         public void GeneratedProviderSeamReportsMismatchedMembersAndFailedPublishes()
         {
             var backend = new FakePublisherBackend { PublishSucceeds = false };
-            var binding = CreateBinding(new FoxTopicBus(), backend, initialSequence: 0UL);
+            var binding = CreateBinding(new TerunTopicBus(), backend, initialSequence: 0UL);
             Assert.True(binding.TryStart().Succeeded);
             var bindings = Hosted(17, binding);
             var failed = new TerunGeneratedTransportPublishRequest(
@@ -194,7 +194,7 @@ public sealed partial class TerunRos2CustomPublisherBindingTests
         }
 
         private static TerunRos2CustomPublisherBinding<TestDto, TestEnvelope> CreateBinding(
-            FoxTopicBus bus,
+            TerunTopicBus bus,
             FakePublisherBackend backend,
             ulong initialSequence,
             Func<TestDto, string, ulong, ulong, TerunRos2CustomOutboundMappingContext, TestEnvelope> map = null,
@@ -247,15 +247,15 @@ public sealed partial class TerunRos2CustomPublisherBindingTests
                 qosDepth: 0,
                 hasExplicitQosDepth: false);
 
-        private static FoxTopicContract TopicContract()
-            => new FoxTopicContract(
+        private static TerunTopicContract TopicContract()
+            => new TerunTopicContract(
                 "/phase181/custom",
                 "phase181.State",
                 "json",
                 "Phase181.State",
                 "phase181-state",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
 
         private sealed class TestDto
         {

@@ -131,7 +131,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         }
 
         private void ScanAndReconcile(
-            FoxTopicBus bus,
+            TerunTopicBus bus,
             TerunResolvedQos inheritedQos,
             TerunRos2RouteEndpoint defaultSource,
             TerunRos2RouteEndpoint defaultTargets)

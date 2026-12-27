@@ -9,9 +9,9 @@ using System.Collections.Generic;
 
 namespace Unity.FoxgloveSDK.Components
 {
-    public readonly struct FoxTopicRegistrationResult
+    public readonly struct TerunTopicRegistrationResult
     {
-        public FoxTopicRegistrationResult(bool accepted, string diagnostic)
+        public TerunTopicRegistrationResult(bool accepted, string diagnostic)
         {
             Accepted = accepted;
             Diagnostic = diagnostic ?? string.Empty;
@@ -21,9 +21,9 @@ namespace Unity.FoxgloveSDK.Components
         public string Diagnostic { get; }
     }
 
-    public sealed class FoxTopicSubscriberFault
+    public sealed class TerunTopicSubscriberFault
     {
-        public FoxTopicSubscriberFault(string topic, string origin, Exception exception)
+        public TerunTopicSubscriberFault(string topic, string origin, Exception exception)
         {
             Topic = topic ?? string.Empty;
             Origin = origin ?? string.Empty;
@@ -36,9 +36,9 @@ namespace Unity.FoxgloveSDK.Components
     }
 
     /// <summary>Aggregate result from one typed local-bus publication.</summary>
-    public readonly struct FoxTopicPublishResult
+    public readonly struct TerunTopicPublishResult
     {
-        internal FoxTopicPublishResult(int matched, int succeeded, int failed)
+        internal TerunTopicPublishResult(int matched, int succeeded, int failed)
         {
             Matched = matched;
             Succeeded = succeeded;
@@ -53,7 +53,7 @@ namespace Unity.FoxgloveSDK.Components
 
     /// <summary>Process-local typed bus for Terun topic envelopes.</summary>
     /// <remarks>Not thread-safe. Register, subscribe, publish, and unsubscribe from the Unity main thread only.</remarks>
-    public sealed class FoxTopicBus
+    public sealed class TerunTopicBus
     {
         private readonly Dictionary<string, Registration> _registrations = new Dictionary<string, Registration>(StringComparer.Ordinal);
         // Subscription arrays are replaced on every add/remove so each publish
@@ -62,9 +62,9 @@ namespace Unity.FoxgloveSDK.Components
         private readonly HashSet<SubscriberFaultKey> _reportedSubscriberFaults = new HashSet<SubscriberFaultKey>();
         private int _nextSubscriptionId;
 
-        public event Action<FoxTopicSubscriberFault> SubscriberFaulted;
+        public event Action<TerunTopicSubscriberFault> SubscriberFaulted;
 
-        public FoxTopicRegistrationResult Register(FoxTopicContract contract, string origin)
+        public TerunTopicRegistrationResult Register(TerunTopicContract contract, string origin)
         {
             if (contract == null)
                 throw new ArgumentNullException(nameof(contract));
@@ -73,42 +73,42 @@ namespace Unity.FoxgloveSDK.Components
             if (!_registrations.TryGetValue(contract.Topic, out var existing))
             {
                 _registrations.Add(contract.Topic, new Registration(contract, origin));
-                return new FoxTopicRegistrationResult(true, string.Empty);
+                return new TerunTopicRegistrationResult(true, string.Empty);
             }
 
             if (existing.HasOrigin(origin))
             {
                 return ContractsMatch(existing.Contract, contract)
-                    ? new FoxTopicRegistrationResult(true, string.Empty)
-                    : new FoxTopicRegistrationResult(
+                    ? new TerunTopicRegistrationResult(true, string.Empty)
+                    : new TerunTopicRegistrationResult(
                         false,
                         "Topic '" + contract.Topic
                         + "' registration from the existing origin does not match its accepted contract.");
             }
 
-            if (existing.Contract.WriterPolicy == FoxTopicWriterPolicy.MultiWriter
-                && contract.WriterPolicy == FoxTopicWriterPolicy.MultiWriter)
+            if (existing.Contract.WriterPolicy == TerunTopicWriterPolicy.MultiWriter
+                && contract.WriterPolicy == TerunTopicWriterPolicy.MultiWriter)
             {
                 if (!ContractsMatch(existing.Contract, contract))
                 {
-                    return new FoxTopicRegistrationResult(
+                    return new TerunTopicRegistrationResult(
                         false,
                         "Topic '" + contract.Topic + "' multi-writer contract does not match the existing registration.");
                 }
 
                 existing.AddOrigin(origin);
-                return new FoxTopicRegistrationResult(true, string.Empty);
+                return new TerunTopicRegistrationResult(true, string.Empty);
             }
 
-            if (existing.Contract.WriterPolicy == FoxTopicWriterPolicy.MultiWriter)
+            if (existing.Contract.WriterPolicy == TerunTopicWriterPolicy.MultiWriter)
             {
-                return new FoxTopicRegistrationResult(
+                return new TerunTopicRegistrationResult(
                     false,
                     "Topic '" + contract.Topic
                     + "' writer policy conflicts with the existing multi-writer registration.");
             }
 
-            return new FoxTopicRegistrationResult(
+            return new TerunTopicRegistrationResult(
                 false,
                 "Topic '" + contract.Topic + "' already has a single writer.");
         }
@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.Components
         /// topic.  This is the admission gate used by transport endpoint hubs;
         /// knowing only the topic or only the primary origin is insufficient.
         /// </summary>
-        public bool IsRegistered(FoxTopicContract contract, string origin)
+        public bool IsRegistered(TerunTopicContract contract, string origin)
             => contract != null
                && _registrations.TryGetValue(contract.Topic, out var registration)
                && registration.HasOrigin(origin)
@@ -146,7 +146,7 @@ namespace Unity.FoxgloveSDK.Components
             return true;
         }
 
-        public void Subscribe<T>(string topic, Action<FoxTopicEnvelope<T>> callback)
+        public void Subscribe<T>(string topic, Action<TerunTopicEnvelope<T>> callback)
         {
             if (string.IsNullOrWhiteSpace(topic))
                 throw new ArgumentException("Topic is required.", nameof(topic));
@@ -165,7 +165,7 @@ namespace Unity.FoxgloveSDK.Components
         public void SubscribeResult<T>(
             string topic,
             string origin,
-            Func<FoxTopicEnvelope<T>, bool> callback)
+            Func<TerunTopicEnvelope<T>, bool> callback)
         {
             if (string.IsNullOrWhiteSpace(topic))
                 throw new ArgumentException("Topic is required.", nameof(topic));
@@ -182,7 +182,7 @@ namespace Unity.FoxgloveSDK.Components
                     callback));
         }
 
-        public bool Unsubscribe<T>(string topic, Action<FoxTopicEnvelope<T>> callback)
+        public bool Unsubscribe<T>(string topic, Action<TerunTopicEnvelope<T>> callback)
         {
             if (string.IsNullOrWhiteSpace(topic) || callback == null)
                 return false;
@@ -207,7 +207,7 @@ namespace Unity.FoxgloveSDK.Components
         public bool UnsubscribeResult<T>(
             string topic,
             string origin,
-            Func<FoxTopicEnvelope<T>, bool> callback)
+            Func<TerunTopicEnvelope<T>, bool> callback)
         {
             if (string.IsNullOrWhiteSpace(topic)
                 || string.IsNullOrWhiteSpace(origin)
@@ -273,11 +273,11 @@ namespace Unity.FoxgloveSDK.Components
             return false;
         }
 
-        public void Publish<T>(FoxTopicContract contract, ulong timestampNs, in T payload, string origin)
+        public void Publish<T>(TerunTopicContract contract, ulong timestampNs, in T payload, string origin)
             => _ = PublishWithResult(contract, timestampNs, in payload, origin);
 
-        private FoxTopicPublishResult PublishWithResult<T>(
-            FoxTopicContract contract,
+        private TerunTopicPublishResult PublishWithResult<T>(
+            TerunTopicContract contract,
             ulong timestampNs,
             in T payload,
             string origin,
@@ -289,7 +289,7 @@ namespace Unity.FoxgloveSDK.Components
             if (!_subscriptions.TryGetValue(contract.Topic, out var snapshot) || snapshot.Length == 0)
                 return default;
 
-            var envelope = new FoxTopicEnvelope<T>(
+            var envelope = new TerunTopicEnvelope<T>(
                 contract,
                 timestampNs,
                 payload,
@@ -349,7 +349,7 @@ namespace Unity.FoxgloveSDK.Components
                 }
             }
 
-            return new FoxTopicPublishResult(matched, succeeded, failed);
+            return new TerunTopicPublishResult(matched, succeeded, failed);
         }
 
         /// <summary>
@@ -358,7 +358,7 @@ namespace Unity.FoxgloveSDK.Components
         /// exactly once per logical capture without changing a target verdict.
         /// </summary>
         public void PublishToObservers<T>(
-            FoxTopicContract contract,
+            TerunTopicContract contract,
             ulong timestampNs,
             in T payload,
             string origin,
@@ -372,7 +372,7 @@ namespace Unity.FoxgloveSDK.Components
                 return;
             }
 
-            var envelope = new FoxTopicEnvelope<T>(
+            var envelope = new TerunTopicEnvelope<T>(
                 contract,
                 timestampNs,
                 payload,
@@ -424,8 +424,8 @@ namespace Unity.FoxgloveSDK.Components
         /// only those callbacks. Ordinary observers stay on their independent
         /// side-channel and cannot change a transport target verdict.
         /// </summary>
-        public FoxTopicPublishResult PublishToResultSubscribers<T>(
-            FoxTopicContract contract,
+        public TerunTopicPublishResult PublishToResultSubscribers<T>(
+            TerunTopicContract contract,
             ulong timestampNs,
             in T payload,
             string origin,
@@ -439,7 +439,7 @@ namespace Unity.FoxgloveSDK.Components
                 return default;
             }
 
-            var envelope = new FoxTopicEnvelope<T>(
+            var envelope = new TerunTopicEnvelope<T>(
                 contract,
                 timestampNs,
                 payload,
@@ -473,7 +473,7 @@ namespace Unity.FoxgloveSDK.Components
                 }
             }
 
-            return new FoxTopicPublishResult(matched, succeeded, failed);
+            return new TerunTopicPublishResult(matched, succeeded, failed);
         }
 
         private void AddSubscription(string topic, ISubscription subscription)
@@ -523,8 +523,8 @@ namespace Unity.FoxgloveSDK.Components
             if (handlers == null)
                 return;
 
-            var fault = new FoxTopicSubscriberFault(topic, origin, exception);
-            foreach (Action<FoxTopicSubscriberFault> handler in handlers.GetInvocationList())
+            var fault = new TerunTopicSubscriberFault(topic, origin, exception);
+            foreach (Action<TerunTopicSubscriberFault> handler in handlers.GetInvocationList())
             {
                 try
                 {
@@ -546,7 +546,7 @@ namespace Unity.FoxgloveSDK.Components
             => _reportedSubscriberFaults.RemoveWhere(key => key.SubscriptionId == subscriptionId
                                                             && string.Equals(key.Topic, topic, StringComparison.Ordinal));
 
-        private static bool ContractsMatch(FoxTopicContract existing, FoxTopicContract candidate)
+        private static bool ContractsMatch(TerunTopicContract existing, TerunTopicContract candidate)
         {
             return string.Equals(existing.StableFingerprint, candidate.StableFingerprint, StringComparison.Ordinal)
                    && string.Equals(existing.SchemaName, candidate.SchemaName, StringComparison.Ordinal)
@@ -569,9 +569,9 @@ namespace Unity.FoxgloveSDK.Components
 
         private sealed class Subscription<T> : ISubscription
         {
-            private readonly Action<FoxTopicEnvelope<T>> _callback;
+            private readonly Action<TerunTopicEnvelope<T>> _callback;
 
-            public Subscription(int id, Action<FoxTopicEnvelope<T>> callback)
+            public Subscription(int id, Action<TerunTopicEnvelope<T>> callback)
             {
                 Id = id;
                 _callback = callback;
@@ -580,10 +580,10 @@ namespace Unity.FoxgloveSDK.Components
             public int Id { get; }
             public Type PayloadType => typeof(T);
 
-            public bool Matches(Action<FoxTopicEnvelope<T>> callback)
+            public bool Matches(Action<TerunTopicEnvelope<T>> callback)
                 => _callback == callback;
 
-            public bool TryInvoke(FoxTopicEnvelope<T> envelope, out Exception exception)
+            public bool TryInvoke(TerunTopicEnvelope<T> envelope, out Exception exception)
             {
                 try
                 {
@@ -602,12 +602,12 @@ namespace Unity.FoxgloveSDK.Components
         private sealed class ResultSubscription<T> : IResultSubscription
         {
             private readonly string _origin;
-            private readonly Func<FoxTopicEnvelope<T>, bool> _callback;
+            private readonly Func<TerunTopicEnvelope<T>, bool> _callback;
 
             public ResultSubscription(
                 int id,
                 string origin,
-                Func<FoxTopicEnvelope<T>, bool> callback)
+                Func<TerunTopicEnvelope<T>, bool> callback)
             {
                 Id = id;
                 _origin = origin;
@@ -622,10 +622,10 @@ namespace Unity.FoxgloveSDK.Components
 
             public bool Matches(
                 string origin,
-                Func<FoxTopicEnvelope<T>, bool> callback)
+                Func<TerunTopicEnvelope<T>, bool> callback)
                 => AcceptsOrigin(origin) && _callback == callback;
 
-            public bool TryInvoke(FoxTopicEnvelope<T> envelope, out Exception exception)
+            public bool TryInvoke(TerunTopicEnvelope<T> envelope, out Exception exception)
             {
                 try
                 {
@@ -681,14 +681,14 @@ namespace Unity.FoxgloveSDK.Components
         {
             private readonly HashSet<string> _origins = new HashSet<string>(StringComparer.Ordinal);
 
-            public Registration(FoxTopicContract contract, string origin)
+            public Registration(TerunTopicContract contract, string origin)
             {
                 Contract = contract;
                 PrimaryOrigin = origin ?? string.Empty;
                 _origins.Add(PrimaryOrigin);
             }
 
-            public FoxTopicContract Contract { get; }
+            public TerunTopicContract Contract { get; }
             public string PrimaryOrigin { get; private set; }
             public bool IsEmpty => _origins.Count == 0;
 

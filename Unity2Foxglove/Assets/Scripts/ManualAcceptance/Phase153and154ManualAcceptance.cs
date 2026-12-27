@@ -107,7 +107,7 @@ public sealed partial class Phase153and154ManualAcceptance : MonoBehaviour
             yield break;
         }
 
-        FoxTopicBus topicBus = null;
+        TerunTopicBus topicBus = null;
         var deadline = Time.realtimeSinceStartup + 10f;
         while (topicBus == null && Time.realtimeSinceStartup < deadline)
         {
@@ -136,7 +136,7 @@ public sealed partial class Phase153and154ManualAcceptance : MonoBehaviour
         rotation = Quaternion.Euler(0f, t * 25f, Mathf.Sin(t * 0.5f) * 10f);
     }
 
-    private void OnVehicleBusPayload(FoxTopicEnvelope<byte[]> envelope)
+    private void OnVehicleBusPayload(TerunTopicEnvelope<byte[]> envelope)
     {
         topicBusObserved = true;
         topicBusPayloads++;

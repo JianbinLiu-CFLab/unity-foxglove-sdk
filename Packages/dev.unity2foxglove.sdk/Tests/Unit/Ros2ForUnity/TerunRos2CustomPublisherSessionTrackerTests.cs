@@ -297,15 +297,15 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
             GetPrivateField<List<ITerunRos2CustomPublisherHostedBinding>>(hub, "_bindings")
                 .Add(retainedBinding);
 
-            var topic = new FoxTopicContract(
+            var topic = new TerunTopicContract(
                 "/phase181/status-union",
                 "phase181.Status",
                 "json",
                 "phase181.Status",
                 "status-union",
-                FoxTopicVisibility.Exported,
-                FoxTopicWriterPolicy.SingleWriter);
-            var bus = new FoxTopicBus();
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
+            var bus = new TerunTopicBus();
             const string origin = "phase181-status-union";
             Assert.True(bus.Register(topic, origin).Accepted);
             var source = new LifecyclePublisherSource(CreateStatusUnionContract(), topic, origin)
@@ -518,7 +518,7 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
 
         private static void InvokeScanAndReconcile(
             TerunRos2CustomPublisherHub hub,
-            FoxTopicBus bus)
+            TerunTopicBus bus)
         {
             var method = typeof(TerunRos2CustomPublisherHub).GetMethod(
                 "ScanAndReconcile",
@@ -550,12 +550,12 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
             IFoxgloveLogSource,
             IFoxgloveTopicContractSource
         {
-            private readonly FoxTopicContract _topic;
+            private readonly TerunTopicContract _topic;
             private readonly string _origin;
 
             public LifecyclePublisherSource(
                 TerunRos2CustomPublisherContract contract,
-                FoxTopicContract topic,
+                TerunTopicContract topic,
                 string origin)
             {
                 Contract = contract;
@@ -571,7 +571,7 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
             public FoxgloveLogTopicInfo FoxgloveLog_GetTopic(int index)
                 => default;
 
-            public FoxTopicContract FoxgloveLog_GetContract(int index)
+            public TerunTopicContract FoxgloveLog_GetContract(int index)
                 => index == 0 ? _topic : null;
 
             public void FoxgloveLog_Publish(

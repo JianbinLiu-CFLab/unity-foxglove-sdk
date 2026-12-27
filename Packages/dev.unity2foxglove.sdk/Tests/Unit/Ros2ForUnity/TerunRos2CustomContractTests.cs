@@ -163,10 +163,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void CustomPublisherAdmissionRequiresTheExactAcceptedSourceOrigin()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = TopicContract(
                 "/phase184/custom-owner",
-                FoxTopicWriterPolicy.SingleWriter);
+                TerunTopicWriterPolicy.SingleWriter);
             var accepted = new ContractSource("source-a", contract);
             var rejected = new ContractSource("source-b", contract);
             Assert.True(bus.Register(contract, "source-a").Accepted);
@@ -188,10 +188,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         [Fact]
         public void MatchingMultiWritersEachOwnTheirCustomPublisherOrigin()
         {
-            var bus = new FoxTopicBus();
+            var bus = new TerunTopicBus();
             var contract = TopicContract(
                 "/phase184/custom-multi",
-                FoxTopicWriterPolicy.MultiWriter);
+                TerunTopicWriterPolicy.MultiWriter);
             var first = new ContractSource("source-a", contract);
             var second = new ContractSource("source-b", contract);
             Assert.True(bus.Register(contract, "source-a").Accepted);
@@ -338,25 +338,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             throw new DirectoryNotFoundException("Repository root was not found.");
         }
 
-        private static FoxTopicContract TopicContract(
+        private static TerunTopicContract TopicContract(
             string topic,
-            FoxTopicWriterPolicy writerPolicy)
+            TerunTopicWriterPolicy writerPolicy)
             => new(
                 topic,
                 "phase184.CustomState",
                 "json",
                 "phase184.CustomState",
                 "phase184-custom-state",
-                FoxTopicVisibility.Exported,
+                TerunTopicVisibility.Exported,
                 writerPolicy);
 
         private sealed class ContractSource :
             IFoxgloveLogSource,
             IFoxgloveTopicContractSource
         {
-            private readonly FoxTopicContract _contract;
+            private readonly TerunTopicContract _contract;
 
-            public ContractSource(string origin, FoxTopicContract contract)
+            public ContractSource(string origin, TerunTopicContract contract)
             {
                 FoxgloveLog_Origin = origin;
                 _contract = contract;
@@ -383,7 +383,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                         TerunDeliveryPolicy.ProviderDefault,
                     hasExplicitDeliveryPolicy: false);
 
-            public FoxTopicContract FoxgloveLog_GetContract(int index)
+            public TerunTopicContract FoxgloveLog_GetContract(int index)
                 => _contract;
 
             public void FoxgloveLog_Publish(

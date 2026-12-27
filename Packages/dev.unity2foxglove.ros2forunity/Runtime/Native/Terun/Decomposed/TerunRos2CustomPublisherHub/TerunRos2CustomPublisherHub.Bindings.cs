@@ -19,7 +19,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         {
             private readonly TerunRos2CustomPublisherHub _hub;
             private readonly MonoBehaviour _source;
-            private readonly FoxTopicBus _bus;
+            private readonly TerunTopicBus _bus;
             private readonly TerunResolvedQos _inheritedQos;
             private readonly TerunRos2RouteEndpoint _defaultSource;
             private readonly TerunRos2RouteEndpoint _defaultTargets;
@@ -27,7 +27,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             internal CollectingRegistrar(
                 TerunRos2CustomPublisherHub hub,
                 MonoBehaviour source,
-                FoxTopicBus bus,
+                TerunTopicBus bus,
                 TerunResolvedQos inheritedQos,
                 TerunRos2RouteEndpoint defaultSource,
                 TerunRos2RouteEndpoint defaultTargets)

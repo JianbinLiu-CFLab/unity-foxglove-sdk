@@ -22,7 +22,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         where TEnvelope : ROS2.Message, new()
     {
         private readonly TerunRos2CustomPublisherContract _contract;
-        private readonly FoxTopicBus _bus;
+        private readonly TerunTopicBus _bus;
         private readonly ITerunRos2NativePublisherBackend _backend;
         private readonly TerunResolvedQos _qos;
         private readonly Func<TDto, string, ulong, ulong, TerunRos2CustomOutboundMappingContext, TEnvelope> _map;
@@ -31,7 +31,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         private readonly TerunRos2CustomSequenceSource _sequence;
         private readonly Func<TerunRos2CustomTypesupportReadiness> _readiness;
         private readonly Action _onStopped;
-        private readonly Func<FoxTopicEnvelope<TDto>, bool> _busCallback;
+        private readonly Func<TerunTopicEnvelope<TDto>, bool> _busCallback;
         private const int MaximumCleanupRetries = 8;
         private readonly object _cleanupGate = new object();
         private ITerunRos2NativePublisherToken _token;
@@ -47,7 +47,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
         internal TerunRos2CustomPublisherBinding(
             TerunRos2CustomPublisherContract contract,
-            FoxTopicBus bus,
+            TerunTopicBus bus,
             ITerunRos2NativePublisherBackend backend,
             TerunResolvedQos qos,
             Func<TDto, string, ulong, ulong, TerunRos2CustomOutboundMappingContext, TEnvelope> map,
@@ -362,7 +362,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
         internal bool TryPublishCaptured(TDto payload, ulong timestampNs)
             => PublishPayload(payload, _origin, 0UL, timestampNs);
 
-        private bool OnBusEnvelope(FoxTopicEnvelope<TDto> envelope)
+        private bool OnBusEnvelope(TerunTopicEnvelope<TDto> envelope)
             => PublishPayload(
                 envelope.Payload,
                 envelope.Origin,

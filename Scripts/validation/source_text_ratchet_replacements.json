@@ -10721,33 +10721,33 @@
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicBusTests.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicBusTests.cs",
           "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.BusDispatchesTypedPayloadWithoutObjectEnvelope",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.BusDispatchesTypedPayloadWithoutObjectEnvelope",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicBusTests.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicBusTests.cs",
           "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicBusTests.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicBusTests.cs",
           "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.PublishUsesTheStartingSubscriberSnapshotDuringSelfUnsubscribe",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.PublishUsesTheStartingSubscriberSnapshotDuringSelfUnsubscribe",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicBusTests.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicBusTests.cs",
           "sha256": "9ba810f42e23a75ffabc0b8846b9a67911140569ca4ddbb8ec9ea262af5bbdf1",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.TransportResultsAndOrdinaryObserversUseIndependentPublishPaths",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.TransportResultsAndOrdinaryObserversUseIndependentPublishPaths",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/FoxTopicBusTests/RecoverableFaultObserverDoesNotBlockLaterTransportSubscriberOrFaultObserver.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunTopicBusTests/RecoverableFaultObserverDoesNotBlockLaterTransportSubscriberOrFaultObserver.cs",
           "sha256": "0058a53b0bc98d57646ff1502e201186df5039936645fe4b2bf59583cbaef81d",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.RecoverableFaultObserverDoesNotBlockLaterTransportSubscriberOrFaultObserver",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.RecoverableFaultObserverDoesNotBlockLaterTransportSubscriberOrFaultObserver",
           "lane": "sdk-xunit"
         }
       ]
@@ -10785,51 +10785,51 @@
       "replacement": "Mutation-verified behavior coverage: FanoutDeliversToEverySinkInRegistrationOrder, EverySinkSharesOneSerializedPayloadBuffer, FailingSinkIsIsolatedAndReportedOnce, RemoveSinkUnregistersOwnedContractsBeforeDetaching, ProtobufLogicalContractRegistersAndPublishesOneJsonWireView, InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks, UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure, DisposeDisposesEverySinkAndClearsRouter.",
       "behavior_tests": [
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicSinkRouterTests.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicSinkRouterTests.cs",
           "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.FanoutDeliversToEverySinkInRegistrationOrder",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.FanoutDeliversToEverySinkInRegistrationOrder",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicSinkRouterTests.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicSinkRouterTests.cs",
           "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicSinkRouterTests.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicSinkRouterTests.cs",
           "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicSinkRouterTests.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicSinkRouterTests.cs",
           "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.RemoveSinkUnregistersOwnedContractsBeforeDetaching",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.RemoveSinkUnregistersOwnedContractsBeforeDetaching",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicSinkRouterTests.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicSinkRouterTests.cs",
           "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.ProtobufLogicalContractRegistersAndPublishesOneJsonWireView",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.ProtobufLogicalContractRegistersAndPublishesOneJsonWireView",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/FoxTopicSinkRouterTests.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicSinkRouterTests.cs",
           "sha256": "201f983eb37a88f489d6d1dd5818c3a98c47dbc2502647165b23d33331bc3cd3",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/FoxTopicSinkRouterTests/RegisteredWireEncodingMismatchFailsClosedWithoutDelivery.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunTopicSinkRouterTests/RegisteredWireEncodingMismatchFailsClosedWithoutDelivery.cs",
           "sha256": "0fb7e115eff13542190fbfab95c59c6ba21d8d3c225a77cd3951fee8df0b269d",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure",
           "lane": "sdk-xunit"
         },
         {
-          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/FoxTopicSinkRouterTests/RegisteredWireEncodingMismatchFailsClosedWithoutDelivery.cs",
+          "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunTopicSinkRouterTests/RegisteredWireEncodingMismatchFailsClosedWithoutDelivery.cs",
           "sha256": "0fb7e115eff13542190fbfab95c59c6ba21d8d3c225a77cd3951fee8df0b269d",
-          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.DisposeDisposesEverySinkAndClearsRouter",
+          "test": "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.DisposeDisposesEverySinkAndClearsRouter",
           "lane": "sdk-xunit"
         }
       ]
@@ -16081,24 +16081,24 @@
       "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunSubscriptionSessionPolicyTests.BeginningAfterMaxGenerationFailsClosed",
       "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunSubscriptionSessionPolicyTests.InitialStateExposesANonNullDisabledSnapshot",
       "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunSubscriptionSessionPolicyTests.RepeatedBeginFreezesThenEndRecapturesAndNormalizesBounds",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.BusDispatchesTypedPayloadWithoutObjectEnvelope",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.ContractNormalizesEmptyAndWhitespaceEncodingToJson",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.ContractNormalizesNullInputsAndRejectsMissingTopic",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.PublishUsesTheStartingSubscriberSnapshotDuringSelfUnsubscribe",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.RecoverableFaultObserverDoesNotBlockLaterTransportSubscriberOrFaultObserver",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.TransportResultsAndOrdinaryObserversUseIndependentPublishPaths",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicBusTests.UnregisterReleasesSingleWriterTopicForReplacementOrigin",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.DisposeDisposesEverySinkAndClearsRouter",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.FanoutDeliversToEverySinkInRegistrationOrder",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.LocalOnlyContractIsNeverExported",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.ProtobufLogicalContractRegistersAndPublishesOneJsonWireView",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.RemoveSinkUnregistersOwnedContractsBeforeDetaching",
-      "Unity.FoxgloveSDK.Tests.Unit.Terun.FoxTopicSinkRouterTests.UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.BusDispatchesTypedPayloadWithoutObjectEnvelope",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.ContractNormalizesEmptyAndWhitespaceEncodingToJson",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.ContractNormalizesNullInputsAndRejectsMissingTopic",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.PublishUsesTheStartingSubscriberSnapshotDuringSelfUnsubscribe",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.RecoverableFaultObserverDoesNotBlockLaterTransportSubscriberOrFaultObserver",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.SingleWriterRejectsSecondOriginAndKeepsFirstActive",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.SubscriberExceptionIsBoundedAndDoesNotStopRemainingSubscribers",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.TransportResultsAndOrdinaryObserversUseIndependentPublishPaths",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicBusTests.UnregisterReleasesSingleWriterTopicForReplacementOrigin",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.DisposeDisposesEverySinkAndClearsRouter",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.EverySinkSharesOneSerializedPayloadBuffer",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.FailingSinkIsIsolatedAndReportedOnce",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.FanoutDeliversToEverySinkInRegistrationOrder",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.InheritedMessagePackRegistersOneWireViewForInitialAndLateSinks",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.LocalOnlyContractIsNeverExported",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.ProtobufLogicalContractRegistersAndPublishesOneJsonWireView",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.RemoveSinkUnregistersOwnedContractsBeforeDetaching",
+      "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunTopicSinkRouterTests.UnregisterNotifiesEveryOptionalLifecycleSinkAndIsolatesFailure",
       "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunAssemblyScannerTests.GeneratedLinkXmlIsWellFormedAndOwnsOneMarker",
       "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunAssemblyScannerTests.IncompleteCanonicalArtifactGateNeverInvokesWriter",
       "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunAssemblyScannerTests.IncompleteDiscoveryThroughPublicGenerationLeavesCanonicalArtifactsUnchanged",

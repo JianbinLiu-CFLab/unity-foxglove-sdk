@@ -129,12 +129,12 @@ namespace Unity.FoxgloveSDK.Editor
                     ? ", \"" + StringLiteralEmitter.CSharpStringLiteral(protobufSchema) + "\""
                     : string.Empty;
                 sb.AppendLine(
-                    $"{pad}    private static readonly FoxTopicContract __terunContract_{i} = new FoxTopicContract(\"{StringLiteralEmitter.CSharpStringLiteral(topic)}\", \"{StringLiteralEmitter.CSharpStringLiteral(schema)}\", \"{encoding}\", \"{StringLiteralEmitter.CSharpStringLiteral(canonical)}\", \"{fingerprint}\", FoxTopicVisibility.Exported, FoxTopicWriterPolicy.SingleWriter{protobufSchemaArgument});");
+                    $"{pad}    private static readonly TerunTopicContract __terunContract_{i} = new TerunTopicContract(\"{StringLiteralEmitter.CSharpStringLiteral(topic)}\", \"{StringLiteralEmitter.CSharpStringLiteral(schema)}\", \"{encoding}\", \"{StringLiteralEmitter.CSharpStringLiteral(canonical)}\", \"{fingerprint}\", TerunTopicVisibility.Exported, TerunTopicWriterPolicy.SingleWriter{protobufSchemaArgument});");
             }
             sb.AppendLine();
             sb.AppendLine($"{pad}    string IFoxgloveTopicContractSource.FoxgloveLog_Origin => __terunOrigin;");
             sb.AppendLine();
-            sb.AppendLine($"{pad}    FoxTopicContract IFoxgloveTopicContractSource.FoxgloveLog_GetContract(int index)");
+            sb.AppendLine($"{pad}    TerunTopicContract IFoxgloveTopicContractSource.FoxgloveLog_GetContract(int index)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        switch (index)");
             sb.AppendLine($"{pad}        {{");

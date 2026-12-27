@@ -133,7 +133,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             var source = FoxgloveSourceEmitter.EmitClass(type);
 
             Assert.Contains("IFoxgloveTopicSinkSource", source, StringComparison.Ordinal);
-            Assert.Contains("void IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, FoxTopicSinkRouter router, ulong nowNs)", source, StringComparison.Ordinal);
+            Assert.Contains("void IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, TerunTopicSinkRouter router, ulong nowNs)", source, StringComparison.Ordinal);
             Assert.Contains("if (router == null || !router.HasSinks)", source, StringComparison.Ordinal);
             Assert.Contains("private byte[] __terunLastJson_0;", source, StringComparison.Ordinal);
             Assert.Contains("__terunLastJson_0 = __payload_0;", source, StringComparison.Ordinal);
@@ -181,7 +181,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             var source = FoxgloveSourceEmitter.EmitClass(type);
 
             Assert.Contains("mgr.PublishJson(\"/phase155/status\", \"foxglove.Log\"", source, StringComparison.Ordinal);
-            Assert.Contains("void IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, FoxTopicSinkRouter router, ulong nowNs)", source, StringComparison.Ordinal);
+            Assert.Contains("void IFoxgloveTopicSinkSource.FoxgloveLog_PublishToSinks(int topicIndex, TerunTopicSinkRouter router, ulong nowNs)", source, StringComparison.Ordinal);
             Assert.Contains("var __sink_0 = __BuildTerunJson_0();", source, StringComparison.Ordinal);
             Assert.Contains("router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract(0), TerunEncoding.JSON, nowNs, __sink_0,", source, StringComparison.Ordinal);
             Assert.Contains("\\\"message\\\"", source, StringComparison.Ordinal);

@@ -194,7 +194,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(declaredTopics.Count.ToString(), topicCountProp.ExpressionBody?.Expression.ToString());
             var contractTopics = generatedClass.DescendantNodes()
                 .OfType<ObjectCreationExpressionSyntax>()
-                .Where(oc => oc.Type.ToString() == "FoxTopicContract"
+                .Where(oc => oc.Type.ToString() == "TerunTopicContract"
                     && oc.ArgumentList != null
                     && oc.ArgumentList.Arguments.Count > 0
                     && oc.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
