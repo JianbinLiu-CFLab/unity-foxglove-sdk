@@ -6,10 +6,11 @@ project on a self-hosted Windows runner. Branch protection requires its `unity-r
 - Unity import inputs require Unity CI. These include package Runtime, Editor, Plugins, Tests/Runtime and Tests/Unit
   paths, package manifests, Unity project inputs, and `.asmdef`, `.asmref` and `.meta` files.
 - Under `Packages/dev.unity2foxglove.sdk/Tests/Runtime/` and `Packages/dev.unity2foxglove.sdk/Tests/Unit/`, scope exempts
-  modifications to `.cs` and `.csproj` files and deletions of `.cs` and `.meta` files. Additions, renames, `.meta`
-  modifications and other changes in those directories require Unity.
-- Changing `unity-editmode` or `unity-playmode` in `required_behavior_runs` in the
-  [source-text ratchet catalog](../Scripts/validation/source_text_ratchet_replacements.json) requires Unity. Changes
+  additions of `.cs` and `.cs.meta` files, modifications to `.cs` and `.csproj` files, and deletions of `.cs` and `.meta`
+  files. Folder `.meta` additions, `.meta` modifications, `.asmdef`/`.asmref`, and other changes in those directories
+  still require Unity.
+- Changing `unity-editmode` or `unity-playmode` in the
+  [required behavior runs catalog](../Scripts/validation/required_behavior_runs.json) requires Unity. Changes
   limited to other lanes use the regular path rules.
 - When scope succeeds with Unity unneeded, the Unity jobs skip and `unity-required` passes.
 - When no runner is online, a Unity-scoped pull request waits. Merging it requires a runner; the gate does not fall
