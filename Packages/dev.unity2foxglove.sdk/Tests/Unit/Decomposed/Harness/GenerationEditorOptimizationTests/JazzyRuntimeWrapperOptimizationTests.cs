@@ -18,25 +18,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class JazzyRuntimeWrapperOptimizationTests
     {
         [Fact]
-        public void TransformCachesUseReusableMatrices()
-        {
-            var transformations = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Transformations.cs");
-            var method = TestSources.Slice(transformations, "public static Matrix4x4 Unity2RosMatrix4x4()", "}");
-
-            Assert.DoesNotContain("new Matrix4x4", method, StringComparison.Ordinal);
-            Assert.DoesNotContain(".transpose", method, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void RosSupportReusesTheDistroLookup()
-        {
-            var ros2 = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-            var checkSupport = TestSources.Slice(ros2, "private void CheckROSSupport(string ros2Codename)", "    private void RegisterCtrlCHandler()");
-
-            Assert.DoesNotContain("new List<string>()", checkSupport, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void Phase14073MigratedConsolePhaseIsRemoved()
             => TestSources.AssertConsolePhaseRemoved("Phase140_73Validation.cs", "--phase140-73", "Phase140_73Validation.Validate");
     }

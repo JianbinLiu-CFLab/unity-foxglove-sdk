@@ -47,24 +47,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySubscriptionBudgetWarningIsLockedAndRuntimeReadIsVolatile()
         {
-            var connection = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs");
-
-            // 140-2A-1, 140-2A-2 and positive 140-2A-3 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.SessionSynchronizationAndGraphAtomicityContractsHold.
-            Check(!connection.Contains("_runtime?.RequestReplaySubscriberBackfill()", StringComparison.Ordinal),
-                "140-2A-3: subscribe backfill request uses the volatile runtime publication contract");
-            Check(!connection.Contains("subscribe error: {ex.Message}", StringComparison.Ordinal)
-                  && !connection.Contains("unsubscribe error: {ex.Message}", StringComparison.Ordinal),
-                "140-2A-4: subscription diagnostics exclude message-only interpolation");
+            // 140-2A-1..4 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests and SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void VerifyBroadcastTimeUsesInterlockedThrottle()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionTimeBroadcaster.cs");
-            var method = PhaseValidationSourceHelpers.SourceMethod(source, "internal bool TryReserveBroadcast(long nowTicks, float rateHz)");
-
-            // 140-2B-1 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests.SessionSynchronizationAndGraphAtomicityContractsHold.
-            Check(!method.Contains("_lastBroadcastTicks = nowTicks;", StringComparison.Ordinal),
-                "140-2B-2: BroadcastTime no longer writes the throttle timestamp as a plain long field");
+            // 140-2B-1..2 migrated to McapConformanceDataLoaderSessionAndSensorStructuralContractTests and SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void VerifyPlaybackDrainRespondsWhenPlaybackDisablesAfterEnqueue()
@@ -105,9 +93,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDeadSnapshotBroadcastHelperWasRemoved()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.cs");
-            Check(!source.Contains("BroadcastSessionSnapshot", StringComparison.Ordinal),
-                "140-2F-1: unused BroadcastSessionSnapshot helper was removed");
+            // 140-2F-1 migrated to SessionReplayMcapCompressionAndChannelApiContractsTests.
         }
 
         private static void VerifyParameterSubscribeAllBehaviorIsDocumented()

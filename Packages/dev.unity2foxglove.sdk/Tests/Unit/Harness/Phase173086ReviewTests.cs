@@ -35,23 +35,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void LidarScanDiagnosticsUsesSingleScanCounterForIntervalAndAverages()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/LidarScanDiagnostics.cs");
-
-            Assert.DoesNotContain("private int _ticks;", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ProtoCatalogClrTypeLookupUsesConsistentLastWriteWinsMap()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/FoxgloveProtoSchemaCatalog.cs");
-            var method = TestSources.ExtractMethod(source, "private static Dictionary<Type, FoxgloveProtoSchemaCatalogEntry> BuildEntriesByClrType");
-
-            Assert.DoesNotContain("result.Add(entry.ClrType", method, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void FfmpegH265CreateStartInfoStillEnforcesValidation()
         {
             Assert.Throws<ArgumentException>(() => new Foxglove.Schemas.Video.FfmpegH265EncoderOptions

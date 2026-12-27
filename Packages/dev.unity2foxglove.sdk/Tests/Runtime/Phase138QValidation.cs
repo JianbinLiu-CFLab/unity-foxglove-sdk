@@ -41,23 +41,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ManagerDelegatesSharedSensorClockState()
         {
-            var manager = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-
-            Check(!manager.Contains("_sensorClockInitialized", StringComparison.Ordinal)
-                  && !manager.Contains("_sensorClockEpochUnixNs", StringComparison.Ordinal)
-                  && !manager.Contains("_sensorClockEpochPhysSeconds", StringComparison.Ordinal),
-                "architecture guard: 138Q-1B: FoxgloveManager delegates shared sensor clock state");
+            // 138Q-1B migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VirtualLidarDelegatesScanDiagnostics()
         {
-            var lidar = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-
-            Check(!lidar.Contains("_diagnosticScans", StringComparison.Ordinal)
-                  && !lidar.Contains("_diagnosticCompleteMsTotal", StringComparison.Ordinal)
-                  && !lidar.Contains("_diagnosticBuildMsTotal", StringComparison.Ordinal)
-                  && !lidar.Contains("_diagnosticAppendMsTotal", StringComparison.Ordinal),
-                "architecture guard: 138Q-2B: VirtualLidar delegates scan diagnostic counters");
+            // 138Q-2B migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void CameraPublisherDelegatesJpegPipelineLifecycle()

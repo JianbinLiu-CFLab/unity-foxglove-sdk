@@ -86,29 +86,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySampleScriptBoundaries()
         {
-            var demoSetup = ReadRepoFile(SamplesRoot + "/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs");
-            Check(!demoSetup.Contains("_resetSvcId", StringComparison.Ordinal),
-                "134-23-E1: Full demo setup omits legacy _resetSvcId field");
+            // 134-23-E1 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void VerifyDeepWikiSampleFindingsAreClosed()
         {
-            var demoSetup = ReadRepoFile(SamplesRoot + "/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs");
-            Check(!demoSetup.Contains("Session.OnClientMessage += OnClientMessageReceived", StringComparison.Ordinal),
-                "134-23-F1: Full demo avoids background Session.OnClientMessage subscription");
-            Check(!demoSetup.Contains("Encoding.UTF8.GetString(payload)", StringComparison.Ordinal),
-                "134-23-F2: Full demo avoids lenient Encoding.UTF8.GetString(payload)");
-            Check(!demoSetup.Contains("FindGameObjectWithTag(\"Player\")", StringComparison.Ordinal)
-                  && !demoSetup.Contains("using Player-tagged fallback object", StringComparison.Ordinal),
-                "134-23-F5: Full demo stays inside its own Cube object boundary");
-
-            var testLog = ReadRepoFile(SamplesRoot + "/FullDemoVisualization/Scripts/TestLog.cs");
-            Check(!testLog.Contains("public Vector3 position;", StringComparison.Ordinal),
-                "134-23-F14: Full demo FoxRun telemetry fields stay private");
-
-            var triggerSmoke = ReadRepoFile(SamplesRoot + "/FullDemoVisualization/Scripts/FoxRunTriggerTelemetrySmoke.cs");
-            Check(!triggerSmoke.Contains("Debug.Log($\"[FoxRunTriggerSmoke]", StringComparison.Ordinal),
-                "134-23-F15: FoxRun trigger sample logs are editor/development-only");
+            // 134-23-F1, F2, F5, F14, and F15 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void VerifySampleDeclaration(
