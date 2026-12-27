@@ -10,6 +10,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Apache.Arrow.Ipc;
 using Unity.RerunSDK.IO.Rrd;
 using RerunCommon = Rerun.Common.V1Alpha1;
 using RerunLogMsg = Rerun.LogMsg.V1Alpha1;
@@ -129,6 +130,7 @@ public static class RrdInspector
 public sealed class RrdInspectionResult
 {
     private readonly Dictionary<int, int> _unknownCompressionValues = new();
+    private readonly List<byte[]> _plainPayloads = new();
 
     public RrdInspectionResult(string inputPath, bool sawStreamFooter)
     {
@@ -140,6 +142,8 @@ public sealed class RrdInspectionResult
     public bool SawStreamFooter { get; }
     public int RrdRecordCount { get; set; }
     public int ArrowMsgCount { get; private set; }
+    /// <summary>The number of rows in the messages that are not compressed.</summary>
+    public long RowCount => _plainPayloads.Sum(CountRows);
     public int CompressionNoneCount { get; private set; }
     public int CompressionLz4Count { get; private set; }
     public int UnknownCompressionCount { get; private set; }
@@ -160,6 +164,13 @@ public sealed class RrdInspectionResult
 
     public bool IsReleaseEvidenceAccepted => ArrowMsgCount > 0 && UnknownCompressionCount == 0;
 
+    private static long CountRows(byte[] payload)
+    {
+        using var reader = new ArrowStreamReader(new MemoryStream(payload));
+        using var rows = reader.ReadNextRecordBatch();
+        return rows.Length;
+    }
+
     public void AddArrowMessage(RerunLogMsg.ArrowMsg arrowMsg)
     {
         ArrowMsgCount++;
@@ -170,6 +181,7 @@ public sealed class RrdInspectionResult
         {
             case RerunCommon.Compression.None:
                 CompressionNoneCount++;
+                _plainPayloads.Add(arrowMsg.Payload.ToByteArray());
                 break;
             case RerunCommon.Compression.Lz4:
                 CompressionLz4Count++;

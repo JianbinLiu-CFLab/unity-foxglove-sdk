@@ -17,25 +17,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     {
         [Fact]
         public void CameraSlowStageDiagnosticsAreGatedAndBounded()
-        {
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var publisherDiagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Diagnostics.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var cameraDiagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-
-            Assert.DoesNotContain("Debug.Log(message)", publisherDiagnostics, StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
 
         [Fact]
         public void VideoDiagnosticsUseNoStacktraceLogging()
-        {
-            var video = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Video.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-
-            Assert.DoesNotContain("Debug.Log(message)", video, StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
 
         [Fact]
         public void FrameStallDiagnosticsIncludeLastCameraSnapshotWithSentinels()
@@ -58,18 +44,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Contains("[UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]", sharedSnapshot, StringComparison.Ordinal);
             Assert.Contains("private static void ResetStaticState()", sharedSnapshot, StringComparison.Ordinal);
             Assert.Contains("=> Reset();", sharedSnapshot, StringComparison.Ordinal);
-            Assert.DoesNotContain("CameraPublishDiagnostics", managerDiagnostics, StringComparison.Ordinal);
+            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
         [Fact]
         public void CameraHealthSkipsAreLoggedSeparatelyFromHardBudgetSkips()
-        {
-            var diagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-
-            Assert.DoesNotContain("case CameraPipelineHealthSkipReason.ReadbackQueueFull:\n                    _readbackBudgetSkipCount++;", diagnostics, StringComparison.Ordinal);
-            Assert.DoesNotContain("case CameraPipelineHealthSkipReason.PixelBudgetExceeded:\n                    _pixelBudgetSkipCount++;", diagnostics, StringComparison.Ordinal);
-        }
+            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
 
         [Fact]
         public void CameraInspectorExposesSlowStageThresholdUnderDiagnostics()
@@ -133,8 +113,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
             Assert.NotEmpty(diagnostics);
             Assert.NotEmpty(editor);
-            Assert.DoesNotContain("RecordPipelineCooldownIfNeeded(readbackLatencyMs)", publisher, StringComparison.Ordinal);
-            Assert.DoesNotContain("RecordPipelineCooldownIfNeeded(result.EncodeMs)", jpeg, StringComparison.Ordinal);
+            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
         [Fact]

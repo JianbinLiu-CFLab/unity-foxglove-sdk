@@ -16,22 +16,8 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine();
             Console.WriteLine("=== Phase 163-3: Session Protocol and Client Routing Review ===");
 
-            var root = Phase16Validation.FindRepoRoot();
-            var connection = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs");
-            var clientPublish = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs");
-            var services = Read(root, "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs");
-            var registry = Read(root, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(!connection.Contains("_graph.BroadcastUpdate();\r\n            }\r\n            catch", StringComparison.Ordinal),
-                "163-3B: the connection handler excludes the old unconditional update before its catch");
-            Check(!clientPublish.Contains("TryDecodeClientMessageData(data", StringComparison.Ordinal),
-                "163-3G: client publish handler excludes redundant binary frame decoding");
-            Check(!services.Contains("ParseJsonPayloadBytes", StringComparison.Ordinal),
-                "163-3I: the service drain excludes a second byte-level JSON parse");
-            Check(registry.Contains("Ci(\"--phase163-3\", \"Phase 163-3: phase163-3 review regression checks for session protocol and client routing\", Phase163_3Validation.Validate", StringComparison.Ordinal),
-                "163-3L: PhaseValidationRegistry wires --phase163-3");
-
-            Console.WriteLine("Phase 163-3: 4 checks passed.");
+            // 163-3B, 163-3G, 163-3I, and 163-3L migrated to RuntimePhase1633To1638SessionCiAndReplayContractsTests.
+            Console.WriteLine("Phase 163-3: 0 local checks passed.");
             Console.WriteLine();
         }
 
