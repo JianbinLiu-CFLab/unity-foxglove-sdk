@@ -344,7 +344,7 @@
     },
     {
       "path": "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/Fixtures/pre_move_sdk_ros_inventory.json",
-      "sha256": "cc9e3859f323595610ba2e8a59eb4166e50de02a5edf028fe3618e76079dcbd7",
+      "sha256": "487852aa37b5463e0ab3359a8b57660621056079af60de19a94ab4c4fe868132",
       "classification": "original",
       "influence": "Original immutable Git-tree inventory of the pre-extraction SDK ROS ownership surface."
     },
@@ -374,7 +374,7 @@
     },
     {
       "path": "Scripts/smoke/terun/phase186_provenance/foundation.py",
-      "sha256": "521e126da94774827aad951708592b6a4e12c5e4ffacdd67d379b1499b1ce284",
+      "sha256": "484b75506d97093319b196f9ec616feeba2b7f362fa387eed5929ddd27ff5673",
       "classification": "original",
       "influence": "Original decomposed Phase186 provenance validator implementation."
     },
