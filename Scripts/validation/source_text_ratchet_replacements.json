@@ -1039,7 +1039,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.ReplayCursorBridgeExtensionAndSessionLockContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -6078,7 +6078,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceAndDataTransportContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceAndDataTransportContractsTests.CustomRos2InterfaceDiagnosticsPreflightAndCiContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a9218cd2c42b295c80b5e0ce05e924f6e57c99fbbdf3d905bfa5b030354d5736"
+          "sha256": "4ba32f0a3094c2bedaa333c1819b6bf439d4c49640c4fb660afc3448f05bd91a"
         }
       ]
     },
@@ -6095,7 +6095,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceAndDataTransportContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceAndDataTransportContractsTests.CustomRos2InterfaceDiagnosticsPreflightAndCiContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a9218cd2c42b295c80b5e0ce05e924f6e57c99fbbdf3d905bfa5b030354d5736"
+          "sha256": "4ba32f0a3094c2bedaa333c1819b6bf439d4c49640c4fb660afc3448f05bd91a"
         }
       ]
     },
@@ -6565,7 +6565,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.ReplayCursorBridgeExtensionAndSessionLockContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -8278,7 +8278,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceAndDataTransportContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceAndDataTransportContractsTests.DataTransportInspectorDrawerAndSerializationContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a9218cd2c42b295c80b5e0ce05e924f6e57c99fbbdf3d905bfa5b030354d5736"
+          "sha256": "4ba32f0a3094c2bedaa333c1819b6bf439d4c49640c4fb660afc3448f05bd91a"
         }
       ]
     },
@@ -8295,7 +8295,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.ReplayCursorBridgeExtensionAndSessionLockContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -11094,7 +11094,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.SecureWssCertGeneratorAndSessionBackpressureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -12195,7 +12195,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceAndDataTransportContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceAndDataTransportContractsTests.CustomRos2InterfaceDiagnosticsPreflightAndCiContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a9218cd2c42b295c80b5e0ce05e924f6e57c99fbbdf3d905bfa5b030354d5736"
+          "sha256": "4ba32f0a3094c2bedaa333c1819b6bf439d4c49640c4fb660afc3448f05bd91a"
         }
       ]
     },
@@ -14183,7 +14183,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceAndDataTransportContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceAndDataTransportContractsTests.DataTransportInspectorDrawerAndSerializationContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a9218cd2c42b295c80b5e0ce05e924f6e57c99fbbdf3d905bfa5b030354d5736"
+          "sha256": "4ba32f0a3094c2bedaa333c1819b6bf439d4c49640c4fb660afc3448f05bd91a"
         }
       ]
     },
@@ -15222,7 +15222,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.Ros2BridgeSampleSceneLayoutScriptsAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -16029,7 +16029,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceAndDataTransportContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceAndDataTransportContractsTests.CustomRos2InterfaceDiagnosticsPreflightAndCiContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a9218cd2c42b295c80b5e0ce05e924f6e57c99fbbdf3d905bfa5b030354d5736"
+          "sha256": "4ba32f0a3094c2bedaa333c1819b6bf439d4c49640c4fb660afc3448f05bd91a"
         }
       ]
     },
@@ -16055,7 +16055,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CustomRos2InterfaceAndDataTransportContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CustomRos2InterfaceAndDataTransportContractsTests.CustomRos2InterfaceDiagnosticsPreflightAndCiContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "a9218cd2c42b295c80b5e0ce05e924f6e57c99fbbdf3d905bfa5b030354d5736"
+          "sha256": "4ba32f0a3094c2bedaa333c1819b6bf439d4c49640c4fb660afc3448f05bd91a"
         }
       ]
     },
@@ -16185,7 +16185,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.ReplayCursorBridgeExtensionAndSessionLockContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -16211,7 +16211,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.ReplayCursorBridgeExtensionAndSessionLockContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -16255,7 +16255,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.SecureWssCertGeneratorAndSessionBackpressureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -16281,7 +16281,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.SecureWssCertGeneratorAndSessionBackpressureContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -16307,7 +16307,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.Ros2BridgeSampleSceneLayoutScriptsAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -16333,7 +16333,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.Ros2BridgeSampleSceneLayoutScriptsAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -16359,7 +16359,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.Ros2BridgeSampleSceneLayoutScriptsAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },
@@ -16385,7 +16385,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ReplayCursorBridgeTlsAndBridgeSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ReplayCursorBridgeTlsAndBridgeSampleContractsTests.Ros2BridgeSampleSceneLayoutScriptsAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "922fdfb23c70be4d4b8ce69a4c690fd4640d9cacaaba27de874739a897890331"
+          "sha256": "d573730a1299fb055299773327fce126e737548776397bb1444061c1519646a9"
         }
       ]
     },

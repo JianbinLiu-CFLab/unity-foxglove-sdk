@@ -100,19 +100,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     p => string.Equals(p.Identifier.ValueText, "ImplementsRos2Message", StringComparison.Ordinal));
             }
 
-            var r2fuValidatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var r2fuValidatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 R2fuRoot + "/Editor/SourceGenerators/src/Shared/FoxRunGenerationModelValidator.cs");
-            foreach (var retiredId in new[]
-            {
-                "CustomNativeBidirectionalContractDiagnosticId",
-                "NativeSubscribeDiagnosticId",
-                "NativeEncodingDiagnosticId",
-                "NativeSourcePublishDiagnosticId",
-            })
-            {
-                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(r2fuValidatorRoots, retiredId);
-                R2CrdAssertNoTokenOrLiteral(r2fuValidatorRoots, retiredId, StringComparison.Ordinal);
-            }
+            Assert.Contains(r2fuValidatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationRules.cs", StringComparison.Ordinal));
+            Assert.Contains(r2fuValidatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationTopology.cs", StringComparison.Ordinal));
+            R2CrdAssertNoRetiredR2fuValidatorDiagnostics(r2fuValidatorRoots);
 
             var coreEmitterRoots = R2CrdParseWithPartials(
                 CoreRoot + "/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs");
@@ -174,9 +166,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 R2fuRoot + "/Editor/Native/FoxRun/FoxRunRos2InterfacePackagePreflight.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(preflightRoots, "ROS2");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(preflightRoots, "DllImport");
-            RoslynNegativeContractAssert.AssertNoInvocation(preflightRoots, "Load",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "Assembly", StringComparison.Ordinal));
+            R2CrdAssertNoQualifiedStaticMember(preflightRoots, "Assembly", "Load");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(preflightRoots, "Ros2ForUnityRuntimeSelection");
             R2CrdAssertNoTokenOrLiteral(preflightRoots, "RMW_IMPLEMENTATION", StringComparison.Ordinal);
 
@@ -205,16 +195,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var discoveryRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 R2fuRoot + "/Editor/Ros2ForUnityCustomTypesupportDiscovery.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(discoveryRoots, "ROS2");
-            RoslynNegativeContractAssert.AssertNoInvocation(discoveryRoots, "Resolve",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "Client", StringComparison.Ordinal));
-            RoslynNegativeContractAssert.AssertNoInvocation(discoveryRoots, "Load",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && (string.Equals(ma.Expression.ToString(), "Assembly", StringComparison.Ordinal)
-                           || string.Equals(ma.Expression.ToString(), "NativeLibrary", StringComparison.Ordinal)));
-            RoslynNegativeContractAssert.AssertNoInvocation(discoveryRoots, "Init",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "Ros2cs", StringComparison.Ordinal));
+            R2CrdAssertNoQualifiedStaticMember(discoveryRoots, "Client", "Resolve");
+            R2CrdAssertNoQualifiedStaticMember(discoveryRoots, "Assembly", "Load");
+            R2CrdAssertNoQualifiedStaticMember(discoveryRoots, "NativeLibrary", "Load");
+            R2CrdAssertNoQualifiedStaticMember(discoveryRoots, "Ros2cs", "Init");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(discoveryRoots, "CreateNode");
 
             var inspectorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
@@ -222,14 +206,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(inspectorRoots, "PendingAddOnByProject");
             RoslynNegativeContractAssert.AssertNoInvocation(inspectorRoots, "Popup",
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "EditorGUILayout", StringComparison.Ordinal)
+                       && R2CrdIsTypeReceiver(ma.Expression, "EditorGUILayout")
                        && inv.ArgumentList.Arguments.Any(a =>
                            a.Expression is LiteralExpressionSyntax lit
                            && lit.IsKind(SyntaxKind.StringLiteralExpression)
                            && string.Equals(lit.Token.ValueText, "Matching Add-On", StringComparison.Ordinal)));
-            RoslynNegativeContractAssert.AssertNoInvocation(inspectorRoots, "Resolve",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "Client", StringComparison.Ordinal));
+            R2CrdAssertNoQualifiedStaticMember(inspectorRoots, "Client", "Resolve");
             R2CrdAssertNoTokenOrLiteral(inspectorRoots, "packages-lock.json", StringComparison.Ordinal);
 
             var drawerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
@@ -248,9 +230,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
             RoslynNegativeContractAssert.AssertNoUsingDirective(acceptanceRoots, "ROS2");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(acceptanceRoots, "CreateNode");
-            RoslynNegativeContractAssert.AssertNoInvocation(acceptanceRoots, "Init",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "Ros2cs", StringComparison.Ordinal));
+            R2CrdAssertNoQualifiedStaticMember(acceptanceRoots, "Ros2cs", "Init");
             R2CrdAssertNoTokenOrLiteral(acceptanceRoots, "FOXRUN400", StringComparison.Ordinal);
 
             foreach (var samplePath in new[]
@@ -340,6 +320,141 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.Contains(smokeReadmeLines, l => l.IndexOf(tokenIgnoreCase, StringComparison.OrdinalIgnoreCase) >= 0);
             }
+        }
+
+        /// <summary>
+        /// Verifies that Phase181 decomposed validator guards, fully-qualified static load/resolve guards,
+        /// and Python os.system attribute-reference guards catch regressions while allowing clean code.
+        /// </summary>
+        [Fact]
+        public void Phase181DecomposedValidatorQualifiedLoadAndPythonOsSystemContractsCatchMutations()
+        {
+            var cleanValidator = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "internal static partial class FoxRunGenerationModelValidator { private const string OkDiag = \"FOXRUN008\"; }",
+                "Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs");
+            R2CrdAssertNoRetiredR2fuValidatorDiagnostics(cleanValidator);
+
+            foreach (var retiredId in new[]
+            {
+                "CustomNativeBidirectionalContractDiagnosticId",
+                "NativeSubscribeDiagnosticId",
+                "NativeEncodingDiagnosticId",
+                "NativeSourcePublishDiagnosticId",
+            })
+            {
+                var badDecomposed = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                    "internal static partial class FoxRunGenerationModelValidator { private const string " + retiredId + " = \"FOXRUN999\"; }",
+                    "Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R2CrdAssertNoRetiredR2fuValidatorDiagnostics(badDecomposed));
+            }
+
+            var cleanLoader = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class C { void Run() { var ok = 1; } }",
+                "SyntheticCleanPhase181.cs");
+            R2CrdAssertNoQualifiedStaticMember(cleanLoader, "Assembly", "Load");
+            R2CrdAssertNoQualifiedStaticMember(cleanLoader, "NativeLibrary", "Load");
+            R2CrdAssertNoQualifiedStaticMember(cleanLoader, "Client", "Resolve");
+            R2CrdAssertNoQualifiedStaticMember(cleanLoader, "Ros2cs", "Init");
+
+            foreach (var badCase in new[]
+            {
+                ("Assembly", "Load", "class C { void Run(string n) { Assembly.Load(n); } }"),
+                ("Assembly", "Load", "class C { void Run(string n) { System.Reflection.Assembly.Load(n); } }"),
+                ("Assembly", "Load", "class C { void Run(string n) { global::System.Reflection.Assembly.Load(n); } }"),
+                ("Assembly", "Load", "using static System.Reflection.Assembly; class C { void Run(string n) { Load(n); } }"),
+                ("NativeLibrary", "Load", "class C { void Run(string n) { System.Runtime.InteropServices.NativeLibrary.Load(n); } }"),
+                ("Client", "Resolve", "class C { void Run() { UnityEditor.PackageManager.Client.Resolve(); } }"),
+                ("Client", "Resolve", "class C { void Run() { global::UnityEditor.PackageManager.Client.Resolve(); } }"),
+                ("Ros2cs", "Init", "class C { void Run() { global::ROS2.Ros2cs.Init(); } }"),
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badCase.Item3, "SyntheticBadQualifiedCall.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R2CrdAssertNoQualifiedStaticMember(roots, badCase.Item1, badCase.Item2));
+            }
+
+            var tempDir = Path.Combine(Path.GetTempPath(), "r2crd_py_guard_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                var pyFile = Path.Combine(tempDir, "probe.py");
+                File.WriteAllText(pyFile, "import subprocess\nsubprocess.run(['echo', 'ok'], shell=False)\n");
+                R2CrdAssertPythonFilesNoShellTrueOrOsSystem(new[] { pyFile });
+
+                foreach (var badPy in new[]
+                {
+                    "import os\nos.system('echo hi')\n",
+                    "import os\nrunner = os.system\nrunner('echo hi')\n",
+                    "from os import system\nsystem('echo hi')\n",
+                    "import os\nfn = getattr(os, 'system')\nfn('echo hi')\n",
+                    "import subprocess\nsubprocess.run('echo hi', shell=True)\n",
+                })
+                {
+                    File.WriteAllText(pyFile, badPy);
+                    Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                        R2CrdAssertPythonFilesNoShellTrueOrOsSystem(new[] { pyFile }));
+                }
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+        }
+
+        private static void R2CrdAssertNoRetiredR2fuValidatorDiagnostics(IReadOnlyList<CompilationUnitSyntax> validatorRoots)
+        {
+            foreach (var retiredId in new[]
+            {
+                "CustomNativeBidirectionalContractDiagnosticId",
+                "NativeSubscribeDiagnosticId",
+                "NativeEncodingDiagnosticId",
+                "NativeSourcePublishDiagnosticId",
+            })
+            {
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(validatorRoots, retiredId);
+                R2CrdAssertNoTokenOrLiteral(validatorRoots, retiredId, StringComparison.Ordinal);
+            }
+        }
+
+        private static void R2CrdAssertNoQualifiedStaticMember(
+            IReadOnlyList<CompilationUnitSyntax> roots,
+            string simpleTypeName,
+            string memberName)
+        {
+            foreach (var root in roots)
+            {
+                var staticUsing = root.DescendantNodes()
+                    .OfType<UsingDirectiveSyntax>()
+                    .FirstOrDefault(u => u.StaticKeyword.IsKind(SyntaxKind.StaticKeyword)
+                                         && R2CrdIsTypeReceiver(u.Name, simpleTypeName));
+                Assert.Null(staticUsing);
+            }
+
+            RoslynNegativeContractAssert.AssertNoMemberAccess(roots, memberName,
+                node => node is MemberAccessExpressionSyntax ma
+                        && R2CrdIsTypeReceiver(ma.Expression, simpleTypeName));
+        }
+
+        private static bool R2CrdIsTypeReceiver(ExpressionSyntax expr, string simpleTypeName)
+        {
+            while (expr is ParenthesizedExpressionSyntax paren)
+                expr = paren.Expression;
+
+            string terminal = null;
+            if (expr is IdentifierNameSyntax id)
+                terminal = id.Identifier.ValueText;
+            else if (expr is GenericNameSyntax gen)
+                terminal = gen.Identifier.ValueText;
+            else if (expr is MemberAccessExpressionSyntax ma)
+                terminal = ma.Name.Identifier.ValueText;
+            else if (expr is AliasQualifiedNameSyntax aq)
+                terminal = aq.Name.Identifier.ValueText;
+            else if (expr is QualifiedNameSyntax qn)
+                terminal = qn.Right.Identifier.ValueText;
+
+            return string.Equals(terminal, simpleTypeName, StringComparison.Ordinal);
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> R2CrdParseWithPartials(string primaryRelativePath)
@@ -448,7 +563,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void R2CrdAssertPythonNoShellTrueOrOsSystem(string facadeRelativePath)
         {
-            var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
             var facadeFull = RoslynNegativeContractAssert.ResolveRepositoryFile(facadeRelativePath);
             var paths = new List<string> { facadeFull };
             var dir = Path.GetDirectoryName(facadeFull);
@@ -460,14 +574,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .OrderBy(p => p, StringComparer.Ordinal));
             }
 
+            R2CrdAssertPythonFilesNoShellTrueOrOsSystem(paths);
+        }
+
+        private static void R2CrdAssertPythonFilesNoShellTrueOrOsSystem(IReadOnlyList<string> paths)
+        {
             const string script =
                 "import ast, pathlib, sys\n"
                 + "for fp in sys.argv[1:]:\n"
                 + "    tree = ast.parse(pathlib.Path(fp).read_text(encoding='utf-8'), filename=fp)\n"
                 + "    for n in ast.walk(tree):\n"
+                + "        if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == 'os' and n.attr == 'system':\n"
+                + "            sys.exit('FORBIDDEN_OS_SYSTEM_ATTR:' + fp)\n"
+                + "        if isinstance(n, ast.ImportFrom) and n.module == 'os' and any(a.name == 'system' for a in n.names):\n"
+                + "            sys.exit('FORBIDDEN_OS_SYSTEM_IMPORT:' + fp)\n"
                 + "        if isinstance(n, ast.Call):\n"
-                + "            if isinstance(n.func, ast.Attribute) and isinstance(n.func.value, ast.Name) and n.func.value.id == 'os' and n.func.attr == 'system':\n"
-                + "                sys.exit('FORBIDDEN_OS_SYSTEM:' + fp)\n"
+                + "            if isinstance(n.func, ast.Name) and n.func.id == 'getattr' and len(n.args) >= 2:\n"
+                + "                if isinstance(n.args[0], ast.Name) and n.args[0].id == 'os' and isinstance(n.args[1], ast.Constant) and n.args[1].value == 'system':\n"
+                + "                    sys.exit('FORBIDDEN_OS_SYSTEM_GETATTR:' + fp)\n"
                 + "            for kw in n.keywords:\n"
                 + "                if kw.arg == 'shell' and isinstance(kw.value, ast.Constant) and kw.value.value is True:\n"
                 + "                    sys.exit('FORBIDDEN_SHELL_TRUE:' + fp)\n";
