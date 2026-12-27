@@ -11,7 +11,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
 namespace Unity.FoxgloveSDK.Editor

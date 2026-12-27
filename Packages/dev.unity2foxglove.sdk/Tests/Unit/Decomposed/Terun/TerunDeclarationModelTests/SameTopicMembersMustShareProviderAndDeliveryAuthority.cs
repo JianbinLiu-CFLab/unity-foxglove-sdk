@@ -27,7 +27,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -60,7 +59,6 @@ namespace Demo
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -89,7 +87,6 @@ namespace Demo
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -115,7 +112,6 @@ namespace Demo
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {

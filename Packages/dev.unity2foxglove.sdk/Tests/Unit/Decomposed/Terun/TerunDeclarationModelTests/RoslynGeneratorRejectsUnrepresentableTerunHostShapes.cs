@@ -27,7 +27,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace @namespace
 {
@@ -77,7 +76,6 @@ namespace Phase187E02
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Service.A.B
 {
@@ -107,7 +105,6 @@ namespace Service.A
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Telemetry.on
 {
@@ -137,7 +134,6 @@ namespace Telemetry.on
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace @record
 {
@@ -180,7 +176,6 @@ namespace @record
                 {
                     var result = RunGenerator(parseOptions, $@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {{
     public partial class @{typeName}
@@ -264,7 +259,6 @@ namespace Phase187R4C4
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace @namespace
 {
     public partial class @event
@@ -298,7 +292,6 @@ namespace @namespace
             {
                 ("record", @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public partial record RecordHost
@@ -309,7 +302,6 @@ namespace Phase187R4C4
 }"),
                 ("generic", @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public partial class GenericHost<T>
@@ -320,7 +312,6 @@ namespace Phase187R4C4
 }"),
                 ("struct", @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public partial struct StructHost
@@ -331,7 +322,6 @@ namespace Phase187R4C4
 }"),
                 ("static", @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public static partial class StaticHost
@@ -342,7 +332,6 @@ namespace Phase187R4C4
 }"),
                 ("interface", @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public partial interface InterfaceHost

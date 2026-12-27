@@ -9,7 +9,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Terun;
-using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
 namespace Unity.FoxgloveSDK.Editor

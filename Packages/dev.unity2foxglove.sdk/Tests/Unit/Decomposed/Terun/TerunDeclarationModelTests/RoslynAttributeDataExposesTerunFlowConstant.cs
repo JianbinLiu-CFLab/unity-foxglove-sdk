@@ -26,7 +26,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         {
             var compilation = CreateCompilation(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -60,7 +59,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -79,7 +77,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 using static Terun.TerunPolicy;
 
 namespace Demo
@@ -104,7 +101,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 using static Terun.TerunPolicy;
 
 namespace Demo
@@ -124,7 +120,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -151,7 +146,6 @@ namespace Demo
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace UnityEngine.Scripting
 {
@@ -221,7 +215,6 @@ namespace Demo
         {
             var roslyn = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -250,7 +243,6 @@ namespace Demo
         {
             var output = RunGeneratorAndUpdateCompilation(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace UnityEngine.Scripting
 {
@@ -303,7 +295,6 @@ namespace Demo
         {
             var roslyn = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -337,7 +328,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -356,7 +346,6 @@ namespace Demo
         {
             var roslyn = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {

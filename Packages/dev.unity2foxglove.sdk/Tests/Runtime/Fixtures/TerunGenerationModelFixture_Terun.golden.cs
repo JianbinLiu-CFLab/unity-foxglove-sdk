@@ -710,7 +710,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
             if (__terunCapture_0_0 != null)
             {
                 foreach (var __item in __terunCapture_0_0)
-                    TerunProtobufWire.WriteFloat(__payload, 258173558, __item);
+                    TerunProtobufWire.WriteFloat(__payload, 498374182, __item);
             }
             return __payload.ToArray();
         }
@@ -718,7 +718,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
         private byte[] __BuildTerunProtobuf_1()
         {
             var __payload = new global::System.Collections.Generic.List<byte>(64);
-            TerunProtobufWire.WriteString(__payload, 305370586, __terunCapture_1_0);
+            TerunProtobufWire.WriteString(__payload, 11613121, __terunCapture_1_0);
             return __payload.ToArray();
         }
 
@@ -728,7 +728,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
             if (__terunCapture_2_0 != null)
             {
                 foreach (var __item in __terunCapture_2_0)
-                    TerunProtobufWire.WriteFloat(__payload, 141608799, __item);
+                    TerunProtobufWire.WriteFloat(__payload, 523746474, __item);
             }
             return __payload.ToArray();
         }
@@ -738,7 +738,7 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
             var __payload = new global::System.Collections.Generic.List<byte>(64);
             if (__terunCapture_3_0.HasValue)
             {
-                TerunProtobufWire.WriteInt32(__payload, 485618604, __terunCapture_3_0.Value);
+                TerunProtobufWire.WriteInt32(__payload, 286874606, __terunCapture_3_0.Value);
             }
             return __payload.ToArray();
         }
@@ -746,22 +746,22 @@ namespace Unity.FoxgloveSDK.Tests.Fixtures
         private byte[] __BuildTerunProtobuf_4()
         {
             var __payload = new global::System.Collections.Generic.List<byte>(64);
-            TerunProtobufWire.WriteInt32(__payload, 337453519, __terunCapture_4_0);
+            TerunProtobufWire.WriteInt32(__payload, 39051647, __terunCapture_4_0);
             return __payload.ToArray();
         }
 
         private byte[] __BuildTerunProtobuf_5()
         {
             var __payload = new global::System.Collections.Generic.List<byte>(64);
-            TerunProtobufWire.WriteFloat(__payload, 77488142, __terunCapture_5_0);
-            TerunProtobufWire.WriteFloat(__payload, 80038862, __terunCapture_5_1);
+            TerunProtobufWire.WriteFloat(__payload, 323608710, __terunCapture_5_0);
+            TerunProtobufWire.WriteFloat(__payload, 67034838, __terunCapture_5_1);
             return __payload.ToArray();
         }
 
         private byte[] __BuildTerunProtobuf_6()
         {
             var __payload = new global::System.Collections.Generic.List<byte>(64);
-            TerunProtobufWire.WriteVector3(__payload, 338114625, __terunCapture_6_0);
+            TerunProtobufWire.WriteVector3(__payload, 125345734, __terunCapture_6_0);
             return __payload.ToArray();
         }
         private byte[] __terunLastMessagePack_0;

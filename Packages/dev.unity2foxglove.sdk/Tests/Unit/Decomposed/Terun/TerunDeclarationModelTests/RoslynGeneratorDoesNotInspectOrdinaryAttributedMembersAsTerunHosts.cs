@@ -51,7 +51,6 @@ namespace Phase187R4C4
         {
             const string terunSource = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public partial class Outer
@@ -74,7 +73,6 @@ namespace Phase187R4C4
 
             var terunService = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public class Outer
@@ -103,7 +101,6 @@ namespace Phase187R4C4
             {
                 ("record", @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public partial record RecordServiceHost
@@ -114,7 +111,6 @@ namespace Phase187R4C4
 }"),
                 ("struct", @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public partial struct StructServiceHost
@@ -125,7 +121,6 @@ namespace Phase187R4C4
 }"),
                 ("interface", @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public partial interface InterfaceServiceHost
@@ -155,7 +150,6 @@ namespace Phase187R4C4
         {
             var terun = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public partial class CaseHost
@@ -183,7 +177,6 @@ namespace Phase187R4C4
 
             var terunService = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 namespace Phase187R4C4
 {
     public partial class CaseServiceHost
@@ -219,7 +212,6 @@ namespace Phase187R4C4
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace A.B
 {
@@ -287,7 +279,6 @@ namespace A
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -322,7 +313,6 @@ namespace Demo
             var result = RunGenerator(@"
 using System;
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Phase187E01
 {
@@ -351,7 +341,6 @@ namespace Phase187E01
             var output = RunGeneratorAndUpdateCompilation(@"
 using System.Collections.Generic;
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace UnityEngine.Scripting
 {

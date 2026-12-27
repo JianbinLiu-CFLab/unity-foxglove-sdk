@@ -12,7 +12,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Terun;
-using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Unity.FoxgloveSDK.Util;
@@ -103,7 +102,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -276,7 +274,6 @@ namespace Demo
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Unity2Foxglove.Ros2ForUnity.Native
 {
@@ -339,7 +336,6 @@ namespace Demo
         {
             const string source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {

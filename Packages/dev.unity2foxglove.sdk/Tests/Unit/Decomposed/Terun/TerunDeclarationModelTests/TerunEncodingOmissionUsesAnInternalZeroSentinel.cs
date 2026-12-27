@@ -12,7 +12,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Terun;
-using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Unity.FoxgloveSDK.Util;
@@ -93,7 +92,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             var source = @"
 using UnityEngine;
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -135,7 +133,6 @@ namespace Demo
             var source = @"
 using UnityEngine;
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -172,7 +169,6 @@ namespace Demo
         {
             var source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -203,7 +199,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 using static Terun.TerunFlow;
 using static Terun.TerunPolicy;
 
@@ -252,7 +247,6 @@ namespace Demo
         {
             var source = @"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -285,7 +279,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -308,7 +301,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {
@@ -336,7 +328,6 @@ namespace Demo
         {
             var result = RunGenerator(@"
 using Terun;
-using Unity.FoxgloveSDK.Components;
 
 namespace Demo
 {

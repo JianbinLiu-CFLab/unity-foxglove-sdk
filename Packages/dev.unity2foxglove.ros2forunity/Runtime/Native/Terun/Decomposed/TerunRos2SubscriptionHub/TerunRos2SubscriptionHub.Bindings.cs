@@ -6,7 +6,6 @@
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Runtime.ExceptionServices;
 using System.Threading;

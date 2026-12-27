@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static partial class Phase114Validation
     {
-        private const string ExpectedGlobalFixtureHash = "1f649388de6fd74a3fd3edf52d16e1afd9ca4566231e9f3c1fea755d1e6441ec";
+        private const string ExpectedGlobalFixtureHash = "d4b1d5be368cc422c55cae737d4960f478c0a1e7d76d970ac0ba21d8b7cd19e0";
         private const string ExpectedTerunFixtureHash = "b35e6b56c8dd0da65b5d32b0835f130ae577bba655eefca8eef4fb66ddfec116";
         private const string MismatchedHash = "0000000000000000000000000000000000000000000000000000000000000000";
         private const string MetadataRuntimePath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs";
