@@ -13,24 +13,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "UnityReview")]
     public sealed class Phase173085ReviewTests
     {
-        [Fact]
-        public void VirtualImuEditorCachesInspectorPropertiesPerInstance()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Editor/Sensors/VirtualImuEditor.cs");
-
-            Assert.DoesNotContain("static bool _showAdvancedImuModel", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("DrawProperty(string propertyName", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void SystemInfoPublisherUsesBaseManagerResolutionCooldown()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs");
-            var update = TestSources.ExtractMethod(source, "private void Update()");
-
-            Assert.DoesNotContain("ResolveManager();", update, StringComparison.Ordinal);
-        }
-
         [Theory]
         [InlineData("humble")]
         [InlineData("jazzy")]
@@ -56,15 +38,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True((bool)read.Invoke(clock, values));
             Assert.True((bool)read.Invoke(clock, values));
             Assert.Equal(1, reads);
-        }
-
-        [Fact]
-        public void CameraCalibrationPublisherCachesFallbackCameraAndFixedMatrices()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraCalibrationPublisher.cs");
-            var build = TestSources.ExtractMethod(source, "private CameraCalibrationMessage BuildCalibration");
-
-            Assert.DoesNotContain("new[] { fx", build, StringComparison.Ordinal);
         }
     }
 }

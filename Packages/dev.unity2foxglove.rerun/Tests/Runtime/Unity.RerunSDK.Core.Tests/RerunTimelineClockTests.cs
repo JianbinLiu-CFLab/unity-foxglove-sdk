@@ -40,15 +40,68 @@ public sealed class RerunTimelineClockTests
     }
 
     [Fact]
-    public void ResetAllRestartsTheTick()
+    public void AScriptCannotChangeTheOrderOfTheRows()
+    {
+        var clock = new RerunTimelineClock();
+        var first = clock.Capture();
+        clock.Set("log_tick", 100, RerunTimelineKind.Sequence);
+        var second = clock.Capture();
+        var third = clock.Capture().Clone();
+
+        Assert.Equal(new[] { 1L, 100L, 100L }, new[] { first, second, third }.Select(row => row.GetLogTick()));
+        Assert.Equal(new[] { 1L, 2L, 3L }, new[] { first, second, third }.Select(row => row.CaptureOrder));
+    }
+
+    [Fact]
+    public void ATimelineStartsOnceUntilItIsReset()
+    {
+        var clock = new RerunTimelineClock();
+        clock.Set("step", 1, RerunTimelineKind.Sequence);
+        clock.Set("step", 2, RerunTimelineKind.Sequence);
+        Assert.Equal(1, clock.Started);
+        clock.Reset("step");
+        clock.Set("step", 3, RerunTimelineKind.Sequence);
+        Assert.Equal(2, clock.Started);
+    }
+
+    [Fact]
+    public void OnlyANewRecordingRestartsTheTick()
     {
         var clock = new RerunTimelineClock();
         clock.Set("frame", 7, RerunTimelineKind.Sequence);
         clock.Capture();
         clock.ResetAll();
-        var entries = clock.Capture().ToEntries();
-        Assert.Equal(1L, entries.Single(entry => entry.Name == "log_tick").Value);
-        Assert.DoesNotContain(entries, entry => entry.Name == "frame");
+        AssertTickWithoutFrame(2);
+        clock.Set("frame", 8, RerunTimelineKind.Sequence);
+        clock.Restart();
+        AssertTickWithoutFrame(1);
+
+        void AssertTickWithoutFrame(long tick)
+        {
+            var entries = clock.Capture().ToEntries();
+            Assert.Equal(tick, entries.Single(entry => entry.Name == "log_tick").Value);
+            Assert.DoesNotContain(entries, entry => entry.Name == "frame");
+        }
+    }
+
+    [Fact]
+    public void ATimelineThatGoesBackIsNoticedUntilTheNextRecording()
+    {
+        var clock = new RerunTimelineClock();
+        Assert.True(MoveTo("frame", 5));
+        Assert.True(MoveTo("frame", 5));
+        Assert.True(MoveTo("other", -3));
+        Assert.False(MoveTo("frame", 4));
+        Assert.Equal(4L, clock.Get("frame"));
+        Assert.True(MoveTo("frame", 6));
+        clock.Reset("frame");
+        Assert.False(MoveTo("frame", 0));
+        clock.ResetAll();
+        Assert.False(MoveTo("frame", 5));
+        clock.Restart();
+        Assert.True(MoveTo("frame", 0));
+
+        bool MoveTo(string name, long value) => clock.Set(name, value, RerunTimelineKind.Sequence);
     }
 
     [Fact]
@@ -82,5 +135,27 @@ public sealed class RerunTimelineClockTests
         });
         Assert.Equal(4000, ticks.Distinct().Count());
         Assert.Equal(4000L, ticks.Max());
+    }
+
+    [Fact]
+    public void ActiveUserTimelinesExcludeBuiltInsAndFollowReset()
+    {
+        var clock = new RerunTimelineClock();
+        Assert.Empty(clock.ActiveUserTimelines());
+
+        clock.Set("source_time", 100, RerunTimelineKind.TimestampNs);
+        clock.Set("log_tick", 1, RerunTimelineKind.Sequence);
+        clock.Set("log_time", 200, RerunTimelineKind.TimestampNs);
+        Assert.Empty(clock.ActiveUserTimelines());
+
+        clock.Set("step", 0, RerunTimelineKind.Sequence);
+        clock.Set("episode", 1, RerunTimelineKind.Sequence);
+        Assert.Equal(new[] { "episode", "step" }, clock.ActiveUserTimelines().OrderBy(name => name));
+
+        clock.Reset("step");
+        Assert.Equal(new[] { "episode" }, clock.ActiveUserTimelines());
+
+        clock.ResetAll();
+        Assert.Empty(clock.ActiveUserTimelines());
     }
 }

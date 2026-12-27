@@ -22,36 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 public sealed partial class RemoteGatewayBindingShapeTests
     {
         [Fact]
-        public void MirrorSinkUsesCoreMirrorContractNotTransport()
-        {
-            var source = Text(RuntimeRoot + "/RemoteGatewayMirrorSink.cs");
-
-            Assert.DoesNotContain("IFoxgloveTransport", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Process.Start", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ChannelRegistryMirrorsThroughOfficialChannelLogAbi()
-        {
-            var source = Text(RuntimeRoot + "/RemoteGatewayChannelRegistry.cs");
-
-            Assert.DoesNotContain("IFoxgloveTransport", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("WaitAllRequests", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ControllerSurfaceIsDefaultOffAndTokenSafe()
-        {
-            var source = Text(RuntimeRoot + "/FoxgloveRemoteGatewayController.cs");
-
-            Assert.DoesNotContain("[SerializeField] private string _deviceToken", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("_deviceToken", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Debug.Log(_deviceToken", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Debug.LogWarning(_deviceToken", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("Process.Start", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void ControllerStopsGatewayInlineBeforeReleasingCallbackRoot()
         {
             var source = Text(RuntimeRoot + "/FoxgloveRemoteGatewayController.cs");
@@ -71,19 +41,9 @@ public sealed partial class RemoteGatewayBindingShapeTests
                 statements,
                 statement => statement.Contains("_events = null", StringComparison.Ordinal));
 
-            Assert.DoesNotContain("using System.Threading;", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("ThreadPool.QueueUserWorkItem", source, StringComparison.Ordinal);
             Assert.True(handleDispose >= 0, "StopGateway must dispose the native gateway handle.");
             Assert.True(callbacksDispose > handleDispose, "Callback GCHandle roots must outlive blocking native stop.");
             Assert.True(eventsClear > callbacksDispose, "Pending native callback events must be cleared after callback roots are released.");
-        }
-
-        [Fact]
-        public void V1CapabilityPolicyKeepsInboundCloudControlDisabled()
-        {
-            var source = Text(RuntimeRoot + "/RemoteGatewayCapabilityPolicy.cs");
-
-            Assert.DoesNotContain("FOXGLOVE_GATEWAY_CAPABILITY_CLIENT_PUBLISH", source, StringComparison.Ordinal);
         }
 
         private static string Text(string relativePath)

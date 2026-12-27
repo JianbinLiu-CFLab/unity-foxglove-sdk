@@ -98,45 +98,23 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEditorFallbackUsesCombinedScan()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-            // Anchor the overload with a stable body statement that is not
-            // itself one of the assertions below; tuple formatting is not
-            // part of the selector.
-            var generate = PhaseValidationSourceHelpers.SourceMethodContaining(
-                source,
-                "GenerateSourceFiles",
-                "var byClass = scan.ByClass;");
-
-            // Positive 164-23B-1 and 164-23B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests.CombinedReflectionScanAndGeneratorFreshnessContractsHold.
-            Check(!generate.Contains("ScanFoxRunMembers(ignoreReflectionTypeLoadExceptions: true);", StringComparison.Ordinal)
-                   && !generate.Contains("ScanFoxServiceMethods(ignoreReflectionTypeLoadExceptions: true);", StringComparison.Ordinal),
-                "164-23B-1: source-file generation uses one fail-closed combined FoxRun/FoxService reflection scan");
+            // 164-23B-1..2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyPayloadExprAvoidsJsonNameList()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
-            var payloadExpr = PhaseValidationSourceHelpers.SourceMethod(source, "private static string PayloadExpr");
-
-            Check(!payloadExpr.Contains("fields.Select", StringComparison.Ordinal)
-                  && !payloadExpr.Contains("jsonNames", StringComparison.Ordinal)
-                  && !payloadExpr.Contains(".ToList()", StringComparison.Ordinal),
-                "164-23C-1: payload expression emission avoids intermediate JSON-name list allocation");
+            // 164-23C-1 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifySourceGeneratorFreshnessUsesHashCompare()
         {
-            var validator = Read("Scripts/package/validate_source_generator_dll.py");
-
-            Check(!validator.Contains("read_bytes() !=", StringComparison.Ordinal),
-                "164-23D-1: source generator freshness validator avoids redundant full-DLL byte reads");
+            // 164-23D-1 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-23\"", StringComparison.Ordinal)
-                  && PhaseValidationRegistry.DefaultValidations(false)
+            // Source registry string check migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
+            Check(PhaseValidationRegistry.DefaultValidations(false)
                       .Any(item => item.Flag == "--phase164-23"),
                 "164-23E-1: validation registry executes Phase164-23 in the default lane");
             // 164-23E-2 covered by the runtime csproj itself.
