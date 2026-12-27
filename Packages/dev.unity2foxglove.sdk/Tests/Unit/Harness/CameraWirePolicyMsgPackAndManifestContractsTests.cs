@@ -387,25 +387,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "    return true;\n"
                 + "  }\n"
                 + "}\n";
-            var badSupportsVariantAfterCall =
-                "export default class CsharpWriterTestRunner extends WriteTestRunner {\n"
-                + "  helper(v: TestVariant): boolean { return this.supportsVariant(v); }\n"
-                + "  supportsVariant(variant: TestVariant): boolean {\n"
-                + "    if (variant.features.has(TestFeatures.UseChunks)) { return false; }\n"
-                + "    return true;\n"
-                + "  }\n"
-                + "}\n";
-            var badSupportsVariantDestructured =
-                "export default class CsharpWriterTestRunner extends WriteTestRunner {\n"
-                + "  supportsVariant({ features }: TestVariant): boolean {\n"
-                + "    if (features.has(TestFeatures.UseChunks)) { return false; }\n"
-                + "    return true;\n"
-                + "  }\n"
-                + "}\n";
+            var badSupportsVariantCases = new[]
+            {
+                "export default class CsharpWriterTestRunner extends WriteTestRunner {\n  helper(v: TestVariant): boolean { return this.supportsVariant(v); }\n  supportsVariant(variant: TestVariant): boolean { if (variant.features.has(TestFeatures.UseChunks)) { return false; } return true; }\n}\n",
+                "export default class CsharpWriterTestRunner extends WriteTestRunner {\n  supportsVariant({ features }: TestVariant): boolean { if (features.has(TestFeatures.UseChunks)) { return false; } return true; }\n}\n",
+                "export default class CsharpWriterTestRunner extends WriteTestRunner {\n  supportsVariant(variant: TestVariant): boolean { if (variant.features.has(VariantTypes.TestFeatures.UseChunks)) { return false; } return true; }\n}\n",
+                "export default class CsharpWriterTestRunner extends WriteTestRunner {\n  supportsVariant(variant: TestVariant): boolean { if (variant.features.has(TestFeatures[\"UseChunks\"])) { return false; } return true; }\n}\n",
+                "export default class CsharpWriterTestRunner extends WriteTestRunner {\n  supportsVariant(variant: TestVariant): boolean { if (variant.features.has(VariantTypes.TestFeatures[\"UseChunks\"])) { return false; } return true; }\n}\n",
+            };
 
             R3CwmRunPythonSupportsVariantContract(cleanSupportsVariantDestructured);
-            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R3CwmRunPythonSupportsVariantContract(badSupportsVariantAfterCall));
-            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R3CwmRunPythonSupportsVariantContract(badSupportsVariantDestructured));
+            foreach (var badCase in badSupportsVariantCases)
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R3CwmRunPythonSupportsVariantContract(badCase));
 
             if (R3CwmTryLocateTypeScriptRuntime(out var nodeExe, out var tsModulePath))
             {
@@ -415,10 +408,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
                     R3CwmRunNodeTsContract(nodeExe, tsModulePath, "saveState", badSaveStateShorthand));
                 R3CwmRunNodeTsContract(nodeExe, tsModulePath, "supportsVariant", cleanSupportsVariantDestructured);
-                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
-                    R3CwmRunNodeTsContract(nodeExe, tsModulePath, "supportsVariant", badSupportsVariantAfterCall));
-                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
-                    R3CwmRunNodeTsContract(nodeExe, tsModulePath, "supportsVariant", badSupportsVariantDestructured));
+                foreach (var badCase in badSupportsVariantCases)
+                    Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R3CwmRunNodeTsContract(nodeExe, tsModulePath, "supportsVariant", badCase));
             }
         }
 
@@ -694,11 +685,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "    }\n"
                 + "  });\n"
                 + "  if (methods.length !== 1) { console.error('EXPECTED_UNIQUE_SUPPORTS_VARIANT:' + methods.length); process.exit(2); }\n"
+                + "  const isTestFeatures = e => (ts.isIdentifier(e) && e.text === 'TestFeatures') || (ts.isPropertyAccessExpression(e) && e.name.text === 'TestFeatures');\n"
                 + "  walk(methods[0], n => {\n"
-                + "    if (ts.isPropertyAccessExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'TestFeatures' && n.name.text === 'UseChunks') {\n"
+                + "    if (ts.isPropertyAccessExpression(n) && isTestFeatures(n.expression) && n.name.text === 'UseChunks') {\n"
                 + "      console.error('FORBIDDEN_USE_CHUNKS_IN_SUPPORTS_VARIANT'); process.exit(1);\n"
                 + "    }\n"
-                + "    if (ts.isElementAccessExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === 'TestFeatures' && ts.isStringLiteral(n.argumentExpression) && n.argumentExpression.text === 'UseChunks') {\n"
+                + "    if (ts.isElementAccessExpression(n) && isTestFeatures(n.expression) && ts.isStringLiteral(n.argumentExpression) && n.argumentExpression.text === 'UseChunks') {\n"
                 + "      console.error('FORBIDDEN_USE_CHUNKS_INDEX_IN_SUPPORTS_VARIANT'); process.exit(1);\n"
                 + "    }\n"
                 + "  });\n"
@@ -893,8 +885,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "if len(bodies) != 1: sys.exit('EXPECTED_UNIQUE_SUPPORTS_VARIANT:' + str(len(bodies)))\n"
                 + "body = bodies[0]\n"
                 + "for j in range(len(body) - 2):\n"
-                + "    if body[j] == ('ID', 'TestFeatures') and body[j + 1] == ('SYM', '.') and body[j + 2] == ('ID', 'UseChunks'):\n"
-                + "        sys.exit('FORBIDDEN_USE_CHUNKS_IN_SUPPORTS_VARIANT')\n";
+                + "    if body[j:j + 3] == [('ID', 'TestFeatures'), ('SYM', '.'), ('ID', 'UseChunks')]:\n"
+                + "        sys.exit('FORBIDDEN_USE_CHUNKS_IN_SUPPORTS_VARIANT')\n"
+                + "    if j + 3 < len(body) and body[j:j + 4] == [('ID', 'TestFeatures'), ('SYM', '['), ('STR', 'UseChunks'), ('SYM', ']')]:\n"
+                + "        sys.exit('FORBIDDEN_USE_CHUNKS_INDEX_IN_SUPPORTS_VARIANT')\n";
 
             R3CwmRunPythonProbe(script, stdinText: sourceText);
         }
