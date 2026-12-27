@@ -178,30 +178,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             R5LtcAssertNoTokenOrLiteral(ffmpegCheckRoots, "Program Files", StringComparison.Ordinal);
             R5LtcAssertNoTokenOrLiteral(ffmpegCheckRoots, @"C:\Tools", StringComparison.Ordinal);
 
-            var camEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                camEditorRoots,
-                "PropertyField",
-                inv => inv.ArgumentList.Arguments.Count > 0
-                       && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "outputMode", StringComparison.Ordinal));
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                camEditorRoots,
-                "Button",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "GUILayout", StringComparison.Ordinal)
-                       && inv.ArgumentList.Arguments.Count > 0
-                       && inv.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
-                       && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                       && string.Equals(lit.Token.ValueText, "Browse", StringComparison.Ordinal));
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                camEditorRoots,
-                "RevealInFinder",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "EditorUtility", StringComparison.Ordinal)
-                       && inv.ArgumentList.Arguments.Count == 1
-                       && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "dir", StringComparison.Ordinal));
-            R5LtcAssertNoTokenOrLiteral(camEditorRoots, "Bridge Topic Override", StringComparison.Ordinal);
+            var camEditorRoots = R5LtcParseCameraEditorSources(RoslynNegativeContractAssert.LocateRepositoryRoot());
+            R5LtcAssertCameraEditorContracts(camEditorRoots);
 
             var mgrEditorRoots = R5LtcParseWithPartials(CoreRoot + "/Editor/Manager/FoxgloveManagerEditor.cs");
             R5LtcAssertNoTokenOrLiteral(mgrEditorRoots, "Camera Output Mode", StringComparison.Ordinal);
@@ -303,6 +281,143 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 c.Include.Replace('\\', '/').IndexOf("Phase165Validation.cs", StringComparison.OrdinalIgnoreCase) >= 0);
             Assert.DoesNotContain(runtimeCompiles, c =>
                 c.Include.Replace('\\', '/').IndexOf("Phase164_58Validation.cs", StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        /// <summary>
+        /// Verifies RED/GREEN mutation detection for FoxgloveCameraPublisherEditor partial files:
+        /// restoring a Browse button in Paths.cs, deleting a required partial file, or adding an
+        /// unlisted conditional-compiled partial file must fail closed.
+        /// </summary>
+        [Fact]
+        public void R5CameraEditorPartialMutationsAreCaught()
+        {
+            var tempRepo = Path.Combine(Path.GetTempPath(), "r5ltc_cam_mut_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var pubDir = Path.Combine(tempRepo, "Packages", "dev.unity2foxglove.sdk", "Editor", "Publishers");
+                Directory.CreateDirectory(pubDir);
+
+                const string cleanMain = "#if UNITY_EDITOR\nnamespace Unity.FoxgloveSDK.Editor { public partial class FoxgloveCameraPublisherEditor { } }\n#endif\n";
+                const string cleanPaths = "#if UNITY_EDITOR\nnamespace Unity.FoxgloveSDK.Editor { public partial class FoxgloveCameraPublisherEditor { void DrawPath() { UnityEngine.GUILayout.Button(\"...\"); } } }\n#endif\n";
+                const string cleanSections = "#if UNITY_EDITOR\nnamespace Unity.FoxgloveSDK.Editor { public partial class FoxgloveCameraPublisherEditor { } }\n#endif\n";
+                const string cleanWindows = "#if UNITY_EDITOR\nnamespace Unity.FoxgloveSDK.Editor { public partial class FoxgloveCameraPublisherEditor { } }\n#endif\n";
+
+                File.WriteAllText(Path.Combine(pubDir, "FoxgloveCameraPublisherEditor.cs"), cleanMain);
+                var pathsFile = Path.Combine(pubDir, "FoxgloveCameraPublisherEditor.Paths.cs");
+                File.WriteAllText(pathsFile, cleanPaths);
+                File.WriteAllText(Path.Combine(pubDir, "FoxgloveCameraPublisherEditor.Sections.cs"), cleanSections);
+                var windowsFile = Path.Combine(pubDir, "FoxgloveCameraPublisherEditor.Windows.cs");
+                File.WriteAllText(windowsFile, cleanWindows);
+
+                R5LtcAssertCameraEditorContracts(R5LtcParseCameraEditorSources(tempRepo));
+
+                File.WriteAllText(pathsFile, "#if UNITY_EDITOR\nnamespace Unity.FoxgloveSDK.Editor { public partial class FoxgloveCameraPublisherEditor { void DrawPath() { GUILayout.Button(\"Browse\"); } } }\n#endif\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5LtcAssertCameraEditorContracts(R5LtcParseCameraEditorSources(tempRepo)));
+
+                File.WriteAllText(pathsFile, "#if UNITY_EDITOR\nnamespace Unity.FoxgloveSDK.Editor { public partial class FoxgloveCameraPublisherEditor { void DrawPath() { global::UnityEngine.GUILayout.Button(\"Browse\"); } } }\n#endif\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5LtcAssertCameraEditorContracts(R5LtcParseCameraEditorSources(tempRepo)));
+
+                File.WriteAllText(pathsFile, cleanPaths);
+                File.Delete(windowsFile);
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R5LtcParseCameraEditorSources(tempRepo));
+                File.WriteAllText(windowsFile, cleanWindows);
+
+                var unlistedFile = Path.Combine(pubDir, "FoxgloveCameraPublisherEditorExtra.cs");
+                File.WriteAllText(unlistedFile, "#if UNITY_EDITOR\nnamespace Unity.FoxgloveSDK.Editor { public partial class FoxgloveCameraPublisherEditor { } }\n#endif\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R5LtcParseCameraEditorSources(tempRepo));
+                File.Delete(unlistedFile);
+
+                R5LtcAssertCameraEditorContracts(R5LtcParseCameraEditorSources(tempRepo));
+            }
+            finally
+            {
+                if (Directory.Exists(tempRepo))
+                    Directory.Delete(tempRepo, recursive: true);
+            }
+        }
+
+        private static readonly string[] R5LtcExpectedCameraEditorFiles =
+        {
+            "FoxgloveCameraPublisherEditor.cs",
+            "FoxgloveCameraPublisherEditor.Paths.cs",
+            "FoxgloveCameraPublisherEditor.Sections.cs",
+            "FoxgloveCameraPublisherEditor.Windows.cs",
+        };
+
+        private static IReadOnlyList<CompilationUnitSyntax> R5LtcParseCameraEditorSources(string repoRoot)
+        {
+            var pubDir = Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Editor", "Publishers");
+            Assert.True(Directory.Exists(pubDir), "Missing Camera Publisher editor directory: " + pubDir);
+
+            var expectedRelSet = new HashSet<string>(
+                R5LtcExpectedCameraEditorFiles.Select(name => CoreRoot + "/Editor/Publishers/" + name),
+                StringComparer.OrdinalIgnoreCase);
+            var roots = new List<CompilationUnitSyntax>();
+            foreach (var fileName in R5LtcExpectedCameraEditorFiles)
+            {
+                var fullPath = Path.Combine(pubDir, fileName);
+                Assert.True(File.Exists(fullPath), "Missing expected Camera Editor partial file: " + fileName);
+                var rel = CoreRoot + "/Editor/Publishers/" + fileName;
+                roots.AddRange(RoslynNegativeContractAssert.ParseFileWithDecomposedAcrossProfiles(repoRoot, rel));
+            }
+
+            foreach (var otherFull in Directory.GetFiles(pubDir, "*.cs", SearchOption.AllDirectories)
+                         .OrderBy(p => p, StringComparer.Ordinal))
+            {
+                var rel = Path.GetRelativePath(repoRoot, otherFull).Replace('\\', '/');
+                if (expectedRelSet.Contains(rel))
+                    continue;
+                var otherRoots = RoslynNegativeContractAssert.ParseFileWithDecomposedAcrossProfiles(repoRoot, rel);
+                foreach (var otherRoot in otherRoots)
+                {
+                    Assert.DoesNotContain(
+                        otherRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(),
+                        c => string.Equals(c.Identifier.ValueText, "FoxgloveCameraPublisherEditor", StringComparison.Ordinal));
+                }
+            }
+
+            return roots;
+        }
+
+        private static void R5LtcAssertCameraEditorContracts(IEnumerable<CompilationUnitSyntax> camEditorRoots)
+        {
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                camEditorRoots,
+                "PropertyField",
+                inv => inv.ArgumentList.Arguments.Count > 0
+                       && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "outputMode", StringComparison.Ordinal));
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                camEditorRoots,
+                "Button",
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                       && R5LtcIsTypeReceiverNamed(ma.Expression, "GUILayout")
+                       && inv.ArgumentList.Arguments.Count > 0
+                       && inv.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
+                       && lit.IsKind(SyntaxKind.StringLiteralExpression)
+                       && string.Equals(lit.Token.ValueText, "Browse", StringComparison.Ordinal));
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                camEditorRoots,
+                "RevealInFinder",
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                       && R5LtcIsTypeReceiverNamed(ma.Expression, "EditorUtility")
+                       && inv.ArgumentList.Arguments.Count == 1
+                       && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "dir", StringComparison.Ordinal));
+            R5LtcAssertNoTokenOrLiteral(camEditorRoots, "Bridge Topic Override", StringComparison.Ordinal);
+        }
+
+        private static bool R5LtcIsTypeReceiverNamed(ExpressionSyntax expr, string typeSimpleName)
+        {
+            var terminal = expr switch
+            {
+                IdentifierNameSyntax id => id.Identifier.ValueText,
+                MemberAccessExpressionSyntax ma => ma.Name.Identifier.ValueText,
+                QualifiedNameSyntax q => q.Right.Identifier.ValueText,
+                AliasQualifiedNameSyntax a => a.Name.Identifier.ValueText,
+                _ => null,
+            };
+            return string.Equals(terminal, typeSimpleName, StringComparison.Ordinal);
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> R5LtcParseWithPartials(string primaryRelativePath)

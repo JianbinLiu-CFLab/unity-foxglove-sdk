@@ -8,10 +8,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Newtonsoft.Json;
+using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
@@ -39,10 +42,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var profilerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/Core/Abstractions/IFoxgloveProfiler.cs");
-            RoslynNegativeContractAssert.AssertNoUsingDirective(profilerRoots, "UnityEngine");
-            RoslynNegativeContractAssert.AssertNoUsingDirective(profilerRoots, "Unity.Profiling");
-            R5PfeAssertNoTokenOrLiteral(profilerRoots, "UnityEngine", StringComparison.Ordinal);
-            R5PfeAssertNoTokenOrLiteral(profilerRoots, "Unity.Profiling", StringComparison.Ordinal);
+            R5PfeAssertUnityNeutralProfilerContracts(profilerRoots);
 
             var nullProfilerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/Core/Profiling/NullProfiler.cs");
@@ -108,26 +108,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 CoreRoot + "/Tests/Runtime/Fixtures/FoxRunGenerationModelFixture_FoxRun.golden.cs");
             R5PfeAssertNoTokenOrLiteral(goldenRoots, "topic=/debug/value\nencoding=json\nschema=", StringComparison.Ordinal);
 
-            var emitterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+            var emitterRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 CoreRoot + "/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs");
-            R5PfeAssertNoTokenOrLiteral(emitterRoots, "JsonConvert.SerializeObject", StringComparison.Ordinal);
-            R5PfeAssertNoTokenOrLiteral(
-                emitterRoots,
-                "router.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract(",
-                StringComparison.Ordinal);
-            foreach (var root in emitterRoots)
-            {
-                Assert.DoesNotContain(
-                    root.DescendantNodes().OfType<IfStatementSyntax>(),
-                    ifs => ifs.Condition is PrefixUnaryExpressionSyntax unary
-                           && unary.IsKind(SyntaxKind.LogicalNotExpression)
-                           && unary.Operand is InvocationExpressionSyntax inv
-                           && string.Equals(inv.Expression.ToString(), "IsAggregateTopic", StringComparison.Ordinal)
-                           && (ifs.Statement is ContinueStatementSyntax
-                               || (ifs.Statement is BlockSyntax blk
-                                   && blk.Statements.Count == 1
-                                   && blk.Statements[0] is ContinueStatementSyntax)));
-            }
+            R5PfeAssertPublishDispatchEmitterContracts(emitterRoots);
 
             var jsonSchemaRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/Components/FoxRun/FoxRunJsonSchemaBuilder.cs");
@@ -158,30 +141,111 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var bindingRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 R2fuRoot + "/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs");
-            foreach (var root in bindingRoots)
-            {
-                Assert.DoesNotContain(
-                    root.DescendantNodes().OfType<ParameterSyntax>(),
-                    p => string.Equals(p.Identifier.ValueText, "payload", StringComparison.Ordinal)
-                         && string.Equals(p.Type?.ToString(), "byte[]", StringComparison.Ordinal));
-            }
-            var publishPayloads = bindingRoots
-                .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "PublishPayload"))
-                .ToArray();
-            Assert.NotEmpty(publishPayloads);
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                publishPayloads,
-                "Register",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "_backend", StringComparison.Ordinal));
+            R5PfeAssertCustomPublisherBindingContracts(bindingRoots);
 
             var inboundJsonRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/Components/FoxRun/FoxRunInboundJson.cs");
-            RoslynNegativeContractAssert.AssertNoMemberAccess(
-                inboundJsonRoots,
-                "Auto",
-                node => node is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "TypeNameHandling", StringComparison.Ordinal));
+            R5PfeAssertInboundJsonTypeHandlingContracts(inboundJsonRoots);
+            var settingsField = typeof(FoxRunInboundJson).GetField(
+                "GeneratedObjectSettings",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(settingsField);
+            var generatedSettings = Assert.IsType<JsonSerializerSettings>(settingsField.GetValue(null));
+            Assert.Equal(TypeNameHandling.None, generatedSettings.TypeNameHandling);
+        }
+
+        /// <summary>
+        /// Verifies RED/GREEN mutation detection for PublishDispatchEmitter Decomposed shards,
+        /// qualified Unity.Profiling/UnityEngine references, qualified TypeNameHandling.Auto,
+        /// and R2FU PublishPayload _backend.Register regression guards.
+        /// </summary>
+        [Fact]
+        public void R5DecomposedEmitterQualifiedNamespaceTypeHandlingAndBindingMutationsAreCaught()
+        {
+            var tempRepo = Path.Combine(Path.GetTempPath(), "r5pfe_mut_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                const string primaryRel = CoreRoot + "/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs";
+                var primaryFull = Path.Combine(tempRepo, primaryRel.Replace('/', Path.DirectorySeparatorChar));
+                var decDir = Path.Combine(Path.GetDirectoryName(primaryFull), "Decomposed", "PublishDispatchEmitter");
+                Directory.CreateDirectory(decDir);
+
+                File.WriteAllText(
+                    primaryFull,
+                    "/// <remarks>Phase192 source sections: PublishDispatchEmitter.Dispatch.cs, PublishDispatchEmitter.Json.cs, PublishDispatchEmitter.JsonValues.cs</remarks>\n"
+                    + "internal static partial class PublishDispatchEmitter { }\n");
+                var dispatchPath = Path.Combine(decDir, "PublishDispatchEmitter.Dispatch.cs");
+                const string cleanDispatch =
+                    "internal static partial class PublishDispatchEmitter {\n"
+                    + "    static string Emit() => \"router.PublishCompatible(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract(0));\";\n"
+                    + "}\n";
+                File.WriteAllText(dispatchPath, cleanDispatch);
+                File.WriteAllText(Path.Combine(decDir, "PublishDispatchEmitter.Json.cs"), "internal static partial class PublishDispatchEmitter { }\n");
+                File.WriteAllText(Path.Combine(decDir, "PublishDispatchEmitter.JsonValues.cs"), "internal static partial class PublishDispatchEmitter { }\n");
+
+                R5PfeAssertPublishDispatchEmitterContracts(
+                    RoslynNegativeContractAssert.ParseFileWithDecomposedAcrossProfiles(tempRepo, primaryRel));
+
+                File.WriteAllText(
+                    dispatchPath,
+                    "internal static partial class PublishDispatchEmitter {\n"
+                    + "    static string Emit() => \"router.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract(0));\";\n"
+                    + "}\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5PfeAssertPublishDispatchEmitterContracts(
+                        RoslynNegativeContractAssert.ParseFileWithDecomposedAcrossProfiles(tempRepo, primaryRel)));
+
+                File.WriteAllText(dispatchPath, cleanDispatch);
+                R5PfeAssertPublishDispatchEmitterContracts(
+                    RoslynNegativeContractAssert.ParseFileWithDecomposedAcrossProfiles(tempRepo, primaryRel));
+            }
+            finally
+            {
+                if (Directory.Exists(tempRepo))
+                    Directory.Delete(tempRepo, recursive: true);
+            }
+
+            foreach (var badProfiler in new[]
+            {
+                "public interface IFoxgloveProfiler { Unity.Profiling.ProfilerMarker Marker { get; } }",
+                "public interface IFoxgloveProfiler { global::Unity.Profiling.ProfilerMarker Marker { get; } }",
+                "using M = Unity.Profiling.ProfilerMarker;\npublic interface IFoxgloveProfiler { }",
+                "public interface IFoxgloveProfiler { void Log() { global::UnityEngine.Debug.Log(\"x\"); } }",
+            })
+            {
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5PfeAssertUnityNeutralProfilerContracts(
+                        RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badProfiler)));
+            }
+            R5PfeAssertUnityNeutralProfilerContracts(
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles("public interface IFoxgloveProfiler { System.IDisposable Sample(string name); }"));
+
+            foreach (var badInboundJson in new[]
+            {
+                "class C { object x = TypeNameHandling.Auto; }",
+                "class C { object x = Newtonsoft.Json.TypeNameHandling.Auto; }",
+                "class C { object x = global::Newtonsoft.Json.TypeNameHandling.Auto; }",
+            })
+            {
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5PfeAssertInboundJsonTypeHandlingContracts(
+                        RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badInboundJson)));
+            }
+            R5PfeAssertInboundJsonTypeHandlingContracts(
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles("class C { object x = Newtonsoft.Json.TypeNameHandling.None; }"));
+
+            foreach (var badBinding in new[]
+            {
+                "class B { private bool PublishPayload(int x) { _backend.Register(x); return true; } }",
+                "class B { private bool PublishPayload(int x) { this._backend.Register(x); return true; } }",
+            })
+            {
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5PfeAssertCustomPublisherBindingContracts(
+                        RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badBinding)));
+            }
+            R5PfeAssertCustomPublisherBindingContracts(
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles("class B { private bool PublishPayload(int x) { return _token.Publish(x); } }"));
         }
 
         /// <summary>
@@ -414,6 +478,120 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
                        && ma.Expression is InvocationExpressionSyntax inner
                        && string.Equals(inner.Expression.ToString(), "AllFlags", StringComparison.Ordinal));
+        }
+
+        private static void R5PfeAssertUnityNeutralProfilerContracts(IEnumerable<CompilationUnitSyntax> profilerRoots)
+        {
+            RoslynNegativeContractAssert.AssertNoUsingDirective(profilerRoots, "UnityEngine");
+            RoslynNegativeContractAssert.AssertNoUsingDirective(profilerRoots, "Unity.Profiling");
+            R5PfeAssertNoTokenOrLiteral(profilerRoots, "UnityEngine", StringComparison.Ordinal);
+            R5PfeAssertNoTokenOrLiteral(profilerRoots, "Unity.Profiling", StringComparison.Ordinal);
+            R5PfeAssertNoNamespaceReference(profilerRoots, "UnityEngine");
+            R5PfeAssertNoNamespaceReference(profilerRoots, "Unity.Profiling");
+        }
+
+        private static void R5PfeAssertPublishDispatchEmitterContracts(IEnumerable<CompilationUnitSyntax> emitterRoots)
+        {
+            R5PfeAssertNoTokenOrLiteral(emitterRoots, "JsonConvert.SerializeObject", StringComparison.Ordinal);
+            R5PfeAssertNoTokenOrLiteral(
+                emitterRoots,
+                "router.Publish(((IFoxgloveTopicContractSource)this).FoxgloveLog_GetContract(",
+                StringComparison.Ordinal);
+            foreach (var root in emitterRoots)
+            {
+                Assert.DoesNotContain(
+                    root.DescendantNodes().OfType<IfStatementSyntax>(),
+                    ifs => ifs.Condition is PrefixUnaryExpressionSyntax unary
+                           && unary.IsKind(SyntaxKind.LogicalNotExpression)
+                           && unary.Operand is InvocationExpressionSyntax inv
+                           && string.Equals(inv.Expression.ToString(), "IsAggregateTopic", StringComparison.Ordinal)
+                           && (ifs.Statement is ContinueStatementSyntax
+                               || (ifs.Statement is BlockSyntax blk
+                                   && blk.Statements.Count == 1
+                                   && blk.Statements[0] is ContinueStatementSyntax)));
+            }
+        }
+
+        private static void R5PfeAssertCustomPublisherBindingContracts(IEnumerable<CompilationUnitSyntax> bindingRoots)
+        {
+            foreach (var root in bindingRoots)
+            {
+                Assert.DoesNotContain(
+                    root.DescendantNodes().OfType<ParameterSyntax>(),
+                    p => string.Equals(p.Identifier.ValueText, "payload", StringComparison.Ordinal)
+                         && string.Equals(p.Type?.ToString(), "byte[]", StringComparison.Ordinal));
+            }
+            var publishPayloads = bindingRoots
+                .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "PublishPayload"))
+                .ToArray();
+            Assert.NotEmpty(publishPayloads);
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                publishPayloads,
+                "Register",
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                       && (string.Equals(ma.Expression.ToString(), "_backend", StringComparison.Ordinal)
+                           || string.Equals(ma.Expression.ToString(), "this._backend", StringComparison.Ordinal)));
+        }
+
+        private static void R5PfeAssertInboundJsonTypeHandlingContracts(IEnumerable<CompilationUnitSyntax> inboundJsonRoots)
+        {
+            RoslynNegativeContractAssert.AssertNoMemberAccess(
+                inboundJsonRoots,
+                "Auto",
+                node => node is MemberAccessExpressionSyntax ma
+                        && R5PfeIsTypeReceiverNamed(ma.Expression, "TypeNameHandling"));
+        }
+
+        private static bool R5PfeIsTypeReceiverNamed(ExpressionSyntax expr, string typeSimpleName)
+        {
+            var terminal = expr switch
+            {
+                IdentifierNameSyntax id => id.Identifier.ValueText,
+                MemberAccessExpressionSyntax ma => ma.Name.Identifier.ValueText,
+                QualifiedNameSyntax q => q.Right.Identifier.ValueText,
+                AliasQualifiedNameSyntax a => a.Name.Identifier.ValueText,
+                _ => null,
+            };
+            return string.Equals(terminal, typeSimpleName, StringComparison.Ordinal);
+        }
+
+        private static void R5PfeAssertNoNamespaceReference(IEnumerable<CompilationUnitSyntax> roots, string forbiddenNamespace)
+        {
+            string Normalize(SyntaxNode node)
+            {
+                var text = string.Concat(node.DescendantTokens().Select(t => t.Text));
+                if (text.StartsWith("global::", StringComparison.Ordinal))
+                    text = text.Substring("global::".Length);
+                return text;
+            }
+
+            bool MatchesNamespace(string normalized)
+                => string.Equals(normalized, forbiddenNamespace, StringComparison.Ordinal)
+                   || normalized.StartsWith(forbiddenNamespace + ".", StringComparison.Ordinal);
+
+            foreach (var root in roots)
+            {
+                foreach (var u in root.DescendantNodes().OfType<UsingDirectiveSyntax>())
+                {
+                    if (u.Name != null && MatchesNamespace(Normalize(u.Name)))
+                        Assert.Fail("Forbidden using namespace reference '" + forbiddenNamespace + "': " + u.ToString());
+                }
+                foreach (var qn in root.DescendantNodes().OfType<QualifiedNameSyntax>())
+                {
+                    if (MatchesNamespace(Normalize(qn)))
+                        Assert.Fail("Forbidden qualified namespace reference '" + forbiddenNamespace + "': " + qn.ToString());
+                }
+                foreach (var aq in root.DescendantNodes().OfType<AliasQualifiedNameSyntax>())
+                {
+                    if (MatchesNamespace(Normalize(aq)))
+                        Assert.Fail("Forbidden alias-qualified namespace reference '" + forbiddenNamespace + "': " + aq.ToString());
+                }
+                foreach (var ma in root.DescendantNodes().OfType<MemberAccessExpressionSyntax>())
+                {
+                    if (MatchesNamespace(Normalize(ma)))
+                        Assert.Fail("Forbidden member-access namespace reference '" + forbiddenNamespace + "': " + ma.ToString());
+                }
+            }
         }
 
         private static void R5PfeAssertNoHardcodedTestAssemblyTypeGetType(IEnumerable<CompilationUnitSyntax> roots)
