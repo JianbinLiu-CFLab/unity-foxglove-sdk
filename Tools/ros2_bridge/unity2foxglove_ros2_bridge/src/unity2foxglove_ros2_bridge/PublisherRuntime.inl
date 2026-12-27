@@ -377,6 +377,7 @@ public:
       registry_lifetime = origin_registry_;
     // Keep origin authority alive until the publisher can no longer emit.
     publisher_.reset();
+    origin_registry_->retire_local(gid_);
     notify(
       BridgePublisherLifecycleStage::retired,
       publisher_lifetime,
@@ -426,11 +427,14 @@ public:
     u2r2::ProtocolLimits::defaults().max_contracts(),
     BridgeAdmissionDiagnosticSink admission_diagnostic_sink = {},
     BridgePublisherLifecycleObserver publisher_lifecycle_observer = {},
-    std::vector<std::string> allowed_topics = {})
+    std::vector<std::string> allowed_topics = {},
+    std::shared_ptr<bridge_runtime::BridgeOriginRegistry> shared_origin_registry = {})
   : node_(std::move(node)),
     payload_format_(payload_format),
     origin_registry_(
-      std::make_shared<bridge_runtime::BridgeOriginRegistry>(
+      shared_origin_registry
+      ? std::move(shared_origin_registry)
+      : std::make_shared<bridge_runtime::BridgeOriginRegistry>(
         maximum_publishers)),
     admission_diagnostic_sink_(std::move(admission_diagnostic_sink)),
     maximum_publishers_(maximum_publishers),

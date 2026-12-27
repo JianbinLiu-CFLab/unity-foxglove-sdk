@@ -19,6 +19,7 @@ BridgeOriginRegistry::BridgeOriginRegistry(uint64_t maximum_publishers)
             "Bridge origin publisher capacity must be positive");
   }
   local_publishers_.reserve(static_cast<size_t>(maximum_publishers_));
+  retired_publishers_.reserve(static_cast<size_t>(maximum_publishers_));
 }
 
 bool BridgeOriginRegistry::TryRead(
@@ -60,6 +61,31 @@ void BridgeOriginRegistry::register_local(
   local_publishers_.push_back(bytes);
 }
 
+void BridgeOriginRegistry::retire_local(
+  const rmw_gid_t & publisher_gid) noexcept
+{
+  GidBytes bytes{};
+  if (!TryRead(publisher_gid, bytes)) {
+    return;
+  }
+  std::lock_guard<std::mutex> lock(mutex_);
+  const auto publisher = std::find(
+    local_publishers_.begin(),
+    local_publishers_.end(),
+    bytes);
+  if (publisher == local_publishers_.end()) {
+    return;
+  }
+  local_publishers_.erase(publisher);
+  if (
+    static_cast<uint64_t>(retired_publishers_.size()) >=
+    maximum_publishers_)
+  {
+    retired_publishers_.erase(retired_publishers_.begin());
+  }
+  retired_publishers_.push_back(bytes);
+}
+
 BridgeSampleOrigin BridgeOriginRegistry::classify(
   const rmw_gid_t & publisher_gid) const
 {
@@ -73,7 +99,14 @@ BridgeSampleOrigin BridgeOriginRegistry::classify(
       local_publishers_.end(),
       bytes));
   if (matches == 0U) {
-    return BridgeSampleOrigin::external;
+    const auto retired = std::find(
+      retired_publishers_.begin(),
+      retired_publishers_.end(),
+      bytes);
+    return
+      retired == retired_publishers_.end()
+      ? BridgeSampleOrigin::external
+      : BridgeSampleOrigin::local;
   }
   return
     matches == 1U

@@ -32,6 +32,12 @@ public:
   BridgeOriginRegistry & operator=(const BridgeOriginRegistry &) = delete;
 
   void register_local(const rmw_gid_t & publisher_gid);
+
+  /**
+   * Makes room for another publisher. The last samples of this one can still
+   * wait in a subscription, so the newest retired publishers stay local.
+   */
+  void retire_local(const rmw_gid_t & publisher_gid) noexcept;
   BridgeSampleOrigin classify(const rmw_gid_t & publisher_gid) const;
   uint64_t size() const;
 
@@ -45,5 +51,6 @@ private:
   const uint64_t maximum_publishers_;
   mutable std::mutex mutex_;
   std::vector<GidBytes> local_publishers_;
+  std::vector<GidBytes> retired_publishers_;
 };
 }  // namespace unity2foxglove::ros2_bridge::runtime

@@ -588,15 +588,34 @@ struct PublishSession
   explicit PublishSession(
     PayloadFormat payload_format,
     std::shared_ptr<Authority> shared_authority =
-    std::make_shared<Authority>(u2r2::ProtocolLimits::defaults()))
+    std::make_shared<Authority>(u2r2::ProtocolLimits::defaults()),
+    BridgeGenerationFactory ros_generation_factory = {})
   : format(payload_format),
-    authority(std::move(shared_authority))
+    authority(std::move(shared_authority)),
+    generation_factory(std::move(ros_generation_factory))
   {
+    if (!generation_factory) {
+      generation_factory = [this]() {return make_recording_bridge();};
+    }
     configure_client_timeouts(client.get());
     configure_client_timeouts(server.get());
     // Reserved here, so that the copy test does not count this block.
     published.reserve(kLargePayloadBytes);
     thread = std::thread([this]() {serve();});
+  }
+
+  std::unique_ptr<BridgeNode> make_recording_bridge()
+  {
+    return std::make_unique<BridgeNode>(
+      format,
+      [this](const std::string &, const std::string &, const rclcpp::QoS &) {
+        return [this](const rclcpp::SerializedMessage & message) {
+                 const auto & bytes = message.get_rcl_serialized_message();
+                 published.assign(
+                   bytes.buffer, bytes.buffer + bytes.buffer_length);
+                 ++publish_count;
+               };
+      });
   }
 
   void serve()
@@ -605,18 +624,7 @@ struct PublishSession
       process_owned_client(
         server.get(),
         *authority,
-        [this]() {
-          return std::make_unique<BridgeNode>(
-            format,
-            [this](const std::string &, const std::string &, const rclcpp::QoS &) {
-              return [this](const rclcpp::SerializedMessage & message) {
-                       const auto & bytes = message.get_rcl_serialized_message();
-                       published.assign(
-                         bytes.buffer, bytes.buffer + bytes.buffer_length);
-                       ++publish_count;
-                     };
-            });
-        },
+        generation_factory,
         rclcpp::get_logger("publish_session_test"),
         []() {return true;});
     } catch (const u2r2::ProtocolError & error) {
@@ -683,6 +691,14 @@ struct PublishSession
     header["logTimeNs"] = 1;
   }
 
+  void publish_next(const std::vector<uint8_t> & payload)
+  {
+    ASSERT_EQ("ok", request(header, payload).status);
+    for (const auto * field : {"requestId", "messageId", "sequence"}) {
+      header[field] = header[field].get<uint64_t>() + 1U;
+    }
+  }
+
   // Returns the error that ended the session.
   std::string finish()
   {
@@ -696,6 +712,7 @@ struct PublishSession
   ScopedFd client{sockets[0]};
   ScopedFd server{sockets[1]};
   std::shared_ptr<Authority> authority;
+  BridgeGenerationFactory generation_factory;
   nlohmann::json header;
   std::atomic<int> publish_count{0};
   // The session thread writes these two, so read them only after finish().

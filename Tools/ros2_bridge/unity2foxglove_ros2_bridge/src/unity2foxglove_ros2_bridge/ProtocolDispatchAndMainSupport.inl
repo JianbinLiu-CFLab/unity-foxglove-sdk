@@ -466,6 +466,36 @@ void verify_session_auth_token(
   }
 }
 
+/// Creates the BridgeNode of each session. The sessions share the origin registry,
+/// so none of them returns what another one published to Unity.
+BridgeGenerationFactory make_generation_factory(
+  bridge_runtime::ProcessRosOwner & ros_owner,
+  const u2r2::ProtocolLimits & limits,
+  PayloadFormat payload_format,
+  std::vector<std::string> allowed_topics,
+  BridgeAdmissionDiagnosticSink admission_diagnostic_sink = {})
+{
+  // One data session, and one clock session with a single publisher.
+  auto origin_registry = std::make_shared<bridge_runtime::BridgeOriginRegistry>(
+    limits.max_contracts() + 1U);
+  return
+    [&ros_owner,
+    payload_format,
+    maximum_publishers = limits.max_contracts(),
+    allowed_topics = std::move(allowed_topics),
+    admission_diagnostic_sink = std::move(admission_diagnostic_sink),
+    origin_registry = std::move(origin_registry)]() {
+      return std::make_unique<BridgeNode>(
+        ros_owner.require_node(),
+        payload_format,
+        maximum_publishers,
+        admission_diagnostic_sink,
+        BridgePublisherLifecycleObserver {},
+        allowed_topics,
+        origin_registry);
+    };
+}
+
 void process_owned_client(
   SocketHandle client_fd,
   bridge_runtime::ProcessConnectionAuthority & authority,
