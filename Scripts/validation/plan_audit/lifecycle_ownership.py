@@ -162,14 +162,13 @@ def _bound_lifecycle_refs(
 
 
 def _owner_base_paths(owner: str, base_revision: str) -> set[str] | None:
-    """Return canonical owner source paths tracked by the audit base."""
+    """Return owner paths of the audit base and the new path of each renamed owner file; Git pairs one removed with one added file."""
     try:
-        return set(
-            _git_output(["git", "ls-tree", "-r", "--name-only", base_revision, "--", OWNER_PATH_PREFIXES[owner]])
-            .splitlines()
-        )
+        tracked = _git_output(["git", "ls-tree", "-r", "--name-only", base_revision, "--", OWNER_PATH_PREFIXES[owner]]).splitlines()
+        renames = _git_output(["git", "diff", "--name-status", "--find-renames=30%", "--diff-filter=R", base_revision, "--", OWNER_PATH_PREFIXES[owner]]).splitlines()
     except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
         return None
+    return {*tracked, *(new for _, old, new in (line.split("\t") for line in renames) if fnmatch.fnmatch(Path(old).name, OWNER_PATTERNS[owner]))}
 
 
 def _writer_refs(
