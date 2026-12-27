@@ -56,46 +56,22 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VirtualImuInspectorSurface()
         {
-            var editor = Read("Packages/dev.unity2foxglove.sdk/Editor/Sensors/VirtualImuEditor.cs");
-
-            Check(!editor.Contains("EditorGUI.LabelField(labelRect", StringComparison.Ordinal)
-                  && !editor.Contains("EditorGUILayout.PrefixLabel", StringComparison.Ordinal),
-                "architecture guard: 138S-2M3: VirtualImu covariance matrix uses fixed row rects to keep columns aligned");
-            Check(!editor.Contains("Publish On Start", StringComparison.Ordinal)
-                  && !editor.Contains("Enable Noise", StringComparison.Ordinal)
-                  && !editor.Contains("Noise (future)", StringComparison.Ordinal),
-                "architecture guard: 138S-2N: VirtualImu Inspector hides legacy publish-start and unimplemented noise controls");
+            // 138S-2M3 and 138S-2N migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold.
         }
 
         private static void UpdatePublishesNativeFrameFromDequeuedSample()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update()");
-            Check(!update.Contains("_queue.Dequeue()", StringComparison.Ordinal),
-                "architecture guard: 138S-3B: VirtualImu uses the queue's non-throwing drain contract");
-            Check(!update.Contains("_publishImuNative", StringComparison.Ordinal),
-                "architecture guard: 138S-3C2: VirtualImu native frame emission is subscriber-driven, not gated by a second Inspector toggle");
-            Check(!update.Contains("return; //", StringComparison.Ordinal),
-                "architecture guard: 138S-3E: VirtualImu update path contains no accidental early native-frame bypass");
+            // 138S-3B, 138S-3C2, and 138S-3E migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold.
         }
 
         private static void ImuMessageBuilderMapping()
         {
-            var builder = Read("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuMessageBuilder.cs");
-            Check(!builder.Contains("Orientation_covariance = ", StringComparison.Ordinal)
-                  && !builder.Contains("Angular_velocity_covariance = ", StringComparison.Ordinal)
-                  && !builder.Contains("Linear_acceleration_covariance = ", StringComparison.Ordinal),
-                "architecture guard: 138S-6F2: IMU ROS2 builder does not assign read-only generated covariance arrays");
+            // 138S-6F2 migrated to RuntimeSensorCameraAndReplayContractsTests.Phase138SAnd138TImuAndCameraDdsContractsHold.
         }
 
         private static void RegistryIncludesPhase138s()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("Ci(\"--phase138s\"", StringComparison.Ordinal),
-                "architecture guard: 138S-7A: phase 138s is registered in validation registry");
-            var phaseEntry = ExtractRegistryEntry(registry, "Ci(\"--phase138s\"");
-            Check(phaseEntry.Contains("includeInDefault: false", StringComparison.Ordinal),
-                "architecture guard: 138S-7B: phase 138s is available as explicit CI phase and not in default");
+            // 138S-7A and 138S-7B migrated to RuntimeSensorCameraAndReplayContractsTests.Phase139RemoteMcapSmokeAndRegistryContractsHold.
         }
 
         private static string Read(string relativePath)
@@ -107,15 +83,6 @@ namespace Unity.FoxgloveSDK.Tests
             if (string.IsNullOrEmpty(root))
                 throw new DirectoryNotFoundException("Could not find repository root for Phase138S validation.");
             return Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
-        }
-
-        private static string ExtractRegistryEntry(string registry, string startToken)
-        {
-            var start = registry.IndexOf(startToken, StringComparison.Ordinal);
-            if (start < 0)
-                return "";
-            var end = registry.IndexOf(");", start, StringComparison.Ordinal);
-            return end < start ? registry.Substring(start) : registry.Substring(start, end - start + 2);
         }
 
         private static void Check(bool condition, string label)
