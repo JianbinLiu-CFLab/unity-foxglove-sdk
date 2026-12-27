@@ -297,6 +297,12 @@ def _is_sdk_non_import_test_change(status: str, path: str) -> bool:
     """Return whether a change stays within the exempted SDK unit/runtime test subset."""
     if not path.startswith(_SDK_NON_IMPORT_TEST_PREFIXES):
         return False
+    name = Path(path).name
+    if status == "A":
+        return (
+            (name.endswith(".cs") and len(name) > len(".cs"))
+            or (name.endswith(".cs.meta") and len(name) > len(".cs.meta"))
+        )
     suffix = Path(path).suffix.lstrip(".")
     return f"{status}:{suffix}" in {"M:cs", "M:csproj", "D:cs", "D:meta"}
 

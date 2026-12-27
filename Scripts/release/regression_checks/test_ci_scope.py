@@ -494,7 +494,7 @@ class CiScopeTests(unittest.TestCase):
             self.assertFalse(decision_bridge.windows_ros2_native)
             self.assertFalse(decision_bridge.unity_required)
 
-            # 4. Exact-content rename emits D + A (--no-renames), so SDK test rename still triggers Unity.
+            # 4. Exact-content rename emits D + A (--no-renames); SDK .cs test rename skips Unity while Bridge test rename triggers it.
             subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
             head_rename = _commit_changes(
                 repo,
@@ -504,8 +504,18 @@ class CiScopeTests(unittest.TestCase):
                 },
             )
             decision_rename, entries = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_rename)
-            self.assertTrue(decision_rename.unity_required)
+            self.assertFalse(decision_rename.unity_required)
             self.assertTrue(all(not status.startswith("R") for status, _ in entries))
+
+            subprocess.run(["git", "switch", "--detach", "-q", base], cwd=repo, check=True)
+            head_folder_meta = _commit_changes(
+                repo,
+                {
+                    "Packages/dev.unity2foxglove.sdk/Tests/Unit/NewFolder.meta": "folder meta\n",
+                },
+            )
+            decision_folder_meta, _ = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_folder_meta)
+            self.assertTrue(decision_folder_meta.unity_required)
 
             # 5. Malformed JSON and valid JSON with invalid catalog structure must fail closed under -I -B.
             invalid_catalogs = (
