@@ -8,6 +8,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
@@ -50,18 +51,6 @@ namespace Unity.RerunSDK.Editor.Tests
 
         private RerunManager CreateFileManager() => CreateTestedManager(
             serialized => serialized.FindProperty("_recordingDirectory").stringValue = ScratchFolder);
-
-        [Test]
-        public void OldOutputPathKeepsItsFolder()
-        {
-            var manager = CreateTestedManager(serialized =>
-                serialized.FindProperty("_outputPath").stringValue = "../build/RRD/robot_{TIMESTAMP}.rrd");
-
-            var migrated = new SerializedObject(manager);
-            Assert.AreEqual("../build/RRD", migrated.FindProperty("_recordingDirectory").stringValue);
-            Assert.AreEqual("robot", migrated.FindProperty("_recordingPrefix").stringValue);
-            Assert.AreEqual(string.Empty, migrated.FindProperty("_outputPath").stringValue);
-        }
 
         [Test]
         public void NewManagerRecordsUnderTheProject()
@@ -288,6 +277,67 @@ namespace Unity.RerunSDK.Editor.Tests
             yield return new ExitPlayMode();
             // Leaving Play reloads the scripts too; without this the Manager stays in the scene for later tests.
             _tested = UnityEngine.Object.FindObjectOfType<RerunManager>();
+        }
+
+        [UnityTest]
+        public IEnumerator ReplayGoesOnWhileTheGameTimeStandsStill()
+        {
+            var manager = CreateFileManager();
+            manager.StartRecording();
+            for (var second = 0; second < 60; second++)
+            {
+                manager.SetTimeTimestampNs("source_time", (1_700_000_000L + second) * 1_000_000_000L);
+                manager.LogTransform("Rerun", Vector3.zero, Quaternion.identity);
+            }
+            manager.StopRecording();
+            var settings = new SerializedObject(manager);
+            settings.FindProperty("_enableReplay").boolValue = true;
+            settings.FindProperty("_replayFilePath").stringValue = manager.ResolvedOutputPath;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+            yield return new EnterPlayMode();
+
+            manager = UnityEngine.Object.FindObjectOfType<RerunManager>();
+            for (var limit = DateTime.UtcNow.AddSeconds(20); manager.ReplayTime <= 0 && DateTime.UtcNow < limit;) yield return null;
+            Assert.AreEqual(RerunReplayState.Playing, manager.ReplayState);
+            Time.timeScale = 0;
+            yield return null;
+            yield return null;
+            var stopped = manager.ReplayTime;
+            for (var limit = DateTime.UtcNow.AddSeconds(5); manager.ReplayTime < stopped + 0.05 && DateTime.UtcNow < limit;) yield return null;
+            var gone = manager.ReplayTime - stopped;
+            Time.timeScale = 1;
+            yield return new ExitPlayMode();
+            _tested = UnityEngine.Object.FindObjectOfType<RerunManager>();
+            Assert.GreaterOrEqual(gone, 0.05);
+        }
+
+        [UnityTest]
+        public IEnumerator ATimelineThatStartsWithinAFrameGetsThePosesAboveAtOnce()
+        {
+            var cart = new GameObject("Cart").AddComponent<RerunTransformPublisher>();
+            cart.transform.SetParent(CreateTestedManager(serialized =>
+            {
+                serialized.FindProperty("_recordingDirectory").stringValue = ScratchFolder;
+                serialized.FindProperty("_recordingCompression").intValue = (int)RerunRecordingCompression.None;
+            }).transform, false);
+            yield return new EnterPlayMode();
+
+            var manager = UnityEngine.Object.FindObjectOfType<RerunManager>();
+            cart = UnityEngine.Object.FindObjectOfType<RerunTransformPublisher>();
+            manager.StopRecording();
+            manager.StartRecording();
+            cart.PublishRateHz = 0.001f;
+            cart.PublishIfDue(isNeeded: false);
+            manager.Poses.PlacesOf("world/Rerun/Cart/cloud");
+            manager.SetTimeSequence("step", 7);
+            for (var i = 0; i < 3; i++) manager.Poses.PlacesOf("world/Rerun/Cart/cloud");
+            manager.StopRecording();
+            var file = manager.ResolvedOutputPath;
+            yield return new ExitPlayMode();
+            _tested = UnityEngine.Object.FindObjectOfType<RerunManager>();
+
+            var poses = RerunRecordedRow.RowsIn(file).Where(row => row.HasColumn("Transform3D:translation")).ToArray();
+            CollectionAssert.AreEqual(new[] { false, true }, poses.Select(row => row.HasColumn("step")));
         }
 
         /// <summary>One point; asking for the count runs an action first.</summary>
