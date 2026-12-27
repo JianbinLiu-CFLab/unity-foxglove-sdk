@@ -11,12 +11,13 @@ using UnityEngine;
 namespace Unity.RerunSDK.Unity.Publishers
 {
     /// <summary>
-    /// Provides Rerun Points3D Publisher support for Unity2Rerun.
+    /// Publishes a generated point cloud to test the 3D view. Use RerunPointCloudPublisher for real points.
     /// </summary>
     [AddComponentMenu("Rerun/Publishers/Rerun Points3D Publisher")]
     public class RerunPoints3DPublisher : RerunPublisherBase
     {
-        [SerializeField, Tooltip("Number of synthetic points to publish around this object.")]
+        [SerializeField, Tooltip("Number of synthetic points to publish around this object. "
+            + "Use Rerun Point Cloud Publisher for real points.")]
         private int _pointCount = 64;
 
         [SerializeField, Tooltip("Radius of the synthetic point cloud around this object.")]
@@ -37,11 +38,14 @@ namespace Unity.RerunSDK.Unity.Publishers
 
         protected override void PublishNowCore(RerunManager manager, string entityPath)
         {
-            BuildSyntheticCloud();
-            manager.LogPoints3D(entityPath, _positions, _colors, _radii);
+            foreach (var (to, place) in manager.Poses.PlacesOf(entityPath))
+            {
+                BuildSyntheticCloud(place);
+                manager.LogPoints3D(entityPath, _positions, _colors, _radii, isStatic: false, to);
+            }
         }
 
-        private void BuildSyntheticCloud()
+        private void BuildSyntheticCloud(Pose place)
         {
             var count = Mathf.Max(1, _pointCount);
             EnsureCapacity(count);
@@ -59,7 +63,7 @@ namespace Unity.RerunSDK.Unity.Publishers
                 var y = Mathf.Lerp(-0.5f, 0.5f, t) * _cloudRadius;
                 var ringRadius = Mathf.Sqrt(Mathf.Max(0f, 1f - (2f * t - 1f) * (2f * t - 1f))) * _cloudRadius;
                 var local = new Vector3(Mathf.Cos(angle) * ringRadius, y, Mathf.Sin(angle) * ringRadius);
-                _positions.Add(center + local);
+                _positions.Add(RerunPublishedPoses.PointIn(place, center + local));
                 _colors.Add(_color);
                 _radii.Add(Mathf.Max(0f, _pointRadius));
             }

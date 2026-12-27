@@ -52,13 +52,15 @@ def select_modes(selected: tuple[str, ...] | None) -> tuple[ValidationMode, ...]
 def _run_editmode_tests(
     unity: Path, project: Path, mode: str, environment: dict[str, str], timeout: int, output: Path,
 ) -> tuple[Path, dict[str, object]]:
-    """Run the temporary project's EditMode suite and return its results path and summary."""
+    """Run the temporary project's EditMode suite and return its results path and summary.
+
+    Camera images need a graphics device, and a skipped test fails the gate.
+    """
     tests = output / "editmode-results.xml"
     test_log = output / "editmode.log"
     test_command = [
         str(unity),
         "-batchmode",
-        "-nographics",
         "-runTests",
         "-testPlatform",
         "EditMode",
@@ -78,14 +80,14 @@ def _run_editmode_tests(
 def _build_and_capture_player(
     unity: Path, project: Path, mode: str, environment: dict[str, str], timeout: int, output: Path,
 ) -> dict[str, object]:
-    """Build the Windows IL2CPP Player and, for Rerun, verify the recording it writes."""
+    """Build the Windows IL2CPP Player and, for Rerun, verify the recording it writes and replays."""
     il2cpp_log = output / "il2cpp.log"
     il2cpp_output = output / "Player" / "RerunValidation.exe"
     environment["RERUN_IL2CPP_OUTPUT"] = str(il2cpp_output)
     capture_dir = None
     if mode == "rerun-only":
         capture_dir = Path(tempfile.mkdtemp(prefix=CAPTURE_PREFIX, dir=output))
-        environment["RERUN_CAPTURE_PATH"] = str(capture_dir / "player.rrd")
+        environment["RERUN_CAPTURE_FOLDER"] = str(capture_dir)
     il2cpp_code, _ = run_logged(
         unity_command(unity, project, il2cpp_log, "-executeMethod", "RerunIl2CppValidation.Build"),
         il2cpp_log,
@@ -99,15 +101,18 @@ def _build_and_capture_player(
         return result
     player_log = output / "player.log"
     player_code, log_text = run_logged(
-        [str(il2cpp_output), "-batchmode", "-nographics", "-logFile", str(player_log)],
+        [str(il2cpp_output), "-batchmode", "-logFile", str(player_log)],
         player_log, environment, min(timeout, 120),
     )
     files = list(capture_dir.glob("*.rrd"))
     if (player_code != 0 or "RERUN_PLAYER_CAPTURE_OK" not in log_text
             or len(files) != 1 or files[0].stat().st_size == 0):
         raise RuntimeError(f"Player recording failed, see {player_log}")
+    if "RERUN_PLAYER_REPLAY_OK" not in log_text:
+        raise RuntimeError(f"The Player did not replay its recording, see {player_log}")
     validation = verify_player_rrd(files[0])
     result["player_capture"] = "PASS"
+    result["player_replay"] = "PASS"
     result["player_rrd"] = str(files[0])
     result["player_rrd_validation"] = validation
     return result

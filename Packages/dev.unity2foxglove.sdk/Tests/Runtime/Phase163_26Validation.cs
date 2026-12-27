@@ -54,21 +54,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ZenohPlaySetupIsExplicitCommandLineOnly()
         {
-            var setup = ReadRepoText("Unity2Foxglove/Assets/Editor/Phase162LocalZenohPlaySetup.cs");
-
-            Check(!setup.Contains("\"_ros2NativeEnabled\"", StringComparison.Ordinal),
-                "163-26D-3: Phase162 Zenoh play setup avoids direct _ros2NativeEnabled field writes");
+            // 163-26D-3 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void Ros2ForUnitySettingsAvoidMachineLocalPaths()
         {
-            var settings = ReadRepoText("Unity2Foxglove/ProjectSettings/Unity2FoxgloveRos2ForUnitySettings.json");
-
-            Check(!settings.Contains("C:\\", StringComparison.OrdinalIgnoreCase)
-                  && !settings.Contains("D:\\", StringComparison.OrdinalIgnoreCase)
-                  && !settings.Contains("/Users/", StringComparison.Ordinal)
-                  && !settings.Contains("/home/", StringComparison.Ordinal),
-                "163-26E-1: committed R2FU project settings avoid machine-local paths");
+            // 163-26E-1 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void EditorProcessesHaveTimeoutCleanup()
@@ -77,27 +68,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PackageValidatorsAreWiredIntoCi()
         {
-            var packageWorkflow = ReadRepoText(".github/workflows/package-check.yml");
-            var dotnetWorkflow = ReadRepoText(".github/workflows/dotnet-tests.yml");
-            var runCi = ReadRepoText("Scripts/release/run_ci.py");
-
-            Check(packageWorkflow.Contains("Scripts/package/validate_unity_package.py", StringComparison.Ordinal)
-                  && packageWorkflow.Contains("Scripts/package/validate_local_entrypoints.py", StringComparison.Ordinal),
-                "163-26G-1: package workflow runs release package and local entrypoint validators");
-            Check(dotnetWorkflow.Contains("Scripts/package/validate_source_generator_dll.py", StringComparison.Ordinal),
-                "163-26G-2: dotnet workflow directly runs the source generator DLL freshness validator");
-            Check(runCi.Contains("Scripts/package/validate_unity_package.py", StringComparison.Ordinal)
-                  && runCi.Contains("Scripts/package/validate_local_entrypoints.py", StringComparison.Ordinal)
-                  && runCi.Contains("Scripts/package/validate_source_generator_dll.py", StringComparison.Ordinal),
-                "163-26G-3: local run_ci mirrors package and analyzer validator coverage");
+            // 163-26G-1..3 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void DiagnosticsInspectorUsesTypedStatsOnly()
         {
-            var diagnostics = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs");
-
-            Check(!diagnostics.Contains("string.Format", StringComparison.Ordinal),
-                "163-26H-1: manager diagnostics inspector avoids string-format log injection");
+            // 163-26H-1 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void Phase162ZenohSetupRestoresSessionState()
@@ -114,11 +90,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-26", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_26Validation.Validate", StringComparison.Ordinal),
-                "163-26L-2: validation registry exposes --phase163-26");
+            // 163-26L-2 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static bool CheckOrdered(string text, string first, string second)

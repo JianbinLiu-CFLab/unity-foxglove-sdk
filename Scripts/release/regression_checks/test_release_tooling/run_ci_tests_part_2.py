@@ -66,6 +66,7 @@ class _RunCiTestsPart2:
             "Scripts.validation.regression_checks.test_ci_safe_baseline",
             "Scripts.validation.regression_checks.test_plan_audit_lib",
             "Scripts.validation.regression_checks.test_lifecycle_ownership",
+            "Scripts.validation.regression_checks.test_lifecycle_owner_renames",
             "Scripts.validation.regression_checks.test_performance_evidence",
             "Scripts.validation.regression_checks.test_source_text_inventory",
             "Scripts.validation.regression_checks.test_source_text_inventory_gate",
@@ -84,6 +85,7 @@ class _RunCiTestsPart2:
             "Scripts.release.regression_checks.test_regression_inventory",
             "Scripts.release.regression_checks.test_unity_workspace_recovery",
             "Scripts.release.regression_checks.test_rerun_integration_validation",
+            "Scripts.release.regression_checks.test_bump_rerun_version",
             "Scripts.release.regression_checks.test_push_evidence",
             "Scripts.release.regression_checks.test_ci_scope",
             "Scripts.release.regression_checks.test_windows_ros2_native",
@@ -126,10 +128,7 @@ class _RunCiTestsPart2:
             ):
                 self.assertEqual(0, self.run_ci.main())
 
-        self.assertIn(
-            [sys.executable, "-m", "unittest", *expected],
-            calls,
-        )
+        self.assertIn([sys.executable, "-m", "unittest", *expected], calls)
 
     def test_required_test_context_aggregates_all_managed_lanes(self) -> None:
         """The protected test context must fail when any managed lane fails."""

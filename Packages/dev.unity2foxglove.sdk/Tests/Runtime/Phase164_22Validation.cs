@@ -22,36 +22,23 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTopicMetadataHasherIsReused()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs");
-            var hash = PhaseValidationSourceHelpers.SourceMethod(source, "public static string Sha256Hex(string value)");
-
-            Check(!hash.Contains("using var sha = SHA256.Create();", StringComparison.Ordinal),
-                "164-22A-2: topic fingerprinting avoids per-topic SHA256 allocation");
+            // 164-22A-2 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyCanonicalTypesFlowToEmitter()
         {
-            var metadata = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs");
-            var canonicalShape = PhaseValidationSourceHelpers.SourceMethod(metadata, "internal static string CanonicalTopicShape");
-
-            Check(!canonicalShape.Contains("NormalizeTypeName(field.TypeName)", StringComparison.Ordinal),
-                "164-22C-2: topic shape fingerprinting uses cached canonical type");
+            // 164-22C-2 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifySourceFileWriteSkipsLengthMismatches()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
-            var write = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool WriteSourceFileIfChanged");
-
-            Check(!write.Contains("File.ReadAllBytes(path).SequenceEqual(bytes)", StringComparison.Ordinal),
-                "164-22D-1: generated file equality check avoids full ReadAllBytes allocation");
+            // 164-22D-1 migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase164-22\"", StringComparison.Ordinal)
-                  && PhaseValidationRegistry.DefaultValidations(false)
+            // Source registry string check migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
+            Check(PhaseValidationRegistry.DefaultValidations(false)
                       .Any(item => item.Flag == "--phase164-22"),
                 "164-22E-1: validation registry executes Phase164-22 in the default lane");
         }
