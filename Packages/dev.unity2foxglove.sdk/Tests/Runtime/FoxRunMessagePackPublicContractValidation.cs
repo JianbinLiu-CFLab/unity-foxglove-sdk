@@ -81,14 +81,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "../../Runtime/Schemas/MsgPack/FoxgloveMsgPackReadLimits.cs"),
                 "185A-7: the maintained writer, reader, and limits are explicit compile surfaces");
 
-            var package = Read("Packages/dev.unity2foxglove.sdk/package.json");
-            var panel = Read("Tools/foxglove-extensions/foxrun-publish-panel/package.json");
-            Check(
-                !package.Contains("MessagePack-CSharp", StringComparison.OrdinalIgnoreCase)
-                && !panel.Contains("@msgpack", StringComparison.OrdinalIgnoreCase)
-                && !panel.Contains("msgpackr", StringComparison.OrdinalIgnoreCase)
-                && !panel.Contains("notepack", StringComparison.OrdinalIgnoreCase),
-                "185A-8: no third-party or typeless MessagePack serializer dependency is introduced");
+            // 185A-8 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         internal static string Root()

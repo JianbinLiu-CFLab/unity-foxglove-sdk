@@ -18,52 +18,27 @@ namespace Unity.FoxgloveSDK.Tests
     {
         private static void CameraPublisherDelegatesReadbackTiming()
         {
-            var timing = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraReadbackTiming.cs");
-
-            Check(!timing.Contains("Dictionary<ulong, long>", StringComparison.Ordinal),
-                "architecture guard: 138Q-16A: camera readback timing state lives in a focused helper");
+            // 138Q-16A migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VirtualLidarDelegatesScanLayout()
         {
-            var lidar = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-
-            Check(!lidar.Contains("var columnCounts = new int[_scanColumnCount]", StringComparison.Ordinal)
-                  && !lidar.Contains("Bucket ray indices by column once", StringComparison.Ordinal),
-                "architecture guard: 138Q-8B: VirtualLidar delegates scan column bucketing");
+            // 138Q-8B migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VirtualLidarDelegatesScanBuffers()
         {
-            var lidar = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-
-            Check(!lidar.Contains("private NativeArray<RaycastCommand> _commands", StringComparison.Ordinal)
-                  && !lidar.Contains("private NativeArray<RaycastHit> _results", StringComparison.Ordinal)
-                  && !lidar.Contains("private NativeArray<float> _rayTimeOffsets", StringComparison.Ordinal)
-                  && !lidar.Contains("private NativeArray<ushort> _rayRings", StringComparison.Ordinal)
-                  && !lidar.Contains("private NativeArray<VirtualLidarPointData> _pointData", StringComparison.Ordinal),
-                "architecture guard: 138Q-19B: VirtualLidar delegates NativeArray ownership and budget/profile math");
+            // 138Q-19B migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VirtualLidarDelegatesScanClock()
         {
-            var lidar = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-
-            Check(!lidar.Contains("_scanClockInitialized", StringComparison.Ordinal)
-                  && !lidar.Contains("_scanEpochUnixNs", StringComparison.Ordinal)
-                  && !lidar.Contains("_scanEpochPhysSeconds", StringComparison.Ordinal)
-                  && !lidar.Contains("private ulong ComputeScanStartUnixNs", StringComparison.Ordinal),
-                "architecture guard: 138Q-10B: VirtualLidar delegates scan clock epoch and timestamp math");
+            // 138Q-10B migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VirtualLidarDelegatesUnityNumericsConversions()
         {
-            var lidar = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
-            var sensorUnit = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/SensorUnitProfile.cs");
-
-            Check(!lidar.Contains("new System.Numerics.Vector3(value.x, value.y, value.z)", StringComparison.Ordinal)
-                  && !sensorUnit.Contains("private static float CleanNearZero", StringComparison.Ordinal),
-                "architecture guard: 138Q-17B: VirtualLidar and SensorUnitProfile delegate duplicated Unity/Numerics conversions");
+            // 138Q-17B migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static string Read(string relativePath)

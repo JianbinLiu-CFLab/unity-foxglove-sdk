@@ -203,11 +203,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void SerializerUsesExactByteBuffer()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs");
-            // 140G-5A, 140G-5B, and 140G-5D migrated to SensorImuPointCloudAndDemoContractsTests.
-            Check(!source.Contains("new System.IO.MemoryStream", StringComparison.Ordinal)
-                  && !source.Contains(".ToArray()", StringComparison.Ordinal),
-                "140G-5C: WebSocket IMU serializer avoids MemoryStream and ToArray allocations");
+            // 140G-5A..5D migrated to SensorImuPointCloudAndDemoContractsTests and SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VirtualImuQueueIsExtractedWithValidMeta()
@@ -221,11 +217,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(HasValidUnityGuid(queueMeta) && queueMeta.Contains("MonoImporter:", StringComparison.Ordinal),
                 "140G-6B: extracted IMU queue has a valid Unity script meta");
 
-            // 140G-6C and 140G-6D migrated to SensorImuPointCloudAndDemoContractsTests.
-            var virtualImu = Read("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
-            Check(!virtualImu.Contains("private readonly struct ImuSample", StringComparison.Ordinal)
-                  && !virtualImu.Contains("private sealed class ImuSampleQueue", StringComparison.Ordinal),
-                "140G-6E: VirtualImu no longer contains nested queue types");
+            // 140G-6C..6E migrated to SensorImuPointCloudAndDemoContractsTests and SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static byte[] SerializeWithConfiguredCovariance(bool includeOrientation)

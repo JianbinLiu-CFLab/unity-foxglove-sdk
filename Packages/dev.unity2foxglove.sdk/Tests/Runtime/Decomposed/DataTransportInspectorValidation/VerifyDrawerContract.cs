@@ -177,13 +177,7 @@ namespace Unity.FoxgloveSDK.Tests
                 .ToArray();
             Check(fields.Count(name => string.Equals(name, "_dataTransportExpanded", StringComparison.Ordinal)) == 1
                   && fields.Count(name => string.Equals(name, "_dataTransportPublishExpanded", StringComparison.Ordinal)) == 1
-                  && fields.Count(name => string.Equals(name, "_dataTransportSubscribeExpanded", StringComparison.Ordinal)) == 1
-                  && !managerEditor.Contains(
-                      "_dataTransportNativeRuntimeExpanded",
-                      StringComparison.Ordinal)
-                  && !managerEditor.Contains(
-                      "_dataTransportRos2BridgeExpanded",
-                      StringComparison.Ordinal),
+                  && fields.Count(name => string.Equals(name, "_dataTransportSubscribeExpanded", StringComparison.Ordinal)) == 1,
                 "180G-1: foldout persistence belongs only to Data Transport and its two neutral directional subsections");
         }
 

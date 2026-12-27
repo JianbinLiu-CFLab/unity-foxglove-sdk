@@ -47,20 +47,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void TransformPublisherSanitizesAndSharesConversion()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
-            Check(source.Length > 0
-                  && !source.Contains("ParentFrameId = _parentFrameId")
-                  && !source.Contains("unixNs / 1_000_000_000UL"),
-                "134-12H-5: transform publisher no longer uses raw parent frame id or inline timestamp conversion");
+            // 134-12H-5 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         private static void SceneCubePublisherReusesProviderPayload()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
-            Check(source.Length > 0 && !source.Contains("PublishRos2SceneUpdate("),
-                "134-12I-1: scene cube publisher does not retain its retired package-specific helper");
-            Check(source.Length > 0 && !source.Contains("unixNs / 1_000_000_000UL"),
-                "134-12I-4: scene cube publisher no longer inlines timestamp conversion");
+            // 134-12I-1 and 134-12I-4 migrated to PublisherSidecarInstallerAndDemoSampleContractsTests.
         }
 
         /// <summary>
