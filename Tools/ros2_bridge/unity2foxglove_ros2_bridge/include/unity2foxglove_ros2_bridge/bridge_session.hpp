@@ -24,6 +24,7 @@ enum class FirstFrameRole
 {
   data_session = 1,
   probe = 2,
+  clock_session = 3,
 };
 
 struct FirstFrameClassification

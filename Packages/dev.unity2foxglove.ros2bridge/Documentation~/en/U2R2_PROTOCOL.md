@@ -74,6 +74,16 @@ a process-local, nonzero `connectionGeneration`. The grant cannot add an
 unoffered capability or omit an offered capability. The identity accompanies
 all later session-bound operations.
 
+A `hello` with exactly the capabilities `publish` and `clock` opens the clock
+session. It runs beside the data session, so a large message there does not
+hold up `/clock`. It takes one of the `maxProbes` slots instead of the data
+lease. There is at most one clock session; another one gets `busy`. It
+publishes only `/clock`, and preparing another topic fails with
+`invalid_contract`. `clock` without `publish` or together with `subscribe` is
+an `invalid_frame`. An older sidecar rejects the unknown capability and closes
+the connection, so a client must then publish `/clock` on the data session,
+which stays valid.
+
 Requests and correlated responses use nonzero unsigned 64-bit `requestId`.
 Data frames use a nonzero unsigned 64-bit `messageId`. Request-ID counters
 fault with `request_id_exhausted` before emitting the reserved `2^64 - 1`

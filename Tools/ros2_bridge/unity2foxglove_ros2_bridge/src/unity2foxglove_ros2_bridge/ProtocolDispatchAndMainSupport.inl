@@ -510,8 +510,10 @@ void process_owned_client(
     return;
   }
 
-  auto data_lease =
-    authority.try_acquire_role(u2r2::ConnectionRole::data_session);
+  auto data_lease = authority.try_acquire_role(
+    first.role == bridge_runtime::FirstFrameRole::clock_session
+    ? u2r2::ConnectionRole::clock_session
+    : u2r2::ConnectionRole::data_session);
   if (!data_lease) {
     if (first.dialect == u2r2::Dialect::V2) {
       protocol.enqueue_control(

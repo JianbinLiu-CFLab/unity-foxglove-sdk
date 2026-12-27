@@ -116,6 +116,9 @@ nlohmann::json NegotiatedCapabilityNames(
   if (HasCapability(capabilities, u2r2::Capability::Subscribe)) {
     result.push_back("subscribe");
   }
+  if (HasCapability(capabilities, u2r2::Capability::Clock)) {
+    result.push_back("clock");
+  }
   return result;
 }
 
@@ -380,7 +383,9 @@ FirstFrameClassification BridgeSessionProtocol::accept_first_frame(
     impl_->state.accept_v2(message, {});
     impl_->hello = message;
     result.dialect = u2r2::Dialect::V2;
-    result.role = FirstFrameRole::data_session;
+    result.role = HasCapability(message.capabilities, u2r2::Capability::Clock)
+      ? FirstFrameRole::clock_session
+      : FirstFrameRole::data_session;
     result.one_shot = false;
     result.v2_message = std::move(message);
     return result;
@@ -466,6 +471,16 @@ void BridgeSessionProtocol::require_publisher_capacity(
   if (preparation.operation != u2r2::Operation::PreparePublisher) {
     throw std::invalid_argument(
             "only publisher preparation can require publisher capacity");
+  }
+  if (
+    impl_->hello &&
+    HasCapability(impl_->hello->capabilities, u2r2::Capability::Clock) &&
+    preparation.topic != "/clock")
+  {
+    throw u2r2::ProtocolError(
+            "invalid_contract",
+            "a clock session publishes only /clock",
+            false);
   }
   if (
     impl_->prepared_publishers.find(preparation.topic) ==

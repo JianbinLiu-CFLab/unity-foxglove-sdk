@@ -428,6 +428,8 @@ std::vector<Capability> ReadCapabilities(
       capability = Capability::Publish;
     } else if (name == "subscribe") {
       capability = Capability::Subscribe;
+    } else if (name == "clock") {
+      capability = Capability::Clock;
     } else {
       InvalidFrame("the U2R2 capability is unknown");
     }
@@ -435,6 +437,15 @@ std::vector<Capability> ReadCapabilities(
       InvalidFrame("the U2R2 capability list contains duplicates");
     }
     capabilities.push_back(capability);
+  }
+  const auto offers = [&seen](Capability capability) {
+      return seen.count(static_cast<int>(capability)) != 0U;
+    };
+  if (
+    offers(Capability::Clock) &&
+    (!offers(Capability::Publish) || offers(Capability::Subscribe)))
+  {
+    InvalidFrame("the clock capability needs publish and excludes subscribe");
   }
   return capabilities;
 }

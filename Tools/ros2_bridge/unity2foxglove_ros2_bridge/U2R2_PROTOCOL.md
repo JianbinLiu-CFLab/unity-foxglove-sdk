@@ -68,7 +68,17 @@ The sidecar classifies a connection from its first operation:
   capability negotiation. The request carries a nonempty set of offered
   capabilities; successful `hello_ack` carries a mandatory nonempty
   `capabilities` array containing the negotiated grant. The grant cannot add
-  an unoffered capability or omit an offered capability.
+  an unoffered capability or omit an offered capability;
+- v2 `hello` with exactly the capabilities `publish` and `clock` opens the
+  clock session. It runs beside the data session, so a large message there
+  does not hold up `/clock`. It takes one of the `maxProbes` slots instead of
+  the data lease.
+
+There is at most one clock session; another one gets `busy`. It publishes only
+`/clock`, and preparing another topic fails with `invalid_contract`. `clock`
+without `publish` or together with `subscribe` is an `invalid_frame`. An older
+sidecar rejects the unknown capability and closes the connection, so a client
+must then publish `/clock` on the data session, which stays valid.
 
 One socket carries exactly one dialect. A v2 client cannot downgrade in
 place; a legacy retry opens a new socket. Frozen v1 control requests retain
