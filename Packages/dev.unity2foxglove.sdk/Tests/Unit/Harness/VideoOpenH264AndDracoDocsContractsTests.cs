@@ -72,14 +72,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 B4V1AssertNoSymbolOrLiteralContaining(cameraEditorRoots, forbidden, StringComparison.Ordinal);
             }
-            RoslynNegativeContractAssert.AssertNoInvocation(cameraEditorRoots, "Button",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "GUILayout", StringComparison.Ordinal)
-                        && call.ArgumentList.Arguments.Count > 0
-                        && call.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
-                        && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                        && (string.Equals(lit.Token.ValueText, "Install FFmpeg", StringComparison.Ordinal)
-                            || string.Equals(lit.Token.ValueText, "Browse", StringComparison.Ordinal)));
+            B4V1AssertNoForbiddenGuiLayoutButton(cameraEditorRoots);
 
             var troubleshootingDoc = MarkdownContractDocument.LoadRepositoryFile(
                 "Packages/dev.unity2foxglove.sdk/Documentation~/en/11_Troubleshooting.md");
@@ -138,12 +131,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var compressedRoots = B4V1ParseWithPartials(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCompressedPointCloudPublisher.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(compressedRoots, "CreateJson",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "PointCloudMessageBuilder", StringComparison.Ordinal));
-            RoslynNegativeContractAssert.AssertNoInvocation(compressedRoots, "SerializeProtobuf",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "PointCloudMessageBuilder", StringComparison.Ordinal));
+            B4V1AssertNoPointCloudMessageBuilderCalls(compressedRoots);
             B4V1AssertNoQualifiedOrLiteralContaining(compressedRoots, "Foxglove.PointCloud", StringComparison.Ordinal);
             B4V1AssertNoSymbolOrLiteralContaining(compressedRoots, "_helperExecutablePath", StringComparison.Ordinal);
             B4V1AssertNoSymbolOrLiteralContaining(compressedRoots, "_encodeTimeoutMs", StringComparison.Ordinal);
@@ -168,25 +156,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var fanoutRoots = B4V1ParseWithPartials(
                 "Unity2Foxglove/Assets/Scripts/PointCloud/Phase88PointCloudFanoutSource.cs");
-            foreach (var root in fanoutRoots)
-            {
-                var intensityOrRingAssigns = root.DescendantNodes()
-                    .OfType<AssignmentExpressionSyntax>()
-                    .Where(a => string.Equals(a.Left.ToString(), "Intensity", StringComparison.Ordinal)
-                                || string.Equals(a.Left.ToString(), "Ring", StringComparison.Ordinal))
-                    .ToArray();
-                Assert.Empty(intensityOrRingAssigns);
-
-                var ambiguousGetComponent = root.DescendantNodes()
-                    .OfType<InvocationExpressionSyntax>()
-                    .Where(inv => inv.Expression is GenericNameSyntax g
-                                  && string.Equals(g.Identifier.ValueText, "GetComponent", StringComparison.Ordinal)
-                                  && g.TypeArgumentList.Arguments.Count == 1
-                                  && string.Equals(g.TypeArgumentList.Arguments[0].ToString(), "FoxglovePointCloudPublisher", StringComparison.Ordinal)
-                                  && inv.ArgumentList.Arguments.Count == 0)
-                    .ToArray();
-                Assert.Empty(ambiguousGetComponent);
-            }
+            B4V1AssertPhase88FanoutBoundaries(fanoutRoots);
 
             var dracoEvidence = MarkdownContractDocument.LoadRepositoryFile(
                 "Scripts/smoke/mcap/phase88_draco_evidence_template.md");
@@ -225,9 +195,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var pointCloudRoots = B4V1ParseWithPartials(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
             B4V1AssertNoSymbolOrLiteralContaining(pointCloudRoots, "_helperExecutablePath", StringComparison.Ordinal);
-            RoslynNegativeContractAssert.AssertNoInvocation(pointCloudRoots, "Run",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "Task", StringComparison.Ordinal));
+            B4V1AssertNoTaskRun(pointCloudRoots);
             B4V1AssertNoSymbolOrLiteralContaining(pointCloudRoots, "BlockingCollection", StringComparison.Ordinal);
 
             var dracoCheckRoots = B4V1ParseWithPartials(
@@ -262,6 +230,180 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
             Assert.DoesNotContain(combined89Lines, l =>
                 l.IndexOf("synchronous native", StringComparison.OrdinalIgnoreCase) >= 0);
+        }
+
+        /// <summary>
+        /// Verifies that Phase77/87/88/89 AST contracts catch fully-qualified type receivers,
+        /// member-access Intensity/Ring assignments, and receiver-qualified GetComponent calls.
+        /// </summary>
+        [Fact]
+        public void Phase77To89QualifiedTypeReceiverAndPhase88MemberAccessContractsCatchMutations()
+        {
+            var clean = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class C { void Run() { var p = new PointCloudPoint(1f, 2f, 3f); var ok = GetComponent<OtherPublisher>(); } }",
+                "SyntheticCleanB4V1.cs");
+            B4V1AssertNoForbiddenGuiLayoutButton(clean);
+            B4V1AssertNoPointCloudMessageBuilderCalls(clean);
+            B4V1AssertPhase88FanoutBoundaries(clean);
+            B4V1AssertNoTaskRun(clean);
+
+            foreach (var badTaskRun in new[]
+            {
+                "class C { void Run() { Task.Run(() => {}); } }",
+                "class C { void Run() { System.Threading.Tasks.Task.Run(() => {}); } }",
+                "class C { void Run() { global::System.Threading.Tasks.Task.Run(() => {}); } }",
+                "using static System.Threading.Tasks.Task; class C { void Run() { Run(() => {}); } }",
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badTaskRun, "SyntheticBadTaskRun.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => B4V1AssertNoTaskRun(roots));
+            }
+
+            foreach (var badButton in new[]
+            {
+                "class C { void Draw() { GUILayout.Button(\"Install FFmpeg\"); } }",
+                "class C { void Draw() { UnityEngine.GUILayout.Button(\"Browse\"); } }",
+                "class C { void Draw() { global::UnityEngine.GUILayout.Button(\"Install FFmpeg\"); } }",
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badButton, "SyntheticBadGuiButton.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => B4V1AssertNoForbiddenGuiLayoutButton(roots));
+            }
+
+            foreach (var badBuilder in new[]
+            {
+                "class C { void Send() { PointCloudMessageBuilder.CreateJson(null); } }",
+                "class C { void Send() { Unity.FoxgloveSDK.Schemas.PointCloudMessageBuilder.CreateJson(null); } }",
+                "class C { void Send() { global::Unity.FoxgloveSDK.Schemas.PointCloudMessageBuilder.SerializeProtobuf(null); } }",
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badBuilder, "SyntheticBadBuilder.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => B4V1AssertNoPointCloudMessageBuilderCalls(roots));
+            }
+
+            foreach (var badPhase88 in new[]
+            {
+                "class C { void Build() { var point = new PointCloudPoint(1f, 2f, 3f); point.Intensity = 1f; } }",
+                "class C { void Build() { var point = new PointCloudPoint(1f, 2f, 3f); point.Ring = 1; } }",
+                "class C { void Build() { var point = new PointCloudPoint { Intensity = 1f }; } }",
+                "class C { void Init() { _raw = GetComponent<FoxglovePointCloudPublisher>(); } }",
+                "class C { void Init() { _raw = this.GetComponent<FoxglovePointCloudPublisher>(); } }",
+                "class C { void Init() { _raw = gameObject.GetComponent<Unity.FoxgloveSDK.Schemas.FoxglovePointCloudPublisher>(); } }",
+                "class C { void Init() { _raw = this?.GetComponent<global::Unity.FoxgloveSDK.Schemas.FoxglovePointCloudPublisher>(); } }",
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badPhase88, "SyntheticBadPhase88.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => B4V1AssertPhase88FanoutBoundaries(roots));
+            }
+        }
+
+        private static void B4V1AssertNoForbiddenGuiLayoutButton(IReadOnlyList<CompilationUnitSyntax> roots)
+        {
+            RoslynNegativeContractAssert.AssertNoInvocation(roots, "Button",
+                call => call.Expression is MemberAccessExpressionSyntax ma
+                        && B4V1IsTypeReceiver(ma.Expression, "GUILayout")
+                        && call.ArgumentList.Arguments.Count > 0
+                        && call.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
+                        && lit.IsKind(SyntaxKind.StringLiteralExpression)
+                        && (string.Equals(lit.Token.ValueText, "Install FFmpeg", StringComparison.Ordinal)
+                            || string.Equals(lit.Token.ValueText, "Browse", StringComparison.Ordinal)));
+        }
+
+        private static void B4V1AssertNoPointCloudMessageBuilderCalls(IReadOnlyList<CompilationUnitSyntax> roots)
+        {
+            RoslynNegativeContractAssert.AssertNoMemberAccess(roots, "CreateJson",
+                node => node is MemberAccessExpressionSyntax ma
+                        && B4V1IsTypeReceiver(ma.Expression, "PointCloudMessageBuilder"));
+            RoslynNegativeContractAssert.AssertNoMemberAccess(roots, "SerializeProtobuf",
+                node => node is MemberAccessExpressionSyntax ma
+                        && B4V1IsTypeReceiver(ma.Expression, "PointCloudMessageBuilder"));
+        }
+
+        private static void B4V1AssertNoTaskRun(IReadOnlyList<CompilationUnitSyntax> roots)
+        {
+            foreach (var root in roots)
+            {
+                var staticUsing = root.DescendantNodes()
+                    .OfType<UsingDirectiveSyntax>()
+                    .FirstOrDefault(u => u.StaticKeyword.IsKind(SyntaxKind.StaticKeyword)
+                                         && B4V1IsTypeReceiver(u.Name, "Task"));
+                Assert.Null(staticUsing);
+            }
+
+            RoslynNegativeContractAssert.AssertNoMemberAccess(roots, "Run",
+                node => node is MemberAccessExpressionSyntax ma
+                        && B4V1IsTypeReceiver(ma.Expression, "Task"));
+        }
+
+        private static void B4V1AssertPhase88FanoutBoundaries(IReadOnlyList<CompilationUnitSyntax> roots)
+        {
+            foreach (var root in roots)
+            {
+                var intensityOrRingAssigns = root.DescendantNodes()
+                    .OfType<AssignmentExpressionSyntax>()
+                    .Where(a =>
+                    {
+                        var assignedMember = B4V1ExtractTerminalIdentifier(a.Left);
+                        return string.Equals(assignedMember, "Intensity", StringComparison.Ordinal)
+                               || string.Equals(assignedMember, "Ring", StringComparison.Ordinal);
+                    })
+                    .ToArray();
+                Assert.Empty(intensityOrRingAssigns);
+
+                var ambiguousGetComponent = root.DescendantNodes()
+                    .OfType<InvocationExpressionSyntax>()
+                    .Where(inv =>
+                    {
+                        var genericName = B4V1ExtractInvokedGenericName(inv.Expression);
+                        return genericName != null
+                               && string.Equals(genericName.Identifier.ValueText, "GetComponent", StringComparison.Ordinal)
+                               && genericName.TypeArgumentList.Arguments.Count == 1
+                               && string.Equals(
+                                   B4V1ExtractTerminalIdentifier(genericName.TypeArgumentList.Arguments[0]),
+                                   "FoxglovePointCloudPublisher",
+                                   StringComparison.Ordinal)
+                               && inv.ArgumentList.Arguments.Count == 0;
+                    })
+                    .ToArray();
+                Assert.Empty(ambiguousGetComponent);
+            }
+        }
+
+        private static GenericNameSyntax B4V1ExtractInvokedGenericName(ExpressionSyntax expr)
+        {
+            while (expr is ParenthesizedExpressionSyntax paren)
+                expr = paren.Expression;
+
+            if (expr is GenericNameSyntax g)
+                return g;
+            if (expr is MemberAccessExpressionSyntax ma && ma.Name is GenericNameSyntax maGen)
+                return maGen;
+            if (expr is MemberBindingExpressionSyntax mb && mb.Name is GenericNameSyntax mbGen)
+                return mbGen;
+            return null;
+        }
+
+        private static bool B4V1IsTypeReceiver(ExpressionSyntax expr, string simpleTypeName)
+        {
+            return string.Equals(B4V1ExtractTerminalIdentifier(expr), simpleTypeName, StringComparison.Ordinal);
+        }
+
+        private static string B4V1ExtractTerminalIdentifier(ExpressionSyntax expr)
+        {
+            while (expr is ParenthesizedExpressionSyntax paren)
+                expr = paren.Expression;
+
+            if (expr is IdentifierNameSyntax id)
+                return id.Identifier.ValueText;
+            if (expr is GenericNameSyntax gen)
+                return gen.Identifier.ValueText;
+            if (expr is MemberAccessExpressionSyntax ma)
+                return ma.Name.Identifier.ValueText;
+            if (expr is AliasQualifiedNameSyntax aq)
+                return aq.Name.Identifier.ValueText;
+            if (expr is QualifiedNameSyntax qn)
+                return qn.Right.Identifier.ValueText;
+            return null;
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> B4V1ParseWithPartials(string primaryRelativePath)

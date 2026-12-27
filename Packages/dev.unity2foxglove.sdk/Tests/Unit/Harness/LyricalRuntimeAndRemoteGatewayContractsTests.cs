@@ -163,9 +163,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var selectorRoots = B4B2ParseWithPartials(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
             B4B2AssertNoExactStringLiteral(selectorRoots, "Lyrical Win64");
-            RoslynNegativeContractAssert.AssertNoInvocation(selectorRoots, "OpenProject",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "EditorApplication", StringComparison.Ordinal));
+            B4B2AssertNoEditorApplicationOpenProject(selectorRoots);
 
             using (var nativeAsmdef = StructuredConfigContract.LoadJsonDocument(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef"))
@@ -258,9 +256,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var controllerRoots = B4B2ParseWithPartials(
                 "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/FoxgloveRemoteGatewayController.cs");
             B4B2AssertNoSymbolOrLiteralContaining(controllerRoots, "_deviceToken", StringComparison.Ordinal);
-            RoslynNegativeContractAssert.AssertNoInvocation(controllerRoots, "QueueUserWorkItem",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "ThreadPool", StringComparison.Ordinal));
+            B4B2AssertNoThreadPoolQueueUserWorkItem(controllerRoots);
 
             var policyRoots = B4B2ParseWithPartials(
                 "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/RemoteGatewayCapabilityPolicy.cs");
@@ -277,6 +273,86 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("Phase 171: optional Remote Access Gateway package boundary", p171.Description);
             Assert.Equal("RemoteGatewayBoundaryValidation.Validate", p171.TargetMethodExpression);
             Assert.False(p171.IncludeInDefault);
+        }
+
+        /// <summary>
+        /// Verifies that EditorApplication.OpenProject and ThreadPool.QueueUserWorkItem guards catch
+        /// simple, namespace-qualified, global::-qualified, and using-static forms.
+        /// </summary>
+        [Fact]
+        public void Phase146BAnd171QualifiedTypeReceiverContractsCatchMutations()
+        {
+            var clean = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class C { void Run() { var ok = 1; } }",
+                "SyntheticCleanB4B2.cs");
+            B4B2AssertNoEditorApplicationOpenProject(clean);
+            B4B2AssertNoThreadPoolQueueUserWorkItem(clean);
+
+            foreach (var badOpen in new[]
+            {
+                "class C { void Run() { EditorApplication.OpenProject(\"p\"); } }",
+                "class C { void Run() { UnityEditor.EditorApplication.OpenProject(\"p\"); } }",
+                "class C { void Run() { global::UnityEditor.EditorApplication.OpenProject(\"p\"); } }",
+                "using static UnityEditor.EditorApplication; class C { void Run() { OpenProject(\"p\"); } }",
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badOpen, "SyntheticBadOpenProject.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => B4B2AssertNoEditorApplicationOpenProject(roots));
+            }
+
+            foreach (var badQueue in new[]
+            {
+                "class C { void Run() { ThreadPool.QueueUserWorkItem(_ => {}); } }",
+                "class C { void Run() { System.Threading.ThreadPool.QueueUserWorkItem(_ => {}); } }",
+                "class C { void Run() { global::System.Threading.ThreadPool.QueueUserWorkItem(_ => {}); } }",
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badQueue, "SyntheticBadQueue.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => B4B2AssertNoThreadPoolQueueUserWorkItem(roots));
+            }
+        }
+
+        private static void B4B2AssertNoEditorApplicationOpenProject(IReadOnlyList<CompilationUnitSyntax> roots)
+        {
+            foreach (var root in roots)
+            {
+                var staticUsing = root.DescendantNodes()
+                    .OfType<UsingDirectiveSyntax>()
+                    .FirstOrDefault(u => u.StaticKeyword.IsKind(SyntaxKind.StaticKeyword)
+                                         && B4B2IsTypeReceiver(u.Name, "EditorApplication"));
+                Assert.Null(staticUsing);
+            }
+
+            RoslynNegativeContractAssert.AssertNoMemberAccess(roots, "OpenProject",
+                node => node is MemberAccessExpressionSyntax ma
+                        && B4B2IsTypeReceiver(ma.Expression, "EditorApplication"));
+        }
+
+        private static void B4B2AssertNoThreadPoolQueueUserWorkItem(IReadOnlyList<CompilationUnitSyntax> roots)
+        {
+            RoslynNegativeContractAssert.AssertNoMemberAccess(roots, "QueueUserWorkItem",
+                node => node is MemberAccessExpressionSyntax ma
+                        && B4B2IsTypeReceiver(ma.Expression, "ThreadPool"));
+        }
+
+        private static bool B4B2IsTypeReceiver(ExpressionSyntax expr, string simpleTypeName)
+        {
+            while (expr is ParenthesizedExpressionSyntax paren)
+                expr = paren.Expression;
+
+            string terminal = null;
+            if (expr is IdentifierNameSyntax id)
+                terminal = id.Identifier.ValueText;
+            else if (expr is GenericNameSyntax gen)
+                terminal = gen.Identifier.ValueText;
+            else if (expr is MemberAccessExpressionSyntax ma)
+                terminal = ma.Name.Identifier.ValueText;
+            else if (expr is AliasQualifiedNameSyntax aq)
+                terminal = aq.Name.Identifier.ValueText;
+            else if (expr is QualifiedNameSyntax qn)
+                terminal = qn.Right.Identifier.ValueText;
+
+            return string.Equals(terminal, simpleTypeName, StringComparison.Ordinal);
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> B4B2ParseSingleAcrossProfiles(string relativePath)

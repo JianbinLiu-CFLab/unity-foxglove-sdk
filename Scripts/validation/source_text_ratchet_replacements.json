@@ -519,7 +519,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+          "sha256": "0e78b5c4e5e386a6aca530bdbb3a324c50cc74bcf88b9eb173da12d4272fdff1"
         }
       ]
     },
@@ -4303,7 +4303,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -6979,7 +6979,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+          "sha256": "0e78b5c4e5e386a6aca530bdbb3a324c50cc74bcf88b9eb173da12d4272fdff1"
         }
       ]
     },
@@ -9823,7 +9823,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -10965,7 +10965,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -11068,7 +11068,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -11326,7 +11326,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+          "sha256": "0e78b5c4e5e386a6aca530bdbb3a324c50cc74bcf88b9eb173da12d4272fdff1"
         }
       ]
     },
@@ -11609,7 +11609,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -12980,7 +12980,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -15970,7 +15970,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -15979,7 +15979,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "6b6016f4f16a912edcbb4dcd9c8fc54cf50b42f3",
-      "head_signature": "0ff9a3092689c119c3c223e3c44e6995e1794490",
+      "head_signature": "46663c905c6dc6af4afa2390ad3e92db190e092b",
       "reason": "Plan 233-B4: replace Phase76 H.265 sidecar fallback AST check and Inspector docs checks with Roslyn AST and MarkdownContractDocument.",
       "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
     },
@@ -15996,7 +15996,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -16005,7 +16005,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "fea4733c82ae3a94fb38c0e011c5bd9ae83530b3",
-      "head_signature": "b89f865288d4086e7f941b56dd72a5552fee583e",
+      "head_signature": "f8493d95fb5013b6ffc68f0454369c95e728302f",
       "reason": "Plan 233-B4: replace Phase77 camera editor FFmpeg boundaries and docs/notices checks with Roslyn AST and MarkdownContractDocument.",
       "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
     },
@@ -16022,7 +16022,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -16031,7 +16031,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "98607a9cfef7ee3d42225c8fb3601a1d12d60d09",
-      "head_signature": "daf1fdc306006f24aaf8c1ad3ccf2f9a462c9d50",
+      "head_signature": "5aae7b80e76be508f1ee57ba3f902da5ad8f2678",
       "reason": "Plan 233-B4: replace Phase80 OpenH264 probe README documentation checks with MarkdownContractDocument.",
       "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
     },
@@ -16048,7 +16048,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -16057,7 +16057,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "b41ba77f5b76eeb17c3f4ff4eff14aace2f09f60",
-      "head_signature": "cb03ea068da8f33a26c895fabd1978a65c4c94b5",
+      "head_signature": "ad1d48a3a1465488aba91793f8e055548d480f86",
       "reason": "Plan 233-B4: replace Phase81 OpenH264 editor/manifest/installer guards and notices checks with multi-profile Roslyn AST and MarkdownContractDocument.",
       "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase76To81VideoFfmpegAndOpenH264ContractsHold"
     },
@@ -16074,7 +16074,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -16083,7 +16083,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "624d9ab3999e3c7eb74124ab0e0065ffce892aa2",
-      "head_signature": "8dac4bb46d822da65c31ae3a22f3fef9af7ae80e",
+      "head_signature": "012443d24ba19f074d5347916026412647377552",
       "reason": "Plan 233-B4: replace Phase87 Draco spike publisher guards and helper README checks with Roslyn AST and MarkdownContractDocument.",
       "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold"
     },
@@ -16100,7 +16100,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -16109,7 +16109,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "111ec0461da0c68fa3b21fd52a7b0cd4cba59b83",
-      "head_signature": "bdc9ce9adcdbcd712370d662e2c9347473be2fa3",
+      "head_signature": "42c23f8fcdf82bf9705903546d0c26f574e009a1",
       "reason": "Plan 233-B4: replace Phase88 fanout source AST guards and Draco evidence template checks with Roslyn AST and MarkdownContractDocument.",
       "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold"
     },
@@ -16126,7 +16126,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/VideoOpenH264AndDracoDocsContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1692373922b3028f1152e3d61711b814cc7df88c98749e0cc09bf8ed271b4548"
+          "sha256": "f426d94df1fad5876c1f01a4ccc95f1ec6d8e118848f0fe3cdc129eef6361659"
         }
       ]
     },
@@ -16135,7 +16135,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "a3dd76849eb89abefc0645d44bc515759dfa9c46",
-      "head_signature": "f972b3f4353f17a69518f3ecd7ebaa6aca1ff345",
+      "head_signature": "be41fa40dfc06f2eeccd1bc135450bc66d3af205",
       "reason": "Plan 233-B4: replace Phase89 point-cloud output/Draco AST guards and Inspector/Troubleshooting/Sensor docs checks with multi-profile Roslyn AST and MarkdownContractDocument.",
       "replacement": "VideoOpenH264AndDracoDocsContractsTests.Phase87To89DracoPointCloudCodeAndDocsContractsHold"
     },
@@ -16152,7 +16152,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+          "sha256": "0e78b5c4e5e386a6aca530bdbb3a324c50cc74bcf88b9eb173da12d4272fdff1"
         }
       ]
     },
@@ -16161,7 +16161,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "a3be797b31d57b94d9c9d3240a747da66e4fdc83",
-      "head_signature": "a83e1994b28cf481d613cf22dfe96bbcc3827b94",
+      "head_signature": "bac15dd44d6cfc55daf59a63437626379cf15680",
       "reason": "Plan 233-B4: replace Phase94 README and sidecar README checks with MarkdownContractDocument.",
       "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold"
     },
@@ -16178,7 +16178,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+          "sha256": "0e78b5c4e5e386a6aca530bdbb3a324c50cc74bcf88b9eb173da12d4272fdff1"
         }
       ]
     },
@@ -16187,7 +16187,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "3ec1d8c9307cd55147ed7bc048a8e10b1453fcdb",
-      "head_signature": "97e6f8c59592186a5b8a3c363225b9ec49bb8cda",
+      "head_signature": "9f0e412043c24eb3e6ed359f2f0ec27657e50f27",
       "reason": "Plan 233-B4: replace Phase95 Bridge Provider boundary AST checks, package.json metadata, and protocol/README docs checks with multi-profile Roslyn AST, StructuredConfigContract, and MarkdownContractDocument.",
       "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase94And95BridgeBoundaryAndDocsContractsHold"
     },
@@ -16204,7 +16204,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+          "sha256": "0e78b5c4e5e386a6aca530bdbb3a324c50cc74bcf88b9eb173da12d4272fdff1"
         }
       ]
     },
@@ -16213,7 +16213,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "08e610a0d40009c990e3fdf467a58c6f30423cad",
-      "head_signature": "aa1faeb4fabe6956c51eb4d9acf18805984e9351",
+      "head_signature": "0b236ca5f56d246560de8c40a52299e2f3cb669b",
       "reason": "Plan 233-B4: replace Phase146B Lyrical package/asmdef JSON checks, selector AST guards, README docs, and registry wiring with StructuredConfigContract, Roslyn AST, MarkdownContractDocument, and PhaseRegistryReflectionContract.",
       "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold"
     },
@@ -16230,7 +16230,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LyricalRuntimeAndRemoteGatewayContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LyricalRuntimeAndRemoteGatewayContractsTests.Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "5fefc51419fc0b030637f79d2e66cbb0c9a1d318128760ace45d0f42fc6dd1a3"
+          "sha256": "0e78b5c4e5e386a6aca530bdbb3a324c50cc74bcf88b9eb173da12d4272fdff1"
         }
       ]
     },
@@ -16239,7 +16239,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "8dd17579f7373f55af3accca7eeac03b19268077",
-      "head_signature": "95ae6bfe0b9906e79c895f4099fa751eaf88cf46",
+      "head_signature": "4e200a0170b65797909bb2086ea5920b03e9afb8",
       "reason": "Plan 233-B4: replace Phase171 remote gateway package/asmdef JSON checks, core/mirror/controller/policy/callback AST guards, docs/notices, and registry wiring with StructuredConfigContract, Roslyn AST, MarkdownContractDocument, and PhaseRegistryReflectionContract.",
       "replacement": "LyricalRuntimeAndRemoteGatewayContractsTests.Phase171RemoteGatewayPackageBoundaryAndSecurityContractsHold"
     }
