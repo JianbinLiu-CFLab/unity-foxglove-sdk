@@ -166,7 +166,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_edge_cases:
             main.index("bridge_runtime::ProcessRosOwner ros_owner"),
             main.index("create_listen_socket("),
         )
-        self.assertIn("ros_owner.require_node()", main)
+        self.assertIn("make_generation_factory(", main)
     def test_bridge_actor_health_checks_the_same_owned_process_before_unity(self):
         """Verify bridge actor health checks the same owned process before unity."""
 

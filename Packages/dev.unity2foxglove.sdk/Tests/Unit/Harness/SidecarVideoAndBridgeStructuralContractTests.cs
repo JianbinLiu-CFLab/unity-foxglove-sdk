@@ -163,12 +163,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(FindTokenSequence(mainTokens, "ScopedFd", "listen_fd", "(") >= 0);
             Assert.True(FindTokenSequence(mainTokens, "ScopedFd", "candidate", "(", "accepted", ".", "fd", ")") >= 0);
             Assert.True(FindTokenSequence(mainTokens, "std", "::", "make_shared", "<", "ScopedFd", ">", "(", "candidate", ".", "release", "(", ")", ")") >= 0);
-            var factoryIdx = FindTokenSequence(mainTokens, "const", "BridgeGenerationFactory", "generation_factory");
-            var makeUniqueIdx = FindTokenSequence(mainTokens, "return", "std", "::", "make_unique", "<", "BridgeNode", ">", "(");
+            var factoryIdx = FindTokenSequence(
+                mainTokens, "const", "BridgeGenerationFactory", "generation_factory", "=", "make_generation_factory", "(", "ros_owner");
             var processCallIdx = FindTokenSequence(mainTokens, "process_owned_client", "(");
-            Assert.True(factoryIdx >= 0 && makeUniqueIdx > factoryIdx && processCallIdx > makeUniqueIdx);
+            Assert.True(factoryIdx >= 0 && processCallIdx > factoryIdx);
 
             var dispatchTokens = TokenizeCpp("Tools/ros2_bridge/unity2foxglove_ros2_bridge/src/unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl");
+            var generationFactoryTokens = ExtractCppFunctionTokens(dispatchTokens, "make_generation_factory");
+            Assert.True(FindTokenSequence(
+                generationFactoryTokens, "return", "std", "::", "make_unique", "<", "BridgeNode", ">", "(", "ros_owner", ".", "require_node") >= 0);
+
             var ownedClientTokens = ExtractCppFunctionTokens(dispatchTokens, "process_owned_client");
             var ownershipIdx = FindTokenSequence(
                 ownedClientTokens,

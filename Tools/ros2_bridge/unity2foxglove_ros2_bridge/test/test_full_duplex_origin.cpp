@@ -103,6 +103,26 @@ TEST(BridgeOriginRegistry, ClassifiesLocalExternalMissingAndAmbiguousGids)
   EXPECT_EQ(runtime::BridgeSampleOrigin::ambiguous, origins.classify(local));
 }
 
+TEST(BridgeOriginRegistry, RetiredPublishersMakeRoomAndTheNewestStayLocal)
+{
+  runtime::BridgeOriginRegistry origins(2U);
+  origins.register_local(MakeGid(1U));
+  for (uint8_t seed = 2U; seed < 20U; ++seed) {
+    origins.register_local(MakeGid(seed));
+    EXPECT_THROW(origins.register_local(MakeGid(200U)), std::runtime_error);
+    origins.retire_local(MakeGid(seed));
+    EXPECT_EQ(1U, origins.size());
+  }
+
+  EXPECT_EQ(runtime::BridgeSampleOrigin::local, origins.classify(MakeGid(1U)));
+  EXPECT_EQ(runtime::BridgeSampleOrigin::local, origins.classify(MakeGid(19U)));
+  EXPECT_EQ(runtime::BridgeSampleOrigin::local, origins.classify(MakeGid(18U)));
+  EXPECT_EQ(runtime::BridgeSampleOrigin::external, origins.classify(MakeGid(17U)));
+
+  origins.retire_local(MakeGid(200U));
+  EXPECT_EQ(runtime::BridgeSampleOrigin::external, origins.classify(MakeGid(200U)));
+}
+
 TEST(
   BridgeGenerationOwnership,
   ConsecutiveBridgeNodesRetirePublisherBeforeOriginRegistry)

@@ -79,10 +79,11 @@ session. It runs beside the data session, so a large message there does not
 hold up `/clock`. It takes one of the `maxProbes` slots instead of the data
 lease. There is at most one clock session; another one gets `busy`. It
 publishes only `/clock`, and preparing another topic fails with
-`invalid_contract`. `clock` without `publish` or together with `subscribe` is
-an `invalid_frame`. An older sidecar rejects the unknown capability and closes
-the connection, so a client must then publish `/clock` on the data session,
-which stays valid.
+`invalid_contract`. A `/clock` subscription of the data session does not get
+its messages, like those of any other publisher of the sidecar. `clock` without
+`publish` or together with `subscribe` is an `invalid_frame`. An older sidecar
+rejects the unknown capability and closes the connection, so a client must then
+publish `/clock` on the data session, which stays valid.
 
 Requests and correlated responses use nonzero unsigned 64-bit `requestId`.
 Data frames use a nonzero unsigned 64-bit `messageId`. Request-ID counters

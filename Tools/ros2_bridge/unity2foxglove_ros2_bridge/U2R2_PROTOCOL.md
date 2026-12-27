@@ -75,10 +75,12 @@ The sidecar classifies a connection from its first operation:
   the data lease.
 
 There is at most one clock session; another one gets `busy`. It publishes only
-`/clock`, and preparing another topic fails with `invalid_contract`. `clock`
-without `publish` or together with `subscribe` is an `invalid_frame`. An older
-sidecar rejects the unknown capability and closes the connection, so a client
-must then publish `/clock` on the data session, which stays valid.
+`/clock`, and preparing another topic fails with `invalid_contract`. A
+`/clock` subscription of the data session does not get its messages, like
+those of any other publisher of the sidecar. `clock` without `publish` or
+together with `subscribe` is an `invalid_frame`. An older sidecar rejects the
+unknown capability and closes the connection, so a client must then publish
+`/clock` on the data session, which stays valid.
 
 One socket carries exactly one dialect. A v2 client cannot downgrade in
 place; a legacy retry opens a new socket. Frozen v1 control requests retain
