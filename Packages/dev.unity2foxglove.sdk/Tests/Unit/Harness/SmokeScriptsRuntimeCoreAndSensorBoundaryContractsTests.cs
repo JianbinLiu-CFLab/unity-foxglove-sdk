@@ -295,9 +295,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.DoesNotContain(
                     gm.DescendantNodes().OfType<GenericNameSyntax>(),
-                    g => string.Equals(g.Identifier.ValueText, "Func", StringComparison.Ordinal)
-                         && g.TypeArgumentList.Arguments.Count == 1
-                         && string.Equals(g.TypeArgumentList.Arguments[0].ToString(), "byte[]", StringComparison.Ordinal));
+                    g => R4SrcIsGenericDelegateOfByteArray(g, "Func"));
             }
             foreach (var root in videoPipelineRoots)
             {
@@ -362,17 +360,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 CoreRoot + "/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs",
             })
             {
-                var sidecarRoots = R4SrcParseWithPartials(sidecarPath);
-                foreach (var root in sidecarRoots)
-                {
-                    Assert.DoesNotContain(
-                        root.DescendantNodes().OfType<ParameterSyntax>(),
-                        p => string.Equals(p.Identifier.ValueText, "copyFrame", StringComparison.Ordinal)
-                             && p.Type is GenericNameSyntax g
-                             && string.Equals(g.Identifier.ValueText, "Action", StringComparison.Ordinal)
-                             && g.TypeArgumentList.Arguments.Count == 1
-                             && string.Equals(g.TypeArgumentList.Arguments[0].ToString(), "byte[]", StringComparison.Ordinal));
-                }
+                R4SrcAssertNoCopyFrameByteArrayParameter(R4SrcParseWithPartials(sidecarPath));
             }
         }
 
@@ -406,16 +394,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var mcapPkgDir = Path.Combine(tempRepo, "Scripts", "smoke", "mcap", "phase34_attachment_mcap");
                 var mcapValidator = Path.Combine(mcapPkgDir, "fixture_validator.py");
                 File.Delete(mcapValidator);
-                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                var missingPkgEx = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                Assert.Contains("MISSING_PKG_SECTION", missingPkgEx.Message, StringComparison.Ordinal);
                 File.WriteAllText(mcapValidator, R4SrcCleanMcapValidatorSource);
 
                 var extraMcapShard = Path.Combine(mcapPkgDir, "unlisted.py");
                 File.WriteAllText(extraMcapShard, "x = 1\n");
-                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                var mismatchPkgEx = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                Assert.Contains("PKG_SECTION_MISMATCH", mismatchPkgEx.Message, StringComparison.Ordinal);
                 File.Delete(extraMcapShard);
 
                 File.WriteAllText(mcapValidator, "def self_check():\n    return 'NONZERO_CRC_SENTINEL'\n");
-                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                var mcapConstEx = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                Assert.Contains("FORBIDDEN_MCAP_CONST", mcapConstEx.Message, StringComparison.Ordinal);
                 File.WriteAllText(mcapValidator, R4SrcCleanMcapValidatorSource);
 
                 var tfSmoke = Path.Combine(tempRepo, "Scripts", "smoke", "websocket", "tf_websocket_smoke.py");
@@ -425,32 +416,61 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     + R4SrcCleanTfSmokeSource.Replace(
                         "channel_id=int(raw.get('id', 0))",
                         "channel_id=int(os.environ.get('TF_CHANNEL_ID', '1'))"));
-                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                var envLitEx = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                Assert.Contains("FORBIDDEN_WS_CONST", envLitEx.Message, StringComparison.Ordinal);
 
                 File.WriteAllText(tfSmoke,
                     R4SrcCleanTfSmokeSource.Replace(
                         "channel_id=int(raw.get('id', 0))",
                         "channel_id=1"));
-                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                var hardcodedWaitEx = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                Assert.Contains("RUN_SUBSCRIBE_PAYLOAD_MISMATCH", hardcodedWaitEx.Message, StringComparison.Ordinal);
 
                 File.WriteAllText(tfSmoke,
                     R4SrcCleanTfSmokeSource.Replace(
                         "await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))",
-                        "args.TF_CHANNEL_ID = 1\n    await ws.send(build_subscribe_payload(args.TF_CHANNEL_ID, args.subscription_id))"));
-                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                        "args.TF_CHANNEL_ID = 1\n        await ws.send(build_subscribe_payload(args.TF_CHANNEL_ID, args.subscription_id))"));
+                var attrConstEx = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                Assert.Contains("FORBIDDEN_WS_CONST", attrConstEx.Message, StringComparison.Ordinal);
 
                 File.WriteAllText(tfSmoke,
                     "from constants import value as TF_CHANNEL_ID\n" + R4SrcCleanTfSmokeSource);
-                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                var aliasConstEx = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                Assert.Contains("FORBIDDEN_WS_CONST", aliasConstEx.Message, StringComparison.Ordinal);
 
                 File.WriteAllText(tfSmoke,
                     R4SrcCleanTfSmokeSource.Replace(
                         "build_subscribe_payload(channel.channel_id, args.subscription_id)",
                         "build_subscribe_payload(1, args.subscription_id)"));
-                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                var hardcodedSubEx = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                Assert.Contains("NON_DISCOVERED_CHANNEL_ID_SUBSCRIBE", hardcodedSubEx.Message, StringComparison.Ordinal);
+
+                File.WriteAllText(tfSmoke,
+                    R4SrcCleanTfSmokeSource.Replace(
+                        "await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))",
+                        "if False:\n            await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))\n        await ws.send(json.dumps({'op': 'subscribe', 'subscriptions': [{'id': args.subscription_id, 'channelId': 1}]}))"));
+                var unreachableBypassEx = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertPythonSmokeContractsFromRoot(tempRepo));
+                Assert.Contains("RUN_SUBSCRIBE_PAYLOAD_MISMATCH", unreachableBypassEx.Message, StringComparison.Ordinal);
 
                 File.WriteAllText(tfSmoke, R4SrcCleanTfSmokeSource);
                 R4SrcAssertPythonSmokeContractsFromRoot(tempRepo);
+
+                foreach (var badSignature in new[]
+                {
+                    "class S { void Submit(Action<byte[]> copyFrame) {} }",
+                    "class S { void Submit(System.Action<byte[]> copyFrame) {} }",
+                    "class S { void Submit(global::System.Action<System.Byte[]> copyFrame) {} }",
+                })
+                {
+                    var badTree = new[] { CSharpSyntaxTree.ParseText(badSignature).GetCompilationUnitRoot() };
+                    Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R4SrcAssertNoCopyFrameByteArrayParameter(badTree));
+                }
+                var goodTree = new[]
+                {
+                    CSharpSyntaxTree.ParseText("class S { void Submit(System.Action<System.ReadOnlySpan<byte>> copyFrame) {} }")
+                        .GetCompilationUnitRoot(),
+                };
+                R4SrcAssertNoCopyFrameByteArrayParameter(goodTree);
 
                 var sw = Stopwatch.StartNew();
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
@@ -470,6 +490,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string R4SrcCleanTfSmokeSource =
             "import json\n"
             + "from dataclasses import dataclass\n"
+            + "import websockets\n"
             + "@dataclass(frozen=True)\n"
             + "class ChannelInfo:\n"
             + "    channel_id: int\n"
@@ -487,10 +508,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             + "                return ChannelInfo(channel_id=int(raw.get('id', 0)), topic=topic, encoding=str(raw.get('encoding', '')))\n"
             + "async def drain_for_seconds(ws, seconds):\n"
             + "    return None\n"
-            + "async def run(ws, args):\n"
-            + "    channel = await wait_for_channel(ws, args.topic, args.advertise_timeout_seconds)\n"
-            + "    await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))\n"
-            + "    await drain_for_seconds(ws, args.settle_seconds)\n";
+            + "async def run(args):\n"
+            + "    async with websockets.connect(f'ws://{args.host}:{args.port}', subprotocols=['foxglove.sdk.v1']) as ws:\n"
+            + "        channel = await wait_for_channel(ws, args.topic, args.advertise_timeout_seconds)\n"
+            + "        await ws.send(build_subscribe_payload(channel.channel_id, args.subscription_id))\n"
+            + "        await drain_for_seconds(ws, args.settle_seconds)\n"
+            + "        await ws.recv()\n"
+            + "    return 0\n";
 
         private static void R4SrcCreateCleanSyntheticPythonRepo(string repoRoot)
         {
@@ -529,7 +553,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static void R4SrcAssertPythonSmokeContractsFromRoot(string repoRoot)
         {
             const string script =
-                "import ast, asyncio, importlib.util, json, pathlib, sys, types\n"
+                "import ast, asyncio, importlib.util, json, pathlib, struct, sys, types\n"
                 + "repo = pathlib.Path(sys.argv[1])\n"
                 + "def load_pkg(rel):\n"
                 + "    p = repo / rel\n"
@@ -635,19 +659,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "spec = importlib.util.spec_from_file_location('_r4_tf_smoke', str(tf_path))\n"
                 + "tf_mod = importlib.util.module_from_spec(spec); sys.modules['_r4_tf_smoke'] = tf_mod; spec.loader.exec_module(tf_mod)\n"
                 + "class _FakeWs:\n"
-                + "    def __init__(self, frames): self._frames = list(frames)\n"
+                + "    def __init__(self, frames): self._frames = list(frames); self.sent = []\n"
+                + "    async def __aenter__(self): return self\n"
+                + "    async def __aexit__(self, *a): return False\n"
                 + "    async def recv(self):\n"
                 + "        if not self._frames: await asyncio.sleep(5.0)\n"
                 + "        return self._frames.pop(0)\n"
+                + "    async def send(self, data): self.sent.append(data)\n"
                 + "async def _verify_tf_behavior():\n"
                 + "    for expected_id, enc in ((42, 'protobuf'), (9001, 'json')):\n"
-                + "        ws = _FakeWs([json.dumps({'op': 'advertise', 'channels': [{'id': 1, 'topic': '/other', 'encoding': 'json'}]}), json.dumps({'op': 'advertise', 'channels': [{'id': expected_id, 'topic': '/tf', 'encoding': enc}]})])\n"
-                + "        info = await tf_mod.wait_for_channel(ws, '/tf', 1.0)\n"
-                + "        if getattr(info, 'channel_id', None) != expected_id: sys.exit('WAIT_FOR_CHANNEL_NOT_DYNAMIC')\n"
-                + "        payload = json.loads(tf_mod.build_subscribe_payload(info.channel_id, 77))\n"
+                + "        msg_frame = struct.pack('<BIQ', 1, 77, 123456789) + b'{\"child_frame_id\":\"base\",\"translation\":{\"x\":1}}'\n"
+                + "        ws = _FakeWs([json.dumps({'op': 'advertise', 'channels': [{'id': 1, 'topic': '/other', 'encoding': 'json'}]}), json.dumps({'op': 'advertise', 'channels': [{'id': expected_id, 'topic': '/tf', 'encoding': enc}]}), msg_frame])\n"
+                + "        tf_mod.websockets = types.SimpleNamespace(connect=lambda url, subprotocols=None, _ws=ws: _ws)\n"
+                + "        args = types.SimpleNamespace(host='127.0.0.1', port=8765, topic='/tf', subscription_id=77, advertise_timeout_seconds=1.0, settle_seconds=0.0, max_frames=1, timeout_seconds=1.0)\n"
+                + "        rc = await tf_mod.run(args)\n"
+                + "        if rc != 0: sys.exit('RUN_NONZERO_EXIT:' + str(rc))\n"
+                + "        if len(ws.sent) != 1: sys.exit('UNEXPECTED_SENT_COUNT:' + str(len(ws.sent)))\n"
+                + "        payload = json.loads(ws.sent[0])\n"
                 + "        subs = payload.get('subscriptions', [])\n"
                 + "        if payload.get('op') != 'subscribe' or len(subs) != 1 or subs[0].get('channelId') != expected_id or subs[0].get('id') != 77:\n"
-                + "            sys.exit('SUBSCRIBE_PAYLOAD_MISMATCH')\n"
+                + "            sys.exit('RUN_SUBSCRIBE_PAYLOAD_MISMATCH:' + str(payload))\n"
                 + "asyncio.run(_verify_tf_behavior())\n"
                 + "mcap_mods = load_pkg('Scripts/smoke/mcap/phase34_attachment_mcap.py')\n"
                 + "if len(mcap_mods) < 2: sys.exit('MISSING_MCAP_PKG_SECTIONS:' + str(len(mcap_mods)))\n"
@@ -808,6 +839,48 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                                && lit.IsKind(SyntaxKind.StringLiteralExpression)
                                && string.Equals(lit.Token.ValueText, headerText, StringComparison.Ordinal));
                 });
+        }
+
+        private static void R4SrcAssertNoCopyFrameByteArrayParameter(IEnumerable<CompilationUnitSyntax> roots)
+        {
+            foreach (var root in roots)
+            {
+                Assert.DoesNotContain(
+                    root.DescendantNodes().OfType<ParameterSyntax>(),
+                    p => string.Equals(p.Identifier.ValueText, "copyFrame", StringComparison.Ordinal)
+                         && R4SrcIsGenericDelegateOfByteArray(p.Type, "Action"));
+            }
+        }
+
+        private static bool R4SrcIsGenericDelegateOfByteArray(TypeSyntax type, string delegateSimpleName)
+        {
+            GenericNameSyntax generic = type switch
+            {
+                GenericNameSyntax g => g,
+                QualifiedNameSyntax q when q.Right is GenericNameSyntax g => g,
+                AliasQualifiedNameSyntax a when a.Name is GenericNameSyntax g => g,
+                _ => null,
+            };
+            return generic != null
+                   && string.Equals(generic.Identifier.ValueText, delegateSimpleName, StringComparison.Ordinal)
+                   && generic.TypeArgumentList.Arguments.Count == 1
+                   && R4SrcIsByteArrayType(generic.TypeArgumentList.Arguments[0]);
+        }
+
+        private static bool R4SrcIsByteArrayType(TypeSyntax type)
+        {
+            if (type is not ArrayTypeSyntax arr || arr.RankSpecifiers.Count != 1 || arr.RankSpecifiers[0].Rank != 1)
+                return false;
+            if (arr.ElementType is PredefinedTypeSyntax pt)
+                return pt.Keyword.IsKind(SyntaxKind.ByteKeyword);
+            var elemName = arr.ElementType switch
+            {
+                IdentifierNameSyntax id => id.Identifier.ValueText,
+                QualifiedNameSyntax q => q.Right.Identifier.ValueText,
+                AliasQualifiedNameSyntax a => a.Name.Identifier.ValueText,
+                _ => null,
+            };
+            return string.Equals(elemName, "Byte", StringComparison.Ordinal);
         }
 
         private static void R4SrcAssertNoTokenOrLiteral(

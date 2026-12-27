@@ -3889,7 +3889,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -7091,7 +7091,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -8400,7 +8400,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -9702,7 +9702,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -9962,7 +9962,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -11006,7 +11006,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -11669,7 +11669,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -11788,7 +11788,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -12263,7 +12263,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -15587,7 +15587,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -16061,7 +16061,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -16114,7 +16114,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SmokeScriptsAndRuntimeCoreBoundaryContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -16167,7 +16167,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "87f7bc614f849ed088e3562d566f1a87f7b41b8c594b1b7cedbaa76bdc9eb57d"
+          "sha256": "f25c2bf24b9befa87682753aa6f77e24a983fca29c0f9ccd64f9183a643a450f"
         }
       ]
     },
@@ -16185,7 +16185,7 @@
       "validation_flag": "",
       "class": "HARNESS_BLOB",
       "base_signature": "60f56a239f879c759cf4db6a57279cb3ee48af97",
-      "head_signature": "e1785e8f30c1f366609a69fa2634085e3f7cf948",
+      "head_signature": "297aaa6230a9888b6e58077b0c38534245609a07",
       "reason": "Plan 233-R4: replace Phase140_15 video pipeline, H264 normalizer, and sidecar allocation negative checks with multi-profile Roslyn AST.",
       "replacement": "SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.SensorExtrinsicCameraVideoAndImuHotPathContractsHold"
     },
