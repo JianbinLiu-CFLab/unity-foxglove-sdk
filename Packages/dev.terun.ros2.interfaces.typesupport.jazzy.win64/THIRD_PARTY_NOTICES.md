@@ -107,6 +107,16 @@ SOFTWARE.
 
 ---
 
+## Unity-Technologies/Unity-Robotics-Hub (reference-only review)
+
+- **URL**: https://github.com/Unity-Technologies/Unity-Robotics-Hub
+- **Revision**: `b8d1e1d4c76c9ce75fc145cdbf55a9072cc77364`
+- **License**: Apache-2.0 for the repository; `Assets/SimulationVehicles` is under the Unity Package Distribution License.
+- **Usage**: Reference review of the public course and sample scripts for related-work comparison and simulation-time design; no implementation code or comments were copied.
+- **Distribution**: Unity2Foxglove does not redistribute Unity-Robotics-Hub content or the Unity Simulation Pro package. The Simulation Pro package source is not part of that repository and was not reviewed.
+
+---
+
 ## OpenH264 headers
 
 - **URL**: https://github.com/cisco/openh264
@@ -375,6 +385,45 @@ limitations under the License.
   link Ouster SDK source code, binaries, schemas, packet formats, or sensor
   protocol implementations. This notice records design reference and
   attribution only.
+
+---
+
+## rosbags
+
+- **URL**: https://gitlab.com/ternaris/rosbags
+- **PyPI**: https://pypi.org/project/rosbags/
+- **Version**: 0.11.11
+- **License**: Apache-2.0
+- **Copyright**: 2020-2026 Ternaris
+- **Usage**: The dataset converter under `Tools/ros2_datasets/` uses `rosbags` to read ROS 1 bags and write ROS 2 bags. It is a developer tool dependency; the Unity packages do not use it.
+- **Distribution**: The Unity packages and this repository do not contain `rosbags` or its dependencies. The converter programs that are attached to GitHub releases contain them, and `THIRD_PARTY_LICENSES.txt` in the same archive has the license texts. Users who run the converter with Python install them from PyPI with `Tools/ros2_datasets/requirements.txt`.
+
+---
+
+## Pillow and NumPy
+
+- **Pillow**: https://github.com/python-pillow/Pillow (MIT-CMU)
+- **NumPy**: https://github.com/numpy/numpy (BSD-3-Clause)
+- **Usage**: The dataset converter under `Tools/ros2_datasets/` uses NumPy to convert Livox point data and Pillow to encode camera images as JPEG. They are developer tool dependencies; the Unity packages do not use them.
+- **Distribution**: The Unity packages and this repository do not contain Pillow or NumPy. The converter programs that are attached to GitHub releases contain them, and `THIRD_PARTY_LICENSES.txt` in the same archive has the license texts. Users who run the converter with Python install them from PyPI with `Tools/ros2_datasets/requirements.txt`.
+
+---
+
+## Gooey and wxPython
+
+- **Gooey**: https://github.com/chriskiehl/Gooey (MIT), version 1.0.8.2, Copyright (c) 2013-2017 Chris
+- **wxPython**: https://github.com/wxWidgets/Phoenix (wxWindows Library Licence: LGPL-2.0-or-later with an exception for binary distribution), version 4.4.0
+- **Usage**: The window of the dataset converter, `Tools/ros2_datasets/bag_converter_gui.py`, uses Gooey, which builds the window from command-line arguments and draws it with wxPython. They are developer tool dependencies; the Unity packages do not use them.
+- **Distribution**: The Unity packages and this repository do not contain Gooey, wxPython or their dependencies. The converter programs that are attached to GitHub releases contain them, and `THIRD_PARTY_LICENSES.txt` in the same archive has the license texts. Users who run the converter with Python install them from PyPI with `Tools/ros2_datasets/requirements-gui.txt`.
+
+---
+
+## Python and PyInstaller
+
+- **Python**: https://www.python.org/ (PSF-2.0)
+- **PyInstaller**: https://github.com/pyinstaller/pyinstaller (GPL-2.0-or-later with an exception for the programs that it builds), version 6.22.3
+- **Usage**: `Tools/ros2_datasets/packaging/build_executable.py` uses PyInstaller to build the converter programs. They contain Python and the start code of PyInstaller. The Unity packages use neither.
+- **Distribution**: The Unity packages and this repository do not contain Python or PyInstaller. The license texts for the converter programs are in `THIRD_PARTY_LICENSES.txt` in the same archive.
 
 ---
 
