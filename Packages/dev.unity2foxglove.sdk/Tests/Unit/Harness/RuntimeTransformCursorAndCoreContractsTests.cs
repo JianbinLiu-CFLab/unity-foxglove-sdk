@@ -496,6 +496,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  const ratio = +{ valueOf() { return 8; } } / 2; const minIntervalMs = 1000 / state.maxHz;\n"
                 + "  done();\n"
                 + "};\n";
+            var nestedSpreadRegression =
+                "export async function sendCursor(): Promise<void> {}\n"
+                + "export function buildFollowPayload(startTime: any, endTime: any): any {\n"
+                + "  return { startTime: startTime ? { ...startTime } : undefined, endTime: endTime ? { ...endTime } : undefined };\n"
+                + "}\n"
+                + "context.onRender = (renderState, done) => { done(); };\n";
+
+            var nestedSpreadFallback = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: nestedSpreadRegression);
+            Assert.Contains("\"no_start_spread\": false", nestedSpreadFallback, StringComparison.Ordinal);
+            Assert.Contains("\"no_end_spread\": false", nestedSpreadFallback, StringComparison.Ordinal);
 
             Assert.Throws<InvalidOperationException>(() =>
                 B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: genericAssertionRegression));
@@ -510,6 +520,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains("\"no_render_interval\": false", tsAstGeneric, StringComparison.Ordinal);
                 var tsAstObjDiv = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: objectLiteralDivisionRegression);
                 Assert.Contains("\"no_render_interval\": false", tsAstObjDiv, StringComparison.Ordinal);
+                var tsAstNestedSpread = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: nestedSpreadRegression);
+                Assert.Contains("\"no_start_spread\": false", tsAstNestedSpread, StringComparison.Ordinal);
+                Assert.Contains("\"no_end_spread\": false", tsAstNestedSpread, StringComparison.Ordinal);
                 var tsAstBrace = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: braceInTemplateAndRegexRegression);
                 Assert.Contains("\"no_inline_headers\": false", tsAstBrace, StringComparison.Ordinal);
                 Assert.Throws<InvalidOperationException>(() =>
