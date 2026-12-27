@@ -104,7 +104,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && string.Equals(row.Category, "FoxRun", StringComparison.Ordinal)
                 && string.Equals(row.Severity, "Error", StringComparison.Ordinal));
 
-            var schemaInfoWriterRoots = B3R1ParseWithPartials(
+            var schemaInfoWriterRoots = B3R1ParseRequiredSourceSet(
                 "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
             foreach (var root in schemaInfoWriterRoots)
             {
@@ -117,8 +117,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Empty(zeroLiteralReturns);
             }
 
-            var managerRoots = B3R1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
+            var managerRoots = B3R1ParseRequiredSourceSet(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs",
+                B3R1FoxgloveManagerSiblings);
             foreach (var root in managerRoots)
             {
                 var unboundedQueues = root.DescendantNodes()
@@ -130,13 +131,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Empty(unboundedQueues);
             }
 
-            var warningStateRoots = B3R1ParseWithPartials(
+            var warningStateRoots = B3R1ParseRequiredSourceSet(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/WarningDebounceState.cs");
             B3R1AssertNoSymbolOrLiteralContaining(warningStateRoots, "Ros2Bridge", StringComparison.Ordinal);
             B3R1AssertNoSymbolOrLiteralContaining(warningStateRoots, "ROS2", StringComparison.Ordinal);
 
-            var runtimeRoots = B3R1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
+            var runtimeRoots = B3R1ParseRequiredSourceSet(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs",
+                B3R1FoxgloveRuntimeSiblings);
             RoslynNegativeContractAssert.AssertNoUsingDirective(runtimeRoots, "System.Linq");
 
             var changelog = MarkdownContractDocument.LoadRepositoryFile("CHANGELOG.md");
@@ -145,12 +147,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B3R1AssertContainsLine(changelogLines, "yyyyMMdd_HHmmss.mcap", StringComparison.Ordinal);
             B3R1AssertContainsLine(changelogLines, "[Foxglove][Warning]", StringComparison.Ordinal);
 
-            var certGenRoots = B3R1ParseWithPartials(
+            var certGenRoots = B3R1ParseRequiredSourceSet(
                 "Packages/dev.unity2foxglove.sdk/Editor/Certificates/FoxgloveLocalDevCertificateGenerator.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(certGenRoots, "ReadToEnd",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && (ma.Expression.ToString().EndsWith("StandardOutput", StringComparison.Ordinal)
-                            || ma.Expression.ToString().EndsWith("StandardError", StringComparison.Ordinal)));
+            B3R1AssertNoSyncProcessStreamReadToEnd(certGenRoots);
 
             var openH264Readme = MarkdownContractDocument.LoadRepositoryFile("Scripts/native/openh264_probe/README.md");
             var openH264ReadmeLines = B3R1AllDocLines(openH264Readme);
@@ -170,9 +169,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "9a241e20b7c9221a5786cccd9eae3afed91afba3525b5b9b16c2101976516f94",
                 StringComparison.Ordinal);
 
-            var schemaSettingsRoots = B3R1ParseWithPartials(
+            var schemaSettingsRoots = B3R1ParseRequiredSourceSet(
                 "Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(schemaSettingsRoots, "ApplyModifiedPropertiesWithoutUndo");
+            B3R1AssertNoApplyModifiedPropertiesWithoutUndo(schemaSettingsRoots);
 
             var r2fuReadme = MarkdownContractDocument.LoadRepositoryFile(
                 "Packages/dev.unity2foxglove.ros2forunity/README.md");
@@ -182,13 +181,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B3R1AssertContainsLine(r2fuReadmeLines, "external source-only adapter samples", StringComparison.Ordinal);
             B3R1AssertContainsLine(r2fuReadmeLines, "Per-distro runtime symbols are not compile gates", StringComparison.Ordinal);
 
-            var assetRegistryRoots = B3R1ParseWithPartials(
+            var assetRegistryRoots = B3R1ParseRequiredSourceSet(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(assetRegistryRoots, "ReadAllBytes",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "File", StringComparison.Ordinal));
+            RoslynNegativeContractAssert.AssertNoMemberAccess(assetRegistryRoots, "ReadAllBytes",
+                node => node is MemberAccessExpressionSyntax ma
+                        && string.Equals(B3R1ExtractTerminalIdentifier(ma.Expression), "File", StringComparison.Ordinal));
 
-            var serviceRegistryRoots = B3R1ParseWithPartials(
+            var serviceRegistryRoots = B3R1ParseRequiredSourceSet(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             foreach (var root in serviceRegistryRoots)
             {
@@ -219,16 +218,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase138LPointCloudBridgeDocsAndRegistryContractsHold()
         {
-            var bridgeRoots = B3R1ParseWithPartials(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
+            var bridgeRoots = B3R1ParseRequiredSourceSet(
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
+                B3R1PackedPointCloudBridgeSiblings);
             B3R1AssertNoSymbolOrLiteralContaining(bridgeRoots, "Phase138VirtualLidarPointCloud2Smoke", StringComparison.Ordinal);
 
-            var publisherRoots = B3R1ParseWithPartials(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs");
+            var publisherRoots = B3R1ParseRequiredSourceSet(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs",
+                B3R1PointCloudPublisherSiblings);
             B3R1AssertNoSymbolOrLiteralContaining(publisherRoots, "tf2_msgs", StringComparison.Ordinal);
             B3R1AssertNoSymbolOrLiteralContaining(publisherRoots, "EnsurePackedPointCloudTfAnchorInitialized", StringComparison.Ordinal);
 
-            var builderRoots = B3R1ParseWithPartials(
+            var builderRoots = B3R1ParseRequiredSourceSet(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPointCloud2MessageBuilder.cs");
             foreach (var root in builderRoots)
             {
@@ -281,39 +282,271 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("Phase138LValidation.Validate", p138l.TargetMethodExpression);
         }
 
-        private static IReadOnlyList<CompilationUnitSyntax> B3R1ParseWithPartials(string primaryRelativePath)
+        /// <summary>
+        /// Verifies that preprocessor-directive checks, method-group API bans, and fail-closed partial
+        /// source-set validation reject regressions while allowing clean code.
+        /// </summary>
+        [Fact]
+        public void Phase134And138NegativeGuardsCatchPreprocessorMethodGroupAndPartialDriftMutations()
         {
-            var rootDir = RoslynNegativeContractAssert.LocateRepositoryRoot();
-            var primaryFull = RoslynNegativeContractAssert.ResolveRepositoryFile(primaryRelativePath);
-            var files = new List<string> { primaryRelativePath };
-            var dir = Path.GetDirectoryName(primaryFull);
-            var stem = Path.GetFileNameWithoutExtension(primaryFull);
-            if (!string.IsNullOrEmpty(dir))
-            {
-                foreach (var sibling in Directory.GetFiles(dir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
-                    .OrderBy(p => p, StringComparer.Ordinal))
-                {
-                    var rel = Path.GetRelativePath(rootDir, sibling).Replace('\\', '/');
-                    if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
-                        files.Add(rel);
-                }
+            var cleanWarningState = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "internal sealed class WarningDebounceState { internal bool WarnedNotRunning; }",
+                "SyntheticCleanWarningState.cs");
+            B3R1AssertNoSymbolOrLiteralContaining(cleanWarningState, "ROS2", StringComparison.Ordinal);
 
-                var decomposedDir = Path.Combine(dir, "Decomposed", stem);
-                if (Directory.Exists(decomposedDir))
+            var ros2DirectiveWarningState = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "#if UNITY2FOXGLOVE_ROS2_FOR_UNITY\ninternal sealed class WarningDebounceState { internal bool WarnedNotRunning = true; }\n#else\ninternal sealed class WarningDebounceState { internal bool WarnedNotRunning; }\n#endif\n",
+                "SyntheticRos2DirectiveWarningState.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                B3R1AssertNoSymbolOrLiteralContaining(ros2DirectiveWarningState, "ROS2", StringComparison.Ordinal));
+
+            var cleanCertGen = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class G { void Run() { FoxgloveEditorProcessRunner.Run(null, 1000); } }",
+                "SyntheticCleanCertGen.cs");
+            B3R1AssertNoSyncProcessStreamReadToEnd(cleanCertGen);
+
+            foreach (var badReadToEnd in new[]
+            {
+                "class G { string Run(System.Diagnostics.Process process) => process.StandardOutput.ReadToEnd(); }",
+                "class G { string Run(System.Diagnostics.Process process) { System.Func<string> read = process.StandardOutput.ReadToEnd; return read(); } }",
+                "class G { string Run(System.Diagnostics.Process process) { System.Func<string> read = process.StandardError.ReadToEnd; return read(); } }",
+                "class G { string Run(System.Diagnostics.Process process) => process.StandardOutput?.ReadToEnd(); }",
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badReadToEnd, "SyntheticBadReadToEnd.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => B3R1AssertNoSyncProcessStreamReadToEnd(roots));
+            }
+
+            var cleanSchemaSettings = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "class S { void Sync(dynamic serialized) { serialized.ApplyModifiedProperties(); } }",
+                "SyntheticCleanSchemaSettings.cs");
+            B3R1AssertNoApplyModifiedPropertiesWithoutUndo(cleanSchemaSettings);
+
+            foreach (var badUndoBypass in new[]
+            {
+                "class S { void Sync(dynamic serialized) { serialized.ApplyModifiedPropertiesWithoutUndo(); } }",
+                "class S { bool Sync(dynamic serialized) { System.Func<bool> apply = serialized.ApplyModifiedPropertiesWithoutUndo; return apply(); } }",
+                "class S { void Sync(dynamic serialized) { serialized?.ApplyModifiedPropertiesWithoutUndo(); } }",
+            })
+            {
+                var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badUndoBypass, "SyntheticBadUndoBypass.cs");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => B3R1AssertNoApplyModifiedPropertiesWithoutUndo(roots));
+            }
+
+            var tempRoot = Path.Combine(Path.GetTempPath(), "b3r1_partial_guard_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempRoot);
+            try
+            {
+                var sampleDir = Path.Combine(tempRoot, "Sub");
+                Directory.CreateDirectory(sampleDir);
+                File.WriteAllText(Path.Combine(sampleDir, "Sample.cs"), "public partial class Sample {}");
+                File.WriteAllText(Path.Combine(sampleDir, "Sample.PartA.cs"), "public partial class Sample {}");
+
+                var okRoots = B3R1ParseRequiredSourceSetFromRoot(tempRoot, "Sub/Sample.cs", new[] { "Sample.PartA.cs" });
+                Assert.NotEmpty(okRoots);
+
+                Assert.Throws<InvalidDataException>(() =>
+                    B3R1ParseRequiredSourceSetFromRoot(tempRoot, "Sub/Sample.cs", new[] { "Sample.PartA.cs", "Sample.PartB.cs" }));
+
+                Assert.Throws<InvalidDataException>(() =>
+                    B3R1ParseRequiredSourceSetFromRoot(tempRoot, "Sub/Sample.cs", Array.Empty<string>()));
+
+                File.WriteAllText(Path.Combine(sampleDir, "HiddenPartial.cs"), "public partial class Sample {}");
+                Assert.Throws<InvalidDataException>(() =>
+                    B3R1ParseRequiredSourceSetFromRoot(tempRoot, "Sub/Sample.cs", new[] { "Sample.PartA.cs" }));
+            }
+            finally
+            {
+                if (Directory.Exists(tempRoot))
+                    Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+
+        private static readonly string[] B3R1FoxgloveManagerSiblings =
+        {
+            "FoxgloveManager.Certificate.cs",
+            "FoxgloveManager.Channels.cs",
+            "FoxgloveManager.ClientEvents.cs",
+            "FoxgloveManager.ComponentPublishContracts.cs",
+            "FoxgloveManager.ComponentSessionWiring.cs",
+            "FoxgloveManager.Diagnostics.cs",
+            "FoxgloveManager.FoxRunPolicyMigration.cs",
+            "FoxgloveManager.FoxRunPublishing.cs",
+            "FoxgloveManager.FoxRunSubscriptionCatalog.cs",
+            "FoxgloveManager.FoxRunSubscriptionSession.cs",
+            "FoxgloveManager.FoxRunTransportProviders.cs",
+            "FoxgloveManager.Inbound.cs",
+            "FoxgloveManager.Publishing.MessagePack.cs",
+            "FoxgloveManager.Publishing.cs",
+            "FoxgloveManager.ReplayForwarders.cs",
+            "FoxgloveManager.RuntimeForwarders.cs",
+            "FoxgloveManager.Server.RemoteMcap.cs",
+            "FoxgloveManager.Server.ReplayCursor.cs",
+            "FoxgloveManager.Server.Secrets.cs",
+            "FoxgloveManager.Server.cs",
+            "FoxgloveManager.Services.cs",
+            "FoxgloveManager.Setup.cs",
+            "FoxgloveManager.Status.cs",
+        };
+
+        private static readonly string[] B3R1FoxgloveRuntimeSiblings =
+        {
+            "FoxgloveRuntime.Lifecycle.cs",
+            "FoxgloveRuntime.Publishing.cs",
+            "FoxgloveRuntime.RecordingAndReplay.cs",
+            "FoxgloveRuntime.ReplaySuppression.cs",
+            "FoxgloveRuntime.RuntimeAndSchema.cs",
+            "FoxgloveRuntime.SchemaRegistration.cs",
+        };
+
+        private static readonly string[] B3R1PackedPointCloudBridgeSiblings =
+        {
+            "Ros2ForUnityPackedPointCloudBridge.Publishing.cs",
+            "Ros2ForUnityPackedPointCloudBridge.TfAnchor.cs",
+        };
+
+        private static readonly string[] B3R1PointCloudPublisherSiblings =
+        {
+            "FoxglovePointCloudPublisher.Diagnostics.cs",
+            "FoxglovePointCloudPublisher.Draco.cs",
+            "FoxglovePointCloudPublisher.MotionCompensation.cs",
+            "FoxglovePointCloudPublisher.PackedPointCloud.cs",
+            "FoxglovePointCloudPublisher.Raw.cs",
+        };
+
+        private static void B3R1AssertNoSyncProcessStreamReadToEnd(IReadOnlyList<CompilationUnitSyntax> roots)
+        {
+            RoslynNegativeContractAssert.AssertNoMemberAccess(roots, "ReadToEnd",
+                node =>
                 {
-                    foreach (var part in Directory.GetFiles(decomposedDir, "*.cs", SearchOption.AllDirectories)
-                        .OrderBy(p => p, StringComparer.Ordinal))
+                    if (node is MemberAccessExpressionSyntax ma)
                     {
-                        var rel = Path.GetRelativePath(rootDir, part).Replace('\\', '/');
-                        if (!files.Contains(rel, StringComparer.OrdinalIgnoreCase))
-                            files.Add(rel);
+                        var recv = B3R1ExtractTerminalIdentifier(ma.Expression);
+                        return string.Equals(recv, "StandardOutput", StringComparison.Ordinal)
+                               || string.Equals(recv, "StandardError", StringComparison.Ordinal);
+                    }
+
+                    if (node is MemberBindingExpressionSyntax
+                        && node.Ancestors().OfType<ConditionalAccessExpressionSyntax>().FirstOrDefault() is ConditionalAccessExpressionSyntax ca)
+                    {
+                        var recv = B3R1ExtractTerminalIdentifier(ca.Expression);
+                        return string.Equals(recv, "StandardOutput", StringComparison.Ordinal)
+                               || string.Equals(recv, "StandardError", StringComparison.Ordinal);
+                    }
+
+                    return false;
+                });
+        }
+
+        private static void B3R1AssertNoApplyModifiedPropertiesWithoutUndo(IReadOnlyList<CompilationUnitSyntax> roots)
+        {
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(roots, "ApplyModifiedPropertiesWithoutUndo");
+            B3R1AssertNoSymbolOrLiteralContaining(roots, "ApplyModifiedPropertiesWithoutUndo", StringComparison.Ordinal);
+        }
+
+        private static string B3R1ExtractTerminalIdentifier(ExpressionSyntax expr)
+        {
+            while (expr is ParenthesizedExpressionSyntax paren)
+                expr = paren.Expression;
+
+            if (expr is IdentifierNameSyntax id)
+                return id.Identifier.ValueText;
+            if (expr is GenericNameSyntax gen)
+                return gen.Identifier.ValueText;
+            if (expr is MemberAccessExpressionSyntax ma)
+                return ma.Name.Identifier.ValueText;
+            if (expr is AliasQualifiedNameSyntax aq)
+                return aq.Name.Identifier.ValueText;
+            if (expr is QualifiedNameSyntax qn)
+                return qn.Right.Identifier.ValueText;
+            return null;
+        }
+
+        private static IReadOnlyList<CompilationUnitSyntax> B3R1ParseRequiredSourceSet(
+            string primaryRelativePath,
+            IReadOnlyList<string> expectedSiblingFileNames = null)
+        {
+            return B3R1ParseRequiredSourceSetFromRoot(
+                RoslynNegativeContractAssert.LocateRepositoryRoot(),
+                primaryRelativePath,
+                expectedSiblingFileNames);
+        }
+
+        private static IReadOnlyList<CompilationUnitSyntax> B3R1ParseRequiredSourceSetFromRoot(
+            string rootDir,
+            string primaryRelativePath,
+            IReadOnlyList<string> expectedSiblingFileNames)
+        {
+            var primaryFull = Path.Combine(rootDir, primaryRelativePath.Replace('/', Path.DirectorySeparatorChar));
+            if (!File.Exists(primaryFull))
+                throw new FileNotFoundException("Expected source file was not found: " + primaryRelativePath, primaryFull);
+
+            var dir = Path.GetDirectoryName(primaryFull)
+                      ?? throw new DirectoryNotFoundException("Missing directory for: " + primaryRelativePath);
+            var primaryName = Path.GetFileName(primaryFull);
+            var stem = Path.GetFileNameWithoutExtension(primaryFull);
+            var expectedNames = new HashSet<string>(StringComparer.Ordinal) { primaryName };
+            if (expectedSiblingFileNames != null)
+            {
+                foreach (var sibling in expectedSiblingFileNames)
+                    expectedNames.Add(sibling);
+            }
+
+            var actualStemSiblings = Directory.GetFiles(dir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                .Select(p => Path.GetFileName(p))
+                .Append(primaryName)
+                .ToHashSet(StringComparer.Ordinal);
+            if (!expectedNames.SetEquals(actualStemSiblings))
+            {
+                throw new InvalidDataException(
+                    "Partial source set mismatch for " + primaryRelativePath
+                    + ". Missing: " + string.Join(", ", expectedNames.Except(actualStemSiblings).OrderBy(n => n, StringComparer.Ordinal))
+                    + "; unexpected: " + string.Join(", ", actualStemSiblings.Except(expectedNames).OrderBy(n => n, StringComparer.Ordinal)));
+            }
+
+            var roots = new List<CompilationUnitSyntax>();
+            var primaryRoots = RoslynNegativeContractAssert.ParseFileWithDecomposedAcrossProfiles(rootDir, primaryRelativePath);
+            roots.AddRange(primaryRoots);
+
+            var primaryPartialTypes = primaryRoots
+                .SelectMany(r => r.DescendantNodes().OfType<TypeDeclarationSyntax>())
+                .Where(t => t.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword)))
+                .Select(t => t.Identifier.ValueText)
+                .ToHashSet(StringComparer.Ordinal);
+
+            var dirRel = Path.GetRelativePath(rootDir, dir).Replace('\\', '/');
+            foreach (var siblingName in expectedNames.Where(n => !string.Equals(n, primaryName, StringComparison.Ordinal))
+                         .OrderBy(n => n, StringComparer.Ordinal))
+            {
+                var siblingRel = string.IsNullOrEmpty(dirRel) || dirRel == "."
+                    ? siblingName
+                    : dirRel + "/" + siblingName;
+                roots.AddRange(RoslynNegativeContractAssert.ParseFileWithDecomposedAcrossProfiles(rootDir, siblingRel));
+            }
+
+            if (primaryPartialTypes.Count > 0)
+            {
+                foreach (var otherFile in Directory.GetFiles(dir, "*.cs", SearchOption.TopDirectoryOnly)
+                             .OrderBy(p => p, StringComparer.Ordinal))
+                {
+                    var fileName = Path.GetFileName(otherFile);
+                    if (expectedNames.Contains(fileName))
+                        continue;
+
+                    var otherRoot = CSharpSyntaxTree.ParseText(File.ReadAllText(otherFile)).GetCompilationUnitRoot();
+                    var unexpectedPartial = otherRoot.DescendantNodes()
+                        .OfType<TypeDeclarationSyntax>()
+                        .FirstOrDefault(t => t.Modifiers.Any(m => m.IsKind(SyntaxKind.PartialKeyword))
+                                             && primaryPartialTypes.Contains(t.Identifier.ValueText));
+                    if (unexpectedPartial != null)
+                    {
+                        throw new InvalidDataException(
+                            "Unexpected partial declaration of '" + unexpectedPartial.Identifier.ValueText
+                            + "' found in unlisted file '" + fileName + "' alongside " + primaryRelativePath + ".");
                     }
                 }
             }
 
-            var roots = new List<CompilationUnitSyntax>();
-            foreach (var file in files)
-                roots.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(file));
             return roots;
         }
 
@@ -329,6 +562,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                                          && t.ValueText.IndexOf(fragment, comparison) >= 0);
                 Assert.True(identHit == default,
                     "Forbidden identifier containing '" + fragment + "' found: " + identHit.ValueText);
+
+                var directiveTokenHit = root.DescendantNodes(descendIntoTrivia: true)
+                    .OfType<DirectiveTriviaSyntax>()
+                    .SelectMany(d => d.DescendantTokens())
+                    .FirstOrDefault(t => (t.IsKind(SyntaxKind.IdentifierToken) || t.IsKind(SyntaxKind.StringLiteralToken))
+                                         && t.ValueText.IndexOf(fragment, comparison) >= 0);
+                Assert.True(directiveTokenHit == default,
+                    "Forbidden preprocessor directive token containing '" + fragment + "' found: " + directiveTokenHit.ValueText);
 
                 var literalHit = root.DescendantNodes()
                     .OfType<LiteralExpressionSyntax>()
