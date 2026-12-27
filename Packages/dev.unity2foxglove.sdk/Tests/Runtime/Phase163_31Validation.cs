@@ -38,13 +38,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void RuntimeSelectionKeepsJazzyFastDdsOnly()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs");
-            var capabilities = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeCapabilityModel.cs");
-
-            Check(!source.Contains("IsZenohCapableDistro", StringComparison.Ordinal),
-                "163-31A-1: runtime selection avoids hardcoded distro-name Zenoh gating");
-            Check(!capabilities.Contains("\"lyrical\"", StringComparison.Ordinal),
-                "163-31A-2: runtime capability normalization avoids a hard-coded Lyrical branch");
+            // 163-31A-1 and 163-31A-2 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void RuntimeSelectionUsesPlatformSensitiveEmbeddedPackageComparison()
@@ -53,17 +47,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void JazzyRuntimeCapturesSourcedDistroBeforeStandalonePatch()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-
-            Check(!source.Contains("ROS2 version in standalone process environment does not match this runtime package", StringComparison.Ordinal),
-                "163-31C-2: Jazzy standalone startup omits obsolete mismatched-environment error");
+            // 163-31C-2 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void JazzyRuntimeLifecycleLogsAvoidEditorStackTraceExtraction()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-            Check(!source.Contains("StackTrace", StringComparison.Ordinal),
-                "163-31C-3: Jazzy lifecycle logging avoids Editor stack traces");
+            // 163-31C-3 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static void JazzyRuntimeExitAndFinalizerGuardsAreFailClosed()
@@ -88,11 +77,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-31", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_31Validation.Validate", StringComparison.Ordinal),
-                "163-31H-2: validation registry exposes --phase163-31");
+            // 163-31H-2 migrated to RuntimePhase16325To32EditorAndR2fuDistroContractsTests.
         }
 
         private static string ExtractMethod(string source, string methodName)

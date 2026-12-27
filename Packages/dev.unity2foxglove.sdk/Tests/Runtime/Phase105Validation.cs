@@ -40,36 +40,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase100CleanupScope()
         {
-            var program = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-
-            Check(!program.Contains("--phase101", StringComparison.Ordinal)
-                  && !program.Contains("--phase102", StringComparison.Ordinal)
-                  && !program.Contains("--phase103", StringComparison.Ordinal)
-                  && !program.Contains("--phase104", StringComparison.Ordinal),
-                "105F-1: runtime validation stays detached from superseded embedded rclcpp phases");
-            Check(!project.Contains("Phase101Validation.cs", StringComparison.Ordinal)
-                  && !project.Contains("Phase102Validation.cs", StringComparison.Ordinal)
-                  && !project.Contains("Phase103Validation.cs", StringComparison.Ordinal)
-                  && !project.Contains("Phase104Validation.cs", StringComparison.Ordinal),
-                "105F-2: test project does not compile embedded rclcpp validation files");
-            Check(registry.Contains("--phase105", StringComparison.Ordinal),
-                "105F-3: Phase105 remains an independent Phase100 cleanup gate");
+            // 105F-1..3 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.
         }
 
         private static void VerifyValidationWiring()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var project = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-
-            Check(registry.Contains("--phase105", StringComparison.Ordinal)
-                  && registry.Contains("Phase105Validation.Validate", StringComparison.Ordinal),
-                "105G-1: registry dispatches --phase105");
-            Check(registry.IndexOf("Phase100Validation.Validate", StringComparison.Ordinal)
-                  < registry.IndexOf("Phase105Validation.Validate", StringComparison.Ordinal),
-                "105G-2: full runtime validation calls Phase105 after Phase100");
-            // 105G-3 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+            // 105G-1..3 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
         }
 
         private static void Check(bool condition, string message)

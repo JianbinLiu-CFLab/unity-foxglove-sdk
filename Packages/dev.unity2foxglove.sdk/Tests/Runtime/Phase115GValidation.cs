@@ -45,9 +45,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayBatchBoundaryContract()
         {
-            var adapter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
-            Check(!adapter.Contains("LogTimeNs <= context.ReplayStartTimeNs", StringComparison.Ordinal),
-                "115G-B2: scene pose deferral flushes by replay batch boundary, not timestamp advancement");
+            // 115G-B2 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
 
             var arbiter = new ReplayPoseOwnershipArbiter();
             var sceneDecision = arbiter.OfferPose(
@@ -104,12 +102,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyFoxRunTypeAndPolicyHardening()
         {
-            var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
-
-            Check(!model.Contains("var sourceType = IsArray", StringComparison.Ordinal)
-                  && !model.Contains(": RawObservedTypeName;", StringComparison.Ordinal),
-                "115G-E1: CanonicalType no longer falls back to raw observed host type text");
-
+            // 115G-E1 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
             // 115G-E2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
 
             var epsilonModel = GenerateDescriptorModel(EpsilonPolicyFixtureSource(), "FoxRunEpsilonPolicy115G", out var epsilonDiagnostics);
@@ -169,11 +162,9 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyAnalyzerDllRefreshEvidence()
         {
-            var releaseNotes = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
+            // 115G-G1 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
             var dllPath = RepoPath("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll");
 
-            Check(releaseNotes.Contains("FOXRUN006 | FoxRun | Error", StringComparison.Ordinal),
-                "115G-G1: shipped analyzer release notes record FOXRUN006 severity as Error");
             Check(File.Exists(dllPath) && new FileInfo(dllPath).Length > 0,
                 "115G-G2: checked-in Unity analyzer DLL exists after source-generator changes");
         }

@@ -26,13 +26,13 @@
 
 ### IL2CPP stripping / missing method
 
-- 确保消费项目中存在 SDK 的 `link.xml`
-- 如果使用自定义 `link.xml`，请合并 SDK 的保留规则
+- 包自带 `Runtime/link.xml`，不需要复制
+- `Assets` 下自己的 `link.xml` 会与它同时生效
 
 ### Protobuf / Arrow 缺少方法
 
 - Google.Protobuf 和 Apache.Arrow 需要反射支持
-- 两者均已在 SDK 的 `link.xml` 中保留
+- 两者都由包内的 `link.xml` 保留
 
 ### RRD footer verify 失败
 

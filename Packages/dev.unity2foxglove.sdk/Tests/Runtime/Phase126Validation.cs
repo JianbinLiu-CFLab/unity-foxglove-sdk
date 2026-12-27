@@ -91,10 +91,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyArchitectureDocumentation()
         {
-            var docs = ReadRepoText("docs/architecture-patterns.md");
-            Check(docs.Contains("Phase 126", StringComparison.Ordinal)
-                  && docs.Contains("Experimental", StringComparison.Ordinal),
-                "126F-1: architecture docs describe Phase126 boundary and Experimental convention");
+            // 126F-1 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
         }
 
         private static bool RepoFileExists(string relativePath)

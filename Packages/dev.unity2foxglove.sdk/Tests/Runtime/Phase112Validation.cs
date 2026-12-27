@@ -238,32 +238,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && !manifestCode.Contains("QosDepth", StringComparison.Ordinal),
                 "112-F2a: current manifest retains provider-neutral transport selection and extension data");
 
-            // 112-F3 and 112-F6..112-F8 migrated to RuntimeHarnessAndValidationCacheContractsTests.
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("--phase112", StringComparison.Ordinal)
-                  && registry.Contains("Phase112Validation.Validate", StringComparison.Ordinal),
-                "112-F4: registry wires --phase112");
-
-            var hook = ReadRepoText(PlayModeHookPath);
-            Check(!hook.Contains("GenerateSourceFiles(", StringComparison.Ordinal)
-                  && !hook.Contains("Scripts/Generated", StringComparison.Ordinal),
-                "112-F9: Play Mode manifest hook does not write physical _FoxRun.g.cs fallback files");
+            // 112-F3 and 112-F6..112-F8 migrated to RuntimeHarnessAndValidationCacheContractsTests;
+            // 112-F4 and 112-F9 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
         }
 
         private static void VerifyDocs()
         {
-            var en = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/en/07_FoxRun_Zero_Code_Publishing.md");
-            var zh = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_FoxRun自动发布.md");
-            var research = ReadRepoText("docs/research-shared-emitter-architecture.md");
-
-            foreach (var doc in new[] { en, zh, research })
-            {
-                Check(doc.Contains("canonical manifest", StringComparison.OrdinalIgnoreCase)
-                      && doc.Contains("governance", StringComparison.OrdinalIgnoreCase)
-                      && doc.Contains("timestamps", StringComparison.OrdinalIgnoreCase)
-                      && doc.Contains("machine-local", StringComparison.OrdinalIgnoreCase),
-                    "112-G1: docs describe canonical manifest governance and ignored local state");
-            }
+            // 112-G1 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
         }
 
         private static IReadOnlyList<FoxRunManifestMember> FixtureMembers(
