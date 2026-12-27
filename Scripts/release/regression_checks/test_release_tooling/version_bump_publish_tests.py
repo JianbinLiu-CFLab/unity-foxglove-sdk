@@ -98,9 +98,9 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                 if "rev-parse HEAD" in joined or "rev-parse origin/main" in joined:
                     return self._completed(f"{sha}\n")
                 if "gh repo view" in joined:
-                    return self._completed("JianbinLiu-CFLab/unity-foxglove-sdk\n")
+                    return self._completed("Brotarbeiter/unity-foxglove-sdk\n")
                 if "remote get-url origin" in joined:
-                    return self._completed("https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git\n")
+                    return self._completed("https://github.com/Brotarbeiter/unity-foxglove-sdk.git\n")
                 wf_resp = self._green_workflow_response(joined, sha)
                 if wf_resp is not None:
                     return wf_resp
@@ -241,9 +241,9 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                     if "rev-parse HEAD" in joined or "rev-parse origin/main" in joined:
                         return self._completed(f"{sha}\n")
                     if "gh repo view" in joined:
-                        return self._completed("JianbinLiu-CFLab/unity-foxglove-sdk\n")
+                        return self._completed("Brotarbeiter/unity-foxglove-sdk\n")
                     if "remote get-url origin" in joined:
-                        return self._completed("https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git\n")
+                        return self._completed("https://github.com/Brotarbeiter/unity-foxglove-sdk.git\n")
                     wf_resp = self._green_workflow_response(joined, sha)
                     if wf_resp is not None:
                         return wf_resp
@@ -256,7 +256,7 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                     if "gh release view" in joined:
                         return self._completed("v1.9.8\n") if release_exists else self._completed("", returncode=1)
                     if "gh release create v1.9.8" in joined or "gh release edit v1.9.8" in joined:
-                        return self._completed("https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk/releases/tag/v1.9.8\n")
+                        return self._completed("https://github.com/Brotarbeiter/unity-foxglove-sdk/releases/tag/v1.9.8\n")
                     raise AssertionError(f"Unexpected command: {cmd}")
                 return fake_run
 

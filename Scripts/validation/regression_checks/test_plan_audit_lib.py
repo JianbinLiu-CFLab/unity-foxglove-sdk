@@ -417,14 +417,14 @@ jobs:
                 if "--log-failed" in command:
                     return {"exit_code": 0, "timed_out": False, "output": "error CS1029: #error: UNITY_FOXGLOVE_PHASE195_MUTATION"}
                 if command[1] == "api" and "actions/workflows" in command[2]:
-                    self.assertEqual(["gh", "api", "repos/JianbinLiu-CFLab/unity-foxglove-sdk/actions/workflows/unity-compile.yml"], command)
+                    self.assertEqual(["gh", "api", "repos/Brotarbeiter/unity-foxglove-sdk/actions/workflows/unity-compile.yml"], command)
                     return {
                         "exit_code": 0,
                         "timed_out": False,
                         "output": json.dumps({"id": 999, "path": ".github/workflows/unity-compile.yml", "name": "Unity batch compile and path-aware gate"}),
                     }
                 if command[1] == "api" and "/commits/" in command[2]:
-                    self.assertEqual(["gh", "api", "repos/JianbinLiu-CFLab/unity-foxglove-sdk/commits/" + "a" * 40], command)
+                    self.assertEqual(["gh", "api", "repos/Brotarbeiter/unity-foxglove-sdk/commits/" + "a" * 40], command)
                     return {
                         "exit_code": 0,
                         "timed_out": False,
@@ -443,7 +443,7 @@ jobs:
                         "view",
                         "123",
                         "--repo",
-                        "JianbinLiu-CFLab/unity-foxglove-sdk",
+                        "Brotarbeiter/unity-foxglove-sdk",
                         "--json",
                         "databaseId,headSha,workflowDatabaseId,workflowName,conclusion,jobs",
                     ],

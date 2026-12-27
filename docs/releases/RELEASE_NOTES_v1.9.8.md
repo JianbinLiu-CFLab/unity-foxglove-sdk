@@ -7,7 +7,7 @@ Release date: 2026-12-27
 Install this release in Unity Package Manager via Git URL:
 
 ```text
-https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.sdk#v1.9.8
+https://github.com/Brotarbeiter/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.sdk#v1.9.8
 ```
 
 ## Upgrade Notes

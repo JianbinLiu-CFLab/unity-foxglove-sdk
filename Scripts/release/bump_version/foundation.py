@@ -41,7 +41,7 @@ SDK_DEPENDENT_PACKAGE_MANIFESTS = (
     "Packages/dev.unity2foxglove.remotegateway.win64/package.json",
 )
 SDK_GIT_URL_BASE = (
-    "https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git"
+    "https://github.com/Brotarbeiter/unity-foxglove-sdk.git"
     "?path=/Packages/dev.unity2foxglove.sdk"
 )
 SDK_INSTALL_URL_DOC_PATHS = (

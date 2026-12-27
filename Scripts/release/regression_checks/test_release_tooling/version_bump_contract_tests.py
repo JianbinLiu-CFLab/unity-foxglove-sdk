@@ -168,7 +168,7 @@ class VersionBumpContractTests(unittest.TestCase):
 
     def test_update_install_doc_urls_pins_unpinned_and_updates_existing_tags(self) -> None:
         """Root README and EN/ZH/DE install docs pin and rotate #vX.Y.Z Git URLs."""
-        base_url = "https://github.com/JianbinLiu-CFLab/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.sdk"
+        base_url = "https://github.com/Brotarbeiter/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.sdk"
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             doc_paths = [root / rel for rel in self.bump_module.SDK_INSTALL_URL_DOC_PATHS]
