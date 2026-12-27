@@ -644,8 +644,56 @@ TEST(
       sessions.clock->publish_next({0, 1, 0, 0, 2, 0, 0, 0, 'A', 0}));
     ASSERT_EQ("", sessions.clock->finish());
   }
+
+  // Overflow while subscriptions are active closes the data session so it
+  // rebuilds cleanly instead of dropping external samples indefinitely.
+  uint8_t eof_byte = 0;
+  std::ptrdiff_t eof_read = -1;
+  const auto close_deadline =
+    std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  while (std::chrono::steady_clock::now() < close_deadline) {
+    eof_read = receive_socket(sessions.data->client.get(), &eof_byte, 1);
+    if (eof_read >= 0) {
+      break;
+    }
+    const auto error = last_socket_error();
+    if (!socket_error_is_interrupted(error) &&
+      !socket_error_is_retryable_timeout(error))
+    {
+      break;
+    }
+  }
+  EXPECT_EQ(0, eof_read);
+  EXPECT_EQ("", sessions.data->finish());
+
+  ASSERT_NO_FATAL_FAILURE(sessions.open_data());
   ASSERT_NO_FATAL_FAILURE(sessions.open_clock());
   ASSERT_NO_FATAL_FAILURE(sessions.publish_clock_until_suppressed());
+
+  rclcpp::NodeOptions options;
+  options.context(sessions.context);
+  const auto external =
+    std::make_shared<rclcpp::Node>("external_clock_after_overflow", options);
+  const auto publisher = external->create_generic_publisher(
+    "/clock", "std_msgs/msg/String", rclcpp::QoS(10));
+  const auto deadline =
+    std::chrono::steady_clock::now() + std::chrono::seconds(5);
+  while (publisher->get_subscription_count() == 0U) {
+    ASSERT_LT(std::chrono::steady_clock::now(), deadline);
+    std::this_thread::sleep_for(std::chrono::milliseconds(5));
+  }
+  const std::vector<uint8_t> payload{0, 1, 0, 0, 2, 0, 0, 0, 'C', 0};
+  rclcpp::SerializedMessage serialized(payload.size());
+  auto & raw = serialized.get_rcl_serialized_message();
+  std::memcpy(raw.buffer, payload.data(), payload.size());
+  raw.buffer_length = payload.size();
+  publisher->publish(serialized);
+
+  EXPECT_EQ(
+    payload,
+    u2r2::decode_frame(ReadSocketWireFrame(sessions.data->client.get())).payload);
+  EXPECT_EQ("", sessions.data->finish());
+  EXPECT_EQ("", sessions.clock->finish());
 }
 
 #ifdef TCP_QUICKACK

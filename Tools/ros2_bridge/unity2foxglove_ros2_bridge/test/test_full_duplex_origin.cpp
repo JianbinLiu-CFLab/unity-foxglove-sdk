@@ -161,9 +161,43 @@ TEST(
   // Once every tracked subscription ends, retired GIDs can no longer be
   // consumed and overflow state resets cleanly for future subscriptions.
   origins.release_subscription();
+  EXPECT_FALSE(origins.retired_overflowed());
   EXPECT_EQ(
     runtime::BridgeSampleOrigin::external,
     origins.classify(external));
+}
+
+TEST(
+  BridgeOriginRegistry,
+  OverflowNotifiesObserverDeterministicallyAndResetsAfterSubscriptionsEnd)
+{
+  runtime::BridgeOriginRegistry origins(2U);
+  std::atomic<int> notifications{0};
+  auto observer = origins.add_overflow_observer(
+    [&notifications]() {++notifications;});
+
+  origins.acquire_subscription();
+  for (uint8_t seed = 1U; seed <= 4U; ++seed) {
+    origins.register_local(MakeGid(seed));
+    origins.retire_local(MakeGid(seed));
+  }
+
+  EXPECT_TRUE(origins.retired_overflowed());
+  EXPECT_EQ(1, notifications.load());
+
+  std::atomic<int> late_notifications{0};
+  auto late_observer = origins.add_overflow_observer(
+    [&late_notifications]() {++late_notifications;});
+  EXPECT_EQ(1, late_notifications.load());
+
+  origins.release_subscription();
+  EXPECT_FALSE(origins.retired_overflowed());
+  EXPECT_EQ(
+    runtime::BridgeSampleOrigin::external,
+    origins.classify(MakeGid(250U)));
+
+  late_observer.reset();
+  observer.reset();
 }
 
 TEST(

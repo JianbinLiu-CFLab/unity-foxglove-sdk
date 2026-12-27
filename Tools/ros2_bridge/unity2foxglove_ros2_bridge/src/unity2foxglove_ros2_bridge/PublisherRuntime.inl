@@ -519,6 +519,12 @@ public:
     }
   }
 
+  std::shared_ptr<bridge_runtime::BridgeOriginRegistry>
+  origin_registry() const noexcept
+  {
+    return origin_registry_;
+  }
+
 #ifdef UNITY2FOXGLOVE_ROS2_BRIDGE_TESTING
   std::weak_ptr<bridge_runtime::BridgeOriginRegistry>
   origin_registry_for_testing() const noexcept
