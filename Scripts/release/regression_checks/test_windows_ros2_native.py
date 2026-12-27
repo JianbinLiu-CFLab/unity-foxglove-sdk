@@ -187,7 +187,7 @@ class WindowsRos2NativeTests(unittest.TestCase):
         jobs = parse_workflow_jobs(DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8"))
         script = jobs["test"]["steps"][0]["run"]
         healthy = dict.fromkeys((
-            "LINUX_XUNIT_RESULT", "LINUX_RUNTIME_RESULT", "LINUX_PYTHON_RESULT", "SOURCE_TEXT_INVENTORY_RESULT",
+            "LINUX_XUNIT_RESULT", "LINUX_RUNTIME_RESULT", "LINUX_PYTHON_RESULT",
             "LINUX_CONFORMANCE_RESULT", "ADAPTER_RESULT", "NATIVE_RESULT", "PUSH_EVIDENCE_RESULT",
             "RUNTIME_VALIDATION_RESULT", "U2R2_RESULT", "WINDOWS_RESULT", "ANALYZER_RESULT",
         ), "success") | {
