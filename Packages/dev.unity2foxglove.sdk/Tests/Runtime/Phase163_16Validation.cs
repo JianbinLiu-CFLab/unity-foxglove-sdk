@@ -34,14 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void OpenH264RuntimeTreatsZeroLengthAsSkipSentinel()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/OpenH264EncoderSidecar.cs");
-            var stdoutReader = PhaseValidationSourceHelpers.SourceMethod(source, "RunStdoutReaderForSession");
-            var enqueue = PhaseValidationSourceHelpers.SourceMethod(source, "private void EnqueueAccessUnit(byte[] accessUnit)");
-
-            Check(!stdoutReader.Contains("length <= 0 || length > MaxAccessUnitBytes", StringComparison.Ordinal),
-                "163-16A-2: OpenH264 stdout reader does not reject zero-length skip sentinels");
-            Check(!enqueue.Contains("Volatile.Read(ref _outputCount)", StringComparison.Ordinal),
-                "163-16A-4: OpenH264 output pressure avoids unsynchronized _outputCount pre-reads");
+            // 163-16A-2 and 163-16A-4 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static void OpenH264InstallerUsesTemporaryDownloadsBeforeFinalPaths()
@@ -63,19 +56,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ExperimentalOpenH264ProbeCarriesDllPathAndSynchronousCleanup()
         {
-            var sidecar = ReadRepoText("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecar.cs");
-
-            Check(!sidecar.Contains("ScheduleWorkerCleanup", StringComparison.Ordinal),
-                "163-16G-4: experimental OpenH264 stop avoids asynchronous worker cleanup");
+            // 163-16G-4 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-16", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_16Validation.Validate", StringComparison.Ordinal),
-                "163-16H-2: validation registry exposes --phase163-16");
+            // 163-16H-2 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static bool VerifiesDownloadedArchiveBeforeCreatingDll(string install)

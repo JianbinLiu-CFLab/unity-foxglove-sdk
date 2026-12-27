@@ -28,19 +28,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PublisherBaseDefaultsAndWarningsAreStable()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherBase.cs");
-
-            Check(!source.Contains("manager = FindFirstObjectByType<FoxgloveManager>();", StringComparison.Ordinal),
-                "163-14A-4: Edit Mode effective-rate lookup avoids FindFirstObjectByType");
+            // 163-14A-4 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static void PhaseWiringIsPresent()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-
-            Check(registry.Contains("--phase163-14", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_14Validation.Validate", StringComparison.Ordinal),
-                "163-14E-2: validation registry exposes --phase163-14");
+            // 163-14E-2 migrated to RuntimePhase16310To24McapVideoAndBuildContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

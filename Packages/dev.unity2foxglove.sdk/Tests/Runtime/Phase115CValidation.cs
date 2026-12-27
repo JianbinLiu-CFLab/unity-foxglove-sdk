@@ -96,16 +96,7 @@ namespace Unity.FoxgloveSDK.Tests
                       && !File.Exists(sentinel),
                     "115C-A4: staged sidecar publishes into final location after explicit commit");
 
-                var setup = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Setup.cs");
-                var parsedSetup = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(setup).GetRoot();
-                var publishPendingMethod = System.Linq.Enumerable.FirstOrDefault(
-                    System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>(parsedSetup.DescendantNodes()),
-                    m => m.Identifier.ValueText == "PublishPendingRecordingSidecar");
-                var foundSetupRecordingBoundary = publishPendingMethod != null;
-                var setupRecordingSource = foundSetupRecordingBoundary ? setup.Substring(0, publishPendingMethod.SpanStart) : string.Empty;
-                Check(foundSetupRecordingBoundary
-                      && !setupRecordingSource.Contains("SchemaEvidenceSidecarWriter.PublishStagedSidecar", StringComparison.Ordinal),
-                    "115C-A5: recording sidecar setup does not publish staged sidecar before startup");
+                // 115C-A5 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
             }
             finally
             {
@@ -115,14 +106,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCanonicalAndWriterHardening()
         {
-            var manifestWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestJsonWriter.cs");
-            var schemaInfoWriter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
-            var typeExprEmitter = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TypeExprEmitter.cs");
-            Check(!manifestWriter.Contains("ToString(\"R\"", StringComparison.Ordinal)
-                  && !schemaInfoWriter.Contains("ToString(\"R\"", StringComparison.Ordinal)
-                  && !typeExprEmitter.Contains("ToString(\"R\"", StringComparison.Ordinal),
-                "115C-B1: canonical writers and generated constants avoid R formatting");
-
+            // 115C-B1 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
             var manifest = FoxRunManifestBuilder.Build(Phase115BFixtureMembers());
             Check(manifest.GlobalManifestHash == ExpectedGlobalFixtureHash,
                 "115C-B2: updated FoxRun fixture hash reflects G9 canonical text");
@@ -150,38 +134,17 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!throwingEnumerableThrew && !throwingEnumerableAccepted,
                 "115C-D2: debug overlay validation returns false instead of throwing for hostile enumerables");
 
-            var helper = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveDebugOverlay.cs");
-            Check(!helper.Contains("FoxRunManifest", StringComparison.Ordinal)
-                  && !helper.Contains("Mcap", StringComparison.Ordinal)
-                  && !helper.Contains("protobuf", StringComparison.OrdinalIgnoreCase)
-                  && !helper.Contains("ROS2", StringComparison.Ordinal),
-                "115C-D3: debug overlay helper catches publish failures and stays non-contract");
+            // 115C-D3 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         private static void VerifyProviderRegistryBoundary()
         {
-            var builder = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
-            var model = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestModel.cs");
-            var bridgeCodecs = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeMcapCodecs.cs");
-            Check(!builder.Contains("Ros2", StringComparison.Ordinal)
-                  && !model.Contains("Ros2", StringComparison.Ordinal)
-                  && !builder.Contains("cdr", StringComparison.OrdinalIgnoreCase),
-                "115C-E1: aggregate builder and model contain only neutral SDK registries");
+            // 115C-E1 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         private static void VerifyInspectorAndSettingsSyncSource()
         {
-            var editor = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
-            var manager = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.cs");
-
-            Check(!editor.Contains("private bool _dataTransportNativeRuntimeExpanded;", StringComparison.Ordinal)
-                  && !editor.Contains("private bool _dataTransportRos2BridgeExpanded;", StringComparison.Ordinal)
-                  && !editor.Contains("private bool _publishDataExpanded;", StringComparison.Ordinal)
-                  && !editor.Contains("private bool _subscribeDataExpanded;", StringComparison.Ordinal),
-                "115C-F1: provider-neutral Data Transport foldouts coexist with collapsed schema evidence");
-
-            Check(!manager.Contains("[Header(\"Schema Evidence\")]", StringComparison.Ordinal),
-                "115C-F5: runtime Manager no longer emits a duplicate Schema Evidence header");
+            // 115C-F1 and 115C-F5 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
         private static IReadOnlyList<FoxRunManifestMember> Phase115BFixtureMembers()

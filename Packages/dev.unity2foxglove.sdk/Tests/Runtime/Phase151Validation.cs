@@ -29,15 +29,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyUnityNeutralProfilerCore()
         {
-            var abstraction = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Abstractions/IFoxgloveProfiler.cs");
-            var nullProfiler = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Profiling/NullProfiler.cs");
-
-            Check(!abstraction.Contains("UnityEngine", StringComparison.Ordinal)
-                  && !abstraction.Contains("Unity.Profiling", StringComparison.Ordinal),
-                "Profiler abstraction is Unity-neutral");
-
-            Check(!nullProfiler.Contains("public IDisposable Sample(string name) => new", StringComparison.Ordinal),
-                "NullProfiler avoids allocating a new scope per sample");
+            // Migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()
@@ -48,31 +40,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase151BMarkerInstrumentation()
         {
-            var managerPublishing = ReadRepoText(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-            Check(!managerPublishing.Contains("\"FoxgloveManager.PublishRos2\"", StringComparison.Ordinal)
-                  && !managerPublishing.Contains("PublishRos2(", StringComparison.Ordinal),
-                "Core Manager exposes no retired ROS-specific profiler or publish boundary");
-
-            var pointCloud2 = ReadRepoText("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Builders/Ros2CdrSensorPointCloud2Builder.cs");
-            var pointCloud2Root = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(pointCloud2).GetRoot();
-            var serializeMethods = System.Linq.Enumerable.ToList(
-                System.Linq.Enumerable.Where(
-                    System.Linq.Enumerable.OfType<Microsoft.CodeAnalysis.CSharp.Syntax.MethodDeclarationSyntax>(pointCloud2Root.DescendantNodes()),
-                    m => m.Identifier.ValueText == "Serialize" || m.Identifier.ValueText == "SerializeOwned"));
-            var serialize = string.Join("\n", System.Linq.Enumerable.Select(serializeMethods, m => m.ToFullString()));
-            Check(serializeMethods.Count > 0 && !serialize.Contains("EnsureLittleEndianRuntime();", StringComparison.Ordinal),
-                "PointCloud2 CDR Serialize does not repeat the static endian guard");
+            // Migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyPhase151CManualAcceptanceShape()
         {
-            var script = ReadRepoText("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase151ManualAcceptance.cs");
-
-            Check(!script.Contains("new ProfilerMarker($", StringComparison.Ordinal)
-                  && !script.Contains("BeginSample($", StringComparison.Ordinal)
-                  && !script.Contains("Sample($", StringComparison.Ordinal),
-                "Phase151 manual acceptance script uses no dynamic marker names");
+            // Migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

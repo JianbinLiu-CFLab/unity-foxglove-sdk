@@ -88,27 +88,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ReplayAdapterDoesNotPermanentlyOverrideFallbackParseFailures()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
-            var catchBlock = PhaseValidationSourceHelpers.SourceMethod(source, "private void OnReplayMessage(ReplayMessageContext context)");
-            Check(!catchBlock.Contains("_channelBehaviorOverrides[context.ChannelId] = ReplayChannelBehavior.NonPose", StringComparison.Ordinal),
-                "163-8G: recoverable fallback parse failures do not permanently mark a channel NonPose");
+            // 163-8G migrated to RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static void ReplaySnapshotReusesLatestByChannelDictionary()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var snapshot = PhaseValidationSourceHelpers.SourceMethod(source, "public List<McapMessage> Snapshot");
-            // Positive snapshot reuse checks in 163-8H migrated to McapReplayRemoteAndDecodeRegistryContractsTests.
-            Check(!snapshot.Contains("new Dictionary<ushort, McapMessage>()", StringComparison.Ordinal),
-                "163-8H: paused-seek snapshot avoids allocating a fresh Dictionary<ushort, McapMessage>");
+            // 163-8H migrated to McapReplayRemoteAndDecodeRegistryContractsTests and RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static void PhaseRegistryWiresPhase163_8()
         {
-            var registry = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Check(registry.Contains("\"--phase163-8\"", StringComparison.Ordinal)
-                  && registry.Contains("Phase163_8Validation.Validate", StringComparison.Ordinal),
-                "163-8I: PhaseValidationRegistry wires --phase163-8");
+            // 163-8I migrated to RuntimePhase1633To1638SessionCiAndReplayContractsTests.
         }
 
         private static string Read(string relativePath)

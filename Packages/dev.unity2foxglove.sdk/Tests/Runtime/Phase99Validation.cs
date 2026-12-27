@@ -286,11 +286,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEvidenceInventory()
         {
-            var registry = ReadRepoText("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            foreach (var phaseCommand in PhaseCommands)
-                Check(registry.Contains("\"" + phaseCommand + "\"", StringComparison.Ordinal),
-                    "99C-1: Program exposes " + phaseCommand);
-
+            // 99C-1 migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
             // 99C-2, 99C-3, 99C-4 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
         }
 
@@ -333,21 +329,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "99D-1: the optional Bridge package, not the ROS-free SDK, owns the Bridge identity, sole SDK dependency, and sample declaration");
 
             // 99D-2 migrated to Ros2BridgeSampleSidecarAndReleaseGateContractsTests.
-
-            var docsIndex = ReadRepoText("Packages/dev.unity2foxglove.sdk/Documentation~/README.md");
-            var bridgeGuide = ReadRepoText(
-                "Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/16_ROS2_Bridge_Sample.md");
-            Check(docsIndex.Contains(
-                      "ROS-specific setup and sample guides are shipped by the relevant companion package.",
-                      StringComparison.Ordinal)
-                  && docsIndex.Contains(
-                      "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample",
-                      StringComparison.Ordinal)
-                  && bridgeGuide.Contains("# ROS2 Bridge Provider and Sample", StringComparison.Ordinal)
-                  && bridgeGuide.Contains(
-                      "ros2 launch unity2foxglove_ros2_bridge unity2foxglove_bridge.launch.py",
-                      StringComparison.Ordinal),
-                "99D-3: SDK docs defer ROS setup while the Bridge package owns its sample guide");
+            // 99D-3 migrated to ReplayCursorBridgeTlsAndBridgeSampleContractsTests.
         }
     }
 

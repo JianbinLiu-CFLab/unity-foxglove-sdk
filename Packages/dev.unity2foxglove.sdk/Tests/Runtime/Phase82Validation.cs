@@ -338,11 +338,8 @@ namespace Unity.FoxgloveSDK.Tests
             Check(sidecarType.GetMethod("TryDequeueAccessUnit")?.ReturnType == typeof(bool),
                 "82C-12: MediaFoundation sidecar exposes access-unit dequeue");
 
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Video/MediaFoundationH264EncoderSidecar.cs");
             VerifyMediaFoundationGuidTable(sidecarType);
-            // 82C-16 and 82C-29 ordering checks migrated to CameraVideoAndPointCloudContractsTests.MediaFoundationAndH265CameraVideoContractsHold.
-            Check(!source.Contains("extern int MFSetAttributeSize") && !source.Contains("extern int MFSetAttributeRatio"),
-                "82C-19: Media Foundation inline attribute helpers are not P/Invoked");
+            // 82C-16, 82C-19, and 82C-29 migrated to CameraVideoAndPointCloudContractsTests and LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
             // 82C-22..24 are covered via reflection by CameraPublisherVideoAndSensorContractTests.MediaFoundationComInteropLayoutAndMarshalingContracts.
         }
     }

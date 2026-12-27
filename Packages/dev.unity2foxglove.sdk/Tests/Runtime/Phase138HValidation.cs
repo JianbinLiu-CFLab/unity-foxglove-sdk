@@ -78,37 +78,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTIlOverrideContracts()
         {
-            var repoRoot = Phase16Validation.FindRepoRoot();
-            var lidarSource = ReadText(repoRoot, VirtualLidarRelativePath);
-            var sensorUnitSource = ReadText(repoRoot, SensorUnitProfileRelativePath);
-            var sensorUnitEditorSource = ReadText(repoRoot, SensorUnitProfileEditorRelativePath);
-            var lidarEditorSource = ReadText(repoRoot, VirtualLidarEditorRelativePath);
-            var demoBootstrapSource = ReadText(repoRoot, DemoBootstrapRelativePath);
-
-            Check(!sensorUnitSource.Contains("ExtrinsicAuthoringMode"),
-                "138H-19: SensorUnitProfile omits legacy ExtrinsicAuthoringMode");
-            Check(!lidarEditorSource.Contains("IMU -> Sensor Extrinsic"),
-                "138H-20: VirtualLidarEditor omits legacy IMU -> Sensor Extrinsic section");
-            Check(!lidarSource.Contains("ApplyEffectiveTIlToImuMount") &&
-                  !lidarSource.Contains("FindGeneratedImuMount"),
-                "138H-21: VirtualLidar does not mutate scene hierarchy to apply T_IL");
-            Check(!sensorUnitEditorSource.Contains("Extrinsic Authoring Mode") &&
-                  !sensorUnitEditorSource.Contains("Ouster Metadata") &&
-                  !sensorUnitEditorSource.Contains("SLAM Friendly") &&
-                  !sensorUnitEditorSource.Contains("IMU Anchored") &&
-                  !sensorUnitEditorSource.Contains("Model {labelPrefix}") &&
-                  !sensorUnitEditorSource.Contains("Apply T_IL To IMUMount"),
-                "138H-22: SensorUnitProfileEditor omits legacy extrinsic authoring modes");
-            Check(!sensorUnitSource.Contains("[Header(\"Profile\")]") &&
-                  !sensorUnitSource.Contains("[Header(\"Frames\")]") &&
-                  !sensorUnitSource.Contains("[Header(\"LiDAR -> Sensor Extrinsic\")]") &&
-                  !sensorUnitSource.Contains("[Header(\"IMU -> Sensor Extrinsic\")]") &&
-                  !lidarSource.Contains("[Header(\"Scan\")]") &&
-                  !lidarSource.Contains("[Header(\"Synthetic Values\")]"),
-                "138H-23: custom sensor Inspectors do not double-render section headers");
-            Check(!demoBootstrapSource.Contains("mgrGo.AddComponent<FoxglovePointCloudPublisher>()") &&
-                  !demoBootstrapSource.Contains("imuMount.SetParent(lidarMount"),
-                "138H-25: runtime maze bootstrap keeps point-cloud publisher off manager and avoids reparenting imuMount under lidarMount");
+            // 138H-19..25 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyTIlExtrinsicMath()

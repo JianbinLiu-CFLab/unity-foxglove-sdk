@@ -24,17 +24,12 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifyPointCloudInspector();
 
-            Console.WriteLine($"Phase 85: {_passed} checks passed.");
+            Console.WriteLine("[MIGRATED] Phase 85: all checks migrated to xUnit (LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests).");
         }
 
         private static void VerifyPointCloudInspector()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxglovePointCloudPublisherEditor.cs");
-            Check(source.Length > 0
-                  && !source.Contains("LabelField(\"General\"", StringComparison.Ordinal)
-                  && !source.Contains("Transform Fallback Sources", StringComparison.Ordinal)
-                  && !source.Contains("\"Point Sources\"", StringComparison.Ordinal),
-                "85A-3b: editor keeps legacy transform fallback sources out of the main Inspector");
+            // 85A-3b migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
         private static void Check(bool condition, string name)

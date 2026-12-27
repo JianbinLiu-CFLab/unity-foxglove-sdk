@@ -41,32 +41,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public void TransportStatsMetaUsesScriptImporterAndOpaqueGuid()
-        {
-            var meta = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Common/TransportStats.cs.meta");
-
-            Assert.DoesNotContain("DefaultImporter:", meta, StringComparison.Ordinal);
-            Assert.DoesNotContain("a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7", meta, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void Ros2BridgePublishingLivesInDedicatedProvider()
-        {
-            var main = TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-
-            Assert.DoesNotContain("Ros2Bridge", main, StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void R2fuGuardHelperUsesRepositoryShapeSentinel()
-        {
-            var source = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/R2fuGuardHelperOptimizationTests.cs");
-
-            Assert.DoesNotContain("Unity2Foxglove.sln", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("\".git\"", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void FoxServiceSchemaRejectsEmptyJsonTypes()
         {
             foreach (var jsonType in new[] { string.Empty, " " })

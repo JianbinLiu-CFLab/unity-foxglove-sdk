@@ -102,20 +102,9 @@ namespace Unity.FoxgloveSDK.Tests
                   && RepoFileExists(RuntimePackage + "/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/dds_security_auth.dll.meta"),
                 "160-A6d: Humble DDS security auth plugin has Unity meta coverage");
 
-            var runtimeSource = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
-            var shutdown = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs");
             Check(NativeDllExists((string)manifest["rmwImplementation"] + ".dll"),
                 "160-A7: bundled RMW exists in the runtime package");
-            Check(!runtimeSource.Contains("~ROS2ForUnity", StringComparison.Ordinal)
-                  && !shutdown.Contains("~ROS2ForUnity", StringComparison.Ordinal),
-                "160-A7d: the context releases its ownership through deterministic disposal");
-
-            var asmdef = ReadRepoText(RuntimePackage + "/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.HumbleWin64.asmdef");
-            Check(Regex.IsMatch(
-                      asmdef,
-                      "\"defineConstraints\"\\s*:\\s*\\[\\s*\"UNITY_EDITOR_WIN \\|\\| UNITY_STANDALONE_WIN\"\\s*\\]")
-                  && !asmdef.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparison.Ordinal),
-                "160-A8: Humble runtime asmdef is Windows runtime scoped by a platform-only define constraint");
+            // 160-A7d and 160-A8 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
         }
 
         private static void RuntimePackageContainsHumbleDependencyFloor()
@@ -201,9 +190,7 @@ namespace Unity.FoxgloveSDK.Tests
                     "160-C-file: " + script + " exists");
             }
 
-            var smoke = ReadRepoText(Ros2SmokeScripts + "/phase160_humble_lidar_deskew_acceptance.py");
-            Check(!smoke.Contains("phase138u_lidar_deskew_rviz2_acceptance", StringComparison.Ordinal),
-                "160-C4: Humble ROS2 smoke does not depend on the phase138u RViz2 acceptance module");
+            // 160-C4 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
         }
 
         private static void AdapterManifestRecordsHumbleRuntime()
@@ -220,24 +207,12 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(RepoFileExists(AdapterPackage + "/Compliance/r2fu-humble-win64-runtime-inventory.json"),
                 "160-D2: adapter compliance has Humble runtime inventory");
-
-            var readme = ReadRepoText(AdapterPackage + "/README.md");
-            Check(readme.Contains("dev.unity2foxglove.ros2forunity.runtime.humble.win64", StringComparison.Ordinal)
-                  && readme.Contains("ros2-windows/ros2_humble", StringComparison.Ordinal)
-                  && readme.Contains("Humble, Jazzy, and Lyrical", StringComparison.Ordinal),
-                "160-D3: adapter README documents Humble runtime selection and local entrypoint");
-
-            var sampleReadme = ReadRepoText(AdapterPackage + "/Samples~/ROS2 For Unity External Adapter/README.md");
-            Check(sampleReadme.Contains("dev.unity2foxglove.ros2forunity.runtime.humble.win64", StringComparison.Ordinal)
-                  && sampleReadme.Contains("active runtime dropdown", StringComparison.Ordinal),
-                "160-D4: external adapter sample documents Humble as a runtime candidate");
+            // 160-D3 and 160-D4 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
         }
 
         private static void SelectorDiscoversHumbleByConvention()
         {
-            var selector = ReadRepoText(AdapterPackage + "/Editor/Ros2ForUnityRuntimeSelection.cs");
-            Check(!selector.Contains("\"Humble Win64\"", StringComparison.Ordinal),
-                "160-E1: active runtime selector discovers Humble by package naming convention and manifest capability identity");
+            // 160-E1 migrated to MarkerArrayHumbleAndBridgeBoundaryContractsTests.
         }
 
         private static void UnityProjectResolvesActiveRuntime()

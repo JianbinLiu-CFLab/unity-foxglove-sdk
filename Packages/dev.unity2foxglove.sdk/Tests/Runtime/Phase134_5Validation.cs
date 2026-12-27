@@ -78,26 +78,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReplayAdapterRuntimeGuards()
         {
-            var source = ReadRepoText(ReplayAdapterPath);
-            Check(!source.Contains("_warnedAuto", StringComparison.Ordinal),
-                "134-5A-7: replay adapter avoids stale _warnedAuto de-dup field");
+            // 134-5A-7 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifyFoxRunHubIsolatesSourceFailures()
         {
-            var source = ReadRepoText(FoxRunHubPath);
-            var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update()");
-            Check(!update.Contains("FoxgloveLog_Publish", StringComparison.Ordinal)
-                  && !update.Contains("FoxgloveLog_ShouldPublish", StringComparison.Ordinal)
-                  && !update.Contains("FoxgloveLog_MarkPublished", StringComparison.Ordinal),
-                "134-5B-6: FoxRun Update no longer calls generated source methods directly");
+            // 134-5B-6 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
         private static void VerifySchemaRegistryAndMetadataGuards()
         {
-            var registry = ReadRepoText(SchemaInfoRegistryPath);
-            Check(!registry.Contains("public static void ClearForTests()", StringComparison.Ordinal),
-                "134-5C-2: schema registry test clear hook is no longer public runtime API");
+            // 134-5C-2 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
             Check(!RuntimeOrEditorCodeCallsClearForTests(),
                 "134-5C-3: no runtime/editor code depends on the internal schema registry test clear hook");
 

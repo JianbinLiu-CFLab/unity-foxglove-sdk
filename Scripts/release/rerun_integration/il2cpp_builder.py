@@ -7,28 +7,45 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .common import write_json
-
 _FOXGLOVE_SCENE = """        var host = new GameObject("FoxgloveIl2CppHost");
         host.AddComponent<Unity.FoxgloveSDK.Components.FoxgloveManager>();
 """
 
 _RERUN_SCENE = """        var host = new GameObject("RerunIl2CppHost");
         var manager = new SerializedObject(host.AddComponent<Unity.RerunSDK.Unity.RerunManager>());
-        manager.FindProperty("_outputPath").stringValue = Environment.GetEnvironmentVariable("RERUN_CAPTURE_PATH");
+        manager.FindProperty("_recordingDirectory").stringValue = Environment.GetEnvironmentVariable("RERUN_CAPTURE_FOLDER");
+        manager.FindProperty("_recordingPrefix").stringValue = "player";
         manager.FindProperty("_outputMode").intValue = (int)Unity.RerunSDK.Core.RerunOutputMode.FileOnly;
         manager.ApplyModifiedPropertiesWithoutUndo();
         host.AddComponent<CapturePlayer>();
+        var arm = new GameObject("Arm");
+        arm.transform.position = new Vector3(1, 2, 3);
+        arm.AddComponent<Unity.RerunSDK.Unity.RerunTransformPublisher>();
+        new GameObject("Camera", typeof(Camera), typeof(Unity.RerunSDK.Unity.Publishers.RerunCameraImagePublisher))
+            .tag = "MainCamera";
 """
 
 _CAPTURE_PLAYER = """using System.Collections;
+using Terun;
 using Unity.RerunSDK.Unity;
 using UnityEngine;
 
-public sealed class CapturePlayer : MonoBehaviour
+[Terun("world/terun")]
+public sealed partial class CapturePlayer : MonoBehaviour
 {
+    [Terun("logs/player")]
+    private string _status = "generated in the player";
+
+    [Terun("/metrics/player", Hz = 5f)]
+    private int Answer => 42;
+
+    [Terun("world/terun_member")]
+    private GameObject _arm;
+
     private IEnumerator Start()
     {
+        transform.position = new Vector3(4, 5, 6);
+        _arm = GameObject.Find("Arm");
         yield return null;
         var manager = GetComponent<RerunManager>();
         if (!manager.IsRecording)
@@ -38,8 +55,22 @@ public sealed class CapturePlayer : MonoBehaviour
         }
         manager.SetTimeTimestampNs("source_time", 1700000000000000123L);
         manager.LogScalar("/telemetry/player/value", 1.0);
+        yield return new WaitForSecondsRealtime(1);
         manager.StopRecording();
         Debug.Log("RERUN_PLAYER_CAPTURE_OK");
+
+        var arm = _arm.transform;
+        var recorded = arm.position;
+        arm.position = Vector3.zero;
+        manager.ReplayFilePath = manager.ResolvedOutputPath;
+        manager.StartReplay();
+        var limit = Time.realtimeSinceStartup + 20;
+        while (arm.position != recorded && manager.IsReplaying && Time.realtimeSinceStartup < limit)
+            yield return null;
+        var wasReplayed = arm.position == recorded;
+        manager.StopReplay();
+        if (wasReplayed && arm.position == Vector3.zero)
+            Debug.Log("RERUN_PLAYER_REPLAY_OK");
         Application.Quit(0);
     }
 }
@@ -79,21 +110,17 @@ public static class RerunIl2CppValidation
 
 
 def write_il2cpp_builder(project: Path, mode: str) -> None:
-    """Write the IL2CPP build entry point and, for Rerun, the Player that records one scalar."""
-    if mode == "foxglove-only":
-        references, scene = ["Unity.FoxgloveSDK"], _FOXGLOVE_SCENE
-    else:
-        references, scene = ["Unity.RerunSDK"], _RERUN_SCENE
-        capture = project / "Assets" / "Capture"
-        write_json(capture / "CapturePlayer.asmdef", {
-            "name": "CapturePlayer", "references": references, "autoReferenced": True})
-        (capture / "CapturePlayer.cs").write_text(_CAPTURE_PLAYER, encoding="utf-8")
-        references = [*references, "CapturePlayer"]
-    editor = project / "Assets" / "Editor"
-    write_json(editor / "RerunIl2CppValidation.asmdef", {
-        "name": "RerunIl2CppValidation",
-        "references": references,
-        "includePlatforms": ["Editor"],
-        "autoReferenced": False,
-    })
-    (editor / "RerunIl2CppValidation.cs").write_text(_BUILDER.replace("@SCENE@", scene), encoding="utf-8")
+    """Write the IL2CPP build entry point and, for Rerun, the Player that records its publishers and replays the file.
+
+    The scripts have no assembly definition, because [Terun] only supports Player scripts without one.
+    """
+    scripts = {"Editor/RerunIl2CppValidation.cs": _BUILDER.replace("@SCENE@", _FOXGLOVE_SCENE)}
+    if mode == "rerun-only":
+        scripts = {
+            "Editor/RerunIl2CppValidation.cs": _BUILDER.replace("@SCENE@", _RERUN_SCENE),
+            "CapturePlayer.cs": _CAPTURE_PLAYER,
+        }
+    for name, source in scripts.items():
+        path = project / "Assets" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source, encoding="utf-8")
