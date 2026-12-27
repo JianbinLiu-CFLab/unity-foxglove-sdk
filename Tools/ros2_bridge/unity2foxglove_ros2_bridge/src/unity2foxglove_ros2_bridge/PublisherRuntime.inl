@@ -646,6 +646,12 @@ public:
     auto qos = make_qos(contract);
     const auto logger = node_->get_logger();
     const auto origin_registry = origin_registry_;
+    origin_registry->acquire_subscription();
+    std::shared_ptr<void> subscription_origin_lease(
+      nullptr,
+      [origin_registry](void *) noexcept {
+        origin_registry->release_subscription();
+      });
     auto admission_diagnostics =
       std::make_shared<BridgeAdmissionDiagnostics>(
       identity.topic,
@@ -654,9 +660,11 @@ public:
       [callback = std::move(callback),
       logger,
       origin_registry,
+      subscription_origin_lease = std::move(subscription_origin_lease),
       admission_diagnostics = std::move(admission_diagnostics)](
         std::shared_ptr<rclcpp::SerializedMessage> message,
         const rclcpp::MessageInfo & info) {
+        (void)subscription_origin_lease;
         if (!message) {
           return;
         }

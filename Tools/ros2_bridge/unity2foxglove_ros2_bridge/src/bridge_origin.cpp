@@ -82,8 +82,30 @@ void BridgeOriginRegistry::retire_local(
     maximum_publishers_)
   {
     retired_publishers_.erase(retired_publishers_.begin());
+    if (active_subscriptions_ > 0U) {
+      retired_overflowed_ = true;
+    }
   }
   retired_publishers_.push_back(bytes);
+}
+
+void BridgeOriginRegistry::acquire_subscription() noexcept
+{
+  std::lock_guard<std::mutex> lock(mutex_);
+  ++active_subscriptions_;
+}
+
+void BridgeOriginRegistry::release_subscription() noexcept
+{
+  std::lock_guard<std::mutex> lock(mutex_);
+  if (active_subscriptions_ == 0U) {
+    return;
+  }
+  --active_subscriptions_;
+  if (active_subscriptions_ == 0U) {
+    retired_publishers_.clear();
+    retired_overflowed_ = false;
+  }
 }
 
 BridgeSampleOrigin BridgeOriginRegistry::classify(
@@ -103,10 +125,13 @@ BridgeSampleOrigin BridgeOriginRegistry::classify(
       retired_publishers_.begin(),
       retired_publishers_.end(),
       bytes);
+    if (retired != retired_publishers_.end()) {
+      return BridgeSampleOrigin::local;
+    }
     return
-      retired == retired_publishers_.end()
-      ? BridgeSampleOrigin::external
-      : BridgeSampleOrigin::local;
+      retired_overflowed_
+      ? BridgeSampleOrigin::ambiguous
+      : BridgeSampleOrigin::external;
   }
   return
     matches == 1U

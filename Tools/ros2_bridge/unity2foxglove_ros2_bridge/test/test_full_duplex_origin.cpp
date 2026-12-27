@@ -124,6 +124,49 @@ TEST(BridgeOriginRegistry, RetiredPublishersMakeRoomAndTheNewestStayLocal)
 }
 
 TEST(
+  BridgeOriginRegistry,
+  RetiredOverflowWhileSubscriptionActiveFailsClosedAndRecoversAfterSubscriptionEnds)
+{
+  runtime::BridgeOriginRegistry origins(2U);
+  const auto delayed_local = MakeGid(1U);
+  const auto external = MakeGid(250U);
+
+  origins.acquire_subscription();
+  origins.acquire_subscription();
+
+  origins.register_local(delayed_local);
+  origins.retire_local(delayed_local);
+  for (uint8_t seed = 2U; seed <= 4U; ++seed) {
+    origins.register_local(MakeGid(seed));
+    origins.retire_local(MakeGid(seed));
+  }
+
+  // delayed_local was evicted while subscriptions remained active, so it must
+  // fail closed as ambiguous instead of being misclassified as external.
+  EXPECT_EQ(runtime::BridgeSampleOrigin::local, origins.classify(MakeGid(4U)));
+  EXPECT_EQ(runtime::BridgeSampleOrigin::local, origins.classify(MakeGid(3U)));
+  EXPECT_EQ(
+    runtime::BridgeSampleOrigin::ambiguous,
+    origins.classify(delayed_local));
+  EXPECT_EQ(
+    runtime::BridgeSampleOrigin::ambiguous,
+    origins.classify(external));
+
+  // Dropping one of two subscriptions keeps fail-closed protection active.
+  origins.release_subscription();
+  EXPECT_EQ(
+    runtime::BridgeSampleOrigin::ambiguous,
+    origins.classify(delayed_local));
+
+  // Once every tracked subscription ends, retired GIDs can no longer be
+  // consumed and overflow state resets cleanly for future subscriptions.
+  origins.release_subscription();
+  EXPECT_EQ(
+    runtime::BridgeSampleOrigin::external,
+    origins.classify(external));
+}
+
+TEST(
   BridgeGenerationOwnership,
   ConsecutiveBridgeNodesRetirePublisherBeforeOriginRegistry)
 {
@@ -612,5 +655,100 @@ TEST(
   bridge.reset();
   EXPECT_TRUE(ros_owner.stop());
   context->shutdown("Phase186-D full-duplex origin probe complete");
+}
+
+TEST(
+  BridgeOriginRegistry,
+  BridgeSubscriptionTracksRetiredOverflowAndDropsDelayedSample)
+{
+  auto context = std::make_shared<rclcpp::Context>();
+  context->init(0, nullptr);
+  bridge_runtime::ProcessRosOwner ros_owner(
+    "phase186_d_retired_overflow_probe",
+    context);
+
+  const auto limits = u2r2::ProtocolLimits::defaults();
+  runtime::BridgeWriterCore writer(limits);
+  auto attached = writer.try_attach_writer();
+  ASSERT_TRUE(attached.has_value());
+  auto writer_lease = std::move(*attached);
+  u2r2::RequestReplayAuthority replay(limits);
+  u2r2::ContractAuthority contracts(limits, SemanticErrorFrame);
+  runtime::BridgeOutboundQueue queue(
+    limits,
+    writer,
+    contracts,
+    "phase186d-retired-overflow-session",
+    11U);
+  const u2r2::ContractIdentity identity(
+    u2r2::ContractKey(61U, 11U),
+    u2r2::ContractDirection::subscribe,
+    "/phase186/d/retired_overflow",
+    "std_msgs/msg/String",
+    DefaultQos());
+  auto response = replay.admit(1U, {0x01U}, 64U, writer.scheduler());
+  auto registration = contracts.begin_registration(
+    identity,
+    writer.scheduler(),
+    replay,
+    response);
+  auto gate = queue.create_gate(identity);
+  contracts.commit_ready(
+    registration,
+    replay,
+    response,
+    u2r2::OutboundFrame::control("ready", {0xa1U}));
+  auto ready = writer.try_begin_write(writer_lease);
+  ASSERT_TRUE(ready.has_value());
+  ready->release();
+  queue.activate(gate);
+
+  auto shared_origins = std::make_shared<runtime::BridgeOriginRegistry>(2U);
+  auto bridge = std::make_unique<BridgeNode>(
+    ros_owner.require_node(),
+    PayloadFormat::CdrWithEncapsulation,
+    2U,
+    BridgeAdmissionDiagnosticSink{},
+    BridgePublisherLifecycleObserver{},
+    std::vector<std::string>{},
+    shared_origins);
+  auto subscription = bridge->subscribe(identity, queue.callback(gate));
+  ASSERT_TRUE(subscription);
+
+  const auto delayed_local = MakeGid(0x21U);
+  const auto external = MakeGid(0x99U);
+  shared_origins->register_local(delayed_local);
+  shared_origins->retire_local(delayed_local);
+  for (uint8_t seed = 0x22U; seed <= 0x24U; ++seed) {
+    shared_origins->register_local(MakeGid(seed));
+    shared_origins->retire_local(MakeGid(seed));
+  }
+
+  const std::vector<uint8_t> payload{
+    0x00U, 0x01U, 0x00U, 0x00U, 0x02U, 0x00U, 0x00U, 0x00U,
+    0x41U, 0x00U};
+  EXPECT_EQ(
+    runtime::BridgeSampleOrigin::ambiguous,
+    shared_origins->classify(delayed_local));
+  EXPECT_EQ(
+    runtime::BridgeSerializedAdmission::invalid_origin,
+    queue.enqueue(
+      gate,
+      payload.data(),
+      payload.size(),
+      100U,
+      shared_origins->classify(delayed_local)));
+  EXPECT_EQ(0U, queue.stats().accepted);
+  EXPECT_EQ(1U, queue.stats().invalid_origin);
+  EXPECT_FALSE(writer.try_begin_write(writer_lease).has_value());
+
+  queue.revoke(gate);
+  subscription.reset();
+  bridge.reset();
+  EXPECT_TRUE(ros_owner.stop());
+  EXPECT_EQ(
+    runtime::BridgeSampleOrigin::external,
+    shared_origins->classify(external));
+  context->shutdown("Phase186-D retired overflow probe complete");
 }
 }  // namespace
