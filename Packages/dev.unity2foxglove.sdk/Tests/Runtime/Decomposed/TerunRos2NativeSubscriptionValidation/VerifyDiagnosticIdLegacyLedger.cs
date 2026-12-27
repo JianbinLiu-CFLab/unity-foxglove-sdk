@@ -35,20 +35,8 @@ namespace Unity.FoxgloveSDK.Tests
             var binding = PhaseValidationSourceHelpers.ReadTerunRos2SubscriptionBindingSources();
             var backend = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 nativeRoot + "Terun/Ros2ForUnityTerunInboundBackend.cs");
-            var lifecycleGate = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                nativeRoot + "Ros2ForUnityNativeBridgeLifecycleGate.cs");
-            var provider = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                nativeRoot + "Terun/TerunRos2TransportProvider.cs");
 
             var update = RequiredRos2ForUnityMethod(hub, "private void Update()", "TerunRos2SubscriptionHub.cs");
-            var applySessionPolicy = RequiredRos2ForUnityMethod(
-                hub,
-                "private void ApplySessionPolicy(TerunSubscriptionSessionPolicy policy)",
-                "TerunRos2SubscriptionHub.cs");
-            var ensureNode = RequiredRos2ForUnityMethod(
-                hub,
-                "private bool TryEnsureNodeOwner",
-                "TerunRos2SubscriptionHub.cs");
             var scan = RequiredRos2ForUnityMethod(
                 hub,
                 "private void ScanAndReconcile()",
@@ -56,10 +44,6 @@ namespace Unity.FoxgloveSDK.Tests
             var addBinding = RequiredRos2ForUnityMethod(
                 hub,
                 "private void AddBinding<T>",
-                "TerunRos2SubscriptionHub.cs");
-            var nativeAdmission = RequiredRos2ForUnityMethod(
-                hub,
-                "internal bool CanUseNativeRuntimeNow()",
                 "TerunRos2SubscriptionHub.cs");
             var beginShutdown = RequiredRos2ForUnityMethod(
                 hub,
@@ -69,10 +53,6 @@ namespace Unity.FoxgloveSDK.Tests
                 hub,
                 "private void OnDisable()",
                 "TerunRos2SubscriptionHub.cs");
-            var callback = RequiredRos2ForUnityMethod(
-                binding,
-                "private void OnBorrowedMessage",
-                "TerunRos2SubscriptionBinding.cs");
             var stop = RequiredRos2ForUnityMethod(
                 binding,
                 "private void StopCore",
@@ -81,11 +61,6 @@ namespace Unity.FoxgloveSDK.Tests
                 backend,
                 "public TerunRos2NativeBackendRegistration Register<T>",
                 "Ros2ForUnityTerunInboundBackend.cs");
-            Check(!hub.Contains(
-                      "RuntimeInitializeOnLoadMethod",
-                      StringComparison.Ordinal)
-                  && !hub.Contains("HideAndDontSave", StringComparison.Ordinal),
-                "native subscription host is Manager-local Provider-owned without a global bootstrap object");
 
             Check(OccursBefore(update, "_stopping", "BeginShutdown();"),
                 "a transient dirty-scene lifecycle gate refreshes before permanent shutdown and pauses native bindings without orphaning the Hub");
@@ -113,57 +88,14 @@ namespace Unity.FoxgloveSDK.Tests
                   && OccursBefore(stop, "_slot.Stop", "ReleaseNodeIfClaimed"),
                 "shutdown closes callback admission, detaches subscriptions, drains owned copies, releases the node, and unsubscribes events in order");
 
-            Check(!addBinding.Contains("ActiveGeneration,", StringComparison.Ordinal)
-                  && !nativeAdmission.Contains(
-                      "TerunRos2SubscriptionHub",
-                      StringComparison.Ordinal),
-                "executor callbacks retain only binding-owned managed state and never reacquire Unity or R2FU runtime services");
-
-            Check(!applySessionPolicy.Contains("TryEnsureNodeOwner", StringComparison.Ordinal),
-                "default-native session demand is admitted for preflight while zero discovered native sources create no subscription binding");
+            // Negative Hub/binding/session-policy AST guards migrated to TerunRos2NativeSubAndCiContractsTests.
         }
 
         private static void VerifyRuntimeDiagnosticsSurface()
         {
-            var diagnostics = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionDiagnostics.cs");
-            var backendBoundary = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/ITerunRos2NativeBackend.cs");
-            var hub = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs");
-            var optionalInspector = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunRos2SubscriptionDiagnosticsInspector.cs");
-            var optionalInspectorAsmdef = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/Unity2Foxglove.Ros2ForUnity.Native.Editor.asmdef");
-            var providerDrawer = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs");
-            var providerDrawerRegistry = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Editor/Manager/TerunTransportProviderDrawerRegistry.cs");
-            var publishInspector = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var subscribeInspector = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
-            var runtimeTopicsInspector = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Editor/Manager/FoxgloveManagerEditor.TerunServices.cs");
-            var catalog = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/Terun/TerunSubscriptionCatalog.cs");
-            var runtimeTopicSummary = PhaseValidationSourceHelpers.SourceMethod(
-                runtimeTopicsInspector,
-                "private static void DrawTerunTopicSummary(FoxgloveManager manager)");
-
-            Check(!hub.Contains("exception.Message", StringComparison.Ordinal),
-                "native diagnostics publish stable non-secret error descriptions and debounce warnings by contract plus error code");
-
-            Check(!subscribeInspector.Contains(
-                      "R2fu",
-                      StringComparison.OrdinalIgnoreCase),
-                "the R2FU Provider drawer directly owns native diagnostics while the core Inspector remains Provider-neutral");
-
-            Check(!runtimeTopicsInspector.Contains("ROS2", StringComparison.OrdinalIgnoreCase)
-                  && !runtimeTopicsInspector.Contains("TerunEndpointResolver", StringComparison.Ordinal)
-                  && Phase176Validation.CatalogProjectsUnambiguousWebSocketProvider()
-                  && !catalog.Contains("cdr", StringComparison.OrdinalIgnoreCase),
-                "core Runtime Topics and subscription catalog remain Provider-neutral while R2FU status stays in its drawer");
+            // Negative Hub/Inspector/Catalog AST guards migrated to TerunRos2NativeSubAndCiContractsTests.
+            Check(Phase176Validation.CatalogProjectsUnambiguousWebSocketProvider(),
+                "core subscription catalog projects unambiguous WebSocket provider");
         }
     }
 }

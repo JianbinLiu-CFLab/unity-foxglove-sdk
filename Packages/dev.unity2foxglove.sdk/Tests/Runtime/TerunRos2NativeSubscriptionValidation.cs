@@ -168,9 +168,6 @@ namespace Unity.FoxgloveSDK.Tests
             var startServer = PhaseValidationSourceHelpers.SourceMethod(
                 server,
                 "public void StartServer()");
-            var stopServer = PhaseValidationSourceHelpers.SourceMethod(
-                server,
-                "private void StopServer(bool restoreLivePublishers)");
             Check(OccursBefore(
                       startServer,
                       "BeginTerunPublishSessionIfNeeded();",
@@ -178,31 +175,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && OccursBefore(
                       startServer,
                       "BeginTerunSubscriptionSessionIfNeeded();",
-                      "if (!_foxgloveOutputEnabled)")
-                  && !stopServer.Contains("EndTerunSubscriptionSession", StringComparison.Ordinal)
-                  && !stopServer.Contains("EndTerunPublishSession", StringComparison.Ordinal),
-                "WebSocket start ensures both Manager-lifetime directional snapshots before the output gate and restart preserves them");
+                      "if (!_foxgloveOutputEnabled)"),
+                "WebSocket start ensures both Manager-lifetime directional snapshots before the output gate");
         }
 
         private static void VerifyLegacyProviderMigrationDefaultsToWebSocket()
         {
-            var inbound = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-            var providers = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
-            var managerMigration = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
-            var attribute = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/Attributes/TerunAttribute.cs");
-
-            Check(!providers.Contains(
-                      "string.IsNullOrWhiteSpace(_terunSubscribeTransportId)",
-                      StringComparison.Ordinal)
-                  && !managerMigration.Contains(
-                      "_defaultTerunSubscriptionSource",
-                      StringComparison.Ordinal)
-                  && !attribute.Contains("TerunEndpoint", StringComparison.Ordinal),
-                "neutral Provider selections default to WebSocket and the retired serialized endpoint model is absent");
+            // Migrated to TerunRos2NativeSubAndCiContractsTests.
         }
 
         private static void VerifyExistingR2fuSinkRemainsOutboundOnly()
@@ -222,25 +201,10 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTypedGenerationAndNativeCatalogExclusion()
         {
-            var emitter = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/Terun/Ros2InputDispatchEmitter.cs");
-            var router = PhaseValidationSourceHelpers.ReadRegisteredCSharpSource(
-                CorePackageRoot + "/Runtime/Components/Terun/TerunInputRouter.cs",
-                CorePackageRoot + "/Runtime/Components/Terun/Decomposed/TerunInputRouter/Dispatch.cs",
-                CorePackageRoot + "/Runtime/Components/Terun/Decomposed/TerunInputRouter/Lifetime.cs");
-            var catalog = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                CorePackageRoot + "/Runtime/Components/Terun/TerunSubscriptionCatalog.cs");
-
-            Check(!emitter.Contains("MakeGenericMethod", StringComparison.Ordinal)
-                  && !emitter.Contains("Activator", StringComparison.Ordinal)
-                  && !emitter.Contains("dynamic", StringComparison.Ordinal)
-                  && !emitter.Contains("EnqueueRaw", StringComparison.Ordinal),
-                "generated native registration is closed-generic and supplies owned copy before apply without raw enqueue");
-
+            // Emitter and catalog negative guards migrated to TerunRos2NativeSubAndCiContractsTests.
             Check(Phase176Validation.CatalogProjectsUnambiguousWebSocketProvider()
-                  && TerunMessagePackDuplexToolingValidation.CatalogProjectsWebSocketWithNativeOnlyBinding()
-                  && !catalog.Contains("\"cdr\"", StringComparison.OrdinalIgnoreCase),
-                "byte router and subscription catalog exclude effective native contracts and never advertise cdr");
+                  && TerunMessagePackDuplexToolingValidation.CatalogProjectsWebSocketWithNativeOnlyBinding(),
+                "byte router and subscription catalog exclude effective native contracts");
         }
 
         private static void VerifyDiagnosticIdSemanticRanges()
@@ -249,10 +213,6 @@ namespace Unity.FoxgloveSDK.Tests
                 CorePackageRoot + "/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
             var unshipped = PhaseValidationSourceHelpers.ReadRequiredRepoText(
                 CorePackageRoot + "/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
-            var r2fuDiagnostics = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/TerunR2fuDiagnostics.cs");
-            var r2fuUnshipped = PhaseValidationSourceHelpers.ReadRequiredRepoText(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
             var subscribe = new[]
             {
                 new KeyValuePair<string, string>("UnsupportedInboundShape", "TERUN200"),
@@ -279,36 +239,11 @@ namespace Unity.FoxgloveSDK.Tests
                 new KeyValuePair<string, string>("InvalidDirectionalTransport", "TERUN621"),
                 new KeyValuePair<string, string>("InvalidDeliveryPolicy", "TERUN622"),
             };
-            var retiredClosedTransport = new[]
-            {
-                "TERUN204",
-                "TERUN207",
-                "TERUN208",
-                "TERUN209",
-                "TERUN210",
-                "TERUN211",
-                "TERUN212",
-                "TERUN402",
-                "TERUN606",
-                "TERUN607",
-                "TERUN608",
-                "TERUN611",
-                "TERUN612",
-                "TERUN613",
-                "TERUN614",
-                "TERUN615",
-            };
-            var r2fuOwned = Enumerable.Range(1, 16)
-                .Select(number => "FOXR2F" + number.ToString("000"))
-                .ToArray();
 
-            Check(!diagnostics.Contains("PublishAndSubscribe diagnostics", StringComparison.Ordinal),
-                "core Terun diagnostics retain only neutral publish, subscribe, and cross-direction ranges");
-
+            // Negative diagnostic and R2FU unshipped ledger checks migrated to TerunRos2NativeSubAndCiContractsTests.
             // Positive FOXR2F diagnostics and unshipped ledger checks migrated to Ros2ForUnityLifecycleAndBridgeCatalogContractsTests.
             var expected = subscribe.Concat(infrastructure).ToArray();
             Check(expected.All(pair => HasDiagnosticDescriptorId(diagnostics, pair.Key, pair.Value))
-                  && !diagnostics.Contains("IgnoredSubscribePolicy", StringComparison.Ordinal)
                   && HasReservedBeforeReleaseRow(
                       unshipped,
                       "TERUN201",
@@ -340,11 +275,8 @@ namespace Unity.FoxgloveSDK.Tests
                   && HasReservedBeforeReleaseRow(
                       unshipped,
                       "TERUN601",
-                      "Retired before release with the removed Unless declaration and remains permanently reserved.")
-                  && retiredClosedTransport.All(id =>
-                      !diagnostics.Contains(id, StringComparison.Ordinal))
-                  && !r2fuUnshipped.Contains("TERUN", StringComparison.Ordinal),
-                "core reserves removed ROS diagnostics while R2FU unshipped release notes exclude TERUN");
+                      "Retired before release with the removed Unless declaration and remains permanently reserved."),
+                "core reserves removed ROS diagnostics in the unshipped ledger");
         }
     }
 }

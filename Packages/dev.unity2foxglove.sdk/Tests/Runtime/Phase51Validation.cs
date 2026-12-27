@@ -90,10 +90,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "51A-1: mutating McapWriter.Magic from caller code cannot corrupt future writes");
             Check(McapBinaryReader.MatchesMagic(bytes, 0),
                 "51A-2: magic matcher uses immutable internal magic bytes");
-
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Writer/McapWriter.cs");
-            Check(!source.Contains("public static readonly byte[] Magic"),
-                "51A-3: McapWriter no longer exposes a public mutable static byte array");
+            // 51A-3 migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyBinaryEncodingOversizedLengthsFailSafely()
@@ -142,11 +139,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyServiceDrainUsesSingleOwnershipPass()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
-            var drain = PhaseValidationSourceHelpers.SourceMethod(source, "DrainCompleted");
+            // 51B-5 migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
             // 51B-6 migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!drain.Contains("_pending.ToList()"),
-                "51B-5: DrainCompleted does not allocate LINQ snapshots while holding ownership");
         }
 
         private static void VerifyServiceRegistryRejectsDuplicatePendingCallIds()
@@ -172,10 +166,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyServiceRegistryTracksPendingCountsWithoutLinqScan()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Services/FoxgloveServiceRegistry.cs");
             // 51B-6d migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!source.Contains("_pending.Keys.Count"),
-                "51B-6e: service enqueue no longer scans all pending keys under lock");
+            // 51B-6e migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyServiceDrainFailsRegisteredServiceWithoutHandler()
@@ -203,12 +195,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyServiceRequestJsonParsedOnce()
         {
-            var sessionSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs");
-            var drain = PhaseValidationSourceHelpers.SourceMethod(sessionSource, "public void DrainServiceCalls");
             // 51B-6i..6k and positive check in 51B-6l migrated to BinaryEncodingServicesReplayAndDescriptorContractsTests.
-            Check(!drain.Contains("Encoding.UTF8.GetString(call.Payload)")
-                  && !drain.Contains("JToken.Parse(payloadStr)"),
-                "51B-6l: service drain avoids decoding and parsing the payload again");
+            // Negative check in 51B-6l migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyParameterSubscriptionSemantics()
@@ -248,12 +236,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyAssetRegistryDoesIoOutsideLock()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs");
-            var lockBlocks = Regex.Matches(source, @"lock\s*\(_lock\)\s*\{[\s\S]*?\n\s*\}");
-            var lockText = string.Join("\n", lockBlocks.Cast<Match>().Select(m => m.Value));
-            Check(!lockText.Contains("File.Exists") && !lockText.Contains("Directory.Exists")
-                  && !lockText.Contains("new FileInfo") && !lockText.Contains("ReadAllBytes"),
-                "51B-11: asset registry does filesystem IO outside root-map lock");
+            // 51B-11 migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyRuntimeStartRollbackAfterTransportFailure()
@@ -273,11 +256,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(runtime.Session != null && runtime.IsRunning,
                 "51B-15: runtime can start successfully after rollback");
             runtime.Dispose();
-
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/FoxgloveRuntime.cs");
-            var start = PhaseValidationSourceHelpers.SourceMethod(source, "public void Start");
-            Check(!start.Contains("ExceptionDispatchInfo.Capture(startException).Throw()", StringComparison.Ordinal),
-                "51B-15c: startup rollback excludes capturing and rethrowing the original exception with ExceptionDispatchInfo");
+            // 51B-15c migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
         }
 
         private static void VerifyClearSessionClearsTransientServiceCallsOnly()

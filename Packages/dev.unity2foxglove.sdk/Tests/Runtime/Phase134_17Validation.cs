@@ -66,22 +66,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySourceWiring()
         {
-            var validator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
-            Check(!validator.Contains("AddError(diagnostics, \"TERUN001\", member", StringComparison.Ordinal),
-                "134-17-D1: blank and relative topic diagnostics use the mapped TERUN008 error");
-
+            // 134-17-D1, D4, D5, D7 migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
             // 134-17-D2 and 134-17-D3 are covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests.
-
-            Check(!validator.Contains("foreach (var prefix in new[]", StringComparison.Ordinal),
-                "134-17-D4: native container validation reuses a static prefix table");
-
-            var writer = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorJsonWriter.cs");
-            Check(!writer.Contains("throw new ArgumentOutOfRangeException(", StringComparison.Ordinal),
-                "134-17-D5: descriptor writer reports invalid model floats as invalid state");
-
-            var identifiers = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/IdentifierUtils.cs");
-            Check(!identifiers.Contains("sb.Length == 0 ? \"TerunSource\"", StringComparison.Ordinal),
-                "134-17-D7: file-stem sanitization documents leading-digit behavior and has no dead fallback");
         }
 
         private static void VerifyTypeNormalizationHardening()
@@ -101,9 +87,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(TerunCanonicalTypeNormalizer.NormalizeTypeName("System.Nullable`1[[System.Int32]]") == "int32",
                 "134-17-E3B: CLR Nullable<T> syntax without assembly qualification unwraps to canonical type");
 
-            var modelSource = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
-            Check(!modelSource.Contains("TerunEmissionTypeNameFormatter.NormalizeCSharpTypeName(rawTypeName),", StringComparison.Ordinal),
-                "134-17-E4: generation member constructor chain normalizes emission type once");
+            // 134-17-E4 migrated to CoreSensorHotPathAndMcapRegistryContractsTests.
 
             var emptyDiagnostics = TerunGenerationModelValidator.Validate(new TerunGenerationModel(new[]
             {
