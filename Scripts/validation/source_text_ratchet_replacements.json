@@ -85,7 +85,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSidecarInstallerAndDemoSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSidecarInstallerAndDemoSampleContractsTests.PublisherSidecarOpenH264AndR2fuAdapterSampleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "924adc8d9ddd7f06d848851b0c1325a99e958c44bf9d0445fb9eba68f1782f41"
+          "sha256": "f92a1b43f4f37d71332952276d225fe97cd31361ba3814a60c527d324f1a38b4"
         }
       ]
     },
@@ -1323,7 +1323,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.CameraHealthFoxRunWirePolicyAndSubscribePanelContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -1416,7 +1416,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.CameraHealthFoxRunWirePolicyAndSubscribePanelContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -3750,7 +3750,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSidecarInstallerAndDemoSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSidecarInstallerAndDemoSampleContractsTests.FullDemoManualAcceptanceAndExperimentalProbeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "924adc8d9ddd7f06d848851b0c1325a99e958c44bf9d0445fb9eba68f1782f41"
+          "sha256": "f92a1b43f4f37d71332952276d225fe97cd31361ba3814a60c527d324f1a38b4"
         }
       ]
     },
@@ -7022,7 +7022,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.SchemaSidecarReplayAdapterLoweringAndMcapDecodeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -7742,7 +7742,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.SchemaSidecarReplayAdapterLoweringAndMcapDecodeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -11279,7 +11279,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSidecarInstallerAndDemoSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSidecarInstallerAndDemoSampleContractsTests.PublisherSidecarOpenH264AndR2fuAdapterSampleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "924adc8d9ddd7f06d848851b0c1325a99e958c44bf9d0445fb9eba68f1782f41"
+          "sha256": "f92a1b43f4f37d71332952276d225fe97cd31361ba3814a60c527d324f1a38b4"
         }
       ]
     },
@@ -11504,7 +11504,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSidecarInstallerAndDemoSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSidecarInstallerAndDemoSampleContractsTests.PublisherSidecarOpenH264AndR2fuAdapterSampleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "924adc8d9ddd7f06d848851b0c1325a99e958c44bf9d0445fb9eba68f1782f41"
+          "sha256": "f92a1b43f4f37d71332952276d225fe97cd31361ba3814a60c527d324f1a38b4"
         }
       ]
     },
@@ -11521,7 +11521,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSidecarInstallerAndDemoSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSidecarInstallerAndDemoSampleContractsTests.PublisherSidecarOpenH264AndR2fuAdapterSampleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "924adc8d9ddd7f06d848851b0c1325a99e958c44bf9d0445fb9eba68f1782f41"
+          "sha256": "f92a1b43f4f37d71332952276d225fe97cd31361ba3814a60c527d324f1a38b4"
         }
       ]
     },
@@ -11590,7 +11590,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSidecarInstallerAndDemoSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSidecarInstallerAndDemoSampleContractsTests.FullDemoManualAcceptanceAndExperimentalProbeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "924adc8d9ddd7f06d848851b0c1325a99e958c44bf9d0445fb9eba68f1782f41"
+          "sha256": "f92a1b43f4f37d71332952276d225fe97cd31361ba3814a60c527d324f1a38b4"
         }
       ]
     },
@@ -11651,7 +11651,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.CameraHealthFoxRunWirePolicyAndSubscribePanelContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -11668,7 +11668,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSidecarInstallerAndDemoSampleContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.PublisherSidecarInstallerAndDemoSampleContractsTests.FullDemoManualAcceptanceAndExperimentalProbeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "924adc8d9ddd7f06d848851b0c1325a99e958c44bf9d0445fb9eba68f1782f41"
+          "sha256": "f92a1b43f4f37d71332952276d225fe97cd31361ba3814a60c527d324f1a38b4"
         }
       ]
     },
@@ -12307,7 +12307,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.CameraHealthFoxRunWirePolicyAndSubscribePanelContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -12558,7 +12558,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.SchemaSidecarReplayAdapterLoweringAndMcapDecodeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -14242,7 +14242,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.SchemaSidecarReplayAdapterLoweringAndMcapDecodeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -15341,7 +15341,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.SchemaSidecarReplayAdapterLoweringAndMcapDecodeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -16044,7 +16044,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.CameraHealthFoxRunWirePolicyAndSubscribePanelContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -16070,7 +16070,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.CameraHealthFoxRunWirePolicyAndSubscribePanelContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },
@@ -16096,7 +16096,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/CameraWirePolicyMsgPackAndManifestContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.CameraWirePolicyMsgPackAndManifestContractsTests.CameraHealthFoxRunWirePolicyAndSubscribePanelContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "1f81e14647bbcbfebed8dffcd5be898e813685b32cb054eb1d32040a228c5074"
+          "sha256": "14ae04f0a103bf122f0977037f8dee2049077c0af1ac129bd37a12fb0afad61d"
         }
       ]
     },

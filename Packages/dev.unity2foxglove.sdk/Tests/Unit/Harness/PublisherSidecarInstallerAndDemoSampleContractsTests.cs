@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var cubeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/Schemas/Proto/Publishers/FoxgloveSceneCubePublisher.cs");
             Assert.NotEmpty(cubeRoots);
-            RoslynNegativeContractAssert.AssertNoInvocation(cubeRoots, "PublishRos2SceneUpdate");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(cubeRoots, "PublishRos2SceneUpdate");
             foreach (var root in cubeRoots)
                 R3PsiAssertNoInlineSecondsDivision(root);
 
@@ -337,20 +337,122 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
+        /// <summary>
+        /// Verifies that SceneCube rejects uncalled retired PublishRos2SceneUpdate declarations and that
+        /// the C++ sidecar contract scans all manifest-included .inl sections and fails closed on manifest drift.
+        /// </summary>
+        [Fact]
+        public void Phase13412And13416SceneCubeDeclarationAndCppInlManifestContractsCatchMutations()
+        {
+            var cleanCube = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "public class FoxgloveSceneCubePublisher { private void PublishSceneUpdate() {} }",
+                "SyntheticCleanCube.cs");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(cleanCube, "PublishRos2SceneUpdate");
+
+            var badUncalledDecl = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
+                "public class FoxgloveSceneCubePublisher { private void PublishRos2SceneUpdate() {} }",
+                "SyntheticBadCubeDecl.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(badUncalledDecl, "PublishRos2SceneUpdate"));
+
+            var tempSrc = Path.Combine(Path.GetTempPath(), "r3psi_cpp_inl_" + Guid.NewGuid().ToString("N"));
+            var fragDir = Path.Combine(tempSrc, "unity2foxglove_ros2_bridge");
+            Directory.CreateDirectory(fragDir);
+            try
+            {
+                var expectedInls = new[]
+                {
+                    "SocketAndOptions.inl",
+                    "ModelsAndBinding.inl",
+                    "FramingAndParsing.inl",
+                    "PublisherRuntime.inl",
+                    "SessionWriter.inl",
+                    "ProtocolDispatchAndMainSupport.inl",
+                };
+                var facadePath = Path.Combine(tempSrc, "unity2foxglove_ros2_bridge.cpp");
+                File.WriteAllText(
+                    facadePath,
+                    string.Join("\n", expectedInls.Select(n => "#include \"unity2foxglove_ros2_bridge/" + n + "\"")) + "\n");
+                foreach (var inl in expectedInls)
+                    File.WriteAllText(Path.Combine(fragDir, inl), "void ok_" + Path.GetFileNameWithoutExtension(inl) + "() {}\n");
+
+                R3PsiAssertCppSidecarContractsFromFullPath(facadePath);
+
+                File.WriteAllText(
+                    Path.Combine(fragDir, "ModelsAndBinding.inl"),
+                    "const char* msg = \"Phase 94 accepts only IPv4 loopback hosts\";\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R3PsiAssertCppSidecarContractsFromFullPath(facadePath));
+
+                File.WriteAllText(Path.Combine(fragDir, "ModelsAndBinding.inl"), "void ok_ModelsAndBinding() {}\n");
+                File.WriteAllText(
+                    Path.Combine(fragDir, "FramingAndParsing.inl"),
+                    "const char* err = \"socket read timed out\";\n");
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R3PsiAssertCppSidecarContractsFromFullPath(facadePath));
+
+                File.WriteAllText(Path.Combine(fragDir, "FramingAndParsing.inl"), "void ok_FramingAndParsing() {}\n");
+                File.WriteAllText(Path.Combine(fragDir, "Unexpected.inl"), "void extra() {}\n");
+                Assert.Throws<InvalidDataException>(() => R3PsiAssertCppSidecarContractsFromFullPath(facadePath));
+            }
+            finally
+            {
+                if (Directory.Exists(tempSrc))
+                    Directory.Delete(tempSrc, recursive: true);
+            }
+        }
+
         private static void R3PsiAssertCppSidecarContracts(string relativeCppPath)
         {
-            var fullPath = RoslynNegativeContractAssert.ResolveRepositoryFile(relativeCppPath);
-            var dir = Path.GetDirectoryName(fullPath);
-            var cppFiles = new List<string> { fullPath };
-            if (!string.IsNullOrEmpty(dir))
+            R3PsiAssertCppSidecarContractsFromFullPath(RoslynNegativeContractAssert.ResolveRepositoryFile(relativeCppPath));
+        }
+
+        private static void R3PsiAssertCppSidecarContractsFromFullPath(string fullPath)
+        {
+            if (!File.Exists(fullPath))
+                throw new FileNotFoundException("Missing ROS2 bridge sidecar source: " + fullPath, fullPath);
+
+            var dir = Path.GetDirectoryName(fullPath)
+                      ?? throw new DirectoryNotFoundException("Missing directory for sidecar facade: " + fullPath);
+            var expectedIncludes = new[]
             {
-                foreach (var extra in Directory.GetFiles(dir, "*.cpp", SearchOption.AllDirectories)
-                             .Concat(Directory.GetFiles(dir, "*.hpp", SearchOption.AllDirectories))
-                             .OrderBy(p => p, StringComparer.Ordinal))
-                {
-                    if (!cppFiles.Contains(extra, StringComparer.OrdinalIgnoreCase))
-                        cppFiles.Add(extra);
-                }
+                "unity2foxglove_ros2_bridge/SocketAndOptions.inl",
+                "unity2foxglove_ros2_bridge/ModelsAndBinding.inl",
+                "unity2foxglove_ros2_bridge/FramingAndParsing.inl",
+                "unity2foxglove_ros2_bridge/PublisherRuntime.inl",
+                "unity2foxglove_ros2_bridge/SessionWriter.inl",
+                "unity2foxglove_ros2_bridge/ProtocolDispatchAndMainSupport.inl",
+            };
+            var facadeIncludes = File.ReadLines(fullPath)
+                .Select(line => line.Trim())
+                .Where(line => line.StartsWith("#include \"unity2foxglove_ros2_bridge/", StringComparison.Ordinal)
+                               && line.EndsWith(".inl\"", StringComparison.Ordinal))
+                .Select(line => line.Substring(10, line.Length - 11))
+                .ToArray();
+            var fragmentDir = Path.Combine(dir, "unity2foxglove_ros2_bridge");
+            if (!Directory.Exists(fragmentDir))
+                throw new DirectoryNotFoundException("Missing ROS2 bridge sidecar .inl fragment directory: " + fragmentDir);
+
+            var actualIncludes = Directory.GetFiles(fragmentDir, "*.inl", SearchOption.TopDirectoryOnly)
+                .Select(p => Path.GetRelativePath(dir, p).Replace('\\', '/'))
+                .ToHashSet(StringComparer.Ordinal);
+            if (!expectedIncludes.SequenceEqual(facadeIncludes, StringComparer.Ordinal)
+                || !actualIncludes.SetEquals(expectedIncludes))
+            {
+                throw new InvalidDataException(
+                    "ROS2 bridge sidecar .inl include manifest mismatch. Missing: "
+                    + string.Join(", ", expectedIncludes.Except(actualIncludes).OrderBy(x => x, StringComparer.Ordinal))
+                    + "; unexpected: "
+                    + string.Join(", ", actualIncludes.Except(expectedIncludes).OrderBy(x => x, StringComparer.Ordinal)));
+            }
+
+            var cppFiles = new List<string> { fullPath };
+            foreach (var inc in expectedIncludes)
+                cppFiles.Add(Path.Combine(dir, inc.Replace('/', Path.DirectorySeparatorChar)));
+            foreach (var extra in Directory.GetFiles(dir, "*.cpp", SearchOption.AllDirectories)
+                         .Concat(Directory.GetFiles(dir, "*.hpp", SearchOption.AllDirectories))
+                         .OrderBy(p => p, StringComparer.Ordinal))
+            {
+                if (!cppFiles.Contains(extra, StringComparer.OrdinalIgnoreCase))
+                    cppFiles.Add(extra);
             }
 
             const string script =
