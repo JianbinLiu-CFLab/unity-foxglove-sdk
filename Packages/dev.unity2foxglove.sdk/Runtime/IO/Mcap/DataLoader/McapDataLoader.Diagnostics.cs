@@ -64,8 +64,7 @@ namespace Unity.FoxgloveSDK.IO
 
         private void AddTerunSchemaMetadataProblems(McapDataLoaderInitialization initialization)
         {
-            var metadata = _reader.FindMetadata(TerunSchemaMcapMetadata.MetadataName)
-                ?? _reader.FindMetadata(TerunOldNames.SchemaMetadata);
+            var metadata = _reader.FindMetadata(TerunSchemaMcapMetadata.MetadataName);
             if (metadata == null)
             {
                 initialization.Problems.Add(new McapDataLoaderProblem(

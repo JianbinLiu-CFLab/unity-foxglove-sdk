@@ -40,7 +40,6 @@
     <Compile Include="..\Shared\TerunDescriptor\TerunGenerationModel.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunGenerationModelValidator.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunProtobufContractBuilder.cs" LinkBase="Shared/TerunDescriptor" />
-    <Compile Include="..\Shared\TerunManifest\TerunContractIdentity.cs" LinkBase="Shared/TerunManifest" />
     <Compile Include="..\Shared\TerunDescriptor\TerunProtobufFieldNumber.cs" LinkBase="Shared/TerunDescriptor" />
     <Compile Include="..\Shared\TerunDescriptor\TerunTypeShape.cs" LinkBase="Shared/TerunDescriptor" />
     <AdditionalFiles Include="AnalyzerReleases.Shipped.md" />

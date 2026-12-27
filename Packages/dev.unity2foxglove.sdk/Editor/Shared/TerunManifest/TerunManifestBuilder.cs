@@ -118,7 +118,7 @@ namespace Unity.FoxgloveSDK.Editor
                     ResolveContractSchemaName(declaringType, variant.Member, variant.Encoding),
                     variant.Encoding))
                 .OrderBy(group => group.Key.Topic, StringComparer.Ordinal)
-                .ThenBy(group => TerunContractIdentity.SchemaName(group.Key.SchemaName, group.Key.Encoding), StringComparer.Ordinal)
+                .ThenBy(group => group.Key.SchemaName, StringComparer.Ordinal)
                 .ThenBy(group => group.Key.Encoding, StringComparer.Ordinal)
                 .ToList();
 
@@ -183,7 +183,7 @@ namespace Unity.FoxgloveSDK.Editor
 
             return contracts
                 .OrderBy(contract => contract.Topic, StringComparer.Ordinal)
-                .ThenBy(contract => TerunContractIdentity.SchemaName(contract.SchemaName, contract.Encoding), StringComparer.Ordinal)
+                .ThenBy(contract => contract.SchemaName, StringComparer.Ordinal)
                 .ThenBy(contract => contract.Encoding, StringComparer.Ordinal)
                 .ThenBy(contract => contract.Flow, StringComparer.Ordinal)
                 .ToList()

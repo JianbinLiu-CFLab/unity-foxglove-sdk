@@ -172,9 +172,7 @@ namespace Unity.FoxgloveSDK.Editor
         {
             return (declaringType ?? string.Empty) + "|"
                    + (topic ?? string.Empty) + "|"
-                   + TerunContractIdentity.SchemaName(
-                       ResolveMessageFullName(schemaName, declaringType, topic),
-                       TerunGenerationDescriptorConstants.ProtobufEncoding) + "|"
+                   + ResolveMessageFullName(schemaName, declaringType, topic) + "|"
                    + (memberName ?? string.Empty);
         }
 

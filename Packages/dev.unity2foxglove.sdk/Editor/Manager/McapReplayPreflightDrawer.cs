@@ -386,7 +386,7 @@ namespace Unity.FoxgloveSDK.Editor
             try
             {
                 var index = JObject.Parse(File.ReadAllText(indexPath));
-                var hash = (index["terun"] ?? index[TerunContractIdentity.OldSidecarSection])?["globalManifestHash"]?.ToString() ?? string.Empty;
+                var hash = index["terun"]?["globalManifestHash"]?.ToString() ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(hash))
                     warnings.Add("Recorded Terun hash is missing from schema-evidence.json.");
                 hash = hash.Trim();
