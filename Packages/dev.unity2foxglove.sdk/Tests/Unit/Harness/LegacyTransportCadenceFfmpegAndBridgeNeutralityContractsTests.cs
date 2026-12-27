@@ -74,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     sm.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                     v => string.Equals(v.Identifier.ValueText, "dt", StringComparison.Ordinal)
                          && v.Initializer?.Value != null
-                         && string.Equals(v.Initializer.Value.ToString(), "Time.deltaTime", StringComparison.Ordinal));
+                         && R5LtcIsStaticMemberAccess(v.Initializer.Value, "Time", "deltaTime"));
                 Assert.DoesNotContain(
                     sm.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                     a => a.IsKind(SyntaxKind.SubtractAssignmentExpression)
@@ -111,7 +111,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     root.DescendantNodes().OfType<GenericNameSyntax>(),
                     g => string.Equals(g.Identifier.ValueText, "HashSet", StringComparison.Ordinal)
                          && g.TypeArgumentList.Arguments.Count == 1
-                         && string.Equals(g.TypeArgumentList.Arguments[0].ToString(), "ISchemaRegistry", StringComparison.Ordinal));
+                         && R5LtcIsTypeNamed(g.TypeArgumentList.Arguments[0], "ISchemaRegistry"));
             }
 
             var pubBaseRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
@@ -129,11 +129,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(pubBaseRoots, "_lastPublishTime");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(pubBaseRoots, "TryPrepareRos2Publish");
-            RoslynNegativeContractAssert.AssertNoMemberAccess(
-                pubBaseRoots,
-                "Ros2",
-                n => n is MemberAccessExpressionSyntax ma
-                     && string.Equals(ma.Expression.ToString(), "PublisherEffectiveEncoding", StringComparison.Ordinal));
+            R5LtcAssertNoRos2EffectiveEncoding(pubBaseRoots);
 
             var subRegRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/Core/Registries/SubscriptionRegistry.cs");
@@ -198,8 +194,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.DoesNotContain(
                     root.DescendantNodes().OfType<CheckedExpressionSyntax>(),
                     c => SyntaxFactory.AreEquivalent(
-                        c.Expression,
-                        SyntaxFactory.ParseExpression("(int)Math.Max(1, options.BitrateKbps) * 1000")));
+                             c.Expression,
+                             SyntaxFactory.ParseExpression("(int)Math.Max(1, options.BitrateKbps) * 1000"))
+                         || (c.Expression is BinaryExpressionSyntax mul
+                             && mul.IsKind(SyntaxKind.MultiplyExpression)
+                             && mul.Left is CastExpressionSyntax cast
+                             && cast.Expression is InvocationExpressionSyntax maxInv
+                             && maxInv.Expression is MemberAccessExpressionSyntax maxMa
+                             && R5LtcIsTypeReceiverNamed(maxMa.Expression, "Math")
+                             && string.Equals(maxMa.Name.Identifier.ValueText, "Max", StringComparison.Ordinal)
+                             && string.Equals(mul.Right.ToString(), "1000", StringComparison.Ordinal)));
             }
 
             var pcEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
@@ -241,15 +245,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                       && oc.ArgumentList.Arguments.Count >= 3
                       && string.Equals(oc.ArgumentList.Arguments[0].Expression.ToString(), "topic", StringComparison.Ordinal)
                       && string.Equals(oc.ArgumentList.Arguments[1].Expression.ToString(), "schemaName", StringComparison.Ordinal)
-                      && string.Equals(oc.ArgumentList.Arguments[2].Expression.ToString(), "Ros2BridgeFrame.CdrEncoding", StringComparison.Ordinal));
+                      && R5LtcIsStaticMemberAccess(oc.ArgumentList.Arguments[2].Expression, "Ros2BridgeFrame", "CdrEncoding"));
 
             var gateRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 R2fuRoot + "/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs");
-            RoslynNegativeContractAssert.AssertNoMemberAccess(
-                gateRoots,
-                "frameCount",
-                n => n is MemberAccessExpressionSyntax ma
-                     && string.Equals(ma.Expression.ToString(), "Time", StringComparison.Ordinal));
+            R5LtcAssertNoTimeFrameCount(gateRoots);
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(gateRoots, "EditorPlayModeStableDelaySeconds");
             var hierarchyHandlers = gateRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "OnEditorHierarchyChanged"))
@@ -271,7 +271,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     arr => arr.Type.ElementType is PredefinedTypeSyntax pt
                            && pt.Keyword.IsKind(SyntaxKind.IntKeyword)
                            && arr.Type.RankSpecifiers.Any(r => r.Sizes.Any(s =>
-                               SyntaxFactory.AreEquivalent(s, SyntaxFactory.ParseExpression("Math.Max(SceneManager.sceneCount, 1)")))));
+                               SyntaxFactory.AreEquivalent(s, SyntaxFactory.ParseExpression("Math.Max(SceneManager.sceneCount, 1)"))
+                               || (s is InvocationExpressionSyntax maxInv
+                                   && maxInv.Expression is MemberAccessExpressionSyntax maxMa
+                                   && R5LtcIsTypeReceiverNamed(maxMa.Expression, "Math")
+                                   && string.Equals(maxMa.Name.Identifier.ValueText, "Max", StringComparison.Ordinal)
+                                   && maxInv.ArgumentList.Arguments.Count == 2
+                                   && R5LtcIsStaticMemberAccess(maxInv.ArgumentList.Arguments[0].Expression, "SceneManager", "sceneCount")))));
             }
 
             var runtimeCsproj = StructuredConfigContract.LoadXmlDocument(
@@ -336,6 +342,34 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 if (Directory.Exists(tempRepo))
                     Directory.Delete(tempRepo, recursive: true);
             }
+
+            foreach (var badEncoding in new[]
+            {
+                "class P { object E => PublisherEffectiveEncoding.Ros2; }",
+                "class P { object E => Unity.FoxgloveSDK.Components.PublisherEffectiveEncoding.Ros2; }",
+                "class P { object E => global::Unity.FoxgloveSDK.Components.PublisherEffectiveEncoding.Ros2; }",
+            })
+            {
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5LtcAssertNoRos2EffectiveEncoding(
+                        RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badEncoding)));
+            }
+            R5LtcAssertNoRos2EffectiveEncoding(
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles("class P { object E => Unity.FoxgloveSDK.Components.PublisherEffectiveEncoding.Protobuf; }"));
+
+            foreach (var badFrameCount in new[]
+            {
+                "class G { int F => Time.frameCount; }",
+                "class G { int F => UnityEngine.Time.frameCount; }",
+                "class G { int F => global::UnityEngine.Time.frameCount; }",
+            })
+            {
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5LtcAssertNoTimeFrameCount(
+                        RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badFrameCount)));
+            }
+            R5LtcAssertNoTimeFrameCount(
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles("class G { int F => 0; }"));
         }
 
         private static readonly string[] R5LtcExpectedCameraEditorFiles =
@@ -405,6 +439,43 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && inv.ArgumentList.Arguments.Count == 1
                        && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "dir", StringComparison.Ordinal));
             R5LtcAssertNoTokenOrLiteral(camEditorRoots, "Bridge Topic Override", StringComparison.Ordinal);
+        }
+
+        private static void R5LtcAssertNoRos2EffectiveEncoding(IEnumerable<CompilationUnitSyntax> roots)
+        {
+            RoslynNegativeContractAssert.AssertNoMemberAccess(
+                roots,
+                "Ros2",
+                n => n is MemberAccessExpressionSyntax ma
+                     && R5LtcIsTypeReceiverNamed(ma.Expression, "PublisherEffectiveEncoding"));
+        }
+
+        private static void R5LtcAssertNoTimeFrameCount(IEnumerable<CompilationUnitSyntax> roots)
+        {
+            RoslynNegativeContractAssert.AssertNoMemberAccess(
+                roots,
+                "frameCount",
+                n => n is MemberAccessExpressionSyntax ma
+                     && R5LtcIsTypeReceiverNamed(ma.Expression, "Time"));
+        }
+
+        private static bool R5LtcIsStaticMemberAccess(ExpressionSyntax expr, string typeSimpleName, string memberName)
+        {
+            return expr is MemberAccessExpressionSyntax ma
+                   && R5LtcIsTypeReceiverNamed(ma.Expression, typeSimpleName)
+                   && string.Equals(ma.Name.Identifier.ValueText, memberName, StringComparison.Ordinal);
+        }
+
+        private static bool R5LtcIsTypeNamed(TypeSyntax typeSyntax, string typeSimpleName)
+        {
+            var terminal = typeSyntax switch
+            {
+                IdentifierNameSyntax id => id.Identifier.ValueText,
+                QualifiedNameSyntax q => q.Right.Identifier.ValueText,
+                AliasQualifiedNameSyntax a => a.Name.Identifier.ValueText,
+                _ => null,
+            };
+            return string.Equals(terminal, typeSimpleName, StringComparison.Ordinal);
         }
 
         private static bool R5LtcIsTypeReceiverNamed(ExpressionSyntax expr, string typeSimpleName)

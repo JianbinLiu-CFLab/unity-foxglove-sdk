@@ -49,7 +49,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -1073,7 +1073,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -1795,7 +1795,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -3078,7 +3078,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -3467,7 +3467,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -4344,7 +4344,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -5063,7 +5063,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -5783,7 +5783,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -7324,7 +7324,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -7885,7 +7885,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -8614,7 +8614,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -8631,7 +8631,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -9407,13 +9407,13 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         },
         {
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -10080,7 +10080,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -11069,7 +11069,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -11104,7 +11104,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -11227,7 +11227,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -11625,7 +11625,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -12063,7 +12063,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -12477,7 +12477,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -12748,7 +12748,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -12927,7 +12927,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.ProfilerTopicBusEmitterAndR2fuNativeContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -14405,7 +14405,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -14457,7 +14457,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -15117,7 +15117,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -16158,7 +16158,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.HarnessSelfAuditCompressionAndTestSurfaceContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "8498c2fc2a6d104054823635161c88c2c1301564687b93cf38152748a30f0bef"
+          "sha256": "551f2bbbe25abbaf5212d438949103751ef77983bceba89e0caeda86009ae479"
         }
       ]
     },
@@ -16274,7 +16274,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -16300,7 +16300,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -16344,7 +16344,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -16379,7 +16379,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -16423,7 +16423,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.TransportCadenceRegistryAndReplayAdapterContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -16458,7 +16458,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -16493,7 +16493,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },
@@ -16519,7 +16519,7 @@
           "file": "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.cs",
           "test": "Unity.FoxgloveSDK.UnitTests.Harness.LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.VideoEncodersFfmpegPointCloudBridgeAndNativeLifecycleContractsHold",
           "lane": "sdk-xunit",
-          "sha256": "f142eff057fbd5880eab9341332c924b143df63ca328c9750070db802e3ea0c6"
+          "sha256": "97ea34ab4454ed8c7eaddfb977eea24fd877d1af3aa2436b436ab80e308a3d84"
         }
       ]
     },

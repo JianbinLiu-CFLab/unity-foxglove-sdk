@@ -133,11 +133,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var providerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 R2fuRoot + "/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                providerRoots,
-                "Create",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "Unity2FoxgloveRos2ContextFactory", StringComparison.Ordinal));
+            R5PfeAssertNoRos2ContextFactoryCreate(providerRoots);
 
             var bindingRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 R2fuRoot + "/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs");
@@ -246,6 +242,48 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
             R5PfeAssertCustomPublisherBindingContracts(
                 RoslynNegativeContractAssert.ParseSourceAcrossProfiles("class B { private bool PublishPayload(int x) { return _token.Publish(x); } }"));
+
+            foreach (var badFactoryCreate in new[]
+            {
+                "class P { void Init() { Unity2FoxgloveRos2ContextFactory.Create(); } }",
+                "class P { void Init() { Unity2Foxglove.Ros2ForUnity.Unity2FoxgloveRos2ContextFactory.Create(); } }",
+                "class P { void Init() { global::Unity2Foxglove.Ros2ForUnity.Unity2FoxgloveRos2ContextFactory.Create(); } }",
+            })
+            {
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5PfeAssertNoRos2ContextFactoryCreate(
+                        RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badFactoryCreate)));
+            }
+            R5PfeAssertNoRos2ContextFactoryCreate(
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles("class P { void Init() { OtherFactory.Create(); } }"));
+
+            foreach (var badCleanup in new[]
+            {
+                "class P { static void RunTests() { TempMcapHelper.Cleanup(); } }",
+                "class P { static void RunTests() { Unity.FoxgloveSDK.Tests.TempMcapHelper.Cleanup(); } }",
+                "class P { static void RunTests() { global::Unity.FoxgloveSDK.Tests.TempMcapHelper.Cleanup(); } }",
+            })
+            {
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5PfeAssertNoTempMcapHelperCleanup(
+                        RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badCleanup)));
+            }
+            R5PfeAssertNoTempMcapHelperCleanup(
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles("class P { static void RunTests() { OtherHelper.Cleanup(); } }"));
+
+            foreach (var badGetType in new[]
+            {
+                "class V { object T(string n) => Type.GetType(n + \", FoxgloveSdk.Tests\"); }",
+                "class V { object T(string n) => System.Type.GetType(n + \", FoxgloveSdk.Tests\"); }",
+                "class V { object T(string n) => global::System.Type.GetType(n + \", FoxgloveSdk.Tests\"); }",
+            })
+            {
+                Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
+                    R5PfeAssertNoHardcodedTestAssemblyTypeGetType(
+                        RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badGetType)));
+            }
+            R5PfeAssertNoHardcodedTestAssemblyTypeGetType(
+                RoslynNegativeContractAssert.ParseSourceAcrossProfiles("class V { object T(string n) => System.Type.GetType(n); }"));
         }
 
         /// <summary>
@@ -261,11 +299,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "RunTests"))
                 .ToArray();
             Assert.NotEmpty(runTestsMethods);
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                runTestsMethods,
-                "Cleanup",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "TempMcapHelper", StringComparison.Ordinal));
+            R5PfeAssertNoTempMcapHelperCleanup(runTestsMethods);
 
             var compressionRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/IO/Mcap/Common/McapCompression.cs");
@@ -305,7 +339,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 phase77Roots,
                 "Exists",
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "Directory", StringComparison.Ordinal)
+                       && R5PfeIsTypeReceiverNamed(ma.Expression, "Directory")
                        && inv.ArgumentList.Arguments.Any(a =>
                            a.Expression is InvocationExpressionSyntax inner
                            && inner.ArgumentList.Arguments.Any(ia =>
@@ -351,7 +385,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 p141fRoots,
                 "Combine",
                 inv => inv.ArgumentList.Arguments.Count >= 5
-                       && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "AppContext.BaseDirectory", StringComparison.Ordinal)
+                       && R5PfeIsStaticMemberAccess(inv.ArgumentList.Arguments[0].Expression, "AppContext", "BaseDirectory")
                        && inv.ArgumentList.Arguments.Skip(1).Take(4).All(a =>
                            a.Expression is LiteralExpressionSyntax lit
                            && lit.IsKind(SyntaxKind.StringLiteralExpression)
@@ -376,8 +410,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.DoesNotContain(
                     root.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
-                    a => string.Equals(a.Left.ToString(), "D", StringComparison.Ordinal)
-                         && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("Array.Empty<double>()")));
+                    a => R5PfeIsTypeReceiverNamed(a.Left, "D")
+                         && a.Right is InvocationExpressionSyntax inv
+                         && inv.Expression is MemberAccessExpressionSyntax ma
+                         && R5PfeIsTypeReceiverNamed(ma.Expression, "Array")
+                         && ma.Name is GenericNameSyntax g
+                         && string.Equals(g.Identifier.ValueText, "Empty", StringComparison.Ordinal)
+                         && g.TypeArgumentList.Arguments.Count == 1
+                         && R5PfeIsDoubleType(g.TypeArgumentList.Arguments[0])
+                         && inv.ArgumentList.Arguments.Count == 0);
             }
 
             var p138mRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
@@ -449,7 +490,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.DoesNotContain(
                     root.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                     m => string.Equals(m.Identifier.ValueText, "BasicReferences", StringComparison.Ordinal)
-                         && string.Equals(m.ReturnType.ToString(), "MetadataReference[]", StringComparison.Ordinal));
+                         && m.ReturnType is ArrayTypeSyntax retArr
+                         && R5PfeIsTypeNamed(retArr.ElementType, "MetadataReference"));
             }
 
             var confReaderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
@@ -461,9 +503,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoObjectCreation(
                 serializeRecords,
                 "List",
-                oc => oc.Type is GenericNameSyntax g
+                oc => R5PfeTryGetGenericName(oc.Type, out var g)
                       && g.TypeArgumentList.Arguments.Count == 1
-                      && string.Equals(g.TypeArgumentList.Arguments[0].ToString(), "SerializableMcapRecord", StringComparison.Ordinal));
+                      && R5PfeIsTypeNamed(g.TypeArgumentList.Arguments[0], "SerializableMcapRecord"));
 
             var caseRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Tests/Runtime/PhaseValidationCase.cs");
@@ -533,6 +575,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                            || string.Equals(ma.Expression.ToString(), "this._backend", StringComparison.Ordinal)));
         }
 
+        private static void R5PfeAssertNoRos2ContextFactoryCreate(IEnumerable<CompilationUnitSyntax> roots)
+        {
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                roots,
+                "Create",
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                       && R5PfeIsTypeReceiverNamed(ma.Expression, "Unity2FoxgloveRos2ContextFactory"));
+        }
+
+        private static void R5PfeAssertNoTempMcapHelperCleanup(IEnumerable<SyntaxNode> nodes)
+        {
+            RoslynNegativeContractAssert.AssertNoInvocation(
+                nodes,
+                "Cleanup",
+                inv => inv.Expression is MemberAccessExpressionSyntax ma
+                       && R5PfeIsTypeReceiverNamed(ma.Expression, "TempMcapHelper"));
+        }
+
         private static void R5PfeAssertInboundJsonTypeHandlingContracts(IEnumerable<CompilationUnitSyntax> inboundJsonRoots)
         {
             RoslynNegativeContractAssert.AssertNoMemberAccess(
@@ -540,6 +600,43 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Auto",
                 node => node is MemberAccessExpressionSyntax ma
                         && R5PfeIsTypeReceiverNamed(ma.Expression, "TypeNameHandling"));
+        }
+
+        private static bool R5PfeIsStaticMemberAccess(ExpressionSyntax expr, string typeSimpleName, string memberName)
+        {
+            return expr is MemberAccessExpressionSyntax ma
+                   && R5PfeIsTypeReceiverNamed(ma.Expression, typeSimpleName)
+                   && string.Equals(ma.Name.Identifier.ValueText, memberName, StringComparison.Ordinal);
+        }
+
+        private static bool R5PfeIsDoubleType(TypeSyntax typeSyntax)
+        {
+            return (typeSyntax is PredefinedTypeSyntax pt && pt.Keyword.IsKind(SyntaxKind.DoubleKeyword))
+                   || R5PfeIsTypeNamed(typeSyntax, "Double");
+        }
+
+        private static bool R5PfeIsTypeNamed(TypeSyntax typeSyntax, string typeSimpleName)
+        {
+            var terminal = typeSyntax switch
+            {
+                IdentifierNameSyntax id => id.Identifier.ValueText,
+                QualifiedNameSyntax q => q.Right.Identifier.ValueText,
+                AliasQualifiedNameSyntax a => a.Name.Identifier.ValueText,
+                _ => null,
+            };
+            return string.Equals(terminal, typeSimpleName, StringComparison.Ordinal);
+        }
+
+        private static bool R5PfeTryGetGenericName(TypeSyntax typeSyntax, out GenericNameSyntax genericName)
+        {
+            genericName = typeSyntax switch
+            {
+                GenericNameSyntax g => g,
+                QualifiedNameSyntax q when q.Right is GenericNameSyntax qg => qg,
+                AliasQualifiedNameSyntax a when a.Name is GenericNameSyntax ag => ag,
+                _ => null,
+            };
+            return genericName != null;
         }
 
         private static bool R5PfeIsTypeReceiverNamed(ExpressionSyntax expr, string typeSimpleName)
@@ -600,7 +697,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 roots,
                 "GetType",
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "Type", StringComparison.Ordinal)
+                       && R5PfeIsTypeReceiverNamed(ma.Expression, "Type")
                        && inv.ArgumentList.Arguments.Any(a =>
                            a.Expression is BinaryExpressionSyntax b
                            && b.IsKind(SyntaxKind.AddExpression)
