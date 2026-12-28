@@ -109,25 +109,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count >= 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "McapWriter.OpcodeSchema");
 
-            var phase55 = P44MrParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase55Validation.cs");
-            var p55Strings = string.Concat(
-                phase55.DescendantNodes().OfType<LiteralExpressionSyntax>()
-                    .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression)).Select(l => l.Token.ValueText))
-                + string.Concat(phase55.DescendantNodes().OfType<InterpolatedStringTextSyntax>().Select(t => t.TextToken.ValueText));
-            Assert.Contains("latest 100-message window", p55Strings, StringComparison.Ordinal);
-            Assert.Contains(
-                phase55.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                o => o.Type.ToString() == "ReplayController"
-                    && o.ArgumentList != null
-                    && o.ArgumentList.Arguments.Count >= 1
-                    && o.ArgumentList.Arguments[0].Expression.ToString() == "new NoopLogger()");
-            Assert.Contains(
-                phase55.DescendantNodes().OfType<CatchClauseSyntax>(),
-                c => c.Declaration != null
-                    && c.Declaration.Type.ToString() == "Exception"
-                    && c.Declaration.Identifier.ValueText == "cleanupException");
-            Assert.Contains("cleanup failed", p55Strings, StringComparison.Ordinal);
-
             var csproj = XDocument.Load(P44MrPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
             var compiled = csproj.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
@@ -275,7 +256,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Select(e => (string)e.Attribute("Include"))
                 .ToHashSet(StringComparer.Ordinal);
             Assert.Contains("Phase140_12Validation.cs", compiled);
-            Assert.Contains("Phase164_46Validation.cs", compiled);
         }
 
         private static string P44MrPath(string relativePath)

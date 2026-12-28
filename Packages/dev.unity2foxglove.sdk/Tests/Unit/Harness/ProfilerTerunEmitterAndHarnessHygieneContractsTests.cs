@@ -333,20 +333,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lit.IsKind(SyntaxKind.StringLiteralExpression)
                     && string.Equals(lit.Token.ValueText, "FoxgloveCameraPublisher*.cs", StringComparison.Ordinal)));
 
-            var phase77Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Phase77Validation.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                phase77Roots,
-                "Exists",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && R5PfeIsTypeReceiverNamed(ma.Expression, "Directory")
-                       && inv.ArgumentList.Arguments.Any(a =>
-                           a.Expression is InvocationExpressionSyntax inner
-                           && inner.ArgumentList.Arguments.Any(ia =>
-                               ia.Expression is LiteralExpressionSyntax lit
-                               && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                               && string.Equals(lit.Token.ValueText, ".git", StringComparison.Ordinal))));
-
             foreach (var pPath in new[]
             {
                 CoreRoot + "/Tests/Runtime/Phase83Validation.cs",

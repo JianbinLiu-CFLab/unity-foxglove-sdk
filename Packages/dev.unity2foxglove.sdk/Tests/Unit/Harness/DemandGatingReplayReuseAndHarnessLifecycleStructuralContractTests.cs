@@ -291,8 +291,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Single(broadcastReplay.ParameterList.Parameters);
             Assert.Equal("byte[]", broadcastReplay.ParameterList.Parameters[0].Type.ToString());
             Assert.Equal("data", broadcastReplay.ParameterList.Parameters[0].Identifier.ValueText);
-
-            AssertRuntimeProjectIncludes("Phase164_8Validation.cs");
         }
 
         /// <summary>

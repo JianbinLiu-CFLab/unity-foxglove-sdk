@@ -31,26 +31,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 sampleAssets.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "RepoRoot.Value");
 
-            var p17 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase17Validation.cs");
-            Assert.Contains(
-                p17.DescendantNodes().OfType<FieldDeclarationSyntax>(),
-                f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "AbsolutePathTextExtensions"));
-            var shouldScan = P43VhSingleMethod(p17, "ShouldScanForAbsolutePaths");
-            Assert.Contains(
-                shouldScan.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "AbsolutePathTextExtensions.Contains"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "ext");
-            var enumFilesCalls = p17.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Where(i => i.Expression.ToString() == "Directory.EnumerateFiles"
-                    && i.ArgumentList.Arguments.Count == 3
-                    && i.ArgumentList.Arguments[1].Expression.ToString() == "\"*\""
-                    && i.ArgumentList.Arguments[2].Expression.ToString() == "SearchOption.AllDirectories")
-                .Select(i => i.ArgumentList.Arguments[0].Expression.ToString())
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("dir", enumFilesCalls);
-            Assert.Contains("path", enumFilesCalls);
-
             var p16 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs");
             var pkgOut = P43VhSingleMethod(p16, "ValidatePackageBuildOutputsAbsent");
             var leakedIf = pkgOut.DescendantNodes().OfType<IfStatementSyntax>()
@@ -149,27 +129,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 l => l.IsKind(SyntaxKind.StringLiteralExpression)
                     && l.Token.ValueText.Contains("Missing repository file", StringComparison.Ordinal));
 
-            foreach (var pPath in new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase32Validation.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase40Validation.cs"
-            })
-            {
-                var tree = P43VhParse(pPath);
-                Assert.Contains(
-                    tree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                    i => i.Expression.ToString() == "PhaseValidationSourceHelpers.ReadRequiredRepoText");
-            }
-
-            var protoEdge = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/ProtocolEdgeHardeningValidation.cs");
-            Assert.Contains(
-                protoEdge.DescendantNodes().OfType<LiteralExpressionSyntax>(),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression)
-                    && l.Token.ValueText.Contains("ReceiveLoop private method exists", StringComparison.Ordinal));
-            Assert.Contains(
-                protoEdge.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "PhaseValidationSourceHelpers.RepoPath");
-
             var originGuard = P43VhParse(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Abstractions/IOriginGuardedFoxgloveTransport.cs");
             var originTrivia = string.Concat(originGuard.DescendantTrivia().Select(t => t.ToFullString()));
@@ -201,11 +160,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 p72.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "_stateType.IsByRefLike");
-            var p73 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs");
-            Assert.Contains(
-                p73.DescendantNodes().OfType<LiteralExpressionSyntax>(),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression)
-                    && l.Token.ValueText.Contains("73C-7: clearing MCAP recorder demand", StringComparison.Ordinal));
             var p75 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs");
             var p75Lits = p75.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
@@ -213,24 +167,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToHashSet(StringComparer.Ordinal);
             Assert.Contains("FoxgloveCameraPublisher.cs", p75Lits);
             Assert.Contains("FoxgloveCameraPublisher.Video.cs", p75Lits);
-            var p77 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase77Validation.cs");
-            Assert.Contains(
-                p77.DescendantNodes().OfType<LiteralExpressionSyntax>(),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "package.json");
-
-            var csproj = XDocument.Load(P43VhPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compiled = csproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .Where(s => !string.IsNullOrEmpty(s))
-                .ToList();
-            foreach (var expectedFile in new[]
-            {
-                "Phase163_46Validation.cs"
-            })
-            {
-                Assert.Contains(compiled, c => string.Equals(c, expectedFile, StringComparison.Ordinal));
-            }
         }
 
         [Fact]

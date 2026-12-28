@@ -28,7 +28,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string CoordConverterPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/CoordinateConverterFloat3.cs";
         private const string MazeBuilderPath = "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeBuilder.cs";
         private const string LidarSchedulerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs";
-        private const string Phase17Path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase17Validation.cs";
         private const string Phase16Path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs";
         private const string CursorEndpointPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs";
         private const string RegistryPath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs";
@@ -121,16 +120,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoInvocation(schedRoots, "Add",
                 call => call.Expression is MemberAccessExpressionSyntax ma
                         && string.Equals(ma.Expression.ToString(), "_scanCrossings", StringComparison.Ordinal));
-
-            var p17Roots = B1dTcParseAcrossProfiles(Phase17Path);
-            RoslynNegativeContractAssert.AssertNoInvocation(p17Roots, "GetFiles",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "Directory", StringComparison.Ordinal)
-                        && call.ArgumentList.Arguments.Count == 3
-                        && string.Equals(call.ArgumentList.Arguments[0].Expression.ToString(), "dir", StringComparison.Ordinal)
-                        && call.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax lit
-                        && string.Equals(lit.Token.ValueText, "*", StringComparison.Ordinal)
-                        && string.Equals(call.ArgumentList.Arguments[2].Expression.ToString(), "SearchOption.AllDirectories", StringComparison.Ordinal));
 
             var p16Roots = B1dTcParseAcrossProfiles(Phase16Path);
             var pyDocMethods = B1dTcFindMethods(p16Roots, "ValidatePythonDocstrings");

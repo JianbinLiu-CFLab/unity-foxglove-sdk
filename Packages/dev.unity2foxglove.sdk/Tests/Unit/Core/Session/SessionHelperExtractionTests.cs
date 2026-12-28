@@ -22,6 +22,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             Assert.True(broadcaster.TryReserveBroadcast(startTicks, 10f));
             Assert.False(broadcaster.TryReserveBroadcast(startTicks + TimeSpan.TicksPerSecond / 10 - 1, 10f));
             Assert.True(broadcaster.TryReserveBroadcast(startTicks + TimeSpan.TicksPerSecond / 10, 10f));
+
+            broadcaster.Reset();
+            Assert.True(broadcaster.TryReserveBroadcast(startTicks, 0.5f));
+            Assert.False(broadcaster.TryReserveBroadcast(startTicks + TimeSpan.TicksPerSecond, 0.5f));
+            Assert.True(broadcaster.TryReserveBroadcast(startTicks + TimeSpan.TicksPerSecond * 2, 0.5f));
         }
 
         [Fact]

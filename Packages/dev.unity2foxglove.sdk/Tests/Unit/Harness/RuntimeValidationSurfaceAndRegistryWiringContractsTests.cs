@@ -49,7 +49,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 registryTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>()),
                 m => m.Identifier.ValueText == "CiSafeValidations");
-            P45RvAssertCiEntry(registryTrees[0], "--phase164-55", "Phase164_55Validation.Validate", expectNotDefault: true);
 
             var csproj = XDocument.Load(P45RvPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
             var compiled = csproj.Descendants()
@@ -59,8 +58,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var expected in new[]
             {
                 "TerunServiceDtoSerializationAnalyzerValidation.cs",
-                "Phase164_55Validation.cs",
-                "TerunWireHardeningValidation.cs",
                 "TerunServiceDtoGraphWalkerConvergenceValidation.cs"
             })
             {

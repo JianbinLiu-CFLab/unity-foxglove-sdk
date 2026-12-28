@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Editor
-// Purpose: Records the [Terun] sample and compares the code of the Editor with the code of Player builds.
+// Purpose: Records the [Terun] sample and checks which scripts Player builds keep.
 
 using System;
 using System.IO;
@@ -41,18 +41,12 @@ namespace Unity.RerunSDK.Editor.Tests
         }
 
         [Test]
-        public void SampleIsRecordedLikeInAPlayer()
+        public void SampleIsRecorded()
         {
             var type = SampleType();
-            var playerEntries = TerunCodeGenerator.CollectTerunTypes()[type];
             _host = new GameObject("TerunHost");
             _host.transform.position = new Vector3(1, 2, 3);
             var source = (ITerunSource)_host.AddComponent(type);
-
-            var editorEntries = Enumerable.Range(0, source.Terun_EntryCount).Select(source.Terun_GetEntry);
-            CollectionAssert.AreEquivalent(
-                playerEntries.Select(entry => $"{entry.EntityPath} {entry.Kind} {entry.Hz} {entry.Level}"),
-                editorEntries.Select(entry => $"{entry.EntityPath} {entry.Kind} {entry.Hz} {entry.Level}"));
 
             var manager = _host.AddComponent<RerunManager>();
             var settings = new SerializedObject(manager);
@@ -86,43 +80,48 @@ namespace Unity.RerunSDK.Editor.Tests
                 .DefineDynamicModule(assembly).DefineType("Script", TypeAttributes.Public, parent);
 
         [Test]
-        public void DerivedClassWithoutOwnValuesNeedsNoCode()
+        public void DerivedClassWithoutOwnValuesIsNotKept()
         {
             var derived = NewScriptType("TerunDerived", SampleType()).CreateType();
 
-            CollectionAssert.IsEmpty(TerunCodeGenerator.CollectTerunTypes(new[] { derived }));
+            Assert.IsFalse(TerunBuildPreprocess.UsesTerun(derived));
         }
 
         [Test]
-        public void PlayerCodeReadsThePropertyOfAHiddenField()
+        public void ScriptWithAHiddenFieldIsKept()
         {
             // The compiler makes the same from: [field: Terun("speed")] public float Speed { get; }
             var script = NewScriptType("TerunHiddenField", typeof(MonoBehaviour));
             var hidden = script.DefineField("<Speed>k__BackingField", typeof(float), FieldAttributes.Private);
             hidden.SetCustomAttribute(new CustomAttributeBuilder(
                 typeof(TerunAttribute).GetConstructor(new[] { typeof(string) }), new object[] { "speed" }));
-            var getter = script.DefineMethod("get_Speed", MethodAttributes.Public | MethodAttributes.SpecialName, typeof(float), Type.EmptyTypes);
-            var code = getter.GetILGenerator();
-            code.Emit(OpCodes.Ldarg_0);
-            code.Emit(OpCodes.Ldfld, hidden);
-            code.Emit(OpCodes.Ret);
-            script.DefineProperty("Speed", PropertyAttributes.None, typeof(float), null).SetGetMethod(getter);
 
-            var entry = TerunCodeGenerator.ScanType(script.CreateType()).Single();
-            Assert.AreEqual(("speed", "Speed", TerunSourceEmitter.MemberKind.Property), (entry.EntityPath, entry.MemberName, entry.MemberKind));
+            Assert.IsTrue(TerunBuildPreprocess.UsesTerun(script.CreateType()));
         }
 
         [Test]
-        public void ScriptsOfOtherAssembliesAreExplained()
+        public void ScriptsOfOtherAssembliesAreKept()
         {
             var script = NewScriptType("Game.Robots", typeof(MonoBehaviour));
             script.SetCustomAttribute(new CustomAttributeBuilder(
                 typeof(TerunAttribute).GetConstructor(new[] { typeof(string) }), new object[] { "robot" }));
             var type = script.CreateType();
 
-            var error = Assert.Throws<InvalidOperationException>(() => TerunCodeGenerator.CollectTerunTypes(new[] { type }));
-            StringAssert.Contains("'Game.Robots'", error.Message);
-            CollectionAssert.DoesNotContain(TerunCodeGenerator.CollectTerunTypes().Keys, type);
+            Assert.IsTrue(TerunBuildPreprocess.UsesTerun(type));
+            StringAssert.Contains("<assembly fullname=\"Game.Robots\">", TerunBuildPreprocess.EmitLinkXml(new[] { type }));
+            CollectionAssert.DoesNotContain(TerunBuildPreprocess.CollectTerunTypes(), type);
+        }
+
+        [Test]
+        public void ScriptInAnAssemblyDefinitionGetsItsCode()
+        {
+            _host = new GameObject("TerunHost");
+            Component script = _host.AddComponent<TerunAsmdefProbe>();
+
+            Assert.That(script, Is.InstanceOf<ITerunSource>());
+            var source = (ITerunSource)script;
+            Assert.AreEqual(1, source.Terun_EntryCount);
+            Assert.AreEqual("probe/speed", source.Terun_GetEntry(0).EntityPath);
         }
     }
 }

@@ -403,18 +403,16 @@ class _RunCiTestsPart3:
         self.assertIn("throw new FileNotFoundException", source)
 
     def test_phase13_try_read_repo_text_fails_closed_on_missing_source(self) -> None:
-        """Phase 13 validation must not turn missing source files into silent early returns."""
+        """Shared runtime validation source helper must fail closed on missing files."""
         source = read_runtime_validation_source(
-            ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "Phase13Validation.cs"
+            ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "PhaseValidationSourceHelpers.cs"
         )
         self.assertIn("if (!File.Exists(path))", source)
         self.assertIn("throw new FileNotFoundException", source)
 
     def test_phase13_recording_fixture_owns_and_cleans_temp_path(self) -> None:
         """Recording validation must retain the temp-path identity through cleanup."""
-        source = read_runtime_validation_source(
-            ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "Phase13Validation.cs"
-        )
+        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Unit" / "Replay" / "ReplayPipelineAndArbitrationTests.cs").read_text(encoding="utf-8")
         self.assertIn("var recordingPath = Path.GetTempFileName()", source)
         self.assertIn("File.Delete(recordingPath)", source)
 
@@ -431,7 +429,7 @@ class _RunCiTestsPart3:
 
     def test_phase140_queue_stress_bounds_thread_joins(self) -> None:
         """Concurrent queue validation must not hang indefinitely on a stalled worker."""
-        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "Phase140_7Validation.cs").read_text(encoding="utf-8")
+        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Unit" / "Core" / "RuntimeUtilitiesEdgeTests.cs").read_text(encoding="utf-8")
         self.assertIn("producer.Join(TimeSpan.FromSeconds", source)
         self.assertIn("consumer.Join(TimeSpan.FromSeconds", source)
 

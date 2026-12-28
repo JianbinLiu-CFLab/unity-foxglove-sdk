@@ -183,8 +183,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(lifecycle.DescendantNodes().OfType<IdentifierNameSyntax>(),
                     id => id.Identifier.ValueText == "EndTerunTransportSession");
             }
-
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase163_14Validation.cs");
         }
 
         [Fact]
@@ -316,8 +314,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(dequeueLoop);
             Assert.True(snapshot!.Span.End < dequeueLoop!.SpanStart,
                 "VirtualImu.Update must snapshot ImuNativeFrameReady before the dequeue loop.");
-
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase164_18Validation.cs");
         }
 
         [Fact]
@@ -461,10 +457,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", include);
             }
-
-            var p80 = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs");
-            Assert.Contains(p80.SelectMany(t => GetStringLiterals(t)),
-                s => s.Contains("Unity2Foxglove/Assets/Experimental/OpenH264", StringComparison.Ordinal));
         }
 
         private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)

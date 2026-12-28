@@ -16,6 +16,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 using Xunit.Sdk;
 
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+
 namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 {
     [Trait("Domain", "Harness")]
@@ -544,7 +546,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         {
             var defaultEntries = PhaseRegistryReflectionContract.LoadEntriesFromSourceAst();
             var allEntries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            Assert.True(defaultEntries.Count >= 200);
             Assert.True(allEntries.Count >= defaultEntries.Count);
             PhaseRegistryReflectionContract.AssertNoDuplicateFlags(allEntries);
 
@@ -574,7 +575,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         [Fact]
         public void RuntimeValidationRegistryOnlyShrinks()
         {
-            const int remaining = 216;
+            const int remaining = 139;
             var actual = PhaseRegistryReflectionContract.LoadAllKnownEntries().Count;
 
             Assert.True(actual == remaining,
