@@ -189,13 +189,93 @@ class ReleaseDocumentUpdatesMixin:
         text = text[: insertion.end()] + stub_entry + text[insertion.end() :]
         self.write_if_changed(path, text, f"insert changelog section for {self.version}")
 
+    @staticmethod
+    def _unwrap_markdown_prose(text: str) -> str:
+        """Join hard-wrapped prose and list continuation lines for GitHub Release rendering."""
+        list_item_re = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+")
+        fence_re = re.compile(r"^[ \t]*(`{3,}|~{3,})(.*)$")
+        thematic_break_re = re.compile(r"^([-*_])(?:[ \t]*\1){2,}$")
+        ref_link_re = re.compile(r"^[ \t]*\[[^\]]+\]:[ \t]*\S")
+        output: list[str] = []
+        in_fence = False
+        fence_char = ""
+        fence_len = 0
+        in_prose = False
+
+        for raw_line in text.splitlines():
+            clean_line = raw_line.rstrip("\r")
+            stripped = clean_line.strip()
+            fence_match = fence_re.match(clean_line)
+            if in_fence:
+                if (
+                    fence_match
+                    and fence_match.group(1)[0] == fence_char
+                    and len(fence_match.group(1)) >= fence_len
+                    and not fence_match.group(2).strip()
+                ):
+                    in_fence = False
+                    fence_char = ""
+                    fence_len = 0
+                in_prose = False
+                output.append(clean_line)
+                continue
+
+            if fence_match and not (
+                fence_match.group(1)[0] == "`" and "`" in fence_match.group(2)
+            ):
+                in_fence = True
+                fence_char = fence_match.group(1)[0]
+                fence_len = len(fence_match.group(1))
+                in_prose = False
+                output.append(clean_line)
+                continue
+
+            if not stripped:
+                in_prose = False
+                output.append("")
+                continue
+
+            if (
+                stripped.startswith("#")
+                or stripped.startswith(">")
+                or stripped.startswith("|")
+                or thematic_break_re.match(stripped)
+                or ref_link_re.match(clean_line)
+            ):
+                in_prose = False
+                output.append(clean_line)
+                continue
+
+            if list_item_re.match(clean_line):
+                in_prose = True
+                output.append(clean_line)
+                continue
+
+            if not in_prose and clean_line.startswith(("    ", "\t")):
+                output.append(clean_line)
+                continue
+
+            if in_prose and output:
+                prev = output[-1]
+                trailing_backslashes = len(prev) - len(prev.rstrip("\\"))
+                if not prev.endswith("  ") and trailing_backslashes % 2 == 0:
+                    output[-1] = f"{prev.rstrip(' \t')} {stripped}"
+                    continue
+
+            in_prose = True
+            output.append(clean_line)
+
+        return "\n".join(output)
+
     def create_release_notes(self) -> None:
         """Create release notes populated from promoted changelog notes, or a stub when empty."""
         path = self.root / "docs/releases" / f"RELEASE_NOTES_v{self.version}.md"
         if path.exists():
             return
 
-        promoted = getattr(self, "_promoted_changelog_body", "").strip()
+        promoted = self._unwrap_markdown_prose(
+            getattr(self, "_promoted_changelog_body", "").strip()
+        )
         if promoted:
             content = (
                 f"# Unity2Foxglove v{self.version} Release Notes\n\n"

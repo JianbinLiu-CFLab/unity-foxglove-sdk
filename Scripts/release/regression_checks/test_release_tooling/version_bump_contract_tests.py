@@ -189,13 +189,25 @@ class VersionBumpContractTests(unittest.TestCase):
                 self.assertNotIn("#v1.9.8", text)
 
     def test_create_release_notes_populates_from_promoted_changelog(self) -> None:
-        """Non-empty Unreleased changelog notes populate RELEASE_NOTES without stub text."""
+        """Non-empty Unreleased changelog notes populate RELEASE_NOTES with unwrapped list items."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             changelog = root / "CHANGELOG.md"
             changelog.write_text(
                 "# Changelog\n\n---\n\n## Unreleased\n\n"
-                "### Fixed\n\n- Fixed 64 MiB bridge sidecar limit.\n\n"
+                "### Fixed\n\n"
+                "- Fixed 64 MiB bridge sidecar limit.\n"
+                "  It previously rejected large point clouds.\n"
+                "  - Keep nested sub-bullets\n"
+                "    on their own line.\n\n"
+                "```inline``` code on a line\n"
+                "still joins cleanly.\n\n"
+                "```text\n"
+                "keep code line 1\n"
+                "keep code line 2\n"
+                "```\n\n"
+                "    indented code 1\n"
+                "    indented code 2\n\n"
                 "## 1.9.7 - 2026-11-02\n\n- Old.\n",
                 encoding="utf-8",
             )
@@ -211,7 +223,14 @@ class VersionBumpContractTests(unittest.TestCase):
             self.assertIn("Release date: 2026-12-27", notes)
             self.assertIn("dev.unity2foxglove.sdk#v1.9.8", notes)
             self.assertIn("## Changes", notes)
-            self.assertIn("Fixed 64 MiB bridge sidecar limit.", notes)
+            self.assertIn(
+                "- Fixed 64 MiB bridge sidecar limit. It previously rejected large point clouds.\n",
+                notes,
+            )
+            self.assertIn("  - Keep nested sub-bullets on their own line.\n", notes)
+            self.assertIn("```inline``` code on a line still joins cleanly.\n", notes)
+            self.assertIn("```text\nkeep code line 1\nkeep code line 2\n```", notes)
+            self.assertIn("    indented code 1\n    indented code 2\n", notes)
             self.assertNotIn("Replace this summary", notes)
 
 
