@@ -159,6 +159,28 @@ class Phase139AcceptanceTests:
         self.assertIn("Missing required WebSocket channel metadata", source)
         self.assertIn("payload_bytes == 0", source)
 
+    def test_phase139_e2e_self_test_reports_required_and_optional_topics(self) -> None:
+        """Running --self-test returns pass JSON covering default required and optional topics."""
+        script = ROOT / "Scripts" / "smoke" / "replay" / "phase139_e2e_integration_smoke.py"
+        completed = subprocess.run(
+            [sys.executable, str(script), "--self-test"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=15,
+            check=False,
+        )
+        self.assertEqual(0, completed.returncode, completed.stdout + completed.stderr)
+        payload = json.loads(completed.stdout)
+        self.assertEqual("139", payload.get("phase"))
+        self.assertEqual("self-test", payload.get("mode"))
+        self.assertEqual("pass", payload.get("status"))
+        self.assertIn('"/tf"', completed.stdout)
+        self.assertIn('"/imu/data"', completed.stdout)
+        self.assertIn('"classification": "required"', completed.stdout)
+        self.assertIn('"classification": "optional"', completed.stdout)
+
     def test_phase139b_windows_stop_backend_does_not_raise_on_wait_timeout(self) -> None:
         """Windows cleanup should not mask the original smoke result."""
         module = load_smoke_module("phase139b_stop_under_test", "replay/phase139b_remote_data_loader_acceptance.py")

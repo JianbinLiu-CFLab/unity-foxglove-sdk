@@ -97,6 +97,9 @@ namespace Unity.FoxgloveSDK.Tests.Manager
                 Assert.Equal(2, attempts);
                 Assert.True(manager.RemoteConfigKnownForTest);
                 Assert.True(manager.RemoteRunningForTest);
+
+                manager.StopSidecarsForTest();
+                Assert.False(manager.RemoteRunningForTest);
             }
             finally
             {

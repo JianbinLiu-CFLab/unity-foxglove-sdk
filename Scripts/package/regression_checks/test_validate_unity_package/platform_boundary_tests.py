@@ -181,5 +181,20 @@ class PackagePlatformBoundaryTests:
         self.assertIn("for distro in candidates:", workflow)
         self.assertNotIn("for distro in distros:\n              subprocess.check_call", workflow)
 
+    def test_remote_gateway_native_dll_is_not_tracked(self) -> None:
+        """The generated Remote Gateway native DLL must never be committed to git."""
+        tracked = [
+            path
+            for path in subprocess.run(
+                ["git", "ls-files", "-z", "--", "Packages/dev.unity2foxglove.remotegateway.win64"],
+                cwd=ROOT,
+                check=True,
+                stdout=subprocess.PIPE,
+            ).stdout.decode("utf-8").split("\0")
+            if path
+        ]
+        offenders = [path for path in tracked if path.lower().endswith("/foxglove.dll")]
+        self.assertEqual([], offenders)
+
 
 __all__ = ["PackagePlatformBoundaryTests"]

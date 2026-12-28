@@ -592,6 +592,12 @@ def check_sample_boundaries(results: list[CheckResult]) -> None:
     leaks = [rel(p) for p in forbidden_basic if p.exists()]
     add(results, "Basic sample remains minimal", not leaks, "; ".join(leaks) if leaks else "no FullDemo-only files")
 
+    required_basic = [
+        basic / "FoxgloveSimpleLayout.json",
+    ]
+    missing_basic = [rel(p) for p in required_basic if not p.exists()]
+    add(results, "Basic sample required files", not missing_basic, "; ".join(missing_basic) if missing_basic else "all required files present")
+
     required_full = [
         full / "FoxgloveFullLayout.json",
         full / "FoxgloveFullLayout.json.meta",

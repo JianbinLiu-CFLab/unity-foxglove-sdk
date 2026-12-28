@@ -912,7 +912,12 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests.R6CdrSplitPackageSampleSceneBindingsAndYamlExemptionMutationsAreCaught",
     "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.McapCompatibilityConformanceAndDataLoaderClosureContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.ReplayEngineAndTransportSecurityClosureContractsHold",
-    "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.R6ConformanceSplitPackageAndQualifiedTlsExportableMutationsAreCaught"
+    "Unity.FoxgloveSDK.UnitTests.Harness.McapConformanceReplayAndTransportSecurityClosureContractsTests.R6ConformanceSplitPackageAndQualifiedTlsExportableMutationsAreCaught",
+    "Unity.FoxgloveSDK.UnitTests.Architecture.RemoteGatewayBindingShapeTests.DeviceTokenNeverAppearsInGatewayLogs",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.QueueAndConfigureWaitForQueueGateRelease",
+    "Unity.FoxgloveSDK.UnitTests.Harness.WebSocketProtocolBehaviorTests.BroadcastTextDeliversMessageToMultipleClients",
+    "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.SourceHelpersAnchorDeclarationsAndFailClosedOnUnbalancedBodies",
+    "Unity.FoxgloveSDK.UnitTests.ServiceAndCapabilityTests.ProtocolDtoTypesRemainAvailable"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",

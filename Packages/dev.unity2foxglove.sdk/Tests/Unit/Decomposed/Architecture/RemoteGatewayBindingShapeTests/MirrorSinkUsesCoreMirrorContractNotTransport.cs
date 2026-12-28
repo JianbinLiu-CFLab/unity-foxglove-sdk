@@ -189,6 +189,7 @@ public sealed partial class RemoteGatewayBindingShapeTests
 
         private const string UnityCompileStub = @"
 using System;
+using System.Collections.Generic;
 
 namespace AOT
 {
@@ -227,14 +228,16 @@ namespace UnityEngine
 
     public static class Debug
     {
+        public static readonly List<string> Messages = new List<string>();
         public static int WarningCount { get; private set; }
         public static int ErrorCount { get; private set; }
-        public static void Log(string message) {}
-        public static void LogError(string message) { ErrorCount++; }
-        public static void LogException(Exception exception) { ErrorCount++; }
-        public static void LogWarning(string message) { WarningCount++; }
+        public static void Log(string message) { Messages.Add(message ?? string.Empty); }
+        public static void LogError(string message) { ErrorCount++; Messages.Add(message ?? string.Empty); }
+        public static void LogException(Exception exception) { ErrorCount++; Messages.Add(exception?.ToString() ?? string.Empty); }
+        public static void LogWarning(string message) { WarningCount++; Messages.Add(message ?? string.Empty); }
         public static void Reset()
         {
+            Messages.Clear();
             WarningCount = 0;
             ErrorCount = 0;
         }

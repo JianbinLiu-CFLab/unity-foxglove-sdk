@@ -255,5 +255,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Equal("Connected", ReadProperty<string>(capacityOne, "Status"));
         }
 
+        [Theory]
+        [InlineData("GatewayStartSucceedsWithToken", false, true)]
+        [InlineData("GatewayStartReturnsErrorWithToken", true, false)]
+        [InlineData("GatewayStartThrowsWithToken", true, false)]
+        public void DeviceTokenNeverAppearsInGatewayLogs(
+            string probeMethod,
+            bool expectFaulted,
+            bool expectOwnedResources)
+        {
+            const string uniqueToken = "fg-probe-secret-token-7c4e9b2a1d80";
+            var probe = BehaviorProbeAssembly.Value.GetType(
+                "Unity.FoxgloveSDK.RemoteGateway.RemoteGatewayBehaviorProbe",
+                throwOnError: true)!;
+            var result = probe.GetMethod(probeMethod, BindingFlags.Public | BindingFlags.Static)!
+                .Invoke(null, new object[] { uniqueToken })!;
+
+            Assert.Equal(expectFaulted, ReadProperty<bool>(result, "StartupFaulted"));
+            Assert.Equal(expectOwnedResources, ReadProperty<bool>(result, "HasOwnedResources"));
+            var messages = ReadProperty<string[]>(result, "LoggedMessages");
+            Assert.NotEmpty(messages);
+            Assert.All(messages, message => Assert.DoesNotContain(uniqueToken, message, StringComparison.Ordinal));
+        }
+
     }
 }

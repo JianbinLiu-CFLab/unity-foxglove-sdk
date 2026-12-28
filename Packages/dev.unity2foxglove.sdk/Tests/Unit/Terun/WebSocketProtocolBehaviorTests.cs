@@ -299,6 +299,45 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
+        public async Task BroadcastTextDeliversMessageToMultipleClients()
+        {
+            using var backend = new ManagedWsBackend();
+            var connectedCount = 0;
+            var bothConnected = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            backend.OnClientConnected += _ =>
+            {
+                if (Interlocked.Increment(ref connectedCount) == 2)
+                    bothConnected.TrySetResult(true);
+            };
+
+            backend.Start("127.0.0.1", 0);
+            var listener = (TcpListener)typeof(ManagedWsBackend).GetField("_listener", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(backend);
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            using var client1 = new ClientWebSocket();
+            using var client2 = new ClientWebSocket();
+            client1.Options.AddSubProtocol("foxglove.websocket.v1");
+            client2.Options.AddSubProtocol("foxglove.websocket.v1");
+            await client1.ConnectAsync(new Uri($"ws://127.0.0.1:{port}/"), timeout.Token);
+            await client2.ConnectAsync(new Uri($"ws://127.0.0.1:{port}/"), timeout.Token);
+            await bothConnected.Task.WaitAsync(timeout.Token);
+
+            const string payload = "{\"op\":\"advertise\",\"topic\":\"/multi-client\"}";
+            var receive1 = ReceiveMessageAsync(client1, timeout.Token);
+            var receive2 = ReceiveMessageAsync(client2, timeout.Token);
+            backend.BroadcastText(payload);
+
+            var frame1 = await receive1.WaitAsync(timeout.Token);
+            var frame2 = await receive2.WaitAsync(timeout.Token);
+            Assert.Equal(WebSocketMessageType.Text, frame1.Type);
+            Assert.Equal(WebSocketMessageType.Text, frame2.Type);
+            Assert.Equal(payload, Encoding.UTF8.GetString(frame1.Payload));
+            Assert.Equal(payload, Encoding.UTF8.GetString(frame2.Payload));
+            client1.Abort();
+            client2.Abort();
+        }
+
+        [Fact]
         public void DisposeCompletesPendingCloseWait()
         {
             using var stream = new ProbeStream(Array.Empty<byte>());

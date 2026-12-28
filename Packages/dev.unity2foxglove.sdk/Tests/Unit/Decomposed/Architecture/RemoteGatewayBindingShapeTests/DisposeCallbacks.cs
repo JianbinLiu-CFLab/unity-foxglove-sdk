@@ -38,6 +38,7 @@ namespace Unity.FoxgloveSDK.RemoteGateway
         public int ContextFreeCalls { get; set; }
         public int GatewayStopCalls { get; set; }
         public int DiagnosticCount { get; set; }
+        public string[] LoggedMessages { get; set; }
         public bool StartupFaulted { get; set; }
         public bool HasOwnedResources { get; set; }
         public string ConnectionStatus { get; set; }
@@ -92,6 +93,15 @@ namespace Unity.FoxgloveSDK.RemoteGateway
 
         public static StartupProbeResult GatewayStartThrows()
             => Run(throwFromContextNew: false, returnGatewayError: false);
+
+        public static StartupProbeResult GatewayStartSucceedsWithToken(string deviceToken)
+            => Run(throwFromContextNew: false, returnGatewayError: false, returnGatewayHandle: true, deviceToken: deviceToken);
+
+        public static StartupProbeResult GatewayStartReturnsErrorWithToken(string deviceToken)
+            => Run(throwFromContextNew: false, returnGatewayError: true, deviceToken: deviceToken);
+
+        public static StartupProbeResult GatewayStartThrowsWithToken(string deviceToken)
+            => Run(throwFromContextNew: false, returnGatewayError: false, deviceToken: deviceToken);
 
         public static StartupProbeResult GatewayStartReturnsError()
             => Run(throwFromContextNew: false, returnGatewayError: true);
@@ -264,7 +274,7 @@ namespace Unity.FoxgloveSDK.RemoteGateway
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static StartupProbeResult Run(bool throwFromContextNew, bool returnGatewayError, bool returnGatewayHandle = false, bool throwConnectionStatus = false, bool throwMirrorAttach = false)
+        private static StartupProbeResult Run(bool throwFromContextNew, bool returnGatewayError, bool returnGatewayHandle = false, bool throwConnectionStatus = false, bool throwMirrorAttach = false, string deviceToken = ""test-token"")
         {
             UnityEngine.Debug.Reset();
             Unity.FoxgloveSDK.Components.FoxgloveManager.SetMirrorSinkAction = null;
@@ -280,21 +290,22 @@ namespace Unity.FoxgloveSDK.RemoteGateway
 
             try
             {
-                Attempt(controller);
-                if (!throwMirrorAttach)
-                    Attempt(controller);
+                Attempt(controller, deviceToken);
+                if (!throwMirrorAttach && !(returnGatewayHandle && !throwConnectionStatus))
+                    Attempt(controller, deviceToken);
 
                 return new StartupProbeResult
-            {
-                ContextNewCalls = nativeApi.ContextNewCalls,
-                GatewayStartCalls = nativeApi.GatewayStartCalls,
-                ContextFreeCalls = nativeApi.ContextFreeCalls,
-                DiagnosticCount = UnityEngine.Debug.WarningCount + UnityEngine.Debug.ErrorCount,
-                StartupFaulted = controller.StartupFaultedForTests,
-                HasOwnedResources = controller.HasOwnedResourcesForTests,
-                ConnectionStatus = controller.ConnectionStatus,
-                Callback = nativeApi.Callback,
-                GatewayStopCalls = nativeApi.GatewayStopCalls
+                {
+                    ContextNewCalls = nativeApi.ContextNewCalls,
+                    GatewayStartCalls = nativeApi.GatewayStartCalls,
+                    ContextFreeCalls = nativeApi.ContextFreeCalls,
+                    DiagnosticCount = UnityEngine.Debug.WarningCount + UnityEngine.Debug.ErrorCount,
+                    LoggedMessages = UnityEngine.Debug.Messages.ToArray(),
+                    StartupFaulted = controller.StartupFaultedForTests,
+                    HasOwnedResources = controller.HasOwnedResourcesForTests,
+                    ConnectionStatus = controller.ConnectionStatus,
+                    Callback = nativeApi.Callback,
+                    GatewayStopCalls = nativeApi.GatewayStopCalls
                 };
             }
             finally
@@ -303,11 +314,11 @@ namespace Unity.FoxgloveSDK.RemoteGateway
             }
         }
 
-        private static void Attempt(FoxgloveRemoteGatewayController controller)
+        private static void Attempt(FoxgloveRemoteGatewayController controller, string deviceToken)
         {
             try
             {
-                controller.TryStartGatewayWithToken(""test-token"");
+                controller.TryStartGatewayWithToken(deviceToken);
             }
             catch (DllNotFoundException)
             {
