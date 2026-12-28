@@ -198,6 +198,7 @@ any manual tool kept in the runner.
 | Plan 243 W3a–W3b-2 (60 read-only flags, #1252, #1253, #1259) | See `build/plan243/ledger.csv` and PRs #1252, #1253, #1259 for per-check mappings | |
 | `--phase36`, `--phase52`, `--phase54`, `--phase73`, `--phase163-5`, `--phase164-13` | `Transport/TransportStatsSnapshotTests`, `Transport/WebSocketSecurityAndTlsTests`, `Transport/WebSocketFrameAndQueueEdgeTests`, `Protocol/SessionProtocolHardeningTests`, `Core/Session/SubscriptionRegistrySharedChannelDemandTests`, `Protocol/BinaryEncodingStrictnessTests` | Retired in Plan 243 W4a-1 (`--phase163-5` AST checks superseded by existing behavioral tests) |
 | `--phase134-2`, `--phase134-6`, `--phase144`, `--phase163-6`, `--phase138c2`, `--phase140-2`, `--phase140-7` | `Core/Session/SessionHardeningAndRoutingTests`, `Core/RuntimeUtilitiesEdgeTests`, `Transport/WebSocketFrameAndQueueEdgeTests`, `Transport/WebSocketSecurityAndTlsTests`, `Protocol/BinaryEncodingStrictnessTests` | Retired in Plan 243 W4a-2 |
+| `--phase13`, `--phase32`, `--phase55`, `--phase114`, `--phase115d`, `--phase115g`, `--phase137b`, `--phase137d` | `Replay/ReplayPipelineAndArbitrationTests`, `Mcap/McapProtobufAndMetadataTests` | Retired in Plan 243 W4b-1 |
 
 `--phase68` and `--phase68-indexed-reader-smoke` remain in [`Phase68Validation.cs`](../Runtime/Phase68Validation.cs). Removing its stream fixture changes the inventory signatures of unrelated validations. The indexed-reader xUnit tests remain in `Tests/Unit/Mcap/`.
 

@@ -943,7 +943,15 @@
     "Unity.FoxgloveSDK.UnitTests.Transport.WebSocketFrameAndQueueEdgeTests.ReceiveLoopReassemblesFragmentedBinaryAcrossPingAndRejectsMalformedSequences",
     "Unity.FoxgloveSDK.UnitTests.Core.RuntimeUtilitiesEdgeTests.BackgroundEncodePipelineTimeoutDiscardsStaleResult",
     "Unity.FoxgloveSDK.UnitTests.Core.RuntimeUtilitiesEdgeTests.DropOldestBoundedQueueHandlesConcurrentStressWithBoundedJoins",
-    "Unity.FoxgloveSDK.UnitTests.BinaryEncodingStrictnessTests.PlaybackEncodingAndAssetResponseEnforceProtocolBoundsAndVisibility"
+    "Unity.FoxgloveSDK.UnitTests.BinaryEncodingStrictnessTests.PlaybackEncodingAndAssetResponseEnforceProtocolBoundsAndVisibility",
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayPipelineAndArbitrationTests.RuntimeContextRecordingAndReplayEngineBoundariesHold",
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayPipelineAndArbitrationTests.PausedScrubDebouncePlayInvalidationAndLateBackfillWorkTogether",
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayPipelineAndArbitrationTests.ReplayHardeningEnforcesChunkBoundsHistoryCapClockRestartAndDisableCleanup",
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayPipelineAndArbitrationTests.ReplayClassificationAndPoseOwnershipArbitrationFollowPriorityRules",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.McapProtobufAndMetadataTests.BinaryReaderBoundsAndClientPublishMixedSchemaGuardsHold",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.McapProtobufAndMetadataTests.ProtobufCatalogSessionAdvertisingMcapAndEncodingPolicyHold",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.McapProtobufAndMetadataTests.TerunSchemaMcapMetadataRoundtripsAndGuardsReplay",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.McapProtobufAndMetadataTests.TerunGeneratorPreservesToleranceAndLowersNestedObjects"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
