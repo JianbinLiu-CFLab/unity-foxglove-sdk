@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Xml.Linq;
 using Newtonsoft.Json.Linq;
@@ -55,6 +56,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var name in new[] { "releaseTag", "ros2ForUnitySha", "ros2csSha" })
                 Assert.Equal(release.GetProperty(name).GetString(), installedRelease.GetProperty(name).GetString());
             var sources = package + "Runtime/Ros2ForUnity/";
+            var inventoryHashes = inputs.GetProperty("files").EnumerateArray().ToDictionary(
+                row => row.GetProperty("path").GetString(),
+                row => row.GetProperty("sha256").GetString(),
+                StringComparer.Ordinal);
             var sdk = XElement.Parse(TestSources.Text(sources + "metadata_ros2_for_unity.xml"));
             Assert.Equal(distro, (string)sdk.Element("ros2"));
             Assert.Equal(release.GetProperty("ros2ForUnitySha").GetString(), (string)sdk.Element("version").Element("sha"));
@@ -69,8 +74,40 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Equal(".", (string)plugins.Attribute("root"));
                 var files = plugins.Elements("file").Select(element => element.Value).ToArray();
                 Assert.NotEmpty(files);
+                var unique = files.ToHashSet(StringComparer.Ordinal);
                 Assert.Equal(files.Length, (int)plugins.Attribute("runtime_file_count"));
-                Assert.All(files, file => Assert.False(Path.IsPathRooted(file)));
+                Assert.Equal(files.Length, unique.Count);
+                Assert.All(files, file =>
+                {
+                    Assert.False(Path.IsPathRooted(file));
+                    Assert.True(inventoryHashes.ContainsKey("Ros2ForUnity/Plugins/" + file), $"Missing inventory entry: {file}");
+                    Assert.True(File.Exists(RepoPath(sources + "Plugins/" + file)), $"Missing plugin file: {file}");
+                });
+                if (distro == "jazzy")
+                {
+                    Assert.Contains("Windows/x86_64/rosidl_dynamic_typesupport_fastrtps.dll", unique);
+                    Assert.Contains("Windows/x86_64/libcrypto-3-x64.dll", unique);
+                    Assert.Contains("Windows/x86_64/libssl-3-x64.dll", unique);
+                }
+            }
+
+            if (distro == "jazzy")
+            {
+                using var compliance = JsonDocument.Parse(TestSources.Text(
+                    "Packages/dev.unity2foxglove.ros2forunity/Compliance/r2fu-jazzy-win64-runtime-inventory.json"));
+                var complianceHashes = compliance.RootElement.GetProperty("files").EnumerateArray().ToDictionary(
+                    row => row.GetProperty("path").GetString(),
+                    row => row.GetProperty("sha256").GetString(),
+                    StringComparer.Ordinal);
+                foreach (var name in new[] { "libcrypto-3-x64.dll", "libssl-3-x64.dll" })
+                {
+                    var relative = "Windows/x86_64/" + name;
+                    using var stream = File.OpenRead(RepoPath(sources + "Plugins/" + relative));
+                    var actualHash = Convert.ToHexString(SHA256.HashData(stream));
+                    Assert.True(complianceHashes.TryGetValue("Ros2ForUnity/Plugins/" + relative, out var expectedHash)
+                                && string.Equals(actualHash, expectedHash, StringComparison.OrdinalIgnoreCase),
+                        $"Compliance inventory SHA-256 mismatch for {relative}");
+                }
             }
 
             var nativePluginRoot = RepoPath(sources + "Plugins/Windows/x86_64");

@@ -155,5 +155,55 @@ public sealed class NativeBridgePrewarmProbe
             Assert.Equal(rechecksWarmRuntime ? "ensure" : "refresh", run(false, true, true, false, true, once));
             Assert.Equal(warmScan + "||" + warmScan, run(false, true, true, true, true, new[] { 1.0, 1.25, 1.5 }));
         }
+
+        [Theory]
+        [InlineData("Ros2ForUnityTransformNativeBridge.cs")]
+        [InlineData("Ros2ForUnityPackedPointCloudBridge.cs")]
+        [InlineData("Ros2ForUnityImuNativeBridge.cs")]
+        [InlineData("Ros2ForUnityCameraNativeBridge.cs")]
+        public void NativeBridgeCallbackGetterUsesReadyRuntimeOnly(string bridgeFile)
+        {
+            var options = CSharpParseOptions.Default
+                .WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN");
+            var source = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/" + bridgeFile);
+            var syntax = CSharpSyntaxTree.ParseText(source, options).GetRoot();
+            var getter = syntax.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "TryGetRos2Unity" && m.ParameterList.Parameters.Count == 1);
+            var probe = @"
+public sealed class ROS2UnityComponent { }
+public sealed class NativeBridgeCallbackGetterProbe
+{
+    private bool IsShuttingDown, _ros2RuntimeWasReady, existing;
+    private int ensureCalls, existingCalls;
+    private bool EnsureRos2UnityReady() { ensureCalls++; return _ros2RuntimeWasReady = true; }
+    private bool TryGetExistingRos2Unity(out ROS2UnityComponent ros2Unity)
+    {
+        existingCalls++;
+        ros2Unity = existing ? new ROS2UnityComponent() : null;
+        return ros2Unity != null;
+    }
+    public static string Run(bool shutdown, bool ready, bool hasExisting)
+    {
+        var p = new NativeBridgeCallbackGetterProbe { IsShuttingDown = shutdown, _ros2RuntimeWasReady = ready, existing = hasExisting };
+        var ok = p.TryGetRos2Unity(out var comp);
+        return (ok ? ""true"" : ""false"") + ""|"" + p.ensureCalls + ""|"" + p.existingCalls + ""|"" + (comp != null ? ""ok"" : ""null"");
+    }
+    private bool TryGetRos2Unity(out ROS2UnityComponent ros2Unity) " + getter.Body.ToFullString() + "}";
+
+            var compilation = CSharpCompilation.Create("NativeBridgeCallbackGetterProbe",
+                new[] { CSharpSyntaxTree.ParseText(probe, options) },
+                new[] { MetadataReference.CreateFromFile(typeof(object).Assembly.Location) },
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            using var image = new MemoryStream();
+            var emit = compilation.Emit(image);
+            Assert.True(emit.Success, string.Join(Environment.NewLine, emit.Diagnostics));
+            var run = (Func<bool, bool, bool, string>)Assembly.Load(image.ToArray())
+                .GetType("NativeBridgeCallbackGetterProbe", true).GetMethod("Run")
+                .CreateDelegate(typeof(Func<bool, bool, bool, string>));
+            Assert.Equal("false|0|0|null", run(true, true, true));
+            Assert.Equal("false|0|0|null", run(false, false, true));
+            Assert.Equal("false|0|1|null", run(false, true, false));
+            Assert.Equal("true|0|1|ok", run(false, true, true));
+        }
     }
 }
