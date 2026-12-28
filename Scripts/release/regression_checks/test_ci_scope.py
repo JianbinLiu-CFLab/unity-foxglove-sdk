@@ -269,7 +269,7 @@ class CiScopeTests(unittest.TestCase):
             must_skip = (
                 "docs/guide.md",
                 "Scripts/release/run_ci.py",
-                "Scripts/validation/ci_safe_baseline.py",
+                "Scripts/validation/plan_audit/audit_lib.py",
                 "Packages/dev.unity2foxglove.rerun/README.md",
                 "Packages/dev.unity2foxglove.rerun/Runtime/Core/RerunRuntime.cs",
                 "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TransportTests.cs",

@@ -63,7 +63,6 @@ class _RunCiTestsPart2:
     def test_packages_lane_executes_all_maintained_python_regression_modules(self) -> None:
         """Default package CI must execute maintained regression modules, not only validators."""
         expected = (
-            "Scripts.validation.regression_checks.test_ci_safe_baseline",
             "Scripts.validation.regression_checks.test_plan_audit_lib",
             "Scripts.validation.regression_checks.test_lifecycle_ownership",
             "Scripts.validation.regression_checks.test_lifecycle_owner_renames",
@@ -144,7 +143,7 @@ class _RunCiTestsPart2:
                 workflow,
             )
         runtime_job = workflow.split("\n  linux-runtime:\n", 1)[1].split("\n  linux-python-regressions:\n", 1)[0]
-        self.assertIn("FoxgloveSdk.Tests.csproj -- --ci-safe-ratchet", runtime_job)
+        self.assertIn("FoxgloveSdk.Tests.csproj -- --all-ci-safe", runtime_job)
         aggregate = workflow[workflow.index("\n  test:\n", workflow.index("jobs:")) :]
         self.assertIn("if: always()", aggregate)
         for dependency in job_ids:

@@ -334,9 +334,9 @@ class _RunCiTestsPart1:
         self.assertNotIn("Scripts.smoke.ros2.regression_checks.test_i10_native_cleanup", package_runner)
 
     def test_dotnet_workflow_runs_workstream_f_runtime_closure_validations(self) -> None:
-        """The required workflow runs local-evidence --phase121 alongside ci-safe-ratchet."""
+        """The required workflow runs local-evidence --phase121 after all CI-safe validations."""
         workflow = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8")
-        ratchet_step = active_workflow_line_index(workflow, "- name: Run CI-safe known-failure ratchet")
+        ci_safe_step = active_workflow_line_index(workflow, "- name: Run all CI-safe runtime validations")
         workstream_step = active_workflow_line_index(
             workflow,
             "- name: Run Workstream F explicit runtime closure validations",
@@ -345,7 +345,7 @@ class _RunCiTestsPart1:
             workflow,
             "run: dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --phase121",
         )
-        self.assertLess(ratchet_step, workstream_step)
+        self.assertLess(ci_safe_step, workstream_step)
         self.assertLess(workstream_step, command)
 
     def test_dotnet_workflow_collects_independent_gate_results_after_early_failure(self) -> None:
