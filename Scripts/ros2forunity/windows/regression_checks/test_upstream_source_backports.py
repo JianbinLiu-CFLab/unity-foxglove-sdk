@@ -22,6 +22,7 @@ WINDOWS_DIR = ROOT / "Scripts" / "ros2forunity" / "windows"
 if str(WINDOWS_DIR) not in sys.path:
     sys.path.insert(0, str(WINDOWS_DIR))
 
+import runtime_source_layout
 import upstream_source_backports as usb
 
 
@@ -43,21 +44,59 @@ def _invert_hunks(
     return inverted
 
 
+SCRIPTS = "Runtime/Ros2ForUnity/Scripts"
+LIFECYCLE = "ROS2ExecutorLifecycle.cs"
+
+
+def _write_release_sources(scripts: Path) -> None:
+    """Reconstruct the v1.1.0 release sources from the packaged Jazzy scripts by undoing every backport."""
+    package = ROOT / "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64" / SCRIPTS
+    for path in usb.packaged_script_hashes(usb.upstream_source_backport_provenance()):
+        name = Path(path).name
+        source = (package / name).read_bytes()
+        if name == LIFECYCLE:
+            source = source.replace(b"(!quitting)", b"(!Volatile.Read(ref quitting))")
+        (scripts / name).write_bytes(source)
+    for backport_id in reversed(usb.ACTIVE_BACKPORT_IDS):
+        directory, manifest = usb._load_backport_manifest(backport_id)
+        hunks = usb._parse_unified_diff((directory / str(manifest["patchFile"])).read_text(encoding="utf-8"))
+        for entry in manifest["files"]:
+            target = scripts / str(entry["scriptPath"])
+            target.write_bytes(
+                usb._apply_hunks(target.read_bytes(), _invert_hunks(hunks[str(entry["upstreamPath"])]), target.name)
+            )
+
+
 class UpstreamSourceBackportsTests(unittest.TestCase):
     """Validate deterministic backport application, input rejection, and provenance."""
 
-    def test_shipped_runtime_scripts_and_manifests_match_pr59_backport(self) -> None:
-        """All three Windows runtimes carry exact PR #59 patched scripts and provenance."""
+    def _assert_packaged(self, scripts: Path) -> None:
+        """Require that applied sources, after the SDK source adaptation, are the packaged ones."""
+        lifecycle = scripts / LIFECYCLE
+        lifecycle.write_text(
+            runtime_source_layout._plain_stop_flag_reads(lifecycle.read_text(encoding="utf-8")),
+            encoding="utf-8",
+            newline="\n",
+        )
+        for path, expected in usb.packaged_script_hashes(usb.upstream_source_backport_provenance()).items():
+            name = Path(path).name
+            self.assertEqual(expected, usb._normalized_text_sha256((scripts / name).read_bytes()), name)
+
+    def test_shipped_runtime_scripts_and_manifests_match_the_active_backports(self) -> None:
+        """All three Windows runtimes carry the backported scripts and their provenance."""
         provenance = usb.upstream_source_backport_provenance()
-        self.assertEqual(1, len(provenance))
-        record = provenance[0]
-        self.assertEqual("r2fu-pr59", record["id"])
-        self.assertEqual(59, record["upstreamPR"])
-        self.assertEqual("b3848c559b98e6630a72bb536d85a09e966f24b0", record["upstreamMergeCommit"])
-        self.assertEqual("v1.1.0", record["baseRelease"])
-        self.assertEqual("8ca6fc21ca035c1f70e62a20b124bb60cc666a24", record["baseR2fuCommit"])
-        self.assertEqual("managed-source-only", record["scope"])
-        self.assertFalse(record["nativeArtifactsChanged"])
+        self.assertEqual(
+            [
+                ("r2fu-pr59", 59, "b3848c559b98e6630a72bb536d85a09e966f24b0"),
+                ("r2fu-pr61", 61, "6b2ec5f8c7a857df34a4383050307996802da33a"),
+            ],
+            [(record["id"], record["upstreamPR"], record["upstreamMergeCommit"]) for record in provenance],
+        )
+        for record in provenance:
+            self.assertEqual("v1.1.0", record["baseRelease"])
+            self.assertEqual("8ca6fc21ca035c1f70e62a20b124bb60cc666a24", record["baseR2fuCommit"])
+            self.assertEqual("managed-source-only", record["scope"])
+            self.assertFalse(record["nativeArtifactsChanged"])
 
         adoption = json.loads(
             (ROOT / "Packages/dev.unity2foxglove.ros2forunity/Compliance/ros2-for-unity-adoption-manifest.json").read_text(
@@ -65,63 +104,34 @@ class UpstreamSourceBackportsTests(unittest.TestCase):
             )
         )
         self.assertEqual(provenance, adoption["currentRecommendedRuntime"]["sourceBackports"])
+        adopted = {item["packageName"]: item for item in adoption["supportedRuntimePackages"]}
 
         for distro in ("humble", "jazzy", "lyrical"):
             with self.subTest(distro=distro):
-                pkg = ROOT / f"Packages/dev.unity2foxglove.ros2forunity.runtime.{distro}.win64"
+                package_name = f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64"
+                pkg = ROOT / "Packages" / package_name
                 manifest = json.loads((pkg / "RuntimeSupport/runtime-manifest.json").read_text(encoding="utf-8"))
                 self.assertEqual("v1.1.0", manifest["release"]["releaseTag"])
                 self.assertEqual("8ca6fc21ca035c1f70e62a20b124bb60cc666a24", manifest["release"]["ros2ForUnitySha"])
                 self.assertEqual(provenance, manifest["sourceBackports"])
-                for file_entry in record["files"]:
-                    target = pkg / file_entry["path"]
-                    actual_sha = usb._normalized_text_sha256(target.read_bytes())
-                    self.assertEqual(file_entry["patchedSha256"], actual_sha)
+                self.assertEqual(provenance, adopted[package_name]["sourceBackports"])
+                for path, expected in usb.packaged_script_hashes(provenance).items():
+                    self.assertEqual(expected, usb._normalized_text_sha256((pkg / path).read_bytes()), path)
 
     def test_applier_reproduces_exact_patched_bytes_without_local_zip(self) -> None:
-        """Reconstructing base sources and reapplying the patch reproduces exact hashes deterministically."""
-        directory, manifest = usb._load_backport_manifest("r2fu_pr59")
-        patch_text = (directory / str(manifest["patchFile"])).read_text(encoding="utf-8")
-        hunks_by_upstream = usb._parse_unified_diff(patch_text)
-        provenance = usb.upstream_source_backport_provenance()
-
-        pkg = ROOT / "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
+        """Reconstructing the release sources and applying all patches reproduces the packaged scripts."""
         with tempfile.TemporaryDirectory() as temp:
             scripts = Path(temp)
-            for entry in manifest["files"]:
-                name = str(entry["scriptPath"])
-                upstream_path = str(entry["upstreamPath"])
-                patched_bytes = (pkg / "Runtime/Ros2ForUnity/Scripts" / name).read_bytes()
-                reconstructed_base = usb._apply_hunks(
-                    patched_bytes,
-                    _invert_hunks(hunks_by_upstream[upstream_path]),
-                    name,
-                )
-                self.assertEqual(
-                    str(entry["expectedBaseSha256"]),
-                    usb._normalized_text_sha256(reconstructed_base),
-                )
-                (scripts / name).write_bytes(reconstructed_base)
-
-            applied = usb.apply_upstream_source_backports(scripts)
-            self.assertEqual(provenance, applied)
-            for entry in manifest["files"]:
-                name = str(entry["scriptPath"])
-                self.assertEqual(
-                    str(entry["expectedPatchedSha256"]),
-                    usb._normalized_text_sha256((scripts / name).read_bytes()),
-                )
+            _write_release_sources(scripts)
+            self.assertEqual(usb.upstream_source_backport_provenance(), usb.apply_upstream_source_backports(scripts))
+            self._assert_packaged(scripts)
 
     def test_applier_rejects_unexpected_base_revision_and_already_patched_input(self) -> None:
         """Unexpected input bytes or already-patched sources must fail closed."""
-        provenance = usb.upstream_source_backport_provenance()[0]
         with tempfile.TemporaryDirectory() as temp:
             scripts = Path(temp)
-            pkg = ROOT / "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
-            for file_entry in provenance["files"]:
-                name = Path(file_entry["path"]).name
-                (scripts / name).write_bytes((pkg / file_entry["path"]).read_bytes())
-
+            _write_release_sources(scripts)
+            usb.apply_upstream_source_backports(scripts)
             with self.assertRaisesRegex(ValueError, "Unexpected base revision"):
                 usb.apply_upstream_source_backports(scripts)
 
@@ -147,17 +157,12 @@ class UpstreamSourceBackportsTests(unittest.TestCase):
             with self.subTest(distro=distro), tempfile.TemporaryDirectory() as temp:
                 scripts = Path(temp)
                 with zipfile.ZipFile(archive) as zf:
-                    for file_entry in provenance[0]["files"]:
-                        name = Path(file_entry["path"]).name
+                    for path in usb.packaged_script_hashes(provenance):
+                        name = Path(path).name
                         (scripts / name).write_bytes(zf.read(f"Ros2ForUnity/Scripts/{name}"))
                 applied = usb.apply_upstream_source_backports(scripts)
                 self.assertEqual(provenance, applied)
-                for file_entry in provenance[0]["files"]:
-                    name = Path(file_entry["path"]).name
-                    self.assertEqual(
-                        file_entry["patchedSha256"],
-                        usb._normalized_text_sha256((scripts / name).read_bytes()),
-                    )
+                self._assert_packaged(scripts)
         if checked == 0:
             self.skipTest("Local v1.1.0 archives are not present in this environment")
 
