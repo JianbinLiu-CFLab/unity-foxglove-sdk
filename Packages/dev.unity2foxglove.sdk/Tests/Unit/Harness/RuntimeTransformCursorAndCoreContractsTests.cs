@@ -363,10 +363,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  return headers;\n"
                 + "}\n" + validTail;
             var cleanReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: cleanSource);
-            Assert.Contains("\"no_inline_headers\": true", cleanReport, StringComparison.Ordinal);
-            Assert.Contains("\"no_start_spread\": true", cleanReport, StringComparison.Ordinal);
-            Assert.Contains("\"no_end_spread\": true", cleanReport, StringComparison.Ordinal);
-            Assert.Contains("\"no_render_interval\": true", cleanReport, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(cleanReport, "no_inline_headers", true);
+            B1dTcAssertJsonFlag(cleanReport, "no_start_spread", true);
+            B1dTcAssertJsonFlag(cleanReport, "no_end_spread", true);
+            B1dTcAssertJsonFlag(cleanReport, "no_render_interval", true);
 
             var braceInStringRegression =
                 "export async function sendCursor(token: string): Promise<SendStatus> {\n"
