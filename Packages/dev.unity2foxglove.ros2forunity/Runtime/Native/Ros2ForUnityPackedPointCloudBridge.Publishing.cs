@@ -119,7 +119,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     tfAnchorMs = ElapsedPackedPointCloudMilliseconds(tfAnchorStart);
 
                     buildMessageStart = BeginPackedPointCloudTiming(timingEnabled);
-                    var message = Ros2ForUnityPointCloud2MessageBuilder.Build(frame);
+                    using var message = Ros2ForUnityPointCloud2MessageBuilder.Build(frame);
                     buildMessageMs = ElapsedPackedPointCloudMilliseconds(buildMessageStart);
 
                     publishStart = BeginPackedPointCloudTiming(timingEnabled);

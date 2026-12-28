@@ -220,7 +220,7 @@ public sealed class Phase138VirtualLidarPointCloud2Smoke : MonoBehaviour
             var childFrame = string.IsNullOrWhiteSpace(frame.FrameId) ? _fallbackFrameId : frame.FrameId;
             var sec = (int)(frame.UnixNs / 1_000_000_000UL);
             var nsec = (uint)(frame.UnixNs % 1_000_000_000UL);
-            var message = Phase138CPointCloud2MessageBuilder.Build(frame, _copyDataBeforePublish);
+            using var message = Phase138CPointCloud2MessageBuilder.Build(frame, _copyDataBeforePublish);
             var publishStart = Stopwatch.GetTimestamp();
             _publisher.Publish(message);
             _lastPublishCallMs = (Stopwatch.GetTimestamp() - publishStart) * 1000d / Stopwatch.Frequency;

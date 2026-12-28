@@ -47,6 +47,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
+- The ROS 2 For Unity samples now dispose each ROS 2 message after publishing
+  (including the Virtual LiDAR `PointCloud2`, RViz2 `PointCloud2`, `MarkerArray`,
+  `LaserScan`, `TFMessage`, standard messages, and string smoke samples), fixing
+  native memory leaks in the sample scenes.
+- The ROS 2 For Unity adapter now disposes each ROS 2 message after publishing
+  point clouds, camera images, `CameraInfo`, camera TF anchors, and IMU frames,
+  fixing a native memory leak during sustained publishing.
+- The ROS 2 For Unity `/clock` publisher now retries with bounded suffixed node
+  names when re-enabled while the previous node is still waiting on a busy
+  ROS 2 executor, preventing `already exists` node creation failures.
 - The ROS2 Bridge no longer reports a lost connection as connected while it
   connects again.
 - The generated ROS 2 interface package now declares its build type. Without it,

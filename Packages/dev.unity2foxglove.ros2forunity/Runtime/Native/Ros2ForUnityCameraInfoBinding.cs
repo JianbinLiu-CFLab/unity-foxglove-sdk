@@ -77,7 +77,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                 try
                 {
                     PublishTfAnchor(frame);
-                    _publisher.Publish(Ros2ForUnityCameraMessageBuilder.BuildCameraInfo(frame));
+                    using var message = Ros2ForUnityCameraMessageBuilder.BuildCameraInfo(frame);
+                    _publisher.Publish(message);
                     WarnedPublishFailure = false;
                 }
                 catch (Exception ex)
@@ -185,7 +186,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     if (_tfAnchorPublisher == null)
                         return;
 
-                    _tfAnchorPublisher.Publish(BuildTfAnchorMessage(frame, parentFrame, childFrame));
+                    using var message = BuildTfAnchorMessage(frame, parentFrame, childFrame);
+                    _tfAnchorPublisher.Publish(message);
                 }
                 catch (Exception ex)
                 {

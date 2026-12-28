@@ -322,8 +322,9 @@ public sealed class Phase129Rviz2PointCloud2Smoke : MonoBehaviour
         try
         {
             var frame = CreateSyntheticFrame(unixNs);
-            var pointCloud = Phase129PointCloud2MessageBuilder.Build(frame, sec, nanosec);
-            _tfPublisher.Publish(CreateTfMessage(sec, nanosec));
+            using var pointCloud = Phase129PointCloud2MessageBuilder.Build(frame, sec, nanosec);
+            using (var tfMessage = CreateTfMessage(sec, nanosec))
+                _tfPublisher.Publish(tfMessage);
             _pointCloudPublisher.Publish(pointCloud);
             _pointCount = checked((int)pointCloud.Width);
             _pointStep = pointCloud.Point_step;
