@@ -151,6 +151,59 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         }
 
         [Fact]
+        public void QueueAndConfigureWaitForQueueGateRelease()
+        {
+            using var pipeline = new CameraJpegPipeline(() => 1, workerStopWaitMs: 1);
+            pipeline.Configure(2, 1);
+
+            var gateField = typeof(CameraJpegPipeline).GetField(
+                "_queueGate",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(gateField);
+            var gate = gateField.GetValue(pipeline);
+            Assert.NotNull(gate);
+
+            using var queueStarted = new System.Threading.ManualResetEventSlim(false);
+            using var configureStarted = new System.Threading.ManualResetEventSlim(false);
+
+            System.Threading.Monitor.Enter(gate);
+            System.Threading.Tasks.Task queueTask;
+            try
+            {
+                queueTask = System.Threading.Tasks.Task.Run(() =>
+                {
+                    queueStarted.Set();
+                    pipeline.Queue(Request(1));
+                });
+                Assert.True(queueStarted.Wait(TimeSpan.FromSeconds(5)));
+                Assert.False(queueTask.Wait(150), "Queue must block while _queueGate is held.");
+            }
+            finally
+            {
+                System.Threading.Monitor.Exit(gate);
+            }
+            Assert.True(queueTask.Wait(TimeSpan.FromSeconds(5)));
+
+            System.Threading.Monitor.Enter(gate);
+            System.Threading.Tasks.Task configureTask;
+            try
+            {
+                configureTask = System.Threading.Tasks.Task.Run(() =>
+                {
+                    configureStarted.Set();
+                    pipeline.Configure(4, 2);
+                });
+                Assert.True(configureStarted.Wait(TimeSpan.FromSeconds(5)));
+                Assert.False(configureTask.Wait(150), "Configure must block while _queueGate is held.");
+            }
+            finally
+            {
+                System.Threading.Monitor.Exit(gate);
+            }
+            Assert.True(configureTask.Wait(TimeSpan.FromSeconds(5)));
+        }
+
+        [Fact]
         public void JpegQueueAdmitsNewestFrameAndReportsReplacedFrame()
         {
             using var pipeline = new CameraJpegPublishPipeline(() => 1, new CameraPublishDiagnostics());

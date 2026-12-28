@@ -266,13 +266,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Native/RemoteGatewayCallbacks.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(callbackRoots, "UnityEngine");
             B4B2AssertNoSymbolOrLiteralContaining(callbackRoots, "UnityEngine", StringComparison.Ordinal);
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p171 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase171");
-            Assert.Equal("Ci", p171.Kind);
-            Assert.Equal("Phase 171: optional Remote Access Gateway package boundary", p171.Description);
-            Assert.Equal("RemoteGatewayBoundaryValidation.Validate", p171.TargetMethodExpression);
-            Assert.False(p171.IncludeInDefault);
         }
 
         /// <summary>

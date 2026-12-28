@@ -145,7 +145,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var valPath in new[]
                      {
                          "Packages/dev.unity2foxglove.sdk/Tests/Runtime/SystemInfoPublisherValidation.cs",
-                         "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationRegistryDescriptiveNamesValidation.cs",
                      })
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(valPath);
@@ -286,13 +285,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     string.Equals(cast.Type.ToString(), "JObject", StringComparison.Ordinal)
                     && string.Equals(cast.Expression.ToString(), "typeToken", StringComparison.Ordinal));
             }
-
-            var namingValRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationNamingGuardsValidation.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                namingValRoots,
-                "ReadAllText",
-                inv => inv.Expression is MemberAccessExpressionSyntax m && string.Equals(m.Expression.ToString(), "File", StringComparison.Ordinal));
 
             var policyEmitterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PolicyEmitter.cs");

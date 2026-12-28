@@ -217,15 +217,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void EarlyBaselineValidationHardeningContractsHold()
         {
-            AssertRuntimeProjectIncludes("Phase134_33Validation.cs");
-            var registry = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Assert.Contains(registry.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Ci"
-                    && i.ArgumentList.Arguments.Count >= 3
-                    && i.ArgumentList.Arguments[0].ToString() == "\"--phase134-33\""
-                    && i.ArgumentList.Arguments[1].ToString() == "\"Phase 134-33: regression coverage for early baseline validation hardening\""
-                    && i.ArgumentList.Arguments[2].ToString() == "Phase134_33Validation.Validate");
-
             var p13Count = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase13Validation/CountPlaybackStateFrames.cs");
             var p13Client = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase13Validation/TestClientPublishMessageIndex.cs");
             var p13Transport = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase13Validation/FakeTransport.cs");

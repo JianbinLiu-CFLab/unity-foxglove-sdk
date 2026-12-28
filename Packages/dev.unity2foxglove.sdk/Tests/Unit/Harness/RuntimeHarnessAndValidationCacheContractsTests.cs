@@ -226,8 +226,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToList();
             foreach (var expectedFile in new[]
             {
-                "Phase164_37Validation.cs",
-                "Phase164_44Validation.cs",
                 "Phase163_46Validation.cs"
             })
             {

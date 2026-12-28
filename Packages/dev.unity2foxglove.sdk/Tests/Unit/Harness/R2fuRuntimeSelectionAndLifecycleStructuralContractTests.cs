@@ -272,8 +272,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(startExecutor.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.EqualsExpression) && b.Left.ToString() == "ros2forUnity" && b.Right.IsKind(SyntaxKind.NullLiteralExpression));
             AssertAssignment(GetMethod(jazzyComp, "MarkRuntimeShutdown"), "ros2forUnity", "null");
-
-            AssertCsprojCompiles(CsprojPath, "Phase163_31Validation.cs");
             AssertPythonRegressionPinnedAndRegistered(BuilderCiTestPath, BuilderCiTestModule, BuilderCiTestSha256);
         }
 

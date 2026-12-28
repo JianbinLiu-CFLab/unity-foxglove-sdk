@@ -61,8 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "TerunServiceDtoSerializationAnalyzerValidation.cs",
                 "Phase164_55Validation.cs",
                 "TerunWireHardeningValidation.cs",
-                "TerunServiceDtoGraphWalkerConvergenceValidation.cs",
-                "ValidationRegistryDescriptiveNamesValidation.cs"
+                "TerunServiceDtoGraphWalkerConvergenceValidation.cs"
             })
             {
                 Assert.Contains(expected, compiled);

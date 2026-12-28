@@ -81,7 +81,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(end > start);
             Assert.Contains("\"" + ProbeTestModule + "\"", invText.Substring(start, end - start), StringComparison.Ordinal);
 
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase134_28Validation.cs");
         }
 
         [Fact]

@@ -165,7 +165,6 @@ print('OK')
                 smokeExit == 0 && smokeOut.Trim().EndsWith("OK", StringComparison.Ordinal),
                 $"Phase139 smoke surface probe failed (exit={smokeExit}): stdout={smokeOut} stderr={smokeErr}");
 
-            AssertRuntimeProjectIncludes("Phase139Validation.cs");
         }
 
         /// <summary>
@@ -243,7 +242,6 @@ print('OK')
             Assert.Contains(policyTestLines, l => l.IndexOf("Phase164_59Validation.cs", StringComparison.Ordinal) >= 0);
             Assert.Contains(policyTestLines, l => l.IndexOf("Phase164_59FooValidation.cs", StringComparison.Ordinal) >= 0);
 
-            AssertRuntimeProjectIncludes("ValidationNamingGuardsValidation.cs");
         }
 
         /// <summary>

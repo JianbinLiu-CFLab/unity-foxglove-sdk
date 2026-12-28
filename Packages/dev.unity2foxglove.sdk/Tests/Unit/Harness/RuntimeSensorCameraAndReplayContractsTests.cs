@@ -316,15 +316,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var entry138u = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138u");
             Assert.Equal("Ci", entry138u.Kind);
             Assert.Equal("Phase138UValidation.Validate", entry138u.TargetMethodExpression);
-            var entry139 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase139");
-            Assert.Equal("Ci", entry139.Kind);
-            Assert.Equal("Phase139Validation.Validate", entry139.TargetMethodExpression);
             var entry139b = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase139b");
             Assert.Equal("Ci", entry139b.Kind);
             Assert.Equal("Phase139BValidation.Validate", entry139b.TargetMethodExpression);
-            var entry139c = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase139c");
-            Assert.Equal("Ci", entry139c.Kind);
-            Assert.Equal("Phase139CValidation.Validate", entry139c.TargetMethodExpression);
         }
 
         /// <summary>

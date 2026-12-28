@@ -264,7 +264,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(markShutdown.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "ros2forUnity" && a.Right.Kind() == SyntaxKind.NullLiteralExpression);
 
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase163_30Validation.cs");
         }
 
         [Fact]

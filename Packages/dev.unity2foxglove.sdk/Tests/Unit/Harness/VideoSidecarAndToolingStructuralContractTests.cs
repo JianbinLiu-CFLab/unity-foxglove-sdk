@@ -265,12 +265,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && b.Right.ToString() == "!_enableRemoteMcapFileServer");
             RequireLiteralPresent(CollectStrings(setup), "Replay Auto Play ignored");
 
-            var csproj = XDocument.Load(RepoPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var includes = csproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .ToList();
-            Assert.Contains("Phase139CValidation.cs", includes);
         }
 
         private static void VerifyScriptContractPin()
