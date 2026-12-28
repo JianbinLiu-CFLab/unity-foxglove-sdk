@@ -142,21 +142,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(buildAst.TopLevelStringLists.TryGetValue("APPROVED_ARTIFACTS", out var approvedArtifacts));
             Assert.DoesNotContain("foxglove.pdb", approvedArtifacts);
 
-            foreach (var valPath in new[]
-                     {
-                         "Packages/dev.unity2foxglove.sdk/Tests/Runtime/SystemInfoPublisherValidation.cs",
-                     })
-            {
-                var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(valPath);
-                foreach (var root in roots)
-                {
-                    Assert.DoesNotContain(root.DescendantNodes().OfType<FieldDeclarationSyntax>(), f =>
-                        f.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
-                        && string.Equals(f.Declaration.Type.ToString(), "int", StringComparison.Ordinal)
-                        && f.Declaration.Variables.Any(v => string.Equals(v.Identifier.ValueText, "_passed", StringComparison.Ordinal)));
-                }
-            }
-
             foreach (var busTestPath in new[]
                      {
                          "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicBusTests.cs",

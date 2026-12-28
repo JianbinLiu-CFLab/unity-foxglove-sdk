@@ -961,6 +961,11 @@
   ],
   "unity-playmode": [
     "Unity2Foxglove.Tests.PlayMode.ManagerOrdinaryBridgePublishTests.ManagerSendsNeutralCameraFrameToTheSelectedBridge",
+    "Unity2Foxglove.Tests.PlayMode.ManagerPublishCadenceTests.FixedAndRenderSchedulersTrackIndependentStateAndResetOnEnable",
+    "Unity2Foxglove.Tests.PlayMode.ManagerPublishCadenceTests.JsonAndProtobufRecordCadenceWhileOrdinaryProviderAndCoreApiStayIsolated",
+    "Unity2Foxglove.Tests.PlayMode.ManagerStatusFacadeTests.RemoveStatusWarnsOnceWhenServerIsNotRunning",
+    "Unity2Foxglove.Tests.PlayMode.ManagerStatusFacadeTests.StatusHelpersDelegateToRuntimeAndUnityLoggerDoesNotEmitStatus",
+    "Unity2Foxglove.Tests.PlayMode.ManagerStatusFacadeTests.StatusHelpersWarnOnceWhenServerIsNotRunning",
     "Unity2Foxglove.Tests.PlayMode.ReplayPublisherRecoveryTests.ReplayExitInsideUpdateReleasesPublisherSuppression",
     "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitJsonRecoversAfterMalformedMessage",
     "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitProtobufFrameTransformsWithJsonLikePrefixSetLocalPose",

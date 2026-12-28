@@ -154,14 +154,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(providerRoots.SelectMany(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>()),
                 i => SyntaxFactory.AreEquivalent(i, SyntaxFactory.ParseExpression("runtime.TryEnqueue(frame, out reason)")));
 
-            var phase17Root = P46BrParseSingle("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase17Validation.cs");
-            Assert.Contains(phase17Root.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("samples.Count == 3")));
-            Assert.Contains(phase17Root.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("bridgeSamples.Count == 1")));
-            Assert.Contains(phase17Root.DescendantNodes().OfType<LiteralExpressionSyntax>(),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression) && P46BrHasSubstring(l.Token.ValueText, "dev.unity2foxglove.ros2bridge"));
-
             var programRoots = P46BrParseWithPartials("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             var programStrings = programRoots.SelectMany(r => r.DescendantNodes().OfType<LiteralExpressionSyntax>())
                 .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))

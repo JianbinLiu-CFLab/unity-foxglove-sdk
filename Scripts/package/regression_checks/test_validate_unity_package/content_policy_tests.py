@@ -129,5 +129,28 @@ class PackageContentPolicyTests:
         self.assertIn("Phase164_59Validation.cs", results[-1].detail)
         self.assertIn("Phase164_59FooValidation.cs", results[-1].detail)
 
+    def test_sample_absolute_path_check_detects_utf16_bom_file(self) -> None:
+        """Absolute-path hygiene must inspect UTF-16 BOM files like File.ReadAllText."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            basic = root / "Samples~" / "BasicVisualization"
+            basic.mkdir(parents=True)
+            utf16_le = basic / "le_notes.txt"
+            utf16_le.write_bytes(f"path={root}".encode("utf-16"))
+            utf16_be = basic / "be_notes.txt"
+            utf16_be.write_bytes(b"\xfe\xff" + f"path={root}".encode("utf-16-be"))
+
+            self.validator.ROOT = root
+            self.validator.SAMPLES = root / "Samples~"
+            self.validator.ROS2_BRIDGE_PACKAGE = root / "Bridge"
+            results = []
+            self.validator.check_sample_hygiene_and_layout(results)
+
+        abs_check = results[-1]
+        self.assertEqual("samples and demo project omit repo-root absolute paths", abs_check.name)
+        self.assertFalse(abs_check.ok)
+        self.assertIn("le_notes.txt", abs_check.detail)
+        self.assertIn("be_notes.txt", abs_check.detail)
+
 
 __all__ = ["PackageContentPolicyTests"]

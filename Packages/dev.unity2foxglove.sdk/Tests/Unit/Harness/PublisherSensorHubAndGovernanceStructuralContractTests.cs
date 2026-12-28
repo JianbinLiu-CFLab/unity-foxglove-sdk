@@ -183,8 +183,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(lifecycle.DescendantNodes().OfType<IdentifierNameSyntax>(),
                     id => id.Identifier.ValueText == "EndTerunTransportSession");
             }
-
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase163_14Validation.cs");
         }
 
         [Fact]
