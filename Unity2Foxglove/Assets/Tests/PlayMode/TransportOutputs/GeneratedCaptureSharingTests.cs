@@ -95,6 +95,7 @@ namespace Unity2Foxglove.Tests.PlayMode
 
             Assert.That(source.Reads, Is.EqualTo(2));
             host.Root.SetActive(false);
+            Assert.That(failing.Current.PublishAttempts, Is.EqualTo(2));
             Assert.That(failing.Current.Samples, Is.Empty);
             Assert.That(healthy.Current.Samples.Select(sample => sample.Value), Is.EqualTo(new object[] { 1, 2 }));
             Assert.That(host.ReadRecording(SharedCaptureSource.Topic)

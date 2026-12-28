@@ -53,6 +53,7 @@ namespace Unity2Foxglove.Tests.PlayMode
         }
 
         internal List<TransportOutputSample> Samples { get; } = new List<TransportOutputSample>();
+        internal int PublishAttempts { get; private set; }
         internal List<TerunIngressFrame> IngressFrames { get; } = new List<TerunIngressFrame>();
         internal bool IsDisposed { get; private set; }
         public TerunTransportId Id => _owner.Id;
@@ -103,6 +104,7 @@ namespace Unity2Foxglove.Tests.PlayMode
 
         private TerunTransportPublishResult Record(string topic, object value, ulong time, ulong sequence)
         {
+            PublishAttempts++;
             if (IsDisposed)
                 return TerunTransportPublishResult.Unavailable("stopped");
             if (_owner.FailPublishes)
