@@ -247,6 +247,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                 token: "secret token",
                 redactToken: true);
             Assert.Contains("ws%3A%2F%2F127.0.0.1%3A8765%3Ftoken%3DREDACTED", redacted, StringComparison.Ordinal);
+            Assert.DoesNotContain("secret", redacted, StringComparison.Ordinal);
 
             var remoteFile = FoxgloveAppUrl.BuildRemoteFileDesktopUrl("http://127.0.0.1:8891/v1/files/local-mcap.mcap");
             Assert.Equal(

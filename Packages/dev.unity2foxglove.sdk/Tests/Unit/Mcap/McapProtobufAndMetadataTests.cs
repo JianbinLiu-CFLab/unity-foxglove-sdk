@@ -211,6 +211,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                     var names = indexed.MetadataIndexes.Select(x => x.Name).ToList();
                     Assert.Contains("foxglove.parameters.snapshot", names);
                     Assert.Contains(TerunSchemaMcapMetadata.MetadataName, names);
+
+                    var recordedIndex = indexed.MetadataIndexes.Single(x => x.Name == TerunSchemaMcapMetadata.MetadataName);
+                    var recordedMetadata = indexed.ReadMetadata(recordedIndex);
+                    Assert.True(recordedMetadata.Metadata.TryGetValue("value", out var recordedJson));
+                    Assert.True(TerunSchemaMcapMetadata.TryParseJson(recordedJson, out var recordedInfo, out var parseError)
+                                && string.IsNullOrEmpty(parseError));
+                    Assert.Equal(ExpectedGlobalFixtureHash, recordedInfo.GlobalManifestHash);
+                    var recordedObj = JObject.Parse(recordedJson);
+                    Assert.Equal(ExpectedTerunFixtureHash, (string)recordedObj["manifestHash"]);
                 }
 
                 WriteMetadataMcap(matchingPath, json);

@@ -133,6 +133,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                 transport.Text(7, "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":100,\"channelId\":" + replayChannelId + "}]}");
                 transport.ClearBinaries(7);
                 transport.ClearBinaries(8);
+                var sentTextsBeforeSeek = transport.SentTexts.Count;
+                Assert.Contains(transport.SentTexts, text => text.Contains("\"op\":\"serverInfo\"", StringComparison.Ordinal));
+                Assert.Contains(transport.SentTexts, text => text.Contains("\"op\":\"advertise\"", StringComparison.Ordinal));
 
                 transport.Binary(7, BuildPlaybackControlRequest(1, true, 2_500_000UL));
                 Assert.Equal(0, transport.ClearDataQueuesCount);
@@ -140,6 +143,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
 
                 rt.Tick();
                 Assert.Equal(1, transport.ClearDataQueuesCount);
+                Assert.Equal(sentTextsBeforeSeek, transport.SentTexts.Count);
                 Assert.Equal(1, CountOpcode(transport.BinariesFor(7), ServerOpcode.PlaybackState));
                 Assert.Equal(0, CountOpcode(transport.BinariesFor(8), ServerOpcode.PlaybackState));
                 Assert.Equal(0, CountOpcode(transport.BinariesFor(7), ServerOpcode.Time));

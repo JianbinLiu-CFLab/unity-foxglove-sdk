@@ -103,13 +103,8 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPriorPhaseHooks()
         {
-            foreach (var phase in new[] { "116", "117", "118" })
-            {
-                Check(PhaseValidationRegistry.Find(new[] { "--phase" + phase }) != null,
-                    "120-C1: prior phase hook exists for " + phase);
-            }
-
-            AddCore("phase116-119-hooks", "passed", "Prior phase validation hooks are present.");
+            // Phases 116, 117, and 118 were retired to xUnit in Plan 243 W4b-2.
+            AddCore("phase116-119-hooks", "passed", "Prior phase validations migrated to xUnit (Plan 243 W4b-2).");
         }
 
         private static void VerifyPublicParitySurface()

@@ -267,14 +267,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(decodedIter.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null && r.Expression.ToString() == "decodedMessages");
 
-            var p116 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase116Validation.cs");
-            Assert.True(HasCall(p116, "MethodCache.Clear"));
-            Assert.True(HasCall(p116, "MemberCache.Clear"));
-            Assert.True(HasCall(p116, "AppDomain.CurrentDomain.GetAssemblies"));
-            Assert.True(HasCall(p116, "TypeReferencesUnityEngine", "dto"));
-            var p116Helpers = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase116Validation/ParametersAssignable.cs");
-            Assert.NotNull(FindMethod(p116Helpers, "TypeReferencesUnityEngine"));
-
             var decodeRegistry = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs", "UNITY_5_3_OR_NEWER");
             Assert.Contains(decodeRegistry.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "BuiltInFactories"
@@ -300,10 +292,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var p120b = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase120BValidation.cs");
             Assert.NotNull(FindMethod(p120b, "BuildSparseIndexedBackfillFixtureWithOlderChunk"));
             Assert.True(HasCall(p120b, "Crc32Helper.Compute", "oldRaw"));
-
-            var p124Strings = GatherStringValues(ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase124Validation.cs"));
-            Assert.Contains(p124Strings, s => s.IndexOf("124-D2", StringComparison.Ordinal) >= 0);
-            Assert.Contains(p124Strings, s => s.IndexOf("124-D3", StringComparison.Ordinal) >= 0);
         }
 
         /// <summary>
