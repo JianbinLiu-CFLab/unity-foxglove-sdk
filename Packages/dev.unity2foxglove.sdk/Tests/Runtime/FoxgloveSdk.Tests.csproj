@@ -126,8 +126,6 @@
     <Compile Include="Phase137CValidation.cs" />
     <Compile Include="Phase137DValidation.cs" />
 	    <Compile Include="Phase137FValidation.cs" />
-    <Compile Include="Phase138C2Validation.cs" />
-    <Compile Include="ProtocolEdgeHardeningValidation.cs" />
     <Compile Include="Phase149BValidation.cs" />
     <Compile Include="Phase154Validation.cs" />
     <Compile Include="TerunDualCodecValidation.cs" />
@@ -144,7 +142,6 @@
     <Compile Include="TerunMessagePackDuplexToolingValidation.cs" />
     <Compile Include="TerunMessagePackArtifactAcceptanceValidation.cs" />
     <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
-    <Compile Include="Phase163_6Validation.cs" />
     <Compile Include="Phase163_8Validation.cs" />
     <Compile Include="Phase163_10Validation.cs" />
     <Compile Include="Phase163_11Validation.cs" />
@@ -180,10 +177,8 @@
     <Compile Include="Phase139BValidation.cs" />
     <Compile Include="Phase139DValidation.cs" />
     <Compile Include="Phase140_1Validation.cs" />
-    <Compile Include="Phase140_2Validation.cs" />
     <Compile Include="Phase140_3Validation.cs" />
     <Compile Include="Phase140_4Validation.cs" />
-    <Compile Include="Phase140_7Validation.cs" />
     <Compile Include="Phase140_8Validation.cs" />
     <Compile Include="Phase140_9Validation.cs" />
     <Compile Include="Phase140_11Validation.cs" />
@@ -227,11 +222,9 @@
     <Compile Include="Phase125Validation.cs" />
     <Compile Include="Phase132Validation.cs" />
     <Compile Include="Phase134_1Validation.cs" />
-    <Compile Include="Phase134_2Validation.cs" />
     <Compile Include="Phase134_3Validation.cs" />
     <Compile Include="Phase134_4Validation.cs" />
     <Compile Include="Phase134_5Validation.cs" />
-    <Compile Include="Phase134_6Validation.cs" />
     <Compile Include="Phase134_12Validation.cs" />
     <Compile Include="Phase134_14Validation.cs" />
     <Compile Include="Phase134_16Validation.cs" />

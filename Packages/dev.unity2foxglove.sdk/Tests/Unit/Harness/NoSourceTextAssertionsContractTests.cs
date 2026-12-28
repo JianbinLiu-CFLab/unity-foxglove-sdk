@@ -73,7 +73,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs", 6 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase56Validation.cs", 2 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase90Validation.cs", 1 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ProtocolEdgeHardeningValidation.cs", 3 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/TerunRos2NativeBoundaryTests.cs", 57 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RepositoryBoundaryAndAssetGovernanceContractTests.cs", 3 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/SchemaEvidenceManifestWriterContractTests.cs", 6 },

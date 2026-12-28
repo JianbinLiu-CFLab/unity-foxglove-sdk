@@ -40,6 +40,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             Assert.True(snap.Supported);
             Assert.Equal(ManagedWebSocketOptions.DefaultMaxQueuedFrames, snap.MaxQueuedFramesPerClient);
             Assert.Equal(ManagedWebSocketOptions.DefaultMaxQueuedBytes, snap.MaxQueuedBytesPerClient);
+            Assert.True(ManagedWebSocketOptions.DefaultMaxClients > 0);
+            Assert.Equal(ManagedWebSocketOptions.DefaultMaxClients, ManagedWebSocketOptions.NormalizeMaxClients(0));
+            Assert.Equal(2, ManagedWebSocketOptions.NormalizeMaxClients(2));
+
+            using var limited = new ManagedWsBackend(new ManagedWebSocketOptions { MaxClients = 2 });
+            var limitedSnap = limited.GetStatsSnapshot();
+            Assert.Equal(2, limitedSnap.MaxClients);
+            Assert.Equal(0, limitedSnap.TotalRejectedClients);
         }
 
         [Fact]
@@ -247,6 +255,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
 
             var withSpace = FoxgloveAppUrl.BuildRemoteFileDesktopUrl("http://127.0.0.1:8891/v1/files/my run.mcap");
             Assert.Contains("my%20run.mcap", withSpace, StringComparison.Ordinal);
+
+            Assert.Equal("ws://127.0.0.1:8765", FoxgloveAppUrl.BuildWebSocketEndpoint("0.0.0.0", 8765, secure: false));
+            Assert.Equal("wss://[::1]:8765", FoxgloveAppUrl.BuildWebSocketEndpoint("::1", 8765, secure: true));
         }
 
         [Fact]

@@ -140,15 +140,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     i => i.Expression.ToString() == "PhaseValidationSourceHelpers.ReadRequiredRepoText");
             }
 
-            var protoEdge = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/ProtocolEdgeHardeningValidation.cs");
-            Assert.Contains(
-                protoEdge.DescendantNodes().OfType<LiteralExpressionSyntax>(),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression)
-                    && l.Token.ValueText.Contains("ReceiveLoop private method exists", StringComparison.Ordinal));
-            Assert.Contains(
-                protoEdge.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "PhaseValidationSourceHelpers.RepoPath");
-
             var originGuard = P43VhParse(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Abstractions/IOriginGuardedFoxgloveTransport.cs");
             var originTrivia = string.Concat(originGuard.DescendantTrivia().Select(t => t.ToFullString()));

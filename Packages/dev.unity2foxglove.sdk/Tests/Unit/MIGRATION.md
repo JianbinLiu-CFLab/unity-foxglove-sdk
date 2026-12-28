@@ -74,7 +74,7 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase40 | Sensors | `Sensors/CameraBackpressurePolicyTests` | partial | Runtime retains the Unity Editor inspector layout checks. |
 | Phase67 | Protocol | `Core/Session/FoxgloveSessionWireTests`, PlayMode `ManagerStatusFacadeTests` | full | Runtime flag retired in Plan 243 W3c. |
 | Phase134_35 | Mcap | | runtime | Checks the runtime MCAP test parser's own record, channel and chunk limits and the `Scripts/mcap/McapInspector.cs` limits. |
-| Phase144 | Transport | | runtime | Optional `--phase144`. Real receive loop, in-flight Ping and app URL matrix; existing xUnit covers only parts of it. |
+| Phase144 | Transport | `Transport/WebSocketFrameAndQueueEdgeTests`, `Transport/WebSocketSecurityAndTlsTests`, `Core/Session/SessionHardeningAndRoutingTests` | full | Runtime flag retired in Plan 243 W4a-2. |
 | Phase140_21 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape and pure validator checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_22 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
 | Phase140_23 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
@@ -197,6 +197,7 @@ any manual tool kept in the runner.
 | Plan 243 W3d-2 (20 remaining read-only flags incl. `--phase31`) | `Terun/SourceGeneratorEmissionTests`, `Mcap/McapIntegrityAndOwnershipTests`, `test_validate_unity_package.py` (`test_tracked_files_exclude_openh264_draco_and_ffmpeg_installers`), `PublisherProcessAndAdapterSampleStructuralContractTests`; see `build/plan243/ledger.csv` | |
 | Plan 243 W3a–W3b-2 (60 read-only flags, #1252, #1253, #1259) | See `build/plan243/ledger.csv` and PRs #1252, #1253, #1259 for per-check mappings | |
 | `--phase36`, `--phase52`, `--phase54`, `--phase73`, `--phase163-5`, `--phase164-13` | `Transport/TransportStatsSnapshotTests`, `Transport/WebSocketSecurityAndTlsTests`, `Transport/WebSocketFrameAndQueueEdgeTests`, `Protocol/SessionProtocolHardeningTests`, `Core/Session/SubscriptionRegistrySharedChannelDemandTests`, `Protocol/BinaryEncodingStrictnessTests` | Retired in Plan 243 W4a-1 (`--phase163-5` AST checks superseded by existing behavioral tests) |
+| `--phase134-2`, `--phase134-6`, `--phase144`, `--phase163-6`, `--phase138c2`, `--phase140-2`, `--phase140-7` | `Core/Session/SessionHardeningAndRoutingTests`, `Core/RuntimeUtilitiesEdgeTests`, `Transport/WebSocketFrameAndQueueEdgeTests`, `Transport/WebSocketSecurityAndTlsTests`, `Protocol/BinaryEncodingStrictnessTests` | Retired in Plan 243 W4a-2 |
 
 `--phase68` and `--phase68-indexed-reader-smoke` remain in [`Phase68Validation.cs`](../Runtime/Phase68Validation.cs). Removing its stream fixture changes the inventory signatures of unrelated validations. The indexed-reader xUnit tests remain in `Tests/Unit/Mcap/`.
 

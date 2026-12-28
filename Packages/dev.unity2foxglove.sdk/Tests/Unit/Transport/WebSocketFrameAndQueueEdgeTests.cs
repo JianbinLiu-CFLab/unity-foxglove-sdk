@@ -6,6 +6,7 @@
 //          zero-byte send-queue normalization, and connect-callback failure cleanup.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -143,6 +144,83 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             var response = ReadHttpResponse(stream);
             Assert.StartsWith("HTTP/1.1 101", response, StringComparison.Ordinal);
             Assert.True(SpinWait.SpinUntil(() => backend.GetStatsSnapshot().ActiveClientCount == 0, TimeSpan.FromSeconds(5)));
+        }
+
+        [Fact]
+        public void ReceiveLoopReassemblesFragmentedBinaryAcrossPingAndRejectsMalformedSequences()
+        {
+            var (pingTexts, pingBinaries, pingErrors) = RunReceiveLoop(
+                BuildClientFrame(WsOpcode.Binary, new byte[] { 1, 2 }, masked: true, fin: false),
+                BuildClientFrame(WsOpcode.Continuation, new byte[] { 3 }, masked: true, fin: false),
+                BuildClientFrame(WsOpcode.Ping, Encoding.UTF8.GetBytes("ok"), masked: true, fin: true),
+                BuildClientFrame(WsOpcode.Continuation, new byte[] { 4, 5 }, masked: true, fin: true));
+            Assert.Empty(pingTexts);
+            Assert.Equal(new byte[] { 1, 2, 3, 4, 5 }, Assert.Single(pingBinaries));
+            Assert.Equal(0, pingErrors);
+
+            var orphan = RunReceiveLoop(BuildClientFrame(WsOpcode.Continuation, Encoding.UTF8.GetBytes("tail"), masked: true, fin: true));
+            Assert.Empty(orphan.Texts);
+            Assert.Empty(orphan.Binaries);
+
+            var nested = RunReceiveLoop(
+                BuildClientFrame(WsOpcode.Text, Encoding.UTF8.GetBytes("start"), masked: true, fin: false),
+                BuildClientFrame(WsOpcode.Binary, new byte[] { 9 }, masked: true, fin: true));
+            Assert.Empty(nested.Texts);
+            Assert.Empty(nested.Binaries);
+
+            var oversized = new List<byte[]> { BuildClientFrame(WsOpcode.Binary, new byte[65535], masked: true, fin: false) };
+            for (var i = 0; i < 64; i++)
+                oversized.Add(BuildClientFrame(WsOpcode.Continuation, new byte[65535], masked: true, fin: i == 63));
+            var oversizedResult = RunReceiveLoop(oversized.ToArray());
+            Assert.Empty(oversizedResult.Texts);
+            Assert.Empty(oversizedResult.Binaries);
+
+            var tooManyFrames = new List<byte[]> { BuildClientFrame(WsOpcode.Text, Encoding.UTF8.GetBytes("start"), masked: true, fin: false) };
+            for (var i = 0; i < ManagedWebSocketOptions.DefaultMaxQueuedFrames; i++)
+                tooManyFrames.Add(BuildClientFrame(WsOpcode.Continuation, Array.Empty<byte>(), masked: true, fin: false));
+            tooManyFrames.Add(BuildClientFrame(WsOpcode.Continuation, Encoding.UTF8.GetBytes("tail"), masked: true, fin: true));
+            var tooManyResult = RunReceiveLoop(tooManyFrames.ToArray());
+            Assert.Empty(tooManyResult.Texts);
+            Assert.Empty(tooManyResult.Binaries);
+        }
+
+        private static (List<string> Texts, List<byte[]> Binaries, int ErrorCount) RunReceiveLoop(params byte[][] frames)
+        {
+            var input = frames.SelectMany(frame => frame).ToArray();
+            using var stream = new BufferedDuplexStream(input);
+            var logger = new ErrorCountLogger();
+            using var backend = new ManagedWsBackend(logger);
+            using var tcpClient = new TcpClient();
+            using var conn = new WsConnection(
+                tcpClient,
+                stream,
+                ManagedWebSocketOptions.DefaultMaxQueuedFrames,
+                ManagedWebSocketOptions.DefaultMaxQueuedBytes);
+            var texts = new List<string>();
+            var binaries = new List<byte[]>();
+            backend.OnTextReceived += (_, text) => texts.Add(text);
+            backend.OnBinaryReceived += (_, data) => binaries.Add(data);
+
+            var receiveLoop = typeof(ManagedWsBackend).GetMethod("ReceiveLoop", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(receiveLoop);
+            receiveLoop.Invoke(backend, new object[] { 1u, conn, CancellationToken.None });
+            return (texts, binaries, logger.ErrorCount);
+        }
+
+        private sealed class BufferedDuplexStream : Stream
+        {
+            private readonly MemoryStream _input;
+            public BufferedDuplexStream(byte[] input) => _input = new MemoryStream(input ?? Array.Empty<byte>());
+            public override bool CanRead => true;
+            public override bool CanSeek => false;
+            public override bool CanWrite => true;
+            public override long Length => throw new NotSupportedException();
+            public override long Position { get => _input.Position; set => throw new NotSupportedException(); }
+            public override void Flush() { }
+            public override int Read(byte[] buffer, int offset, int count) => _input.Read(buffer, offset, count);
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+            public override void SetLength(long value) => throw new NotSupportedException();
+            public override void Write(byte[] buffer, int offset, int count) { }
         }
 
         private static WsFrame ReadFrameFromBytes(byte[] frameBytes)

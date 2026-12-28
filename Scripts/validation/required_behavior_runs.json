@@ -936,7 +936,14 @@
     "Unity.FoxgloveSDK.UnitTests.Transport.WebSocketFrameAndQueueEdgeTests.FrameCodecRejectsInvalidClientFramesAndOversizedHeaderBeforeMask",
     "Unity.FoxgloveSDK.UnitTests.SessionProtocolHardeningTests.ServicePendingCallsAreBoundedPerClient",
     "Unity.FoxgloveSDK.UnitTests.SessionProtocolHardeningTests.SessionChannelDemandTracksSubscribersAndRecorderLifecycle",
-    "Unity.FoxgloveSDK.UnitTests.BinaryEncodingStrictnessTests.CachedRos1ServiceEncodingPreservesWireBytes"
+    "Unity.FoxgloveSDK.UnitTests.BinaryEncodingStrictnessTests.CachedRos1ServiceEncodingPreservesWireBytes",
+    "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionHardeningAndRoutingTests.ClientSubscribeBatchBudgetRejectsAtomically",
+    "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionHardeningAndRoutingTests.SharedChannelRoutingSupportsSubscriptionIdZeroDeduplicatesAndClearsOnlyUnsubscribingClient",
+    "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionHardeningAndRoutingTests.TryReadOpFieldMatchesJsonObjectParsingAcrossEdgeCases",
+    "Unity.FoxgloveSDK.UnitTests.Transport.WebSocketFrameAndQueueEdgeTests.ReceiveLoopReassemblesFragmentedBinaryAcrossPingAndRejectsMalformedSequences",
+    "Unity.FoxgloveSDK.UnitTests.Core.RuntimeUtilitiesEdgeTests.BackgroundEncodePipelineTimeoutDiscardsStaleResult",
+    "Unity.FoxgloveSDK.UnitTests.Core.RuntimeUtilitiesEdgeTests.DropOldestBoundedQueueHandlesConcurrentStressWithBoundedJoins",
+    "Unity.FoxgloveSDK.UnitTests.BinaryEncodingStrictnessTests.PlaybackEncodingAndAssetResponseEnforceProtocolBoundsAndVisibility"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
