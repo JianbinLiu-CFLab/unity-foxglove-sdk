@@ -59,11 +59,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static readonly string[] Module7ValidatorFiles =
         {
             "Phase138SValidation.cs",
-            "Phase140_14Validation.cs",
             "Phase140_15Validation.cs",
             "Phase140_17Validation.cs",
             "Phase163_18Validation.cs",
-            "Phase164_15Validation.cs",
             "Phase82Validation.cs"
         };
 
@@ -71,7 +69,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static readonly string[] Module7Coverage =
         {
             "M7-01|Raw and async JPEG ownership copy|RawSnapshotOwnsPixelsBeforeSubscriberMutation|",
-            "M7-02|Video caller-thread copy and conversion|FrameSourceCopiesOnlyLogicalBytesIntoOversizedPoolBuffer;PublishPipelineHandsEachFrameToEncoderWithExactlyOneCopy|164-15C-3",
+            "M7-02|Video caller-thread copy and conversion|FrameSourceCopiesOnlyLogicalBytesIntoOversizedPoolBuffer;PublishPipelineHandsEachFrameToEncoderWithExactlyOneCopy|",
             "M7-03|Media Foundation submit and lifecycle, plus --phase82-native-smoke|MediaFoundationSubmissionRejectsFrameWhenStopped;MediaFoundationInputQueueReportsDroppedInputFrames;MediaFoundationWorkerReleaseClearsManagedStateOnWorkerThread;MediaFoundationTimestampTrackingEvictsOnlyTheOldestSample;VideoSidecarArchitectureContracts|",
             "M7-04|VirtualImu global physics ownership|ExtremeTargetRateIsNormalizedAndTickWorkIsBounded|",
             "M7-05|IMU cumulative drop counter|ResizePreservesLifetimeDroppedCount|",

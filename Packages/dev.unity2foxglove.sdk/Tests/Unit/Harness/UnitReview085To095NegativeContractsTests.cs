@@ -191,13 +191,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && SyntaxFactory.AreEquivalent(b.Right, SyntaxFactory.ParseExpression("long.MaxValue")));
             }
 
-            var camHealthValRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/CameraHealthCaptureAdmissionValidation.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                camHealthValRoots,
-                "FindRepoRoot",
-                inv => inv.Expression is MemberAccessExpressionSyntax m && string.Equals(m.Expression.ToString(), "Phase16Validation", StringComparison.Ordinal));
-
             var jazzyClockRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs");
             foreach (var root in jazzyClockRoots)

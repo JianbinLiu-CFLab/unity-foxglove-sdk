@@ -457,10 +457,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", include);
             }
-
-            var p80 = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase80Validation.cs");
-            Assert.Contains(p80.SelectMany(t => GetStringLiterals(t)),
-                s => s.Contains("Unity2Foxglove/Assets/Experimental/OpenH264", StringComparison.Ordinal));
         }
 
         private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)

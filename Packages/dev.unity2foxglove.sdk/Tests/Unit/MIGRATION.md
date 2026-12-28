@@ -19,9 +19,9 @@ Run one xUnit test with
 
 | Feature | Where it is checked | How to run |
 |---|---|---|
-| Terun source generator output | [`Runtime/Terun/SourceGeneratorOutputChecks.cs`](../Runtime/Terun/SourceGeneratorOutputChecks.cs) | `--phase31` |
-| MCAP CRC32, malformed input, recorder stream ownership and close | [`Runtime/Mcap/RecordingAndIntegrityChecks.cs`](../Runtime/Mcap/RecordingAndIntegrityChecks.cs) | `--phase31` |
-| MCAP replay load of unfinalized files and stream release | [`Runtime/Replay/McapReplayLoadChecks.cs`](../Runtime/Replay/McapReplayLoadChecks.cs) | `--phase31` |
+| Terun source generator output | [`Unit/Terun/SourceGeneratorEmissionTests.cs`](Terun/SourceGeneratorEmissionTests.cs) | xUnit `SourceGeneratorEmissionTests` |
+| MCAP CRC32, malformed input, recorder stream ownership and close | [`Unit/Mcap/McapIntegrityAndOwnershipTests.cs`](Mcap/McapIntegrityAndOwnershipTests.cs) | xUnit `McapIntegrityAndOwnershipTests` |
+| MCAP replay load of unfinalized files and stream release | [`Unit/Mcap/McapIntegrityAndOwnershipTests.cs`](Mcap/McapIntegrityAndOwnershipTests.cs) | xUnit `ReplayRejectsUnfinalizedFileAndDisposesPreviousStreamOnReload` |
 | A retired replay cursor HTTP worker cannot overwrite a newer cursor | [`Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs`](Replay/UnityReplayCursorEndpointGenerationTests.cs) | xUnit `RetiredGenerationCannotOverwriteNewerCursor` |
 | A cursor seek takes a scene snapshot; an advance dispatches a range | [`Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs`](Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs) | xUnit `ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames` |
 | New cursor bridge extension test files are included in the TypeScript project | [`unity-cursor-bridge/tests/testTypecheckDiscovery.test.ts`](../../../../Tools/foxglove-extensions/unity-cursor-bridge/tests/testTypecheckDiscovery.test.ts) | `npm run typecheck` and `npm test` in `Tools/foxglove-extensions/unity-cursor-bridge` |
@@ -68,13 +68,13 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase148 | Routing | `Routing/SinkChannelFilterTests` | full | Pure per-sink channel filtering behavior is covered in xUnit with semantic test names. Filters are start-time/static routing policy: configure before `FoxgloveRuntime.Start`, stop before changing, and do not hot-swap during an active session. |
 | Phase150 | Schemas | `Schemas/ProtoSchemaCatalogTests` | partial | Pure CLR-type protobuf catalog lookup behavior is covered in xUnit. Manager channel facade/source-shape and Unity-facing API boundaries stay in the console runner. |
 | Phase179 | Terun native ROS2 subscriptions | `Terun/TerunInboundTests`, `Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests` | partial | Pure provider, diagnostic, router coexistence, generated-binding, latest-wins, and optional-runtime behavior run in xUnit. Repository/CI wiring, public sample/Player builder shape, and Linux/Unity Editor/Player interoperability remain in the console runner or local manual matrix. |
-| Phase36 | Transport | `Transport/TransportStatsSnapshotTests` | partial | Pure-logic 36A / 36B-1..6 migrated. Real-socket `TestDisconnectedClientDropsRetained` + `TestRuntimeAccessorLifecycle` stay in console (integration, handled later). |
+| Phase36 | Transport | `Transport/TransportStatsSnapshotTests` | full | Runtime flag retired in Plan 243 W4a-1. |
 | Phase7 | Protocol | `Protocol/ServiceAndCapabilityTests` | full | Runtime flag retired. Capabilities, logger, service registry/call, param subscription and time-frame checks, plus the Stop/Start parameter survival and handler delegate checks on an injected fake transport. |
 | Phase6 | Protocol | `Protocol/ParameterAndServiceTests`, `Core/Session/FoxgloveSessionWireTests` | full | Runtime flag retired. Tests cover capabilities, parameter subscriptions, service routing, and timeout boundaries. |
 | Phase40 | Sensors | `Sensors/CameraBackpressurePolicyTests` | partial | Runtime retains the Unity Editor inspector layout checks. |
 | Phase67 | Protocol | `Core/Session/FoxgloveSessionWireTests`, PlayMode `ManagerStatusFacadeTests` | full | Runtime flag retired in Plan 243 W3c. |
 | Phase134_35 | Mcap | | runtime | Checks the runtime MCAP test parser's own record, channel and chunk limits and the `Scripts/mcap/McapInspector.cs` limits. |
-| Phase144 | Transport | | runtime | Optional `--phase144`. Real receive loop, in-flight Ping and app URL matrix; existing xUnit covers only parts of it. |
+| Phase144 | Transport | `Transport/WebSocketFrameAndQueueEdgeTests`, `Transport/WebSocketSecurityAndTlsTests`, `Core/Session/SessionHardeningAndRoutingTests` | full | Runtime flag retired in Plan 243 W4a-2. |
 | Phase140_21 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape and pure validator checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_22 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
 | Phase140_23 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
@@ -194,7 +194,11 @@ any manual tool kept in the runner.
 | `--phase140h` | PlayMode `ManagerPublishCadenceTests` | |
 | `--phase164-36` | `Harness/TerunArtifactsScenesAndUnityAssetsContractsTests.UnityProjectSettingsAndSmokeSceneAssetContractsHold` | |
 | Plan 243 W3d-1 (24 empty/self-registry read-only flags) | Retired; see `build/plan243/ledger.csv` | |
+| Plan 243 W3d-2 (20 remaining read-only flags incl. `--phase31`) | `Terun/SourceGeneratorEmissionTests`, `Mcap/McapIntegrityAndOwnershipTests`, `test_validate_unity_package.py` (`test_tracked_files_exclude_openh264_draco_and_ffmpeg_installers`), `PublisherProcessAndAdapterSampleStructuralContractTests`; see `build/plan243/ledger.csv` | |
 | Plan 243 W3a–W3b-2 (60 read-only flags, #1252, #1253, #1259) | See `build/plan243/ledger.csv` and PRs #1252, #1253, #1259 for per-check mappings | |
+| `--phase36`, `--phase52`, `--phase54`, `--phase73`, `--phase163-5`, `--phase164-13` | `Transport/TransportStatsSnapshotTests`, `Transport/WebSocketSecurityAndTlsTests`, `Transport/WebSocketFrameAndQueueEdgeTests`, `Protocol/SessionProtocolHardeningTests`, `Core/Session/SubscriptionRegistrySharedChannelDemandTests`, `Protocol/BinaryEncodingStrictnessTests` | Retired in Plan 243 W4a-1 (`--phase163-5` AST checks superseded by existing behavioral tests) |
+| `--phase134-2`, `--phase134-6`, `--phase144`, `--phase163-6`, `--phase138c2`, `--phase140-2`, `--phase140-7` | `Core/Session/SessionHardeningAndRoutingTests`, `Core/RuntimeUtilitiesEdgeTests`, `Transport/WebSocketFrameAndQueueEdgeTests`, `Transport/WebSocketSecurityAndTlsTests`, `Protocol/BinaryEncodingStrictnessTests` | Retired in Plan 243 W4a-2 |
+| `--phase13`, `--phase32`, `--phase55`, `--phase114`, `--phase115d`, `--phase115g`, `--phase137b`, `--phase137d` | `Replay/ReplayPipelineAndArbitrationTests`, `Mcap/McapProtobufAndMetadataTests` | Retired in Plan 243 W4b-1 |
 
 `--phase68` and `--phase68-indexed-reader-smoke` remain in [`Phase68Validation.cs`](../Runtime/Phase68Validation.cs). Removing its stream fixture changes the inventory signatures of unrelated validations. The indexed-reader xUnit tests remain in `Tests/Unit/Mcap/`.
 

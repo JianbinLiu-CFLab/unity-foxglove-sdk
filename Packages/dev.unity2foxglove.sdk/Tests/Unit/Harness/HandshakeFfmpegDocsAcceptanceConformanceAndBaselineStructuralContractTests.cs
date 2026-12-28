@@ -92,8 +92,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var p50 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs");
             var sendRaw = FindMethod(p50, "SendRawHandshake");
             Assert.True(HasCall(sendRaw, "ConnectWithRetry", "client", "\"127.0.0.1\"", "port", "2000"));
-
-            AssertRuntimeProjectIncludes("Phase164_48Validation.cs");
         }
 
         /// <summary>
@@ -217,28 +215,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void EarlyBaselineValidationHardeningContractsHold()
         {
-            var p13Count = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase13Validation/CountPlaybackStateFrames.cs");
-            var p13Client = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase13Validation/TestClientPublishMessageIndex.cs");
-            var p13Transport = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase13Validation/FakeTransport.cs");
-            Assert.NotNull(FindMethod(p13Count, "TryDecodePlaybackState"));
-            Assert.NotNull(FindMethod(p13Count, "QuaternionRoundtripEquivalent"));
-            Assert.Contains(p13Client.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "TryReadRepoText"
-                    && i.ArgumentList.Arguments.Count >= 1
-                    && i.ArgumentList.Arguments[0].ToString() == "\"Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs\"");
-            Assert.True(HasCall(p13Client, "PhaseValidationSourceHelpers.ReadReplayControllerSources"));
-            Assert.Contains(p13Count.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "root"
-                    && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "FindRepoRoot()");
-            var gateField = FindFieldDeclarator(p13Transport, "_gate");
-            var gateDecl = Assert.IsType<FieldDeclarationSyntax>(gateField.Parent.Parent);
-            Assert.Contains(gateDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
-            Assert.Contains(gateDecl.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
-            Assert.DoesNotContain(gateDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            Assert.Equal("object", gateDecl.Declaration.Type.ToString());
-            Assert.True(HasCall(p13Transport, "frames.ToArray"));
-
             var p16Main = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs");
             var p16Git = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase16Validation/IsPythonDocstringLine.cs");
             Assert.NotNull(FindMethod(p16Git, "TryRunGitLsFiles"));

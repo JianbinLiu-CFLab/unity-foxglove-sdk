@@ -276,5 +276,37 @@ class PackagePlatformBoundaryTests:
             )
             self.assertEqual(expected, copied)
 
+    def test_tracked_files_exclude_openh264_draco_and_ffmpeg_installers(self) -> None:
+        """Tracked package and demo assets exclude OpenH264 binaries, Draco sources/bins, and FFmpeg installers."""
+        tracked = [
+            path.replace("\\", "/")
+            for path in subprocess.run(
+                ["git", "ls-files", "-z", "--", "Packages", "Unity2Foxglove/Assets"],
+                cwd=ROOT,
+                check=True,
+                stdout=subprocess.PIPE,
+            ).stdout.decode("utf-8").split("\0")
+            if path
+        ]
+        openh264_bin_exts = {".dll", ".exe", ".lib", ".so", ".dylib"}
+        draco_exts = {".exe", ".lib", ".a", ".so", ".dylib", ".h", ".hpp", ".cc", ".cpp", ".c"}
+        approved_draco = "Runtime/Plugins/Windows/x86_64/Unity2FoxgloveDracoNative.dll"
+        forbidden_ffmpeg = {
+            "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FfmpegInstallManifest.cs",
+            "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FfmpegInstallLocation.cs",
+            "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FfmpegInstaller.cs",
+        }
+        offenders = []
+        for path in tracked:
+            name = Path(path).name.lower()
+            suffix = Path(path).suffix.lower()
+            if path in forbidden_ffmpeg:
+                offenders.append(path)
+            elif "openh264" in name and suffix in openh264_bin_exts:
+                offenders.append(path)
+            elif "draco" in name and suffix in draco_exts and not path.endswith(approved_draco):
+                offenders.append(path)
+        self.assertEqual([], offenders)
+
 
 __all__ = ["PackagePlatformBoundaryTests"]

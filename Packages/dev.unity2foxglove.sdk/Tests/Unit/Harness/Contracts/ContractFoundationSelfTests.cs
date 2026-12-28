@@ -16,6 +16,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 using Xunit.Sdk;
 
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+
 namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
 {
     [Trait("Domain", "Harness")]
@@ -573,7 +575,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         [Fact]
         public void RuntimeValidationRegistryOnlyShrinks()
         {
-            const int remaining = 180;
+            const int remaining = 139;
             var actual = PhaseRegistryReflectionContract.LoadAllKnownEntries().Count;
 
             Assert.True(actual == remaining,
