@@ -72,6 +72,47 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.Equal("alpha", results[1].Name);
         }
 
+        /// <summary>Observers and readers get copies, so changing them does not change the stored value.</summary>
+        [Fact]
+        public void ParameterStoreKeepsItsValueWhenObserversAndReadersChangeTheirCopies()
+        {
+            var store = new FoxgloveParameterStore();
+            store.OnParameterChanged += (_, value, _) => ((JArray)value).Add(999);
+            store.Register("/values", new JArray(1, 2), "number[]", writable: true);
+
+            ((JArray)store.GetWireParameter("/values").Value).Add(3);
+
+            Assert.Equal(new[] { 1, 2 }, store.GetWireParameter("/values").Value.ToObject<int[]>());
+        }
+
+        /// <summary>Unknown types fail, and the short name bool is stored as boolean.</summary>
+        [Fact]
+        public void ParameterStoreRejectsUnknownTypesAndNormalizesBool()
+        {
+            var store = new FoxgloveParameterStore();
+            Assert.False(FoxgloveParameterStore.TryNormalizeValueForType("int64", new JArray(1), out _));
+            Assert.Throws<ArgumentException>(() => store.Register("/bad", new JValue(1), "int64", writable: true));
+            Assert.Null(store.GetWireParameter("/bad"));
+
+            store.Register("/enabled", new JValue(true), "bool", writable: true);
+            var enabled = store.GetWireParameter("/enabled");
+            Assert.Equal("boolean", enabled.Type);
+            Assert.Equal(JTokenType.Boolean, enabled.Value.Type);
+        }
+
+        /// <summary>The graph rejects entries without a topic name or an identifier and stays empty.</summary>
+        [Fact]
+        public void ConnectionGraphRegistryRejectsMissingNamesAndIdentifiers()
+        {
+            var graph = new ConnectionGraphRegistry();
+            Assert.ThrowsAny<ArgumentException>(() => graph.AddPublishedTopic(null, "publisher"));
+            Assert.ThrowsAny<ArgumentException>(() => graph.AddSubscribedTopic("/topic", null));
+
+            var snapshot = graph.GetSnapshot();
+            Assert.Empty(snapshot.PublishedTopics);
+            Assert.Empty(snapshot.SubscribedTopics);
+        }
+
         [Fact]
         public void ConnectionGraphRegistryCopySubscribersToClearsAndReusesCallerList()
         {

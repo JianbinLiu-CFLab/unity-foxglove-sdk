@@ -40,6 +40,30 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
+        public void SubscriptionsHaveBoundedBudgets()
+        {
+            const uint perClient = SubscriptionRegistry.MaxSubscriptionsPerClient;
+            const uint clients = SubscriptionRegistry.MaxTotalSubscriptions / SubscriptionRegistry.MaxSubscriptionsPerClient;
+            var registry = new SubscriptionRegistry();
+            for (uint client = 1; client <= clients; client++)
+                for (uint id = 0; id < perClient; id++)
+                    Assert.True(registry.TryAddSubscription(client, id, id, out _));
+
+            Assert.False(registry.TryAddSubscription(1, perClient, perClient, out var clientError));
+            Assert.Contains("client 1", clientError, StringComparison.Ordinal);
+            Assert.False(registry.TryAddSubscription(clients + 1, 0, 0, out var totalError));
+            Assert.Contains("total", totalError, StringComparison.Ordinal);
+            Assert.False(registry.TryAddSubscriptions(
+                clients + 1, new[] { (0u, 0u), (1u, 1u) }, out var changes, out var batchError));
+            Assert.Equal(totalError, batchError);
+            Assert.Empty(changes);
+            Assert.Equal((int)clients, registry.ClientCount);
+
+            registry.RemoveClient(1);
+            Assert.True(registry.TryAddSubscription(clients + 1, 0, 0, out _));
+        }
+
+        [Fact]
         public void ParameterSubscriptionsHaveBoundedBudgets()
         {
             var registry = new ParameterSubscriptionRegistry();
@@ -282,6 +306,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(1u, valid.Register(new ServiceDescriptor { Name = "/json",
                 Request = new ServiceSchemaDescriptor { Encoding = "json" },
                 Response = new ServiceSchemaDescriptor { Encoding = "json" } }));
+        }
+
+        [Fact]
+        public void ServiceRegistryStoresAndReturnsDescriptorCopies()
+        {
+            var registry = new FoxgloveServiceRegistry();
+            var descriptor = new ServiceDescriptor { Name = "/service", Type = "example.Service" };
+
+            var first = registry.Register(descriptor);
+            Assert.Throws<InvalidOperationException>(() => registry.Register(descriptor));
+            descriptor.Name = "/other";
+            var second = registry.Register(descriptor);
+            registry.GetById(first).Name = "/changed-by-reader";
+
+            Assert.NotEqual(first, second);
+            Assert.Equal(0u, descriptor.Id);
+            Assert.Equal((first, "/service"), (registry.GetById(first).Id, registry.GetById(first).Name));
+            Assert.Equal((second, "/other"), (registry.GetById(second).Id, registry.GetById(second).Name));
         }
 
         private static object GetField(object value, string name)

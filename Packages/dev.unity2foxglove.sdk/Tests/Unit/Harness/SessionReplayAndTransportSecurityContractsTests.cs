@@ -391,14 +391,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 b => b.IsKind(SyntaxKind.NotEqualsExpression)
                      && b.Left.ToString() == "subs"
                      && b.Right.IsKind(SyntaxKind.NullLiteralExpression));
-
-            var registry = P48SesParseSingle("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Assert.Contains(registry.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "Ci"
-                       && inv.ArgumentList.Arguments.Count >= 3
-                       && inv.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax flagLit
-                       && flagLit.Token.ValueText == "--phase163-4"
-                       && inv.ArgumentList.Arguments[2].Expression.ToString() == "Phase163_4Validation.Validate");
         }
 
         private static void P48SesVerifyHttpLineAndCertificateSizeBehavior()

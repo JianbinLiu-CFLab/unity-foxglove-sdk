@@ -254,15 +254,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var phase17 = P48CamParseSingle("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase17Validation.cs");
             Assert.Contains(phase17.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "Unity2Foxglove/ProjectSettings");
-
-            var rtCsproj = XDocument.Load(P48CamResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compileIncludes = rtCsproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))
-                .Where(v => !string.IsNullOrEmpty(v))
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("Phase163_36Validation.cs", compileIncludes);
         }
 
         private static readonly string[][] P48CamUnitySymbolProfiles =

@@ -56,6 +56,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.Equal("schema-original", registered.Schema);
         }
 
+        [Fact]
+        public void RegisterRejectsMissingDescriptor()
+        {
+            Assert.Throws<ArgumentNullException>(() => new ChannelRegistry().Register(null));
+        }
+
         private static void TryMutate(Action mutation)
         {
             try

@@ -34,6 +34,34 @@ namespace Unity.FoxgloveSDK.Tests.Core
             }
         }
 
+        /// <summary>The longest registered prefix wins, and a prefix matches only whole path segments.</summary>
+        [Fact]
+        public void ResolveUsesTheLongestPrefixOfWholeSegments()
+        {
+            var temporary = Directory.CreateTempSubdirectory("foxglove-asset-prefix-");
+            try
+            {
+                var registry = new FoxgloveAssetRegistry();
+                foreach (var prefix in new[] { "assets", "assets-other", "assets/models" })
+                {
+                    var root = temporary.CreateSubdirectory(prefix.Replace('/', '-'));
+                    File.WriteAllText(Path.Combine(root.FullName, "file.bin"), prefix);
+                    registry.RegisterRoot(prefix, root.FullName);
+                }
+
+                foreach (var prefix in new[] { "assets", "assets-other", "assets/models" })
+                {
+                    Assert.True(registry.TryResolve(prefix + "/file.bin", out var path, out var error), error);
+                    Assert.Equal(prefix, File.ReadAllText(path));
+                }
+                Assert.False(registry.TryResolve("assets-unknown/file.bin", out _, out _));
+            }
+            finally
+            {
+                temporary.Delete(recursive: true);
+            }
+        }
+
         [Fact]
         public void TryReadRejectsHardLinkInsideRegisteredRoot()
         {

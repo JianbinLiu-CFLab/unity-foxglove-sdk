@@ -146,7 +146,6 @@
     <Compile Include="Phase137DValidation.cs" />
     <Compile Include="Phase137EValidation.cs" />
 	    <Compile Include="Phase137FValidation.cs" />
-	    <Compile Include="Phase137GValidation.cs" />
     <Compile Include="Phase137Validation.cs" />
     <Compile Include="Phase138C2Validation.cs" />
     <Compile Include="Phase143Validation.cs" />
@@ -180,7 +179,6 @@
     <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
     <Compile Include="Phase163_2Validation.cs" />
     <Compile Include="Phase163_3Validation.cs" />
-    <Compile Include="Phase163_4Validation.cs" />
     <Compile Include="Phase163_5Validation.cs" />
     <Compile Include="Phase163_6Validation.cs" />
     <Compile Include="Phase163_8Validation.cs" />
@@ -206,12 +204,10 @@
     <Compile Include="Phase163_31Validation.cs" />
     <Compile Include="Phase163_32Validation.cs" />
     <Compile Include="Phase163_35Validation.cs" />
-    <Compile Include="Phase163_36Validation.cs" />
     <Compile Include="Phase163_38Validation.cs" />
     <Compile Include="Phase163_44Validation.cs" />
     <Compile Include="Phase163_46Validation.cs" />
     <Compile Include="Phase163_52Validation.cs" />
-    <Compile Include="Phase163_53Validation.cs" />
     <Compile Include="Phase163_54Validation.cs" />
     <Compile Include="Phase163_57Validation.cs" />
     <Compile Include="Phase163_58Validation.cs" />
@@ -260,7 +256,6 @@
     <Compile Include="ValidationRegistryDescriptiveNamesValidation.cs" />
     <Compile Include="ValidationNamingGuardsValidation.cs" />
     <Compile Include="R2fuNativeBridgeHotPathLifecycleValidation.cs" />
-    <Compile Include="R2fuActiveRuntimeSelectorValidation.cs" />
     <Compile Include="R2fuLyricalRuntimePackageValidation.cs" />
     <Compile Include="R2fuHumbleRuntimePackageValidation.cs" />
     <Compile Include="R2fuJazzyRuntimeRefreshValidation.cs" />
@@ -289,11 +284,9 @@
     <Compile Include="Phase140_3Validation.cs" />
     <Compile Include="Phase140_4Validation.cs" />
     <Compile Include="Phase140_5Validation.cs" />
-    <Compile Include="Phase140_6Validation.cs" />
     <Compile Include="Phase140_7Validation.cs" />
     <Compile Include="Phase140_8Validation.cs" />
     <Compile Include="Phase140_9Validation.cs" />
-    <Compile Include="Phase140_10Validation.cs" />
     <Compile Include="Phase140_11Validation.cs" />
     <Compile Include="Phase140_12Validation.cs" />
     <Compile Include="Phase140_13Validation.cs" />

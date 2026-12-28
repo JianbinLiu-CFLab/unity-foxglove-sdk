@@ -117,6 +117,38 @@ namespace Unity.FoxgloveSDK.Tests.Replay
         }
 
         [Fact]
+        public void EngineKeptAfterDisableRejectsUse()
+        {
+            var path = Path.Combine(
+                Path.GetTempPath(),
+                "replay-engine-after-disable-" + Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                using (var stream = File.Create(path))
+                using (var recorder = new McapRecorder(stream))
+                {
+                    recorder.AddChannel(1, "/replay/engine", "json", "", "", "");
+                    recorder.WriteMessage(1, 10, new byte[] { 1 });
+                    recorder.Close();
+                }
+
+                using var controller = new ReplayController(new ConsoleLogger(), null, null);
+                controller.Enable(path, SchemaIdentityMode.Off);
+                var engine = controller.Engine;
+                Assert.True(engine.IsLoaded);
+
+                controller.Disable();
+
+                Assert.Throws<ObjectDisposedException>(engine.Play);
+            }
+            finally
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+        }
+
+        [Fact]
         public void SnapshotDropDoesNotPublishACompleteBatchBoundary()
         {
             var path = Path.Combine(
