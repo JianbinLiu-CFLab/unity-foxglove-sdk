@@ -109,25 +109,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase141f").TargetMethodExpression);
             Assert.Equal("Phase100Validation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase100").TargetMethodExpression);
-            Assert.Equal("Phase105Validation.Validate",
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase105").TargetMethodExpression);
             Assert.Equal("Phase111FValidation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase111f").TargetMethodExpression);
             Assert.Equal("Phase113Validation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase113").TargetMethodExpression);
             Assert.Equal("Phase114Validation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase114").TargetMethodExpression);
-            Assert.Equal("Phase115HValidation.Validate",
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase115h").TargetMethodExpression);
             Assert.Equal("Phase117Validation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase117").TargetMethodExpression);
             Assert.Equal("Phase118Validation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase118").TargetMethodExpression);
-
-            var idx100 = B1aCiIndexOfTarget(entries, "Phase100Validation.Validate");
-            var idx105 = B1aCiIndexOfTarget(entries, "Phase105Validation.Validate");
-            Assert.True(idx100 >= 0 && idx105 > idx100,
-                "Phase105Validation must execute after Phase100Validation in PhaseValidationRegistry.");
         }
 
         /// <summary>

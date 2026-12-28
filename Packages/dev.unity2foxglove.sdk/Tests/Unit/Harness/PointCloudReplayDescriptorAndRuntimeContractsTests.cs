@@ -137,10 +137,6 @@ print('OK')
             Assert.True(exitCode == 0 && stdout.Trim().EndsWith("OK", StringComparison.Ordinal),
                 $"MCAP inspect Python AST probe failed (exit={exitCode}): stdout={stdout} stderr={stderr}");
 
-            var naming = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationNamingGuardsValidation.cs");
-            Assert.Contains(naming.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "PhaseValidationSourceHelpers.ReadRequiredRepoText");
-
             var repoReaders = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
             FindMethod(repoReaders, "FindRequiredRepoRoot");
 

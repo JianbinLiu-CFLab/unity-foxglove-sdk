@@ -37,7 +37,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string R2fuSelectionPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs";
         private const string Phase127SmokePath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs";
         private const string Phase16Path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs";
-        private const string Phase105Path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase105Validation.cs";
         private const string WsSendQueuePath = "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs";
         private const string WsConnectionPath = "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs";
         private const string BinaryEncodingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs";
@@ -228,17 +227,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && call.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax lit
                         && string.Equals(lit.Token.ValueText, "*", StringComparison.Ordinal)
                         && string.Equals(call.ArgumentList.Arguments[2].Expression.ToString(), "SearchOption.AllDirectories", StringComparison.Ordinal));
-
-            var p105Roots = B1dSsParseAcrossProfiles(Phase105Path);
-            var winBeforeMethods = B1dSsFindMethods(p105Roots, "WindowBefore");
-            Assert.NotEmpty(winBeforeMethods);
-            RoslynNegativeContractAssert.AssertNoInvocation(winBeforeMethods, "Join",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && (string.Equals(ma.Expression.ToString(), "string", StringComparison.Ordinal)
-                            || string.Equals(ma.Expression.ToString(), "String", StringComparison.Ordinal)));
-            RoslynNegativeContractAssert.AssertNoInvocation(winBeforeMethods, "Skip",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "lines", StringComparison.Ordinal));
         }
 
         /// <summary>

@@ -88,12 +88,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && c.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
                     && c.Modifiers.Any(m => m.IsKind(SyntaxKind.SealedKeyword)));
 
-            var registry = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationRegistryDescriptiveNamesValidation.cs");
-            Assert.Contains(registry.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.GreaterThanOrEqualExpression)
-                    && SyntaxFactory.AreEquivalent(
-                        b,
-                        SyntaxFactory.ParseExpression("cleanPurposeEntries * 100 >= registryEntries * 80")));
         }
 
         /// <summary>

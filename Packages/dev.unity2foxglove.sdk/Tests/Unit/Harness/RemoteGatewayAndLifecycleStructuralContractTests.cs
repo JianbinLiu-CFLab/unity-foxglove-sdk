@@ -157,7 +157,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(callbacksStmt.Span.End < eventsStmt.SpanStart,
                 "StopGateway must dispose callbacks before clearing _events.");
 
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "RemoteGatewayBoundaryValidation.cs");
         }
 
         [Fact]
@@ -408,7 +407,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(detachCall!.Span.End < earlyReturnIf!.SpanStart,
                 "StopServer must detach runtime forwarders before the not-running early return.");
 
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase164_2Validation.cs");
         }
 
         private static void AssertDllImportEntryPoint(SyntaxNode root, string methodName, string entryPoint)

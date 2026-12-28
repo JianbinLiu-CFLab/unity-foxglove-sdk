@@ -53,7 +53,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138KValidation.cs",
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138LValidation.cs",
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138QValidation.cs",
             })
             {
                 var root = CSharpSyntaxTree.ParseText(ReadRepoText(relativePath)).GetRoot();

@@ -63,18 +63,18 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public async Task MultipleValidationFlagsFailInsteadOfRunningFirstMatch()
         {
-            var result = await RunHarnessAsync(new[] { "--phase16", "--phase163-57" }, timeoutMilliseconds: 20_000);
+            var result = await RunHarnessAsync(new[] { "--phase16", "--phase138i" }, timeoutMilliseconds: 20_000);
 
             Assert.NotEqual(0, result.ExitCode);
             Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("Multiple validation flags"), RegexOptions.CultureInvariant), result.StandardError);
             Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("--phase16"), RegexOptions.CultureInvariant), result.StandardError);
-            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("--phase163-57"), RegexOptions.CultureInvariant), result.StandardError);
+            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("--phase138i"), RegexOptions.CultureInvariant), result.StandardError);
         }
 
         [Fact]
         public async Task RegisteredValidationRejectsUnknownTokenBeforeDelegate()
         {
-            var result = await RunHarnessAsync(new[] { "--phase163-57", "--phase-typo" }, timeoutMilliseconds: 20_000);
+            var result = await RunHarnessAsync(new[] { "--phase138i", "--phase-typo" }, timeoutMilliseconds: 20_000);
 
             Assert.NotEqual(0, result.ExitCode);
             Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("Unexpected validation argument"), RegexOptions.CultureInvariant), result.StandardError);
@@ -84,7 +84,7 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public async Task RegisteredValidationRejectsDuplicateSelector()
         {
-            var result = await RunHarnessAsync(new[] { "--phase163-57", "--phase163-57" }, timeoutMilliseconds: 20_000);
+            var result = await RunHarnessAsync(new[] { "--phase138i", "--phase138i" }, timeoutMilliseconds: 20_000);
 
             Assert.NotEqual(0, result.ExitCode);
             Assert.True(Regex.IsMatch(result.StandardError, "exactly once", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), result.StandardError);
@@ -93,7 +93,7 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public async Task ListValidationsRejectsConflictingArguments()
         {
-            var result = await RunHarnessAsync(new[] { "--list-validations", "--phase163-57" }, timeoutMilliseconds: 20_000);
+            var result = await RunHarnessAsync(new[] { "--list-validations", "--phase138i" }, timeoutMilliseconds: 20_000);
 
             Assert.NotEqual(0, result.ExitCode);
             Assert.True(Regex.IsMatch(result.StandardError, "cannot be combined", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), result.StandardError);
@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public async Task ServeRejectsConflictingValidationSelector()
         {
-            var result = await RunHarnessAsync(new[] { "--serve", "--phase163-57" }, timeoutMilliseconds: 20_000);
+            var result = await RunHarnessAsync(new[] { "--serve", "--phase138i" }, timeoutMilliseconds: 20_000);
 
             Assert.NotEqual(0, result.ExitCode);
             Assert.True(Regex.IsMatch(result.StandardError, "cannot be combined", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), result.StandardError);

@@ -58,7 +58,6 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static readonly string[] Module7ValidatorFiles =
         {
-            "Phase138QValidation.cs",
             "Phase138SValidation.cs",
             "Phase140_14Validation.cs",
             "Phase140_15Validation.cs",
@@ -78,7 +77,7 @@ namespace Unity.FoxgloveSDK.Tests
             "M7-05|IMU cumulative drop counter|ResizePreservesLifetimeDroppedCount|",
             "M7-06|LiDAR Complete() stall|PendingScanCompletionRequiresACompletedScheduledBatch|",
             "M7-07|Draco MsgPack fail-closed|DracoMsgPackFailureNeverPublishesProtobufFallback|",
-            "M7-08|JPEG queue resize race|CameraPipelineResizeMigratesNewestRequestsUnderOneQueueGate|138Q-5D4",
+            "M7-08|JPEG queue resize race|CameraPipelineResizeMigratesNewestRequestsUnderOneQueueGate;QueueAndConfigureWaitForQueueGateRelease|",
             "M7-09|JPEG admission semantics|JpegQueueAdmitsNewestFrameAndReportsReplacedFrame|",
             "M7-10|Source-shape-heavy verification||140-15P-4",
             "M7-11|Two full-frame video copies|OpenH264RgbFrameSourceQueuesRgbBytesForWorkerConversion;PublishPipelineHandsEachFrameToEncoderWithExactlyOneCopy|",

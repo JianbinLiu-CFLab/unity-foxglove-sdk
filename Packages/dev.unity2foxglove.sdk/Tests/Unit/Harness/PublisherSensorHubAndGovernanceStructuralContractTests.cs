@@ -419,7 +419,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(tryPublish.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "TryPublish");
 
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase164_21Validation.cs");
         }
 
         [Fact]
@@ -455,7 +454,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var include in new[]
             {
-                "Phase126Validation.cs",
                 "PhaseValidationRegistry.cs",
                 "ValidationEvidence.cs",
                 "Phase138BValidation.cs"

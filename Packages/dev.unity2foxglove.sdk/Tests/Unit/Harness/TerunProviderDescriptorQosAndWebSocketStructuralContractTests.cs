@@ -260,7 +260,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && b.Left.ToString() == "Stopwatch.GetTimestamp()"
                     && b.Right.ToString() == "StopwatchTicksPerMillisecond");
 
-            AssertRuntimeProjectIncludes("Phase164_5Validation.cs");
         }
 
         /// <summary>
@@ -318,7 +317,6 @@ print('OK')
                 probeExit == 0 && probeOut.Trim().EndsWith("OK", StringComparison.Ordinal),
                 $"Core smoke loader AST probe failed (exit={probeExit}): stdout={probeOut} stderr={probeErr}");
 
-            AssertRuntimeProjectIncludes("Phase164_41Validation.cs");
         }
 
         private static void AssertRuntimeProjectIncludes(string fileName)

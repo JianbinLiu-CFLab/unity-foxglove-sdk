@@ -214,11 +214,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "options");
             Assert.True(optionsIf.SpanStart < authCall.SpanStart);
 
-            var p139 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139Validation.cs");
-            Assert.True(HasCall(p139, "process.WaitForExit"));
-            Assert.True(HasCall(p139, "WaitForOutputTasks", "outputTask", "errorTask", "2_000"));
-            Assert.True(HasCall(p139, "WaitForOutputTasks", "outputTask", "errorTask", "1_000"));
-
             var helper = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TempMcapHelper.cs");
             var cleanup = helper.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "Cleanup"
@@ -406,7 +401,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && f.Incrementors[0].IsKind(SyntaxKind.PostIncrementExpression)
                     && f.Incrementors[0].ToString() == "i++");
 
-            AssertRuntimeProjectIncludes("Phase164_57Validation.cs");
         }
 
         private static void AssertPinnedCdrScriptHash()
