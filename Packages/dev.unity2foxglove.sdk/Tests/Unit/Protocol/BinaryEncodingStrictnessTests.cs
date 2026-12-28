@@ -84,6 +84,52 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
+        public void CachedRos1ServiceEncodingPreservesWireBytes()
+        {
+            var response = BinaryEncoding.EncodeServerServiceCallResponse(1, 2, "ros1", new byte[] { 3 });
+
+            Assert.Equal(4u, BinaryEncoding.ReadU32LE(response, 9));
+            Assert.Equal(Encoding.UTF8.GetBytes("ros1"), response.AsSpan(13, 4).ToArray());
+            Assert.Equal(3, response[17]);
+        }
+
+        [Fact]
+        public void DataTimestampNormalizesOverflowRegardlessOfFieldOrInitializerOrder()
+        {
+            var normal = Newtonsoft.Json.JsonConvert.DeserializeObject<DataTimestamp>("{\"sec\":5,\"nsec\":1500000000}");
+            var reversed = Newtonsoft.Json.JsonConvert.DeserializeObject<DataTimestamp>("{\"nsec\":1500000000,\"sec\":5}");
+            var initialized = new DataTimestamp { Nsec = 1_500_000_000U, Sec = 5UL };
+
+            Assert.Equal((6UL, 500_000_000U), (normal.Sec, normal.Nsec));
+            Assert.Equal((6UL, 500_000_000U), (reversed.Sec, reversed.Nsec));
+            Assert.Equal((6UL, 500_000_000U), (initialized.Sec, initialized.Nsec));
+        }
+
+        [Fact]
+        public void PlaybackEncodingAndAssetResponseEnforceProtocolBoundsAndVisibility()
+        {
+            var oversizedRequest = new byte[19];
+            oversizedRequest[0] = ClientOpcode.PlaybackControlRequest;
+            BinaryEncoding.WriteF32LE(oversizedRequest, 2, 1f);
+            BinaryEncoding.WriteU32LE(oversizedRequest, 15, uint.MaxValue);
+            Assert.False(BinaryEncoding.TryDecodePlaybackControlRequest(oversizedRequest, out _, out _, out _, out _, out var requestId));
+            Assert.Null(requestId);
+
+            var atCap = new string('a', BinaryEncoding.MaxPlaybackRequestIdBytes);
+            var encoded = BinaryEncoding.EncodePlaybackState(0, 123UL, 1f, false, atCap);
+            Assert.Equal((uint)BinaryEncoding.MaxPlaybackRequestIdBytes, BinaryEncoding.ReadU32LE(encoded, 15));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                BinaryEncoding.EncodePlaybackState(0, 123UL, 1f, false, new string('b', BinaryEncoding.MaxPlaybackRequestIdBytes + 1)));
+
+            var asset = BinaryEncoding.EncodeFetchAssetResponseSuccess(42U, new byte[] { 1, 2, 3 });
+            Assert.Equal(0U, BinaryEncoding.ReadU32LE(asset, 6));
+
+            var decoder = typeof(BinaryEncoding).GetMethod(nameof(BinaryEncoding.TryDecodeServerMessageData), BindingFlags.Public | BindingFlags.Static);
+            var browsable = Assert.Single(decoder.GetCustomAttributes(typeof(System.ComponentModel.EditorBrowsableAttribute), inherit: false));
+            Assert.Equal(System.ComponentModel.EditorBrowsableState.Never, ((System.ComponentModel.EditorBrowsableAttribute)browsable).State);
+        }
+
+        [Fact]
         public void DataTimestampNanosecondOverflowLeavesThePreviousStateIntact()
         {
             var timestamp = new DataTimestamp { Sec = ulong.MaxValue, Nsec = 0 };

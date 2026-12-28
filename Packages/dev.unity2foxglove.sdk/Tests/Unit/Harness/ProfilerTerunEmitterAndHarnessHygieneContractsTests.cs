@@ -333,20 +333,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && lit.IsKind(SyntaxKind.StringLiteralExpression)
                     && string.Equals(lit.Token.ValueText, "FoxgloveCameraPublisher*.cs", StringComparison.Ordinal)));
 
-            var phase77Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Phase77Validation.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                phase77Roots,
-                "Exists",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && R5PfeIsTypeReceiverNamed(ma.Expression, "Directory")
-                       && inv.ArgumentList.Arguments.Any(a =>
-                           a.Expression is InvocationExpressionSyntax inner
-                           && inner.ArgumentList.Arguments.Any(ia =>
-                               ia.Expression is LiteralExpressionSyntax lit
-                               && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                               && string.Equals(lit.Token.ValueText, ".git", StringComparison.Ordinal))));
-
             foreach (var pPath in new[]
             {
                 CoreRoot + "/Tests/Runtime/Phase83Validation.cs",
@@ -386,15 +372,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                            a.Expression is LiteralExpressionSyntax lit
                            && lit.IsKind(SyntaxKind.StringLiteralExpression)
                            && string.Equals(lit.Token.ValueText, "..", StringComparison.Ordinal)));
-
-            var p116Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Phase116Validation.cs");
-            R5PfeAssertNoHardcodedTestAssemblyTypeGetType(p116Roots);
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                p116Roots,
-                "GetReferencedAssemblies",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "dto.Assembly", StringComparison.Ordinal));
 
             var p127Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");

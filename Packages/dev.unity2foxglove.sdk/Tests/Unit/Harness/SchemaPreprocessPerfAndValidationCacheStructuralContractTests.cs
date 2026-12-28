@@ -181,8 +181,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.NotNull(defaults[key]);
             }
-
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase118Validation.cs");
         }
 
         private static void AssertXmlCompileInclude(string relativePath, string expectedInclude)

@@ -35,7 +35,13 @@ The Windows `v1.1.0` runtime packages include a reproducible, hash-verified mana
 
 - **Creation-time checks:** `ROS2Node` rejects a native node that is already disposed when `Ros2cs.CreateNode` returns, and `ROS2UnityCore.CreateNode` and `ROS2UnityComponent.CreateNode` recheck the native node under their registration lock as the last step before publishing it to the executor. When either check observes disposal, `CreateNode` throws `ObjectDisposedException`, releases the unshared facade, and keeps the node name available.
 - **Shutdown after the final check / registration:** `ros2cs` offers no atomic way to hold a node alive across shutdown, so a concurrent `Ros2cs.Shutdown` after the final check or after registration can still dispose the native node. That case is handled as a normal context shutdown of a registered node rather than a creation failure: subsequent facade entity calls fail, and removing the node through its owner (`TryRemoveNode` / `RemoveNode`) releases the facade.
-- **Provenance and retirement:** Original `v1.1.0` ZIP release metadata and native binaries remain unchanged; backport provenance is recorded under `sourceBackports` in each runtime package's `RuntimeSupport/runtime-manifest.json` and mirrored in `Compliance/ros2-for-unity-adoption-manifest.json`. See `Scripts/ros2forunity/upstream_backports/README.md` for retirement steps once a future official R2FU ZIP includes PR #59.
+- **Provenance and retirement:** Original `v1.1.0` ZIP release metadata and native binaries remain unchanged; backport provenance is recorded under `sourceBackports` in each runtime package's `RuntimeSupport/runtime-manifest.json` and mirrored in `Compliance/ros2-for-unity-adoption-manifest.json`. See `Scripts/ros2forunity/upstream_backports/README.md` for retirement steps once a future official R2FU ZIP includes the backported PRs.
+
+### Removing entities while a callback blocks the executor
+
+Removing a publisher, subscription, service, or client from a `ROS2Node` waits up to 250 ms for the running executor spin to finish. If a callback blocks that spin for longer, the removal returns `false` and can be retried.
+
+The same packages backport `Brotarbeiter/ros2-for-unity` PR #61 (merge commit `6b2ec5f8c7a857df34a4383050307996802da33a`) on top of PR #59. All removals during one blocked spin share that 250 ms wait, so a retry in every frame no longer stalls every frame.
 
 ## Publish result contract
 

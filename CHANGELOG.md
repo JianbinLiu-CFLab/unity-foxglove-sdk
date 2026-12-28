@@ -54,6 +54,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The ROS 2 For Unity adapter now disposes each ROS 2 message after publishing
   point clouds, camera images, `CameraInfo`, camera TF anchors, and IMU frames,
   fixing a native memory leak during sustained publishing.
+- The Humble, Jazzy, and Lyrical runtime packages no longer stall every frame while a
+  ROS 2 callback blocks the executor and a publisher, such as `/clock`, is removed. The
+  removal is retried every frame, and each retry waited up to 250 ms. All retries during
+  one blocked executor spin now share that wait.
 - `[Terun]` and `[TerunService]` now work in your own asmdefs, in the Editor and in
   Player builds. The asmdef only needs a reference to `Unity.FoxgloveSDK`, and to
   `Unity2Foxglove.Ros2Bridge` or `Unity2Foxglove.Ros2ForUnity` if you use them.
