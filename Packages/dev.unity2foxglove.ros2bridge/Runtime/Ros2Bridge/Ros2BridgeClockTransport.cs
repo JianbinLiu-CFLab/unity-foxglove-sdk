@@ -17,36 +17,39 @@ namespace Unity2Foxglove.Ros2Bridge
         IRos2BridgeSessionTransport,
         IRos2BridgeV2OnlyTransport
     {
+        /// <summary>
+        /// A sidecar without clock sessions never answers <c>hello</c>, but a newer one can also close a connection
+        /// without an answer. Only several of them in a row mean an old sidecar.
+        /// </summary>
+        private const int MaximumUnansweredHellos = 3;
+
         private readonly Ros2BridgeTcpClient _client = new Ros2BridgeTcpClient();
-        private volatile bool _isRefused;
+        private int _unansweredHellos;
         private volatile bool _isBusy;
         private volatile bool _hasAnswer;
         private volatile bool _isClosed;
-        private volatile bool _hasClockSession;
+        private long _mainSession;
 
-        /// <summary>When the main connection was established, in Unix time.</summary>
-        private long _currentMainSession;
+        /// <summary>True if the last <c>hello</c> had no answer. The reason is not known yet.</summary>
+        internal bool IsUnanswered => Volatile.Read(ref _unansweredHellos) != 0;
 
-        /// <summary>When the sidecar was last known to support clock sessions, in Unix time.</summary>
-        private long _lastSupportUnixMs;
-
-        /// <summary>True after the sidecar closed a connection instead of answering its <c>hello</c>.</summary>
-        internal bool IsRefused => _isRefused;
+        /// <summary>True if so many <c>hello</c> in a row had no answer that the sidecar must be an old one.</summary>
+        internal bool IsRefused => Volatile.Read(ref _unansweredHellos) >= MaximumUnansweredHellos;
 
         /// <summary>True while the sidecar explicitly answered <c>hello</c> with <c>busy</c>.</summary>
         internal bool IsBusy => _isBusy;
 
         public bool IsConnected => _client.IsConnected;
 
-        /// <summary>Associates handshake observations with the active main connection session.</summary>
+        /// <summary>Forgets earlier answers if the main connection may have reached another sidecar.</summary>
         internal void SetMainSession(long mainSession)
         {
-            var previous = Interlocked.Exchange(ref _currentMainSession, mainSession);
-            if (previous != 0 && previous != mainSession)
-            {
-                _isBusy = false;
-                _isRefused = false;
-            }
+            if (_mainSession == mainSession)
+                return;
+
+            _mainSession = mainSession;
+            _isBusy = false;
+            Volatile.Write(ref _unansweredHellos, 0);
         }
 
         public void Connect(string host, int port, int timeoutMs)
@@ -61,14 +64,12 @@ namespace Unity2Foxglove.Ros2Bridge
         public void Disconnect()
         {
             _isClosed = true;
-            EndClockSession();
             _client.Disconnect();
         }
 
         public void Dispose()
         {
             _isClosed = true;
-            EndClockSession();
             _client.Dispose();
         }
 
@@ -99,24 +100,15 @@ namespace Unity2Foxglove.Ros2Bridge
                 if (!_hasAnswer)
                 {
                     ObserveHelloAnswer(frame, limits);
+                    Volatile.Write(ref _unansweredHellos, 0);
                     _hasAnswer = true;
                 }
                 return frame;
             }
             catch (Exception exception) when (!_hasAnswer)
             {
-                // A clock session that outlived the start of the main connection belongs to the same sidecar.
-                var currentSession = Interlocked.Read(ref _currentMainSession);
-                var supportedInCurrentSession =
-                    currentSession != 0
-                    && Interlocked.Read(ref _lastSupportUnixMs) >= currentSession;
-                if (!_isClosed
-                    && !(exception is U2R2ProtocolException)
-                    && !_isBusy
-                    && !supportedInCurrentSession)
-                {
-                    _isRefused = true;
-                }
+                if (!_isClosed && !(exception is U2R2ProtocolException))
+                    Interlocked.Increment(ref _unansweredHellos);
                 throw;
             }
         }
@@ -131,8 +123,6 @@ namespace Unity2Foxglove.Ros2Bridge
                     || string.Equals(message.ErrorCode, "busy", StringComparison.Ordinal))
                 {
                     _isBusy = true;
-                    _isRefused = false;
-                    RecordSupport();
                     return;
                 }
 
@@ -141,8 +131,6 @@ namespace Unity2Foxglove.Ros2Bridge
                     && HasClockCapability(message))
                 {
                     _isBusy = false;
-                    _isRefused = false;
-                    _hasClockSession = true;
                 }
             }
             catch (Exception)
@@ -150,18 +138,6 @@ namespace Unity2Foxglove.Ros2Bridge
                 // Malformed frames are rejected by the v2 session reader without clearing a known busy lease.
             }
         }
-
-        private void EndClockSession()
-        {
-            if (!_hasClockSession)
-                return;
-
-            _hasClockSession = false;
-            RecordSupport();
-        }
-
-        private void RecordSupport()
-            => Interlocked.Exchange(ref _lastSupportUnixMs, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
 
         private static bool HasClockCapability(U2R2Message message)
         {

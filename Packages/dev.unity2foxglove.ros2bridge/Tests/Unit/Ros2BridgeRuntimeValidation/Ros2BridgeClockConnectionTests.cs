@@ -70,7 +70,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             _sidecar.KnowsClock = false;
             StartMain();
             PublishClockUntil(() => _sidecar.Received("/clock").Length >= 3);
-            Assert.Equal(1, _sidecar.RefusedHellos);
+            Assert.Equal(3, _sidecar.RefusedHellos);
 
             ReplaceSidecar(knowsClock: true);
             PublishClockUntil(() => HasClockOn(Own));
