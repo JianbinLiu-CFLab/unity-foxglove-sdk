@@ -648,7 +648,7 @@ def _plan_check(base_sha: str) -> audit_lib.Check:
 
 def _pr_titles() -> dict[str, str]:
     """Load merged pull-request titles once from GitHub."""
-    result = _run(["gh", "pr", "list", "--repo", "Brotarbeiter/unity-foxglove-sdk", "--state", "merged", "--limit", "1000", "--json", "number,title,mergedAt"], "197-gh-pr-list", 180.0)
+    result = _run(["gh", "pr", "list", "--repo", "Brotarbeiter/csharp-terun-sdk", "--state", "merged", "--limit", "1000", "--json", "number,title,mergedAt"], "197-gh-pr-list", 180.0)
     if result["exit_code"] != 0:
         raise RuntimeError(str(result["output"]))
     payload = json.loads(str(result["output"]))

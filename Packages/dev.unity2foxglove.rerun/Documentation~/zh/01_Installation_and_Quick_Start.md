@@ -10,10 +10,10 @@
 2. 点击 `+` > `Install package from git URL...`，输入：
 
    ```text
-   https://github.com/Brotarbeiter/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.rerun
+   https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/dev.unity2foxglove.rerun
    ```
 
-   要固定在某个已发布的版本，在末尾加上它的 tag，例如 `#rerun-v0.5.0`。[发布页](https://github.com/Brotarbeiter/unity-foxglove-sdk/releases)列出已有的 tag，本包的 tag 以 `rerun-v` 开头。
+   要固定在某个已发布的版本，在末尾加上它的 tag，例如 `#rerun-v0.5.0`。[发布页](https://github.com/Brotarbeiter/csharp-terun-sdk/releases)列出已有的 tag，本包的 tag 以 `rerun-v` 开头。
 
    如果本机有仓库的副本，也可以用 `Install package from disk...` 选择 `Packages/dev.unity2foxglove.rerun/package.json`。
 
