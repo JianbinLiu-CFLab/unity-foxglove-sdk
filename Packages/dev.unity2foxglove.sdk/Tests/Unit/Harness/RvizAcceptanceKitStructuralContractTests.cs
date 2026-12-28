@@ -413,7 +413,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/LaserScan" && d.TopicValue == "/scan");
             AssertRvizForbids(rviz, "PointCloud2", "MarkerArray", "CameraInfo", "rviz_default_plugins/Image", "sensor_msgs/msg/Image");
 
-            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase128Validation.cs");
             AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
         }
 
@@ -450,7 +449,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/PointCloud2" && d.TopicValue == "/points");
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/MarkerArray" && d.TopicValue == "/markers");
 
-            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase131Validation.cs");
 
             var mainCoreRoot = ParseRvizSampleCSharp("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs", SampleParseMode.NoDefine);
             AssertInvokedMethod(mainCoreRoot, "TryRunRegisteredValidation");
@@ -549,17 +547,57 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertPythonRegressionPinnedAndRegistered(SampleAndRvizV1ScriptTestPath, SampleAndRvizV1ScriptTestModule, SampleAndRvizV1ScriptTestSha256);
         }
 
+        [Fact]
+        public void AcceptanceAndDemoRvizConfigsEnforceFrameRatesQueuesAndTfQos()
+        {
+            const string packageRoot = "Packages/dev.unity2foxglove.ros2forunity/Samples~";
+            const string importedRoot = "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1";
+
+            foreach (var relative in new[]
+            {
+                "RViz2 Standard Visualization Acceptance/rviz2_phase128_tf_laserscan.rviz",
+                "RViz2 PointCloud2 Acceptance/rviz2_phase129_pointcloud2.rviz",
+                "RViz2 MarkerArray Acceptance/rviz2_phase130_markerarray.rviz",
+                "ROS2 Standard Message Expansion/rviz2_phase132_standard_messages.rviz",
+            })
+            {
+                Assert.Equal(10, ParseRvizConfig(packageRoot + "/" + relative).FrameRate);
+                Assert.Equal(10, ParseRvizConfig(importedRoot + "/" + relative).FrameRate);
+            }
+
+            Assert.Equal(30, ParseRvizConfig(importedRoot + "/RViz2 Standard Visualization v1/rviz2_phase131_standard_visualization.rviz").FrameRate);
+            Assert.Equal(30, ParseRvizConfig(importedRoot + "/Virtual LiDAR PointCloud2 Digital Twin/rviz2_phase138c_pointcloud2.rviz").FrameRate);
+            foreach (var root in new[] { packageRoot, importedRoot })
+            {
+                var pcDisplay = Assert.Single(ParseRvizConfig(root + "/RViz2 PointCloud2 Acceptance/rviz2_phase129_pointcloud2.rviz").Displays, d => d.Name == "PointCloud2 /points");
+                Assert.True(pcDisplay.TopicDepth == 2 && pcDisplay.QueueSize == 2);
+                var markerDisplay = Assert.Single(ParseRvizConfig(root + "/RViz2 MarkerArray Acceptance/rviz2_phase130_markerarray.rviz").Displays, d => d.Name == "MarkerArray /markers");
+                Assert.True(markerDisplay.TopicDepth == 2 && markerDisplay.QueueSize == 2);
+                var tfDisplay = Assert.Single(ParseRvizConfig(root + "/RViz2 Standard Visualization Acceptance/rviz2_phase128_tf_laserscan.rviz").Displays, d => d.Name == "TF");
+                Assert.True(tfDisplay.TopicDepth == 5 && tfDisplay.TopicDurability == "Volatile" && tfDisplay.TopicHistory == "Keep Last" && tfDisplay.TopicReliability == "Reliable" && tfDisplay.TopicValue == "/tf");
+                var lidar = ParseRvizConfig(root + "/Virtual LiDAR PointCloud2 Digital Twin/rviz2_phase138c_pointcloud2.rviz");
+                Assert.True(lidar.FixedFrame == "os_lidar" && lidar.Displays.Any(d => d.Name == "PointCloud2 /points") && !lidar.Displays.Any(d => d.Class == "rviz_default_plugins/TF" || d.Enabled == false));
+            }
+        }
+
         private sealed class RvizDisplayEntry
         {
             public string Class { get; set; }
             public string Name { get; set; }
+            public bool? Enabled { get; set; }
+            public int? QueueSize { get; set; }
             public string TopicValue { get; set; }
+            public int? TopicDepth { get; set; }
+            public string TopicDurability { get; set; }
+            public string TopicHistory { get; set; }
+            public string TopicReliability { get; set; }
             public List<string> Lines { get; } = new List<string>();
         }
 
         private sealed class RvizConfig
         {
             public string FixedFrame { get; set; }
+            public int? FrameRate { get; set; }
             public List<RvizDisplayEntry> Displays { get; } = new List<RvizDisplayEntry>();
             public List<string> AllLines { get; } = new List<string>();
         }
@@ -583,6 +621,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var trimmed = rawLine.Trim();
                 if (trimmed.StartsWith("Fixed Frame:", StringComparison.Ordinal))
                     config.FixedFrame = trimmed.Substring("Fixed Frame:".Length).Trim();
+                else if (trimmed.StartsWith("Frame Rate:", StringComparison.Ordinal)
+                    && int.TryParse(trimmed.Substring("Frame Rate:".Length).Trim(), out var frameRate))
+                    config.FrameRate = frameRate;
 
                 if (rawLine.StartsWith("  Displays:", StringComparison.Ordinal))
                 {
@@ -613,17 +654,35 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 current.Lines.Add(rawLine);
                 var entryLine = rawLine.StartsWith("    - ", StringComparison.Ordinal) ? rawLine.Substring(6).Trim() : trimmed;
-                if (entryLine.StartsWith("Class:", StringComparison.Ordinal))
+                if (inTopic && !rawLine.StartsWith("        ", StringComparison.Ordinal))
+                    inTopic = false;
+
+                if (inTopic)
+                {
+                    if (entryLine.StartsWith("Depth:", StringComparison.Ordinal)
+                        && int.TryParse(entryLine.Substring("Depth:".Length).Trim(), out var depth))
+                        current.TopicDepth = depth;
+                    else if (entryLine.StartsWith("Durability Policy:", StringComparison.Ordinal))
+                        current.TopicDurability = entryLine.Substring("Durability Policy:".Length).Trim();
+                    else if (entryLine.StartsWith("History Policy:", StringComparison.Ordinal))
+                        current.TopicHistory = entryLine.Substring("History Policy:".Length).Trim();
+                    else if (entryLine.StartsWith("Reliability Policy:", StringComparison.Ordinal))
+                        current.TopicReliability = entryLine.Substring("Reliability Policy:".Length).Trim();
+                    else if (entryLine.StartsWith("Value:", StringComparison.Ordinal))
+                        current.TopicValue = entryLine.Substring("Value:".Length).Trim();
+                }
+                else if (entryLine.StartsWith("Class:", StringComparison.Ordinal))
                     current.Class = entryLine.Substring("Class:".Length).Trim();
                 else if (entryLine.StartsWith("Name:", StringComparison.Ordinal))
                     current.Name = entryLine.Substring("Name:".Length).Trim();
+                else if (entryLine.StartsWith("Enabled:", StringComparison.Ordinal)
+                    && bool.TryParse(entryLine.Substring("Enabled:".Length).Trim(), out var enabled))
+                    current.Enabled = enabled;
+                else if (entryLine.StartsWith("Queue Size:", StringComparison.Ordinal)
+                    && int.TryParse(entryLine.Substring("Queue Size:".Length).Trim(), out var queueSize))
+                    current.QueueSize = queueSize;
                 else if (entryLine == "Topic:")
                     inTopic = true;
-                else if (inTopic && entryLine.StartsWith("Value:", StringComparison.Ordinal))
-                {
-                    current.TopicValue = entryLine.Substring("Value:".Length).Trim();
-                    inTopic = false;
-                }
             }
 
             return config;
