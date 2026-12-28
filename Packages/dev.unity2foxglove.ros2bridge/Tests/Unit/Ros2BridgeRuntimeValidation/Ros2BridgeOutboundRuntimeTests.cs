@@ -145,14 +145,14 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
             var status = Ros2BridgeTransportStatusMapper.Create(
                 generation: 187,
-                FoxRunTransportCapabilities.Publish,
+                TerunTransportCapabilities.Publish,
                 runtime.LifecycleState,
                 runtime.GetStatsSnapshot(),
                 runtime.HasInboundPipeline,
                 runtime.GetPublisherObservationSnapshot(),
                 Ros2BridgeSubscriptionObservationSnapshot.Empty);
             Assert.Equal(
-                FoxRunTransportObservedState.Failed,
+                TerunTransportObservedState.Failed,
                 status.Publish.State);
             Assert.Contains(
                 status.Diagnostics,

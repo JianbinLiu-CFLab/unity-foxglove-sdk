@@ -171,7 +171,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
     {
         public const string BaseCompileSymbol = "UNITY2FOXGLOVE_ROS2_FOR_UNITY";
         public const string CustomTypesupportCompileSymbol =
-            "UNITY2FOXGLOVE_FOXRUN_CUSTOM_ROS2_INTERFACES";
+            "TERUN_CUSTOM_ROS2_INTERFACES";
         public const string RuntimePackagePrefix = "dev.unity2foxglove.ros2forunity.runtime.";
         public const string CustomTypesupportPackagePrefix =
             Ros2ForUnityCustomTypesupportSelectionTransaction.CustomTypesupportPackagePrefix;
@@ -326,7 +326,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating)
             {
                 throw new InvalidOperationException(
-                    "Cannot switch FoxRun custom ROS2 typesupport while Play Mode, compilation, or package refresh is active.");
+                    "Cannot switch Terun custom ROS2 typesupport while Play Mode, compilation, or package refresh is active.");
             }
 
             var status = GetStatus(projectDirectory);
@@ -349,7 +349,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                     resolve: () => Client.Resolve());
                 if (result.Code == Ros2ForUnityCustomTypesupportSelectionCode.ResolvePending)
                     return;
-                ThrowIfCustomTypesupportTransactionFailed(result, "selecting FoxRun custom ROS2 typesupport");
+                ThrowIfCustomTypesupportTransactionFailed(result, "selecting Terun custom ROS2 typesupport");
                 CompleteInteractiveSelection(projectDirectory, Ros2ForUnityInteractiveSelectionKind.CustomTypesupport);
                 Ros2ForUnityInteractiveSelectionCoordinator.Complete();
             }

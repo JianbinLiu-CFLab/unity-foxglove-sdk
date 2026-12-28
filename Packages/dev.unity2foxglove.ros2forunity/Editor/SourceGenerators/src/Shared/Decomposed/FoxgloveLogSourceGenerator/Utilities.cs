@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/SourceGenerators
-// Purpose: Provider-neutral FoxRun and FoxService source generation.
+// Purpose: Provider-neutral Terun and TerunService source generation.
 
 using System;
 using System.Collections.Generic;
@@ -187,7 +187,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 return false;
             }
 
-            return FoxRunRoslynRos2MessageShapeBuilder
+            return TerunRoslynRos2MessageShapeBuilder
                 .Build(elementType, compilation)
                 .ImplementsRos2Message;
         }

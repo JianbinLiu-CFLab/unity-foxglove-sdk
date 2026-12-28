@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness
-// Purpose: Zero-row structured contracts for Plan 233-R3 (Camera health, FoxRun wire policy/MessagePack/Subscribe panel, schema sidecar, replay adapter, lowering, and MCAP decode boundaries).
+// Purpose: Zero-row structured contracts for Plan 233-R3 (Camera health, Terun wire policy/MessagePack/Subscribe panel, schema sidecar, replay adapter, lowering, and MCAP decode boundaries).
 
 using System;
 using System.Collections.Generic;
@@ -21,8 +21,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// <summary>
     /// Enforces multi-profile Roslyn AST, JSON, and TypeScript lexer contracts replacing
     /// source-text assertions in CameraHealthCaptureAdmissionValidation,
-    /// FoxRunManagerWirePolicyValidation, FoxRunMessagePack*Validation,
-    /// FoxRunSubscribeDataValidation, MessagePackRawChannelEncodingValidation,
+    /// TerunManagerWirePolicyValidation, TerunMessagePack*Validation,
+    /// TerunSubscribeDataValidation, MessagePackRawChannelEncodingValidation,
     /// Phase115C/D/FValidation, Phase122Validation, and Phase125Validation (Wave 233-R3).
     /// </summary>
     [Trait("Domain", "Harness")]
@@ -33,11 +33,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string BridgeRoot = "Packages/dev.unity2foxglove.ros2bridge";
 
         /// <summary>
-        /// Verifies Camera health policy decoupling, FoxRun Manager wire policy/migration boundaries,
+        /// Verifies Camera health policy decoupling, Terun Manager wire policy/migration boundaries,
         /// MessagePack raw/bounded contracts, and Subscribe Data / Publish panel guards.
         /// </summary>
         [Fact]
-        public void CameraHealthFoxRunWirePolicyAndSubscribePanelContractsHold()
+        public void CameraHealthTerunWirePolicyAndSubscribePanelContractsHold()
         {
             var healthRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/Utilities/CameraPipelineHealthPolicy.cs");
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "message", StringComparison.Ordinal));
 
             var subPolicyRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Components/FoxRun/FoxRunSubscriptionSessionPolicy.cs");
+                CoreRoot + "/Runtime/Components/Terun/TerunSubscriptionSessionPolicy.cs");
             foreach (var root in subPolicyRoots)
             {
                 Assert.DoesNotContain(
@@ -71,7 +71,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var subSessionRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionSession.cs");
+                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionSession.cs");
             R3CwmAssertNoDirectSubscriptionSessionEventInvocation(subSessionRoots);
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(subSessionRoots, "SerializeField");
             R3CwmAssertNoTokenOrLiteral(subSessionRoots, "SerializeField", StringComparison.Ordinal);
@@ -82,8 +82,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "StopServer"))
                 .ToArray();
             Assert.NotEmpty(stopServerMethods);
-            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(stopServerMethods, "EndFoxRunPublishSession");
-            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(stopServerMethods, "EndFoxRunSubscriptionSession");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(stopServerMethods, "EndTerunPublishSession");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(stopServerMethods, "EndTerunSubscriptionSession");
 
             var inboundRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
@@ -91,18 +91,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.DoesNotContain(
                     root.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
-                    p => string.Equals(p.Identifier.ValueText, "DefaultFoxRunEncoding", StringComparison.Ordinal)
-                         || string.Equals(p.Identifier.ValueText, "ActiveFoxRunDefaultWireEncoding", StringComparison.Ordinal));
+                    p => string.Equals(p.Identifier.ValueText, "DefaultTerunEncoding", StringComparison.Ordinal)
+                         || string.Equals(p.Identifier.ValueText, "ActiveTerunDefaultWireEncoding", StringComparison.Ordinal));
                 Assert.DoesNotContain(
                     root.DescendantNodes().OfType<MethodDeclarationSyntax>(),
-                    m => string.Equals(m.Identifier.ValueText, "ResolveFoxRunEncoding", StringComparison.Ordinal)
+                    m => string.Equals(m.Identifier.ValueText, "ResolveTerunEncoding", StringComparison.Ordinal)
                          && m.ParameterList.Parameters.Count == 1);
-                R3CwmAssertNoHeaderAttribute(root, "FoxRun Subscription Control");
+                R3CwmAssertNoHeaderAttribute(root, "Terun Subscription Control");
             }
             R3CwmAssertNoTokenOrLiteral(inboundRoots, "Ros2", StringComparison.Ordinal);
 
             var providersRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             R3CwmAssertNoTokenOrLiteral(providersRoots, "Ros2", StringComparison.Ordinal);
 
             var managerMainRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
@@ -115,15 +115,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 onValidateMethods,
                 "Migrate",
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "FoxRunEncodingPolicyMigration", StringComparison.Ordinal));
+                       && string.Equals(ma.Expression.ToString(), "TerunEncodingPolicyMigration", StringComparison.Ordinal));
 
             var migrationRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
-            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(migrationRoots, "BeginFoxRunSubscriptionSession");
+                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(migrationRoots, "BeginTerunSubscriptionSession");
 
             var editorMainRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Editor/Manager/FoxgloveManagerEditor.cs");
-            foreach (var retiredSection in new[] { "Publish Data", "Subscribe Data", "FoxRun" })
+            foreach (var retiredSection in new[] { "Publish Data", "Subscribe Data", "Terun" })
             {
                 RoslynNegativeContractAssert.AssertNoInvocation(
                     editorMainRoots,
@@ -134,44 +134,44 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                            && string.Equals(lit.Token.ValueText, retiredSection, StringComparison.Ordinal));
             }
 
-            var foxRunLabelsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Editor/Shared/FoxRunEncodingEditorLabels.cs");
+            var terunLabelsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
+                CoreRoot + "/Editor/Shared/TerunEncodingEditorLabels.cs");
             RoslynNegativeContractAssert.AssertNoMemberAccess(
-                foxRunLabelsRoots,
+                terunLabelsRoots,
                 "enumValueIndex",
                 node => node is MemberAccessExpressionSyntax ma
                         && string.Equals(ma.Expression.ToString(), "property", StringComparison.Ordinal));
-            R3CwmAssertNoTokenOrLiteral(foxRunLabelsRoots, "ROS2", StringComparison.Ordinal);
+            R3CwmAssertNoTokenOrLiteral(terunLabelsRoots, "ROS2", StringComparison.Ordinal);
 
             var ros2InputRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Editor/Native/FoxRun/Ros2InputDispatchEmitter.cs");
+                R2fuRoot + "/Editor/Native/Terun/Ros2InputDispatchEmitter.cs");
             R3CwmAssertNoTokenOrLiteral(ros2InputRoots, "msgpack", StringComparison.OrdinalIgnoreCase);
 
             var ros2PublishRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Editor/Native/FoxRun/Ros2CustomPublishEmitter.cs");
+                R2fuRoot + "/Editor/Native/Terun/Ros2CustomPublishEmitter.cs");
             R3CwmAssertNoTokenOrLiteral(ros2PublishRoots, "msgpack", StringComparison.OrdinalIgnoreCase);
 
             using (var sdkPkg = StructuredConfigContract.LoadJsonDocument(CoreRoot + "/package.json"))
                 R3CwmAssertJsonTreeContainsNoFragment(sdkPkg.RootElement, "MessagePack-CSharp", StringComparison.OrdinalIgnoreCase);
 
             using (var panelPkg = StructuredConfigContract.LoadJsonDocument(
-                       "Tools/foxglove-extensions/foxrun-publish-panel/package.json"))
+                       "Tools/foxglove-extensions/terun-publish-panel/package.json"))
             {
                 foreach (var forbidden in new[] { "@msgpack", "msgpackr", "notepack" })
                     R3CwmAssertJsonTreeContainsNoFragment(panelPkg.RootElement, forbidden, StringComparison.OrdinalIgnoreCase);
             }
 
             var subCatalogRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
+                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(subCatalogRoots, "_sharedToken");
             R3CwmAssertNoTokenOrLiteral(subCatalogRoots, "_sharedToken", StringComparison.Ordinal);
 
             var servicesEditorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Editor/Manager/FoxgloveManagerEditor.FoxServices.cs");
+                CoreRoot + "/Editor/Manager/FoxgloveManagerEditor.TerunServices.cs");
             R3CwmAssertNoTokenOrLiteral(servicesEditorRoots, "Publish And Subscribe Topics", StringComparison.Ordinal);
 
             R3CwmAssertPublishPanelTypeScriptContracts(
-                "Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
+                "Tools/foxglove-extensions/terun-publish-panel/src/index.ts");
 
             var publishingRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
@@ -216,8 +216,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var writerPath in new[]
             {
-                CoreRoot + "/Editor/Shared/FoxRunManifest/FoxRunManifestJsonWriter.cs",
-                CoreRoot + "/Editor/FoxRun/FoxRunSchemaInfoWriter.cs",
+                CoreRoot + "/Editor/Shared/TerunManifest/TerunManifestJsonWriter.cs",
+                CoreRoot + "/Editor/Terun/TerunSchemaInfoWriter.cs",
                 CoreRoot + "/Editor/Shared/FoxgloveSourceEmitter/TypeExprEmitter.cs",
             })
             {
@@ -232,8 +232,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var overlayRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Components/FoxRun/FoxgloveDebugOverlay.cs");
-            foreach (var forbidden in new[] { "FoxRunManifest", "Mcap", "ROS2" })
+                CoreRoot + "/Runtime/Components/Terun/FoxgloveDebugOverlay.cs");
+            foreach (var forbidden in new[] { "TerunManifest", "Mcap", "ROS2" })
                 R3CwmAssertNoTokenOrLiteral(overlayRoots, forbidden, StringComparison.Ordinal);
             R3CwmAssertNoTokenOrLiteral(overlayRoots, "protobuf", StringComparison.OrdinalIgnoreCase);
 
@@ -289,11 +289,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var genModelRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                CoreRoot + "/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
+                CoreRoot + "/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
             Assert.Contains(genModelRoots, r => r.SyntaxTree.FilePath.EndsWith("GenerationMember.cs", StringComparison.Ordinal));
             Assert.Contains(genModelRoots, r => r.SyntaxTree.FilePath.EndsWith("GenerationModel.cs", StringComparison.Ordinal));
             Assert.Contains(genModelRoots, r => r.SyntaxTree.FilePath.EndsWith("GenerationType.cs", StringComparison.Ordinal));
-            R3CwmAssertFoxRunGenerationModelUsesNormalizedEmissionType(genModelRoots);
+            R3CwmAssertTerunGenerationModelUsesNormalizedEmissionType(genModelRoots);
 
             var emitterRoots = R3CwmParseWithPartials(
                 CoreRoot + "/Editor/Shared/FoxgloveSourceEmitter/FoxgloveSourceEmitter.cs");
@@ -331,16 +331,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase115F122175And176DecomposedEventAndTypeScriptContractsCatchMutations()
         {
             var cleanSubSession = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
-                "class M { public event System.Action<int> FoxRunSubscriptionSessionChanged; void Notify(int p) { var h = FoxRunSubscriptionSessionChanged; if (h != null) { foreach (System.Action<int> d in h.GetInvocationList()) d(p); } } }",
+                "class M { public event System.Action<int> TerunSubscriptionSessionChanged; void Notify(int p) { var h = TerunSubscriptionSessionChanged; if (h != null) { foreach (System.Action<int> d in h.GetInvocationList()) d(p); } } }",
                 "SyntheticCleanSubSession.cs");
             R3CwmAssertNoDirectSubscriptionSessionEventInvocation(cleanSubSession);
 
             foreach (var badEventInvoke in new[]
             {
-                "class M { void F(int p) { FoxRunSubscriptionSessionChanged?.Invoke(p); } }",
-                "class M { void F(int p) { this.FoxRunSubscriptionSessionChanged?.Invoke(p); } }",
-                "class M { void F(int p) { this.FoxRunSubscriptionSessionChanged.Invoke(p); } }",
-                "class M { void F(int p) { this.FoxRunSubscriptionSessionChanged(p); } }",
+                "class M { void F(int p) { TerunSubscriptionSessionChanged?.Invoke(p); } }",
+                "class M { void F(int p) { this.TerunSubscriptionSessionChanged?.Invoke(p); } }",
+                "class M { void F(int p) { this.TerunSubscriptionSessionChanged.Invoke(p); } }",
+                "class M { void F(int p) { this.TerunSubscriptionSessionChanged(p); } }",
             })
             {
                 var roots = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(badEventInvoke, "SyntheticBadSubSession.cs");
@@ -349,15 +349,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var cleanMember = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
-                "class FoxRunGenerationMember { object ToTopicMember() => new TopicMember(EmissionTypeName, Topic); }",
-                "Decomposed/FoxRunGenerationModel/GenerationMember.cs");
-            R3CwmAssertFoxRunGenerationModelUsesNormalizedEmissionType(cleanMember);
+                "class TerunGenerationMember { object ToTopicMember() => new TopicMember(EmissionTypeName, Topic); }",
+                "Decomposed/TerunGenerationModel/GenerationMember.cs");
+            R3CwmAssertTerunGenerationModelUsesNormalizedEmissionType(cleanMember);
 
             var badMember = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
-                "class FoxRunGenerationMember { object ToTopicMember() => new TopicMember(RawTypeName, Topic); }",
-                "Decomposed/FoxRunGenerationModel/GenerationMember.cs");
+                "class TerunGenerationMember { object ToTopicMember() => new TopicMember(RawTypeName, Topic); }",
+                "Decomposed/TerunGenerationModel/GenerationMember.cs");
             Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
-                R3CwmAssertFoxRunGenerationModelUsesNormalizedEmissionType(badMember));
+                R3CwmAssertTerunGenerationModelUsesNormalizedEmissionType(badMember));
 
             var cleanSaveStateWithRegex =
                 "function saveState(): void {\n"
@@ -420,7 +420,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.DoesNotContain(
                     root.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>(),
-                    ca => string.Equals(R3CwmExtractTerminalIdentifier(ca.Expression), "FoxRunSubscriptionSessionChanged", StringComparison.Ordinal)
+                    ca => string.Equals(R3CwmExtractTerminalIdentifier(ca.Expression), "TerunSubscriptionSessionChanged", StringComparison.Ordinal)
                           && ca.WhenNotNull is InvocationExpressionSyntax inv
                           && inv.Expression is MemberBindingExpressionSyntax mb
                           && string.Equals(mb.Name.Identifier.ValueText, "Invoke", StringComparison.Ordinal));
@@ -429,11 +429,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                     inv =>
                     {
-                        if (string.Equals(R3CwmExtractTerminalIdentifier(inv.Expression), "FoxRunSubscriptionSessionChanged", StringComparison.Ordinal))
+                        if (string.Equals(R3CwmExtractTerminalIdentifier(inv.Expression), "TerunSubscriptionSessionChanged", StringComparison.Ordinal))
                             return true;
                         if (inv.Expression is MemberAccessExpressionSyntax ma
                             && string.Equals(ma.Name.Identifier.ValueText, "Invoke", StringComparison.Ordinal)
-                            && string.Equals(R3CwmExtractTerminalIdentifier(ma.Expression), "FoxRunSubscriptionSessionChanged", StringComparison.Ordinal))
+                            && string.Equals(R3CwmExtractTerminalIdentifier(ma.Expression), "TerunSubscriptionSessionChanged", StringComparison.Ordinal))
                         {
                             return true;
                         }
@@ -460,7 +460,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             return null;
         }
 
-        private static void R3CwmAssertFoxRunGenerationModelUsesNormalizedEmissionType(
+        private static void R3CwmAssertTerunGenerationModelUsesNormalizedEmissionType(
             IReadOnlyList<CompilationUnitSyntax> genModelRoots)
         {
             foreach (var root in genModelRoots)
@@ -615,7 +615,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
             var tsCandidates = new[]
             {
-                Path.Combine(repoRoot, "Tools", "foxglove-extensions", "foxrun-publish-panel", "node_modules", "typescript", "lib", "typescript.js"),
+                Path.Combine(repoRoot, "Tools", "foxglove-extensions", "terun-publish-panel", "node_modules", "typescript", "lib", "typescript.js"),
                 Path.Combine(repoRoot, "Tools", "foxglove-extensions", "unity-cursor-bridge", "node_modules", "typescript", "lib", "typescript.js"),
             };
             tsModulePath = tsCandidates.FirstOrDefault(p => File.Exists(p));

@@ -231,9 +231,9 @@ jobs:
       - name: Run Phase179 ROS2 acceptance helper regressions
         if: always()
         run: |
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_foxrun_ros2_inbound_acceptance
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_foxrun_ros2_player_host
-          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_foxrun_ros2_matrix_profiles
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_inbound_acceptance
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_player_host
+          python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_matrix_profiles
           python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase179_zenoh_topology
 
       - name: Run Phase181 custom ROS2 acceptance helper regressions
@@ -244,12 +244,12 @@ jobs:
           python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_matrix_profiles
           python3 -m unittest Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_linux_peer
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_interface_digest
-          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_characterize_foxrun_custom_interface
-          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_build_foxrun_custom_typesupport_addon
+          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_characterize_terun_custom_interface
+          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_build_terun_custom_typesupport_addon
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_refresh_phase181_custom_typesupport_addons
-          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_sync_foxrun_custom_typesupport_addon
-          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_validate_foxrun_custom_typesupport_addon
-          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_verify_foxrun_custom_typesupport_toolchain
+          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_sync_terun_custom_typesupport_addon
+          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_validate_terun_custom_typesupport_addon
+          python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_verify_terun_custom_typesupport_toolchain
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_h07_health_deadline_contract
           python3 -m unittest Scripts.ros2forunity.interfaces.regression_checks.test_h02_subst_cleanup_contract
 
@@ -312,9 +312,9 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run FoxRun publish panel behavior tests
+      - name: Run Terun publish panel behavior tests
         if: always()
-        working-directory: Tools/foxglove-extensions/foxrun-publish-panel
+        working-directory: Tools/foxglove-extensions/terun-publish-panel
         run: |
           npm ci
           npm run typecheck
@@ -583,7 +583,7 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-          cache-dependency-path: Tools/foxglove-extensions/foxrun-publish-panel/package-lock.json
+          cache-dependency-path: Tools/foxglove-extensions/terun-publish-panel/package-lock.json
 
       - name: Run Windows runtime validation
         shell: pwsh
@@ -594,9 +594,9 @@ jobs:
         shell: pwsh
         run: python -B Scripts/release/run_ci.py --only mediafoundation-native-smoke
 
-      - name: Run Windows FoxRun panel tests
+      - name: Run Windows Terun panel tests
         shell: pwsh
-        run: python -B Scripts/release/run_ci.py --only foxrun-publish-panel
+        run: python -B Scripts/release/run_ci.py --only terun-publish-panel
 
       - name: Run Windows Phase184 acceptance tooling
         shell: pwsh
@@ -658,10 +658,10 @@ jobs:
 
       - name: Validate Phase181 Win64 custom ROS2 typesupport identities
         run: |
-          python Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro humble --require-rmw rmw_fastrtps_cpp
-          python Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro jazzy --require-rmw rmw_fastrtps_cpp
-          python Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_fastrtps_cpp
-          python Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_zenoh_cpp
+          python Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro humble --require-rmw rmw_fastrtps_cpp
+          python Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro jazzy --require-rmw rmw_fastrtps_cpp
+          python Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_fastrtps_cpp
+          python Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_zenoh_cpp
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:

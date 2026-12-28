@@ -176,7 +176,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     throw new InvalidOperationException("R2FU returned no IMU inbound node.");
 
                 if (!Ros2ForUnityNativeQosMapper.TryCreate(
-                        FoxRunResolvedQos.SensorData,
+                        TerunResolvedQos.SensorData,
                         out var qosProfile).Succeeded)
                     throw new InvalidOperationException("R2FU sensor-data QoS profile could not be created.");
 

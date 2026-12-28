@@ -39,12 +39,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         [Fact]
         [Trait("Phase", "185-A")]
-        public void CurrentFoxRunDescriptorMajorVersionIsReportedAsSix()
+        public void CurrentTerunDescriptorMajorVersionIsReportedAsSix()
         {
-            var section = new Unity2FoxgloveFoxRunSummarySection(
+            var section = new Unity2FoxgloveTerunSummarySection(
                 true,
                 5,
-                FoxRunGenerationDescriptorConstants.DescriptorVersion,
+                TerunGenerationDescriptorConstants.DescriptorVersion,
                 "hash",
                 "contracts",
                 1,
@@ -52,16 +52,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 1,
                 "subscriptions");
 
-            var json = Unity2FoxgloveSchemaManifestJsonWriter.WriteFoxRunSectionHashInput(section);
+            var json = Unity2FoxgloveSchemaManifestJsonWriter.WriteTerunSectionHashInput(section);
 
             Assert.Contains("\"generatorMajorVersion\":6", json, StringComparison.Ordinal);
-            Assert.Equal(6, FoxRunGenerationDescriptorConstants.DescriptorVersion);
+            Assert.Equal(6, TerunGenerationDescriptorConstants.DescriptorVersion);
         }
 
         private static Unity2FoxgloveSchemaManifest EmptyManifest()
         {
             var sections = new Unity2FoxgloveSchemaManifestSections(
-                new Unity2FoxgloveFoxRunSummarySection(false, 0, 0, "", "", 0, 0, 0, ""),
+                new Unity2FoxgloveTerunSummarySection(false, 0, 0, "", "", 0, 0, 0, ""),
                 new Unity2FoxgloveProtobufRegistrySection("protobuf", "", "", 0, Array.Empty<Unity2FoxgloveProtobufRegistryEntry>()),
                 new Unity2FoxgloveSdkTypedPublishersSection(0, Array.Empty<Unity2FoxgloveSdkTypedPublisherEntry>()));
 

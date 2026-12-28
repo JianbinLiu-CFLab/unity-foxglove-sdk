@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.Tests
             VerifyMethodExtractorsIgnoreLiteralBraces();
             VerifyRegistryAndProjectWiring();
 
-            Console.WriteLine("[MIGRATED] Phase 163-55: all checks migrated to xUnit (HarnessCdrTimelineAndDataLoaderStructuralContractTests, ProfilerFoxRunEmitterAndHarnessHygieneContractsTests, RuntimeValidationSurfaceAndRegistryWiringContractsTests).");
+            Console.WriteLine("[MIGRATED] Phase 163-55: all checks migrated to xUnit (HarnessCdrTimelineAndDataLoaderStructuralContractTests, ProfilerTerunEmitterAndHarnessHygieneContractsTests, RuntimeValidationSurfaceAndRegistryWiringContractsTests).");
         }
 
         private static void VerifyCursorEndpointPreflightBeforeAuth()
@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTempMcapScopedCleanup()
         {
-            // 163-55C-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 163-55C-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyPhase139DLivePreflightCoverage()

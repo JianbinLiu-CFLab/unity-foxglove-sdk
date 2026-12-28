@@ -25,6 +25,7 @@ Full Demo 中常用参数：
 
 ```csharp
 using Newtonsoft.Json.Linq;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 var manager = FindFirstObjectByType<FoxgloveManager>();
@@ -41,16 +42,17 @@ Full Demo 中主要服务：
 |---|---|---|---|
 | `/cube/reset_pose` | `{}` | `{"status":"ok"}` | 重置 Cube 位置、旋转和缩放 |
 
-## 4. 使用 `[FoxService]`
+## 4. 使用 `[TerunService]`
 
-推荐用 `[FoxService]` 把 Unity 方法声明为服务。声明类必须是 `partial`，这样生成代码可以直接调用你的方法，不需要运行时反射。
+推荐用 `[TerunService]` 把 Unity 方法声明为服务。声明类必须是 `partial`，这样生成代码可以直接调用你的方法，不需要运行时反射。
 
 ```csharp
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 public partial class CubeControls : MonoBehaviour
 {
-    [FoxService(
+    [TerunService(
         "/cube/reset_pose",
         Type = "Unity2Foxglove.Demo.ResetPose",
         RequestSchemaName = "Unity2Foxglove.Demo.ResetPoseRequest",
@@ -93,15 +95,15 @@ DTO 成员发现按最终 JSON 形状处理。派生 DTO 用 `new` 隐藏继承�
 
 当 DTO 成员不能安全序列化时，生成器会带成员路径报诊断：
 
-- `FOXSERVICE003`：request DTO 中有不支持的成员；
-- `FOXSERVICE004`：response DTO 中有不支持的成员；
-- `FOXSERVICE007`：get-only 或被忽略的成员，warning；
-- `FOXSERVICE008`：DTO 图里有递归引用；
-- `FOXSERVICE009`：非递归 DTO 图超过保守校验深度限制，warning。
+- `TERUNSERVICE003`：request DTO 中有不支持的成员；
+- `TERUNSERVICE004`：response DTO 中有不支持的成员；
+- `TERUNSERVICE007`：get-only 或被忽略的成员，warning；
+- `TERUNSERVICE008`：DTO 图里有递归引用；
+- `TERUNSERVICE009`：非递归 DTO 图超过保守校验深度限制，warning。
 
 不要把 `GameObject`、`Transform`、`MonoBehaviour` 等 `UnityEngine.Object` 类型放进服务 DTO。请改成稳定数据，例如对象 id 字符串，或只包含数字字段的小型 pose DTO。也应避免 delegate、`object`、不在支持范围内的 interface、多维数组、非 string key dictionary，以及自引用 DTO。
 
-Editor 中由 Roslyn source generator 生成 wrapper。Player 构建前，SDK 会写出物理 `*_FoxService.g.cs` fallback 文件，所以 IL2CPP 不需要运行时反射调用。
+Editor 中由 Roslyn source generator 生成 wrapper。Player 构建前，SDK 会写出物理 `*_TerunService.g.cs` fallback 文件，所以 IL2CPP 不需要运行时反射调用。
 
 ## 5. 在 Foxglove 调用服务
 
@@ -124,6 +126,7 @@ Editor 中由 Roslyn source generator 生成 wrapper。Player 构建前，SDK �
 
 ```csharp
 using Newtonsoft.Json.Linq;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Protocol;
 
@@ -152,7 +155,7 @@ request =>
 });
 ```
 
-静态服务优先使用 `[FoxService]`；动态服务再使用 `RegisterService`。
+静态服务优先使用 `[TerunService]`；动态服务再使用 `RegisterService`。
 
 ## 7. 常见排查
 

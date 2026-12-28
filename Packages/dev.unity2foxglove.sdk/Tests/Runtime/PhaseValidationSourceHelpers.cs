@@ -63,12 +63,12 @@ namespace Unity.FoxgloveSDK.Tests
         private static readonly string[] Ros2CustomCdrEmitterSourceFileNames =
         {
             "Ros2CustomCdrEmitter.cs",
-            "Decomposed/FoxRunBridgeSourceEmitter/DispatchEmission.cs",
-            "Decomposed/FoxRunBridgeSourceEmitter/CdrReaders.cs",
-            "Decomposed/FoxRunBridgeSourceEmitter/CdrWriters.cs",
-            "Decomposed/FoxRunBridgeSourceEmitter/ShapeProjection.cs",
-            "Decomposed/FoxRunBridgeSourceEmitter/NamingAndValidation.cs",
-            "Decomposed/FoxRunBridgeSourceEmitter/DataModels.cs",
+            "Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs",
+            "Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs",
+            "Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs",
+            "Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs",
+            "Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs",
+            "Decomposed/TerunBridgeSourceEmitter/DataModels.cs",
         };
         private static readonly HashSet<string> PythonSectionKeywords = new HashSet<string>(StringComparer.Ordinal)
         {

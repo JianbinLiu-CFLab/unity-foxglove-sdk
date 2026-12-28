@@ -90,8 +90,8 @@ class Phase186PackageManifestTests:
 
             for key, dll_name, project_name in (
                 ("sdk", "FoxgloveLogSourceGenerator.dll", "FoxgloveLogSourceGenerator.csproj"),
-                ("r2fu", "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll", "FoxRunR2fuSourceGenerator.csproj"),
-                ("bridge", "Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator.dll", "FoxRunBridgeSourceGenerator.csproj"),
+                ("r2fu", "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll", "TerunR2fuSourceGenerator.csproj"),
+                ("bridge", "Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll", "TerunBridgeSourceGenerator.csproj"),
             ):
                 write_analyzer_assets(package_paths[key], dll_name, project_name)
 

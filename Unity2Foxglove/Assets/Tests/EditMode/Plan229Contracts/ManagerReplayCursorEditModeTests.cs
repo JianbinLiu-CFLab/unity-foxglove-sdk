@@ -57,7 +57,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                 {
                     if (_manager.IsRunning)
                         _manager.StopServer();
-                    InvokeNonPublic(_manager, "EndFoxRunTransportSession");
+                    InvokeNonPublic(_manager, "EndTerunTransportSession");
                     _manager.Runtime?.Dispose();
                 }
             }

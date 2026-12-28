@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
@@ -225,8 +226,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
                 1f, ref state, nonPositivePublishesEveryFrame: false);
 
         private static bool HeartbeatIsDue(double nowSeconds, double lastPublishSeconds)
-            => FoxRunUpdatePolicy.ShouldPublish(
-                FoxRunPolicy.Change, nowSeconds, hasPreviousValue: true, valueChanged: false, lastPublishSeconds, 1d);
+            => TerunUpdatePolicy.ShouldPublish(
+                TerunPolicy.Change, nowSeconds, hasPreviousValue: true, valueChanged: false, lastPublishSeconds, 1d);
 
         private static bool ReplaySnapshotArrivesAfterDebounce(
             Func<IFoxgloveTransport, FoxgloveRuntime> createRuntime,

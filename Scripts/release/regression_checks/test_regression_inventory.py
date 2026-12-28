@@ -59,9 +59,9 @@ class RegressionInventoryTests(unittest.TestCase):
         """Reviewed ROS typesupport plugin outputs remain allowlisted."""
         errors = maintained_name_path_guard.check_new_paths(
             {
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64/"
+                "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/"
                 "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/"
-                "unity2foxglove_foxrun_interfaces_v1_phase181_state48_d288_ed82_f1__"
+                "terun_interfaces_v1_phase181_state295_c529_ac988__"
                 "rosidl_typesupport_c_native.dll"
             },
             baseline_paths=set(),
@@ -73,7 +73,7 @@ class RegressionInventoryTests(unittest.TestCase):
         """Unknown ROS distro packages cannot bypass the path guard."""
         errors = maintained_name_path_guard.check_new_paths(
             {
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.evil.win64/"
+                "Packages/dev.terun.ros2.interfaces.typesupport.evil.win64/"
                 "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/phase999/Unexpected.dll"
             },
             baseline_paths=set(),
@@ -85,7 +85,7 @@ class RegressionInventoryTests(unittest.TestCase):
         """Known ROS distro packages only allow reviewed generated artifacts."""
         errors = maintained_name_path_guard.check_new_paths(
             {
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64/"
+                "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/"
                 "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/phase999/Unexpected.dll"
             },
             baseline_paths=set(),
@@ -204,7 +204,7 @@ class RegressionInventoryTests(unittest.TestCase):
             'Scripts.package.regression_checks.test_validate_phase186_package_matrix',
             'Scripts.remotegateway.regression_checks.test_remote_gateway_tooling',
             'Scripts.ros2forunity.interfaces.regression_checks.test_refresh_phase181_custom_typesupport_addons',
-            'Scripts.ros2forunity.interfaces.regression_checks.test_validate_foxrun_custom_typesupport_addon',
+            'Scripts.ros2forunity.interfaces.regression_checks.test_validate_terun_custom_typesupport_addon',
             'Scripts.ros2forunity.windows.humble.regression_checks.test_build_r2fu_runtime_package',
             'Scripts.samples.regression_checks.test_sample_sync_tooling',
             'Scripts.smoke.test_core_smoke_scripts',
@@ -223,8 +223,8 @@ class RegressionInventoryTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[3]
         expected = {
             'Scripts/mcap/conformance/run_phase121_conformance.py': 'phase121-conformance',
-            'Scripts/smoke/ros2/phase179_foxrun_ros2_player_host.py': 'phase179-player-host',
-            'Scripts/ros2forunity/interfaces/characterize_foxrun_custom_interface.py': 'phase181-characterization',
+            'Scripts/smoke/ros2/phase179_terun_ros2_player_host.py': 'phase179-player-host',
+            'Scripts/ros2forunity/interfaces/characterize_terun_custom_interface.py': 'phase181-characterization',
         }
         for relative, label in expected.items():
             source = (root / relative).read_text(encoding='utf-8')
@@ -232,7 +232,7 @@ class RegressionInventoryTests(unittest.TestCase):
                 self.assertIn('except KeyboardInterrupt:', source)
                 self.assertIn('except Exception as exc:', source)
                 self.assertIn(f'[{label}] FAIL:', source)
-        module_entrypoint = (root / 'Scripts/ros2forunity/interfaces/characterize_foxrun_custom_interface/__main__.py').read_text(encoding='utf-8')
+        module_entrypoint = (root / 'Scripts/ros2forunity/interfaces/characterize_terun_custom_interface/__main__.py').read_text(encoding='utf-8')
         self.assertIn('raise SystemExit(main())', module_entrypoint)
 
     def test_phase138u_public_cli_maps_process_exceptions(self):
@@ -308,7 +308,7 @@ class RegressionInventoryTests(unittest.TestCase):
                 }
                 missing = sorted(name for name in loads if name not in module.__dict__ and name not in builtins_names and name not in bindings)
                 allowed_missing = {
-                    "Scripts.smoke.foxrun.phase184_profile_acceptance.process_lifecycle": {
+                    "Scripts.smoke.terun.phase184_profile_acceptance.process_lifecycle": {
                         "_BASIC_LIMIT_INFORMATION",
                         "_EXTENDED_LIMIT_INFORMATION",
                         "_IO_COUNTERS",
@@ -354,11 +354,11 @@ class RegressionInventoryTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[3]
         readme = (root / "Scripts/ros2forunity/README.md").read_text(encoding="utf-8")
         for marker in (
-            "build_foxrun_custom_typesupport_addon.py",
-            "verify_foxrun_custom_typesupport_toolchain.py",
-            "characterize_foxrun_custom_interface.py",
+            "build_terun_custom_typesupport_addon.py",
+            "verify_terun_custom_typesupport_toolchain.py",
+            "characterize_terun_custom_interface.py",
             "run_phase121_conformance.py",
-            "phase179_foxrun_ros2_player_host.py",
+            "phase179_terun_ros2_player_host.py",
             "KeyboardInterrupt",
             "130",
         ):
@@ -378,8 +378,8 @@ class RegressionInventoryTests(unittest.TestCase):
                 [sys.executable, "-B", "-m", "Scripts.smoke.ros2.phase138u_lidar_deskew_rviz2_acceptance", "--help"],
             ],
             "phase179": [
-                [sys.executable, "-B", "Scripts/smoke/ros2/phase179_foxrun_ros2_player_host.py", "--help"],
-                [sys.executable, "-B", "-m", "Scripts.smoke.ros2.phase179_foxrun_ros2_player_host", "--help"],
+                [sys.executable, "-B", "Scripts/smoke/ros2/phase179_terun_ros2_player_host.py", "--help"],
+                [sys.executable, "-B", "-m", "Scripts.smoke.ros2.phase179_terun_ros2_player_host", "--help"],
             ],
         }
         markers = {
@@ -413,7 +413,7 @@ class RegressionInventoryTests(unittest.TestCase):
 
             modules = regression_inventory.discover_ci_modules(root)
             self.assertIn(
-                "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_live",
+                "Scripts.smoke.terun.regression_checks.test_phase186_bridge_live",
                 modules,
             )
             self.assertNotIn(
@@ -512,9 +512,9 @@ jobs:
             "Scripts.mcap.regression_checks.test_mcap_time_sync",
             "Scripts.package.regression_checks.test_validate_source_generator_dll_facade",
             "Scripts.schema.regression_checks.test_cdr_capacity_hint_contracts",
-            "Scripts.smoke.foxrun.regression_checks.test_atomic_publication",
-            "Scripts.smoke.foxrun.regression_checks.test_phase189_component_messagepack_manual",
-            "Scripts.smoke.foxrun.regression_checks.test_phase189_component_messagepack_probe",
+            "Scripts.smoke.terun.regression_checks.test_atomic_publication",
+            "Scripts.smoke.terun.regression_checks.test_phase189_component_messagepack_manual",
+            "Scripts.smoke.terun.regression_checks.test_phase189_component_messagepack_probe",
             "Scripts.smoke.ros2.regression_checks.test_custom_ros2_interop_script_contracts",
             "Scripts.smoke.ros2.regression_checks.test_gateway_and_governance_script_contracts",
             "Scripts.smoke.ros2.regression_checks.test_i10_native_cleanup",

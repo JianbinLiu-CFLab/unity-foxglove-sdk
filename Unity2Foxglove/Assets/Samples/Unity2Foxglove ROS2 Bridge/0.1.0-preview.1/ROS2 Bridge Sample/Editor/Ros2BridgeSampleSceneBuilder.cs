@@ -63,15 +63,15 @@ namespace Unity2Foxglove.Ros2Bridge.Sample.Editor
             var serializedManager = new SerializedObject(manager);
             var publishIds = RequireProperty(
                 serializedManager,
-                "_foxRunPublishTransportIds");
+                "_terunPublishTransportIds");
             publishIds.arraySize = 1;
             publishIds.GetArrayElementAtIndex(0).stringValue =
                 Ros2BridgeTransportProvider.ProviderId;
             RequireProperty(
                     serializedManager,
-                    "_foxRunSubscribeTransportId")
+                    "_terunSubscribeTransportId")
                 .stringValue = Ros2BridgeTransportProvider.ProviderId;
-            RequireProperty(serializedManager, "_enableFoxRunInbound")
+            RequireProperty(serializedManager, "_enableTerunInbound")
                 .boolValue = true;
             serializedManager.ApplyModifiedProperties();
 
@@ -117,7 +117,7 @@ namespace Unity2Foxglove.Ros2Bridge.Sample.Editor
             var serializedManager = new SerializedObject(manager);
             var publishIds = RequireProperty(
                 serializedManager,
-                "_foxRunPublishTransportIds");
+                "_terunPublishTransportIds");
             if (publishIds.arraySize != 1
                 || !string.Equals(
                     publishIds.GetArrayElementAtIndex(0).stringValue,
@@ -130,7 +130,7 @@ namespace Unity2Foxglove.Ros2Bridge.Sample.Editor
             if (!string.Equals(
                     RequireProperty(
                             serializedManager,
-                            "_foxRunSubscribeTransportId")
+                            "_terunSubscribeTransportId")
                         .stringValue,
                     Ros2BridgeTransportProvider.ProviderId,
                     StringComparison.Ordinal))
@@ -138,11 +138,11 @@ namespace Unity2Foxglove.Ros2Bridge.Sample.Editor
                 throw new InvalidDataException(
                     "The sample must select the Bridge subscribe Provider.");
             }
-            if (!RequireProperty(serializedManager, "_enableFoxRunInbound")
+            if (!RequireProperty(serializedManager, "_enableTerunInbound")
                     .boolValue)
             {
                 throw new InvalidDataException(
-                    "The sample must enable FoxRun subscriptions.");
+                    "The sample must enable Terun subscriptions.");
             }
         }
 

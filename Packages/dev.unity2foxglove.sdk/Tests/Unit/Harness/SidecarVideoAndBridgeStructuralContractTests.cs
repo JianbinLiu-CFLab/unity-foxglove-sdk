@@ -74,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && inv.ArgumentList.Arguments.Count == 1
                      && inv.ArgumentList.Arguments[0].ToString() == "DrainEncodedAccessUnits");
 
-            var hubRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+            var hubRoot = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var hubClass = Assert.Single(hubRoot.DescendantNodes().OfType<ClassDeclarationSyntax>(), c => c.Identifier.ValueText == "FoxgloveLogHub");
             AssertConstFloatField(hubClass, "ManagerSearchIntervalSeconds");
             AssertConstFloatField(hubClass, "ScanIntervalSeconds");

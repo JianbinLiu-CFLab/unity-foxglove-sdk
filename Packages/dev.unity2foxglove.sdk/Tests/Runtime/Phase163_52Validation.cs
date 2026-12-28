@@ -29,23 +29,23 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase127RuntimeRootAndCleanup()
         {
-            // 163-52A-1 and 163-52A-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 163-52A-1 and 163-52A-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyCameraInfoDistortionContract()
         {
-            // 163-52C-1 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 163-52C-1 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyR2fuTypedBindingThreadSafety()
         {
             var binding = Read(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs");
             var callback = (MethodDeclarationSyntax)SyntaxFactory.ParseMemberDeclaration(
                 PhaseValidationSourceHelpers.SourceMethodWithPreprocessorSymbols(
                     binding, "private bool OnBusEnvelope", "UNITY2FOXGLOVE_ROS2_FOR_UNITY"));
 
-            // 163-52D-1 and 163-52D-2 negative registration check migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 163-52D-1 and 163-52D-2 negative registration check migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
             Check(SyntaxFactory.AreEquivalent(callback.ExpressionBody?.Expression,
                       SyntaxFactory.ParseExpression("PublishPayload(envelope.Payload, envelope.Origin, envelope.Sequence, envelope.TimestampNs)")),
                 "163-52D-2: the typed R2FU hot path reuses its registered publisher token without registration work");

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Utilities
-// Purpose: JSON envelope for explicit FoxRun debug overlay topics.
+// Purpose: JSON envelope for explicit Terun debug overlay topics.
 // Kept UnityEngine-free so runtime tests can validate input boundaries.
 
 namespace Unity.FoxgloveSDK.Util

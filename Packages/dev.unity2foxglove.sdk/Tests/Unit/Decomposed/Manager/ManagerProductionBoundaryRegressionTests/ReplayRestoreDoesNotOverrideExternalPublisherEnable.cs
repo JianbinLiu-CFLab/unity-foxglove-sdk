@@ -10,6 +10,7 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Components.Publishing;
 using Unity.FoxgloveSDK.Components.Publishing.Session;
@@ -260,7 +261,7 @@ namespace Unity.FoxgloveSDK.Tests.Manager
             public bool PreparePublishForTest()
                 => ShouldPreparePublishPayload();
 
-            public FoxRunOrdinaryTransportFanoutResult PublishOrdinaryTransportForTest()
+            public TerunOrdinaryTransportFanoutResult PublishOrdinaryTransportForTest()
                 => PublishOrdinaryTransport(new object(), "manager.boundary", 1UL);
 
             private void SetEnabledLikeUnityForTest(bool value)
@@ -293,7 +294,7 @@ namespace Unity.FoxgloveSDK.Tests.Manager
             {
                 _target = target;
                 _encoding = BoundaryManagerSerializedProperty.Enum(
-                    (int)target.DefaultFoxRunPublishEncoding,
+                    (int)target.DefaultTerunPublishEncoding,
                     () => _dirty = true);
                 _rate = BoundaryManagerSerializedProperty.Float(
                     target.DefaultPublishRateHz,
@@ -304,7 +305,7 @@ namespace Unity.FoxgloveSDK.Tests.Manager
             {
                 switch (propertyName)
                 {
-                    case "_defaultFoxRunPublishEncoding": return _encoding;
+                    case "_defaultTerunPublishEncoding": return _encoding;
                     case "_defaultPublishRateHz": return _rate;
                     default: throw new ArgumentException("Unknown serialized property: " + propertyName);
                 }
@@ -315,8 +316,8 @@ namespace Unity.FoxgloveSDK.Tests.Manager
                 if (!_dirty)
                     return false;
 
-                _target.DefaultFoxRunPublishEncoding =
-                    (FoxRunEncoding)_encoding.enumValueIndex;
+                _target.DefaultTerunPublishEncoding =
+                    (TerunEncoding)_encoding.enumValueIndex;
                 _target.DefaultPublishRateHz = _rate.floatValue;
                 _dirty = false;
                 return true;

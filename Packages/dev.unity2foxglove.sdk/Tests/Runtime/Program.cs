@@ -350,7 +350,7 @@ partial class Program
                 if (!values.ContainsKey(flag))
                     throw new ArgumentException("Missing required Phase185 inspector option: " + flag);
 
-            return FoxRunMessagePackMcapInspector.RunCommand(
+            return TerunMessagePackMcapInspector.RunCommand(
                 values["--phase185-inspect-mcap"],
                 values["--expected-probe-report"],
                 values["--output"]);

@@ -100,12 +100,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var shippedRows = B3R1LoadAnalyzerReleaseRows(
                 "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
             Assert.Contains(shippedRows, row =>
-                string.Equals(row.RuleId, "FOXRUN008", StringComparison.Ordinal)
-                && string.Equals(row.Category, "FoxRun", StringComparison.Ordinal)
+                string.Equals(row.RuleId, "TERUN008", StringComparison.Ordinal)
+                && string.Equals(row.Category, "Terun", StringComparison.Ordinal)
                 && string.Equals(row.Severity, "Error", StringComparison.Ordinal));
 
             var schemaInfoWriterRoots = B3R1ParseRequiredSourceSet(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
             foreach (var root in schemaInfoWriterRoots)
             {
                 var zeroLiteralReturns = root.DescendantNodes()
@@ -381,11 +381,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "FoxgloveManager.ComponentPublishContracts.cs",
             "FoxgloveManager.ComponentSessionWiring.cs",
             "FoxgloveManager.Diagnostics.cs",
-            "FoxgloveManager.FoxRunPolicyMigration.cs",
-            "FoxgloveManager.FoxRunPublishing.cs",
-            "FoxgloveManager.FoxRunSubscriptionCatalog.cs",
-            "FoxgloveManager.FoxRunSubscriptionSession.cs",
-            "FoxgloveManager.FoxRunTransportProviders.cs",
+            "FoxgloveManager.TerunPolicyMigration.cs",
+            "FoxgloveManager.TerunPublishing.cs",
+            "FoxgloveManager.TerunSubscriptionCatalog.cs",
+            "FoxgloveManager.TerunSubscriptionSession.cs",
+            "FoxgloveManager.TerunTransportProviders.cs",
             "FoxgloveManager.Inbound.cs",
             "FoxgloveManager.Publishing.MessagePack.cs",
             "FoxgloveManager.Publishing.cs",

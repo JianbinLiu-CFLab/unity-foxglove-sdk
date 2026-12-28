@@ -9,6 +9,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Unity.FoxgloveSDK.Core;
 
 namespace Unity.FoxgloveSDK.IO
@@ -307,46 +308,43 @@ namespace Unity.FoxgloveSDK.IO
         public McapMetadata FindMetadata(string name)
         {
             ThrowIfDisposed();
-            if (!IsLoaded || _reader == null || _summary == null || string.IsNullOrEmpty(name))
-                return null;
-
-            if (_summary.MetadataIndexes != null && _summary.MetadataIndexes.Count > 0)
-            {
-                var matchingIndex = false;
-                foreach (var index in _summary.MetadataIndexes)
-                {
-                    if (!string.Equals(index?.Name, name, StringComparison.Ordinal))
-                        continue;
-
-                    matchingIndex = true;
-                    var metadata = _reader.ReadMetadataAt(index.Offset);
-                    if (metadata != null && string.Equals(metadata.Name, name, StringComparison.Ordinal))
-                        return metadata;
-                }
-
-                if (!matchingIndex && HasCompleteMetadataIndex())
-                    return null;
-
-                return FindMetadataAfterIndexMiss(name);
-            }
-
-            if (HasCompleteMetadataIndex())
-                return null;
-
-            return FindMetadataAfterIndexMiss(name);
+            return string.IsNullOrEmpty(name)
+                ? null
+                : FindMetadata(candidate => string.Equals(candidate, name, StringComparison.Ordinal), _ => true);
         }
 
-        private McapMetadata FindMetadataAfterIndexMiss(string name)
+        /// <summary>Reads the first metadata record whose name and content match, with or without a metadata index.</summary>
+        internal McapMetadata FindMetadata(Func<string, bool> nameMatches, Func<McapMetadata, bool> contentMatches)
         {
+            ThrowIfDisposed();
+            if (!IsLoaded || _reader == null || _summary == null)
+                return null;
+
+            var hasWrongIndex = false;
+            foreach (var index in _summary.MetadataIndexes ?? Enumerable.Empty<McapMetadataIndex>())
+            {
+                if (index == null || !nameMatches(index.Name))
+                    continue;
+
+                var metadata = _reader.ReadMetadataAt(index.Offset);
+                if (metadata == null || !nameMatches(metadata.Name))
+                    hasWrongIndex = true;
+                else if (contentMatches(metadata))
+                    return metadata;
+            }
+
+            if (!hasWrongIndex && HasCompleteMetadataIndex())
+                return null;
+
             if (!_metadataFallbackScanComplete)
             {
                 _metadataFallbackCache = _reader.BuildMetadataIndexInDataSection(_summary.DataSectionEndOffset);
                 _metadataFallbackScanComplete = true;
             }
 
-            return _metadataFallbackCache.TryGetValue(name, out var fallback)
-                ? _reader.ReadMetadataAt(fallback.Offset)
-                : null;
+            return _metadataFallbackCache.Where(fallback => nameMatches(fallback.Key))
+                .Select(fallback => _reader.ReadMetadataAt(fallback.Value.Offset))
+                .FirstOrDefault(metadata => metadata != null && contentMatches(metadata));
         }
 
         private bool HasCompleteMetadataIndex()

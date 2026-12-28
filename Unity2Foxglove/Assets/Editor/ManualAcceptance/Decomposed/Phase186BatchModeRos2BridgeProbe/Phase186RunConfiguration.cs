@@ -229,8 +229,8 @@ namespace Unity2Foxglove
                     StringComparison.Ordinal)
                 || !string.Equals(
                     RequireString(json, "interfaceType"),
-                    "unity2foxglove_foxrun_interfaces_v1/msg/"
-                    + "Phase181State48D288ED82F1Envelope",
+                    "terun_interfaces_v1/msg/"
+                    + "Phase181State295C529AC988Envelope",
                     StringComparison.Ordinal))
             {
                 throw new InvalidDataException("Phase181 interface identity differs.");
@@ -285,7 +285,7 @@ namespace Unity2Foxglove
             foreach (var topic in configuration.Topics)
             {
                 if (!topic.StartsWith(
-                        "/foxrun/phase186/" + token + "/",
+                        "/terun/phase186/" + token + "/",
                         StringComparison.Ordinal))
                 {
                     throw new InvalidDataException("Phase186 topic is stale or foreign.");

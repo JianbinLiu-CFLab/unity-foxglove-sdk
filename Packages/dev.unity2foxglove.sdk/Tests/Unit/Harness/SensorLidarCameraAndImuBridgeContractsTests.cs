@@ -136,7 +136,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("CreateAutoIntrinsicsArrays", camCalMethods);
 
             var foxJson = P44SlParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunJsonSchemaBuilder.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunJsonSchemaBuilder.cs");
             var foxJsonTrivia = string.Concat(foxJson.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.Contains("JSON has no NaN/Infinity literal", foxJsonTrivia, StringComparison.Ordinal);
 

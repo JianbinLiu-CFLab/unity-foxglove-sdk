@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCoreSmokeModuleAndSourceCaches()
         {
-            // 164-41A-1..3 and 164-41B-1 migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests and RuntimeTransformCursorAndCoreContractsTests.
+            // 164-41A-1..3 and 164-41B-1 migrated to TerunProviderDescriptorQosAndWebSocketStructuralContractTests and RuntimeTransformCursorAndCoreContractsTests.
         }
 
         private static void VerifyPhase110ImportUsesSharedLoader()
@@ -30,7 +30,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistry()
         {
-            // 164-41C-1..2 migrated to RuntimeTransformCursorAndCoreContractsTests and FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.
+            // 164-41C-1..2 migrated to RuntimeTransformCursorAndCoreContractsTests and TerunProviderDescriptorQosAndWebSocketStructuralContractTests.
         }
 
         private static string PythonFunction(string source, string signature)

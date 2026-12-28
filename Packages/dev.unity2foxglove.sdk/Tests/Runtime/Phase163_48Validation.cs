@@ -17,9 +17,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             _passed = 0;
 
-            // 163-48B-2..163-48E-1 migrated to RuntimeHarnessAndValidationCacheContractsTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 163-48B-2..163-48E-1 migrated to RuntimeHarnessAndValidationCacheContractsTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
 
-            Console.WriteLine("[MIGRATED] Phase 163-48: all checks migrated to xUnit (RuntimeHarnessAndValidationCacheContractsTests, ProfilerFoxRunEmitterAndHarnessHygieneContractsTests).");
+            Console.WriteLine("[MIGRATED] Phase 163-48: all checks migrated to xUnit (RuntimeHarnessAndValidationCacheContractsTests, ProfilerTerunEmitterAndHarnessHygieneContractsTests).");
         }
 
         private static string Read(string relativePath)

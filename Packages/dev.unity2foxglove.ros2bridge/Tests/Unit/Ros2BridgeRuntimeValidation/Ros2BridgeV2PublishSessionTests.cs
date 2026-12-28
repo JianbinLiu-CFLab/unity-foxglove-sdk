@@ -282,7 +282,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     "phase186-v1-drip",
                     "/phase186/v1/drip",
                     "phase186_msgs/msg/Drip",
-                    FoxRunResolvedQos.Default);
+                    TerunResolvedQos.Default);
             var stopwatch = Stopwatch.StartNew();
             var exchange = new Thread(() =>
             {

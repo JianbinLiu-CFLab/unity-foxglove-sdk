@@ -28,7 +28,7 @@
   <ItemGroup>
     <Compile Include="*.cs;Host\*.cs;Scenario\*.cs" />
     <Compile Include="$(SdkTestsRoot)\AdapterCompileStubs\FoxgloveLogHubCompileStubs.cs" Link="HostStubs\FoxgloveLogHubCompileStubs.cs" />
-    <Compile Include="$(SdkTestsRoot)\NativeCompileStubs\FoxRunCustomRos2InterfaceCompileStubs.cs" Link="HostStubs\FoxRunCustomRos2InterfaceCompileStubs.cs" />
+    <Compile Include="$(SdkTestsRoot)\NativeCompileStubs\TerunCustomRos2InterfaceCompileStubs.cs" Link="HostStubs\TerunCustomRos2InterfaceCompileStubs.cs" />
     <Compile Include="$(SdkTestsRoot)\Unit\Fixtures\UnityEngineMathTypes.cs" Link="HostStubs\UnityEngineMathTypes.cs" />
   </ItemGroup>
 

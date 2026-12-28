@@ -320,7 +320,7 @@ class VersionBumpTests(unittest.TestCase):
                 'Path.Combine("Unity2Foxglove SDK", "1.2.3", "Virtual LiDAR Maze Demo");\n',
                 encoding="utf-8",
             )
-            phase185_evidence = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunMessagePackArtifactAcceptanceValidation.cs"
+            phase185_evidence = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunMessagePackArtifactAcceptanceValidation.cs"
             phase185_evidence.write_text(
                 '"build/phase185/imported-full-demo/Assets/Samples/Unity2Foxglove SDK/1.2.3/Full Demo Visualization/Scripts"\n',
                 encoding="utf-8",
@@ -423,7 +423,7 @@ class VersionBumpTests(unittest.TestCase):
                 "---\n\n"
                 "## Unreleased\n\n"
                 "### Added\n\n"
-                "- Bidirectional FoxRun bindings.\n\n"
+                "- Bidirectional Terun bindings.\n\n"
                 "### Verified\n\n"
                 "- Focused gates passed.\n\n"
                 "## 1.9.6 - 2026-07-06\n\n"
@@ -437,7 +437,7 @@ class VersionBumpTests(unittest.TestCase):
             text = changelog.read_text(encoding="utf-8")
             self.assertIn(
                 "## Unreleased\n\n## 1.9.7 - 2026-07-20\n\n"
-                "### Added\n\n- Bidirectional FoxRun bindings.",
+                "### Added\n\n- Bidirectional Terun bindings.",
                 text,
             )
             self.assertIn("### Verified\n\n- Focused gates passed.", text)

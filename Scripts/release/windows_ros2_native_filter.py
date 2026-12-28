@@ -13,13 +13,13 @@ import xml.etree.ElementTree as ET
 
 _NATIVE_TEST_GROUPS = (
     ".Ros2ForUnity.",
-    ".FoxRunRos2CustomDtoShapeTests.",
-    ".FoxRunRos2CustomMapperGenerationTests.",
-    ".FoxRunRos2CustomTypesupportInspectorPresentationTests.",
-    ".FoxRunRos2InterfaceDigestTests.",
-    ".FoxRunRos2InterfacePackagePreflightTests.",
-    ".FoxRunRos2InterfacePackageWriterTests.",
-    ".FoxRunRos2NativeBoundaryTests.",
+    ".TerunRos2CustomDtoShapeTests.",
+    ".TerunRos2CustomMapperGenerationTests.",
+    ".TerunRos2CustomTypesupportInspectorPresentationTests.",
+    ".TerunRos2InterfaceDigestTests.",
+    ".TerunRos2InterfacePackagePreflightTests.",
+    ".TerunRos2InterfacePackageWriterTests.",
+    ".TerunRos2NativeBoundaryTests.",
     ".FoxgloveLogHubProviderSessionTests.",
     ".FoxgloveLogHubSchedulingTests.",
     ".FoxgloveLogHubTimeSourceTests.",
@@ -30,15 +30,15 @@ _NATIVE_TEST_GROUPS = (
     ".OpenH264WindowsSafeFile",
 )
 _NATIVE_TEST_METHODS = (
-    "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunAggregationEmitterTests."
+    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunAggregationEmitterTests."
     "GeneratedAggregatePublisherObserverSideChannelCompilesWithoutCaptureSequenceState",
-    "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunDeclarationModelTests."
+    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunDeclarationModelTests."
     "GeneratedBarePublisherObserverSideChannelCompilesWithoutCaptureSequenceState",
-    "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunInboundTests."
+    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunInboundTests."
     "FullDuplexRemoteApplyBlocksScheduledHeartbeatUntilLocalMutationButExplicitTriggerBypassesIt",
-    "Unity.FoxgloveSDK.Tests.Unit.FoxRun.FoxRunMessagePackDuplexTests."
+    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunMessagePackDuplexTests."
     "RemoteMessagePackApplyDoesNotMirrorButLaterLocalMutationPublishesOnce",
-    "Unity.FoxgloveSDK.UnitTests.FoxRun.FoxRunProviderDiagnosticTests.LogHubWarnOnceUsesStableFailureIdentity",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunProviderDiagnosticTests.LogHubWarnOnceUsesStableFailureIdentity",
 )
 _QUALIFIED_NAME = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+", re.ASCII)
 _DISCOVERY_MESSAGE = "TestRequestSender.OnDiscoveryMessageReceived: Received message: "

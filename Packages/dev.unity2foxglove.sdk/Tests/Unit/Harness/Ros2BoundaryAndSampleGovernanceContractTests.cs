@@ -92,12 +92,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         token => forbiddenIdentifiers.Contains(token.ValueText));
                 }
 
-                // UnityEngine is forbidden everywhere outside Runtime/Native, except FoxRunRos2Qos.cs
+                // UnityEngine is forbidden everywhere outside Runtime/Native, except TerunRos2Qos.cs
                 // where it must be strictly guarded behind #if UNITY_5_3_OR_NEWER.
                 Assert.DoesNotContain(withoutUnity.DescendantTokens(),
                     token => token.ValueText == "UnityEngine");
 
-                if (string.Equals(rel, "Packages/dev.unity2foxglove.ros2forunity/Runtime/FoxRunRos2Qos.cs", StringComparison.Ordinal))
+                if (string.Equals(rel, "Packages/dev.unity2foxglove.ros2forunity/Runtime/TerunRos2Qos.cs", StringComparison.Ordinal))
                 {
                     var directives = withUnity.DescendantTrivia()
                         .Where(t => t.IsKind(SyntaxKind.IfDirectiveTrivia))

@@ -20,7 +20,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
     /// </summary>
     internal static class Ros2ForUnityCustomTypesupportDiscovery
     {
-        private const string LockRelativePath = "RuntimeSupport/foxrun-ros2-interface-lock.json";
+        private const string LockRelativePath = "RuntimeSupport/terun-ros2-interface-lock.json";
         private const string AddOnManifestRelativePath = "RuntimeSupport/typesupport-manifest.json";
         private const string AddOnInventoryRelativePath = "RuntimeSupport/typesupport-inventory.json";
         private static readonly object CacheGate = new object();
@@ -159,7 +159,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var supportedRmws = manifest["supportedRmwImplementations"] as JArray;
             var dependencies = package["dependencies"] as JObject;
             var packageValid = StringEquals(Text(package["name"]), activeAddOnPackage)
-                               && package["unity2foxgloveFoxRunCustomTypesupportAddOn"]?.Value<bool>() == true
+                               && package["unity2foxgloveTerunCustomTypesupportAddOn"]?.Value<bool>() == true
                                && dependencies != null
                                && !string.IsNullOrWhiteSpace(Text(dependencies["dev.unity2foxglove.ros2forunity"]));
             var manifestValid = packageValid

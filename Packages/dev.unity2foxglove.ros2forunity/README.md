@@ -9,7 +9,7 @@ follow the [breaking package-boundary upgrade guide](Documentation~/Breaking-Pac
 
 1. In Unity Package Manager, install the [core SDK](../dev.unity2foxglove.sdk/README.md) from disk, then select `Packages/dev.unity2foxglove.ros2forunity/package.json` from the checkout. The SDK is the adapter's only direct UPM dependency.
 2. For packaged native ROS2 on Windows x64, choose exactly one active runtime for Humble, Jazzy or Lyrical before entering Play Mode. The [demo manifest](../../Unity2Foxglove/Packages/manifest.json) already selects the Jazzy Win64 runtime and its matching custom typesupport. See [Runtime selection](#runtime-selection) for other projects or distros.
-3. Standard-message samples use the message assemblies in the runtime. For native PointCloud2 input, import the [ROS2 PointCloud2 Inbound sample](Samples~/ROS2%20PointCloud2%20Inbound/README.md). For your own FoxRun DTOs, generate the interface source from your contracts and build the matching distro-specific typesupport. The checked-in interface and typesupport packages cover the [FoxRun Custom ROS2 Interface sample](Samples~/FoxRun%20Custom%20ROS2%20Interface/README.md).
+3. Standard-message samples use the message assemblies in the runtime. For native PointCloud2 input, import the [ROS2 PointCloud2 Inbound sample](Samples~/ROS2%20PointCloud2%20Inbound/README.md). For your own Terun DTOs, generate the interface source from your contracts and build the matching distro-specific typesupport. The checked-in interface and typesupport packages cover the [Terun Custom ROS2 Interface sample](Samples~/Terun%20Custom%20ROS2%20Interface/README.md).
 
 The separate `dev.unity2foxglove.ros2bridge` package provides the loopback sidecar transport. Its [ROS2 Bridge Sample](../dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md) covers that installation and startup path.
 
@@ -55,11 +55,11 @@ ROS2 For Unity graph snapshots can be intermittent in `ros2 topic list`; use act
 
 | Install set | Expected behavior |
 |---|---|
-| `dev.unity2foxglove.sdk` | Fully usable by itself for normal Foxglove WebSocket, MCAP, Replay, and FoxRun workflows. |
+| `dev.unity2foxglove.sdk` | Fully usable by itself for normal Foxglove WebSocket, MCAP, Replay, and Terun workflows. |
 | Adapter and SDK, with no runtime | The facade is an API boundary only. It compiles and reports a missing runtime. It is not end-user ready for ROS2 publishing until a runtime supplies the backing implementation. |
 | Distro runtime alone | Supplies ROS2 For Unity files and standard-message assemblies for Windows x64. It has no UPM dependency on the adapter or SDK. |
 | Adapter + one matching Win64 runtime | Adds native ROS2 publish and subscribe to the SDK project. |
-| Adapter + runtime + custom interface source and matching typesupport | Enables native FoxRun DTO contracts that match the interface lock. |
+| Adapter + runtime + custom interface source and matching typesupport | Enables native Terun DTO contracts that match the interface lock. |
 
 Each distro package includes a runtime manifest, a file inventory and third-party notices.
 
@@ -86,11 +86,11 @@ symlinks, or restored artifact caches. Scripts should default to these
 repo-local paths and allow explicit overrides when a developer or CI machine
 uses a different cache location.
 
-## FoxRun Native ROS2 Subscribe
+## Terun Native ROS2 Subscribe
 
-The `FoxRun ROS2 Native Subscribe` Package Manager sample is the direct
+The `Terun ROS2 Native Subscribe` Package Manager sample is the direct
 Linux/ROS2-to-Unity input route for existing compiled ROS2 message types. It
-does not use Foxglove Desktop, Foxglove WebSocket, or FoxRun Publish Data. The
+does not use Foxglove Desktop, Foxglove WebSocket, or Terun Publish Data. The
 sample exposes four explicit native `Subscribe` contracts. Its serialized
 topic fields retain source-defined defaults and remain visible in the Inspector:
 
@@ -118,7 +118,7 @@ or leave it unset for Fast DDS.
 The generated binding deep-copies each borrowed callback message before its
 main-thread apply. Sample Inspector fields show bounded copied scalars, strings
 and Joy arrays; do not retain callback message references.
-`FoxRunRos2NativeCopyBudgetBytes` defaults to 4 MiB and is normalized to the
+`TerunRos2NativeCopyBudgetBytes` defaults to 4 MiB and is normalized to the
 portable 1 KiB–256 MiB range. The native-copy budget is latest-wins and
 intended for the small standard messages above, not for arbitrary large payload
 benchmarks. A copied graph that exceeds it is not applied and is reported as a
@@ -142,7 +142,7 @@ of changing the contract to a WebSocket encoding.
 ROS domain IDs are discovery isolation, not authentication. Configure network
 controls and ROS2 security separately. This packaged-message sample supports
 existing compiled `.msg` types and native `Subscribe`; generated custom
-FoxRun DTO interfaces use the separate workflow below.
+Terun DTO interfaces use the separate workflow below.
 
 ### IMU inbound security boundary
 
@@ -158,15 +158,15 @@ as a native allocation limit.
 
 For an opt-in DDS publisher authorization deployment, follow the [SROS2 inbound publisher trust guide](Documentation~/SROS2-Inbound-Publisher-Trust.md). The guide covers the advertised Fast DDS path, a clearly marked manual Cyclone DDS path when independently verified, process-wide Cyclone sample-size configuration, and the Zenoh security boundary.
 
-## FoxRun Custom ROS2 Interfaces
+## Terun Custom ROS2 Interfaces
 
-The `FoxRun Custom ROS2 Interface` sample supports a locked, generated custom
+The `Terun Custom ROS2 Interface` sample supports a locked, generated custom
 ROS2 interface for native `Publish`, `Subscribe`, and
 `PublishAndSubscribe` contracts. It is an optional R2FU path: the core SDK
 remains ROS-free and no custom typesupport is inferred or downloaded at
 runtime.
 
-In the Manager's **Data Transport** section, select **ROS 2 Native (R2FU)** as a Publish destination or Subscribe source. Its provider panel exposes **Custom FoxRun ROS 2 Interface** for source generation and preflight. Resolve one runtime and the matching distro-specific typesupport add-on before entering Play Mode. A custom endpoint requires the interface source digest to match the selected add-on.
+In the Manager's **Data Transport** section, select **ROS 2 Native (R2FU)** as a Publish destination or Subscribe source. Its provider panel exposes **Custom Terun ROS 2 Interface** for source generation and preflight. Resolve one runtime and the matching distro-specific typesupport add-on before entering Play Mode. A custom endpoint requires the interface source digest to match the selected add-on.
 
 Use the matching `Scripts/smoke/ros2/phase181_*_acceptance.py` no-argument
 helper for a Windows-local Editor bring-up row. It waits for a correlated custom

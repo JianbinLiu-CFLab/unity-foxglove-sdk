@@ -17,9 +17,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             _passed = 0;
 
-            // 163-47A-1..D-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 163-47A-1..D-1 migrated to McapReplayRemoteAndDecodeRegistryContractsTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
 
-            Console.WriteLine("[MIGRATED] Phase 163-47: all checks migrated to xUnit (McapReplayRemoteAndDecodeRegistryContractsTests, ProfilerFoxRunEmitterAndHarnessHygieneContractsTests).");
+            Console.WriteLine("[MIGRATED] Phase 163-47: all checks migrated to xUnit (McapReplayRemoteAndDecodeRegistryContractsTests, ProfilerTerunEmitterAndHarnessHygieneContractsTests).");
         }
 
         private static void Check(bool condition, string label)

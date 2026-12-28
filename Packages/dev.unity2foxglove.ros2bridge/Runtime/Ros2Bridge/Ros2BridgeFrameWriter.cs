@@ -224,60 +224,60 @@ namespace Unity2Foxglove.Ros2Bridge
             public int Depth { get; set; }
         }
 
-        internal static string ProfileWireValue(FoxRunQosProfile value)
+        internal static string ProfileWireValue(TerunQosProfile value)
         {
             switch (value)
             {
-                case FoxRunQosProfile.Default:
+                case TerunQosProfile.Default:
                     return "default";
-                case FoxRunQosProfile.SensorData:
+                case TerunQosProfile.SensorData:
                     return "sensor_data";
-                case FoxRunQosProfile.SystemDefault:
+                case TerunQosProfile.SystemDefault:
                     return "system_default";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown ROS 2 QoS profile.");
             }
         }
 
-        internal static string ReliabilityWireValue(FoxRunQosReliability value)
+        internal static string ReliabilityWireValue(TerunQosReliability value)
         {
             switch (value)
             {
-                case FoxRunQosReliability.SystemDefault:
+                case TerunQosReliability.SystemDefault:
                     return "system_default";
-                case FoxRunQosReliability.Reliable:
+                case TerunQosReliability.Reliable:
                     return "reliable";
-                case FoxRunQosReliability.BestEffort:
+                case TerunQosReliability.BestEffort:
                     return "best_effort";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown ROS 2 QoS reliability.");
             }
         }
 
-        internal static string DurabilityWireValue(FoxRunQosDurability value)
+        internal static string DurabilityWireValue(TerunQosDurability value)
         {
             switch (value)
             {
-                case FoxRunQosDurability.SystemDefault:
+                case TerunQosDurability.SystemDefault:
                     return "system_default";
-                case FoxRunQosDurability.Volatile:
+                case TerunQosDurability.Volatile:
                     return "volatile";
-                case FoxRunQosDurability.TransientLocal:
+                case TerunQosDurability.TransientLocal:
                     return "transient_local";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown ROS 2 QoS durability.");
             }
         }
 
-        internal static string HistoryWireValue(FoxRunQosHistory value)
+        internal static string HistoryWireValue(TerunQosHistory value)
         {
             switch (value)
             {
-                case FoxRunQosHistory.SystemDefault:
+                case TerunQosHistory.SystemDefault:
                     return "system_default";
-                case FoxRunQosHistory.KeepLast:
+                case TerunQosHistory.KeepLast:
                     return "keep_last";
-                case FoxRunQosHistory.KeepAll:
+                case TerunQosHistory.KeepAll:
                     return "keep_all";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown ROS 2 QoS history.");

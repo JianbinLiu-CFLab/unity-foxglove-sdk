@@ -40,12 +40,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 Assert.True(releasePeer.Wait(TimeSpan.FromSeconds(3)));
             });
             var contract = new Ros2BridgeSessionContract(
-                new FoxRunTransportId(
+                new TerunTransportId(
                     "unity2foxglove.ros2bridge"),
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 "/phase186/inbound",
                 "phase186_msgs/msg/Inbound",
-                FoxRunResolvedQos.Default,
+                TerunResolvedQos.Default,
                 "binding-inbound",
                 contractId: 11,
                 generation: 7);
@@ -141,12 +141,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     releasePeer.Wait(TimeSpan.FromSeconds(3)));
             });
             var contract = new Ros2BridgeSessionContract(
-                new FoxRunTransportId(
+                new TerunTransportId(
                     "unity2foxglove.ros2bridge"),
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 "/phase186/delayed_control",
                 "phase186_msgs/msg/DelayedControl",
-                FoxRunResolvedQos.Default,
+                TerunResolvedQos.Default,
                 "binding-delayed-control",
                 contractId: 12,
                 generation: 7);
@@ -214,12 +214,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     releasePeer.Wait(TimeSpan.FromSeconds(3)));
             });
             var contract = new Ros2BridgeSessionContract(
-                new FoxRunTransportId(
+                new TerunTransportId(
                     "unity2foxglove.ros2bridge"),
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 "/phase186/inbound",
                 "phase186_msgs/msg/Inbound",
-                FoxRunResolvedQos.Default,
+                TerunResolvedQos.Default,
                 "binding-inbound",
                 contractId: 11,
                 generation: 7);

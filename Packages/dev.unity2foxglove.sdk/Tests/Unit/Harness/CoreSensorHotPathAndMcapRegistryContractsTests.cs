@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class CoreSensorHotPathAndMcapRegistryContractsTests
     {
         /// <summary>
-        /// Verifies Phase134_17 FoxRun descriptor/manifest guards, Phase138P sensor/worker/registry
+        /// Verifies Phase134_17 Terun descriptor/manifest guards, Phase138P sensor/worker/registry
         /// hot-path guards, and Phase138Q Manager/VirtualLidar/Camera decomposition guards.
         /// </summary>
         [Fact]
@@ -36,13 +36,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             R1P51AssertNoLiteral(manifestBuilderRoots, "SupportsRos2");
 
             var validatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
             Assert.Contains(validatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationRules.cs", StringComparison.Ordinal));
             Assert.Contains(validatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationTopology.cs", StringComparison.Ordinal));
-            R1P51AssertFoxRunValidatorContracts(validatorRoots);
+            R1P51AssertTerunValidatorContracts(validatorRoots);
 
             var descWriterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorJsonWriter.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorJsonWriter.cs");
             RoslynNegativeContractAssert.AssertNoObjectCreation(descWriterRoots, "ArgumentOutOfRangeException");
 
             var identRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
@@ -54,13 +54,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     c => SyntaxFactory.AreEquivalent(c.Condition, SyntaxFactory.ParseExpression("sb.Length == 0"))
                          && c.WhenTrue is LiteralExpressionSyntax lit
                          && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                         && string.Equals(lit.Token.ValueText, "FoxRunSource", StringComparison.Ordinal));
+                         && string.Equals(lit.Token.ValueText, "TerunSource", StringComparison.Ordinal));
             }
 
             var modelRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
             Assert.Contains(modelRoots, r => r.SyntaxTree.FilePath.EndsWith("GenerationMember.cs", StringComparison.Ordinal));
-            R1P51AssertFoxRunModelConstructorContracts(modelRoots);
+            R1P51AssertTerunModelConstructorContracts(modelRoots);
 
             var imuRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Imu/VirtualImu.cs");
@@ -426,37 +426,37 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase13417DecomposedValidatorAndModelContractsCatchMutations()
         {
             var cleanValidator = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
-                "class V { static readonly string[] Prefixes = { \"NativeArray\" }; void Check(object diagnostics, object member) { AddError(diagnostics, \"FOXRUN008\", member, \"bad\"); foreach (var prefix in Prefixes) { } } }",
-                "Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs");
-            R1P51AssertFoxRunValidatorContracts(cleanValidator);
+                "class V { static readonly string[] Prefixes = { \"NativeArray\" }; void Check(object diagnostics, object member) { AddError(diagnostics, \"TERUN008\", member, \"bad\"); foreach (var prefix in Prefixes) { } } }",
+                "Decomposed/TerunGenerationModelValidator/ValidationTopology.cs");
+            R1P51AssertTerunValidatorContracts(cleanValidator);
 
             var badDiagValidator = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
-                "class V { void Check(object diagnostics, object member) { AddError(diagnostics, \"FOXRUN001\", member, \"bad\"); } }",
-                "Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs");
-            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertFoxRunValidatorContracts(badDiagValidator));
+                "class V { void Check(object diagnostics, object member) { AddError(diagnostics, \"TERUN001\", member, \"bad\"); } }",
+                "Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertTerunValidatorContracts(badDiagValidator));
 
             var badPrefixAllocValidator = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
                 "class V { void Check() { foreach (var prefix in new[] { \"NativeArray\", \"NativeSlice\" }) { } } }",
-                "Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs");
-            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertFoxRunValidatorContracts(badPrefixAllocValidator));
+                "Decomposed/TerunGenerationModelValidator/ValidationTopology.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertTerunValidatorContracts(badPrefixAllocValidator));
 
             var cleanModel = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
-                "class M { public M(string rawTypeName) : this(rawTypeName, null) {} public M(string rawTypeName, string normalized) { var x = FoxRunEmissionTypeNameFormatter.NormalizeCSharpTypeName(rawTypeName); } }",
-                "Decomposed/FoxRunGenerationModel/GenerationMember.cs");
-            R1P51AssertFoxRunModelConstructorContracts(cleanModel);
+                "class M { public M(string rawTypeName) : this(rawTypeName, null) {} public M(string rawTypeName, string normalized) { var x = TerunEmissionTypeNameFormatter.NormalizeCSharpTypeName(rawTypeName); } }",
+                "Decomposed/TerunGenerationModel/GenerationMember.cs");
+            R1P51AssertTerunModelConstructorContracts(cleanModel);
 
             var badModelChaining = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
-                "class M { public M(string rawTypeName) : this(rawTypeName, FoxRunEmissionTypeNameFormatter.NormalizeCSharpTypeName(rawTypeName)) {} public M(string rawTypeName, string normalized) {} }",
-                "Decomposed/FoxRunGenerationModel/GenerationMember.cs");
-            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertFoxRunModelConstructorContracts(badModelChaining));
+                "class M { public M(string rawTypeName) : this(rawTypeName, TerunEmissionTypeNameFormatter.NormalizeCSharpTypeName(rawTypeName)) {} public M(string rawTypeName, string normalized) {} }",
+                "Decomposed/TerunGenerationModel/GenerationMember.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertTerunModelConstructorContracts(badModelChaining));
 
             var badQualifiedModelChaining = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
-                "class M { public M(string rawTypeName) : this(rawTypeName, Unity.FoxgloveSDK.Editor.FoxRunEmissionTypeNameFormatter.NormalizeCSharpTypeName(rawTypeName)) {} public M(string rawTypeName, string normalized) {} }",
-                "Decomposed/FoxRunGenerationModel/GenerationMember.cs");
-            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertFoxRunModelConstructorContracts(badQualifiedModelChaining));
+                "class M { public M(string rawTypeName) : this(rawTypeName, Unity.FoxgloveSDK.Editor.TerunEmissionTypeNameFormatter.NormalizeCSharpTypeName(rawTypeName)) {} public M(string rawTypeName, string normalized) {} }",
+                "Decomposed/TerunGenerationModel/GenerationMember.cs");
+            Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => R1P51AssertTerunModelConstructorContracts(badQualifiedModelChaining));
         }
 
-        private static void R1P51AssertFoxRunValidatorContracts(IReadOnlyList<CompilationUnitSyntax> validatorRoots)
+        private static void R1P51AssertTerunValidatorContracts(IReadOnlyList<CompilationUnitSyntax> validatorRoots)
         {
             RoslynNegativeContractAssert.AssertNoInvocation(
                 validatorRoots,
@@ -465,7 +465,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "diagnostics", StringComparison.Ordinal)
                        && inv.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax lit
                        && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                       && string.Equals(lit.Token.ValueText, "FOXRUN001", StringComparison.Ordinal)
+                       && string.Equals(lit.Token.ValueText, "TERUN001", StringComparison.Ordinal)
                        && inv.ArgumentList.Arguments[2].Expression.ToString().StartsWith("member", StringComparison.Ordinal));
             foreach (var root in validatorRoots)
             {
@@ -477,13 +477,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        private static void R1P51AssertFoxRunModelConstructorContracts(IReadOnlyList<CompilationUnitSyntax> modelRoots)
+        private static void R1P51AssertTerunModelConstructorContracts(IReadOnlyList<CompilationUnitSyntax> modelRoots)
         {
             RoslynNegativeContractAssert.AssertNoInvocation(
                 modelRoots,
                 "NormalizeCSharpTypeName",
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(R1P51ExtractTerminalIdentifier(ma.Expression), "FoxRunEmissionTypeNameFormatter", StringComparison.Ordinal)
+                       && string.Equals(R1P51ExtractTerminalIdentifier(ma.Expression), "TerunEmissionTypeNameFormatter", StringComparison.Ordinal)
                        && inv.ArgumentList.Arguments.Count == 1
                        && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "rawTypeName", StringComparison.Ordinal)
                        && inv.Ancestors().OfType<ConstructorInitializerSyntax>().Any());

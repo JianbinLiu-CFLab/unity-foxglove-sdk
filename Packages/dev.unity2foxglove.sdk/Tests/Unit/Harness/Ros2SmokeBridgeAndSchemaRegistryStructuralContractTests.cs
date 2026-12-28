@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness
-// Purpose: Roslyn AST, XML, and structured source contracts for ROS2 string smoke, Bridge health/duplex probes, R2FU transform clamp, and FoxRun schema-info drift gating.
+// Purpose: Roslyn AST, XML, and structured source contracts for ROS2 string smoke, Bridge health/duplex probes, R2FU transform clamp, and Terun schema-info drift gating.
 
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
     /// Verifies structural contracts for ROS2 string smoke acceptance, ROS2 Bridge health
-    /// and bidirectional duplex probes, R2FU transform timestamp clamping, and FoxRun
+    /// and bidirectional duplex probes, R2FU transform timestamp clamping, and Terun
     /// schema-info generation and drift gating.
     /// </summary>
     public sealed class Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests
@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "d051ef1e63f64d28737cfae4fc4c0bae8cd43bd27526a7f2d06fb4ef85a86e64";
+            "689bf3b61084c001fdf971ca2626c96127d680e01b234384a084aa2d6e83cee0";
 
         private const string TestsCsprojRelPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
@@ -240,21 +240,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var coreFiles = CollectCSharpFiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs",
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/ClassFrameEmitter.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/FoxRunTransportContributions.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/TerunTransportContributions.cs");
             var coreRoots = coreFiles.Select(f => ParseSyntax(f, Array.Empty<string>())).ToList();
 
             Assert.Contains(coreRoots.SelectMany(r => r.DescendantNodes().OfType<ClassDeclarationSyntax>()),
-                c => c.Identifier.ValueText == "FoxRunGeneratedTransportFanout"
+                c => c.Identifier.ValueText == "TerunGeneratedTransportFanout"
                     && c.Modifiers.Any(m => m.IsKind(SyntaxKind.InternalKeyword))
                     && c.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
                     && c.Members.OfType<MethodDeclarationSyntax>().Any(m =>
                         m.Identifier.ValueText == "Publish"
                         && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.InternalKeyword))
                         && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
-                        && m.ReturnType.ToString() == "FoxRunGeneratedTransportFanoutResult"));
+                        && m.ReturnType.ToString() == "TerunGeneratedTransportFanoutResult"));
 
             Assert.Contains(coreRoots.SelectMany(r => CollectStringLiterals(r)),
-                s => s.IndexOf("IFoxRunRemoteOwnershipSource", StringComparison.Ordinal) >= 0);
+                s => s.IndexOf("ITerunRemoteOwnershipSource", StringComparison.Ordinal) >= 0);
 
             var forbiddenCoreTokens = new[] { "Ros2Bridge", "Ros2Cdr", "U2R2" };
             foreach (var file in coreFiles)
@@ -269,11 +269,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var bridgeEmitterFiles = CollectCSharpFiles(
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun/Ros2CustomCdrEmitter.cs",
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun/Decomposed/FoxRunBridgeSourceEmitter/DispatchEmission.cs");
+                "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
+                "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs");
             var bridgeDir = Path.Combine(
                 FindRepoRootDirectory(),
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun/Decomposed/FoxRunBridgeSourceEmitter".Replace('/', Path.DirectorySeparatorChar));
+                "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Decomposed/TerunBridgeSourceEmitter".Replace('/', Path.DirectorySeparatorChar));
             foreach (var extra in Directory.EnumerateFiles(bridgeDir, "*.cs", SearchOption.AllDirectories)
                          .OrderBy(p => p, StringComparer.Ordinal))
             {
@@ -282,11 +282,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     bridgeEmitterFiles.Add(rel);
             }
             var bridgeLiterals = bridgeEmitterFiles
-                .SelectMany(f => CollectStringLiterals(ParseSyntax(f, new[] { "FOXRUN_BRIDGE_ANALYZER" })))
+                .SelectMany(f => CollectStringLiterals(ParseSyntax(f, new[] { "TERUN_BRIDGE_ANALYZER" })))
                 .Concat(bridgeEmitterFiles
                     .SelectMany(f => CollectStringLiterals(ParseSyntax(f, Array.Empty<string>()))))
                 .ToList();
-            Assert.Contains(bridgeLiterals, s => s.IndexOf("IFoxRunBridgeGeneratedSubscribeSource", StringComparison.Ordinal) >= 0);
+            Assert.Contains(bridgeLiterals, s => s.IndexOf("ITerunBridgeGeneratedSubscribeSource", StringComparison.Ordinal) >= 0);
             Assert.Contains(bridgeLiterals, s => s.IndexOf("Ros2CdrDeserializerRegistry.TryGetByClrType", StringComparison.Ordinal) >= 0);
             Assert.Contains(bridgeLiterals, s => s.IndexOf("EnsureFullyConsumed", StringComparison.Ordinal) >= 0);
 
@@ -317,8 +317,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 duplexLines,
                 "GeneratedFoxgloveLogIsSuppressedLocallyAndForwardedExternally",
                 "Phase181EnvelopeIsSuppressedLocallyAndForwardedExternally",
-                "\"unity2foxglove_foxrun_interfaces_v1/msg/\"",
-                "\"Phase181State48D288ED82F1Envelope\"");
+                "\"terun_interfaces_v1/msg/\"",
+                "\"Phase181State295C529AC988Envelope\"");
         }
 
         /// <summary>
@@ -334,32 +334,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies FoxRun schema-info writer invocation, Play Mode cancel-then-refresh ordering,
+        /// Verifies Terun schema-info writer invocation, Play Mode cancel-then-refresh ordering,
         /// build drift-gate ordering, subsystem-registration state reset, and csproj compilation.
         /// </summary>
         [Fact]
-        public void FoxRunSchemaInfoGenerationAndDriftGateContractsHold()
+        public void TerunSchemaInfoGenerationAndDriftGateContractsHold()
         {
             var codegen = ParseSyntax(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs",
                 EditorSymbols);
             Assert.Contains(codegen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "FoxRunSchemaInfoWriter.WriteGeneratedInfoFilesWithResult");
+                i => i.Expression.ToString() == "TerunSchemaInfoWriter.WriteGeneratedInfoFilesWithResult");
             Assert.NotNull(FindDeclaredMethod(codegen, "VerifyGeneratedSchemaInfoFiles"));
             Assert.NotNull(FindDeclaredMethod(codegen, "GenerateManifestAndSchemaInfoFilesOnly"));
 
             var playModeHook = ParseSyntax(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs",
                 EditorSymbols);
             var onPlayMode = FindDeclaredMethod(playModeHook, "OnPlayModeStateChanged");
             Assert.Contains(onPlayMode.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "FoxrunCodeGenerator.GenerateManifestFilesOnlyWithResult");
+                i => i.Expression.ToString() == "TerunCodeGenerator.GenerateManifestFilesOnlyWithResult");
             Assert.DoesNotContain(onPlayMode.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString().EndsWith("GenerateSourceFiles", StringComparison.Ordinal));
             Assert.DoesNotContain(onPlayMode.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "AssetDatabase.Refresh");
             Assert.Contains(CollectStringLiterals(onPlayMode),
-                s => s.IndexOf("FoxRunSchemaInfo.g.cs changed before Play Mode", StringComparison.Ordinal) >= 0);
+                s => s.IndexOf("TerunSchemaInfo.g.cs changed before Play Mode", StringComparison.Ordinal) >= 0);
             var cancelAssign = onPlayMode.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .First(a => a.Left.ToString() == "EditorApplication.isPlaying"
                     && a.Right.ToString() == "false"
@@ -382,17 +382,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "ImportAssetOptions.ForceSynchronousImport");
 
             var preprocess = ParseSyntax(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs",
                 EditorSymbols);
             var onPreprocess = FindDeclaredMethod(preprocess, "OnPreprocessBuild");
             var generateCall = onPreprocess.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "FoxrunCodeGenerator.GenerateSourceFiles");
+                .First(i => i.Expression.ToString() == "TerunCodeGenerator.GenerateSourceFiles");
             var verifyCall = onPreprocess.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "FoxrunCodeGenerator.VerifyGeneratedSchemaInfoFiles");
+                .First(i => i.Expression.ToString() == "TerunCodeGenerator.VerifyGeneratedSchemaInfoFiles");
             Assert.True(generateCall.SpanStart < verifyCall.SpanStart);
 
             var registry = ParseSyntax(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs",
                 R2fuSymbols);
             var resetMethod = FindDeclaredMethod(registry, "ResetForRuntimeLoad");
             Assert.Contains(resetMethod.AttributeLists.SelectMany(al => al.Attributes),
@@ -406,8 +406,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(FindDeclaredMethod(registry, "ResetState"));
 
             AssertCsprojCompileInclude("Phase113Validation.cs");
-            AssertCsprojCompileInclude("../../Runtime/Components/FoxRun/FoxRun*.cs");
-            AssertCsprojCompileInclude("../../Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
+            AssertCsprojCompileInclude("../../Runtime/Components/Terun/Terun*.cs");
+            AssertCsprojCompileInclude("../../Editor/Terun/TerunSchemaInfoWriter.cs");
         }
 
         private static void AssertPinnedScriptHash()

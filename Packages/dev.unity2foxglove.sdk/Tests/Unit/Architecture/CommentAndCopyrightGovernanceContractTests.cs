@@ -63,8 +63,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             // 105C-5, 105D-7, 105D-8: leading group comment or XML doc trivia on enum/field/class.
             AssertMemberCommentTriviaDocumentsTerms(
                 repoRoot,
-                new[] { "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/FoxRunRos2Qos.cs" },
-                "FoxRunQosProfile",
+                new[] { "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/TerunRos2Qos.cs" },
+                "TerunQosProfile",
                 new[] { "ROS 2", "QoS" });
             AssertMemberCommentTriviaDocumentsTerms(
                 repoRoot,
@@ -122,13 +122,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             // 115H-D1..D7, 115H-E2..E4, 115H-F1..F3
             var xmlTargets = new (string path, string memberName, string[] terms)[]
             {
-                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs", "FoxRunGenerationModel", new[] { "semantic", "emission", "descriptor" }),
-                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs", "RawObservedTypeName", new[] { "provenance", "debug" }),
-                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs", "EmissionTypeName", new[] { "generated C#" }),
-                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs", "CanonicalType", new[] { "schema", "identity" }),
+                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "TerunGenerationModel", new[] { "semantic", "emission", "descriptor" }),
+                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "RawObservedTypeName", new[] { "provenance", "debug" }),
+                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "EmissionTypeName", new[] { "generated C#" }),
+                ("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs", "CanonicalType", new[] { "schema", "identity" }),
                 ("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidenceSettings.cs", "Unity2FoxgloveSchemaEvidenceSettings", new[] { "Project Settings", "Manager" }),
                 ("Packages/dev.unity2foxglove.sdk/Runtime/Core/Recording/SchemaEvidenceSidecarWriter.cs", "StageSidecar", new[] { "staged", "recording startup" }),
-                ("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaMcapMetadata.cs", "FoxRunSchemaMcapMetadata", new[] { "FoxRun", "contract", "not", "topic inventory" }),
+                ("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs", "TerunSchemaMcapMetadata", new[] { "Terun", "contract", "not", "topic inventory" }),
                 ("Packages/dev.unity2foxglove.sdk/Editor/Manager/McapReplayPreflightDrawer.cs", "McapReplayPreflightDrawer", new[] { "advisory", "Play Mode" }),
                 ("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPoseOwnershipArbiter.cs", "ReplayPoseOwnershipArbiter", new[] { "behavior", "Transform" }),
                 ("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPoseOwnershipArbiter.cs", "OfferPose", new[] { "behavior", "channel", "not topic" }),

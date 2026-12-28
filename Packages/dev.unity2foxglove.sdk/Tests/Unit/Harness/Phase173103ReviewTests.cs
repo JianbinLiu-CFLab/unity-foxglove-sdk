@@ -15,9 +15,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
 
         [Fact]
-        public void FoxRunSchemaContractInfoNormalizesInvalidRates()
+        public void TerunSchemaContractInfoNormalizesInvalidRates()
         {
-            var contract = new FoxRunSchemaContractInfo(
+            var contract = new TerunSchemaContractInfo(
                 "Type",
                 "/topic",
                 "schema",
@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "FixedRate",
                 float.NaN,
                 0f,
-                Array.Empty<FoxRunSchemaFieldInfo>());
+                Array.Empty<TerunSchemaFieldInfo>());
 
             Assert.Equal(0f, contract.Hz);
         }

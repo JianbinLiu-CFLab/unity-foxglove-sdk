@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyUnityNeutralProfilerCore()
         {
-            // Migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // Migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()
@@ -40,12 +40,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase151BMarkerInstrumentation()
         {
-            // Migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // Migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyPhase151CManualAcceptanceShape()
         {
-            // Migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // Migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static string ReadRepoText(string relativePath)

@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(
                 U3WfHasRunSegment(
                     win64Step.Run,
-                    "validate_foxrun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_zenoh_cpp"),
+                    "validate_terun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_zenoh_cpp"),
                 "Win64 typesupport validation step must validate lyrical rmw_zenoh_cpp.");
 
             using (var thresholds = StructuredConfigContract.LoadJsonDocument(
@@ -188,19 +188,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var transportProviderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs");
             foreach (var root in transportProviderRoots)
             {
                 Assert.False(
                     root.DescendantNodes().OfType<FieldDeclarationSyntax>().Any(field =>
                         field.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
                         && string.Equals(field.Declaration.Type.ToString(), "FoxgloveManager", StringComparison.Ordinal)),
-                    "FoxRunRos2TransportProvider must not declare a static FoxgloveManager field.");
+                    "TerunRos2TransportProvider must not declare a static FoxgloveManager field.");
                 Assert.False(
                     root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Any(prop =>
                         prop.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
                         && string.Equals(prop.Type.ToString(), "FoxgloveManager", StringComparison.Ordinal)),
-                    "FoxRunRos2TransportProvider must not declare a static FoxgloveManager property.");
+                    "TerunRos2TransportProvider must not declare a static FoxgloveManager property.");
             }
 
             using (var gatewayArtifact = StructuredConfigContract.LoadJsonDocument(

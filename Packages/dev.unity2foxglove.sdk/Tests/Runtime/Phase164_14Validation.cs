@@ -14,7 +14,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyWarningDedupUsesIntegerKeysForFallbacks();
-            VerifyFoxRunHubCachesTopicMetadata();
+            VerifyTerunHubCachesTopicMetadata();
             VerifyRegistry();
 
             Console.WriteLine("Phase 164-14: " + _passed + " checks passed.\n");
@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.Tests
             // 164-14B-2..3 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
-        private static void VerifyFoxRunHubCachesTopicMetadata()
+        private static void VerifyTerunHubCachesTopicMetadata()
         {
             // 164-14C-3 migrated to RuntimePhase16411To16419HotPathAndCdrContractsTests.
 

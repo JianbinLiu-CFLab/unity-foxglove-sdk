@@ -25,7 +25,7 @@
 
 #include <rclcpp/serialization.hpp>
 #include <foxglove_msgs/msg/log.hpp>
-#include <unity2foxglove_foxrun_interfaces_v1/msg/phase181_state48_d288_ed82_f1_envelope.hpp>
+#include <terun_interfaces_v1/msg/phase181_state295_c529_ac988_envelope.hpp>
 
 #include "unity2foxglove_ros2_bridge/bridge_writer.hpp"
 
@@ -262,35 +262,35 @@ TEST(GeneratedDuplex, GeneratedFoxgloveLogIsSuppressedLocallyAndForwardedExterna
 
 TEST(GeneratedDuplex, Phase181EnvelopeIsSuppressedLocallyAndForwardedExternally)
 {
-  using Phase181 = unity2foxglove_foxrun_interfaces_v1::msg::
-    Phase181State48D288ED82F1Envelope;
+  using Phase181 = terun_interfaces_v1::msg::
+    Phase181State295C529AC988Envelope;
   Phase181 message;
-  message.foxrun_origin_id = "phase186-f-external";
-  message.foxrun_sequence = 18602U;
-  message.foxrun_stamp.sec = 186;
-  message.foxrun_stamp.nanosec = 987654321U;
+  message.terun_origin_id = "phase186-f-external";
+  message.terun_sequence = 18602U;
+  message.terun_stamp.sec = 186;
+  message.terun_stamp.nanosec = 987654321U;
   message.payload.bytes = {0x18U, 0x6fU};
-  message.payload.foxrun_has_bytes = true;
+  message.payload.terun_has_bytes = true;
   message.payload.count = 186;
   message.payload.kind = 2U;
   message.payload.message = "phase181-duplex";
-  message.payload.foxrun_has_message = true;
+  message.payload.terun_has_message = true;
   message.payload.nested.enabled = true;
   message.payload.nested.label = "generated-cdr";
-  message.payload.nested.foxrun_has_label = true;
-  message.payload.foxrun_has_nested = true;
+  message.payload.nested.terun_has_label = true;
+  message.payload.terun_has_nested = true;
   message.payload.optional_count = 7;
-  message.payload.foxrun_has_optional_count = true;
+  message.payload.terun_has_optional_count = true;
   message.payload.optional_text = "exact";
-  message.payload.foxrun_has_optional_text = true;
+  message.payload.terun_has_optional_text = true;
   message.payload.values = {-1, 0, 1};
-  message.payload.foxrun_has_values = true;
+  message.payload.terun_has_values = true;
 
   VerifyTypedDuplex(
     "phase181",
     "/phase186/f/phase181",
-    "unity2foxglove_foxrun_interfaces_v1/msg/"
-    "Phase181State48D288ED82F1Envelope",
+    "terun_interfaces_v1/msg/"
+    "Phase181State295C529AC988Envelope",
     18602U,
     message);
 }

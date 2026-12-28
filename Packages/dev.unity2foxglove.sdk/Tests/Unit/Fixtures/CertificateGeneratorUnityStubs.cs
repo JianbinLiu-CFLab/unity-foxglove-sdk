@@ -41,7 +41,7 @@ namespace UnityEngine
         }
     }
 
-    // The focused unit lane compiles the Editor FoxRun reflection boundary.
+    // The focused unit lane compiles the Editor Terun reflection boundary.
     // These minimal inheritance stubs let dynamic probe assemblies exercise
     // the same MonoBehaviour assignability filter without a Unity runtime.
     public class Object { }

@@ -85,7 +85,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 s => s.Condition.ToString() == "source == null || destination == null");
 
             var r2fuProvider = CSharpSyntaxTree.ParseText(
-                File.ReadAllText(P43SpPath("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2TransportProvider.cs")),
+                File.ReadAllText(P43SpPath("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs")),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetCompilationUnitRoot();
             Assert.Contains(
                 r2fuProvider.DescendantNodes().OfType<LiteralExpressionSyntax>(),
@@ -93,10 +93,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && l.Token.ValueText == "R2FU routes are emitted as generated typed ROS2 bindings, not untyped byte payloads.");
             Assert.Contains(
                 r2fuProvider.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "FoxRunTransportPublishResult.Rejected");
+                m => m.ToString() == "TerunTransportPublishResult.Rejected");
 
             var r2fuBinding = CSharpSyntaxTree.ParseText(
-                File.ReadAllText(P43SpPath("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs")),
+                File.ReadAllText(P43SpPath("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs")),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY")).GetCompilationUnitRoot();
             var mappedNullIf = r2fuBinding.DescendantNodes().OfType<IfStatementSyntax>()
                 .Single(s => s.Condition.ToString() == "ReferenceEquals(mapped, null)");

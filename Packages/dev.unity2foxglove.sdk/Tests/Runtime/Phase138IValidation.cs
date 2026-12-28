@@ -96,7 +96,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyVirtualLidarIgnoresDemoVehicleSelfHits()
         {
-            // 138I-35 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 138I-35 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyOptInDiagnostics()

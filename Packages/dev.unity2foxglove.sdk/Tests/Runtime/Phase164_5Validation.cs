@@ -16,7 +16,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyBroadcastPathsAvoidPerClientEncodingAndSnapshots();
-            // 164-5B, positive 164-5C/5D-2, and 164-5E-2 migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.WebSocketBatchSendQueueClearAndMonotonicClockContractsHold.
+            // 164-5B, positive 164-5C/5D-2, and 164-5E-2 migrated to TerunProviderDescriptorQosAndWebSocketStructuralContractTests.WebSocketBatchSendQueueClearAndMonotonicClockContractsHold.
             VerifyDataQueueClearUsesDataByteCounter();
             VerifyStatsAndMonotonicHotPaths();
             VerifyRegistry();
@@ -49,7 +49,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDataQueueClearUsesDataByteCounter()
         {
-            // 164-5C migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests and RuntimeSchemaSessionAndTransportContractsTests.
+            // 164-5C migrated to TerunProviderDescriptorQosAndWebSocketStructuralContractTests and RuntimeSchemaSessionAndTransportContractsTests.
         }
 
         private static void VerifyStatsAndMonotonicHotPaths()
@@ -70,7 +70,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyRegistry()
         {
-            // 164-5E-1..2 migrated to RuntimeSchemaSessionAndTransportContractsTests and FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.
+            // 164-5E-1..2 migrated to RuntimeSchemaSessionAndTransportContractsTests and TerunProviderDescriptorQosAndWebSocketStructuralContractTests.
         }
 
         private static string ReadRepoText(string relativePath)

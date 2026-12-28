@@ -104,8 +104,8 @@ namespace Unity.FoxgloveSDK.Tests
                 "137C-14: ChangeExpr still on FoxgloveSourceEmitter");
             Check(typeof(FoxgloveSourceEmitter).GetMethod("ValueExpr") != null,
                 "137C-15: ValueExpr still on FoxgloveSourceEmitter");
-            Check(typeof(FoxgloveSourceEmitter).GetMethod("EmitClass", new[] { typeof(FoxRunGenerationType) }) != null,
-                "137C-16: EmitClass(FoxRunGenerationType) preserved");
+            Check(typeof(FoxgloveSourceEmitter).GetMethod("EmitClass", new[] { typeof(TerunGenerationType) }) != null,
+                "137C-16: EmitClass(TerunGenerationType) preserved");
         }
 
         private static string RepoPath(string relativePath)

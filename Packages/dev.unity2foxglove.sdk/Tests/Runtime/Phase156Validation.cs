@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 156 validation for the optional FoxRun R2FU Provider boundary.
+// Purpose: Phase 156 validation for the optional Terun R2FU Provider boundary.
 
 using System;
 using System.IO;
@@ -36,17 +36,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPackageDependencyDirection()
         {
-            // 156-1..156-6 migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 156-1..156-6 migrated to TerunProviderDescriptorQosAndWebSocketStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyProviderRequiresRealManagerAttachment()
         {
-            // 156-3 migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 156-3 migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyProviderUsesTypedBindingsAndFailsClosed()
         {
-            // 156-5 migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 156-5 migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()

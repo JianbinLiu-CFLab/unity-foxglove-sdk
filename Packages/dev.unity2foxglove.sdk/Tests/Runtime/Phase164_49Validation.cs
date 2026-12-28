@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySchemaRegistryCachesGeneratedSchemas()
         {
-            // 164-49A-1..2 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.FoxRunSchemaCacheCountingValidationAndHashingOptimizationsHold.
+            // 164-49A-1..2 migrated to ReplaySchemaSidecarAndSystemInfoStructuralContractTests.TerunSchemaCacheCountingValidationAndHashingOptimizationsHold.
         }
 
         private static void VerifySchemaInfoWriterCountsInSinglePass()

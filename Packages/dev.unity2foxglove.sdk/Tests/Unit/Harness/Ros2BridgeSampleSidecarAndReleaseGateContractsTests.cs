@@ -64,7 +64,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 b.Fields.TryGetValue("m_Script", out var scriptRef)
                 && P46BrInlineMapValue(scriptRef, "guid") == "6e1c973bf0174cf5ae0ec73f69d8a242");
             Assert.Contains(sceneBlocks, b =>
-                b.ListFields.TryGetValue("_foxRunPublishTransportIds", out var transportIds)
+                b.ListFields.TryGetValue("_terunPublishTransportIds", out var transportIds)
                 && transportIds.Contains("unity2foxglove.ros2bridge"));
             var sceneTopics = sceneBlocks
                 .Where(b => b.Fields.ContainsKey("_topic"))
@@ -148,7 +148,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Generated/Ros2BridgeTransportProvider.cs",
                 "UNITY_5_3_OR_NEWER");
             Assert.Contains(providerRoots.SelectMany(r => r.DescendantNodes().OfType<IdentifierNameSyntax>()),
-                id => id.Identifier.ValueText == "IFoxRunOrdinaryPayloadMapper");
+                id => id.Identifier.ValueText == "ITerunOrdinaryPayloadMapper");
             Assert.Contains(providerRoots.SelectMany(r => r.DescendantNodes().OfType<MemberAccessExpressionSyntax>()),
                 ma => SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("Ros2BridgeFrame.CreateOwned")));
             Assert.Contains(providerRoots.SelectMany(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>()),

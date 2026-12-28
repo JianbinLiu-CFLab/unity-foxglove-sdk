@@ -70,7 +70,7 @@ namespace Unity.FoxgloveSDK.Tests
             VerifySubscriptionRegistryRemoveChannelUsesReverseIndex();
             VerifyUnityAllocationFixes();
             VerifySourceEmitterUsesThisAccess();
-            VerifyFoxRunMixedPolicyDiagnostic();
+            VerifyTerunMixedPolicyDiagnostic();
             VerifyFileOrganizationDecisionIsRecorded();
 
             Console.WriteLine($"Phase 51: {_passed} checks passed.");

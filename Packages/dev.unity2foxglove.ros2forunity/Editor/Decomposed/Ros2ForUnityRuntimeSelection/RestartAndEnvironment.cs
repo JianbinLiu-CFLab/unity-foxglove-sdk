@@ -365,7 +365,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 ? string.Empty
                 : " / " + result.CandidateValidationCode;
             throw new InvalidOperationException(
-                "FoxRun custom ROS2 typesupport preflight failed while " + operation + ": " + code + candidateValidation + ".");
+                "Terun custom ROS2 typesupport preflight failed while " + operation + ": " + code + candidateValidation + ".");
         }
 
         private static string NormalizeRestartPath(string path)

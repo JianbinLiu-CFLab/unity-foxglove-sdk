@@ -292,7 +292,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             var invalid = Contract(
                 12,
                 "binding-b",
-                direction: FoxRunTransportDirection.Publish);
+                direction: TerunTransportDirection.Publish);
             var released = new List<ulong>();
             using var queue = Queue(
                 new[] { active },

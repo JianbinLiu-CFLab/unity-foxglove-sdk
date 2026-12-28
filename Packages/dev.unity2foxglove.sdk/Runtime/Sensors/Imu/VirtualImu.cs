@@ -192,7 +192,7 @@ namespace Unity.FoxgloveSDK.Components
                     ResetSensorGenerationState);
             }
 
-            if (!FoxRunOrdinaryTransportFanout.SelectsFoxglove(_manager?.ActiveFoxRunTransportSession)
+            if (!TerunOrdinaryTransportFanout.SelectsFoxglove(_manager?.ActiveTerunTransportSession)
                 && ImuNativeFrameReady == null && !HasImuProviderDemand() && !HasImuChannelDemand())
             {
                 ResetSensorGenerationState();
@@ -294,8 +294,8 @@ namespace Unity.FoxgloveSDK.Components
         }
 
         private bool HasImuProviderDemand()
-            => _manager != null && FoxRunOrdinaryTransportFanout.HasDemand(
-                _manager.ActiveFoxRunTransportSession, typeof(ImuNativeFrame), typedOnly: true);
+            => _manager != null && TerunOrdinaryTransportFanout.HasDemand(
+                _manager.ActiveTerunTransportSession, typeof(ImuNativeFrame), typedOnly: true);
 
         private void Update()
         {
@@ -350,10 +350,10 @@ namespace Unity.FoxgloveSDK.Components
                     if (publishProvider && updateGeneration == _lifecycleGeneration)
                     {
                         _providerPublisherId ??= "imu-" + GetInstanceID();
-                        var request = new FoxRunOrdinaryPayloadRequest(_providerPublisherId, ImuNativeTopic,
+                        var request = new TerunOrdinaryPayloadRequest(_providerPublisherId, ImuNativeTopic,
                             ImuSchema.SchemaName, nativeFrame, sample.TimestampNs, ++_providerSequence,
-                            FoxRunDeliveryPolicy.ProviderDefault);
-                        FoxRunOrdinaryTransportFanout.PublishTyped(_manager.ActiveFoxRunTransportSession, in request);
+                            TerunDeliveryPolicy.ProviderDefault);
+                        TerunOrdinaryTransportFanout.PublishTyped(_manager.ActiveTerunTransportSession, in request);
                     }
 
                     if (updateGeneration != _lifecycleGeneration)

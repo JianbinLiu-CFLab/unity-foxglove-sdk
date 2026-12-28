@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Shared/TypedMessagePack
-// Purpose: Encoding-neutral typed MessagePack source emission shared by FoxRun and Component generators.
+// Purpose: Encoding-neutral typed MessagePack source emission shared by Terun and Component generators.
 
 using System;
 using System.Collections.Generic;
@@ -15,17 +15,17 @@ namespace Unity.FoxgloveSDK.Editor
     public static class TypedMessagePackWriterEmitter
     {        internal sealed class TypedMessagePackObjectShape
         {
-            public TypedMessagePackObjectShape(FoxRunTypeShape shape)
+            public TypedMessagePackObjectShape(TerunTypeShape shape)
             {
                 Shape = shape;
-                Identity = FoxRunMessagePackTypeShapeIdentity.Build(shape);
+                Identity = TerunMessagePackTypeShapeIdentity.Build(shape);
             }
 
-            public FoxRunTypeShape Shape { get; }
+            public TerunTypeShape Shape { get; }
             public string Identity { get; }
         }
 
-        public static void EmitValue(StringBuilder sb, FoxRunTypeShape shape, string access, string writer, string pad)
+        public static void EmitValue(StringBuilder sb, TerunTypeShape shape, string access, string writer, string pad)
         {
             var objectShapes = new List<TypedMessagePackObjectShape>();
             var counter = new TypedMessagePackCounter();
@@ -33,14 +33,14 @@ namespace Unity.FoxgloveSDK.Editor
         }
         internal static void EmitObjectWriter(
             StringBuilder sb,
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             int shapeIndex,
             string pad,
             IReadOnlyList<TypedMessagePackObjectShape> objectShapes)
         {
             sb.AppendLine();
             sb.AppendLine(
-                $"{pad}    private static void __WriteFoxRunMessagePackObject_{shapeIndex}(");
+                $"{pad}    private static void __WriteTerunMessagePackObject_{shapeIndex}(");
             sb.AppendLine(
                 $"{pad}        global::Unity.FoxgloveSDK.Schemas.MsgPack.FoxgloveMsgPackWriter __writer,");
             var valueType = GlobalTypeName(shape.TypeName);
@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.AppendLine($"{pad}        }}");
             }
 
-            // FoxRunTypeShape owns canonical field order. In particular, Unity
+            // TerunTypeShape owns canonical field order. In particular, Unity
             // component shapes deliberately preserve x/y/z/w and r/g/b/a
             // rather than lexical order.
             var ordered = shape.Fields;
@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         internal static void EmitValue(
             StringBuilder sb,
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             string access,
             string writer,
             string pad,
@@ -105,11 +105,11 @@ namespace Unity.FoxgloveSDK.Editor
             if (shape == null)
                 throw new InvalidOperationException("Typed MessagePack publication requires a complete type shape.");
 
-            if (shape.Nullable && shape.Kind != FoxRunTypeShapeKind.Object)
+            if (shape.Nullable && shape.Kind != TerunTypeShapeKind.Object)
             {
                 var nullableValueType =
-                    shape.Kind == FoxRunTypeShapeKind.Enum
-                    || shape.Kind == FoxRunTypeShapeKind.Canonical
+                    shape.Kind == TerunTypeShapeKind.Enum
+                    || shape.Kind == TerunTypeShapeKind.Canonical
                     && !string.Equals(
                         shape.CanonicalType,
                         "string",
@@ -143,7 +143,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static void EmitNonNullValue(
             StringBuilder sb,
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             string access,
             string writer,
             string pad,
@@ -152,10 +152,10 @@ namespace Unity.FoxgloveSDK.Editor
         {
             switch (shape.Kind)
             {
-                case FoxRunTypeShapeKind.Canonical:
+                case TerunTypeShapeKind.Canonical:
                     EmitCanonical(sb, shape.CanonicalType, access, writer, pad);
                     return;
-                case FoxRunTypeShapeKind.Enum:
+                case TerunTypeShapeKind.Enum:
                     EmitEnum(
                         sb,
                         shape,
@@ -164,11 +164,11 @@ namespace Unity.FoxgloveSDK.Editor
                         pad,
                         counter);
                     return;
-                case FoxRunTypeShapeKind.Object:
+                case TerunTypeShapeKind.Object:
                     sb.AppendLine(
-                        $"{pad}__WriteFoxRunMessagePackObject_{FindTypedMessagePackObjectShape(shape, objectShapes)}({writer}, {access});");
+                        $"{pad}__WriteTerunMessagePackObject_{FindTypedMessagePackObjectShape(shape, objectShapes)}({writer}, {access});");
                     return;
-                case FoxRunTypeShapeKind.Collection:
+                case TerunTypeShapeKind.Collection:
                     EmitCollection(sb, shape, access, writer, pad, objectShapes, counter);
                     return;
                 default:
@@ -178,7 +178,7 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static void EmitEnum(
             StringBuilder sb,
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             string access,
             string writer,
             string pad,
@@ -207,7 +207,7 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine($"{pad}        break;");
             sb.AppendLine($"{pad}    default:");
             sb.AppendLine(
-                $"{pad}        throw new global::Unity.FoxgloveSDK.Components.Publishing.Session.ComponentPublisherSessionFailure(\"FoxRun MessagePack value is not a declared enum value.\");");
+                $"{pad}        throw new global::Unity.FoxgloveSDK.Components.Publishing.Session.ComponentPublisherSessionFailure(\"Terun MessagePack value is not a declared enum value.\");");
             sb.AppendLine($"{pad}}}");
             sb.AppendLine(
                 $"{pad}{writer}.WriteInt32(__enum_{suffix});");
@@ -215,14 +215,14 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static void EmitCollection(
             StringBuilder sb,
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             string access,
             string writer,
             string pad,
             IReadOnlyList<TypedMessagePackObjectShape> objectShapes,
             TypedMessagePackCounter counter)
         {
-            if (shape.CollectionKind == FoxRunCollectionKind.Binary)
+            if (shape.CollectionKind == TerunCollectionKind.Binary)
             {
                 sb.AppendLine($"{pad}{writer}.WriteBinary({access});");
                 return;
@@ -235,7 +235,7 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine($"{pad}}}");
             sb.AppendLine($"{pad}else");
             sb.AppendLine($"{pad}{{");
-            var countMember = shape.CollectionKind == FoxRunCollectionKind.Array
+            var countMember = shape.CollectionKind == TerunCollectionKind.Array
                 ? "Length"
                 : "Count";
             sb.AppendLine($"{pad}    var __count_{suffix} = {access}.{countMember};");
@@ -299,14 +299,14 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         internal static void CollectTypedMessagePackObjectShapes(
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             ICollection<TypedMessagePackObjectShape> objectShapes)
         {
             if (shape == null)
                 return;
-            if (shape.Kind == FoxRunTypeShapeKind.Object)
+            if (shape.Kind == TerunTypeShapeKind.Object)
             {
-                var identity = FoxRunMessagePackTypeShapeIdentity.Build(shape);
+                var identity = TerunMessagePackTypeShapeIdentity.Build(shape);
                 if (!objectShapes.Any(candidate =>
                         string.Equals(candidate.Identity, identity, StringComparison.Ordinal)))
                 {
@@ -316,15 +316,15 @@ namespace Unity.FoxgloveSDK.Editor
                     CollectTypedMessagePackObjectShapes(field.TypeShape, objectShapes);
                 return;
             }
-            if (shape.Kind == FoxRunTypeShapeKind.Collection)
+            if (shape.Kind == TerunTypeShapeKind.Collection)
                 CollectTypedMessagePackObjectShapes(shape.ElementShape, objectShapes);
         }
 
         private static int FindTypedMessagePackObjectShape(
-            FoxRunTypeShape shape,
+            TerunTypeShape shape,
             IReadOnlyList<TypedMessagePackObjectShape> objectShapes)
         {
-            var identity = FoxRunMessagePackTypeShapeIdentity.Build(shape);
+            var identity = TerunMessagePackTypeShapeIdentity.Build(shape);
             for (var index = 0; index < objectShapes.Count; index++)
             {
                 if (string.Equals(objectShapes[index].Identity, identity, StringComparison.Ordinal))

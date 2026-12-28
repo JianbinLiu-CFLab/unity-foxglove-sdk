@@ -88,7 +88,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(getStats.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 call => SyntaxFactory.AreEquivalent(call, SyntaxFactory.ParseExpression("RefreshTransportStatsForRepaint()")));
 
-            var drawServices = Assert.Single(methods, m => m.Identifier.ValueText == "DrawFoxServicesSection");
+            var drawServices = Assert.Single(methods, m => m.Identifier.ValueText == "DrawTerunServicesSection");
             Assert.Contains(drawServices.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 variable => variable.Identifier.ValueText == "snapshots"
                     && variable.Initializer != null

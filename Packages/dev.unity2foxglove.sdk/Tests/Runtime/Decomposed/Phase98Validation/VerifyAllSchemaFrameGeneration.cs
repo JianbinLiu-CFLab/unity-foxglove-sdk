@@ -95,7 +95,7 @@ namespace Unity.FoxgloveSDK.Tests
                     SampleTimeNs + (ulong)index,
                     (ulong)(index + 1),
                     payload,
-                    FoxRunResolvedQos.Default);
+                    TerunResolvedQos.Default);
             }).ToList();
         }
 
@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.Tests
                     SampleTimeNs + (ulong)i,
                     (ulong)(i + 1),
                     entry.Serialize(sample),
-                    FoxRunResolvedQos.Default);
+                    TerunResolvedQos.Default);
             }
         }
 
@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.Tests
                 SampleTimeNs + 100,
                 100,
                 cdrPayload,
-                FoxRunResolvedQos.Default);
+                TerunResolvedQos.Default);
             client.Send(bridgeFrame, timeoutMs: 1000);
             return new Phase98TopicEvidence(OptionalDracoTopic.Topic, OptionalDracoTopic.SchemaName, "sent: " + versionOrError, cdrPayload.Length);
         }

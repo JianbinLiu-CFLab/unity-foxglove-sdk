@@ -91,9 +91,9 @@ public void PhysicalAndRoslynProviderEmittersStayEquivalent() { }
     def test_msbuild_compile_include_normalizes_windows_separators(self) -> None:
         """MSBuild Include paths must resolve identically on Windows and POSIX hosts."""
         self.assertEqual(
-            "src/Shared/FoxRunGenerationModel.cs",
+            "src/Shared/TerunGenerationModel.cs",
             self.validator._normalize_compile_include(
-                r"src\Shared\FoxRunGenerationModel.cs"
+                r"src\Shared\TerunGenerationModel.cs"
             ),
         )
 
@@ -101,9 +101,9 @@ public void PhysicalAndRoslynProviderEmittersStayEquivalent() { }
         """Provider analyzers must not compile core trees or carry runtime codec dependencies."""
         projects = (
             ROOT
-            / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/FoxRunR2fuSourceGenerator.csproj",
+            / "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/TerunR2fuSourceGenerator.csproj",
             ROOT
-            / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/FoxRunBridgeSourceGenerator.csproj",
+            / "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/TerunBridgeSourceGenerator.csproj",
         )
         for project in projects:
             package_root = project.parents[2].resolve()

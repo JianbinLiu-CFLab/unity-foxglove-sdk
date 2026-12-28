@@ -61,7 +61,7 @@ namespace Unity2Foxglove.Tests.EditMode.ManagerInspector
                 (Field: "_dataTransportPublishExpanded", Session: "DataTransportPublish"),
                 (Field: "_dataTransportSubscribeExpanded", Session: "DataTransportSubscribe"),
                 (Field: "_mcapExpanded", Session: "Mcap"),
-                (Field: "_foxServicesExpanded", Session: "FoxServices"),
+                (Field: "_terunServicesExpanded", Session: "TerunServices"),
                 (Field: "_schemaEvidenceAdvancedExpanded", Session: "SchemaEvidenceAdvanced"),
                 (Field: "_remoteFileAccessExpanded", Session: "RemoteFileAccess"),
                 (Field: "_diagnosticsExpanded", Session: "Diagnostics"),

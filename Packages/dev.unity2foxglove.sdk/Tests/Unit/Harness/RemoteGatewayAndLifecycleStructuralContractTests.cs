@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_gateway_and_governance_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_gateway_and_governance_script_contracts";
-        private const string ScriptContractTestSha256 = "9d607e35ae86b6d36eb1ca5f70101c4723133ea63ded021dafbdbd3745cdad35";
+        private const string ScriptContractTestSha256 = "0cfbaaa1faf4e5a9f0b8cd112b668b25a63336480f0f833011b87aad754ab4c9";
 
         private static readonly string[] R2fuEditorSymbols = { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
         private static readonly string[] R2fuPlayerSymbols = { "UNITY_5_3_OR_NEWER", "UNITY_STANDALONE_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
@@ -229,7 +229,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && ma.Name is GenericNameSyntax g
                     && g.Identifier.ValueText == "GetComponent"
                     && g.TypeArgumentList.Arguments.Count == 1
-                    && g.TypeArgumentList.Arguments[0].ToString() == "FoxRunRos2TransportProvider");
+                    && g.TypeArgumentList.Arguments[0].ToString() == "TerunRos2TransportProvider");
 
             var sharedClock = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveSharedSensorClock.cs");
             var clockTrivia = string.Concat(sharedClock.DescendantTrivia().Select(t => t.ToString()));
@@ -266,15 +266,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer?.Value is InvocationExpressionSyntax call
                     && call.Expression.ToString() == createRuntime.Identifier.ValueText);
 
-            var managerProviders = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
-            var configure = GetMethod(managerProviders, "ConfigureFoxRunTransports");
+            var managerProviders = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+            var configure = GetMethod(managerProviders, "ConfigureTerunTransports");
             var configureTrivia = string.Concat(configure.GetLeadingTrivia().Select(t => t.ToString()));
             Assert.Contains("Active snapshots are", configureTrivia, StringComparison.Ordinal);
             Assert.Contains("immutable and are not recaptured.", configureTrivia, StringComparison.Ordinal);
             Assert.Contains(managerProviders.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
-                    && f.Declaration.Type.ToString() == "FoxRunTransportSessionSnapshot"
-                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_activeFoxRunTransportSession"));
+                    && f.Declaration.Type.ToString() == "TerunTransportSessionSnapshot"
+                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_activeTerunTransportSession"));
             var providerIdentifiers = new HashSet<string>(
                 managerProviders.DescendantTokens()
                     .Where(t => t.IsKind(SyntaxKind.IdentifierToken))

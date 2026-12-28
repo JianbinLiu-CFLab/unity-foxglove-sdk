@@ -74,7 +74,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         /// <summary>
         /// Verifies channel registration records topic contracts after cache lookups, raw
         /// recording computes schema fingerprints under Recording scope, server lifecycle
-        /// registers/unregisters and clears publishing session state, and IMU/FoxRun paths wire through.
+        /// registers/unregisters and clears publishing session state, and IMU/Terun paths wire through.
         /// </summary>
         [Fact]
         public void ManagerPublishingAndLifecycleIntegrationContractsHold()
@@ -92,12 +92,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("key.shapeIdentity", msgPackRecord.ArgumentList.Arguments[4].Expression.ToString());
 
             var rawRecording = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs");
-            var tryPrepare = FindMethod(rawRecording, "TryPrepareFoxRunRawRecording");
+            var tryPrepare = FindMethod(rawRecording, "TryPrepareTerunRawRecording");
             var rawCacheIf = tryPrepare.DescendantNodes().OfType<IfStatementSyntax>()
                 .Single(s => s.Condition is PrefixUnaryExpressionSyntax unary
                     && unary.IsKind(SyntaxKind.LogicalNotExpression)
                     && unary.Operand is InvocationExpressionSyntax inv
-                    && inv.Expression.ToString() == "_foxRunRawRecordingChannelCache.TryGet"
+                    && inv.Expression.ToString() == "_terunRawRecordingChannelCache.TryGet"
                     && inv.ArgumentList.Arguments.Count == 2
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "descriptor");
             var rawRecord = rawCacheIf.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>()
@@ -146,10 +146,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression is MemberAccessExpressionSyntax ma
                     && ma.Name.Identifier.ValueText == "PublishProtoFromVirtualImu");
 
-            var foxRun = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
-            Assert.Contains(foxRun.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            var terun = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
+            Assert.Contains(terun.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression is MemberAccessExpressionSyntax ma
-                    && ma.Name.Identifier.ValueText == "PublishProtoFromFoxRun");
+                    && ma.Name.Identifier.ValueText == "PublishProtoFromTerun");
         }
 
         private static InvocationExpressionSyntax VerifyCacheCheckedBeforeRecord(

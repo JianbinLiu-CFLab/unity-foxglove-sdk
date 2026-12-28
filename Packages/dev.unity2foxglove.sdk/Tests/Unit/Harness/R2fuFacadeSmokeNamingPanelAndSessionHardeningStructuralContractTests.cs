@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness
-// Purpose: Roslyn AST, JSON, XML, comment-trivia, and structured script contracts for R2FU define installation and facade docs, end-to-end smoke harness surface, validation naming guardrails, FoxRun Publish panel wire separation, and asset/session concurrency budgets.
+// Purpose: Roslyn AST, JSON, XML, comment-trivia, and structured script contracts for R2FU define installation and facade docs, end-to-end smoke harness surface, validation naming guardrails, Terun Publish panel wire separation, and asset/session concurrency budgets.
 
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
     /// Verifies structural contracts for R2FU define reconciliation and facade documentation,
-    /// end-to-end smoke script surface, validation naming guardrails, FoxRun Publish panel wire
+    /// end-to-end smoke script surface, validation naming guardrails, Terun Publish panel wire
     /// encoding separation, and asset/session concurrency and budget policies.
     /// </summary>
     public sealed class R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests
@@ -247,15 +247,15 @@ print('OK')
         }
 
         /// <summary>
-        /// Verifies FoxRun aggregate message and field attributes, JSON-bytes publish dispatch and
+        /// Verifies Terun aggregate message and field attributes, JSON-bytes publish dispatch and
         /// Manager cadence accounting, and aggregate schema metadata propagation.
         /// </summary>
         [Fact]
-        public void FoxRunAggregateAttributeAndSchemaInfoContractsHold()
+        public void TerunAggregateAttributeAndSchemaInfoContractsHold()
         {
-            var msgTree = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunMessageAttribute.cs");
+            var msgTree = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunMessageAttribute.cs");
             var msgClass = msgTree.DescendantNodes().OfType<ClassDeclarationSyntax>()
-                .First(c => c.Identifier.ValueText == "FoxRunMessageAttribute");
+                .First(c => c.Identifier.ValueText == "TerunMessageAttribute");
             Assert.Contains(msgClass.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.Contains(msgClass.Modifiers, m => m.IsKind(SyntaxKind.SealedKeyword));
             Assert.Contains(msgClass.AttributeLists.SelectMany(a => a.Attributes),
@@ -270,12 +270,12 @@ print('OK')
                     && IsGetOnlyProperty(p));
             Assert.Contains(msgClass.Members.OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
-                    && p.Type.ToString() == "FoxRunPolicy"
+                    && p.Type.ToString() == "TerunPolicy"
                     && p.Identifier.ValueText == "Policy");
 
-            var fieldTree = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/FoxRunFieldAttribute.cs");
+            var fieldTree = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/TerunFieldAttribute.cs");
             var fieldClass = fieldTree.DescendantNodes().OfType<ClassDeclarationSyntax>()
-                .First(c => c.Identifier.ValueText == "FoxRunFieldAttribute");
+                .First(c => c.Identifier.ValueText == "TerunFieldAttribute");
             Assert.Contains(fieldClass.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.Contains(fieldClass.Modifiers, m => m.IsKind(SyntaxKind.SealedKeyword));
             Assert.Contains(fieldClass.AttributeLists.SelectMany(a => a.Attributes),
@@ -295,10 +295,10 @@ print('OK')
             var emitter = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Dispatch.cs");
             Assert.Contains(emitter.DescendantTokens(), t =>
                 (t.IsKind(SyntaxKind.StringLiteralToken) || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
-                && t.ValueText.IndexOf("PublishFoxRunJsonBytes", StringComparison.Ordinal) >= 0);
+                && t.ValueText.IndexOf("PublishTerunJsonBytes", StringComparison.Ordinal) >= 0);
 
             var managerPub = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs");
-            var publishJsonBytes = FindMethod(managerPub, "PublishFoxRunJsonBytes");
+            var publishJsonBytes = FindMethod(managerPub, "PublishTerunJsonBytes");
             Assert.Contains(publishJsonBytes.Modifiers, m => m.IsKind(SyntaxKind.PublicKeyword));
             Assert.Equal("void", publishJsonBytes.ReturnType.ToString());
             Assert.True(HasCall(
@@ -309,14 +309,14 @@ print('OK')
                 "logTimeNs"));
             Assert.True(HasCall(publishJsonBytes, "RecordPublishCadence", "topic", "JsonEncoding"));
 
-            var schemaField = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaFieldInfo.cs");
+            var schemaField = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaFieldInfo.cs");
             Assert.Contains(schemaField.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
                     && p.Type.ToString() == "bool"
                     && p.Identifier.ValueText == "Aggregate"
                     && IsGetOnlyProperty(p));
 
-            var writer = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
+            var writer = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
             Assert.Contains(writer.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "field.Aggregate");
         }

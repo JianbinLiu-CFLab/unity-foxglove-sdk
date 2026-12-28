@@ -253,8 +253,8 @@ class GatewayAndGovernanceScriptContractTests(unittest.TestCase):
             _path_div_parts(assigns["FULL_DEMO_VISUALIZATION_SCRIPTS"]),
         )
         self.assertEqual(
-            ("DEMO_ASSETS", "Scripts", "FoxRun"),
-            _path_div_parts(assigns["FOXRUN_SCRIPTS"]),
+            ("DEMO_ASSETS", "Scripts", "Terun"),
+            _path_div_parts(assigns["TERUN_SCRIPTS"]),
         )
 
         parse_args = _get_func(tree, "parse_args")

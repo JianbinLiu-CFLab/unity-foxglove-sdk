@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 163-22 validation for FoxRun emitter model and descriptor contracts.
+// Purpose: Phase 163-22 validation for Terun emitter model and descriptor contracts.
 
 using System;
 using System.Collections.Generic;
@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Newtonsoft.Json.Linq;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Editor;
@@ -25,7 +26,7 @@ namespace Unity.FoxgloveSDK.Tests
         public static void Validate()
         {
             Console.WriteLine();
-            Console.WriteLine("=== Phase 163-22: FoxRun Emitter Model and Descriptor Contracts ===");
+            Console.WriteLine("=== Phase 163-22: Terun Emitter Model and Descriptor Contracts ===");
             _passed = 0;
 
             DescriptorRoundTripsSemanticPolicyFields();
@@ -35,7 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
             ChannelRegistryReportsConflictingOverwrite();
             ArrayTopicFingerprintUsesCanonicalElementType();
             JsonWritersEscapeSurrogatePairs();
-            // 163-22G and 163-22H-1 migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests.DescriptorSemanticFieldsRegistryAndChannelDiagnosticsContractsHold.
+            // 163-22G and 163-22H-1 migrated to TerunProviderDescriptorQosAndWebSocketStructuralContractTests.DescriptorSemanticFieldsRegistryAndChannelDiagnosticsContractsHold.
             PhaseWiringIsPresent();
             DefaultRunnerAggregatesEveryValidationFailure();
 
@@ -53,10 +54,10 @@ namespace Unity.FoxgloveSDK.Tests
                 jsonFieldName: "renamedValue",
                 isStream: true));
 
-            var json = FoxRunGenerationDescriptorJsonWriter.Write(model);
+            var json = TerunGenerationDescriptorJsonWriter.Write(model);
             var root = JObject.Parse(json);
             var member = (JObject)root["types"][0]["members"][0];
-            var reread = FoxRunGenerationDescriptorJsonReader.Read(json);
+            var reread = TerunGenerationDescriptorJsonReader.Read(json);
             var rereadMember = reread.Types[0].Members[0];
 
             Check(member.Value<string>("onlyIf") == "isReady"
@@ -66,12 +67,12 @@ namespace Unity.FoxgloveSDK.Tests
                   && member.Value<string>("jsonFieldName") == "renamedValue",
                 "163-22A-1: descriptor JSON writes conditional, aggregate, stream, and JSON field semantics");
             Check(rereadMember.OnlyIf == "isReady"
-                  && rereadMember.ConditionMemberKind == FoxRunConditionMemberKind.Unresolved
+                  && rereadMember.ConditionMemberKind == TerunConditionMemberKind.Unresolved
                   && rereadMember.IsAggregateMember
                   && rereadMember.IsStream
                   && rereadMember.JsonFieldName == "renamedValue",
                 "163-22A-2: descriptor reader restores conditional, aggregate, stream, and JSON field semantics");
-            Check(FoxRunGenerationDescriptorComparer.Compare(model, reread).IsSemanticEqual,
+            Check(TerunGenerationDescriptorComparer.Compare(model, reread).IsSemanticEqual,
                 "163-22A-3: descriptor comparer treats round-tripped semantic policy fields as equal");
         }
 
@@ -79,26 +80,26 @@ namespace Unity.FoxgloveSDK.Tests
         {
             var left = Model(Member("value", "/phase163/descriptor", "float", onlyIf: "ready"));
 
-            Check(!FoxRunGenerationDescriptorComparer.Compare(left, Model(Member("value", "/phase163/descriptor", "float", onlyIf: "other"))).IsSemanticEqual,
+            Check(!TerunGenerationDescriptorComparer.Compare(left, Model(Member("value", "/phase163/descriptor", "float", onlyIf: "other"))).IsSemanticEqual,
                 "163-22B-1: descriptor comparer detects OnlyIf drift");
-            Check(!FoxRunGenerationDescriptorComparer.Compare(left, Model(Member(
+            Check(!TerunGenerationDescriptorComparer.Compare(left, Model(Member(
                     "value",
                     "/phase163/descriptor",
                     "float",
                     onlyIf: "ready",
-                    conditionMemberKind: FoxRunConditionMemberKind.Field))).IsSemanticEqual,
+                    conditionMemberKind: TerunConditionMemberKind.Field))).IsSemanticEqual,
                 "163-22B-2: descriptor comparer detects OnlyIf member-kind drift");
-            Check(!FoxRunGenerationDescriptorComparer.Compare(left, Model(Member("value", "/phase163/descriptor", "float", isAggregateMember: true))).IsSemanticEqual,
+            Check(!TerunGenerationDescriptorComparer.Compare(left, Model(Member("value", "/phase163/descriptor", "float", isAggregateMember: true))).IsSemanticEqual,
                 "163-22B-3: descriptor comparer detects aggregate membership drift");
-            Check(!FoxRunGenerationDescriptorComparer.Compare(left, Model(Member("value", "/phase163/descriptor", "float", jsonFieldName: "renamed"))).IsSemanticEqual,
+            Check(!TerunGenerationDescriptorComparer.Compare(left, Model(Member("value", "/phase163/descriptor", "float", jsonFieldName: "renamed"))).IsSemanticEqual,
                 "163-22B-4: descriptor comparer detects JSON field name drift");
-            Check(!FoxRunGenerationDescriptorComparer.Compare(left, Model(Member("value", "/phase163/descriptor", "double", onlyIf: "ready"))).IsSemanticEqual,
+            Check(!TerunGenerationDescriptorComparer.Compare(left, Model(Member("value", "/phase163/descriptor", "double", onlyIf: "ready"))).IsSemanticEqual,
                 "163-22B-5: descriptor comparer detects same-member canonical type drift");
         }
 
         private static void SchemaRegistrationContinuesAfterInvalidAggregateContract()
         {
-            FoxRunSchemaInfoRegistry.ClearForTests();
+            TerunSchemaInfoRegistry.ClearForTests();
             var warnings = 0;
             void OnWarning(string message, Exception exception)
             {
@@ -108,30 +109,30 @@ namespace Unity.FoxgloveSDK.Tests
                     "163-22C-1: schema registration failure warning includes topic and exception");
             }
 
-            FoxRunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed += OnWarning;
+            TerunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed += OnWarning;
             try
             {
-                var manifest = new FoxRunSchemaManifestInfo(
+                var manifest = new TerunSchemaManifestInfo(
                     1,
                     "Unity2Foxglove",
-                    "FoxRun",
+                    "Terun",
                     1,
                     "global",
-                    "foxrun",
+                    "terun",
                     new[]
                     {
-                        new FoxRunSchemaTypeInfo(
+                        new TerunSchemaTypeInfo(
                             "Demo.SchemaProbe",
                             new[]
                             {
-                                Contract("Demo.Bad", "/phase163/bad", new FoxRunSchemaFieldInfo("payload", "_payload", "field", "object", false, false, aggregate: true)),
-                                Contract("Demo.Good", "/phase163/good", new FoxRunSchemaFieldInfo("speed", "_speed", "field", "float", false, false, aggregate: true))
+                                Contract("Demo.Bad", "/phase163/bad", new TerunSchemaFieldInfo("payload", "_payload", "field", "object", false, false, aggregate: true)),
+                                Contract("Demo.Good", "/phase163/good", new TerunSchemaFieldInfo("speed", "_speed", "field", "float", false, false, aggregate: true))
                             })
                     });
                 var registry = new DefaultSchemaRegistry();
 
-                FoxRunSchemaInfoRegistry.RegisterGenerated(manifest);
-                FoxRunSchemaInfoRegistry.RegisterGeneratedSchemas(registry);
+                TerunSchemaInfoRegistry.RegisterGenerated(manifest);
+                TerunSchemaInfoRegistry.RegisterGeneratedSchemas(registry);
 
                 Check(warnings == 1, "163-22C-2: invalid aggregate schema emits exactly one warning");
                 Check(!registry.TryGetSchema("Demo.Bad", FoxgloveSchemaDefinitions.JsonSchemaEncoding, out _)
@@ -141,14 +142,14 @@ namespace Unity.FoxgloveSDK.Tests
             }
             finally
             {
-                FoxRunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed -= OnWarning;
-                FoxRunSchemaInfoRegistry.ClearForTests();
+                TerunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed -= OnWarning;
+                TerunSchemaInfoRegistry.ClearForTests();
             }
         }
 
         private static void SchemaRegistrationIsolatesThrowingObservers()
         {
-            FoxRunSchemaInfoRegistry.ClearForTests();
+            TerunSchemaInfoRegistry.ClearForTests();
             var firstObserverCalls = 0;
             var secondObserverCalls = 0;
             Exception escaped = null;
@@ -167,36 +168,36 @@ namespace Unity.FoxgloveSDK.Tests
                     "163-22C-4: later schema observer receives the original recoverable failure");
             }
 
-            FoxRunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed += ThrowingObserver;
-            FoxRunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed += RecordingObserver;
+            TerunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed += ThrowingObserver;
+            TerunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed += RecordingObserver;
             try
             {
                 Console.SetError(observerError);
-                var manifest = new FoxRunSchemaManifestInfo(
+                var manifest = new TerunSchemaManifestInfo(
                     1,
                     "Unity2Foxglove",
-                    "FoxRun",
+                    "Terun",
                     1,
                     "global-observer",
-                    "foxrun-observer",
+                    "terun-observer",
                     new[]
                     {
-                        new FoxRunSchemaTypeInfo(
+                        new TerunSchemaTypeInfo(
                             "Demo.ObserverProbe",
                             new[]
                             {
                                 Contract("Demo.ObserverBad", "/phase163/observer-bad",
-                                    new FoxRunSchemaFieldInfo("payload", "_payload", "field", "object", false, false, aggregate: true)),
+                                    new TerunSchemaFieldInfo("payload", "_payload", "field", "object", false, false, aggregate: true)),
                                 Contract("Demo.ObserverGood", "/phase163/observer-good",
-                                    new FoxRunSchemaFieldInfo("speed", "_speed", "field", "float", false, false, aggregate: true))
+                                    new TerunSchemaFieldInfo("speed", "_speed", "field", "float", false, false, aggregate: true))
                             })
                     });
                 var registry = new DefaultSchemaRegistry();
 
                 try
                 {
-                    FoxRunSchemaInfoRegistry.RegisterGenerated(manifest);
-                    FoxRunSchemaInfoRegistry.RegisterGeneratedSchemas(registry);
+                    TerunSchemaInfoRegistry.RegisterGenerated(manifest);
+                    TerunSchemaInfoRegistry.RegisterGeneratedSchemas(registry);
                 }
                 catch (Exception exception)
                 {
@@ -219,9 +220,9 @@ namespace Unity.FoxgloveSDK.Tests
             finally
             {
                 Console.SetError(originalError);
-                FoxRunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed -= ThrowingObserver;
-                FoxRunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed -= RecordingObserver;
-                FoxRunSchemaInfoRegistry.ClearForTests();
+                TerunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed -= ThrowingObserver;
+                TerunSchemaInfoRegistry.GeneratedSchemaRegistrationFailed -= RecordingObserver;
+                TerunSchemaInfoRegistry.ClearForTests();
             }
         }
 
@@ -254,12 +255,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void ArrayTopicFingerprintUsesCanonicalElementType()
         {
-            var source = FoxgloveSourceEmitter.EmitClass(new FoxRunGenerationType(
+            var source = FoxgloveSourceEmitter.EmitClass(new TerunGenerationType(
                 "Demo",
                 "ArrayProbe",
                 new[]
                 {
-                    new FoxRunGenerationMember(
+                    new TerunGenerationMember(
                         "Demo",
                         "ArrayProbe",
                         "_samples",
@@ -285,20 +286,20 @@ namespace Unity.FoxgloveSDK.Tests
                   && source.Contains("|member=8#_samples|canonical=7#float32|shape=", StringComparison.Ordinal)
                   && source.Contains("#S|kind=0|type=7#float32|canonical=7#float32", StringComparison.Ordinal)
                   && !source.Contains("|canonical=7#float[]", StringComparison.Ordinal),
-                "163-22E-1: emitted FoxTopicContract fingerprint shape uses canonical array element type");
+                "163-22E-1: emitted TerunTopicContract fingerprint shape uses canonical array element type");
         }
 
         private static void JsonWritersEscapeSurrogatePairs()
         {
             const string face = "\U0001F600";
             var model = Model(Member("value", "/phase163/emoji", "string", jsonFieldName: "face" + face));
-            var descriptorJson = FoxRunGenerationDescriptorJsonWriter.Write(model);
+            var descriptorJson = TerunGenerationDescriptorJsonWriter.Write(model);
             var descriptorMember = (JObject)JObject.Parse(descriptorJson)["types"][0]["members"][0];
 
-            var schemaJson = FoxRunJsonSchemaBuilder.Build(Contract(
+            var schemaJson = TerunJsonSchemaBuilder.Build(Contract(
                 "Demo.Emoji",
                 "/phase163/emoji",
-                new FoxRunSchemaFieldInfo("face" + face, "_face", "field", "string", false, false, aggregate: true)));
+                new TerunSchemaFieldInfo("face" + face, "_face", "field", "string", false, false, aggregate: true)));
             var schema = JObject.Parse(schemaJson);
 
             Check(descriptorJson.Contains("\\ud83d\\ude00", StringComparison.Ordinal)
@@ -306,7 +307,7 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-22F-1: descriptor JSON writer escapes surrogate pairs and round-trips them");
             Check(schemaJson.Contains("\\ud83d\\ude00", StringComparison.Ordinal)
                   && schema["properties"]["face" + face] != null,
-                "163-22F-2: FoxRun JSON schema writer escapes surrogate pairs and remains parseable");
+                "163-22F-2: Terun JSON schema writer escapes surrogate pairs and remains parseable");
         }
 
         private static void PhaseWiringIsPresent()
@@ -344,22 +345,22 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-22I-2: default runner executes every validation and reports all failures");
         }
 
-        private static FoxRunGenerationModel Model(FoxRunGenerationMember member)
-            => new FoxRunGenerationModel(new[]
+        private static TerunGenerationModel Model(TerunGenerationMember member)
+            => new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType("Demo", "DescriptorProbe", new[] { member })
+                new TerunGenerationType("Demo", "DescriptorProbe", new[] { member })
             });
 
-        private static FoxRunGenerationMember Member(
+        private static TerunGenerationMember Member(
             string memberName,
             string topic,
             string typeName,
             string onlyIf = "",
             bool isAggregateMember = false,
             string jsonFieldName = "",
-            FoxRunConditionMemberKind conditionMemberKind = FoxRunConditionMemberKind.None,
+            TerunConditionMemberKind conditionMemberKind = TerunConditionMemberKind.None,
             bool isStream = false)
-            => new FoxRunGenerationMember(
+            => new TerunGenerationMember(
                 ns: "Demo",
                 className: "DescriptorProbe",
                 memberName: memberName,
@@ -371,7 +372,7 @@ namespace Unity.FoxgloveSDK.Tests
                 topic: topic,
                 hz: 1f,
                 schemaName: string.Empty,
-                policy: (int)FoxRunPolicy.FixedRate,
+                policy: (int)TerunPolicy.FixedRate,
                 tolerance: 0f,
                 hostKind: "Test",
                 rawMemberOrder: 0,
@@ -379,13 +380,13 @@ namespace Unity.FoxgloveSDK.Tests
                 onlyIf: onlyIf,
                 isAggregateMember: isAggregateMember,
                 jsonFieldName: jsonFieldName,
-                typeShape: FoxRunTypeShape.Canonical(
-                    FoxRunCanonicalTypeNormalizer.NormalizeTypeName(typeName)),
+                typeShape: TerunTypeShape.Canonical(
+                    TerunCanonicalTypeNormalizer.NormalizeTypeName(typeName)),
                 conditionMemberKind: conditionMemberKind,
                 isStream: isStream);
 
-        private static FoxRunSchemaContractInfo Contract(string schemaName, string topic, params FoxRunSchemaFieldInfo[] fields)
-            => new FoxRunSchemaContractInfo(
+        private static TerunSchemaContractInfo Contract(string schemaName, string topic, params TerunSchemaFieldInfo[] fields)
+            => new TerunSchemaContractInfo(
                 schemaName,
                 topic,
                 schemaName,

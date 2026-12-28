@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string R2fuCapabilitiesPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeCapabilityModel.cs";
         private const string R2fuInspectorPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
         private const string R2fuSetupDrawerPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs";
-        private const string CustomPublisherBindingPath = "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2CustomPublisherBinding.cs";
+        private const string CustomPublisherBindingPath = "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs";
         private const string HumbleRos2ForUnityPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
         private const string JazzyRos2ForUnityPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
         private const string LyricalRos2ForUnityPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";

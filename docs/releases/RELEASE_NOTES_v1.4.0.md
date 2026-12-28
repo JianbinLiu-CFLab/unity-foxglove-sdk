@@ -26,7 +26,7 @@ Unity2Foxglove v1.4.0 focuses on secure local/LAN connection options, event-driv
 
 - Start with [package documentation](../../Packages/dev.unity2foxglove.sdk/Documentation~/README.md).
 - Use [Secure WSS](../../Packages/dev.unity2foxglove.sdk/Documentation~/en/15_Secure_WSS.md) for WSS/TLS setup and token-gate limitations.
-- Use [FoxRun Zero-Code Publishing](../../Packages/dev.unity2foxglove.sdk/Documentation~/en/07_FoxRun_Zero_Code_Publishing.md) for `OnTrigger` examples.
+- Use [FoxRun Zero-Code Publishing](../../Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md) for `OnTrigger` examples.
 - Use [MCAP Recording and Replay](../../Packages/dev.unity2foxglove.sdk/Documentation~/en/08_MCAP_Recording_and_Replay.md) for replay workflow boundaries.
 
 ## Verification

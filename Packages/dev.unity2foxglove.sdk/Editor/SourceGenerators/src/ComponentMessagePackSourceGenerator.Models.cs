@@ -15,12 +15,12 @@ namespace Unity.FoxgloveSDK.SourceGenerators
     }
     internal sealed class ComponentMessagePackMemberModel
     {
-        internal ComponentMessagePackMemberModel(string memberName, string wireName, string typeName, string canonicalType, FoxRunTypeShape shape)
+        internal ComponentMessagePackMemberModel(string memberName, string wireName, string typeName, string canonicalType, TerunTypeShape shape)
         { MemberName = memberName; WireName = wireName; TypeName = typeName; CanonicalType = canonicalType; Shape = shape; }
         internal string MemberName { get; }
         internal string WireName { get; }
         internal string TypeName { get; }
         internal string CanonicalType { get; }
-        internal FoxRunTypeShape Shape { get; }
+        internal TerunTypeShape Shape { get; }
     }
 }

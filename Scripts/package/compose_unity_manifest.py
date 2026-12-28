@@ -15,10 +15,10 @@ from typing import Mapping
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PACKAGE_ROOT = REPO_ROOT / "Packages"
-LOCAL_PACKAGE_PREFIX = "dev.unity2foxglove."
+LOCAL_PACKAGE_PREFIXES = ("dev.unity2foxglove.", "dev.terun.")
 RUNTIME_PREFIX = "dev.unity2foxglove.ros2forunity.runtime."
-TYPESUPPORT_PREFIX = "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport."
-STATIC_INTERFACE_PACKAGE_ID = "dev.unity2foxglove.foxrun.ros2.interfaces"
+TYPESUPPORT_PREFIX = "dev.terun.ros2.interfaces.typesupport."
+STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
 DISTROS = ("humble", "jazzy", "lyrical")
 PROFILE_BASE_PACKAGES = {
     "core": ("dev.unity2foxglove.sdk",),
@@ -81,7 +81,7 @@ def _selected_packages(profile: str, distro: str | None) -> tuple[str, ...]:
     if profile == "native-custom" and distro is not None:
         selected.extend(
             (
-                "dev.unity2foxglove.foxrun.ros2.interfaces",
+                "dev.terun.ros2.interfaces",
                 f"{TYPESUPPORT_PREFIX}{distro}.win64",
             )
         )
@@ -97,7 +97,7 @@ def _validate_existing_local_entries(
     package_root = package_root.resolve()
     existing: dict[str, dict] = {}
     for package_id, value in dependencies.items():
-        if not isinstance(package_id, str) or not package_id.startswith(LOCAL_PACKAGE_PREFIX):
+        if not isinstance(package_id, str) or not package_id.startswith(LOCAL_PACKAGE_PREFIXES):
             continue
         reference = _reference_text(value)
         if reference is None or not reference.startswith("file:"):
@@ -137,7 +137,7 @@ def _validate_selected_packages(
         if not isinstance(dependencies, Mapping):
             raise ManifestCompositionError(f"invalid dependencies: {package_id}")
         for dependency, version in dependencies.items():
-            if not isinstance(dependency, str) or not dependency.startswith(LOCAL_PACKAGE_PREFIX):
+            if not isinstance(dependency, str) or not dependency.startswith(LOCAL_PACKAGE_PREFIXES):
                 continue
             if dependency not in selected_set:
                 raise ManifestCompositionError(f"declared local dependency is absent: {package_id} -> {dependency}")

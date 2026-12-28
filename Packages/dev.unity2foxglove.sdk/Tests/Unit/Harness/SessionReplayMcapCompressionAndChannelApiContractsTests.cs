@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SessionConnectionReplayAdapterAndDebugEnvelopeContractsHold()
         {
             var providersRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(providersRoots, "_ros2BridgeNamespace");
 
             var connRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(

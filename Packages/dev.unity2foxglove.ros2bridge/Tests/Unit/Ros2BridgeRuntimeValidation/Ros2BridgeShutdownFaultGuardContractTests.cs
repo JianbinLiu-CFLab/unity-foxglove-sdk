@@ -17,8 +17,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 {
     public sealed class Ros2BridgeShutdownFaultGuardContractTests
     {
-        private static readonly FoxRunTransportId ShutdownGuardProviderId =
-            new FoxRunTransportId("unity2foxglove.ros2bridge.shutdown-fault-guard-tests");
+        private static readonly TerunTransportId ShutdownGuardProviderId =
+            new TerunTransportId("unity2foxglove.ros2bridge.shutdown-fault-guard-tests");
 
         private static readonly OpCode[] BridgeSingleByteOpCodes = BuildBridgeSingleByteOpCodes();
         private static readonly OpCode[] BridgeMultiByteOpCodes = BuildBridgeMultiByteOpCodes();
@@ -26,7 +26,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public async Task WorkerLoopAbandonsLateConnectCleanlyOnStopWithoutFrameFailure()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = new ShutdownDisposingSink();
             using var runtime = new Ros2BridgeRuntime(
                 host: "127.0.0.1",
@@ -37,7 +37,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 sinkFactory: () => sink,
                 retirementOwner: owner,
                 providerId: ShutdownGuardProviderId,
-                direction: FoxRunTransportDirection.Publish,
+                direction: TerunTransportDirection.Publish,
                 generation: 101,
                 joinTimeoutMs: 2000);
 
@@ -196,7 +196,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         public void WorkerLoopTopLevelFailureGuardRecordsConnectSendAndOuterLoopFailuresCleanly()
         {
             // 1. Connect failure path: MarkFailure(..., disconnect: true, countFrameFailure: false)
-            var connectOwner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var connectOwner = TerunTransportRetirementOwner.CreateForTests(1);
             var connectFaultSink = new ConnectFaultingSink("injected-bridge-connect-fault");
             using (var connectRuntime = new Ros2BridgeRuntime(
                 host: "127.0.0.1",
@@ -207,7 +207,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 sinkFactory: () => connectFaultSink,
                 retirementOwner: connectOwner,
                 providerId: ShutdownGuardProviderId,
-                direction: FoxRunTransportDirection.Publish,
+                direction: TerunTransportDirection.Publish,
                 generation: 102,
                 joinTimeoutMs: 2000))
             {
@@ -228,7 +228,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             }
 
             // 2. Outer WorkerLoop top-level failure guard: IsConnected throws outside EnsureConnected's inner try/catch.
-            var outerOwner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var outerOwner = TerunTransportRetirementOwner.CreateForTests(1);
             var outerFaultSink = new IsConnectedFaultingSink("injected-bridge-outer-loop-fault");
             using (var outerRuntime = new Ros2BridgeRuntime(
                 host: "127.0.0.1",
@@ -239,7 +239,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 sinkFactory: () => outerFaultSink,
                 retirementOwner: outerOwner,
                 providerId: ShutdownGuardProviderId,
-                direction: FoxRunTransportDirection.Publish,
+                direction: TerunTransportDirection.Publish,
                 generation: 104,
                 joinTimeoutMs: 2000))
             {
@@ -273,7 +273,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             }
 
             // 3. Send failure path: worker catches recoverable exception, disconnects, records LastError, and shuts down cleanly.
-            var sendOwner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var sendOwner = TerunTransportRetirementOwner.CreateForTests(1);
             var sendFaultSink = new SendFaultingSink("injected-bridge-send-fault");
             using (var sendRuntime = new Ros2BridgeRuntime(
                 host: "127.0.0.1",
@@ -284,7 +284,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 sinkFactory: () => sendFaultSink,
                 retirementOwner: sendOwner,
                 providerId: ShutdownGuardProviderId,
-                direction: FoxRunTransportDirection.Publish,
+                direction: TerunTransportDirection.Publish,
                 generation: 103,
                 joinTimeoutMs: 2000))
             {

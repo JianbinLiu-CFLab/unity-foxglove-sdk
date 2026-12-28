@@ -233,12 +233,12 @@ class SourceLayoutTests(unittest.TestCase):
         """A failed fresh load does not restore a child attribute that was initially absent."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            facade = root / "Scripts" / "smoke" / "foxrun" / "facade.py"
-            child_path = root / "Scripts" / "smoke" / "foxrun" / "child.py"
+            facade = root / "Scripts" / "smoke" / "terun" / "facade.py"
+            child_path = root / "Scripts" / "smoke" / "terun" / "child.py"
             facade.parent.mkdir(parents=True)
             child_path.parent.mkdir(parents=True, exist_ok=True)
             facade.write_text(
-                "import Scripts.smoke.foxrun.child\nraise RuntimeError('boom')\n",
+                "import Scripts.smoke.terun.child\nraise RuntimeError('boom')\n",
                 encoding="utf-8",
             )
             child_path.write_text("VALUE = 2\n", encoding="utf-8")
@@ -255,17 +255,17 @@ class SourceLayoutTests(unittest.TestCase):
             sys.path.insert(0, str(root))
             try:
                 smoke_module = importlib.import_module("Scripts.smoke")
-                self.assertNotIn("foxrun", smoke_module.__dict__)
+                self.assertNotIn("terun", smoke_module.__dict__)
                 with self.assertRaisesRegex(RuntimeError, "boom"):
                     source_layout.load_fresh_module("phase_namespace_missing_parent", facade)
-                self.assertNotIn("Scripts.smoke.foxrun", sys.modules)
-                self.assertNotIn("Scripts.smoke.foxrun.child", sys.modules)
-                self.assertNotIn("foxrun", smoke_module.__dict__)
-                from Scripts.smoke import foxrun as imported_package
+                self.assertNotIn("Scripts.smoke.terun", sys.modules)
+                self.assertNotIn("Scripts.smoke.terun.child", sys.modules)
+                self.assertNotIn("terun", smoke_module.__dict__)
+                from Scripts.smoke import terun as imported_package
 
-                imported_child = importlib.import_module("Scripts.smoke.foxrun.child")
-                self.assertIs(imported_package, smoke_module.foxrun)
-                self.assertIs(imported_package, sys.modules["Scripts.smoke.foxrun"])
+                imported_child = importlib.import_module("Scripts.smoke.terun.child")
+                self.assertIs(imported_package, smoke_module.terun)
+                self.assertIs(imported_package, sys.modules["Scripts.smoke.terun"])
                 self.assertEqual(2, imported_child.VALUE)
             finally:
                 sys.path[:] = original_path
@@ -387,7 +387,7 @@ class SourceLayoutTests(unittest.TestCase):
                 "package",
                 "smoke",
                 "smoke/foxglove",
-                "smoke/foxrun",
+                "smoke/terun",
                 "unity_build",
                 "ros2forunity",
                 "validation",
@@ -407,17 +407,17 @@ class SourceLayoutTests(unittest.TestCase):
                     (package / "__init__.py").write_text(
                         f"MARKER = {marker!r}\n", encoding="utf-8"
                     )
-                facade = scripts / "smoke/foxrun/phase184_profile_acceptance.py"
+                facade = scripts / "smoke/terun/phase184_profile_acceptance.py"
                 facade.write_text(
                     "from Scripts import MARKER as SCRIPTS_MARKER\n"
                     "from Scripts.package import MARKER as PACKAGE_MARKER\n"
                     "from Scripts.smoke import MARKER as SMOKE_MARKER\n"
                     "from Scripts.smoke.foxglove import MARKER as FOXGLOVE_MARKER\n"
-                    "from Scripts.smoke.foxrun import MARKER as FOXRUN_MARKER\n"
+                    "from Scripts.smoke.terun import MARKER as TERUN_MARKER\n"
                     "from Scripts.unity_build import MARKER as UNITY_BUILD_MARKER\n"
                     "from Scripts.ros2forunity import MARKER as ROS2FORUNITY_MARKER\n"
                     "from Scripts.validation.source_decomposition import MARKER as PHASE192_MARKER\n"
-                    "VALUE = (SCRIPTS_MARKER, PACKAGE_MARKER, SMOKE_MARKER, FOXGLOVE_MARKER, FOXRUN_MARKER, UNITY_BUILD_MARKER, ROS2FORUNITY_MARKER, PHASE192_MARKER)\n",
+                    "VALUE = (SCRIPTS_MARKER, PACKAGE_MARKER, SMOKE_MARKER, FOXGLOVE_MARKER, TERUN_MARKER, UNITY_BUILD_MARKER, ROS2FORUNITY_MARKER, PHASE192_MARKER)\n",
                     encoding="utf-8",
                 )
                 checkouts.append((checkout, facade))
@@ -428,7 +428,7 @@ class SourceLayoutTests(unittest.TestCase):
                 "Scripts.package",
                 "Scripts.smoke",
                 "Scripts.smoke.foxglove",
-                "Scripts.smoke.foxrun",
+                "Scripts.smoke.terun",
                 "Scripts.unity_build",
                 "Scripts.ros2forunity",
                 "Scripts.validation",

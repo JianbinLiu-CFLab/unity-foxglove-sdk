@@ -35,7 +35,7 @@ namespace Unity2Foxglove.Ros2Bridge
             _inboundReceiver;
         private readonly IRos2BridgeBytePool _inboundPool;
         private readonly Components
-            .FoxRunTransportRetirementReservation _retirement;
+            .TerunTransportRetirementReservation _retirement;
         private readonly int _readerRetirementIndex;
         private readonly int _writerRetirementIndex;
         private readonly string _retirementIdentity;
@@ -76,7 +76,7 @@ namespace Unity2Foxglove.Ros2Bridge
             IRos2BridgeInboundContractResolver inboundResolver = null,
             IRos2BridgeInboundFrameReceiver inboundReceiver = null,
             IRos2BridgeBytePool inboundPool = null,
-            Components.FoxRunTransportRetirementReservation
+            Components.TerunTransportRetirementReservation
                 retirement = null,
             int readerRetirementIndex = -1,
             int writerRetirementIndex = -1,

@@ -22,8 +22,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
     {
         private const string Topic = "/phase186/v2/live_runtime";
         private const string Schema = "phase186_msgs/msg/LiveRuntime";
-        private static readonly FoxRunResolvedQos Qos =
-            FoxRunResolvedQos.Default;
+        private static readonly TerunResolvedQos Qos =
+            TerunResolvedQos.Default;
 
         [Fact]
         public void HelloGateKeepsConnectionAndPublisherPending()
@@ -386,7 +386,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         {
             using var transport = new ScriptedTransport(
                 ScriptMode.UnsupportedProtocol);
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             using var runtime = new Ros2BridgeRuntime(
                 "127.0.0.1",
                 19484,
@@ -395,9 +395,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 sendTimeoutMs: 500,
                 sinkFactory: () => transport,
                 owner,
-                new FoxRunTransportId(
+                new TerunTransportId(
                     "unity2foxglove.ros2bridge.v2-live-subscribe-red"),
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 generation: 1,
                 joinTimeoutMs: 1000);
             runtime.Start(enabled: true, autoConnect: true);

@@ -16,7 +16,7 @@ using Unity2Foxglove.Ros2Bridge.Protocol;
 namespace Unity2Foxglove.Ros2Bridge
 {
     internal sealed partial class Ros2BridgeWorkerLease :
-        Components.IFoxRunDetachedRetirementLease
+        Components.ITerunDetachedRetirementLease
     {
         private void OnWorkerExited()
         {
@@ -275,7 +275,7 @@ namespace Unity2Foxglove.Ros2Bridge
         }
 
         private static bool IsRecoverableRuntimeException(Exception exception)
-            => Components.FoxRunExceptionPolicy.IsRecoverable(exception);
+            => Components.TerunExceptionPolicy.IsRecoverable(exception);
 
         private bool CanContinueWithV1(Exception exception)
             => !_requiresSubscription

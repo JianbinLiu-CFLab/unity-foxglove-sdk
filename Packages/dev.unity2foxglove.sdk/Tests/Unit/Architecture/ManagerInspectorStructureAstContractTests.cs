@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
     public sealed class ManagerInspectorStructureAstContractTests
     {
         [Fact]
-        public void ManagerInspectorOnInspectorGuiOrdersDataTransportMcapFoxServicesAndDiagnostics()
+        public void ManagerInspectorOnInspectorGuiOrdersDataTransportMcapTerunServicesAndDiagnostics()
         {
             var repoRoot = LocateInspectorAstRepoRoot();
             var editorMain = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
@@ -36,13 +36,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             var dataTransportIdx = drawSectionTitles.IndexOf("Data Transport");
             var mcapIdx = drawSectionTitles.IndexOf("MCAP Record & Replay");
-            var foxServicesIdx = drawSectionTitles.IndexOf("FoxServices");
+            var terunServicesIdx = drawSectionTitles.IndexOf("TerunServices");
             var diagnosticsIdx = drawSectionTitles.IndexOf("Diagnostics");
 
             Assert.True(dataTransportIdx >= 0, "OnInspectorGUI must draw 'Data Transport'.");
             Assert.True(mcapIdx > dataTransportIdx, "'MCAP Record & Replay' must follow 'Data Transport'.");
-            Assert.True(foxServicesIdx > mcapIdx, "'FoxServices' must follow 'MCAP Record & Replay'.");
-            Assert.True(diagnosticsIdx > foxServicesIdx, "'Diagnostics' must follow 'FoxServices'.");
+            Assert.True(terunServicesIdx > mcapIdx, "'TerunServices' must follow 'MCAP Record & Replay'.");
+            Assert.True(diagnosticsIdx > terunServicesIdx, "'Diagnostics' must follow 'TerunServices'.");
 
             // 115C-F1 + 175C-7: Data Transport contains Publish Data & Subscribe Data subsections and Provider extensions.
             var dataTransport = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.DataTransport.cs");
@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             Assert.Contains(
                 drawDataTransport.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => InvocationTerminalName(inv) == "DrawFoxRunTransportProviderExtensions");
+                inv => InvocationTerminalName(inv) == "DrawTerunTransportProviderExtensions");
         }
 
         [Fact]
@@ -182,7 +182,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         }
 
         [Fact]
-        public void ManagerInspectorPublishDataAndFoxServicesSectionsPreserveSubheaderAndCopyWiringOrder()
+        public void ManagerInspectorPublishDataAndTerunServicesSectionsPreserveSubheaderAndCopyWiringOrder()
         {
             var repoRoot = LocateInspectorAstRepoRoot();
 
@@ -205,22 +205,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.True(rateIdx > destIdx, "_defaultPublishRateHz must appear after 'Publish Destinations'.");
             Assert.True(compIdx > rateIdx, "'Component Publishers' must appear after _defaultPublishRateHz.");
 
-            // 141E-10a + 141E-11: FoxServices keeps FoxRun Runtime Topics before Generated Services, reads snapshots, and copies via systemCopyBuffer.
-            var foxServices = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.FoxServices.cs");
-            var drawFoxServices = FindSingleMethod(foxServices, "DrawFoxServicesSection");
-            var svcInvocations = drawFoxServices.DescendantNodes()
+            // 141E-10a + 141E-11: TerunServices keeps Terun Runtime Topics before Generated Services, reads snapshots, and copies via systemCopyBuffer.
+            var terunServices = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.TerunServices.cs");
+            var drawTerunServices = FindSingleMethod(terunServices, "DrawTerunServicesSection");
+            var svcInvocations = drawTerunServices.DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
                 .OrderBy(inv => inv.SpanStart)
                 .ToList();
 
             var topicsIdx = svcInvocations.FindIndex(
-                inv => InvocationTerminalName(inv) == "Subheader" && FirstStringLiteralArgument(inv) == "FoxRun Runtime Topics");
+                inv => InvocationTerminalName(inv) == "Subheader" && FirstStringLiteralArgument(inv) == "Terun Runtime Topics");
             var genServicesIdx = svcInvocations.FindIndex(
                 inv => InvocationTerminalName(inv) == "Subheader" && FirstStringLiteralArgument(inv) == "Generated Services");
-            Assert.True(topicsIdx >= 0, "DrawFoxServicesSection must render 'FoxRun Runtime Topics'.");
-            Assert.True(genServicesIdx > topicsIdx, "'Generated Services' must follow 'FoxRun Runtime Topics'.");
+            Assert.True(topicsIdx >= 0, "DrawTerunServicesSection must render 'Terun Runtime Topics'.");
+            Assert.True(genServicesIdx > topicsIdx, "'Generated Services' must follow 'Terun Runtime Topics'.");
 
-            var copyAssignments = drawFoxServices.DescendantNodes()
+            var copyAssignments = drawTerunServices.DescendantNodes()
                 .OfType<AssignmentExpressionSyntax>()
                 .Where(a => a.Left.ToString().EndsWith("systemCopyBuffer", StringComparison.Ordinal))
                 .ToList();

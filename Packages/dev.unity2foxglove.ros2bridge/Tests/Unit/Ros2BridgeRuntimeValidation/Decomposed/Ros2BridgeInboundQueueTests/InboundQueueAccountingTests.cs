@@ -236,15 +236,15 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             ulong contractId,
             string bindingId,
             string topic = "/phase186/inbound",
-            FoxRunTransportDirection direction =
-                FoxRunTransportDirection.Subscribe)
+            TerunTransportDirection direction =
+                TerunTransportDirection.Subscribe)
             => new Ros2BridgeSessionContract(
-                new FoxRunTransportId(
+                new TerunTransportId(
                     "unity2foxglove.ros2bridge"),
                 direction,
                 topic,
                 "phase186_msgs/msg/Inbound",
-                FoxRunResolvedQos.Default,
+                TerunResolvedQos.Default,
                 bindingId,
                 contractId,
                 generation: 7);

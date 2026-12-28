@@ -24,17 +24,17 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyEditorSceneLoadAvoidsForcedGc()
         {
-            // 164-36A-1 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36A-1 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyRenderPipelineAvoidsOpaqueCopy()
         {
-            // 164-36B-1 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36B-1 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyBuildStrippingForUnusedLightingVariants()
         {
-            // 164-36C-1 and 164-36C-2 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36C-1 and 164-36C-2 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifySmokeScenesAvoidUnusedLightingWork()
@@ -55,12 +55,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyDeferredMaterialExtractionBoundary()
         {
-            // 164-36E-1 migrated to FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36E-1 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static void VerifyRegistry()
         {
-            // 164-36F-1..2 migrated to RuntimeTransformCursorAndCoreContractsTests and FoxRunArtifactsScenesAndUnityAssetsContractsTests.
+            // 164-36F-1..2 migrated to RuntimeTransformCursorAndCoreContractsTests and TerunArtifactsScenesAndUnityAssetsContractsTests.
         }
 
         private static readonly string[] SmokeScenePaths =

@@ -116,11 +116,11 @@ namespace Unity.FoxgloveSDK.Performance.Tests
         }
 
         [Fact]
-        public void FoxRunPublishPayloadReportsHelperComponents()
+        public void TerunPublishPayloadReportsHelperComponents()
         {
             var runnerType = typeof(PerformanceRunner).Assembly
                 .GetType("Unity.FoxgloveSDK.Performance.HighBandwidthScenarioRunner");
-            var method = runnerType.GetMethod("RunFoxRunPublishPayload", BindingFlags.NonPublic | BindingFlags.Static);
+            var method = runnerType.GetMethod("RunTerunPublishPayload", BindingFlags.NonPublic | BindingFlags.Static);
             Assert.NotNull(method);
 
             var result = (PerformanceScenarioResult)method.Invoke(
@@ -129,18 +129,18 @@ namespace Unity.FoxgloveSDK.Performance.Tests
 
             Assert.NotNull(result.components);
             Assert.Equal(6, result.components.Count);
-            Assert.Contains(result.components, item => item.name == "FoxRunPublishPayload.Json.1");
-            Assert.Contains(result.components, item => item.name == "FoxRunPublishPayload.Protobuf.1");
-            Assert.Contains(result.components, item => item.name == "FoxRunPublishPayload.MessagePack.1");
-            Assert.Contains("FoxRunJsonStringBuilderShape", result.components[0].helperProvenance);
+            Assert.Contains(result.components, item => item.name == "TerunPublishPayload.Json.1");
+            Assert.Contains(result.components, item => item.name == "TerunPublishPayload.Protobuf.1");
+            Assert.Contains(result.components, item => item.name == "TerunPublishPayload.MessagePack.1");
+            Assert.Contains("TerunJsonStringBuilderShape", result.components[0].helperProvenance);
             Assert.Contains("FoxgloveFrameTransformProtobufShape", result.components[2].helperProvenance);
             Assert.Contains("generated-member-read=not-run", result.components[0].notes);
             Assert.All(result.components, item => Assert.True(item.bytesPerSecond >= 0));
             Assert.True(result.bytesPerSecond > 0);
             Assert.True(result.publishBytesPerSecond > 0);
             Assert.True(result.egressBytes > 0);
-            var jsonOne = Assert.Single(result.components, item => item.name == "FoxRunPublishPayload.Json.1");
-            var jsonFour = Assert.Single(result.components, item => item.name == "FoxRunPublishPayload.Json.4");
+            var jsonOne = Assert.Single(result.components, item => item.name == "TerunPublishPayload.Json.1");
+            var jsonFour = Assert.Single(result.components, item => item.name == "TerunPublishPayload.Json.4");
             Assert.True(jsonFour.egressBytes > jsonOne.egressBytes);
             Assert.True(jsonFour.publishBytesPerSecond > 0);
         }
@@ -150,7 +150,7 @@ namespace Unity.FoxgloveSDK.Performance.Tests
         {
             var runnerType = typeof(PerformanceRunner).Assembly
                 .GetType("Unity.FoxgloveSDK.Performance.HighBandwidthScenarioRunner");
-            var runMethod = runnerType.GetMethod("RunFoxRunPublishPayload", BindingFlags.NonPublic | BindingFlags.Static);
+            var runMethod = runnerType.GetMethod("RunTerunPublishPayload", BindingFlags.NonPublic | BindingFlags.Static);
             var jsonBuilder = runnerType.GetMethod("BuildJsonWriterShapePayload", BindingFlags.NonPublic | BindingFlags.Static);
             var protobufBuilder = runnerType.GetMethod("BuildFrameTransformPayload", BindingFlags.NonPublic | BindingFlags.Static);
             Assert.NotNull(runMethod);
@@ -162,10 +162,10 @@ namespace Unity.FoxgloveSDK.Performance.Tests
                 new object[] { 1, 2, 2, new PerformanceThresholdConfig { enabled = false } });
             foreach (var (name, builder) in new[]
             {
-                ("FoxRunPublishPayload.Json.1", jsonBuilder),
-                ("FoxRunPublishPayload.Json.4", jsonBuilder),
-                ("FoxRunPublishPayload.Protobuf.1", protobufBuilder),
-                ("FoxRunPublishPayload.Protobuf.4", protobufBuilder)
+                ("TerunPublishPayload.Json.1", jsonBuilder),
+                ("TerunPublishPayload.Json.4", jsonBuilder),
+                ("TerunPublishPayload.Protobuf.1", protobufBuilder),
+                ("TerunPublishPayload.Protobuf.4", protobufBuilder)
             })
             {
                 long expectedBytes = 0;
@@ -278,18 +278,18 @@ namespace Unity.FoxgloveSDK.Performance.Tests
         }
 
         [Fact]
-        public void FoxRunPublishPayloadAppliesComponentThresholds()
+        public void TerunPublishPayloadAppliesComponentThresholds()
         {
             var runnerType = typeof(PerformanceRunner).Assembly
                 .GetType("Unity.FoxgloveSDK.Performance.HighBandwidthScenarioRunner");
-            var method = runnerType.GetMethod("RunFoxRunPublishPayload", BindingFlags.NonPublic | BindingFlags.Static);
+            var method = runnerType.GetMethod("RunTerunPublishPayload", BindingFlags.NonPublic | BindingFlags.Static);
             Assert.NotNull(method);
             var thresholds = new PerformanceThresholdConfig
             {
                 enabled = true,
                 scenarios = new Dictionary<string, PerformanceScenarioThreshold>
                 {
-                    ["FoxRunPublishPayload.Json.4"] = new PerformanceScenarioThreshold
+                    ["TerunPublishPayload.Json.4"] = new PerformanceScenarioThreshold
                     {
                         maxAllocatedBytesPerMessage = 1,
                         maxAllocatedBytesTotal = 1
@@ -302,24 +302,24 @@ namespace Unity.FoxgloveSDK.Performance.Tests
                 new object[] { 1, 2, 2, thresholds });
 
             Assert.False(result.passed);
-            var component = Assert.Single(result.components, item => item.name == "FoxRunPublishPayload.Json.4");
+            var component = Assert.Single(result.components, item => item.name == "TerunPublishPayload.Json.4");
             Assert.False(component.passed);
             Assert.Contains("allocatedBytesPerMessage", component.thresholdNotes);
         }
 
         [Fact]
-        public void FoxRunPublishPayloadAppliesAggregateThresholds()
+        public void TerunPublishPayloadAppliesAggregateThresholds()
         {
             var runnerType = typeof(PerformanceRunner).Assembly
                 .GetType("Unity.FoxgloveSDK.Performance.HighBandwidthScenarioRunner");
-            var method = runnerType.GetMethod("RunFoxRunPublishPayload", BindingFlags.NonPublic | BindingFlags.Static);
+            var method = runnerType.GetMethod("RunTerunPublishPayload", BindingFlags.NonPublic | BindingFlags.Static);
             Assert.NotNull(method);
             var thresholds = new PerformanceThresholdConfig
             {
                 enabled = true,
                 scenarios = new Dictionary<string, PerformanceScenarioThreshold>
                 {
-                    ["FoxRunPublishPayload"] = new PerformanceScenarioThreshold
+                    ["TerunPublishPayload"] = new PerformanceScenarioThreshold
                     {
                         maxAllocatedBytesPerMessage = 1,
                         maxAllocatedBytesTotal = 1
@@ -398,10 +398,10 @@ namespace Unity.FoxgloveSDK.Performance.Tests
                 PerformanceRunner.AllocationMetricsOverrideForTests = count =>
                     new PerformanceRunner.AllocationMetricSample(count * 2L, count, 2.0, 1, 2, 3, "override");
                 var thresholds = Thresholds(
-                    "FoxRunStreamIngest",
+                    "TerunStreamIngest",
                     new PerformanceScenarioThreshold { maxAllocatedBytesTotal = 1, maxGen2Collections = 0 });
                 var runnerType = typeof(PerformanceRunner).Assembly.GetType("Unity.FoxgloveSDK.Performance.HighBandwidthScenarioRunner");
-                var method = runnerType.GetMethod("RunFoxRunStreamIngest", BindingFlags.NonPublic | BindingFlags.Static);
+                var method = runnerType.GetMethod("RunTerunStreamIngest", BindingFlags.NonPublic | BindingFlags.Static);
                 var result = (PerformanceScenarioResult)method.Invoke(null, new object[] { 500, 2000, thresholds });
 
                 Assert.True(result.allocatedBytesTotal > 0);

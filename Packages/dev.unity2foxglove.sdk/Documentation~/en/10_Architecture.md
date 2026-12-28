@@ -17,7 +17,7 @@ Main pieces:
 - `FoxgloveSession`: protocol-level WebSocket session handling server info, channels, messages, Parameters, Services, client publish, assets, playback control, and connection graph.
 - `ManagedWsBackend`: managed plain WebSocket transport.
 - `ManagedWssBackend`: optional Unity-native TLS WebSocket transport. It authenticates an `SslStream`, then reuses the same managed WebSocket handshake, frame, queue, Origin Guard, token gate, and stats logic as `ManagedWsBackend`.
-- Publisher components: Unity-facing components that publish Transform, Scene, Camera, and FoxRun data.
+- Publisher components: Unity-facing components that publish Transform, Scene, Camera, and Terun data.
 
 ## 4. Live Data Path
 
@@ -55,18 +55,18 @@ Replay is snapshot-based. It forwards recorded topic messages and can drive supp
 
 For user steps, see [08_MCAP_Recording_and_Replay](08_MCAP_Recording_and_Replay.md).
 
-## 8. FoxRun Build Behavior
+## 8. Terun Build Behavior
 
-In Editor, FoxRun uses a Roslyn source generator. For Player builds, a pre-build step writes physical `.g.cs` files so IL2CPP compiles the generated sources as normal Unity scripts.
+In Editor, Terun uses a Roslyn source generator. For Player builds, a pre-build step writes physical `.g.cs` files so IL2CPP compiles the generated sources as normal Unity scripts.
 
 Runtime publishing uses generated accessors, not runtime reflection.
 
-The FoxRun-specific generated WebSocket path supports JSON, Protobuf, and
+The Terun-specific generated WebSocket path supports JSON, Protobuf, and
 typed MessagePack for publish, subscribe, and full duplex. MessagePack output
 uses the maintained deterministic writer; input uses the maintained bounded
 reader and a generated transactional apply path. Its wire schema is empty and
 MCAP records the exact bytes with schema id zero. Typed editing belongs to the
-custom FoxRun Publish extension. Optional ROS Providers own their generated
+custom Terun Publish extension. Optional ROS Providers own their generated
 DTO/CDR paths outside the core SDK. This does not imply that ordinary component
 publishers gained MessagePack support.
 
@@ -111,7 +111,7 @@ Common extension points:
 
 - Add a new publisher component by deriving from `FoxglovePublisherBase`.
 - Register Parameters and Services through `FoxgloveManager`.
-- Add FoxRun attributes for debug values.
+- Add Terun attributes for debug values.
 - Add MCAP replay adapters for custom scene objects.
 - Add asset roots for file-backed resources.
 

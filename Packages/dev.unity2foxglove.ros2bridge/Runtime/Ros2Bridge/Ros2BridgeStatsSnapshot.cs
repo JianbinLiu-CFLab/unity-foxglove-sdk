@@ -240,12 +240,12 @@ namespace Unity2Foxglove.Ros2Bridge
     /// </summary>
     internal static class Ros2BridgeTransportStatusMapper
     {
-        private static readonly FoxRunTransportId ProviderId =
-            new FoxRunTransportId("unity2foxglove.ros2bridge");
+        private static readonly TerunTransportId ProviderId =
+            new TerunTransportId("unity2foxglove.ros2bridge");
 
-        internal static FoxRunTransportStatusSnapshot Create(
+        internal static TerunTransportStatusSnapshot Create(
             ulong generation,
-            FoxRunTransportCapabilities selectedDirections,
+            TerunTransportCapabilities selectedDirections,
             Ros2BridgeRuntimeLifecycleState lifecycle,
             Ros2BridgeStatsSnapshot stats,
             bool hasInboundPipeline,
@@ -261,9 +261,9 @@ namespace Unity2Foxglove.Ros2Bridge
                 subscription,
                 inbound: null);
 
-        internal static FoxRunTransportStatusSnapshot Create(
+        internal static TerunTransportStatusSnapshot Create(
             ulong generation,
-            FoxRunTransportCapabilities selectedDirections,
+            TerunTransportCapabilities selectedDirections,
             Ros2BridgeRuntimeLifecycleState lifecycle,
             Ros2BridgeStatsSnapshot stats,
             bool hasInboundPipeline,
@@ -271,22 +271,22 @@ namespace Unity2Foxglove.Ros2Bridge
             Ros2BridgeSubscriptionObservationSnapshot subscription,
             Ros2BridgeInboundStatsSnapshot inbound)
         {
-            var known = FoxRunTransportCapabilities.Publish
-                        | FoxRunTransportCapabilities.Subscribe;
+            var known = TerunTransportCapabilities.Publish
+                        | TerunTransportCapabilities.Subscribe;
             if (selectedDirections == 0
                 || (selectedDirections & ~known) != 0)
                 throw new ArgumentOutOfRangeException(nameof(selectedDirections));
 
             var publishSelected =
                 (selectedDirections
-                 & FoxRunTransportCapabilities.Publish) != 0;
+                 & TerunTransportCapabilities.Publish) != 0;
             var subscribeSelected =
                 (selectedDirections
-                 & FoxRunTransportCapabilities.Subscribe) != 0;
+                 & TerunTransportCapabilities.Subscribe) != 0;
             var publish = publishSelected
                 ? PublishStatus(lifecycle, stats, publisher)
-                : FoxRunTransportDirectionStatus.Unselected(
-                    FoxRunTransportDirection.Publish);
+                : TerunTransportDirectionStatus.Unselected(
+                    TerunTransportDirection.Publish);
             var subscribe = subscribeSelected
                 ? SubscribeStatus(
                     lifecycle,
@@ -294,16 +294,16 @@ namespace Unity2Foxglove.Ros2Bridge
                     hasInboundPipeline,
                     subscription,
                     inbound)
-                : FoxRunTransportDirectionStatus.Unselected(
-                    FoxRunTransportDirection.Subscribe);
-            return new FoxRunTransportStatusSnapshot(
+                : TerunTransportDirectionStatus.Unselected(
+                    TerunTransportDirection.Subscribe);
+            return new TerunTransportStatusSnapshot(
                 ProviderId,
                 generation,
                 publish,
                 subscribe);
         }
 
-        private static FoxRunTransportDirectionStatus PublishStatus(
+        private static TerunTransportDirectionStatus PublishStatus(
             Ros2BridgeRuntimeLifecycleState lifecycle,
             Ros2BridgeStatsSnapshot stats,
             Ros2BridgePublisherObservationSnapshot observation)
@@ -314,8 +314,8 @@ namespace Unity2Foxglove.Ros2Bridge
                 && lifecycle != Ros2BridgeRuntimeLifecycleState.Stopping)
             {
                 return Direction(
-                    FoxRunTransportDirection.Publish,
-                    FoxRunTransportObservedState.Failed,
+                    TerunTransportDirection.Publish,
+                    TerunTransportObservedState.Failed,
                     observation.ObservedContracts,
                     ready: 0,
                     failed: observation.ObservedContracts,
@@ -327,7 +327,7 @@ namespace Unity2Foxglove.Ros2Bridge
             if (!stats.Connected)
             {
                 return Disconnected(
-                    FoxRunTransportDirection.Publish,
+                    TerunTransportDirection.Publish,
                     lifecycle,
                     stats,
                     observation.ObservedContracts,
@@ -338,10 +338,10 @@ namespace Unity2Foxglove.Ros2Bridge
             if (observation.RejectedContracts != 0)
             {
                 return Direction(
-                    FoxRunTransportDirection.Publish,
+                    TerunTransportDirection.Publish,
                     observation.ReadyContracts == 0
-                        ? FoxRunTransportObservedState.Failed
-                        : FoxRunTransportObservedState.Degraded,
+                        ? TerunTransportObservedState.Failed
+                        : TerunTransportObservedState.Degraded,
                     observation.ObservedContracts,
                     observation.ReadyContracts,
                     observation.RejectedContracts,
@@ -353,10 +353,10 @@ namespace Unity2Foxglove.Ros2Bridge
             if (observation.PendingContracts != 0)
             {
                 return Direction(
-                    FoxRunTransportDirection.Publish,
+                    TerunTransportDirection.Publish,
                     observation.ReadyContracts == 0
-                        ? FoxRunTransportObservedState.Starting
-                        : FoxRunTransportObservedState.Degraded,
+                        ? TerunTransportObservedState.Starting
+                        : TerunTransportObservedState.Degraded,
                     observation.ObservedContracts,
                     observation.ReadyContracts,
                     0,
@@ -366,14 +366,14 @@ namespace Unity2Foxglove.Ros2Bridge
                         "Bridge publisher preparation is pending."));
             }
             return Direction(
-                FoxRunTransportDirection.Publish,
-                FoxRunTransportObservedState.Ready,
+                TerunTransportDirection.Publish,
+                TerunTransportObservedState.Ready,
                 observation.ObservedContracts,
                 observation.ReadyContracts,
                 0);
         }
 
-        private static FoxRunTransportDirectionStatus SubscribeStatus(
+        private static TerunTransportDirectionStatus SubscribeStatus(
             Ros2BridgeRuntimeLifecycleState lifecycle,
             Ros2BridgeStatsSnapshot stats,
             bool hasInboundPipeline,
@@ -387,7 +387,7 @@ namespace Unity2Foxglove.Ros2Bridge
             if (!stats.Connected)
             {
                 return Disconnected(
-                    FoxRunTransportDirection.Subscribe,
+                    TerunTransportDirection.Subscribe,
                     lifecycle,
                     stats,
                     observation.ObservedContracts,
@@ -397,8 +397,8 @@ namespace Unity2Foxglove.Ros2Bridge
             if (!hasInboundPipeline)
             {
                 return Direction(
-                    FoxRunTransportDirection.Subscribe,
-                    FoxRunTransportObservedState.Failed,
+                    TerunTransportDirection.Subscribe,
+                    TerunTransportObservedState.Failed,
                     observation.ObservedContracts,
                     observation.ActiveContracts,
                     failed,
@@ -408,10 +408,10 @@ namespace Unity2Foxglove.Ros2Bridge
             if (failed != 0)
             {
                 return Direction(
-                    FoxRunTransportDirection.Subscribe,
+                    TerunTransportDirection.Subscribe,
                     observation.ActiveContracts == 0
-                        ? FoxRunTransportObservedState.Failed
-                        : FoxRunTransportObservedState.Degraded,
+                        ? TerunTransportObservedState.Failed
+                        : TerunTransportObservedState.Degraded,
                     observation.ObservedContracts,
                     observation.ActiveContracts,
                     failed,
@@ -424,8 +424,8 @@ namespace Unity2Foxglove.Ros2Bridge
                 && HasInboundDeliveryFailure(inbound))
             {
                 return Direction(
-                    FoxRunTransportDirection.Subscribe,
-                    FoxRunTransportObservedState.Degraded,
+                    TerunTransportDirection.Subscribe,
+                    TerunTransportObservedState.Degraded,
                     observation.ObservedContracts,
                     observation.ActiveContracts,
                     failed,
@@ -438,10 +438,10 @@ namespace Unity2Foxglove.Ros2Bridge
                 || observation.PendingContracts != 0)
             {
                 return Direction(
-                    FoxRunTransportDirection.Subscribe,
+                    TerunTransportDirection.Subscribe,
                     observation.ActiveContracts == 0
-                        ? FoxRunTransportObservedState.Starting
-                        : FoxRunTransportObservedState.Degraded,
+                        ? TerunTransportObservedState.Starting
+                        : TerunTransportObservedState.Degraded,
                     observation.ObservedContracts,
                     observation.ActiveContracts,
                     0,
@@ -451,8 +451,8 @@ namespace Unity2Foxglove.Ros2Bridge
                         "Bridge subscription decode bindings are not ready."));
             }
             return Direction(
-                FoxRunTransportDirection.Subscribe,
-                FoxRunTransportObservedState.Ready,
+                TerunTransportDirection.Subscribe,
+                TerunTransportObservedState.Ready,
                 observation.ObservedContracts,
                 observation.ActiveContracts,
                 0);
@@ -462,8 +462,8 @@ namespace Unity2Foxglove.Ros2Bridge
             Ros2BridgeInboundStatsSnapshot inbound)
             => inbound?.HasSessionDeliveryFailure == true;
 
-        private static FoxRunTransportDirectionStatus Disconnected(
-            FoxRunTransportDirection direction,
+        private static TerunTransportDirectionStatus Disconnected(
+            TerunTransportDirection direction,
             Ros2BridgeRuntimeLifecycleState lifecycle,
             Ros2BridgeStatsSnapshot stats,
             int observed,
@@ -476,7 +476,7 @@ namespace Unity2Foxglove.Ros2Bridge
             {
                 return Direction(
                     direction,
-                    FoxRunTransportObservedState.Stopped,
+                    TerunTransportObservedState.Stopped,
                     observed,
                     ready,
                     failed);
@@ -487,8 +487,8 @@ namespace Unity2Foxglove.Ros2Bridge
             return Direction(
                 direction,
                 reconnecting
-                    ? FoxRunTransportObservedState.Reconnecting
-                    : FoxRunTransportObservedState.Starting,
+                    ? TerunTransportObservedState.Reconnecting
+                    : TerunTransportObservedState.Starting,
                 observed,
                 ready,
                 failed,
@@ -500,15 +500,15 @@ namespace Unity2Foxglove.Ros2Bridge
                     : "ROS2 Bridge is starting.");
         }
 
-        private static FoxRunTransportDirectionStatus Direction(
-            FoxRunTransportDirection direction,
-            FoxRunTransportObservedState state,
+        private static TerunTransportDirectionStatus Direction(
+            TerunTransportDirection direction,
+            TerunTransportObservedState state,
             int observed,
             int ready,
             int failed,
             string code = null,
             string message = null)
-            => new FoxRunTransportDirectionStatus(
+            => new TerunTransportDirectionStatus(
                 direction,
                 selected: true,
                 state,
@@ -516,8 +516,8 @@ namespace Unity2Foxglove.Ros2Bridge
                 ready,
                 failed,
                 string.IsNullOrEmpty(code)
-                    ? (FoxRunTransportDiagnostic?)null
-                    : new FoxRunTransportDiagnostic(code, message));
+                    ? (TerunTransportDiagnostic?)null
+                    : new TerunTransportDiagnostic(code, message));
 
         private static string Reason(string observed, string fallback)
             => string.IsNullOrWhiteSpace(observed)

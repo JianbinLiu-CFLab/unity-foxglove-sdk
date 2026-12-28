@@ -113,7 +113,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var triggerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/FoxRun/FoxRunTriggerTelemetrySmoke.cs");
+                "Unity2Foxglove/Assets/Scripts/Terun/TerunTriggerTelemetrySmoke.cs");
             foreach (var root in triggerRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<FieldDeclarationSyntax>(), f =>
@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Any(a =>
                         a.Expression is InterpolatedStringExpressionSyntax interp
                         && interp.Contents.OfType<InterpolatedStringTextSyntax>()
-                            .Any(t => Regex.IsMatch(t.TextToken.ValueText, @"^\[FoxRunTriggerSmoke\]", RegexOptions.CultureInvariant))));
+                            .Any(t => Regex.IsMatch(t.TextToken.ValueText, @"^\[TerunTriggerSmoke\]", RegexOptions.CultureInvariant))));
 
             var phase109Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs");

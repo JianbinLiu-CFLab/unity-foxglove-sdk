@@ -12,7 +12,7 @@ namespace Unity.FoxgloveSDK.Editor
 {
     /// <summary>
     /// Builds and emits explicit directional publish methods (per member and
-    /// <c>FoxRun_PublishAll</c>) for publish-capable FoxRun declarations.
+    /// <c>Terun_PublishAll</c>) for publish-capable Terun declarations.
     /// </summary>
     internal static class TriggerEmitter
     {
@@ -76,7 +76,7 @@ namespace Unity.FoxgloveSDK.Editor
                 if (topicIndexes.Count == 0)
                     continue;
 
-                var baseName = "FoxRun_Publish_" + IdentifierUtils.SanitizeIdentifier(group.Key.TrimStart('_'));
+                var baseName = "Terun_Publish_" + IdentifierUtils.SanitizeIdentifier(group.Key.TrimStart('_'));
                 var methodName = baseName;
                 var suffix = 2;
                 while (!usedNames.Add(methodName))
@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.Editor
                 if (member == null || member.Policy != 4)
                     continue;
 
-                var baseName = "FoxRun_Apply_"
+                var baseName = "Terun_Apply_"
                                + IdentifierUtils.SanitizeIdentifier(
                                    (member.MemberName ?? string.Empty).TrimStart('_'));
                 var methodName = baseName;
@@ -140,21 +140,21 @@ namespace Unity.FoxgloveSDK.Editor
             var result = new List<string>(publishMethods.Count + applyMethods.Count + 2);
             result.AddRange(publishMethods.Select(method => method.MethodName));
             if (publishMethods.Count > 0)
-                result.Add("FoxRun_PublishAll");
+                result.Add("Terun_PublishAll");
             result.AddRange(applyMethods.Select(method => method.MethodName));
             if (applyMethods.Count > 0)
-                result.Add("FoxRun_ApplyAll");
+                result.Add("Terun_ApplyAll");
             var legacyInputs = inputMembers.Where(FoxgloveSourceEmitter.UsesLegacyWebSocketInput).ToList();
             for (var index = 0; index < legacyInputs.Count; index++)
             {
                 if (!legacyInputs[index].IsStream)
-                    result.Add("__FoxRunApplyInput_" + index);
+                    result.Add("__TerunApplyInput_" + index);
             }
             return result;
         }
 
         /// <summary>
-        /// Emits per-member publish methods and a <c>FoxRun_PublishAll</c> method
+        /// Emits per-member publish methods and a <c>Terun_PublishAll</c> method
         /// that request immediate publication for all publish-capable topics.
         /// </summary>
         internal static void EmitPublishMethods(
@@ -178,7 +178,7 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.AppendLine();
             }
 
-            sb.AppendLine($"{pad}    public bool FoxRun_PublishAll()");
+            sb.AppendLine($"{pad}    public bool Terun_PublishAll()");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        var published = false;");
             foreach (var topicIndex in publishMembers
@@ -226,15 +226,15 @@ namespace Unity.FoxgloveSDK.Editor
                     sb.AppendLine($"{pad}        {{");
                     if (webSocketIndex >= 0)
                     {
-                        sb.AppendLine($"{pad}            __foxRunInputHasPending_{webSocketIndex} = false;");
-                        sb.AppendLine($"{pad}            __foxRunInputHasApplied_{webSocketIndex} = false;");
+                        sb.AppendLine($"{pad}            __terunInputHasPending_{webSocketIndex} = false;");
+                        sb.AppendLine($"{pad}            __terunInputHasApplied_{webSocketIndex} = false;");
                     }
                     if (hasMessagePackTransaction)
                     {
                         sb.AppendLine(
-                            $"{pad}            global::System.Threading.Interlocked.Exchange(ref __foxRunMessagePackPending_{messagePackTransactionIndex}, null);");
+                            $"{pad}            global::System.Threading.Interlocked.Exchange(ref __terunMessagePackPending_{messagePackTransactionIndex}, null);");
                         sb.AppendLine(
-                            $"{pad}            __foxRunMessagePackApplied_{messagePackTransactionIndex} = null;");
+                            $"{pad}            __terunMessagePackApplied_{messagePackTransactionIndex} = null;");
                     }
                     sb.AppendLine($"{pad}            return false;");
                     sb.AppendLine($"{pad}        }}");
@@ -242,11 +242,11 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.AppendLine($"{pad}        var applied = false;");
                 if (webSocketIndex >= 0)
                     sb.AppendLine(
-                        $"{pad}        applied |= __FoxRunApplyInput_{webSocketIndex}(0d, 0f);");
+                        $"{pad}        applied |= __TerunApplyInput_{webSocketIndex}(0d, 0f);");
                 if (hasMessagePackTransaction)
                 {
                     sb.AppendLine(
-                        $"{pad}        applied |= __FoxRunApplyMessagePackTransaction_{messagePackTransactionIndex}(0d, 0f);");
+                        $"{pad}        applied |= __TerunApplyMessagePackTransaction_{messagePackTransactionIndex}(0d, 0f);");
                 }
 
                 sb.AppendLine($"{pad}        return applied;");
@@ -257,7 +257,7 @@ namespace Unity.FoxgloveSDK.Editor
                 return;
 
             sb.AppendLine();
-            sb.AppendLine($"{pad}    public bool FoxRun_ApplyAll()");
+            sb.AppendLine($"{pad}    public bool Terun_ApplyAll()");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        var applied = false;");
             foreach (var apply in applyMembers)

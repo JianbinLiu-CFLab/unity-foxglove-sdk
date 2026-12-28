@@ -41,18 +41,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var root in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor",
+                         "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor",
                          "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared",
                          "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared",
                      })
             {
-                var validatorRoot = CSharpSyntaxTree.ParseText(TestSources.Text(root + "/FoxRunGenerationModelValidator.cs")).GetRoot();
-                var modelRoot = CSharpSyntaxTree.ParseText(TestSources.Text(root + "/FoxRunGenerationModel.cs")).GetRoot();
+                var validatorRoot = CSharpSyntaxTree.ParseText(TestSources.Text(root + "/TerunGenerationModelValidator.cs")).GetRoot();
+                var modelRoot = CSharpSyntaxTree.ParseText(TestSources.Text(root + "/TerunGenerationModel.cs")).GetRoot();
 
                 Assert.True(validatorRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                     .Any(c => SyntaxFactory.AreEquivalent(
                         c,
-                        SyntaxFactory.ParseExpression("AddError(diagnostics, \"FOXRUN008\", member, \"FoxRun topic is required.\")"))));
+                        SyntaxFactory.ParseExpression("AddError(diagnostics, \"TERUN008\", member, \"Terun topic is required.\")"))));
                 Assert.True(modelRoot.DescendantNodes().OfType<ArrowExpressionClauseSyntax>()
                     .Any(arrow => SyntaxFactory.AreEquivalent(
                         arrow.Expression,
@@ -61,13 +61,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void FoxRunGenerationValidatorsRemainByteForByteIdentical()
+        public void TerunGenerationValidatorsRemainByteForByteIdentical()
         {
             var paths = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs",
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/FoxRunGenerationModelValidator.cs",
-                "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/FoxRunGenerationModelValidator.cs"
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
+                "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.cs",
+                "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.cs"
             };
             var expected = TestSources.Text(paths[0]);
 

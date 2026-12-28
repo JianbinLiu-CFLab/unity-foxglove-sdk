@@ -198,7 +198,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && duplicateFlags.Contains(lit.Token.ValueText)));
 
             var readerRoots = RuntimeCiWorkflowAndCoreTimelineContractsTests.B1aCiParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunGenerationDescriptorJsonReader.cs");
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunGenerationDescriptorJsonReader.cs");
             foreach (var root in readerRoots)
             {
                 Assert.False(
@@ -211,7 +211,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             ret.Expression is LiteralExpressionSyntax rlit
                             && rlit.IsKind(SyntaxKind.NumericLiteralExpression)
                             && string.Equals(rlit.Token.ValueText, "1", StringComparison.Ordinal))),
-                    "FoxRunGenerationDescriptorJsonReader must map publish modes through the runtime enum rather than literal 'case \"Change\": return 1;'.");
+                    "TerunGenerationDescriptorJsonReader must map publish modes through the runtime enum rather than literal 'case \"Change\": return 1;'.");
             }
 
             var categoryRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(

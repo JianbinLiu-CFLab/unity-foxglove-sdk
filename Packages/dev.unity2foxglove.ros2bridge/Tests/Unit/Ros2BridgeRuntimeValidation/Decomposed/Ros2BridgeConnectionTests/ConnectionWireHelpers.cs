@@ -112,7 +112,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                         unregister.ContractId));
             });
 
-            var providerId = new FoxRunTransportId(
+            var providerId = new TerunTransportId(
                 "unity2foxglove.ros2bridge.generated-duplex");
             using var runtime = new Ros2BridgeRuntime(
                 "127.0.0.1",
@@ -122,9 +122,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 sendTimeoutMs: 5000,
                 sinkFactory: null,
                 retirementOwner:
-                    FoxRunTransportRetirementOwner.CreateForTests(3),
+                    TerunTransportRetirementOwner.CreateForTests(3),
                 providerId: providerId,
-                direction: FoxRunTransportDirection.Publish,
+                direction: TerunTransportDirection.Publish,
                 generation: 7,
                 joinTimeoutMs: 5000,
                 requiresSubscription: true);
@@ -149,12 +149,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             var callbackCount = 0;
             var throwOnPayload = false;
             byte[] firstPayload = null;
-            var route = new FoxRunTransportSubscribeRoute(
+            var route = new TerunTransportSubscribeRoute(
                 "phase186/generated/shared-binding",
                 "/phase186/generated/shared",
                 "phase186_msgs/msg/GeneratedShared",
                 maxPayloadBytes: 32,
-                FoxRunDeliveryPolicy.ProviderDefault,
+                TerunDeliveryPolicy.ProviderDefault,
                 (payload, receiveTimeNs, sequence) =>
                 {
                     if (throwOnPayload)
@@ -169,7 +169,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 },
                 messageEncoding: "cdr");
 
-            var first = default(FoxRunTransportSubscribeResult);
+            var first = default(TerunTransportSubscribeResult);
             Exception subscribeFailure = null;
             var subscribeThread = new Thread(() =>
             {
@@ -200,11 +200,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.True(subscribeThread.Join(TimeSpan.FromSeconds(3)));
             Assert.Null(subscribeFailure);
             Assert.Equal(
-                FoxRunTransportRouteResultState.Accepted,
+                TerunTransportRouteResultState.Accepted,
                 first.State);
             var second = subscriptions.Subscribe(in route);
             Assert.Equal(
-                FoxRunTransportRouteResultState.Accepted,
+                TerunTransportRouteResultState.Accepted,
                 second.State);
             Assert.True(
                 subscriptions.TryGetContractSnapshot(
@@ -294,7 +294,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void GeneratedSubscriptionObservesRejectedAndUnavailableContracts()
         {
-            var providerId = new FoxRunTransportId(
+            var providerId = new TerunTransportId(
                 "unity2foxglove.ros2bridge.generated-observation");
             using var runtime = new Ros2BridgeRuntime(
                 "127.0.0.1",
@@ -304,9 +304,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 sendTimeoutMs: 1000,
                 sinkFactory: null,
                 retirementOwner:
-                    FoxRunTransportRetirementOwner.CreateForTests(2),
+                    TerunTransportRetirementOwner.CreateForTests(2),
                 providerId: providerId,
-                direction: FoxRunTransportDirection.Publish,
+                direction: TerunTransportDirection.Publish,
                 generation: 11,
                 joinTimeoutMs: 1000,
                 requiresSubscription: true);
@@ -315,17 +315,17 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     runtime,
                     providerId,
                     generation: 11);
-            var unavailableRoute = new FoxRunTransportSubscribeRoute(
+            var unavailableRoute = new TerunTransportSubscribeRoute(
                 "phase186/generated/unavailable",
                 "/phase186/generated/unavailable",
                 "phase186_msgs/msg/Unavailable",
                 maxPayloadBytes: 32,
-                FoxRunDeliveryPolicy.ProviderDefault,
+                TerunDeliveryPolicy.ProviderDefault,
                 (_, _, _) => { },
                 messageEncoding: "cdr");
             var unavailable = subscriptions.Subscribe(in unavailableRoute);
             Assert.Equal(
-                FoxRunTransportRouteResultState.Unavailable,
+                TerunTransportRouteResultState.Unavailable,
                 unavailable.State);
             Assert.True(
                 subscriptions.TryGetContractSnapshot(
@@ -337,17 +337,17 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Equal(1, unavailableSnapshot.Attempts);
             Assert.NotEmpty(unavailableSnapshot.LastReason);
 
-            var rejectedRoute = new FoxRunTransportSubscribeRoute(
+            var rejectedRoute = new TerunTransportSubscribeRoute(
                 "phase186/generated/rejected",
                 "/phase186/generated/rejected",
                 "phase186_msgs/msg/Rejected",
                 maxPayloadBytes: 32,
-                FoxRunDeliveryPolicy.ProviderDefault,
+                TerunDeliveryPolicy.ProviderDefault,
                 (_, _, _) => { },
                 messageEncoding: "json");
             var rejected = subscriptions.Subscribe(in rejectedRoute);
             Assert.Equal(
-                FoxRunTransportRouteResultState.Rejected,
+                TerunTransportRouteResultState.Rejected,
                 rejected.State);
             Assert.True(
                 subscriptions.TryGetContractSnapshot(

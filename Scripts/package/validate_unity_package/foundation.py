@@ -53,20 +53,20 @@ ROS2_RUNTIME_PACKAGES = (
     ROOT / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
 )
 ROS2_TYPESUPPORT_PACKAGES = (
-    ROOT / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64",
-    ROOT / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64",
-    ROOT / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64",
+    ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.humble.win64",
+    ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.jazzy.win64",
+    ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.lyrical.win64",
 )
 CONSUMER_LOCAL_DEPENDENCIES = (
     "dev.unity2foxglove.sdk",
     "dev.unity2foxglove.ros2bridge",
     "dev.unity2foxglove.ros2forunity",
-    "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64",
-    "dev.unity2foxglove.foxrun.ros2.interfaces",
+    "dev.terun.ros2.interfaces.typesupport.lyrical.win64",
+    "dev.terun.ros2.interfaces",
     "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
 )
 CONSUMER_LOCAL_DEPENDENCY_PREFIXES = (
-    "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.",
+    "dev.terun.ros2.interfaces.typesupport.",
     "dev.unity2foxglove.ros2forunity.runtime.",
 )
 SAMPLES = PACKAGE / "Samples~"
@@ -219,12 +219,12 @@ PACKAGE_BUILD_DIRECTORY_NAMES = frozenset({"bin", "obj", "__pycache__"})
 
 # Exact filenames that should never be shipped in package samples.
 FORBIDDEN_SAMPLE_NAMES = {
-    "FoxRun_link.xml",
+    "Terun_link.xml",
 }
 
 # Filename patterns for generated or benchmark artifacts excluded from samples.
 FORBIDDEN_SAMPLE_NAME_PATTERNS = (
-    re.compile(r".*_FoxRun\.g\.cs$", re.IGNORECASE),
+    re.compile(r".*_Terun\.g\.cs$", re.IGNORECASE),
     re.compile(r"PerformanceTestRun.*", re.IGNORECASE),
 )
 

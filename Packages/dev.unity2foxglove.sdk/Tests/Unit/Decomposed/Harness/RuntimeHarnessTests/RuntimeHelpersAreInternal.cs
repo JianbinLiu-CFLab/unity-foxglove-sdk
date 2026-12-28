@@ -86,7 +86,7 @@ public partial class RuntimeHarnessTests
         [Fact]
         public void DescriptorReaderRejectsUnknownPolicy()
         {
-            var method = LoadRuntimeSyntax("FoxRunGenerationDescriptorJsonReader.cs")
+            var method = LoadRuntimeSyntax("TerunGenerationDescriptorJsonReader.cs")
                 .GetRoot()
                 .DescendantNodes()
                 .OfType<MethodDeclarationSyntax>()
@@ -94,7 +94,7 @@ public partial class RuntimeHarnessTests
 
             Assert.Contains(
                 method.DescendantNodes().OfType<ThrowStatementSyntax>(),
-                statement => statement.ToString().Contains("Unknown FoxRun policy", StringComparison.Ordinal));
+                statement => statement.ToString().Contains("Unknown Terun policy", StringComparison.Ordinal));
         }
 
         private static async Task<ProcessResult> RunHarnessAsync(params string[] args)

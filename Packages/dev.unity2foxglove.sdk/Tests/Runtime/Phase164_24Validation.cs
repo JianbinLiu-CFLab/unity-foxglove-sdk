@@ -37,7 +37,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var path in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs",
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs",
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestWriter.cs"
             })
             {

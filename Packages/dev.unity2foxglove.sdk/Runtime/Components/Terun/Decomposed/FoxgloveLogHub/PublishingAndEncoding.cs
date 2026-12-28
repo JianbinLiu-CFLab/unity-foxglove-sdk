@@ -1,0 +1,422 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Runtime/Components/Terun
+// Purpose: Provider-neutral runtime scheduler for generated Terun sources.
+
+using System;
+using System.Collections.Generic;
+using Terun;
+using Unity.FoxgloveSDK.Util;
+using UnityEngine;
+
+namespace Unity.FoxgloveSDK.Components
+{
+    public sealed partial class FoxgloveLogHub : MonoBehaviour
+    {
+        private void TryPublishScheduled(
+            IFoxgloveLogSource source,
+            int topicIndex,
+            FoxgloveLogTopicInfo info,
+            ref FixedRatePublishState timer)
+        {
+            if (info.Policy != TerunPolicy.FixedRate
+                && info.Policy != TerunPolicy.Change)
+            {
+                return;
+            }
+
+            var nowSeconds =
+                FixedRatePublishScheduler.SelectTime(
+                    _manager != null && _manager.FollowsGameTime,
+                    Time.timeAsDouble,
+                    Time.realtimeSinceStartupAsDouble,
+                    ref timer);
+            if (info.Policy == TerunPolicy.FixedRate)
+            {
+                var inheritedRate = _manager != null
+                    ? _manager
+                        .ActiveTerunDefaultPublishRateHz
+                    : 10f;
+                var rate = info.HasExplicitHz
+                    ? info.Hz
+                    : inheritedRate;
+                if (!FixedRatePublishScheduler
+                    .ShouldPublish(
+                        nowSeconds,
+                        rate,
+                        ref timer,
+                        nonPositivePublishesEveryFrame:
+                        false))
+                {
+                    return;
+                }
+            }
+            else
+            {
+                timer = default;
+            }
+
+            if (source
+                    is IFoxgloveLogPolicySource policy
+                && !policy.FoxgloveLog_ShouldPublish(
+                    topicIndex,
+                    nowSeconds))
+            {
+                return;
+            }
+
+            if (TryPublish(
+                    source,
+                    topicIndex,
+                    explicitTrigger: false)
+                && source
+                    is IFoxgloveLogPolicySource
+                    publishedPolicy)
+            {
+                publishedPolicy.FoxgloveLog_MarkPublished(
+                    topicIndex,
+                    nowSeconds);
+            }
+        }
+
+        private bool TryPublish(
+            IFoxgloveLogSource source,
+            int topicIndex,
+            bool explicitTrigger)
+        {
+            try
+            {
+                if (!_sources.TryGetValue(
+                        source,
+                        out var state)
+                    || topicIndex < 0
+                    || topicIndex
+                    >= state.Topics.Length
+                    || !state.Accepted[topicIndex])
+                {
+                    return false;
+                }
+
+                var info = state.Topics[topicIndex];
+                if (explicitTrigger
+                    && info.Policy != TerunPolicy.Trigger)
+                {
+                    return false;
+                }
+
+                if (source
+                        is IFoxgloveLogConditionSource condition
+                    && !condition.FoxgloveLog_CanPublish(
+                        topicIndex))
+                {
+                    return false;
+                }
+
+                var suppressedTransportId = string.Empty;
+                var suppressedGeneration = 0UL;
+                if (source
+                        is IFoxglovePublishOriginSource origin
+                    && !origin.FoxgloveLog_CanPublishOrigin(
+                        topicIndex,
+                        explicitTrigger)
+                    && (!(source
+                          is ITerunRemoteOwnershipSource
+                              remoteOwnership)
+                        || !remoteOwnership
+                            .TerunOrigin_TryGetRemoteApplied(
+                                topicIndex,
+                                out suppressedTransportId,
+                                out suppressedGeneration)
+                        || suppressedGeneration == 0
+                        || string.IsNullOrWhiteSpace(
+                            suppressedTransportId)))
+                {
+                    return false;
+                }
+
+                var publishWebSocket =
+                    _manager?.ActiveTerunTransportSession != null
+                    && SelectsWebSocket(info)
+                    && !(string.Equals(
+                             suppressedTransportId,
+                             FoxgloveWebSocketTransport.Id,
+                             StringComparison.Ordinal)
+                         && _manager.IsActiveTerunPublishTransport(
+                             suppressedTransportId,
+                             suppressedGeneration));
+                if (publishWebSocket
+                    && source
+                        is ITerunWebSocketCaptureSource
+                            encodingSource)
+                {
+                    var encoding =
+                        ResolveWebSocketEncoding(info);
+                    encodingSource
+                        .FoxgloveLog_SetWebSocketEncoding(
+                            topicIndex,
+                            encoding);
+                }
+
+                var recordingSource =
+                    !publishWebSocket
+                        ? source
+                            as IFoxglovePublishRecordingSource
+                        : null;
+                var recordingReady = false;
+                var recordingAllowed = true;
+                if (recordingSource != null)
+                {
+                    if (source
+                            is IFoxglovePublishRecordingPolicySource
+                                recordingPolicy)
+                    {
+                        try
+                        {
+                            recordingAllowed =
+                                recordingPolicy
+                                    .FoxgloveLog_ShouldRecord(
+                                        topicIndex);
+                        }
+                        catch (Exception exception)
+                            when (TerunExceptionPolicy
+                                .IsRecoverable(exception))
+                        {
+                            WarnOnce(
+                                source,
+                                topicIndex,
+                                exception);
+                            recordingAllowed = false;
+                        }
+                    }
+
+                    if (recordingAllowed)
+                    {
+                        try
+                        {
+                            recordingReady =
+                                recordingSource
+                                    .FoxgloveLog_IsRecordingReady(
+                                        topicIndex,
+                                        _manager,
+                                        out var recordingReason);
+                            if (!recordingReady
+                                && !string.IsNullOrWhiteSpace(
+                                    recordingReason))
+                            {
+                                WarnOnce(
+                                    source,
+                                    topicIndex,
+                                    new InvalidOperationException(
+                                        recordingReason));
+                            }
+                        }
+                        catch (Exception exception)
+                            when (TerunExceptionPolicy
+                                .IsRecoverable(exception))
+                        {
+                            WarnOnce(
+                                source,
+                                topicIndex,
+                                exception);
+                        }
+                    }
+                }
+
+                var capture =
+                    source as IFoxglovePublishCaptureSource;
+                if (capture != null
+                    && !capture.FoxgloveLog_BeginCapture(
+                        topicIndex))
+                {
+                    return false;
+                }
+
+                var published = false;
+                var recorded = false;
+                var suppressExternalOutputs =
+                    _manager?.SuppressLivePublishersForReplay == true;
+                try
+                {
+                    var nowNs = _manager != null
+                        ? _manager.NowNs
+                        : checked(
+                            (ulong)Math.Max(
+                                0d,
+                                Time.realtimeSinceStartupAsDouble
+                                * 1_000_000_000d));
+                    if (publishWebSocket
+                        && _manager != null)
+                    {
+                        source.FoxgloveLog_Publish(
+                            topicIndex,
+                            _manager,
+                            nowNs);
+                        published = true;
+                    }
+
+                    if (!suppressExternalOutputs
+                        && _manager != null
+                        && source
+                            is ITerunGeneratedTransportSource
+                                generatedSource)
+                    {
+                        var providerResult =
+                            _manager.PublishGeneratedTransports(
+                                generatedSource,
+                                topicIndex,
+                                info.Topic,
+                                info.PublishTransportIds,
+                                nowNs,
+                                suppressedTransportId,
+                                suppressedGeneration);
+                        if (providerResult.AnyAccepted)
+                            published = true;
+                        if (providerResult.Rejected > 0
+                            || providerResult.Unavailable > 0
+                            || providerResult.Failed > 0)
+                        {
+                            WarnOnce(
+                                source,
+                                topicIndex,
+                                new InvalidOperationException(
+                                    TerunGeneratedTransportFanout
+                                        .FormatFailure(
+                                            in providerResult)));
+                        }
+                    }
+
+                    if (!suppressExternalOutputs
+                        && source
+                        is IFoxgloveTopicBusSource busSource)
+                    {
+                        var demanded =
+                            !(source
+                              is IFoxgloveTopicBusDemandSource
+                                  demand)
+                            || demand
+                                .FoxgloveLog_HasBusSubscribers(
+                                    topicIndex,
+                                    _topicBus);
+                        if (demanded)
+                        {
+                            busSource
+                                .FoxgloveLog_PublishToBus(
+                                    topicIndex,
+                                    _topicBus,
+                                    nowNs);
+                            published = true;
+                        }
+                    }
+
+                    if (!suppressExternalOutputs
+                        && source
+                            is IFoxgloveTopicObserverSource
+                                observers
+                        && observers.FoxgloveLog_HasObservers(
+                            topicIndex,
+                            _topicBus))
+                    {
+                        observers
+                            .FoxgloveLog_PublishCapturedToObservers(
+                                topicIndex,
+                                _topicBus,
+                                nowNs);
+                        published = true;
+                    }
+
+                    if (!suppressExternalOutputs
+                        && _sinkRouter.HasSinks
+                        && source
+                            is IFoxgloveTopicSinkSource
+                                sinks)
+                    {
+                        sinks.FoxgloveLog_PublishToSinks(
+                            topicIndex,
+                            _sinkRouter,
+                            nowNs);
+                        published = true;
+                    }
+
+                    if (recordingReady && !suppressExternalOutputs)
+                    {
+                        try
+                        {
+                            if (recordingSource
+                                .FoxgloveLog_RecordCaptured(
+                                    topicIndex,
+                                    _manager,
+                                    nowNs,
+                                    out var recordingReason))
+                            {
+                                recorded = true;
+                                if (source
+                                        is IFoxglovePublishRecordingPolicySource
+                                            recordingPolicy)
+                                {
+                                    try
+                                    {
+                                        recordingPolicy
+                                            .FoxgloveLog_MarkRecorded(
+                                                topicIndex);
+                                    }
+                                    catch (Exception exception)
+                                        when (TerunExceptionPolicy
+                                            .IsRecoverable(exception))
+                                    {
+                                        WarnOnce(
+                                            source,
+                                            topicIndex,
+                                            exception);
+                                    }
+                                }
+                            }
+                            else if (!string.IsNullOrWhiteSpace(
+                                         recordingReason))
+                            {
+                                WarnOnce(
+                                    source,
+                                    topicIndex,
+                                    new InvalidOperationException(
+                                        recordingReason));
+                            }
+                        }
+                        catch (Exception exception)
+                            when (TerunExceptionPolicy
+                                .IsRecoverable(exception))
+                        {
+                            WarnOnce(
+                                source,
+                                topicIndex,
+                                exception);
+                        }
+                    }
+
+                    // MCAP is an additive hidden sink. Its success must not
+                    // consume a Change sample while a selected live Provider
+                    // remains unavailable. A genuinely provider-less
+                    // declaration is the sole recording-only exception.
+                    return published
+                           || (!HasSelectedPublishProviders(info)
+                               && recorded);
+                }
+                finally
+                {
+                    capture?.FoxgloveLog_EndCapture(
+                        topicIndex);
+                }
+            }
+            catch (Exception exception)
+                when (TerunExceptionPolicy
+                    .IsRecoverable(exception))
+            {
+                WarnOnce(
+                    source,
+                    topicIndex,
+                    exception);
+                return false;
+            }
+        }
+
+    }
+}

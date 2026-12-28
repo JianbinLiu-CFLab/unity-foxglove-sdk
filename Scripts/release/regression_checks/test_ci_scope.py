@@ -227,28 +227,28 @@ class CiScopeTests(unittest.TestCase):
                 f"{sdk}/Editor/Certificates/FoxgloveCertificatePairTransaction.cs",
                 f"{sdk}/Editor/Shared/FoxgloveSourceEmitter/Emitter.cs",
                 f"{sdk}/Editor/Shared/TypedMessagePack/Writer.cs",
-                f"{sdk}/Editor/Shared/FoxRunManifest/Manifest.cs",
-                f"{sdk}/Editor/Shared/FoxRunDescriptor/Descriptor.cs",
-                f"{sdk}/Editor/Shared/FoxServiceSourceEmitter/Emitter.cs",
+                f"{sdk}/Editor/Shared/TerunManifest/Manifest.cs",
+                f"{sdk}/Editor/Shared/TerunDescriptor/Descriptor.cs",
+                f"{sdk}/Editor/Shared/TerunServiceSourceEmitter/Emitter.cs",
                 f"{sdk}/Editor/Shared/OpenH264/Helper.cs",
                 f"{sdk}/Editor/SourceGenerators/src/Generator.cs",
-                f"{sdk}/Editor/FoxRun/FoxrunManifestWriter.cs",
+                f"{sdk}/Editor/Terun/TerunManifestWriter.cs",
                 f"{sdk}/Editor/Publishers/OpenH264OfficialBinaryManifest.cs",
                 f"{sdk}/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
                 f"{sdk}/Tests/Unit/Harness/SharedHelper.cs",
                 f"{sdk}/Tests/Unit/Harness/PointCloudPipelineReviewTests.cs",
                 f"{sdk}/Tests/Unit/Sensors/RosSimulationTimestampContractTests.cs",
-                f"{sdk}/Tests/Unit/Ros2ForUnity/FoxRunRos2CustomContractTests.cs",
+                f"{sdk}/Tests/Unit/Ros2ForUnity/TerunRos2CustomContractTests.cs",
                 f"{sdk}/Tests/Unit/Decomposed/Harness/PointCloudContractTests.cs",
                 f"{sdk}/Tests/FoxgloveSdk.TestSurface.props",
                 f"{sdk}/Tests/AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs",
                 f"{sdk}/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
                 f"{sdk}/Tests/Runtime/McapRecordReader.cs",
-                f"{sdk}/Tests/Runtime/Decomposed/FoxRunGenerationDescriptorJsonReader/Part.cs",
+                f"{sdk}/Tests/Runtime/Decomposed/TerunGenerationDescriptorJsonReader/Part.cs",
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Node.cs",
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces/Runtime/Msg.cs",
-                "Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Foo.dll",
+                "Packages/dev.terun.ros2.interfaces/Runtime/Msg.cs",
+                "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Foo.dll",
                 "NuGet.config",
                 "Scripts/release/windows_ros2_native_filter.py",
                 "Scripts/validation/verify_required_behavior_runs.py",
@@ -277,7 +277,7 @@ class CiScopeTests(unittest.TestCase):
                 "Packages/dev.unity2foxglove.ros2bridge/Runtime/Bridge.cs",
                 "Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md",
                 "Packages/dev.unity2foxglove.remotegateway.win64/Runtime/Gateway.cs",
-                "Tools/foxglove-extensions/foxrun-publish-panel/package.json",
+                "Tools/foxglove-extensions/terun-publish-panel/package.json",
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Foo.cs",
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Foo.cs",
                 f"{sdk}/Tests/Runtime/Phase190Validation.cs",
@@ -314,7 +314,7 @@ class CiScopeTests(unittest.TestCase):
                 ),
                 (
                     "lyrical only",
-                    {"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64/Runtime/A.cs": "x"},
+                    {"Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/A.cs": "x"},
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="lyrical", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
@@ -327,7 +327,7 @@ class CiScopeTests(unittest.TestCase):
                 ),
                 (
                     "jazzy typesupport only",
-                    {"Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64/Runtime/A.cs": "x"},
+                    {"Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/A.cs": "x"},
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 *((
@@ -399,7 +399,7 @@ class CiScopeTests(unittest.TestCase):
                     {f"{sdk}/Runtime/{feature}.cs": "x"},
                     dict(unity_required=True, packaged_typesupport=False, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ) for feature in (
-                    "Sensors/Imu/A", "Components/Publishing/FoxglovePublisherBase", "Components/Manager/FoxRunTransportCoordinator")),
+                    "Sensors/Imu/A", "Components/Publishing/FoxglovePublisherBase", "Components/Manager/TerunTransportCoordinator")),
                 (
                     "ros2 bridge skips the product gate",
                     {"Packages/dev.unity2foxglove.ros2bridge/Runtime/A.cs": "x"},
@@ -692,8 +692,8 @@ class CiScopeTests(unittest.TestCase):
             self.assertFalse(decision.unity_required, path)
 
         for distro in ("humble", "jazzy", "lyrical"):
-            for family in ("ros2forunity.runtime", "foxrun.ros2.interfaces.typesupport"):
-                package = f"dev.unity2foxglove.{family}.{distro}.win64"
+            for family in ("unity2foxglove.ros2forunity.runtime", "terun.ros2.interfaces.typesupport"):
+                package = f"dev.{family}.{distro}.win64"
                 for path in (manifests[package], *(p for p in assemblies if p.parts[:2] == ("Packages", package))):
                     with self.subTest(package=package, path=path):
                         decision = scope(path)
@@ -929,7 +929,7 @@ class CiScopeTests(unittest.TestCase):
             "IncludeRos2Bridge",
             "IncludeManagerProductionBoundary",
             "IncludeOpenH264EditorSurface",
-            "IncludeFoxRunEditorDiscoverySurface",
+            "IncludeTerunEditorDiscoverySurface",
             "IncludeClientEventManagerSurface",
         )
         queue: list[Path] = [

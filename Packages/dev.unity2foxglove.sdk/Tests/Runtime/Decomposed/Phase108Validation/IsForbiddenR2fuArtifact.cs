@@ -56,7 +56,7 @@ namespace Unity.FoxgloveSDK.Tests
             return relative.Equals(
                 OptionalPackage
                 + "/Editor/SourceGenerators/analyzers/dotnet/cs/"
-                + "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll",
+                + "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
                 StringComparison.Ordinal);
         }
 

@@ -155,12 +155,12 @@ public static class Phase184BatchModeProfileProbe
             _token = (string)config["token"] ?? string.Empty;
             PersistRunIdentity();
             EditorSceneManager.OpenScene(
-                Phase184FoxRunProfileAcceptanceBuilder.AcceptanceSceneAssetPath);
-            Phase184FoxRunProfileAcceptanceBuilder.ConfigureOpenSceneForRun(config);
+                Phase184TerunProfileAcceptanceBuilder.AcceptanceSceneAssetPath);
+            Phase184TerunProfileAcceptanceBuilder.ConfigureOpenSceneForRun(config);
             Debug.Log(
                 "PHASE184G_BATCH_SCENE_OPENED case=" + _caseId
                 + " scene="
-                + Phase184FoxRunProfileAcceptanceBuilder.AcceptanceSceneAssetPath);
+                + Phase184TerunProfileAcceptanceBuilder.AcceptanceSceneAssetPath);
             SessionState.SetBool(SessionKey("play-entry-pending"), true);
             EditorApplication.EnterPlaymode();
             EditorApplication.delayCall += RetryCanceledPlayEntry;
@@ -791,7 +791,7 @@ internal static class Phase184ManualProfilePreflight
             _manualToken = (string)config["token"] ?? string.Empty;
             SessionState.SetString(ManualCaseSessionKey, _manualCase);
             SessionState.SetString(ManualTokenSessionKey, _manualToken);
-            Phase184FoxRunProfileAcceptanceBuilder.ConfigureOpenSceneForRun(config);
+            Phase184TerunProfileAcceptanceBuilder.ConfigureOpenSceneForRun(config);
             Debug.Log(
                 "PHASE184G_MANUAL_PROFILE_PREPARED case="
                 + _manualCase

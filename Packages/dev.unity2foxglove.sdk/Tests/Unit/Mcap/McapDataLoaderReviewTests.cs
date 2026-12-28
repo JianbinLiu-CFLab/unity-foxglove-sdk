@@ -95,6 +95,7 @@ namespace Unity.FoxgloveSDK.UnitTests
 
             Assert.NotNull(metadata);
             Assert.Equal("v", metadata.Metadata["k"]);
+            Assert.Null(reader.FindMetadata(name => name == "review", _ => false));
         }
 
         [Fact]
@@ -120,6 +121,19 @@ namespace Unity.FoxgloveSDK.UnitTests
 
             Assert.Null(reader.FindMetadata("missing"));
             Assert.Equal(3, stream.ReadOperations);
+        }
+
+        [Fact]
+        public void MetadataLookupDoesNotScanWhenOnlyTheContentDiffers()
+        {
+            using var source = BuildCompleteMetadataIndexMcap();
+            using var stream = new CountingReadStream(source.ToArray());
+            using var reader = new McapIndexedReader(stream, leaveOpen: true);
+
+            stream.ResetReadOperations();
+
+            Assert.Null(reader.FindMetadata(_ => true, _ => false));
+            Assert.Equal(6, stream.ReadOperations);
         }
 
         [Fact]

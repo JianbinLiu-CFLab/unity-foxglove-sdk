@@ -5,6 +5,7 @@
 // Purpose: Controlled typed MessagePack full-duplex acceptance probe.
 
 using UnityEngine;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 public partial class TestLog
@@ -22,30 +23,30 @@ public partial class TestLog
     public const float MessagePackNoOutputWindowSeconds = 1.0f;
     public const float MessagePackLocalMutationDelaySeconds = 1.5f;
 
-    [FoxRun(
+    [Terun(
         MessagePackProbeTopic,
-        Mode = FoxRunFlow.PublishAndSubscribe,
-        Encoding = FoxRunEncoding.MessagePack,
-        Policy = FoxRunPolicy.Change)]
+        Mode = TerunFlow.PublishAndSubscribe,
+        Encoding = TerunEncoding.MessagePack,
+        Policy = TerunPolicy.Change)]
     private int _messagePackSequence;
 
-    [FoxRun(
+    [Terun(
         MessagePackProbeTopic,
-        Mode = FoxRunFlow.PublishAndSubscribe,
-        Encoding = FoxRunEncoding.MessagePack,
-        Policy = FoxRunPolicy.Change)]
+        Mode = TerunFlow.PublishAndSubscribe,
+        Encoding = TerunEncoding.MessagePack,
+        Policy = TerunPolicy.Change)]
     private int _messagePackValue;
 
-    [FoxRun(
+    [Terun(
         MessagePackApplyEvidenceTopic,
-        Encoding = FoxRunEncoding.JSON,
-        Policy = FoxRunPolicy.Change)]
+        Encoding = TerunEncoding.JSON,
+        Policy = TerunPolicy.Change)]
     private int _messagePackAppliedSequence;
 
-    [FoxRun(
+    [Terun(
         MessagePackApplyEvidenceTopic,
-        Encoding = FoxRunEncoding.JSON,
-        Policy = FoxRunPolicy.Change)]
+        Encoding = TerunEncoding.JSON,
+        Policy = TerunPolicy.Change)]
     private int _messagePackAppliedValue;
 
     private int _messagePackLastObservedSequence;

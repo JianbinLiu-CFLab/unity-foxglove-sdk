@@ -8,7 +8,7 @@ assembly dependency on `dev.unity2foxglove.ros2forunity`.
 
 | Goal | Unity packages |
 | --- | --- |
-| Foxglove WebSocket, MCAP, replay, core FoxRun | `dev.unity2foxglove.sdk` |
+| Foxglove WebSocket, MCAP, replay, core Terun | `dev.unity2foxglove.sdk` |
 | Sidecar ROS2 publish and subscribe | SDK + `dev.unity2foxglove.ros2bridge` |
 | Direct in-process ROS2 | SDK + `dev.unity2foxglove.ros2forunity` + one matching runtime |
 | Independent Bridge and native fanout | SDK + Bridge + R2FU + one matching R2FU runtime |
@@ -37,12 +37,12 @@ unity2foxglove.ros2bridge
 Foxglove Publish Encoding and Subscribe Encoding are independent and apply
 only to `foxglove.websocket`. Bridge always uses Provider-owned ROS type
 mapping plus XCDR1 little-endian CDR. R2FU uses its own typed ROS path. Neither
-ROS Provider consumes `FoxRunEncoding`.
+ROS Provider consumes `TerunEncoding`.
 
 ## What the sample proves
 
 The imported **ROS2 Bridge Sample** keeps ordinary sensor publishers and adds
-three `foxglove_msgs/msg/Log` FoxRun contracts:
+three `foxglove_msgs/msg/Log` Terun contracts:
 
 | Direction | Topic | Expected observation |
 | --- | --- | --- |
@@ -143,7 +143,7 @@ lease snapshots.
 
 Inbound messages require exact `encoding: "cdr"`, representation
 `xcdr1-le`, and the `00 01 00 00` encapsulation prefix. Official Foxglove ROS2
-messages use generated registries; supported FoxRun DTOs use the Bridge
+messages use generated registries; supported Terun DTOs use the Bridge
 physical emitter and an exact generated ROS interface identity. Unsupported
 types or representations are rejected rather than reinterpreted.
 

@@ -166,7 +166,7 @@ def check_ros2_bridge_package(results: list[CheckResult]) -> None:
         ("Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSampleDuplex.cs", True),
         ("Samples~/Ros2BridgeSample/Editor/Unity2Foxglove.Ros2Bridge.Sample.Editor.asmdef", True),
         ("Samples~/Ros2BridgeSample/Editor/Ros2BridgeSampleSceneBuilder.cs", True),
-        ("Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.FoxRunSourceGenerator.dll", True),
+        ("Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll", True),
     )
     missing = [
         path

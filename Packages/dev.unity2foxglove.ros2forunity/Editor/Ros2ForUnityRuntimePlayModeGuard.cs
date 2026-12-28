@@ -50,15 +50,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         private const string R2fuProviderId =
             "unity2foxglove.r2fu";
         private const string PublishTransportIdsSerializedProperty =
-            "_foxRunPublishTransportIds";
-        private const string FoxRunInboundEnabledSerializedProperty =
-            "_enableFoxRunInbound";
+            "_terunPublishTransportIds";
+        private const string TerunInboundEnabledSerializedProperty =
+            "_enableTerunInbound";
         private const string SubscribeTransportIdSerializedProperty =
-            "_foxRunSubscribeTransportId";
-        private const string FoxRunRos2SubscriptionHubTypeName =
-            "Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2SubscriptionHub";
-        private const string FoxRunRos2CustomPublisherHubTypeName =
-            "Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2CustomPublisherHub";
+            "_terunSubscribeTransportId";
+        private const string TerunRos2SubscriptionHubTypeName =
+            "Unity2Foxglove.Ros2ForUnity.Native.TerunRos2SubscriptionHub";
+        private const string TerunRos2CustomPublisherHubTypeName =
+            "Unity2Foxglove.Ros2ForUnity.Native.TerunRos2CustomPublisherHub";
         private const double NativeReloadUnlockDelaySeconds = 2.0;
         private const double ZenohRouterProbeCacheSeconds = 2.0;
 
@@ -103,7 +103,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         private static void OnExitingEditMode()
         {
             // Another earlier Play Mode callback may cancel entry (for example,
-            // while refreshing generated FoxRun schema constants). Do not take
+            // while refreshing generated Terun schema constants). Do not take
             // the native reload lock after Unity has already abandoned entry.
             if (!EditorApplication.isPlayingOrWillChangePlaymode)
             {
@@ -144,11 +144,11 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 if (!customTypesupport.IsReady
                     && customTypesupport.Code != Ros2ForUnityCustomTypesupportSelectionCode.BaseOnly)
                 {
-                    var diagnostic = "FoxRun custom ROS2 typesupport is not ready for native demand: "
+                    var diagnostic = "Terun custom ROS2 typesupport is not ready for native demand: "
                         + customTypesupport.Code + ". Resolve the selected base runtime/add-on pair before entering Play Mode.";
                     Debug.LogError(diagnostic);
                     if (!Application.isBatchMode)
-                        EditorUtility.DisplayDialog("FoxRun custom ROS2 typesupport not ready", diagnostic, "OK");
+                        EditorUtility.DisplayDialog("Terun custom ROS2 typesupport not ready", diagnostic, "OK");
                     EditorApplication.isPlaying = false;
                     return;
                 }
@@ -207,7 +207,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             else
             {
                 Debug.LogError(
-                    "Unity2Foxglove FoxRun custom ROS2 typesupport was switched to "
+                    "Terun custom ROS2 typesupport was switched to "
                     + customTypesupportPackage
                     + " in this Unity Editor process. Restart Unity before entering Play Mode so stale custom native typesupport DLLs are unloaded.");
             }
@@ -360,7 +360,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 return _cachedNativeDemand;
 
             var hasDemand = false;
-            var loadedScene = FoxRunLoadedSceneContractProbe.CaptureLoadedScenes();
+            var loadedScene = TerunLoadedSceneContractProbe.CaptureLoadedScenes();
             var hasExplicitProviderContract =
                 loadedScene.HasExplicitPublishTransport(R2fuProviderId)
                 || loadedScene.HasExplicitSubscribeTransport(R2fuProviderId);
@@ -378,7 +378,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                     continue;
 
                 var serialized = new SerializedObject(behaviour);
-                var subscriptionsEnabled = serialized.FindProperty(FoxRunInboundEnabledSerializedProperty);
+                var subscriptionsEnabled = serialized.FindProperty(TerunInboundEnabledSerializedProperty);
                 var publishIds = serialized.FindProperty(
                     PublishTransportIdsSerializedProperty);
                 var subscribeId = serialized.FindProperty(
@@ -681,15 +681,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 return;
             }
 
-            // Remove FoxRun endpoints while their shared R2FU node is still
+            // Remove Terun endpoints while their shared R2FU node is still
             // alive. Waiting until the next MonoBehaviour Update would let
             // ShutdownShared dispose the node first, turning an otherwise
             // clean Play Mode exit into a false teardown failure.
             TryInvokeStatic(
-                FoxRunRos2SubscriptionHubTypeName,
+                TerunRos2SubscriptionHubTypeName,
                 "StopForNativeRuntimeShutdown");
             TryInvokeStatic(
-                FoxRunRos2CustomPublisherHubTypeName,
+                TerunRos2CustomPublisherHubTypeName,
                 "StopForNativeRuntimeShutdown");
             var stoppedExecutors = TryInvokeStatic(Ros2Namespace + ".ROS2" + Ros2UnityComponentSuffix, "StopAllExecutorsForRosShutdown");
             var shutdownShared = TryInvokeStatic(Ros2Namespace + ".ROS2" + Ros2ForUnitySuffix, "ShutdownShared");

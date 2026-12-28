@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyRoslynCandidateScanIsSinglePass()
         {
             var source = PhaseValidationSourceHelpers.ReadFoxgloveLogSourceGeneratorSources();
-            var isCandidate = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsFoxRunCandidate(SyntaxNode node)");
+            var isCandidate = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsTerunCandidate(SyntaxNode node)");
             var serviceCandidate = PhaseValidationSourceHelpers.SourceMethod(source, "private static bool IsServiceCandidate(SyntaxNode node)");
             var extractMember = PhaseValidationSourceHelpers.SourceMethod(source, "private static MemberData ExtractMember(");
 
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.Tests
                       .Any(id => id.Identifier.ValueText == "MessageAttrFullName")
                   && extractMemberNode.DescendantNodes().OfType<IdentifierNameSyntax>()
                       .Any(id => id.Identifier.ValueText == "FieldAttrFullName"),
-                "164-23A-2: semantic extraction resolves canonical FoxRun and aggregate attribute metadata");
+                "164-23A-2: semantic extraction resolves canonical Terun and aggregate attribute metadata");
         }
 
         private static void VerifySourceMethodContainingFailsClosed()

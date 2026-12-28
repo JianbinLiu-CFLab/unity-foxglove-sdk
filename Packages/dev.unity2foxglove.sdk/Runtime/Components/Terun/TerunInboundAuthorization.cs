@@ -1,0 +1,99 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Runtime/Components/Terun
+// Purpose: Pure security policy for Terun inbound control.
+
+using System.Net;
+using Unity.FoxgloveSDK.Transport;
+
+namespace Unity.FoxgloveSDK.Components
+{
+    public static class TerunInboundAuthorization
+    {
+        public static bool IsLoopbackHost(string host)
+        {
+            return !string.IsNullOrWhiteSpace(host)
+                   && TransportHostResolver.TryResolveBindAddress(host, out var address)
+                   && IPAddress.IsLoopback(address);
+        }
+
+        /// <summary>
+        /// Checks whether the local inbound policy allows Terun client-publish traffic for the configured endpoint.
+        /// </summary>
+        /// <remarks>
+        /// This policy gate does not inspect a presented client token. Remote WebSocket authentication is enforced by the
+        /// managed WebSocket handshake before client-publish messages reach Terun.
+        /// </remarks>
+        public static bool IsRemoteInboundPolicyMet(
+            bool enabled,
+            string host,
+            bool allowRemoteWithSharedToken,
+            string sharedToken,
+            out string diagnostic)
+        {
+            if (!enabled)
+            {
+                diagnostic = "Terun inbound is disabled.";
+                return false;
+            }
+            if (IsLoopbackHost(host))
+            {
+                diagnostic = string.Empty;
+                return true;
+            }
+            if (!allowRemoteWithSharedToken)
+            {
+                diagnostic = "Terun inbound rejected: the server is not loopback-bound and remote inbound is not explicitly enabled.";
+                return false;
+            }
+            if (string.IsNullOrWhiteSpace(sharedToken))
+            {
+                diagnostic = "Terun inbound rejected: remote inbound requires a configured shared token.";
+                return false;
+            }
+
+            diagnostic = string.Empty;
+            return true;
+        }
+
+        /// <summary>
+        /// Performs a full one-shot authorization check when a remote caller's token is available at this layer.
+        /// </summary>
+        public static bool IsAuthorized(
+            bool enabled,
+            string host,
+            bool allowRemoteWithSharedToken,
+            string sharedToken,
+            string incomingToken,
+            out string diagnostic)
+        {
+            if (!IsRemoteInboundPolicyMet(enabled, host, allowRemoteWithSharedToken, sharedToken, out diagnostic))
+                return false;
+
+            if (IsLoopbackHost(host))
+                return true;
+
+            if (!ManagedWebSocketOptions.FixedTimeEqualsUtf8(sharedToken, incomingToken))
+            {
+                diagnostic = "Terun inbound rejected: remote inbound token did not match the configured shared token.";
+                return false;
+            }
+
+            diagnostic = string.Empty;
+            return true;
+        }
+
+        /// <summary>
+        /// Backward-compatible policy check. Prefer <see cref="IsRemoteInboundPolicyMet"/> for code that does not have
+        /// access to the incoming token at this layer.
+        /// </summary>
+        public static bool IsAuthorized(
+            bool enabled,
+            string host,
+            bool allowRemoteWithSharedToken,
+            string sharedToken,
+            out string diagnostic)
+            => IsRemoteInboundPolicyMet(enabled, host, allowRemoteWithSharedToken, sharedToken, out diagnostic);
+    }
+}

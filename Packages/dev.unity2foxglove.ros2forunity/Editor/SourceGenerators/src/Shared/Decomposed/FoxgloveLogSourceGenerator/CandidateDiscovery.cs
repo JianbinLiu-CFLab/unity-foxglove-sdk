@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/SourceGenerators
-// Purpose: Provider-neutral FoxRun and FoxService source generation.
+// Purpose: Provider-neutral Terun and TerunService source generation.
 
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
 {
     public sealed partial class FoxgloveLogSourceGenerator : IIncrementalGenerator
     {
-        private static bool IsFoxRunCandidate(SyntaxNode node)
+        private static bool IsTerunCandidate(SyntaxNode node)
         {
             if (node is FieldDeclarationSyntax field
                 && field.AttributeLists.Count > 0)

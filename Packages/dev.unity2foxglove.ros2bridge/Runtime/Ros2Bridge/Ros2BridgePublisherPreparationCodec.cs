@@ -29,7 +29,7 @@ namespace Unity2Foxglove.Ros2Bridge
             string topic,
             string schemaName,
             string encoding,
-            FoxRunResolvedQos qos)
+            TerunResolvedQos qos)
         {
             RequestId = requestId;
             ProtocolVersion = protocolVersion;
@@ -44,7 +44,7 @@ namespace Unity2Foxglove.Ros2Bridge
         internal string Topic { get; }
         internal string SchemaName { get; }
         internal string Encoding { get; }
-        internal FoxRunResolvedQos Qos { get; }
+        internal TerunResolvedQos Qos { get; }
     }
 
     internal sealed class Ros2BridgePublisherPreparationResponse
@@ -77,7 +77,7 @@ namespace Unity2Foxglove.Ros2Bridge
             string requestId,
             string topic,
             string schemaName,
-            FoxRunResolvedQos qos)
+            TerunResolvedQos qos)
         {
             ValidateRequestId(requestId);
             ValidateContract(topic, schemaName, qos);
@@ -271,7 +271,7 @@ namespace Unity2Foxglove.Ros2Bridge
         internal static void ValidateContract(
             string topic,
             string schemaName,
-            FoxRunResolvedQos qos)
+            TerunResolvedQos qos)
         {
             if (string.IsNullOrWhiteSpace(topic)
                 || !topic.StartsWith("/", StringComparison.Ordinal)
@@ -288,7 +288,7 @@ namespace Unity2Foxglove.Ros2Bridge
         internal static bool TryValidateCompleteRequest(
             string topic,
             string schemaName,
-            FoxRunResolvedQos qos,
+            TerunResolvedQos qos,
             out string reason)
         {
             try
@@ -324,36 +324,36 @@ namespace Unity2Foxglove.Ros2Bridge
             }
         }
 
-        private static FoxRunResolvedQos ParseQos(JObject qos)
-            => new FoxRunResolvedQos(
+        private static TerunResolvedQos ParseQos(JObject qos)
+            => new TerunResolvedQos(
                 ParseProfile(RequiredString(qos, "profile")),
                 ParseReliability(RequiredString(qos, "reliability")),
                 ParseDurability(RequiredString(qos, "durability")),
                 ParseHistory(RequiredString(qos, "history")),
                 RequiredInt32(qos, "depth"));
 
-        private static FoxRunQosProfile ParseProfile(string value)
-            => value == "default" ? FoxRunQosProfile.Default
-                : value == "sensor_data" ? FoxRunQosProfile.SensorData
-                : value == "system_default" ? FoxRunQosProfile.SystemDefault
+        private static TerunQosProfile ParseProfile(string value)
+            => value == "default" ? TerunQosProfile.Default
+                : value == "sensor_data" ? TerunQosProfile.SensorData
+                : value == "system_default" ? TerunQosProfile.SystemDefault
                 : throw new FormatException("Publisher preparation qos.profile is invalid.");
 
-        private static FoxRunQosReliability ParseReliability(string value)
-            => value == "reliable" ? FoxRunQosReliability.Reliable
-                : value == "best_effort" ? FoxRunQosReliability.BestEffort
-                : value == "system_default" ? FoxRunQosReliability.SystemDefault
+        private static TerunQosReliability ParseReliability(string value)
+            => value == "reliable" ? TerunQosReliability.Reliable
+                : value == "best_effort" ? TerunQosReliability.BestEffort
+                : value == "system_default" ? TerunQosReliability.SystemDefault
                 : throw new FormatException("Publisher preparation qos.reliability is invalid.");
 
-        private static FoxRunQosDurability ParseDurability(string value)
-            => value == "volatile" ? FoxRunQosDurability.Volatile
-                : value == "transient_local" ? FoxRunQosDurability.TransientLocal
-                : value == "system_default" ? FoxRunQosDurability.SystemDefault
+        private static TerunQosDurability ParseDurability(string value)
+            => value == "volatile" ? TerunQosDurability.Volatile
+                : value == "transient_local" ? TerunQosDurability.TransientLocal
+                : value == "system_default" ? TerunQosDurability.SystemDefault
                 : throw new FormatException("Publisher preparation qos.durability is invalid.");
 
-        private static FoxRunQosHistory ParseHistory(string value)
-            => value == "keep_last" ? FoxRunQosHistory.KeepLast
-                : value == "keep_all" ? FoxRunQosHistory.KeepAll
-                : value == "system_default" ? FoxRunQosHistory.SystemDefault
+        private static TerunQosHistory ParseHistory(string value)
+            => value == "keep_last" ? TerunQosHistory.KeepLast
+                : value == "keep_all" ? TerunQosHistory.KeepAll
+                : value == "system_default" ? TerunQosHistory.SystemDefault
                 : throw new FormatException("Publisher preparation qos.history is invalid.");
 
         private static string RequiredString(JObject value, string name)

@@ -54,8 +54,8 @@ class PackagePlatformBoundaryTests:
         self.assertEqual([], offenders)
 
         negative_guards = {
-            "Phase179FoxRunRos2NativeSubscribeAcceptance.cs": "#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))",
-            "Phase181FoxRunCustomRos2InterfaceAcceptance.cs": "#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && UNITY2FOXGLOVE_FOXRUN_CUSTOM_ROS2_INTERFACES && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))",
+            "Phase179TerunRos2NativeSubscribeAcceptance.cs": "#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))",
+            "Phase181TerunCustomRos2InterfaceAcceptance.cs": "#if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && TERUN_CUSTOM_ROS2_INTERFACES && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))",
         }
         for name, guard in negative_guards.items():
             matches = [path for path in tracked_assets if path.name == name]
@@ -75,10 +75,10 @@ class PackagePlatformBoundaryTests:
         self.assertTrue(phase162.startswith("#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && UNITY_EDITOR_WIN"))
         self.assertTrue(phase162.rstrip().endswith("#endif"))
 
-        phase181 = (assets / "Scripts" / "ManualAcceptance" / "Phase181FoxRunCustomRos2InterfaceAcceptance.cs").read_text(encoding="utf-8")
-        phase181_sample = next((assets / "Samples").rglob("Phase181FoxRunCustomRos2Interface.cs")).read_text(encoding="utf-8")
-        phase184 = (assets / "Scripts" / "ManualAcceptance" / "Phase184FoxRunProfileAcceptance.cs").read_text(encoding="utf-8")
-        phase184_builder = (assets / "Editor" / "ManualAcceptance" / "Phase184FoxRunProfileAcceptanceBuilder.cs").read_text(encoding="utf-8")
+        phase181 = (assets / "Scripts" / "ManualAcceptance" / "Phase181TerunCustomRos2InterfaceAcceptance.cs").read_text(encoding="utf-8")
+        phase181_sample = next((assets / "Samples").rglob("Phase181TerunCustomRos2Interface.cs")).read_text(encoding="utf-8")
+        phase184 = (assets / "Scripts" / "ManualAcceptance" / "Phase184TerunProfileAcceptance.cs").read_text(encoding="utf-8")
+        phase184_builder = (assets / "Editor" / "ManualAcceptance" / "Phase184TerunProfileAcceptanceBuilder.cs").read_text(encoding="utf-8")
 
         self.assertIn(
             "#if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)\n"
@@ -93,11 +93,11 @@ class PackagePlatformBoundaryTests:
             phase184,
         )
         for source in (phase181, phase181_sample, phase184, phase184_builder):
-            self.assertNotIn("FoxRunRos2TransportProvider.IdValue", source)
+            self.assertNotIn("TerunRos2TransportProvider.IdValue", source)
         self.assertIn("NativeTransportId", phase181)
         self.assertIn("NativeTransportId", phase181_sample)
         self.assertIn("public const string NativeTransportId", phase184)
-        self.assertIn("Phase184FoxRunProfileAcceptance.NativeTransportId", phase184_builder)
+        self.assertIn("Phase184TerunProfileAcceptance.NativeTransportId", phase184_builder)
 
     def test_ros2_runtime_assemblies_require_a_windows_symbol(self) -> None:
         """Win64 ROS2 assemblies must not compile in a non-Windows Editor."""
@@ -142,14 +142,14 @@ class PackagePlatformBoundaryTests:
             if first_guard:
                 self.assertEqual("#if UNITY2FOXGLOVE_ROS2_FOR_UNITY", first_guard, str(path))
 
-        inspector = native_root / "Editor" / "Native" / "FoxRunRos2SubscriptionDiagnosticsInspector.cs"
+        inspector = native_root / "Editor" / "Native" / "TerunRos2SubscriptionDiagnosticsInspector.cs"
         self.assertIn(
             "#if UNITY_EDITOR && UNITY2FOXGLOVE_ROS2_FOR_UNITY",
             inspector.read_text(encoding="utf-8"),
         )
 
         addon_asmdefs = list(
-            ROOT.glob("Packages/dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.*.win64/Runtime/FoxRun/Generated/*.asmdef")
+            ROOT.glob("Packages/dev.terun.ros2.interfaces.typesupport.*.win64/Runtime/Terun/Generated/*.asmdef")
         )
         self.assertEqual(3, len(addon_asmdefs))
         for path in addon_asmdefs:

@@ -255,14 +255,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Where(s => !string.IsNullOrEmpty(s))
                 .ToList();
             Assert.Contains(compiled, c => string.Equals(c, "Phase112Validation.cs", StringComparison.Ordinal));
-            Assert.Contains(compiled, c => c.Contains("Editor/Shared/FoxRunManifest", StringComparison.Ordinal)
-                || c.Contains("Editor\\Shared\\FoxRunManifest", StringComparison.Ordinal));
+            Assert.Contains(compiled, c => c.Contains("Editor/Shared/TerunManifest", StringComparison.Ordinal)
+                || c.Contains("Editor\\Shared\\TerunManifest", StringComparison.Ordinal));
             Assert.Contains(compiled, c => string.Equals(c, "Phase164_50Validation.cs", StringComparison.Ordinal));
 
-            var generator = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+            var generator = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(
                 generator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "FoxrunManifestWriter.WriteManifestFiles");
+                i => i.Expression.ToString() == "TerunManifestWriter.WriteManifestFiles");
             Assert.Contains(
                 generator.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "CollectManifestMembers");
@@ -270,7 +270,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 generator.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "GenerateManifestFilesOnly");
 
-            var writer = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestWriter.cs");
+            var writer = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestWriter.cs");
             Assert.Contains(
                 writer.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
                 o => o.Type.ToString() == "UTF8Encoding"
@@ -278,7 +278,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && o.ArgumentList.Arguments.Count == 1
                     && o.ArgumentList.Arguments[0].Expression.IsKind(SyntaxKind.FalseLiteralExpression));
 
-            var hook = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs");
+            var hook = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
             Assert.Contains(
                 hook.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "EditorApplication.playModeStateChanged");
@@ -287,9 +287,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.ToString() == "PlayModeStateChange.ExitingEditMode");
             Assert.Contains(
                 hook.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "FoxrunCodeGenerator.GenerateManifestFilesOnlyWithResult");
+                i => i.Expression.ToString() == "TerunCodeGenerator.GenerateManifestFilesOnlyWithResult");
 
-            var svcValidator = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunServiceValidator.cs");
+            var svcValidator = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs");
             Assert.Contains(
                 svcValidator.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => P43VhHasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword)
@@ -304,7 +304,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 c => c.Type.ToString() == "bool" && c.Expression.ToString() == "IsByRefLikeProperty.GetValue(type)");
 
             var dtoMembers = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceDtoValidation/FoxServiceDtoReflectionMembers.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs");
             var serializable = P43VhSingleMethod(dtoMembers, "SerializableMembers");
             Assert.Contains(
                 serializable.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -322,7 +322,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && f.Expression.ToString() == "member.GetCustomAttributes(false)");
 
             var schemaBuilder = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceSchema/FoxServiceSchemaReflectionBuilder.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceSchema/TerunServiceSchemaReflectionBuilder.cs");
             var buildMethod = schemaBuilder.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Build" && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword)));
             Assert.Contains(

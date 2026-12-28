@@ -114,8 +114,8 @@ namespace Unity.FoxgloveSDK.Core
                         var schemaGuard = _schemaRegistry == null
                             ? ReplaySchemaGuard.EvaluateWithMode(_replayEngine, identityMode)
                             : ReplaySchemaGuard.EvaluateWithMode(_replayEngine, identityMode, _schemaRegistry);
-                        if (schemaGuard.State == FoxRunReplaySchemaGuardState.Mismatch
-                            || schemaGuard.State == FoxRunReplaySchemaGuardState.MissingCurrent)
+                        if (schemaGuard.State == TerunReplaySchemaGuardState.Mismatch
+                            || schemaGuard.State == TerunReplaySchemaGuardState.MissingCurrent)
                             Volatile.Write(ref _lastEnableHadSchemaMismatch, true);
 
                         if (schemaGuard.IsBlocking)
@@ -124,9 +124,9 @@ namespace Unity.FoxgloveSDK.Core
                             throw new InvalidDataException(schemaGuard.Message);
                         }
 
-                        if (schemaGuard.State != FoxRunReplaySchemaGuardState.Match)
+                        if (schemaGuard.State != TerunReplaySchemaGuardState.Match)
                         {
-                            if (schemaGuard.State == FoxRunReplaySchemaGuardState.Mismatch
+                            if (schemaGuard.State == TerunReplaySchemaGuardState.Mismatch
                                 && identityMode == SchemaIdentityMode.Warn)
                                 _logger.LogWarning(CreateWarnModeSchemaMismatchMessage(schemaGuard));
                             else
@@ -207,9 +207,9 @@ namespace Unity.FoxgloveSDK.Core
             }
         }
 
-        private static string CreateWarnModeSchemaMismatchMessage(FoxRunReplaySchemaGuardResult result)
+        private static string CreateWarnModeSchemaMismatchMessage(TerunReplaySchemaGuardResult result)
         {
-            return "FoxRun replay schema mismatch.\n" +
+            return "Terun replay schema mismatch.\n" +
                    "Recorded: " + ShortHash(result.RecordedGlobalManifestHash) + "\n" +
                    "Current:  " + ShortHash(result.CurrentGlobalManifestHash) + "\n" +
                    "Warn mode: replay will continue.";

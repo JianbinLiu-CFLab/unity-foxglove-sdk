@@ -187,11 +187,11 @@ namespace Unity.FoxgloveSDK.Components
         private readonly System.Collections.Generic.Dictionary<(string topic, string schemaName, string encoding, string schemaEncoding), uint> _channelCache
             = new System.Collections.Generic.Dictionary<(string, string, string, string), uint>();
         private readonly System.Collections.Generic.Dictionary<(string topic, string schemaName), uint>
-            _foxRunRecordingChannelCache =
+            _terunRecordingChannelCache =
                 new System.Collections.Generic.Dictionary<(string, string), uint>();
-        private readonly FoxRunRawRecordingChannelCache
-            _foxRunRawRecordingChannelCache =
-                new FoxRunRawRecordingChannelCache();
+        private readonly TerunRawRecordingChannelCache
+            _terunRawRecordingChannelCache =
+                new TerunRawRecordingChannelCache();
 
         private System.Action<string, byte[]> _replayForwarder;
         private System.Action<ReplayMessageContext> _replayContextForwarder;
@@ -379,10 +379,10 @@ namespace Unity.FoxgloveSDK.Components
         /// </summary>
         private void OnEnable()
         {
-            if (BeginFoxRunTransportSessionIfNeeded())
+            if (BeginTerunTransportSessionIfNeeded())
             {
-                BeginFoxRunPublishSessionIfNeeded();
-                BeginFoxRunSubscriptionSessionIfNeeded();
+                BeginTerunPublishSessionIfNeeded();
+                BeginTerunSubscriptionSessionIfNeeded();
             }
 
             if (_startOnEnable)
@@ -404,9 +404,9 @@ namespace Unity.FoxgloveSDK.Components
             // Reading NowNs also advances the simulation time that other threads get.
             var nowNs = NowNs;
             ManagerTimeSource.CheckSensorDrift(_timeSource, nowNs, _runtime?.PlaybackEnabled == true, _sharedSensorClock);
-            SyncFoxRunSubscriptionSession();
+            SyncTerunSubscriptionSession();
             if (_startServerAfterTransportCapture
-                && _activeFoxRunTransportSession != null)
+                && _activeTerunTransportSession != null)
             {
                 StartServer();
             }
@@ -440,10 +440,10 @@ namespace Unity.FoxgloveSDK.Components
         private void OnDisable()
         {
             FoxgloveManagerTeardownState.RunDisable(
-                EndFoxRunSubscriptionSession,
-                EndFoxRunTransportSession,
+                EndTerunSubscriptionSession,
+                EndTerunTransportSession,
                 () => StopServer(restoreLivePublishers: true),
-                EndFoxRunPublishSession,
+                EndTerunPublishSession,
                 () => _connectionState.OutputModeWatchInitialized = false,
                 () => FoxgloveProfiler.ResetGlobal(this));
         }
@@ -454,9 +454,9 @@ namespace Unity.FoxgloveSDK.Components
         private void OnDestroy()
         {
             FoxgloveManagerTeardownState.RunDestroy(
-                EndFoxRunSubscriptionSession,
+                EndTerunSubscriptionSession,
                 () => StopServer(restoreLivePublishers: true),
-                EndFoxRunTransportSession,
+                EndTerunTransportSession,
                 () =>
                 {
                     try
@@ -487,7 +487,7 @@ namespace Unity.FoxgloveSDK.Components
                         exception => Debug.LogWarning(
                             "[Foxglove] Runtime disposal attempt failed: " + exception.Message));
                 },
-                EndFoxRunPublishSession,
+                EndTerunPublishSession,
                 () => FoxgloveProfiler.ResetGlobal(this));
         }
 

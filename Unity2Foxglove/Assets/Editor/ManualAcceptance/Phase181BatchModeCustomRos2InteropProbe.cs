@@ -31,8 +31,8 @@ public static class Phase181BatchModeCustomRos2InteropProbe
     private const double CompletionDwellSeconds = 3.0;
     private const int MaximumPlayEntryRetries = 3;
     private const string EnvelopeTypeName =
-        "unity2foxglove_foxrun_interfaces_v1.msg.Phase181State48D288ED82F1Envelope";
-    private const string GeneratedAssemblyName = "unity2foxglove_foxrun_interfaces_v1_assembly";
+        "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope";
+    private const string GeneratedAssemblyName = "terun_interfaces_v1_assembly";
 
     private static readonly Regex SafeNativeLibraryName = new Regex(
         @"(?<![A-Za-z0-9_])(?:unity2foxglove_[A-Za-z0-9_]+|[A-Za-z0-9_]+\.dll)(?![A-Za-z0-9_])",
@@ -285,9 +285,9 @@ public static class Phase181BatchModeCustomRos2InteropProbe
         if (condition.IndexOf("PHASE181_CUSTOM_ROS2_APPLIED", StringComparison.Ordinal) < 0)
             return;
 
-        if (condition.IndexOf("topic=/foxrun/phase181/custom/subscribe", StringComparison.Ordinal) >= 0)
+        if (condition.IndexOf("topic=/terun/phase181/custom/subscribe", StringComparison.Ordinal) >= 0)
             _subscribeApplied = true;
-        if (condition.IndexOf("topic=/foxrun/phase181/custom/bidirectional", StringComparison.Ordinal) >= 0)
+        if (condition.IndexOf("topic=/terun/phase181/custom/bidirectional", StringComparison.Ordinal) >= 0)
             _bidirectionalAppliedCount++;
     }
 
@@ -327,11 +327,11 @@ public static class Phase181BatchModeCustomRos2InteropProbe
             return false;
 
         var managers = new List<FoxgloveManager>();
-        var receivers = new List<Phase181FoxRunCustomRos2InterfaceAcceptance>();
+        var receivers = new List<Phase181TerunCustomRos2InterfaceAcceptance>();
         foreach (var root in acceptanceScene.GetRootGameObjects())
         {
             managers.AddRange(root.GetComponentsInChildren<FoxgloveManager>(includeInactive: true));
-            receivers.AddRange(root.GetComponentsInChildren<Phase181FoxRunCustomRos2InterfaceAcceptance>(includeInactive: true));
+            receivers.AddRange(root.GetComponentsInChildren<Phase181TerunCustomRos2InterfaceAcceptance>(includeInactive: true));
         }
 
         if (managers.Count != 1)
@@ -341,7 +341,7 @@ public static class Phase181BatchModeCustomRos2InteropProbe
         if (receivers.Count != 2)
             return false;
 
-        Phase181FoxRunCustomRos2InterfaceAcceptance managerAttached = null;
+        Phase181TerunCustomRos2InterfaceAcceptance managerAttached = null;
         var standaloneCount = 0;
         foreach (var receiver in receivers)
         {
@@ -371,8 +371,8 @@ public static class Phase181BatchModeCustomRos2InteropProbe
         try
         {
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && UNITY_EDITOR_WIN
-            Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2CustomTypesupportNativePluginBootstrap.Register(
-                Assembly.Load("Unity2Foxglove.FoxRun.CustomRos2Typesupport"));
+            Unity2Foxglove.Ros2ForUnity.Native.TerunRos2CustomTypesupportNativePluginBootstrap.Register(
+                Assembly.Load("Terun.CustomRos2Typesupport"));
 #endif
             var assembly = Assembly.Load(GeneratedAssemblyName);
             var messageType = assembly.GetType(EnvelopeTypeName, throwOnError: true);

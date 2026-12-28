@@ -34,7 +34,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             // Type.GetType and GetMethod checks migrated to RuntimePhase16421To16430CodegenEditorAndHumbleContractsTests.
             var providerDrawer = Read(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs");
 
             Check(providerDrawer.Length > 0
                   && PhaseValidationSourceHelpers

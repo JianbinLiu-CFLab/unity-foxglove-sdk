@@ -119,7 +119,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(replayAdapterRoots, "_warnedAuto");
 
             var logHubRoots = R4SrcParseWithPartials(
-                CoreRoot + "/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+                CoreRoot + "/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var hubUpdates = logHubRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "Update"))
                 .ToArray();
@@ -128,7 +128,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(hubUpdates, forbidden);
 
             var schemaRegRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs");
+                CoreRoot + "/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs");
             foreach (var root in schemaRegRoots)
             {
                 Assert.DoesNotContain(

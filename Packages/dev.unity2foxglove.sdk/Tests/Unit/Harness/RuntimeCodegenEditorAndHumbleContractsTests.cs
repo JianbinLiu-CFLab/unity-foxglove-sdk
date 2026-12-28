@@ -22,13 +22,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeCodegenEditorAndHumbleContractsTests
     {
-        private const string LogHubPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs";
+        private const string LogHubPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs";
         private const string TopicMetadataEmitterPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/TopicMetadataEmitter.cs";
-        private const string CodeGeneratorPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs";
+        private const string CodeGeneratorPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs";
         private const string PublishDispatchEmitterPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxgloveSourceEmitter/PublishDispatchEmitter.cs";
-        private const string PlayModeHookPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs";
-        private const string BuildPreprocessPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs";
-        private const string SchemaInfoWriterPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs";
+        private const string PlayModeHookPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs";
+        private const string BuildPreprocessPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs";
+        private const string SchemaInfoWriterPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs";
         private const string ManagerEditorPath = "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs";
         private const string ManagerEditorDiagnosticsPath = "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.Diagnostics.cs";
         private const string R2fuSetupDrawerPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs";
@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string LifecycleGatePath = "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs";
 
         /// <summary>
-        /// Verifies Phase 164-21 FoxRun hub and Phase 164-22/23 emitter, codegen, and analyzer freshness contracts.
+        /// Verifies Phase 164-21 Terun hub and Phase 164-22/23 emitter, codegen, and analyzer freshness contracts.
         /// </summary>
         [Fact]
         public void Phase16421To16423HubCodegenAndEmitterContractsHold()
@@ -88,8 +88,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                                 .Any(v => string.Equals(v.Identifier.ValueText, "byClass", StringComparison.Ordinal)))
                 .ToArray();
             Assert.NotEmpty(generateMethods);
-            RoslynNegativeContractAssert.AssertNoInvocation(generateMethods, "ScanFoxRunMembers");
-            RoslynNegativeContractAssert.AssertNoInvocation(generateMethods, "ScanFoxServiceMethods");
+            RoslynNegativeContractAssert.AssertNoInvocation(generateMethods, "ScanTerunMembers");
+            RoslynNegativeContractAssert.AssertNoInvocation(generateMethods, "ScanTerunServiceMethods");
 
             var dispatchRoots = B1cCgParseAcrossProfiles(PublishDispatchEmitterPath);
             var payloadExprMethods = B1cCgFindMethods(dispatchRoots, "PayloadExpr");
@@ -132,13 +132,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var buildRoots = B1cCgParseAcrossProfiles(BuildPreprocessPath);
             var onPreprocessMethods = B1cCgFindMethods(buildRoots, "OnPreprocessBuild");
             Assert.NotEmpty(onPreprocessMethods);
-            RoslynNegativeContractAssert.AssertNoInvocation(onPreprocessMethods, "CollectFoxRunTypes");
+            RoslynNegativeContractAssert.AssertNoInvocation(onPreprocessMethods, "CollectTerunTypes");
 
             foreach (var root in buildRoots)
             {
                 var singleParamLinkXml = root.DescendantNodes()
                     .OfType<MethodDeclarationSyntax>()
-                    .Where(m => string.Equals(m.Identifier.ValueText, "EnsureFoxRunLinkXml", StringComparison.Ordinal)
+                    .Where(m => string.Equals(m.Identifier.ValueText, "EnsureTerunLinkXml", StringComparison.Ordinal)
                                 && m.ParameterList.Parameters.Count == 1)
                     .ToArray();
                 Assert.Empty(singleParamLinkXml);

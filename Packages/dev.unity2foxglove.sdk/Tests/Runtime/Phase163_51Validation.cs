@@ -17,9 +17,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             _passed = 0;
 
-            // 163-51A-1..163-51H-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests, ProfilerFoxRunEmitterAndHarnessHygieneContractsTests, and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+            // 163-51A-1..163-51H-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests, ProfilerTerunEmitterAndHarnessHygieneContractsTests, and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
 
-            Console.WriteLine("[MIGRATED] Phase 163-51: all checks migrated to xUnit (HarnessCdrTimelineAndDataLoaderStructuralContractTests, ProfilerFoxRunEmitterAndHarnessHygieneContractsTests, RuntimeValidationSurfaceAndRegistryWiringContractsTests).");
+            Console.WriteLine("[MIGRATED] Phase 163-51: all checks migrated to xUnit (HarnessCdrTimelineAndDataLoaderStructuralContractTests, ProfilerTerunEmitterAndHarnessHygieneContractsTests, RuntimeValidationSurfaceAndRegistryWiringContractsTests).");
         }
 
         private static string Read(string relativePath)

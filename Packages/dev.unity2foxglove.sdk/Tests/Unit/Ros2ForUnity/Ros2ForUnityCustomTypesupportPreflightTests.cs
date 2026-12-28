@@ -211,8 +211,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 
         private sealed class PreflightFixture : IDisposable
         {
-            private const string StaticPackageId = "dev.unity2foxglove.foxrun.ros2.interfaces";
-            private const string RosPackageName = "unity2foxglove_foxrun_interfaces_v1";
+            private const string StaticPackageId = "dev.terun.ros2.interfaces";
+            private const string RosPackageName = "terun_interfaces_v1";
             private const string InterfaceDigest = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
             public PreflightFixture()
@@ -224,8 +224,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 PackagesDirectory = Path.Combine(Root, "Packages");
                 Directory.CreateDirectory(Path.Combine(ProjectDirectory, "Packages"));
                 Directory.CreateDirectory(PackagesDirectory);
-                AddOnPackage = "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64";
-                OtherAddOnPackage = "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64";
+                AddOnPackage = "dev.terun.ros2.interfaces.typesupport.humble.win64";
+                OtherAddOnPackage = "dev.terun.ros2.interfaces.typesupport.jazzy.win64";
                 CanonicalEnvelopeType = RosPackageName + "/msg/StateEnvelope";
                 WriteStaticLock();
                 WriteAddOnManifest();
@@ -297,7 +297,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     PackagesDirectory,
                     StaticPackageId,
                     "RuntimeSupport",
-                    "foxrun-ros2-interface-lock.json");
+                    "terun-ros2-interface-lock.json");
                 File.Delete(path);
                 Ros2ForUnityCustomTypesupportDiscovery.InvalidateCache();
             }
@@ -315,7 +315,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 if (sharedEnvelopeAcrossContracts)
                     contracts.Add(new JObject { ["envelopeMessageName"] = "StateEnvelope" });
                 File.WriteAllText(
-                    Path.Combine(directory, "foxrun-ros2-interface-lock.json"),
+                    Path.Combine(directory, "terun-ros2-interface-lock.json"),
                     new JObject
                     {
                         ["lockSchemaVersion"] = 1,
@@ -357,7 +357,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     new JObject
                     {
                         ["name"] = AddOnPackage,
-                        ["unity2foxgloveFoxRunCustomTypesupportAddOn"] = true,
+                        ["unity2foxgloveTerunCustomTypesupportAddOn"] = true,
                         ["dependencies"] = new JObject
                         {
                             ["dev.unity2foxglove.ros2forunity"] = "0.1.0-preview.1"
@@ -414,7 +414,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 {
                     entries.Add(new JObject
                     {
-                        ["path"] = "Runtime/FoxRun/Generated/FoxRunCustomTypesupportCatalog" + index + ".g.cs",
+                        ["path"] = "Runtime/Terun/Generated/TerunCustomTypesupportCatalog" + index + ".g.cs",
                         ["sha256"] = InterfaceDigest,
                         ["role"] = "catalog"
                     });

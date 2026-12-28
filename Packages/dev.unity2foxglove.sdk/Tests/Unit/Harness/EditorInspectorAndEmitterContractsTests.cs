@@ -69,10 +69,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SharedEmitterHotPathsAvoidAllocationsAndLinq()
         {
-            var validatorRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs");
+            var validatorRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
             EditorEmitterAssertField(validatorRoot, "UnityNativeContainerPrefixes", "string[]", SyntaxKind.PrivateKeyword, expectStatic: true, expectReadOnly: true);
 
-            var modelRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/Decomposed/FoxRunGenerationModel/GenerationMember.cs");
+            var modelRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/Decomposed/TerunGenerationModel/GenerationMember.cs");
             var selectCanonical = EditorEmitterFindMethod(modelRoot, "SelectCanonicalSourceType");
             Assert.True(selectCanonical.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
             Assert.Equal("string", selectCanonical.ReturnType.ToString());
@@ -80,7 +80,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(selectCanonical.DescendantNodes().OfType<ConditionalExpressionSyntax>()
                 .Any(c => c.WhenTrue.ToString() == "ElementTypeName"));
 
-            var formatterRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunEmissionTypeNameFormatter.cs");
+            var formatterRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunEmissionTypeNameFormatter.cs");
             Assert.True(formatterRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
                 inv.Expression.ToString() == "name.IndexOf"
                 && inv.ArgumentList.Arguments.Count == 2
@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && inv.ArgumentList.Arguments.Count == 1
                 && inv.ArgumentList.Arguments[0].ToString() == "'+'"));
 
-            var comparerRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorComparer.cs");
+            var comparerRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
             var compareSorted = EditorEmitterFindMethod(comparerRoot, "CompareSortedMemberKeys");
             Assert.True(compareSorted.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
             Assert.True(compareSorted.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
@@ -107,7 +107,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && arg.NameColon.Name.Identifier.ValueText == "copyInputs"
                 && arg.Expression.ToString() == "false"));
 
-            var reconcilerRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGeneratedSourceReconciler.cs");
+            var reconcilerRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGeneratedSourceReconciler.cs");
             Assert.True(reconcilerRoot.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()
                 .Any(c => c.Type.ToString() == "StreamReader"));
             Assert.True(reconcilerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && ma.Name.Identifier.ValueText == "ReadLine"
                 && inv.ArgumentList.Arguments.Count == 0));
 
-            var writerRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorJsonWriter.cs");
+            var writerRoot = EditorEmitterParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorJsonWriter.cs");
             Assert.True(writerRoot.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().Any(c =>
                 c.Type.ToString() == "StringBuilder"
                 && c.ArgumentList != null

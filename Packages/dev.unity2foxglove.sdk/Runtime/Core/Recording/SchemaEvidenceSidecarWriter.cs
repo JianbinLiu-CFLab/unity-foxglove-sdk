@@ -61,17 +61,17 @@ namespace Unity.FoxgloveSDK.Core
     {
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
-        private static readonly string[] FoxRunFiles =
+        private static readonly string[] TerunFiles =
         {
-            "foxrun.manifest.json",
-            "foxrun.manifest.hash",
-            "foxrun.manifest.report.json",
-            "FoxRunSchemaInfo.g.cs"
+            "terun.manifest.json",
+            "terun.manifest.hash",
+            "terun.manifest.report.json",
+            "TerunSchemaInfo.g.cs"
         };
 
-        private static readonly string[] OptionalFoxRunFiles =
+        private static readonly string[] OptionalTerunFiles =
         {
-            "foxrun.generation-descriptor.json"
+            "terun.generation-descriptor.json"
         };
 
         private static readonly string[] Unity2FoxgloveFiles =
@@ -154,17 +154,17 @@ namespace Unity.FoxgloveSDK.Core
                     ? string.Empty
                     : Path.GetFullPath(currentEvidenceRoot);
 
-                CopyGroup(fullEvidenceRoot, temporaryDirectory, "FoxRun", FoxRunFiles, warnings, optional: false);
+                CopyGroup(fullEvidenceRoot, temporaryDirectory, "Terun", TerunFiles, warnings, optional: false);
                 CopyGroup(fullEvidenceRoot, temporaryDirectory, "Unity2Foxglove", Unity2FoxgloveFiles, warnings, optional: false);
 
                 var complete = warnings.Count == 0;
-                CopyGroup(fullEvidenceRoot, temporaryDirectory, "FoxRun", OptionalFoxRunFiles, warnings, optional: true);
+                CopyGroup(fullEvidenceRoot, temporaryDirectory, "Terun", OptionalTerunFiles, warnings, optional: true);
                 WriteIndex(
                     temporaryDirectory,
                     mcapPath,
                     identityMode,
                     complete,
-                    ReadHash(Path.Combine(fullEvidenceRoot, "FoxRun", "foxrun.manifest.hash")),
+                    ReadHash(Path.Combine(fullEvidenceRoot, "Terun", "terun.manifest.hash")),
                     ReadHash(Path.Combine(fullEvidenceRoot, "Unity2Foxglove", "unity2foxglove.schema-manifest.hash")),
                     warnings);
 
@@ -295,7 +295,7 @@ namespace Unity.FoxgloveSDK.Core
             string mcapPath,
             SchemaIdentityMode identityMode,
             bool complete,
-            string foxRunHash,
+            string terunHash,
             string sdkSchemaHash,
             IReadOnlyList<string> warnings)
         {
@@ -305,10 +305,10 @@ namespace Unity.FoxgloveSDK.Core
                 ["mcapFile"] = Path.GetFileName(mcapPath),
                 ["identityMode"] = identityMode.ToString(),
                 ["complete"] = complete,
-                ["foxRun"] = new JObject
+                ["terun"] = new JObject
                 {
-                    ["globalManifestHash"] = foxRunHash ?? string.Empty,
-                    ["directory"] = "FoxRun"
+                    ["globalManifestHash"] = terunHash ?? string.Empty,
+                    ["directory"] = "Terun"
                 },
                 ["unity2Foxglove"] = new JObject
                 {

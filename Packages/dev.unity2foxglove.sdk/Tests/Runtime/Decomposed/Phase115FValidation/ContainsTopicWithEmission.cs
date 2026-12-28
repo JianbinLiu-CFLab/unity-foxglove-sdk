@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Hardens FoxRun generation-model equivalence after Phase 115E.
+// Purpose: Hardens Terun generation-model equivalence after Phase 115E.
 
 using System;
 using System.Collections.Generic;
@@ -13,6 +13,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
@@ -24,7 +25,7 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static partial class Phase115FValidation
     {
-        private static bool ContainsTopicWithEmission(FoxRunGenerationModel model, string topic, string emissionTypeName)
+        private static bool ContainsTopicWithEmission(TerunGenerationModel model, string topic, string emissionTypeName)
         {
             return model.Types
                 .SelectMany(type => type.Members)
@@ -34,18 +35,18 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string ExtractDescriptorJsonFromRoslyn()
         {
-            var descriptorSource = GeneratedSourceText(RunRoslynGenerator(), "FoxRunGeneratedDescriptorInfo.g.cs");
+            var descriptorSource = GeneratedSourceText(RunRoslynGenerator(), "TerunGeneratedDescriptorInfo.g.cs");
             var match = Regex.Match(descriptorSource, "DescriptorJson = \"(?<json>.*)\";");
             if (!match.Success)
                 throw new InvalidOperationException("Could not extract DescriptorJson from Roslyn descriptor carrier.");
             return Regex.Unescape(match.Groups["json"].Value);
         }
 
-        private static string ExtractFoxRunSourceFromRoslyn()
-            => GeneratedFoxRunSource(RunRoslynGenerator());
+        private static string ExtractTerunSourceFromRoslyn()
+            => GeneratedTerunSource(RunRoslynGenerator());
 
         private static IReadOnlyList<GeneratedSourceResult> RunRoslynGenerator()
-            => RunGenerator(new FoxgloveLogSourceGenerator(), "FoxRunGenerationModelFixtureRoslyn115F");
+            => RunGenerator(new FoxgloveLogSourceGenerator(), "TerunGenerationModelFixtureRoslyn115F");
 
         private static IReadOnlyList<GeneratedSourceResult> RunGenerator(IIncrementalGenerator generator, string assemblyName)
         {
@@ -76,19 +77,19 @@ namespace Unity.FoxgloveSDK.Tests
             return source.SourceText.ToString();
         }
 
-        private static string GeneratedFoxRunSource(IReadOnlyList<GeneratedSourceResult> sources)
+        private static string GeneratedTerunSource(IReadOnlyList<GeneratedSourceResult> sources)
         {
             var source = sources.FirstOrDefault(candidate =>
-                candidate.HintName.EndsWith("_FoxRun.g.cs", StringComparison.Ordinal));
+                candidate.HintName.EndsWith("_Terun.g.cs", StringComparison.Ordinal));
             if (source.HintName == null)
-                throw new InvalidOperationException("Generated sources do not contain an expected *_FoxRun.g.cs hint.");
+                throw new InvalidOperationException("Generated sources do not contain an expected *_Terun.g.cs hint.");
             return source.SourceText.ToString();
         }
 
-        private static FoxRunGenerationModel BuildReflectionModelFromFixtureAssembly()
+        private static TerunGenerationModel BuildReflectionModelFromFixtureAssembly()
         {
-            var compilation = CreateCompilation(ReadRepoText(FixtureRelativePath), "FoxRunGenerationModelFixtureReflection115F");
-            var outputPath = Path.Combine(Path.GetTempPath(), "foxrun_generation_model_115f_" + Guid.NewGuid().ToString("N") + ".dll");
+            var compilation = CreateCompilation(ReadRepoText(FixtureRelativePath), "TerunGenerationModelFixtureReflection115F");
+            var outputPath = Path.Combine(Path.GetTempPath(), "terun_generation_model_115f_" + Guid.NewGuid().ToString("N") + ".dll");
             try
             {
                 using (var stream = File.Create(outputPath))
@@ -102,15 +103,15 @@ namespace Unity.FoxgloveSDK.Tests
                 }
 
                 var assembly = Assembly.Load(File.ReadAllBytes(outputPath));
-                var type = assembly.GetType("Unity.FoxgloveSDK.Tests.Fixtures.FoxRunGenerationModelFixture")
+                var type = assembly.GetType("Unity.FoxgloveSDK.Tests.Fixtures.TerunGenerationModelFixture")
                            ?? throw new InvalidOperationException("Missing reflection fixture type.");
-                var members = new List<FoxRunReflectionGenerationMember>();
+                var members = new List<TerunReflectionGenerationMember>();
                 var flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
                 foreach (var field in type.GetFields(flags))
                     AddReflectionMembers(type, field, "field", field.FieldType, field.MetadataToken, members);
                 foreach (var property in type.GetProperties(flags))
                     AddReflectionMembers(type, property, "property", property.PropertyType, property.MetadataToken, members);
-                return FoxRunReflectionGenerationModelLowerer.Lower(members);
+                return TerunReflectionGenerationModelLowerer.Lower(members);
             }
             finally
             {
@@ -125,47 +126,47 @@ namespace Unity.FoxgloveSDK.Tests
             string memberKind,
             Type memberType,
             int rawMemberOrder,
-            List<FoxRunReflectionGenerationMember> members)
+            List<TerunReflectionGenerationMember> members)
         {
             foreach (var attribute in CustomAttributeData.GetCustomAttributes(member)
-                         .Where(data => data.AttributeType.FullName == typeof(FoxRunAttribute).FullName))
+                         .Where(data => data.AttributeType.FullName == typeof(TerunAttribute).FullName))
             {
                 var topic = (string)attribute.ConstructorArguments[0].Value;
                 var hz = -1f;
                 var schemaName = string.Empty;
-                var policy = (int)FoxRunPolicy.FixedRate;
+                var policy = (int)TerunPolicy.FixedRate;
                 var tolerance = 0f;
-                var presence = FoxRunNamedArgumentPresence.None;
+                var presence = TerunNamedArgumentPresence.None;
                 foreach (var argument in attribute.NamedArguments)
                 {
                     switch (argument.MemberName)
                     {
                         case "Hz":
                             hz = Convert.ToSingle(argument.TypedValue.Value);
-                            presence |= FoxRunNamedArgumentPresence.Hz;
+                            presence |= TerunNamedArgumentPresence.Hz;
                             break;
                         case "SchemaName":
                             schemaName = (string)argument.TypedValue.Value ?? string.Empty;
-                            presence |= FoxRunNamedArgumentPresence.SchemaName;
+                            presence |= TerunNamedArgumentPresence.SchemaName;
                             break;
                         case "Policy":
                             policy = Convert.ToInt32(argument.TypedValue.Value);
-                            presence |= FoxRunNamedArgumentPresence.Policy;
+                            presence |= TerunNamedArgumentPresence.Policy;
                             break;
                         case "Tolerance":
                             tolerance = Convert.ToSingle(argument.TypedValue.Value);
-                            presence |= FoxRunNamedArgumentPresence.Tolerance;
+                            presence |= TerunNamedArgumentPresence.Tolerance;
                             break;
                     }
                 }
                 var isArray = TryGetArrayElementType(memberType, out var elementType);
-                members.Add(new FoxRunReflectionGenerationMember(
+                members.Add(new TerunReflectionGenerationMember(
                     declaringType.Namespace ?? string.Empty,
                     declaringType.Name,
                     member.Name,
                     memberKind,
                     memberType.FullName ?? memberType.Name,
-                    FoxRunEmissionTypeNameFormatter.FromReflectionType(memberType),
+                    TerunEmissionTypeNameFormatter.FromReflectionType(memberType),
                     isValueType: memberType.IsValueType,
                     isArray: isArray,
                     elementTypeName: elementType == null ? string.Empty : elementType.FullName ?? elementType.Name,
@@ -175,8 +176,8 @@ namespace Unity.FoxgloveSDK.Tests
                     policy: policy,
                      tolerance: tolerance,
                      rawMemberOrder: rawMemberOrder,
-                     conditionalSymbols: "FOXRUN_FIXTURE_EXTRA",
-                     typeShape: FoxRunReflectionTypeShapeBuilder.Build(memberType),
+                     conditionalSymbols: "TERUN_FIXTURE_EXTRA",
+                     typeShape: TerunReflectionTypeShapeBuilder.Build(memberType),
                      namedArgumentPresence: presence));
             }
         }
@@ -216,7 +217,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static CSharpParseOptions FixtureParseOptions()
             => CSharpParseOptions.Default
                 .WithLanguageVersion(LanguageVersion.CSharp9)
-                .WithPreprocessorSymbols("FOXRUN_FIXTURE_EXTRA");
+                .WithPreprocessorSymbols("TERUN_FIXTURE_EXTRA");
 
         private static MetadataReference[] CreateReferences()
         {
@@ -230,7 +231,7 @@ namespace Unity.FoxgloveSDK.Tests
                 .Cast<MetadataReference>();
             var local = new[]
             {
-                MetadataReference.CreateFromFile(typeof(FoxRunAttribute).Assembly.Location)
+                MetadataReference.CreateFromFile(typeof(TerunAttribute).Assembly.Location)
             };
             return trusted.Concat(local).ToArray();
         }

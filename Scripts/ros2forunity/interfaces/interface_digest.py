@@ -1,7 +1,7 @@
 """Deterministic Phase181 static-interface digest framing.
 
 This module intentionally has no ROS, Unity, local-path, or build-tool
-dependency. It mirrors ``FoxRunRos2InterfaceDigest`` byte-for-byte so an
+dependency. It mirrors ``TerunRos2InterfaceDigest`` byte-for-byte so an
 operator can verify a source package before a Linux colcon build.
 """
 
@@ -17,12 +17,12 @@ from typing import Iterable, Union
 
 
 INTERFACE_SCHEMA_VERSION = 1
-_DOMAIN = b"unity2foxglove:foxrun-ros2-interface-digest:v1"
-_LOCK_RELATIVE_PATH = "RuntimeSupport/foxrun-ros2-interface-lock.json"
+_DOMAIN = b"terun:ros2-interface-digest:v1"
+_LOCK_RELATIVE_PATH = "RuntimeSupport/terun-ros2-interface-lock.json"
 _FIXED_GENERATED_PATHS = (
     "package.json",
     "README.md",
-    "RuntimeSupport/foxrun-ros2-interface-settings.json",
+    "RuntimeSupport/terun-ros2-interface-settings.json",
     "Ros2Package~/package.xml",
     "Ros2Package~/CMakeLists.txt",
 )
@@ -144,9 +144,9 @@ def verify_package(package_root: Union[str, Path]) -> str:
     # allowing a lock to omit ``.srv``/``.idl`` (or other generated sources)
     # and disagreeing on line-ending canonicalization with the validator.
     try:
-        from .foxrun_custom_typesupport_common import compute_static_interface_digest
+        from .terun_custom_typesupport_common import compute_static_interface_digest
     except ImportError:  # pragma: no cover - direct script entry point
-        from foxrun_custom_typesupport_common import compute_static_interface_digest
+        from terun_custom_typesupport_common import compute_static_interface_digest
 
     for relative_path in sorted(relative_paths):
         if not (root / Path(relative_path)).is_file():
@@ -162,17 +162,17 @@ def verify_package(package_root: Union[str, Path]) -> str:
 
 def _default_package_root() -> Path:
     """Implement the internal default package root step."""
-    return Path(__file__).resolve().parents[3] / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces"
+    return Path(__file__).resolve().parents[3] / "Packages" / "dev.terun.ros2.interfaces"
 
 
 def main(argv: list[str] | None = None) -> int:
     """Run the command-line entry point."""
-    parser = argparse.ArgumentParser(description="Verify a locked FoxRun ROS2 interface source package.")
+    parser = argparse.ArgumentParser(description="Verify a locked Terun ROS2 interface source package.")
     parser.add_argument(
         "--package-root",
         type=Path,
         default=_default_package_root(),
-        help="source package root containing RuntimeSupport/foxrun-ros2-interface-lock.json",
+        help="source package root containing RuntimeSupport/terun-ros2-interface-lock.json",
     )
     args = parser.parse_args(argv)
     try:

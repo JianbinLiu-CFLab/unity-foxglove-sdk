@@ -250,7 +250,7 @@ class Ros2ForUnityPackageValidatorTests(unittest.TestCase):
                 / "analyzers"
                 / "dotnet"
                 / "cs"
-                / "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll"
+                / "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll"
             )
             analyzer.parent.mkdir(parents=True)
             analyzer.write_bytes(b"analyzer")
@@ -260,7 +260,7 @@ class Ros2ForUnityPackageValidatorTests(unittest.TestCase):
             (source_generators / "Directory.Build.props").write_text(
                 "<Project />", encoding="utf-8"
             )
-            (source_generators / "FoxRunR2fuSourceGenerator.csproj").write_text(
+            (source_generators / "TerunR2fuSourceGenerator.csproj").write_text(
                 "<Project />", encoding="utf-8"
             )
             (editor / "Unity2Foxglove.Ros2ForUnity.Editor.asmdef").write_text(

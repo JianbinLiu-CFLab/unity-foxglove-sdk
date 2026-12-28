@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - 'Packages/dev.unity2foxglove.sdk/Runtime/Transport/**'
-      - 'Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/**'
+      - 'Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/**'
       - 'Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/**'
       - 'Packages/dev.unity2foxglove.sdk/Runtime/Core/**'
       - 'Packages/dev.unity2foxglove.sdk/Runtime/Protocol/**'

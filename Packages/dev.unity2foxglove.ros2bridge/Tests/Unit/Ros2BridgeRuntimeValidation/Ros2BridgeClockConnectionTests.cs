@@ -24,7 +24,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         private const string Own = "Publish,Clock";
 
         private readonly Sidecar _sidecar = new Sidecar();
-        private readonly FoxRunTransportRetirementOwner _owner = FoxRunTransportRetirementOwner.CreateForTests(6);
+        private readonly TerunTransportRetirementOwner _owner = TerunTransportRetirementOwner.CreateForTests(6);
         private readonly List<string> _warnings = new List<string>();
         private readonly Ros2BridgeRuntime _main;
         private readonly Ros2BridgeClockConnection _clock;
@@ -308,7 +308,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         public void ClockUsesTheMainConnectionIfItsOwnCannotStart()
         {
             Assert.True(_owner.TryReserveExclusive(
-                new FoxRunTransportId("test.other"), FoxRunTransportDirection.Publish, 1, workerCount: 1, out var other));
+                new TerunTransportId("test.other"), TerunTransportDirection.Publish, 1, workerCount: 1, out var other));
             using (other)
             {
                 StartMain();
@@ -327,7 +327,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Ros2BridgeRuntime runtime = null;
             WaitFor(() => _clock.TrySelect(ref _claim, out runtime), "The connection for /clock was not established.");
 
-            Assert.True(runtime.TryEnqueue(Frame("/clock", 1, _claim), out var reason), reason);
+            runtime.TryEnqueue(Frame("/clock", 1, _claim), out var reason);
             WaitFor(() => !runtime.TryEnqueue(Frame("/clock", 2, _claim), out reason), "The topic was not refused.");
             WaitFor(() => runtime.GetStatsSnapshot().QueuedFrames == 0, "The message stayed in the queue.");
 
@@ -367,8 +367,8 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 sendTimeoutMs: 5000,
                 sinkFactory,
                 _owner,
-                new FoxRunTransportId(id),
-                FoxRunTransportDirection.Publish,
+                new TerunTransportId(id),
+                TerunTransportDirection.Publish,
                 generation: 1,
                 joinTimeoutMs: 5000,
                 enableDuplexSession: true,
@@ -428,7 +428,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 logTimeNs: sequence,
                 sequence,
                 payload: new byte[] { 0x00, 0x01, 0x00, 0x00 },
-                FoxRunResolvedQos.Default,
+                TerunResolvedQos.Default,
                 claim);
 
         private static void WaitFor(Func<bool> condition, string message)

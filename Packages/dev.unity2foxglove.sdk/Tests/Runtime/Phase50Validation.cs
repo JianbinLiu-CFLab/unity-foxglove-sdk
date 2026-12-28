@@ -175,7 +175,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyFoxgloveLogHubDomainReloadResetSource()
         {
-            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+            var source = ReadRepoText("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var reset = PhaseValidationSourceHelpers.SourceMethod(source, "ResetStaticState");
             Check(!string.IsNullOrEmpty(reset)
                   && Regex.IsMatch(reset, @"_instance\s*=\s*null"),

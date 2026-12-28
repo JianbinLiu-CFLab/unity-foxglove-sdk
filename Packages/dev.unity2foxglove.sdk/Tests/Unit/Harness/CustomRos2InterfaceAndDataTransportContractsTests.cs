@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// <summary>
     /// Enforces Roslyn AST, XML, JSON, YAML, Markdown, and Python AST contracts replacing
     /// source-text assertions in DataTransportInspectorValidation and
-    /// FoxRunCustomRos2InterfaceValidation (Wave 233-R2).
+    /// TerunCustomRos2InterfaceValidation (Wave 233-R2).
     /// </summary>
     [Trait("Domain", "Harness")]
     public sealed class CustomRos2InterfaceAndDataTransportContractsTests
@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string R2fuRoot = "Packages/dev.unity2foxglove.ros2forunity";
 
         /// <summary>
-        /// Verifies Data Transport Inspector foldout neutrality and FoxRun transport provider
+        /// Verifies Data Transport Inspector foldout neutrality and Terun transport provider
         /// direct serialization without WebSocket fallback or legacy serialized field aliases.
         /// </summary>
         [Fact]
@@ -42,13 +42,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 managerEditorRoots, "_dataTransportRos2BridgeExpanded");
 
             var providersRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             Assert.NotEmpty(providersRoots);
             foreach (var root in providersRoots)
             {
                 var publishProps = root.DescendantNodes()
                     .OfType<PropertyDeclarationSyntax>()
-                    .Where(p => string.Equals(p.Identifier.ValueText, "ConfiguredFoxRunPublishTransportIds", StringComparison.Ordinal))
+                    .Where(p => string.Equals(p.Identifier.ValueText, "ConfiguredTerunPublishTransportIds", StringComparison.Ordinal))
                     .ToArray();
                 Assert.NotEmpty(publishProps);
                 foreach (var prop in publishProps)
@@ -61,7 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
                 var subscribeProps = root.DescendantNodes()
                     .OfType<PropertyDeclarationSyntax>()
-                    .Where(p => string.Equals(p.Identifier.ValueText, "ConfiguredFoxRunSubscribeTransportId", StringComparison.Ordinal))
+                    .Where(p => string.Equals(p.Identifier.ValueText, "ConfiguredTerunSubscribeTransportId", StringComparison.Ordinal))
                     .ToArray();
                 Assert.NotEmpty(subscribeProps);
                 foreach (var prop in subscribeProps)
@@ -89,7 +89,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void CustomRos2InterfaceDiagnosticsPreflightAndCiContractsHold()
         {
             var customShapeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Editor/Native/FoxRun/FoxRunRos2CustomDtoShape.cs");
+                R2fuRoot + "/Editor/Native/Terun/TerunRos2CustomDtoShape.cs");
             foreach (var root in customShapeRoots)
             {
                 Assert.DoesNotContain(
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var r2fuValidatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
-                R2fuRoot + "/Editor/SourceGenerators/src/Shared/FoxRunGenerationModelValidator.cs");
+                R2fuRoot + "/Editor/SourceGenerators/src/Shared/TerunGenerationModelValidator.cs");
             Assert.Contains(r2fuValidatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationRules.cs", StringComparison.Ordinal));
             Assert.Contains(r2fuValidatorRoots, r => r.SyntaxTree.FilePath.EndsWith("ValidationTopology.cs", StringComparison.Ordinal));
             R2CrdAssertNoRetiredR2fuValidatorDiagnostics(r2fuValidatorRoots);
@@ -113,15 +113,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var r2fuUnshipped = MarkdownContractDocument.LoadRepositoryFile(
                 R2fuRoot + "/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
-            Assert.DoesNotContain(R2CrdAllDocLines(r2fuUnshipped), l => l.IndexOf("FOXRUN", StringComparison.Ordinal) >= 0);
-            Assert.DoesNotContain(r2fuUnshipped.InlineCodeTokens, t => t.IndexOf("FOXRUN", StringComparison.Ordinal) >= 0);
+            Assert.DoesNotContain(R2CrdAllDocLines(r2fuUnshipped), l => l.IndexOf("TERUN", StringComparison.Ordinal) >= 0);
+            Assert.DoesNotContain(r2fuUnshipped.InlineCodeTokens, t => t.IndexOf("TERUN", StringComparison.Ordinal) >= 0);
 
             var coreDiagRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
             foreach (var retiredDiag in new[]
             {
-                "FOXRUN402", "FOXRUN606", "FOXRUN607", "FOXRUN608", "FOXRUN612",
-                "FOXRUN205", "FOXRUN206", "FOXRUN214", "FOXRUN036",
+                "TERUN402", "TERUN606", "TERUN607", "TERUN608", "TERUN612",
+                "TERUN205", "TERUN206", "TERUN214", "TERUN036",
             })
             {
                 foreach (var root in coreDiagRoots)
@@ -136,11 +136,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 CoreRoot + "/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md"));
             foreach (var required in new[]
             {
-                "FOXRUN204, FOXRUN207-FOXRUN212, FOXRUN402, FOXRUN606-FOXRUN608, and FOXRUN611-FOXRUN615 are retired before release with the removed closed transport model and remain permanently reserved.",
-                "FOXRUN205 | FoxRun | Error | Retired before release;",
-                "FOXRUN206 | FoxRun | Error | Retired before release;",
-                "FOXRUN214 | FoxRun | Error | Retired before release;",
-                "FOXRUN036 | FoxRun | Error | Retired;",
+                "TERUN204, TERUN207-TERUN212, TERUN402, TERUN606-TERUN608, and TERUN611-TERUN615 are retired before release with the removed closed transport model and remain permanently reserved.",
+                "TERUN205 | Terun | Error | Retired before release;",
+                "TERUN206 | Terun | Error | Retired before release;",
+                "TERUN214 | Terun | Error | Retired before release;",
+                "TERUN036 | Terun | Error | Retired;",
             })
             {
                 Assert.Contains(coreUnshippedLines, l => l.IndexOf(required, StringComparison.Ordinal) >= 0);
@@ -148,22 +148,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var coreShippedLines = R2CrdAllDocLines(MarkdownContractDocument.LoadRepositoryFile(
                 CoreRoot + "/Editor/SourceGenerators/AnalyzerReleases.Shipped.md"));
-            Assert.Contains(coreShippedLines, l => l.IndexOf("FOXRUN036 | FoxRun |", StringComparison.Ordinal) >= 0);
+            Assert.Contains(coreShippedLines, l => l.IndexOf("TERUN036 | Terun |", StringComparison.Ordinal) >= 0);
 
             var identityRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Runtime/FoxRunRos2InterfaceIdentity.cs");
+                R2fuRoot + "/Runtime/TerunRos2InterfaceIdentity.cs");
             R2CrdAssertNoRos2NamespaceOrPrefix(identityRoots);
 
             var rendererRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Editor/Native/FoxRun/FoxRunRos2InterfacePackageRenderer.cs");
+                R2fuRoot + "/Editor/Native/Terun/TerunRos2InterfacePackageRenderer.cs");
             R2CrdAssertNoTokenOrLiteral(rendererRoots, "Typesupport", StringComparison.Ordinal);
 
             var writerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Editor/Native/FoxRun/FoxRunRos2InterfacePackageWriter.cs");
+                R2fuRoot + "/Editor/Native/Terun/TerunRos2InterfacePackageWriter.cs");
             R2CrdAssertNoRos2NamespaceOrPrefix(writerRoots);
 
             var preflightRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Editor/Native/FoxRun/FoxRunRos2InterfacePackagePreflight.cs");
+                R2fuRoot + "/Editor/Native/Terun/TerunRos2InterfacePackagePreflight.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(preflightRoots, "ROS2");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(preflightRoots, "DllImport");
             R2CrdAssertNoQualifiedStaticMember(preflightRoots, "Assembly", "Load");
@@ -171,26 +171,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             R2CrdAssertNoTokenOrLiteral(preflightRoots, "RMW_IMPLEMENTATION", StringComparison.Ordinal);
 
             var sgCsproj = StructuredConfigContract.LoadXmlDocument(
-                R2fuRoot + "/Editor/SourceGenerators/FoxRunR2fuSourceGenerator.csproj");
+                R2fuRoot + "/Editor/SourceGenerators/TerunR2fuSourceGenerator.csproj");
             var sgCompiles = StructuredConfigContract.ExtractMsBuildCompileItems(sgCsproj);
             foreach (var excluded in new[]
             {
-                "FoxRunRos2InterfaceDigest.cs",
-                "FoxRunRos2InterfaceLock.cs",
-                "FoxRunRos2InterfaceJsonWriter.cs",
+                "TerunRos2InterfaceDigest.cs",
+                "TerunRos2InterfaceLock.cs",
+                "TerunRos2InterfaceJsonWriter.cs",
             })
             {
                 Assert.DoesNotContain(sgCompiles, c => c.Include.IndexOf(excluded, StringComparison.OrdinalIgnoreCase) >= 0);
             }
 
             var descWriterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorJsonWriter.cs");
+                CoreRoot + "/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorJsonWriter.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(descWriterRoots, "Unity.FoxgloveSDK.Components");
 
             var outboundPolicyRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Runtime/Native/FoxRun/FoxRunRos2CustomOutboundMappingPolicy.cs");
-            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(outboundPolicyRoots, "foxRunRos2NativeCopyBudget");
-            R2CrdAssertNoTokenOrLiteral(outboundPolicyRoots, "foxRunRos2NativeCopyBudget", StringComparison.Ordinal);
+                R2fuRoot + "/Runtime/Native/Terun/TerunRos2CustomOutboundMappingPolicy.cs");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(outboundPolicyRoots, "terunRos2NativeCopyBudget");
+            R2CrdAssertNoTokenOrLiteral(outboundPolicyRoots, "terunRos2NativeCopyBudget", StringComparison.Ordinal);
 
             var discoveryRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 R2fuRoot + "/Editor/Ros2ForUnityCustomTypesupportDiscovery.cs");
@@ -202,7 +202,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(discoveryRoots, "CreateNode");
 
             var inspectorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Editor/FoxRunRos2CustomTypesupportInspector.cs");
+                R2fuRoot + "/Editor/TerunRos2CustomTypesupportInspector.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(inspectorRoots, "PendingAddOnByProject");
             RoslynNegativeContractAssert.AssertNoInvocation(inspectorRoots, "Popup",
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
@@ -215,12 +215,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             R2CrdAssertNoTokenOrLiteral(inspectorRoots, "packages-lock.json", StringComparison.Ordinal);
 
             var drawerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Editor/Native/FoxRunR2fuProviderDrawer.cs");
+                R2fuRoot + "/Editor/Native/TerunR2fuProviderDrawer.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(drawerRoots, "GetGeneratedCustomNativeContracts");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(drawerRoots, "GetGeneratedCustomNativeContracts");
 
             var acceptanceRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase181FoxRunCustomRos2InterfaceAcceptance.cs");
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase181TerunCustomRos2InterfaceAcceptance.cs");
             foreach (var root in acceptanceRoots)
             {
                 Assert.DoesNotContain(
@@ -231,16 +231,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoUsingDirective(acceptanceRoots, "ROS2");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(acceptanceRoots, "CreateNode");
             R2CrdAssertNoQualifiedStaticMember(acceptanceRoots, "Ros2cs", "Init");
-            R2CrdAssertNoTokenOrLiteral(acceptanceRoots, "FOXRUN400", StringComparison.Ordinal);
+            R2CrdAssertNoTokenOrLiteral(acceptanceRoots, "TERUN400", StringComparison.Ordinal);
 
             foreach (var samplePath in new[]
             {
-                R2fuRoot + "/Samples~/FoxRun Custom ROS2 Interface/Phase181FoxRunCustomRos2Interface.cs",
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/FoxRun Custom ROS2 Interface/Phase181FoxRunCustomRos2Interface.cs",
+                R2fuRoot + "/Samples~/Terun Custom ROS2 Interface/Phase181TerunCustomRos2Interface.cs",
+                "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/Terun Custom ROS2 Interface/Phase181TerunCustomRos2Interface.cs",
             })
             {
                 var sampleRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(samplePath);
-                R2CrdAssertNoTokenOrLiteral(sampleRoots, "FOXRUN400", StringComparison.Ordinal);
+                R2CrdAssertNoTokenOrLiteral(sampleRoots, "TERUN400", StringComparison.Ordinal);
                 RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(sampleRoots, "_nativeSubscribe");
                 R2CrdAssertNoTokenOrLiteral(sampleRoots, "_nativeSubscribe", StringComparison.Ordinal);
             }
@@ -270,7 +270,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToHashSet(StringComparer.Ordinal);
             Assert.Contains(runCiLiterals, s => s.IndexOf("phase181-ros2-regression", StringComparison.Ordinal) >= 0);
             Assert.Contains("PHASE181_ROS2_PEER_REGRESSION", runCiNames);
-            Assert.Contains(runCiLiterals, s => s.IndexOf("validate_foxrun_custom_typesupport_addon.py", StringComparison.Ordinal) >= 0);
+            Assert.Contains(runCiLiterals, s => s.IndexOf("validate_terun_custom_typesupport_addon.py", StringComparison.Ordinal) >= 0);
 
             var dotnetWorkflow = StructuredYamlContract.LoadGitHubWorkflow(".github/workflows/dotnet-tests.yml");
             Assert.Contains(
@@ -286,12 +286,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 var samples = r2fuPkg.RootElement.GetProperty("samples").EnumerateArray().ToArray();
                 Assert.Contains(samples, s =>
-                    string.Equals(s.GetProperty("displayName").GetString(), "FoxRun Custom ROS2 Interface", StringComparison.Ordinal)
-                    && string.Equals(s.GetProperty("path").GetString(), "Samples~/FoxRun Custom ROS2 Interface", StringComparison.Ordinal));
+                    string.Equals(s.GetProperty("displayName").GetString(), "Terun Custom ROS2 Interface", StringComparison.Ordinal)
+                    && string.Equals(s.GetProperty("path").GetString(), "Samples~/Terun Custom ROS2 Interface", StringComparison.Ordinal));
             }
 
             var sampleReadmeLines = R2CrdAllDocLines(MarkdownContractDocument.LoadRepositoryFile(
-                R2fuRoot + "/Samples~/FoxRun Custom ROS2 Interface/README.md"));
+                R2fuRoot + "/Samples~/Terun Custom ROS2 Interface/README.md"));
             Assert.Contains(sampleReadmeLines, l => l.IndexOf("static interface lock", StringComparison.OrdinalIgnoreCase) >= 0);
             Assert.Contains(sampleReadmeLines, l => l.IndexOf("Windows-local", StringComparison.Ordinal) >= 0);
             Assert.Contains(sampleReadmeLines, l => l.IndexOf("exactly one matching", StringComparison.OrdinalIgnoreCase) >= 0);
@@ -330,8 +330,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase181DecomposedValidatorQualifiedLoadAndPythonOsSystemContractsCatchMutations()
         {
             var cleanValidator = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
-                "internal static partial class FoxRunGenerationModelValidator { private const string OkDiag = \"FOXRUN008\"; }",
-                "Decomposed/FoxRunGenerationModelValidator/ValidationRules.cs");
+                "internal static partial class TerunGenerationModelValidator { private const string OkDiag = \"TERUN008\"; }",
+                "Decomposed/TerunGenerationModelValidator/ValidationRules.cs");
             R2CrdAssertNoRetiredR2fuValidatorDiagnostics(cleanValidator);
 
             foreach (var retiredId in new[]
@@ -343,8 +343,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             })
             {
                 var badDecomposed = RoslynNegativeContractAssert.ParseSourceAcrossProfiles(
-                    "internal static partial class FoxRunGenerationModelValidator { private const string " + retiredId + " = \"FOXRUN999\"; }",
-                    "Decomposed/FoxRunGenerationModelValidator/ValidationTopology.cs");
+                    "internal static partial class TerunGenerationModelValidator { private const string " + retiredId + " = \"TERUN999\"; }",
+                    "Decomposed/TerunGenerationModelValidator/ValidationTopology.cs");
                 Assert.ThrowsAny<Xunit.Sdk.XunitException>(() =>
                     R2CrdAssertNoRetiredR2fuValidatorDiagnostics(badDecomposed));
             }

@@ -101,12 +101,12 @@ namespace Unity.FoxgloveSDK.Tests
                 return ReadRos2BridgeRuntimeSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun/Ros2CustomCdrEmitter.cs",
+                    "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/Ros2CustomCdrEmitter.cs",
                     StringComparison.Ordinal))
                 return ReadRos2CustomCdrEmitterSources();
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2SubscriptionHub.cs",
+                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs",
                     StringComparison.Ordinal))
                 return ReadRos2ForUnitySubscriptionHubSources();
             if (string.Equals(

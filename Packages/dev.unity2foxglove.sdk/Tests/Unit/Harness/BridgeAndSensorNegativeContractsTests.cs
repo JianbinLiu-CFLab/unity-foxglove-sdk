@@ -55,7 +55,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(providerPaths, p => p.EndsWith("/Decomposed/Ros2BridgeTransportProvider/Mapping.cs", StringComparison.OrdinalIgnoreCase));
             Assert.Contains(providerPaths, p => p.EndsWith("/Decomposed/Ros2BridgeTransportProvider/Session.cs", StringComparison.OrdinalIgnoreCase));
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(providerTrees, "_ros2BridgeEnabled");
-            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(providerTrees, "FoxRunEndpoint");
+            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(providerTrees, "TerunEndpoint");
             RoslynNegativeContractAssert.AssertNoInvocation(providerTrees, "TryMapFoxgloveSchema");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(providerTrees, "TryMapFoxgloveSchema");
         }

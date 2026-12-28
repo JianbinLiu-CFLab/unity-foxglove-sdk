@@ -15,7 +15,7 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("\n--- Phase 164-50 Tests ---");
             _passed = 0;
 
-            VerifyFoxServiceValidationReferenceCaches();
+            VerifyTerunServiceValidationReferenceCaches();
             VerifyBuildFallbackReflectionCaches();
             VerifyReflectionMemberScanAvoidsLinqAllocations();
             VerifySchemaBuilderUsesCompactMemoKeys();
@@ -24,14 +24,14 @@ namespace Unity.FoxgloveSDK.Tests
             Console.WriteLine("Phase 164-50: " + _passed + " checks passed.\n");
         }
 
-        private static void VerifyFoxServiceValidationReferenceCaches()
+        private static void VerifyTerunServiceValidationReferenceCaches()
         {
             foreach (var path in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDeclarativeRpcValidation.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoSerializationAnalyzerValidation.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceEditorSchemaPolishValidation.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxServiceDtoGraphWalkerConvergenceValidation.cs"
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceDeclarativeRpcValidation.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceDtoSerializationAnalyzerValidation.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceEditorSchemaPolishValidation.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceDtoGraphWalkerConvergenceValidation.cs"
             })
             {
                 var root = CSharpSyntaxTree.ParseText(Read(path)).GetRoot();
@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyReflectionMemberScanAvoidsLinqAllocations()
         {
-            var members = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceDtoValidation/FoxServiceDtoReflectionMembers.cs");
+            var members = Read("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs");
             // 164-50C-1..2 migrated to RuntimeHarnessAndValidationCacheContractsTests and RuntimeSchemaSessionAndTransportContractsTests.
             var membersRoot = CSharpSyntaxTree.ParseText(members).GetRoot();
             Check(membersRoot.DescendantNodes().OfType<ForEachStatementSyntax>()

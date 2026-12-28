@@ -9,7 +9,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
     public sealed class Ros2BridgeCommandOutputEditModeTests
     {
         [Test]
-        [Category("FoxRunBridgeDiagnostics")]
+        [Category("TerunBridgeDiagnostics")]
         public void EditorProcessRunnerReadsOutputUntilTheLastChildClosesItsPipe()
         {
             var result = new ProcessRos2BridgeCommandRunner().Run(

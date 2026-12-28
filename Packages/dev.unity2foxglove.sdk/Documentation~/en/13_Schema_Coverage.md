@@ -12,19 +12,19 @@ adapters belong to opt-in companion packages:
 - `dev.unity2foxglove.ros2forunity` for the native R2FU Provider.
 
 The SDK schema manifest aggregate under `Assets/Generated/Unity2Foxglove/`
-records the core protobuf registry, FoxRun evidence, and typed publisher catalog
+records the core protobuf registry, Terun evidence, and typed publisher catalog
 in one deterministic artifact. It is schema-coverage evidence, not replay
-governance: replay mismatch checks continue to use only the FoxRun
+governance: replay mismatch checks continue to use only the Terun
 `globalManifestHash` recorded in MCAP metadata.
 
 Schema Evidence settings let projects decide how much identity enforcement to
 use. `Off` skips identity checks, `Warn` reports mismatches while continuing,
-and `Strict` blocks replay on confirmed FoxRun hash mismatch and requires
+and `Strict` blocks replay on confirmed Terun hash mismatch and requires
 complete recording evidence.
 
 Recording evidence is stored beside each MCAP file in a sibling directory with
 the same base name and a `.schema` suffix. That sidecar contains the
-`schema-evidence.json` index plus the available FoxRun and Unity2Foxglove schema
+`schema-evidence.json` index plus the available Terun and Unity2Foxglove schema
 manifests, so replay validation can compare the exact evidence captured for the
 recording without depending on an installed ROS transport Provider.
 

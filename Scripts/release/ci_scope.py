@@ -32,7 +32,7 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
     re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/"),
     re.compile(
         r"^Packages/dev\.unity2foxglove\.sdk/Editor/"
-        r"(?:Certificates/|Shared/|SourceGenerators/src/|FoxRun/|Publishers/OpenH264OfficialBinaryManifest\.cs$)"
+        r"(?:Certificates/|Shared/|SourceGenerators/src/|Terun/|Publishers/OpenH264OfficialBinaryManifest\.cs$)"
     ),
     re.compile(
         r"^Packages/dev\.unity2foxglove\.sdk/Tests/"
@@ -42,14 +42,14 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
         r"^Packages/dev\.unity2foxglove\.sdk/Tests/Runtime/"
         r"(?:(?:McapRecordReader|FoxgloveProtoSampleFactory|ValidationCategory|ValidationEvidence|"
         r"PhaseValidationCase|PhaseValidationSourceHelpers|PhaseRos2ForUnityValidationHelpers|"
-        r"FoxRunGenerationDescriptorJsonReader|Ros2ForUnitySubscriptionHubSourceComposer)\.cs$|"
+        r"TerunGenerationDescriptorJsonReader|Ros2ForUnitySubscriptionHubSourceComposer)\.cs$|"
         r"Schemas/AllSchemasMcapGenerator\.cs$|"
-        r"Decomposed/(?:PhaseValidationSourceHelpers|FoxRunGenerationDescriptorJsonReader)/)"
+        r"Decomposed/(?:PhaseValidationSourceHelpers|TerunGenerationDescriptorJsonReader)/)"
     ),
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity/"),
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity\.runtime\.jazzy\.win64/"),
-    re.compile(r"^Packages/dev\.unity2foxglove\.foxrun\.ros2\.interfaces/"),
-    re.compile(r"^Packages/dev\.unity2foxglove\.foxrun\.ros2\.interfaces\.typesupport\.jazzy\.win64/"),
+    re.compile(r"^Packages/dev\.terun\.ros2\.interfaces/"),
+    re.compile(r"^Packages/dev\.terun\.ros2\.interfaces\.typesupport\.jazzy\.win64/"),
     re.compile(r"^NuGet\.config$"),
     re.compile(r"^Scripts/validation/verify_required_behavior_runs\.py$"),
     re.compile(r"^Scripts/release/(?:ci_scope|push_evidence|windows_ros2_native_filter)\.py$"),
@@ -74,16 +74,16 @@ _SDK_NON_IMPORT_TEST_PREFIXES = (
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/",
 )
 _HUMBLE_DISTRO_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\."
-    r"(?:ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.humble\.win64/"
+    r"^Packages/dev\."
+    r"(?:unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.humble\.win64/"
 )
 _LYRICAL_DISTRO_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\."
-    r"(?:ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.lyrical\.win64/"
+    r"^Packages/dev\."
+    r"(?:unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.lyrical\.win64/"
 )
 _JAZZY_TYPESUPPORT_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\."
-    r"(?:ros2forunity\.runtime|foxrun\.ros2\.interfaces\.typesupport)\.jazzy\.win64/"
+    r"^Packages/dev\."
+    r"(?:unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.jazzy\.win64/"
 )
 _SHARED_TYPESUPPORT_PATTERN = re.compile(
     r"^Scripts/smoke/ros2/(?:packaged_typesupport/|run_packaged_typesupport\.py$)"

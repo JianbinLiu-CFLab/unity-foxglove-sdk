@@ -8,6 +8,7 @@ using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Google.Protobuf.WellKnownTypes;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
@@ -27,25 +28,25 @@ namespace Unity2Foxglove.Ros2Bridge.Sample
         public const string SubscribeTopic = "/ros2_bridge_sample/subscribe";
         public const string DuplexTopic = "/ros2_bridge_sample/duplex";
 
-        [FoxRun(
+        [Terun(
             PublishTopic,
-            Mode = FoxRunFlow.Publish,
+            Mode = TerunFlow.Publish,
             PublishTransportIds = new[]
             {
                 Ros2BridgeTransportProvider.ProviderId
             })]
         private Foxglove.Log _publish = new Foxglove.Log();
 
-        [FoxRun(
+        [Terun(
             SubscribeTopic,
-            Mode = FoxRunFlow.Subscribe,
+            Mode = TerunFlow.Subscribe,
             SubscribeTransportId = Ros2BridgeTransportProvider.ProviderId)]
         private Foxglove.Log _incoming = new Foxglove.Log();
 
-        [FoxRun(
+        [Terun(
             DuplexTopic,
-            Mode = FoxRunFlow.PublishAndSubscribe,
-            Policy = FoxRunPolicy.Change,
+            Mode = TerunFlow.PublishAndSubscribe,
+            Policy = TerunPolicy.Change,
             SubscribeTransportId = Ros2BridgeTransportProvider.ProviderId,
             PublishTransportIds = new[]
             {
@@ -113,7 +114,7 @@ namespace Unity2Foxglove.Ros2Bridge.Sample
             if (!_showDuplexOverlay)
                 return;
 
-            GUI.Box(new Rect(12, 48, 760, 116), "ROS2 Bridge FoxRun directions");
+            GUI.Box(new Rect(12, 48, 760, 116), "ROS2 Bridge Terun directions");
             GUI.Label(
                 new Rect(24, 72, 720, 22),
                 "Subscribe A: " + Bound(_lastSubscribedMessage));

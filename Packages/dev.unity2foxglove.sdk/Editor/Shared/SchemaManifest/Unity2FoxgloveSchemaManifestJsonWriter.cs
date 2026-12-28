@@ -23,13 +23,13 @@ namespace Unity.FoxgloveSDK.Editor
             return WriteAggregate(manifest, includeSdkSchemaManifestHash: false);
         }
 
-        public static string WriteFoxRunSectionHashInput(Unity2FoxgloveFoxRunSummarySection section)
+        public static string WriteTerunSectionHashInput(Unity2FoxgloveTerunSummarySection section)
         {
             if (section == null)
                 throw new ArgumentNullException(nameof(section));
 
             var sb = new StringBuilder();
-            WriteFoxRunSection(sb, section);
+            WriteTerunSection(sb, section);
             return sb.ToString();
         }
 
@@ -133,8 +133,8 @@ namespace Unity.FoxgloveSDK.Editor
         private static void WriteSections(StringBuilder sb, Unity2FoxgloveSchemaManifestSections sections)
         {
             sb.Append('{');
-            AppendPropertyName(sb, "foxRun");
-            WriteFoxRunSection(sb, sections.FoxRun);
+            AppendPropertyName(sb, "terun");
+            WriteTerunSection(sb, sections.Terun);
             sb.Append(',');
             AppendPropertyName(sb, "protobufRegistry");
             WriteProtobufRegistrySection(sb, sections.ProtobufRegistry);
@@ -147,8 +147,8 @@ namespace Unity.FoxgloveSDK.Editor
         private static void WriteSectionHashes(StringBuilder sb, Unity2FoxgloveSchemaManifestSectionHashes hashes)
         {
             sb.Append('{');
-            AppendPropertyName(sb, "foxRun");
-            AppendString(sb, hashes.FoxRun);
+            AppendPropertyName(sb, "terun");
+            AppendString(sb, hashes.Terun);
             sb.Append(',');
             AppendPropertyName(sb, "protobufRegistry");
             AppendString(sb, hashes.ProtobufRegistry);
@@ -158,7 +158,7 @@ namespace Unity.FoxgloveSDK.Editor
             sb.Append('}');
         }
 
-        private static void WriteFoxRunSection(StringBuilder sb, Unity2FoxgloveFoxRunSummarySection section)
+        private static void WriteTerunSection(StringBuilder sb, Unity2FoxgloveTerunSummarySection section)
         {
             sb.Append('{');
             AppendPropertyName(sb, "present");

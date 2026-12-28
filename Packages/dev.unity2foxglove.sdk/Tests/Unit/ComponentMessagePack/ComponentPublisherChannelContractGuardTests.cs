@@ -84,7 +84,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
                 "/recording",
                 "schema",
                 "protobuf",
-                "FoxRun",
+                "Terun",
                 "",
                 "cdr",
                 "hash-a",
@@ -94,7 +94,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
                 "/recording",
                 "schema",
                 "protobuf",
-                "FoxRun",
+                "Terun",
                 "",
                 "cdr",
                 "hash-b",
@@ -110,10 +110,10 @@ namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
         {
             var ledger = new TopicContractLedger();
             ledger.Register(new TopicContract(
-                "/camera", "", "json", "FoxRun", TopicContractScope.Live));
+                "/camera", "", "json", "Terun", TopicContractScope.Live));
 
             var recording = ledger.Register(new TopicContract(
-                "/camera", "", "msgpack", "FoxRun", TopicContractScope.Recording));
+                "/camera", "", "msgpack", "Terun", TopicContractScope.Recording));
 
             Assert.False(recording.IsConflict);
             Assert.False(recording.ShouldWarn);

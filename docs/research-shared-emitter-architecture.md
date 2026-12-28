@@ -4,9 +4,9 @@ Updated: 2026-07-28
 
 ## Abstract
 
-FoxRun turns annotated Unity fields and properties into static telemetry bindings. A binding can publish from Unity, subscribe into Unity, or do both. The same resolved generation model feeds two hosts: a Roslyn source generator for normal Editor compilation and a build-time writer that emits physical `_FoxRun.g.cs` files for IL2CPP Player builds.
+Terun turns annotated Unity fields and properties into static telemetry bindings. A binding can publish from Unity, subscribe into Unity, or do both. The same resolved generation model feeds two hosts: a Roslyn source generator for normal Editor compilation and a build-time writer that emits physical `_Terun.g.cs` files for IL2CPP Player builds.
 
-The architecture is deliberately bidirectional but asymmetric at the transport boundary. One subscribed member has exactly one resolved input source for a session, while a published member may fan out to Foxglove WebSocket, MCAP recording, and supported ROS2 routes. Generated input code stages owned values off the Unity main thread and applies them on the main thread. Generated output code reads the member directly and dispatches through the configured sinks. Neither path discovers or accesses FoxRun members through CLR reflection at runtime.
+The architecture is deliberately bidirectional but asymmetric at the transport boundary. One subscribed member has exactly one resolved input source for a session, while a published member may fan out to Foxglove WebSocket, MCAP recording, and supported ROS2 routes. Generated input code stages owned values off the Unity main thread and applies them on the main thread. Generated output code reads the member directly and dispatches through the configured sinks. Neither path discovers or accesses Terun members through CLR reflection at runtime.
 
 This note describes the public declaration model, its lowering into generated code, the runtime safety boundary, and the evidence used to keep Roslyn and IL2CPP behavior equivalent.
 
@@ -17,30 +17,30 @@ a language-neutral semantic contract with independently tested host and
 backend adapters. That direction must be proven by a non-Unity consumer or a
 second backend rather than inferred from interface names.
 
-## 1. FoxRun's User Mental Model
+## 1. Terun's User Mental Model
 
-FoxRun is a field binding, not merely a publishing shortcut. The topic is positional; direction, update policy, and rate are optional.
+Terun is a field binding, not merely a publishing shortcut. The topic is positional; direction, update policy, and rate are optional.
 
 ```csharp
-using static Unity.FoxgloveSDK.Components.FoxRunFlow;
-using static Unity.FoxgloveSDK.Components.FoxRunPolicy;
+using static Terun.TerunFlow;
+using static Terun.TerunPolicy;
 
 public partial class RobotTelemetry : MonoBehaviour
 {
     // Defaults: Publish + FixedRate + 10 Hz.
-    [FoxRun("/robot/pose")]
+    [Terun("/robot/pose")]
     private PoseState _pose;
 
     // Apply subscribed changes on the Unity main thread, at most 30 times/s.
-    [FoxRun("/robot/state", Mode = Subscribe, Policy = Change, Hz = 30)]
+    [Terun("/robot/state", Mode = Subscribe, Policy = Change, Hz = 30)]
     private RobotState _state;
 
     // Debug-oriented full duplex binding. Both directions use the same policy/rate.
-    [FoxRun("/debug/state", Mode = PublishAndSubscribe, Policy = FixedRate, Hz = 10)]
+    [Terun("/debug/state", Mode = PublishAndSubscribe, Policy = FixedRate, Hz = 10)]
     private DebugState _debugState;
 
     // Explicit API-driven update only; a periodic rate is invalid here.
-    [FoxRun("/robot/reset", Policy = Trigger)]
+    [Terun("/robot/reset", Policy = Trigger)]
     private ResetEvent _reset;
 }
 ```
@@ -48,7 +48,7 @@ public partial class RobotTelemetry : MonoBehaviour
 The default is intentionally useful:
 
 ```csharp
-[FoxRun("/debug/position")]
+[Terun("/debug/position")]
 private Vector3 _position;
 ```
 
@@ -98,7 +98,7 @@ Unity has two materially different authoring and deployment environments:
 
 A telemetry system that scans assemblies, reads attributes, and calls `FieldInfo.GetValue()` or `SetValue()` on every message is fragile under stripping and expensive on hot paths. Silent failure is especially dangerous: a missing binding can look like unchanged robot data rather than a broken build.
 
-FoxRun therefore follows the source-generation side of the documented
+Terun therefore follows the source-generation side of the documented
 reflection/source-generation trade-off [4][5]: it resolves attributes before
 runtime and emits direct member access. A Player build is not considered
 proven merely because it compiles. Validation also checks that generated
@@ -109,11 +109,11 @@ inbound values reach the intended member on the Unity main thread.
 
 ```mermaid
 flowchart TB
-  Source["C# fields/properties with [FoxRun]"]
+  Source["C# fields/properties with [Terun]"]
   Resolve["Canonical generation model<br/>flow · policy · rate · schema · transport metadata"]
   Emitter["Shared FoxgloveSourceEmitter"]
   Roslyn["Roslyn host<br/>in-memory source"]
-  Physical["Build host<br/>physical _FoxRun.g.cs"]
+  Physical["Build host<br/>physical _Terun.g.cs"]
   Generated["Generated partial type<br/>direct member access"]
   Output["Publish scheduler and dispatch"]
   Inputs["WebSocket or ROS2 input dispatch"]
@@ -141,7 +141,7 @@ flowchart TB
 ```
 
 The shared emitter is the semantic authority. The two hosts own discovery and
-injection timing, not two independent implementations of FoxRun behavior.
+injection timing, not two independent implementations of Terun behavior.
 The right side deliberately separates viewer, live protocol, middleware, and
 durable format. Foxglove WebSocket and MCAP reuse canonical message semantics,
 but neither is a required dependency of the other. RViz is an indirect ROS2
@@ -157,7 +157,7 @@ three messages). That result is evidence of copy
 and allocation pressure, not a zero-allocation claim. The benchmark therefore
 uses finite ceilings with a documented 1.5x allowance and keeps backpressure and
 admission control as explicit runtime responsibilities. The separate
-`FoxRunStreamIngest` run verifies the public 1000 Hz admission ceiling under a
+`TerunStreamIngest` run verifies the public 1000 Hz admission ceiling under a
 producer thread and drain loop.
 
 ### 3.1 Declaration and Model Resolution
@@ -202,7 +202,7 @@ Splitting the emitter this way is not a second architecture layer. It keeps inpu
 
 ### 3.3 Dual Hosts
 
-The Roslyn host injects generated source into normal compilation for fast authoring feedback. The physical-file host runs before Player compilation and writes source below the project-generated FoxRun directory so IL2CPP sees ordinary C# input.
+The Roslyn host injects generated source into normal compilation for fast authoring feedback. The physical-file host runs before Player compilation and writes source below the project-generated Terun directory so IL2CPP sees ordinary C# input.
 
 Both hosts must agree on:
 
@@ -267,19 +267,19 @@ Full duplex is two independently scheduled halves sharing one declaration. Apply
 
 The precise claim is narrow:
 
-> Generated FoxRun member binding uses direct static access for both publish and subscribe paths; it does not require CLR reflection in the per-message runtime path.
+> Generated Terun member binding uses direct static access for both publish and subscribe paths; it does not require CLR reflection in the per-message runtime path.
 
-Unity scene discovery may still find active components that implement generated interfaces. Editor tooling and the physical-file host may still inspect assemblies while generating source. Replay decoding may use a separate cached property adapter for dynamic recorded schemas. None of those paths changes the generated FoxRun member-binding claim.
+Unity scene discovery may still find active components that implement generated interfaces. Editor tooling and the physical-file host may still inspect assemblies while generating source. Replay decoding may use a separate cached property adapter for dynamic recorded schemas. None of those paths changes the generated Terun member-binding claim.
 
 Generated source also carries link-preservation evidence for the user `MonoBehaviour` types that IL2CPP must retain. Preservation is a build artifact, not a runtime attribute scanner.
 
 ## 6. Schema Identity, Recording, and Governance
 
-FoxRun generation produces a canonical manifest with deterministic ordering, invariant numeric formatting, normalized type identity, and stable timestamps policy. The canonical manifest is source-controlled governance evidence; generated local artifacts are machine-local and remain outside the tracked source package.
+Terun generation produces a canonical manifest with deterministic ordering, invariant numeric formatting, normalized type identity, and stable timestamps policy. The canonical manifest is source-controlled governance evidence; generated local artifacts are machine-local and remain outside the tracked source package.
 
-Generated runtime schema info is compiled for both Editor Play Mode and Player builds. It registers the manifest hash and contract metadata without runtime member reflection. MCAP recording stores compact FoxRun evidence under `unity2foxglove.foxrun.schema`, including `globalManifestHash`. On replay, a confirmed current-versus-recorded mismatch fails closed; missing historical metadata remains a compatibility warning rather than inventing an identity.
+Generated runtime schema info is compiled for both Editor Play Mode and Player builds. It registers the manifest hash and contract metadata without runtime member reflection. MCAP recording stores compact Terun evidence under `terun.schema`, including `globalManifestHash`. On replay, a confirmed current-versus-recorded mismatch fails closed; missing historical metadata remains a compatibility warning rather than inventing an identity.
 
-The broader SDK schema manifest is separate from replay governance. It aggregates FoxRun evidence, bundled protobuf descriptors, bundled ROS2 message registries, and the SDK typed publisher catalog for release audit. Replay's FoxRun guard remains keyed to the recorded FoxRun `globalManifestHash`, not to every aggregate SDK section.
+The broader SDK schema manifest is separate from replay governance. It aggregates Terun evidence, bundled protobuf descriptors, bundled ROS2 message registries, and the SDK typed publisher catalog for release audit. Replay's Terun guard remains keyed to the recorded Terun `globalManifestHash`, not to every aggregate SDK section.
 
 The `Schema Evidence` policy supports `Off`, `Warn`, and `Strict` identity handling. Human-readable `.schema` sidecars and generated artifacts live below the Unity2Foxglove evidence root. They make the build inspectable without changing the runtime contract.
 
@@ -309,17 +309,17 @@ Generated-code tests must cover both directions. A source file that compiles but
 | Concern | Primary repository area |
 | --- | --- |
 | Public declaration | `Runtime/Components/Attributes/` |
-| Direction-aware update policy | `Runtime/Utilities/FoxRunUpdatePolicy.cs` |
-| Shared semantic descriptors | `Editor/Shared/FoxRunDescriptor/` |
+| Direction-aware update policy | `Runtime/Utilities/TerunUpdatePolicy.cs` |
+| Shared semantic descriptors | `Editor/Shared/TerunDescriptor/` |
 | Shared emitter | `Editor/Shared/FoxgloveSourceEmitter/` |
 | Roslyn host | `Editor/SourceGenerators/` |
-| Physical Player-build host | `Editor/FoxRun/` |
-| Output bus and sink fanout | `Runtime/Components/FoxRun/FoxTopicBus.cs`, `FoxTopicSinkRouter.cs`, `FoxgloveLogHub.cs` |
-| Input admission and routing | `Runtime/Components/FoxRun/FoxgloveInputHub.cs`, `FoxRunInputRouter.cs`, `FoxRunInputSource.cs` |
-| Schema and replay guard | `Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs`, `FoxRunSchemaMcapMetadata.cs` |
+| Physical Player-build host | `Editor/Terun/` |
+| Output bus and sink fanout | `Runtime/Components/Terun/TerunTopicBus.cs`, `TerunTopicSinkRouter.cs`, `FoxgloveLogHub.cs` |
+| Input admission and routing | `Runtime/Components/Terun/FoxgloveInputHub.cs`, `TerunInputRouter.cs`, `TerunInputSource.cs` |
+| Schema and replay guard | `Runtime/Components/Terun/TerunSchemaInfoRegistry.cs`, `TerunSchemaMcapMetadata.cs` |
 | Optional ROS2 facade | `Packages/dev.unity2foxglove.ros2forunity/` |
 
-The active FoxRun log hub owns source scheduling. The topic bus and additive sink router belong to the Play session. Consumers can keep their bus subscriptions and sink registrations when a scene hub is disabled or destroyed. They can detach through their original handles. Ending Play disposes session sinks, and subsystem registration starts the next session with fresh routing state.
+The active Terun log hub owns source scheduling. The topic bus and additive sink router belong to the Play session. Consumers can keep their bus subscriptions and sink registrations when a scene hub is disabled or destroyed. They can detach through their original handles. Ending Play disposes session sinks, and subsystem registration starts the next session with fresh routing state.
 
 The core SDK remains ROS-free. Native node, subscription, publisher, RMW, and ros2cs ownership stay in the optional facade and distro runtime packages. Shared emitter descriptors can describe the contract without introducing a reverse package dependency.
 
@@ -499,13 +499,13 @@ Useful next measurements include:
 
 ## 13. Conclusion
 
-FoxRun reduces telemetry authoring to a topic plus optional flow, policy, and rate. Under that compact surface is a shared semantic model, one modular emitter, two generation hosts, and direction-specific runtime safety rules.
+Terun reduces telemetry authoring to a topic plus optional flow, policy, and rate. Under that compact surface is a shared semantic model, one modular emitter, two generation hosts, and direction-specific runtime safety rules.
 
 The central design property is not simply that code is generated. It is that
 the Editor and Player paths generate the same direct-access binding, output may
 fan out while input remains single-owner, callback work stays bounded, and
-generated inbound FoxRun member mutation occurs on the Unity main thread. That
-combination gives FoxRun a small user mental model without hiding transport
+generated inbound Terun member mutation occurs on the Unity main thread. That
+combination gives Terun a small user mental model without hiding transport
 ownership or AOT constraints.
 
 The strategic opportunity is broader but still conditional: preserve this

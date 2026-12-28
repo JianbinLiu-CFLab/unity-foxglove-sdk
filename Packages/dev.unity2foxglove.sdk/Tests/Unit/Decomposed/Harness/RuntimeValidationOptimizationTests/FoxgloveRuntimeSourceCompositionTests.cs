@@ -396,7 +396,7 @@ print('OK')
             public void Ros2ForUnitySubscriptionHubCompositionPreservesSplitMethods()
             {
                 var source = TestSources.Text(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/FoxRunRos2SubscriptionHub.cs");
+                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs");
 
                 var parseOptions = CSharpParseOptions.Default.WithPreprocessorSymbols(
                     "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
@@ -437,8 +437,8 @@ print('OK')
             public void Ros2ForUnitySubscriptionHubCompositionFallsBackToMonolithicFacade()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun",
-                    "FoxRunRos2SubscriptionHub.cs");
+                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun",
+                    "TerunRos2SubscriptionHub.cs");
                 try
                 {
                     var expected = File.ReadAllText(Path.Combine(
@@ -447,8 +447,8 @@ print('OK')
                         "dev.unity2foxglove.ros2forunity",
                         "Runtime",
                         "Native",
-                        "FoxRun",
-                        "FoxRunRos2SubscriptionHub.cs"));
+                        "Terun",
+                        "TerunRos2SubscriptionHub.cs"));
                     Assert.Equal(
                         expected,
                         Ros2ForUnitySubscriptionHubSourceComposer.Compose(root));
@@ -462,10 +462,10 @@ print('OK')
             public void Ros2ForUnitySubscriptionHubCompositionRejectsMissingFragment()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun",
-                    "FoxRunRos2SubscriptionHub.cs",
-                    "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Scanning.cs",
-                    "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Lifecycle.cs");
+                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun",
+                    "TerunRos2SubscriptionHub.cs",
+                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
+                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs");
                 try
                 {
                     Assert.Throws<InvalidDataException>(
@@ -480,25 +480,25 @@ print('OK')
             public void Ros2ForUnitySubscriptionHubCompositionRejectsUnexpectedFragment()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun",
-                    "FoxRunRos2SubscriptionHub.cs",
-                    "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Scanning.cs",
-                    "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Lifecycle.cs",
-                    "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Bindings.cs");
+                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun",
+                    "TerunRos2SubscriptionHub.cs",
+                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
+                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
+                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs");
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
                     "dev.unity2foxglove.ros2forunity",
                     "Runtime",
                     "Native",
-                    "FoxRun",
+                    "Terun",
                     "Decomposed",
-                    "FoxRunRos2SubscriptionHub");
+                    "TerunRos2SubscriptionHub");
                 try
                 {
                     File.WriteAllText(
-                        Path.Combine(fragmentDirectory, "FoxRunRos2SubscriptionHub.Legacy.cs"),
-                        "internal sealed partial class FoxRunRos2SubscriptionHub { }");
+                        Path.Combine(fragmentDirectory, "TerunRos2SubscriptionHub.Legacy.cs"),
+                        "internal sealed partial class TerunRos2SubscriptionHub { }");
                     Assert.Throws<InvalidDataException>(
                         () => Ros2ForUnitySubscriptionHubSourceComposer.Compose(root));
                 }
@@ -511,21 +511,21 @@ print('OK')
             public void Ros2ForUnitySubscriptionHubCompositionRejectsMalformedFragmentWrapper()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun",
-                    "FoxRunRos2SubscriptionHub.cs",
-                    "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Scanning.cs",
-                    "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Lifecycle.cs",
-                    "Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Bindings.cs");
+                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun",
+                    "TerunRos2SubscriptionHub.cs",
+                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
+                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Lifecycle.cs",
+                    "Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Bindings.cs");
                 var fragment = Path.Combine(
                     root,
                     "Packages",
                     "dev.unity2foxglove.ros2forunity",
                     "Runtime",
                     "Native",
-                    "FoxRun",
+                    "Terun",
                     "Decomposed",
-                    "FoxRunRos2SubscriptionHub",
-                    "FoxRunRos2SubscriptionHub.Bindings.cs");
+                    "TerunRos2SubscriptionHub",
+                    "TerunRos2SubscriptionHub.Bindings.cs");
                 try
                 {
                     File.WriteAllText(fragment, "internal sealed partial class NotTheSubscriptionHub { }");
@@ -541,25 +541,25 @@ print('OK')
             public void Ros2ForUnitySubscriptionBindingReaderRejectsUnexpectedFragment()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun",
-                    "FoxRunRos2SubscriptionBinding.cs");
+                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun",
+                    "TerunRos2SubscriptionBinding.cs");
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
                     "dev.unity2foxglove.ros2forunity",
                     "Runtime",
                     "Native",
-                    "FoxRun",
+                    "Terun",
                     "Decomposed",
-                    "FoxRunRos2SubscriptionBinding");
+                    "TerunRos2SubscriptionBinding");
                 try
                 {
                     Directory.CreateDirectory(fragmentDirectory);
                     File.WriteAllText(
                         Path.Combine(fragmentDirectory, "Unregistered.cs"),
-                        "internal sealed partial class FoxRunRos2SubscriptionBinding<T> { }");
+                        "internal sealed partial class TerunRos2SubscriptionBinding<T> { }");
                     Assert.Throws<InvalidDataException>(
-                        () => PhaseValidationSourceHelpers.ReadFoxRunRos2SubscriptionBindingSources(root));
+                        () => PhaseValidationSourceHelpers.ReadTerunRos2SubscriptionBindingSources(root));
                 }
                 finally
                 {
@@ -809,28 +809,28 @@ print('OK')
             public void Ros2CustomCdrEmitterCompositionRejectsNestedDuplicateFragmentName()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun",
+                    "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun",
                     "Ros2CustomCdrEmitter.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/DispatchEmission.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/CdrReaders.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/CdrWriters.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/ShapeProjection.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/NamingAndValidation.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/DataModels.cs");
+                    "Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs",
+                    "Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs",
+                    "Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs",
+                    "Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs",
+                    "Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs",
+                    "Decomposed/TerunBridgeSourceEmitter/DataModels.cs");
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
                     "dev.unity2foxglove.ros2bridge",
                     "Editor",
-                    "FoxRun",
+                    "Terun",
                     "Decomposed",
-                    "FoxRunBridgeSourceEmitter");
+                    "TerunBridgeSourceEmitter");
                 var nestedDirectory = Path.Combine(fragmentDirectory, "Nested");
                 var duplicate = Path.Combine(nestedDirectory, "DispatchEmission.cs");
                 try
                 {
                     Directory.CreateDirectory(nestedDirectory);
-                    File.WriteAllText(duplicate, "internal partial class FoxRunBridgeSourceEmitter { }");
+                    File.WriteAllText(duplicate, "internal partial class TerunBridgeSourceEmitter { }");
                     Assert.Throws<InvalidDataException>(
                         () => PhaseValidationSourceHelpers.ReadRos2CustomCdrEmitterSources(root));
                 }
@@ -843,14 +843,14 @@ print('OK')
             public void Ros2CustomCdrEmitterCompositionWithTrailingBlanksParses()
             {
                 var root = CreateSourceFixture(
-                    "Packages/dev.unity2foxglove.ros2bridge/Editor/FoxRun",
+                    "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun",
                     "Ros2CustomCdrEmitter.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/DispatchEmission.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/CdrReaders.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/CdrWriters.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/ShapeProjection.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/NamingAndValidation.cs",
-                    "Decomposed/FoxRunBridgeSourceEmitter/DataModels.cs");
+                    "Decomposed/TerunBridgeSourceEmitter/DispatchEmission.cs",
+                    "Decomposed/TerunBridgeSourceEmitter/CdrReaders.cs",
+                    "Decomposed/TerunBridgeSourceEmitter/CdrWriters.cs",
+                    "Decomposed/TerunBridgeSourceEmitter/ShapeProjection.cs",
+                    "Decomposed/TerunBridgeSourceEmitter/NamingAndValidation.cs",
+                    "Decomposed/TerunBridgeSourceEmitter/DataModels.cs");
                 var paths = new[]
                 {
                     Path.Combine(
@@ -858,16 +858,16 @@ print('OK')
                         "Packages",
                         "dev.unity2foxglove.ros2bridge",
                         "Editor",
-                        "FoxRun",
+                        "Terun",
                         "Ros2CustomCdrEmitter.cs"),
                     Path.Combine(
                         root,
                         "Packages",
                         "dev.unity2foxglove.ros2bridge",
                         "Editor",
-                        "FoxRun",
+                        "Terun",
                         "Decomposed",
-                        "FoxRunBridgeSourceEmitter",
+                        "TerunBridgeSourceEmitter",
                         "DispatchEmission.cs"),
                 };
                 try

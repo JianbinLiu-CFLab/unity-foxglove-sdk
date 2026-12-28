@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.Tests
             => path.Equals(
                 OptionalPackage
                 + "/Editor/SourceGenerators/analyzers/dotnet/cs/"
-                + "Unity2Foxglove.Ros2ForUnity.FoxRunSourceGenerator.dll",
+                + "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
                 StringComparison.Ordinal);
 
         private static bool IsAllowedRuntimePackageFile(string path)
@@ -143,7 +143,7 @@ namespace Unity.FoxgloveSDK.Tests
                 return true;
 
             return relative.Equals(
-                       OptionalRuntime + "/FoxRunRos2Qos.cs",
+                       OptionalRuntime + "/TerunRos2Qos.cs",
                        StringComparison.Ordinal)
                    && token.Equals(
                        "UnityEngine",

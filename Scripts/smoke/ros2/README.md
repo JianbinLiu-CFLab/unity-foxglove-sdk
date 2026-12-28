@@ -7,12 +7,12 @@ helper's summary JSON.
 
 ## Phase181 Windows-local Editor bring-up
 
-Phase181 proves a generated FoxRun custom DTO envelope, rather than a packaged
+Phase181 proves a generated Terun custom DTO envelope, rather than a packaged
 ROS2 message. Before using a wrapper:
 
 1. Generate or revise the static interface source only through the Foxglove
    Manager's **Data Transport > ROS 2 Native Runtime (R2FU) — Shared > Custom
-   FoxRun ROS 2 Interface** controls. A revision changes the lock; do not edit
+   Terun ROS 2 Interface** controls. A revision changes the lock; do not edit
    the generated `Ros2Package~` source by hand.
 2. Resolve exactly one matching runtime package and exactly one matching add-on
    for the selected distro. The preflight must report the locked source and
@@ -20,7 +20,7 @@ ROS2 message. Before using a wrapper:
 3. Choose the same runtime/RMW, ROS domain, discovery scope, and compatible
    subscription QoS for Unity and the peer. FastDDS and Zenoh are separate
    communication modes. Lyrical Zenoh needs an explicit topology.
-4. Import the **FoxRun Custom ROS2 Interface** sample or open the Phase181
+4. Import the **Terun Custom ROS2 Interface** sample or open the Phase181
    acceptance scene, then enter Play Mode after the helper reports that its
    correlated String publisher is waiting.
 

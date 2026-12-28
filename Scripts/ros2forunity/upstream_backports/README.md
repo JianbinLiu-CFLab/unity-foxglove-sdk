@@ -21,5 +21,5 @@ When a future official R2FU ZIP release already includes the upstream merge comm
 
 1. Remove the backport ID from `ACTIVE_BACKPORT_IDS` in `Scripts/ros2forunity/windows/upstream_source_backports.py` and delete its directory under `Scripts/ros2forunity/upstream_backports/`.
 2. Re-run the Humble, Jazzy, and Lyrical runtime package sync scripts against the new official ZIPs. The applier will no longer emit a `sourceBackports` entry for the retired fix.
-3. Re-sync the FoxRun custom typesupport add-ons so `baseRuntime.runtimeManifestSha256` matches the refreshed `runtime-manifest.json`.
+3. Re-sync the Terun custom typesupport add-ons so `baseRuntime.runtimeManifestSha256` matches the refreshed `runtime-manifest.json`.
 4. Keep the behavioral regression tests in `Unity2Foxglove/Assets/Tests/EditMode/R2fuExecutorRace/` so the upstream fix stays covered across future upgrades.

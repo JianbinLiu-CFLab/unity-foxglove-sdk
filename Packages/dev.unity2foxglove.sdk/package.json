@@ -23,7 +23,7 @@
     },
     {
       "displayName": "Full Demo Visualization",
-      "description": "Full demo scene mirroring the repository demo project, including Parameters, Services, FoxRun, MCAP, and playback workflows.",
+      "description": "Full demo scene mirroring the repository demo project, including Parameters, Services, Terun, MCAP, and playback workflows.",
       "path": "Samples~/FullDemoVisualization"
     },
     {

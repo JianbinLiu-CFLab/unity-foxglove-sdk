@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
             driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var updated, out var diagnostics);
             Assert.Empty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
             var generated = driver.GetRunResult().GeneratedTrees.Single(tree => tree.FilePath.EndsWith("ComponentMessagePackManifest.g.cs", StringComparison.Ordinal)).GetText().ToString();
-            Assert.Contains("__WriteFoxRunMessagePackObject_", generated, StringComparison.Ordinal);
+            Assert.Contains("__WriteTerunMessagePackObject_", generated, StringComparison.Ordinal);
             Assert.Contains("WriteArrayHeader", generated, StringComparison.Ordinal);
             using var image = new MemoryStream();
             var emit = updated.Emit(image);

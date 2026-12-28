@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class SchemaCatalogAndCdrGeneratorReviewContractsTests
     {
         /// <summary>
-        /// Verifies ROS2 message catalog generator templates, FoxRun schema guard policy-scoped blocking,
+        /// Verifies ROS2 message catalog generator templates, Terun schema guard policy-scoped blocking,
         /// ProtobufSchemaRegistry namespace/abstraction boundary, schema evidence settings save/validation,
         /// and runtime test project wiring.
         /// </summary>
@@ -48,12 +48,12 @@ print('OK')
 ";
             P48SchAssertPythonProbe(msgCatProbe, "generate_ros2_msg_schema_catalog.py AST contract");
 
-            var guard = P48SchParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaMcapMetadata.cs");
+            var guard = P48SchParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs");
             var evalMode = guard.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "Evaluate" && m.ParameterList.Parameters.Count == 3);
             Assert.Contains(evalMode.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "isBlocking"
-                     && v.Initializer?.Value.ToString() == "decision == FoxRunCompatibilityDecision.Block");
+                     && v.Initializer?.Value.ToString() == "decision == TerunCompatibilityDecision.Block");
 
             var protoReg = P48SchParseSingle("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
             Assert.Contains(protoReg.DescendantNodes().OfType<NamespaceDeclarationSyntax>(),

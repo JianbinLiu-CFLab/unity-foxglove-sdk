@@ -1,0 +1,138 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/Terun
+// Purpose: Locks Provider-local portable QoS preservation across U2R2.
+
+using System;
+using System.Reflection;
+using System.Text.Json;
+using Unity.FoxgloveSDK.Components;
+using Unity2Foxglove.Ros2Bridge;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+{
+    public sealed class TerunRos2BridgeQosMapperTests
+    {
+        [Fact]
+        public void U2R2CarriesEveryPortableAxisIndependently()
+        {
+            var qos = new TerunResolvedQos(
+                TerunQosProfile.SensorData,
+                TerunQosReliability.Reliable,
+                TerunQosDurability.TransientLocal,
+                TerunQosHistory.KeepLast,
+                37);
+
+            var wire = WriteHeader(qos).GetProperty("qos");
+
+            Assert.Equal("sensor_data", wire.GetProperty("profile").GetString());
+            Assert.Equal("reliable", wire.GetProperty("reliability").GetString());
+            Assert.Equal("transient_local", wire.GetProperty("durability").GetString());
+            Assert.Equal("keep_last", wire.GetProperty("history").GetString());
+            Assert.Equal(37, wire.GetProperty("depth").GetInt32());
+        }
+
+        [Fact]
+        public void U2R2PreservesSystemDefaultWithoutProfileDowngrade()
+        {
+            var header = WriteHeader(TerunResolvedQos.SystemDefault);
+            var wire = header.GetProperty("qos");
+
+            Assert.Equal("system_default", header.GetProperty("profileName").GetString());
+            Assert.Equal("system_default", wire.GetProperty("profile").GetString());
+            Assert.Equal("system_default", wire.GetProperty("reliability").GetString());
+            Assert.Equal("system_default", wire.GetProperty("durability").GetString());
+            Assert.Equal("system_default", wire.GetProperty("history").GetString());
+            Assert.Equal(0, wire.GetProperty("depth").GetInt32());
+        }
+
+        [Fact]
+        public void U2R2PreservesKeepAllWithoutSynthesizingDepth()
+        {
+            var qos = new TerunResolvedQos(
+                TerunQosProfile.Default,
+                TerunQosReliability.BestEffort,
+                TerunQosDurability.Volatile,
+                TerunQosHistory.KeepAll,
+                0);
+
+            var wire = WriteHeader(qos).GetProperty("qos");
+
+            Assert.Equal("keep_all", wire.GetProperty("history").GetString());
+            Assert.Equal(0, wire.GetProperty("depth").GetInt32());
+        }
+
+        [Fact]
+        public void U2R2RejectsDefaultResolvedQos()
+            => Assert.Throws<ArgumentException>(() => WriteHeader(default));
+
+        [Fact]
+        public void U2R2RejectsUnknownProfile()
+        {
+            var mapper = typeof(Ros2BridgeFrameWriter).GetMethod(
+                "ProfileWireValue",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            Assert.NotNull(mapper);
+
+            var invocation = Assert.Throws<TargetInvocationException>(
+                () => mapper.Invoke(
+                    null,
+                    new object[] { (TerunQosProfile)99 }));
+            Assert.IsType<ArgumentOutOfRangeException>(
+                invocation.InnerException);
+        }
+
+        [Fact]
+        public void BridgeOrdinaryLogicalSchemaAcceptsClrAndDescriptorNamesOnly()
+        {
+            var message = new Foxglove.Log();
+
+            Assert.True(
+                Ros2BridgeOrdinaryLogicalSchema.Matches(
+                    "Foxglove.Log",
+                    message));
+            Assert.True(
+                Ros2BridgeOrdinaryLogicalSchema.Matches(
+                    "foxglove.Log",
+                    message));
+            Assert.False(
+                Ros2BridgeOrdinaryLogicalSchema.Matches(
+                    "Foxglove.FrameTransform",
+                    message));
+            Assert.False(
+                Ros2BridgeOrdinaryLogicalSchema.Matches(
+                    "FOXGLOVE.LOG",
+                    message));
+        }
+
+        private static JsonElement WriteHeader(TerunResolvedQos qos)
+        {
+            var frame = new Ros2BridgeFrame(
+                "/phase186/qos",
+                "foxglove_msgs/msg/FrameTransform",
+                Ros2BridgeFrame.CdrEncoding,
+                1234UL,
+                7UL,
+                new byte[] { 0, 1, 0, 0 },
+                qos);
+            var bytes = Ros2BridgeFrameWriter.Write(frame);
+            var headerLength = ReadUInt32LittleEndian(bytes, 8);
+            using var document = JsonDocument.Parse(
+                new ReadOnlyMemory<byte>(
+                    bytes,
+                    16,
+                    checked((int)headerLength)));
+            return document.RootElement.Clone();
+        }
+
+        private static uint ReadUInt32LittleEndian(
+            byte[] bytes,
+            int offset)
+            => (uint)(bytes[offset]
+                      | (bytes[offset + 1] << 8)
+                      | (bytes[offset + 2] << 16)
+                      | (bytes[offset + 3] << 24));
+    }
+}

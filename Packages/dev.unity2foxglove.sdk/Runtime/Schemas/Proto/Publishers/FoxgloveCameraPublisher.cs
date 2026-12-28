@@ -221,11 +221,11 @@ namespace Unity.FoxgloveSDK.Components
             var publishNativeFrame = HasSensorCompressedImageDemand(profile);
             var publishRawFrame = HasSensorRawImageDemand();
             if (publishProvider && !profile.IsVideo)
-                publishProvider = FoxRunOrdinaryTransportFanout.HasDemand(
-                    _manager.ActiveFoxRunTransportSession, typeof(Foxglove.CompressedImage));
+                publishProvider = TerunOrdinaryTransportFanout.HasDemand(
+                    _manager.ActiveTerunTransportSession, typeof(Foxglove.CompressedImage));
             if (publishProvider && profile.IsVideo)
             {
-                FoxRunOrdinaryTransportFanout.HasDemand(_manager.ActiveFoxRunTransportSession, typeof(Foxglove.CompressedVideo));
+                TerunOrdinaryTransportFanout.HasDemand(_manager.ActiveTerunTransportSession, typeof(Foxglove.CompressedVideo));
                 publishProvider = false;
             }
             if (!publishWebSocket && !publishProvider && !publishNativeFrame && !publishRawFrame) return;
@@ -343,8 +343,8 @@ namespace Unity.FoxgloveSDK.Components
                 var publishWebSocket = ShouldPreparePublishPayload();
                 var publishVideo = profile.IsVideo && publishWebSocket;
                 var publishProvider = !profile.IsVideo && ShouldPrepareOrdinaryTransportPayload()
-                    && FoxRunOrdinaryTransportFanout.HasDemand(
-                        _manager.ActiveFoxRunTransportSession, typeof(Foxglove.CompressedImage));
+                    && TerunOrdinaryTransportFanout.HasDemand(
+                        _manager.ActiveTerunTransportSession, typeof(Foxglove.CompressedImage));
                 var publishNativeFrame = HasSensorCompressedImageDemand(profile);
                 var publishJpegFrame = publishWebSocket || publishProvider || publishNativeFrame;
                 if (publishVideo)

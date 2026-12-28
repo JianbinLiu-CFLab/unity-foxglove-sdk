@@ -129,7 +129,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 118-D1 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
+            // 118-D1 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.TerunWireHardeningAndRegistryContractsHold.
         }
 
         private static MemoryStream CreateIndexedFixture()

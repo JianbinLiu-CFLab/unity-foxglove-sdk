@@ -9,6 +9,7 @@ using System.Text;
 using System.Threading;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Schemas;
@@ -188,13 +189,13 @@ public partial class FoxgloveDemoSetup : MonoBehaviour
         }
     }
 
-    [FoxService(
+    [TerunService(
         "/cube/reset_pose",
         Type = "Unity2Foxglove.Demo.ResetPose",
         Description = "Reset the demo cube pose.",
         RequestSchemaName = "Unity2Foxglove.Demo.ResetPoseRequest",
         ResponseSchemaName = "Unity2Foxglove.Demo.ResetPoseResponse")]
-    // The FoxService source generator discovers this private method and
+    // The TerunService source generator discovers this private method and
     // registers /cube/reset_pose through FoxgloveServiceHub at runtime.
     private ResetPoseResponse ResetPose(ResetPoseRequest request)
     {

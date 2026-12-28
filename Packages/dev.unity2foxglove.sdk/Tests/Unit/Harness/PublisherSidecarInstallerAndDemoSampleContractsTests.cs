@@ -146,7 +146,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var triggerSmokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Samples~/FullDemoVisualization/Scripts/FoxRunTriggerTelemetrySmoke.cs");
+                CoreRoot + "/Samples~/FullDemoVisualization/Scripts/TerunTriggerTelemetrySmoke.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 triggerSmokeRoots,
                 "Log",
@@ -155,7 +155,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && inv.ArgumentList.Arguments.Any(a =>
                            a.Expression is InterpolatedStringExpressionSyntax interp
                            && interp.Contents.FirstOrDefault() is InterpolatedStringTextSyntax txt
-                           && txt.TextToken.ValueText.StartsWith("[FoxRunTriggerSmoke]", StringComparison.Ordinal)));
+                           && txt.TextToken.ValueText.StartsWith("[TerunTriggerSmoke]", StringComparison.Ordinal)));
 
             var p109CtxRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityContext.cs");

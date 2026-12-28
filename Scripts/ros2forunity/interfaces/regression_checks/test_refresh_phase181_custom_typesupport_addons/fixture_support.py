@@ -31,9 +31,9 @@ class _Fixture:
         tooling = self.root / "Scripts" / "ros2forunity" / "interfaces"
         tooling.mkdir(parents=True)
         for name in (
-            "build_foxrun_custom_typesupport_addon.py",
-            "sync_foxrun_custom_typesupport_addon.py",
-            "validate_foxrun_custom_typesupport_addon.py",
+            "build_terun_custom_typesupport_addon.py",
+            "sync_terun_custom_typesupport_addon.py",
+            "validate_terun_custom_typesupport_addon.py",
         ):
             (tooling / name).write_text("# test tooling\n", encoding="utf-8")
         self._write_project_selection()
@@ -86,9 +86,9 @@ class _Fixture:
     def _write_static_interface(self) -> None:
         """Write the minimum static interface lock needed by the refresher."""
 
-        support = self.root / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces" / "RuntimeSupport"
+        support = self.root / "Packages" / "dev.terun.ros2.interfaces" / "RuntimeSupport"
         support.mkdir(parents=True)
-        (support / "foxrun-ros2-interface-lock.json").write_text(
+        (support / "terun-ros2-interface-lock.json").write_text(
             json.dumps({"interfaceDigest": "b" * 64}),
             encoding="utf-8",
         )
@@ -106,7 +106,7 @@ class _Fixture:
         self._write_typesupport_manifest(
             self.root
             / "Packages"
-            / "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64"
+            / "dev.terun.ros2.interfaces.typesupport.humble.win64"
             / "RuntimeSupport",
             runtime_manifest_sha,
         )

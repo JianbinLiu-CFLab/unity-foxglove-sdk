@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void FullDemoContainsOneFoxRun115FProbeAndNoFakePhase147Probe()
+        public void FullDemoContainsOneTerun115FProbeAndNoFakePhase147Probe()
         {
             var liveScene = TestSources.Text("Unity2Foxglove/Assets/Scenes/SampleScene.unity");
             var packageScene = TestSources.Text(
@@ -58,13 +58,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Single(
                     Regex.Matches(
                         scene,
-                        "m_EditorClassIdentifier: Assembly-CSharp::FoxRun115FManualProbe",
+                        "m_EditorClassIdentifier: Assembly-CSharp::Terun115FManualProbe",
                         RegexOptions.CultureInvariant).Cast<Match>());
             }
         }
 
         [Fact]
-        public void FullDemoEnablesFoxRunSubscriptionsByDefault()
+        public void FullDemoEnablesTerunSubscriptionsByDefault()
         {
             var liveScene = TestSources.Text("Unity2Foxglove/Assets/Scenes/SampleScene.unity");
             var packageScene = TestSources.Text(

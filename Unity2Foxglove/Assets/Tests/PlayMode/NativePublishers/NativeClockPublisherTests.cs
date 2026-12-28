@@ -328,7 +328,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 yield return WaitForMessages(5);
             }
 
-            simulation.GetComponent<FoxRunRos2TransportProvider>().enabled = false;
+            simulation.GetComponent<TerunRos2TransportProvider>().enabled = false;
             yield return WaitUntilClockStops();
         }
 

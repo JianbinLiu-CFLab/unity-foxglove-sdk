@@ -119,7 +119,7 @@ namespace Unity.FoxgloveSDK.Components
 
         private bool HasPointCloudProviderDemand()
             => ShouldPrepareOrdinaryTransportPayload()
-                && FoxRunOrdinaryTransportFanout.HasDemand(_manager.ActiveFoxRunTransportSession,
+                && TerunOrdinaryTransportFanout.HasDemand(_manager.ActiveTerunTransportSession,
                     _outputMode == PointCloudOutputMode.Draco ? typeof(Foxglove.CompressedPointCloud)
                     : _outputMode == PointCloudOutputMode.PackedPointCloud ? typeof(PackedPointCloudFrame)
                     : typeof(Foxglove.PointCloud));

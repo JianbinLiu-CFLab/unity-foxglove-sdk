@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: ManualAcceptance/Phase179
-// Purpose: Batch-mode lifecycle probe for the native FoxRun ROS2 subscription scene.
+// Purpose: Batch-mode lifecycle probe for the native Terun ROS2 subscription scene.
 
 #if UNITY_EDITOR
 using System;
@@ -24,8 +24,8 @@ public static class Phase179BatchModeNativeLifecycleProbe
     private const string ExecuteMethodName =
         "Phase179BatchModeNativeLifecycleProbe.Run";
     private const string AcceptanceScenePath =
-        "Assets/Scenes/Phase179FoxRunRos2NativeSubscribeAcceptance.unity";
-    private const string StringTopic = "/foxrun/phase179/string";
+        "Assets/Scenes/Phase179TerunRos2NativeSubscribeAcceptance.unity";
+    private const string StringTopic = "/terun/phase179/string";
     private const double RegistrationTimeoutSeconds = 90.0;
     private const double PrePlayTimeoutSeconds = 120.0;
     private const double ReadyDwellSeconds = 10.0;
@@ -159,15 +159,15 @@ public static class Phase179BatchModeNativeLifecycleProbe
     private static bool HasReadyStringSubscription()
     {
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
-        var snapshots = FoxRunRos2SubscriptionRuntimeDiagnostics.GetSnapshots();
+        var snapshots = TerunRos2SubscriptionRuntimeDiagnostics.GetSnapshots();
         for (var index = 0; index < snapshots.Length; index++)
         {
             var snapshot = snapshots[index];
             if (!string.Equals(snapshot.Topic, StringTopic, StringComparison.Ordinal))
                 continue;
 
-            if (snapshot.State == FoxRunRos2SubscriptionBindingState.Ready
-                || snapshot.State == FoxRunRos2SubscriptionBindingState.Receiving)
+            if (snapshot.State == TerunRos2SubscriptionBindingState.Ready
+                || snapshot.State == TerunRos2SubscriptionBindingState.Receiving)
                 return true;
         }
 #endif
@@ -177,7 +177,7 @@ public static class Phase179BatchModeNativeLifecycleProbe
     private static string DescribeDiagnostics()
     {
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
-        var snapshots = FoxRunRos2SubscriptionRuntimeDiagnostics.GetSnapshots();
+        var snapshots = TerunRos2SubscriptionRuntimeDiagnostics.GetSnapshots();
         if (snapshots.Length == 0)
             return "none";
 

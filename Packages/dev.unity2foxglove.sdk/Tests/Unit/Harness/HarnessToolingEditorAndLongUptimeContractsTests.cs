@@ -121,7 +121,7 @@ print('OK')
                        && inv.ArgumentList.Arguments[0].Expression.ToString() == "relativePath");
 
             var svcEmitter = P49HrnParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceSourceEmitter/FoxServiceSourceEmitter.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceSourceEmitter/TerunServiceSourceEmitter.cs");
             Assert.Contains(svcEmitter.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression)
                      && l.Token.ValueText.IndexOf(
@@ -164,7 +164,7 @@ print('OK')
                 && c.SpanStart > imuScan.SpanStart
                 && c.SpanStart < imuRefresh.SpanStart));
 
-            Assert.True(File.Exists(P49HrnResolveFile("Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs")));
+            Assert.True(File.Exists(P49HrnResolveFile("Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs")));
 
             var pcBridge = P49HrnParseSingle(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",

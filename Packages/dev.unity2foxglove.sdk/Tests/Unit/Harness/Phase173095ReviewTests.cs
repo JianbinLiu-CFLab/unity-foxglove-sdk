@@ -41,20 +41,20 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public void FoxServiceSchemaRejectsEmptyJsonTypes()
+        public void TerunServiceSchemaRejectsEmptyJsonTypes()
         {
             foreach (var jsonType in new[] { string.Empty, " " })
             {
-                var error = Assert.Throws<ArgumentException>("jsonType", () => FoxServiceSchemaModel.Scalar(jsonType));
-                Assert.StartsWith("FoxServiceSchemaModel.JsonType must be non-empty.", error.Message);
+                var error = Assert.Throws<ArgumentException>("jsonType", () => TerunServiceSchemaModel.Scalar(jsonType));
+                Assert.StartsWith("TerunServiceSchemaModel.JsonType must be non-empty.", error.Message);
             }
-            Assert.Equal("string", FoxServiceSchemaModel.Scalar("string").JsonType);
+            Assert.Equal("string", TerunServiceSchemaModel.Scalar("string").JsonType);
 
-            var invalid = (FoxServiceSchemaModel)Activator.CreateInstance(
-                typeof(FoxServiceSchemaModel), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance,
+            var invalid = (TerunServiceSchemaModel)Activator.CreateInstance(
+                typeof(TerunServiceSchemaModel), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance,
                 null, new object[] { string.Empty, null, null, null }, null);
-            var emission = Assert.Throws<ArgumentException>("schema", () => FoxServiceSchemaEmitter.Emit(invalid));
-            Assert.StartsWith("FoxServiceSchemaModel.JsonType must be non-empty.", emission.Message);
+            var emission = Assert.Throws<ArgumentException>("schema", () => TerunServiceSchemaEmitter.Emit(invalid));
+            Assert.StartsWith("TerunServiceSchemaModel.JsonType must be non-empty.", emission.Message);
         }
     }
 }

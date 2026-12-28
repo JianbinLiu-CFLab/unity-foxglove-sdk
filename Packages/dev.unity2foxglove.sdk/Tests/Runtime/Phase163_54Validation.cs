@@ -65,12 +65,12 @@ namespace Unity.FoxgloveSDK.Tests
                     "163-54B-1: source reads are repository-root anchored in " + Path.GetFileName(relativePath));
             }
 
-            // 163-54B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 163-54B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyFloatingPointAndYamlTolerance()
         {
-            // 163-54C-2 and 163-54C-3 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 163-54C-2 and 163-54C-3 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyImuPropertyExtractionIsBounded()

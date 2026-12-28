@@ -48,7 +48,7 @@ CI_ONLY_CHOICES = (
     "performance-regression",
     "phase188-replay-regression",
     "analyzer",
-    "foxrun-publish-panel",
+    "terun-publish-panel",
     "phase179-ros2-regression",
     "phase181-ros2-regression",
     "phase184-acceptance-tooling",
@@ -123,16 +123,16 @@ R2FU_PACKAGE_VALIDATORS = tuple(
         ("ros2forunity-adapter", "validate_ros2forunity_package"),
     )
 )
-FOXRUN_PUBLISH_PANEL_DIR = "Tools/foxglove-extensions/foxrun-publish-panel"
+TERUN_PUBLISH_PANEL_DIR = "Tools/foxglove-extensions/terun-publish-panel"
 NPM_EXECUTABLE = "npm.cmd" if sys.platform == "win32" else "npm"
 PHASE179_ROS2_INBOUND_ACCEPTANCE_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_foxrun_ros2_inbound_acceptance"
+    "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_inbound_acceptance"
 )
 PHASE179_ROS2_PLAYER_HOST_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_foxrun_ros2_player_host"
+    "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_player_host"
 )
 PHASE179_ROS2_MATRIX_PROFILES_REGRESSION = (
-    "Scripts.smoke.ros2.regression_checks.test_phase179_foxrun_ros2_matrix_profiles"
+    "Scripts.smoke.ros2.regression_checks.test_phase179_terun_ros2_matrix_profiles"
 )
 PHASE179_ZENOH_TOPOLOGY_REGRESSION = (
     "Scripts.smoke.ros2.regression_checks.test_phase179_zenoh_topology"
@@ -150,43 +150,43 @@ PHASE181_ROS2_LINUX_PEER_REGRESSION = (
     "Scripts.smoke.ros2.regression_checks.test_phase181_custom_ros2_linux_peer"
 )
 PHASE184_PROFILE_ACCEPTANCE_PROTOCOL_REGRESSION = (
-    "Scripts.smoke.foxrun.regression_checks.test_phase184_profile_acceptance_protocol"
+    "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance_protocol"
 )
 PHASE184_PROFILE_ACCEPTANCE_ORCHESTRATOR_REGRESSION = (
-    "Scripts.smoke.foxrun.regression_checks.test_phase184_profile_acceptance"
+    "Scripts.smoke.terun.regression_checks.test_phase184_profile_acceptance"
 )
 PHASE184_FOXGLOVE_DESKTOP_LIVE_PROTOCOL_REGRESSION = (
-    "Scripts.smoke.foxrun.regression_checks.test_phase184_foxglove_desktop_live_protocol"
+    "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_protocol"
 )
 PHASE184_FOXGLOVE_CLI_INSTALL_REGRESSION = (
-    "Scripts.smoke.foxrun.regression_checks.test_phase184_foxglove_cli_install"
+    "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_cli_install"
 )
 PHASE184_WINDOWS_JOB_OWNER_REGRESSION = (
-    "Scripts.smoke.foxrun.regression_checks.test_phase184_windows_job_owner"
+    "Scripts.smoke.terun.regression_checks.test_phase184_windows_job_owner"
 )
 PHASE184_FOXGLOVE_DESKTOP_LIVE_ACCEPTANCE_REGRESSION = (
-    "Scripts.smoke.foxrun.regression_checks.test_phase184_foxglove_desktop_live_acceptance"
+    "Scripts.smoke.terun.regression_checks.test_phase184_foxglove_desktop_live_acceptance"
 )
 PHASE186_BRIDGE_TOOLING_REGRESSIONS = (
-    "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_acceptance_protocol",
-    "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_acceptance",
-    "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_live",
-    "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_certification",
-    "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_build",
-    "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_capability_probe",
-    "Scripts.smoke.foxrun.regression_checks.test_phase186_provenance",
+    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance_protocol",
+    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_acceptance",
+    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_live",
+    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_certification",
+    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_build",
+    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_capability_probe",
+    "Scripts.smoke.terun.regression_checks.test_phase186_provenance",
 )
 PHASE186_PACKAGE_MATRIX_VALIDATOR = "Scripts/package/validate_phase186_package_matrix.py"
-PHASE186_PROVENANCE_MODULE = "Scripts.smoke.foxrun.phase186_provenance"
-PHASE186_CERTIFICATION_MODULE = "Scripts.smoke.foxrun.phase186_bridge_certification"
+PHASE186_PROVENANCE_MODULE = "Scripts.smoke.terun.phase186_provenance"
+PHASE186_CERTIFICATION_MODULE = "Scripts.smoke.terun.phase186_bridge_certification"
 PHASE181_INTERFACE_TOOLING_REGRESSIONS = (
     "Scripts.ros2forunity.interfaces.regression_checks.test_interface_digest",
-    "Scripts.ros2forunity.interfaces.regression_checks.test_characterize_foxrun_custom_interface",
-    "Scripts.ros2forunity.interfaces.regression_checks.test_build_foxrun_custom_typesupport_addon",
+    "Scripts.ros2forunity.interfaces.regression_checks.test_characterize_terun_custom_interface",
+    "Scripts.ros2forunity.interfaces.regression_checks.test_build_terun_custom_typesupport_addon",
     "Scripts.ros2forunity.interfaces.regression_checks.test_refresh_phase181_custom_typesupport_addons",
-    "Scripts.ros2forunity.interfaces.regression_checks.test_sync_foxrun_custom_typesupport_addon",
-    "Scripts.ros2forunity.interfaces.regression_checks.test_validate_foxrun_custom_typesupport_addon",
-    "Scripts.ros2forunity.interfaces.regression_checks.test_verify_foxrun_custom_typesupport_toolchain",
+    "Scripts.ros2forunity.interfaces.regression_checks.test_sync_terun_custom_typesupport_addon",
+    "Scripts.ros2forunity.interfaces.regression_checks.test_validate_terun_custom_typesupport_addon",
+    "Scripts.ros2forunity.interfaces.regression_checks.test_verify_terun_custom_typesupport_toolchain",
     "Scripts.ros2forunity.interfaces.regression_checks.test_h07_health_deadline_contract",
     "Scripts.ros2forunity.interfaces.regression_checks.test_h02_subst_cleanup_contract",
 )
@@ -220,8 +220,8 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.smoke.test_core_smoke_scripts",
     "Scripts.smoke.ros2.regression_checks.test_phase162_lyrical_zenoh_player_smoke",
     "Scripts.smoke.ros2.regression_checks.test_ros2_windows_env",
-    "Scripts.smoke.foxrun.regression_checks.test_phase185_foxrun_messagepack_probe",
-    "Scripts.smoke.foxrun.regression_checks.test_phase186_bridge_manual",
+    "Scripts.smoke.terun.regression_checks.test_phase185_terun_messagepack_probe",
+    "Scripts.smoke.terun.regression_checks.test_phase186_bridge_manual",
     "Scripts.validation.conformance.regression_checks.test_phase190_validators",
     "Scripts.validation.conformance.regression_checks.test_phase190_script_documentation",
     "Scripts.validation.conformance.regression_checks.test_run_conformance",
@@ -230,7 +230,7 @@ PACKAGE_LANE_REGRESSION_MODULES = (
     "Scripts.performance.regression_checks.test_phase188_replay",
     "Scripts.smoke.replay.regression_checks.test_phase188_deterministic_replay_acceptance",
 )
-PHASE181_TYPESUPPORT_VALIDATOR = "Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py"
+PHASE181_TYPESUPPORT_VALIDATOR = "Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py"
 PHASE188_REPLAY_TOOLING_REGRESSION = (
     "Scripts.smoke.replay.regression_checks.test_phase188_deterministic_replay_acceptance"
 )
@@ -410,9 +410,9 @@ def dotnet_msbuild_props(suite: str) -> list[str]:
     ]
 
 
-def foxrun_publish_panel_npm(*args: str) -> list[str]:
-    """Build an argument-array command for the checked-in FoxRun panel package."""
-    return [NPM_EXECUTABLE, "--prefix", FOXRUN_PUBLISH_PANEL_DIR, *args]
+def terun_publish_panel_npm(*args: str) -> list[str]:
+    """Build an argument-array command for the checked-in Terun panel package."""
+    return [NPM_EXECUTABLE, "--prefix", TERUN_PUBLISH_PANEL_DIR, *args]
 
 
 def validator_msbuild_args(msbuild_props: list[str]) -> list[str]:
@@ -479,4 +479,4 @@ def cyan(msg: str) -> str:
     """Wrap a message with cyan ANSI colour codes."""
     return f"\033[36m{msg}\033[0m"
 
-__all__ = ['ANALYZER_OUTPUT_DIR', 'ANALYZER_PROPS', 'ANALYZER_RUNTIME_TEST_PROPS', 'CI_ONLY_CHOICES', 'CI_ROOT', 'CapturedCommandResult', 'CiJob', 'CiJobResult', 'DEFAULT_COMMAND_TIMEOUT_SECONDS', 'DEFAULT_JOB_TIMEOUT_SECONDS', 'JOB_TIMEOUT_COMMAND_BUDGET', 'DEFAULT_PARALLEL_JOBS', 'DOTNET_CI_EXCLUSIVE_GROUP', 'FAIL', 'FIRST_COMPLETED', 'FOXRUN_PUBLISH_PANEL_DIR', 'Future', 'IGNORE_FAILED_SOURCES_OPTION', 'ISOLATED_DOTNET_ROOT', 'MAX_CAPTURED_OUTPUT_CHARS', 'MCAP_REPORT_PATH', 'NPM_EXECUTABLE', 'OwnedCommandResult', 'PACKAGE_LANE_REGRESSION_MODULES', 'PASS', 'PERFORMANCE_REGRESSION_TESTS_PROJ', 'PHASE179_ROS2_INBOUND_ACCEPTANCE_REGRESSION', 'PHASE179_ROS2_MATRIX_PROFILES_REGRESSION', 'PHASE179_ROS2_PLAYER_HOST_REGRESSION', 'PHASE179_ZENOH_TOPOLOGY_REGRESSION', 'PHASE181_INTERFACE_TOOLING_REGRESSIONS', 'PHASE181_ROS2_LINUX_PEER_REGRESSION', 'PHASE181_ROS2_MATRIX_PROFILES_REGRESSION', 'PHASE181_ROS2_PEER_PROTOCOL_REGRESSION', 'PHASE181_ROS2_PEER_REGRESSION', 'PHASE181_TYPESUPPORT_VALIDATOR', 'PHASE184_FOXGLOVE_CLI_INSTALL_REGRESSION', 'PHASE184_FOXGLOVE_DESKTOP_LIVE_ACCEPTANCE_REGRESSION', 'PHASE184_FOXGLOVE_DESKTOP_LIVE_PROTOCOL_REGRESSION', 'PHASE184_PROFILE_ACCEPTANCE_ORCHESTRATOR_REGRESSION', 'PHASE184_PROFILE_ACCEPTANCE_PROTOCOL_REGRESSION', 'PHASE184_WINDOWS_JOB_OWNER_REGRESSION', 'PHASE186_BRIDGE_TOOLING_REGRESSIONS', 'PHASE186_CERTIFICATION_MODULE', 'PHASE186_PACKAGE_MATRIX_VALIDATOR', 'PHASE186_PROVENANCE_MODULE', 'PHASE188_REPLAY_TOOLING_REGRESSION', 'Path', 'R2FU_PACKAGE_VALIDATORS', 'RELEASE_TOOLING_REGRESSION', 'REPO_ROOT', 'ROS2_BRIDGE_TEST_PROPS', 'ROS2_BRIDGE_UNIT_TESTS_PROJ', 'RUNTIME_TESTS_PROJ', 'RUNTIME_TEST_PROPS', 'RUN_ID', 'RUN_ID_RE', 'SAMPLE_SYNC_TOOLING_REGRESSION', 'SCHEMA_GENERATED_OUTPUT_VALIDATOR', 'SKIP', 'SOURCE_GENERATOR_PROJ', 'SOURCE_GENERATOR_VALIDATOR', 'ThreadPoolExecutor', 'UNIT_ADAPTER_TEST_PROPS', 'UNIT_ADAPTER_TEST_RESULTS_DIR', 'UNIT_MANAGER_BOUNDARY_TEST_PROPS', 'UNIT_MANAGER_BOUNDARY_TEST_RESULTS_DIR', 'UNIT_NATIVE_TEST_PROPS', 'UNIT_NATIVE_TEST_RESULTS_DIR', 'UNIT_TESTS_PROJ', 'UNIT_TEST_PROPS', 'UNIT_TEST_RESULTS_DIR', '_msbuild_dir', 'annotations', 'argparse', 'as_completed', 'await_tree_quiescence', 'command_timeout_seconds', 'current_git_head', 'cyan', 'dataclass', 'default_parallel_jobs', 'dotnet_msbuild_props', 'ensure_clean_source', 'foxrun_publish_panel_npm', 'green', 'hashlib', 'job_timeout_seconds', 'native_xunit_environment', 'os', 'phase186_certification_run_id', 're', 'red', 'sanitize_run_id', 'start_owned_process', 'subprocess', 'sys', 'time', 'unique_run_id', 'uuid', 'validate_control_plane', 'validator_msbuild_args', 'wait']
+__all__ = ['ANALYZER_OUTPUT_DIR', 'ANALYZER_PROPS', 'ANALYZER_RUNTIME_TEST_PROPS', 'CI_ONLY_CHOICES', 'CI_ROOT', 'CapturedCommandResult', 'CiJob', 'CiJobResult', 'DEFAULT_COMMAND_TIMEOUT_SECONDS', 'DEFAULT_JOB_TIMEOUT_SECONDS', 'JOB_TIMEOUT_COMMAND_BUDGET', 'DEFAULT_PARALLEL_JOBS', 'DOTNET_CI_EXCLUSIVE_GROUP', 'FAIL', 'FIRST_COMPLETED', 'TERUN_PUBLISH_PANEL_DIR', 'Future', 'IGNORE_FAILED_SOURCES_OPTION', 'ISOLATED_DOTNET_ROOT', 'MAX_CAPTURED_OUTPUT_CHARS', 'MCAP_REPORT_PATH', 'NPM_EXECUTABLE', 'OwnedCommandResult', 'PACKAGE_LANE_REGRESSION_MODULES', 'PASS', 'PERFORMANCE_REGRESSION_TESTS_PROJ', 'PHASE179_ROS2_INBOUND_ACCEPTANCE_REGRESSION', 'PHASE179_ROS2_MATRIX_PROFILES_REGRESSION', 'PHASE179_ROS2_PLAYER_HOST_REGRESSION', 'PHASE179_ZENOH_TOPOLOGY_REGRESSION', 'PHASE181_INTERFACE_TOOLING_REGRESSIONS', 'PHASE181_ROS2_LINUX_PEER_REGRESSION', 'PHASE181_ROS2_MATRIX_PROFILES_REGRESSION', 'PHASE181_ROS2_PEER_PROTOCOL_REGRESSION', 'PHASE181_ROS2_PEER_REGRESSION', 'PHASE181_TYPESUPPORT_VALIDATOR', 'PHASE184_FOXGLOVE_CLI_INSTALL_REGRESSION', 'PHASE184_FOXGLOVE_DESKTOP_LIVE_ACCEPTANCE_REGRESSION', 'PHASE184_FOXGLOVE_DESKTOP_LIVE_PROTOCOL_REGRESSION', 'PHASE184_PROFILE_ACCEPTANCE_ORCHESTRATOR_REGRESSION', 'PHASE184_PROFILE_ACCEPTANCE_PROTOCOL_REGRESSION', 'PHASE184_WINDOWS_JOB_OWNER_REGRESSION', 'PHASE186_BRIDGE_TOOLING_REGRESSIONS', 'PHASE186_CERTIFICATION_MODULE', 'PHASE186_PACKAGE_MATRIX_VALIDATOR', 'PHASE186_PROVENANCE_MODULE', 'PHASE188_REPLAY_TOOLING_REGRESSION', 'Path', 'R2FU_PACKAGE_VALIDATORS', 'RELEASE_TOOLING_REGRESSION', 'REPO_ROOT', 'ROS2_BRIDGE_TEST_PROPS', 'ROS2_BRIDGE_UNIT_TESTS_PROJ', 'RUNTIME_TESTS_PROJ', 'RUNTIME_TEST_PROPS', 'RUN_ID', 'RUN_ID_RE', 'SAMPLE_SYNC_TOOLING_REGRESSION', 'SCHEMA_GENERATED_OUTPUT_VALIDATOR', 'SKIP', 'SOURCE_GENERATOR_PROJ', 'SOURCE_GENERATOR_VALIDATOR', 'ThreadPoolExecutor', 'UNIT_ADAPTER_TEST_PROPS', 'UNIT_ADAPTER_TEST_RESULTS_DIR', 'UNIT_MANAGER_BOUNDARY_TEST_PROPS', 'UNIT_MANAGER_BOUNDARY_TEST_RESULTS_DIR', 'UNIT_NATIVE_TEST_PROPS', 'UNIT_NATIVE_TEST_RESULTS_DIR', 'UNIT_TESTS_PROJ', 'UNIT_TEST_PROPS', 'UNIT_TEST_RESULTS_DIR', '_msbuild_dir', 'annotations', 'argparse', 'as_completed', 'await_tree_quiescence', 'command_timeout_seconds', 'current_git_head', 'cyan', 'dataclass', 'default_parallel_jobs', 'dotnet_msbuild_props', 'ensure_clean_source', 'terun_publish_panel_npm', 'green', 'hashlib', 'job_timeout_seconds', 'native_xunit_environment', 'os', 'phase186_certification_run_id', 're', 'red', 'sanitize_run_id', 'start_owned_process', 'subprocess', 'sys', 'time', 'unique_run_id', 'uuid', 'validate_control_plane', 'validator_msbuild_args', 'wait']

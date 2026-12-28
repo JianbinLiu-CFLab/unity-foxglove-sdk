@@ -185,7 +185,7 @@ The adapter classifies each input, resolves a scene target and decides which sou
 
 The replay adapter uses the channel classification produced when the MCAP is loaded. If that classification is unavailable or ambiguous, it can inspect a JSON object's shape or use schema, encoding and topic information. It caches resolved pose classifications. A JSON object payload is checked against a 4 MiB limit before UTF-8 decoding and parsing. For recognized binary pose channels the adapter invokes the Protobuf parser for the corresponding message type.
 
-`ReplayPropertyCache` caches reflected accessors used to read fields from decoded Protobuf objects. The SDK's separate FoxRun live-data path uses generated bindings.
+`ReplayPropertyCache` caches reflected accessors used to read fields from decoded Protobuf objects. The SDK's separate Terun live-data path uses generated bindings.
 
 ### 7.2 Target and Warning Caches
 
@@ -224,7 +224,7 @@ In explicit replay mode, the SDK applies the external cursor's selected values t
 
 `Disable Live Publishers` suppresses the SDK's live publishers while replay is active. The option defaults to off. An application with its own publishers or scene listeners must account for their effects separately. With strict schema identity checking, an incompatible recording can be rejected before scene application.
 
-The `Warn` schema identity mode reports ordinary recording mismatches and continues replay. A conflicting generated FoxRun schema authority blocks guarded replay because the runtime has no authoritative schema identity. `Off` skips schema identity evaluation.
+The `Warn` schema identity mode reports ordinary recording mismatches and continues replay. A conflicting generated Terun schema authority blocks guarded replay because the runtime has no authoritative schema identity. `Off` skips schema identity evaluation.
 
 ## 10. Observed Results and Their Scope
 

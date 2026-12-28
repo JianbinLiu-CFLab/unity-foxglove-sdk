@@ -237,7 +237,7 @@ namespace Unity.FoxgloveSDK.Editor
                 case SchemaIdentityMode.Warn:
                     return "Reports schema mismatches and continues best-effort replay.";
                 case SchemaIdentityMode.Strict:
-                    return "Blocks replay startup when the recorded FoxRun schema hash does not match the current project.";
+                    return "Blocks replay startup when the recorded Terun schema hash does not match the current project.";
                 default:
                     return "Skips schema identity checks.";
             }
@@ -283,9 +283,9 @@ namespace Unity.FoxgloveSDK.Editor
                 var aggregateHash = Path.Combine(
                     Unity2FoxgloveSchemaEvidencePaths.ResolveUnity2FoxgloveOutputDirectory(),
                     "unity2foxglove.schema-manifest.hash");
-                var foxRunHash = Path.Combine(
-                    Unity2FoxgloveSchemaEvidencePaths.ResolveFoxRunOutputDirectory(),
-                    "foxrun.manifest.hash");
+                var terunHash = Path.Combine(
+                    Unity2FoxgloveSchemaEvidencePaths.ResolveTerunOutputDirectory(),
+                    "terun.manifest.hash");
 
                 if (File.Exists(aggregateHash))
                 {
@@ -293,9 +293,9 @@ namespace Unity.FoxgloveSDK.Editor
                     return;
                 }
 
-                if (File.Exists(foxRunHash))
+                if (File.Exists(terunHash))
                 {
-                    EditorGUIUtility.systemCopyBuffer = File.ReadAllText(foxRunHash).Trim();
+                    EditorGUIUtility.systemCopyBuffer = File.ReadAllText(terunHash).Trim();
                     return;
                 }
 

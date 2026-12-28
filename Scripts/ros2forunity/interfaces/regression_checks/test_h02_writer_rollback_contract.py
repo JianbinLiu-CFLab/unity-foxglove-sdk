@@ -3,7 +3,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[4]
-WRITER = ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/FoxRunRos2InterfacePackageWriter.cs"
+WRITER = ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/Terun/TerunRos2InterfacePackageWriter.cs"
 
 
 class H02WriterRollbackContractTests(unittest.TestCase):

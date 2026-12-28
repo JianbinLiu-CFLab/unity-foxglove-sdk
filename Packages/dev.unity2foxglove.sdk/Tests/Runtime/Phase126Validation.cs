@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyArchitectureDocumentation()
         {
-            // 126F-1 migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
+            // 126F-1 migrated to RuntimeBridgeTerunServicesAndDocsContractsTests.
         }
 
         private static bool RepoFileExists(string relativePath)

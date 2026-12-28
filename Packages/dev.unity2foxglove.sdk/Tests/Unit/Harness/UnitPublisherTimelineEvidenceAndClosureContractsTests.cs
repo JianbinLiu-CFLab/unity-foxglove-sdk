@@ -297,7 +297,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoInvocation(switchMethods, "ReconcileCompileSymbolForEditor");
 
             var customInspectorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/FoxRunRos2CustomTypesupportInspector.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Editor/TerunRos2CustomTypesupportInspector.cs");
             foreach (var root in customInspectorRoots)
             {
                 Assert.False(
@@ -306,11 +306,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && binary.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                             .Any(ma => string.Equals(ma.Expression.ToString(), "exception", StringComparison.Ordinal)
                                 && string.Equals(ma.Name.Identifier.ValueText, "Message", StringComparison.Ordinal))),
-                    "FoxRunRos2CustomTypesupportInspector must not concatenate exception.Message into UI text.");
+                    "TerunRos2CustomTypesupportInspector must not concatenate exception.Message into UI text.");
             }
 
             var buildPreprocessRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
             foreach (var root in buildPreprocessRoots)
             {
                 Assert.False(
@@ -320,7 +320,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             .Any(id => string.Equals(id.Identifier.ValueText, "GeneratedLinkMarker", StringComparison.Ordinal))
                         && binary.DescendantNodes().OfType<IdentifierNameSyntax>()
                             .Any(id => string.Equals(id.Identifier.ValueText, "linkXml", StringComparison.Ordinal))),
-                    "FoxrunBuildPreprocess must not prepend GeneratedLinkMarker via string concatenation.");
+                    "TerunBuildPreprocess must not prepend GeneratedLinkMarker via string concatenation.");
             }
 
             foreach (var demoPath in new[]

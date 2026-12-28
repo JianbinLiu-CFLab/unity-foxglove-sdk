@@ -49,10 +49,10 @@ class PackageContentPolicyTests:
         """Commented manual smoke services remain inert and allowed."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            demo = root / "FoxRun"
+            demo = root / "Terun"
             demo.mkdir()
-            source = demo / "FoxService141DManualSmoke.cs"
-            source.write_text('//[FoxService("/phase141d/manual_dto")]\n', encoding="utf-8")
+            source = demo / "TerunService141DManualSmoke.cs"
+            source.write_text('//[TerunService("/phase141d/manual_dto")]\n', encoding="utf-8")
 
             results = []
             self.validator.check_manual_phase_service_guards(results, list(demo.rglob("*.cs")))
@@ -63,16 +63,16 @@ class PackageContentPolicyTests:
         """Phase-only manual services should not be accidentally committed active."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            demo = root / "FoxRun"
+            demo = root / "Terun"
             demo.mkdir()
-            source = demo / "FoxService141DManualSmoke.cs"
-            source.write_text('[FoxService("/phase141d/manual_dto")]\n', encoding="utf-8")
+            source = demo / "TerunService141DManualSmoke.cs"
+            source.write_text('[TerunService("/phase141d/manual_dto")]\n', encoding="utf-8")
 
             results = []
             self.validator.check_manual_phase_service_guards(results, list(demo.rglob("*.cs")))
 
         self.assertFalse(results[-1].ok)
-        self.assertIn("FoxService141DManualSmoke.cs:1", results[-1].detail)
+        self.assertIn("TerunService141DManualSmoke.cs:1", results[-1].detail)
 
     def test_validation_naming_allows_legacy_phase_files(self) -> None:
         """Existing Phase-prefixed validation files remain grandfathered."""

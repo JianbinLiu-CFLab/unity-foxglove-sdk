@@ -12,6 +12,7 @@ using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
 using Foxglove;
 using Unity.FoxgloveSDK.Core;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Protocol;
@@ -63,7 +64,7 @@ namespace Unity.FoxgloveSDK.Performance
                 : 0;
         }
 
-        internal static PerformanceScenarioResult RunFoxRunStreamIngest(
+        internal static PerformanceScenarioResult RunTerunStreamIngest(
             int warmup,
             int messages,
             PerformanceThresholdConfig thresholds)
@@ -71,12 +72,12 @@ namespace Unity.FoxgloveSDK.Performance
             RunStreamVariant(1000, 10, 1024, 128);
             var defaultRun = RunStreamVariant(1000, messages <= 2000 ? 50 : 100, 1024, 128);
             var unboundedRun = RunStreamVariant(1_000_000_000, messages <= 2000 ? 15 : 30, 4096, 256);
-            var defaultComponent = StreamComponentResult("FoxRunStreamIngest.Default", defaultRun);
-            var unboundedComponent = StreamComponentResult("FoxRunStreamIngest.Unbounded", unboundedRun);
+            var defaultComponent = StreamComponentResult("TerunStreamIngest.Default", defaultRun);
+            var unboundedComponent = StreamComponentResult("TerunStreamIngest.Unbounded", unboundedRun);
             PerformanceRunner.ApplyThresholds(defaultComponent, thresholds);
             PerformanceRunner.ApplyThresholds(unboundedComponent, thresholds);
             var result = CombineScenarioResults(
-                "FoxRunStreamIngest",
+                "TerunStreamIngest",
                 warmup,
                 defaultRun,
                 unboundedRun,
@@ -92,7 +93,7 @@ namespace Unity.FoxgloveSDK.Performance
             return result;
         }
 
-        internal static PerformanceScenarioResult RunFoxRunPublishPayload(
+        internal static PerformanceScenarioResult RunTerunPublishPayload(
             int warmup,
             int topics,
             int messages,
@@ -105,7 +106,7 @@ namespace Unity.FoxgloveSDK.Performance
             var messagePackOne = RunMessagePackFanout(warmup, topics, 1, messages, thresholds);
             var messagePackFour = RunMessagePackFanout(warmup, topics, 4, messages, thresholds);
             var result = CombineScenarioResults(
-                "FoxRunPublishPayload",
+                "TerunPublishPayload",
                 warmup,
                 jsonOne,
                 jsonFour,
@@ -301,7 +302,7 @@ namespace Unity.FoxgloveSDK.Performance
                 gen1Collections = run.Metrics.Gen1Collections,
                 gen2Collections = run.Metrics.Gen2Collections,
                 allocationNotes = run.Metrics.AllocationNotes,
-                helperProvenance = "FoxRunStream.TryAdmitInput + TryEnqueueOwnedAfterAdmission + Drain",
+                helperProvenance = "TerunStream.TryAdmitInput + TryEnqueueOwnedAfterAdmission + Drain",
                 passed = run.Passed,
                 notes = run.Notes
             };
@@ -309,8 +310,8 @@ namespace Unity.FoxgloveSDK.Performance
 
         private static StreamRun RunStreamVariant(double maxInputHz, int durationMs, int capacity, int maxBatch)
         {
-            var stream = new FoxRunStream<int>(new FoxRunStreamOptions(
-                capacity, maxInputHz, maxBatch, FoxRunStreamOverflowPolicy.DropOldest));
+            var stream = new TerunStream<int>(new TerunStreamOptions(
+                capacity, maxInputHz, maxBatch, TerunStreamOverflowPolicy.DropOldest));
             Action<int> dispose = _ => { };
             PerformanceRunner.PrepareAllocMeasurement(out var gcBeforeTotal, out var gcBeforeThread,
                 out var gen0Before, out var gen1Before, out var gen2Before);
@@ -385,16 +386,16 @@ namespace Unity.FoxgloveSDK.Performance
             var registry = new DefaultSchemaRegistry();
             registry.Register(new SchemaEntry
             {
-                Name = "test.FoxRunGeneratedJson",
+                Name = "test.TerunGeneratedJson",
                 Encoding = "jsonschema",
                 Content = "{\"type\":\"object\"}"
             });
             var transport = new FakePerformanceTransport();
-            var session = new FoxgloveSession("perf-foxrun-json", transport, schemaRegistry: registry);
-            var channelIds = RegisterFanoutChannels(session, transport, topics, clients, "json", "test.FoxRunGeneratedJson", "foxrun-json");
+            var session = new FoxgloveSession("perf-terun-json", transport, schemaRegistry: registry);
+            var channelIds = RegisterFanoutChannels(session, transport, topics, clients, "json", "test.TerunGeneratedJson", "terun-json");
             long measuredIngressBytes = 0;
             var result = PerformanceRunner.TimedScenario(
-                $"FoxRunPublishPayload.Json.{clients}",
+                $"TerunPublishPayload.Json.{clients}",
                 warmup * topics,
                 messages * topics,
                 () =>
@@ -404,7 +405,7 @@ namespace Unity.FoxgloveSDK.Performance
                 },
                 count => measuredIngressBytes = PublishJsonWriterShape(session, channelIds, count / topics),
                 thresholds);
-            result.helperProvenance = "FoxRunJsonStringBuilderShape;source=Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Json.cs:163-180;scope=option-A'-building-block";
+            result.helperProvenance = "TerunJsonStringBuilderShape;source=Editor/Shared/FoxgloveSourceEmitter/Decomposed/PublishDispatchEmitter/PublishDispatchEmitter.Json.cs:163-180;scope=option-A'-building-block";
             result.notes = "benchmarkPath=session.Publish pre-serialized payload;generated-member-read=not-run;manager-helper=not-run;"
                 + $"clients={clients};topics={topics};measuredIngressBytes={measuredIngressBytes}";
             result.clientCount = clients;
@@ -425,12 +426,12 @@ namespace Unity.FoxgloveSDK.Performance
             FoxgloveSchemaDefinitions.RegisterCoreSchemas(registry);
             ProtobufSchemasSetup.RegisterSchemas(registry);
             var transport = new FakePerformanceTransport();
-            var session = new FoxgloveSession("perf-foxrun-proto", transport, schemaRegistry: registry);
+            var session = new FoxgloveSession("perf-terun-proto", transport, schemaRegistry: registry);
             session.EnableProtobuf();
-            var channelIds = RegisterFanoutChannels(session, transport, topics, clients, "protobuf", "foxglove.FrameTransform", "foxrun-proto");
+            var channelIds = RegisterFanoutChannels(session, transport, topics, clients, "protobuf", "foxglove.FrameTransform", "terun-proto");
             long measuredIngressBytes = 0;
             var result = PerformanceRunner.TimedScenario(
-                $"FoxRunPublishPayload.Protobuf.{clients}",
+                $"TerunPublishPayload.Protobuf.{clients}",
                 warmup * topics,
                 messages * topics,
                 () =>
@@ -512,7 +513,7 @@ namespace Unity.FoxgloveSDK.Performance
             json.Append("\"sequence\":").Append(message);
             json.Append(",\"topic\":").Append(topic);
             json.Append(",\"message\":");
-            AppendGeneratedJsonString(json, "perf foxrun payload");
+            AppendGeneratedJsonString(json, "perf terun payload");
             json.Append('}');
             return Encoding.UTF8.GetBytes(json.ToString());
         }
@@ -547,30 +548,30 @@ namespace Unity.FoxgloveSDK.Performance
             var timestamp = new Timestamp { Seconds = 1, Nanos = message };
             var translation = new Vector3 { X = topic, Y = 1, Z = 2 };
             var rotation = new Quaternion { X = 0, Y = 0, Z = 0, W = 1 };
-            FoxRunProtobufWire.WriteBytes(payload, 1, timestamp.ToByteArray());
-            FoxRunProtobufWire.WriteString(payload, 2, $"parent-{topic}");
-            FoxRunProtobufWire.WriteString(payload, 3, "child");
-            FoxRunProtobufWire.WriteBytes(payload, 4, EncodeVector3(translation));
-            FoxRunProtobufWire.WriteBytes(payload, 5, EncodeQuaternion(rotation));
+            TerunProtobufWire.WriteBytes(payload, 1, timestamp.ToByteArray());
+            TerunProtobufWire.WriteString(payload, 2, $"parent-{topic}");
+            TerunProtobufWire.WriteString(payload, 3, "child");
+            TerunProtobufWire.WriteBytes(payload, 4, EncodeVector3(translation));
+            TerunProtobufWire.WriteBytes(payload, 5, EncodeQuaternion(rotation));
             return payload.ToArray();
         }
 
         private static byte[] EncodeVector3(Vector3 value)
         {
             var payload = new List<byte>(16);
-            FoxRunProtobufWire.WriteDouble(payload, 1, value.X);
-            FoxRunProtobufWire.WriteDouble(payload, 2, value.Y);
-            FoxRunProtobufWire.WriteDouble(payload, 3, value.Z);
+            TerunProtobufWire.WriteDouble(payload, 1, value.X);
+            TerunProtobufWire.WriteDouble(payload, 2, value.Y);
+            TerunProtobufWire.WriteDouble(payload, 3, value.Z);
             return payload.ToArray();
         }
 
         private static byte[] EncodeQuaternion(Quaternion value)
         {
             var payload = new List<byte>(20);
-            FoxRunProtobufWire.WriteDouble(payload, 1, value.X);
-            FoxRunProtobufWire.WriteDouble(payload, 2, value.Y);
-            FoxRunProtobufWire.WriteDouble(payload, 3, value.Z);
-            FoxRunProtobufWire.WriteDouble(payload, 4, value.W);
+            TerunProtobufWire.WriteDouble(payload, 1, value.X);
+            TerunProtobufWire.WriteDouble(payload, 2, value.Y);
+            TerunProtobufWire.WriteDouble(payload, 3, value.Z);
+            TerunProtobufWire.WriteDouble(payload, 4, value.W);
             return payload.ToArray();
         }
 
@@ -601,7 +602,7 @@ namespace Unity.FoxgloveSDK.Performance
             }
             var payload = MakeMessagePackPayload();
             var result = PerformanceRunner.TimedScenario(
-                $"FoxRunPublishPayload.MessagePack.{clients}",
+                $"TerunPublishPayload.MessagePack.{clients}",
                 warmup * topics,
                 messages * topics,
                 () =>
@@ -628,7 +629,7 @@ namespace Unity.FoxgloveSDK.Performance
             result.egressBytes = transport.DataBinaryBytes;
             result.bytesPerSecond = result.elapsedSeconds > 0 ? result.egressBytes / result.elapsedSeconds : 0;
             result.publishBytesPerSecond = RateBytes(result, (long)result.messageCount * payload.Length);
-            result.helperProvenance = "FoxgloveMsgPackWriter;FoxgloveManager.PublishFoxRunMessagePackBytes source shape";
+            result.helperProvenance = "FoxgloveMsgPackWriter;FoxgloveManager.PublishTerunMessagePackBytes source shape";
             return result;
         }
 

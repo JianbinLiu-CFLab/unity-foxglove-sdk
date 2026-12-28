@@ -104,7 +104,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "UNITY_5_3_OR_NEWER");
             Assert.Contains(
                 bridgeProviderTrees.SelectMany(t => t.DescendantNodes().OfType<BaseTypeSyntax>()),
-                b => b.Type.ToString() == "IFoxRunOrdinaryPayloadMapper");
+                b => b.Type.ToString() == "ITerunOrdinaryPayloadMapper");
             Assert.Contains(
                 bridgeProviderTrees.SelectMany(t => t.DescendantNodes().OfType<MemberAccessExpressionSyntax>()),
                 m => m.ToString() == "Ros2BridgeMcapCodecs.MessageEncoding");
@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].ToString() == "out entry");
 
             var samplePath = P44RbPath(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/FoxRun ROS2 Native Subscribe/Phase179FoxRunRos2NativeSubscribe.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe/Phase179TerunRos2NativeSubscribe.cs");
             var sampleTree = CSharpSyntaxTree.ParseText(
                 File.ReadAllText(samplePath),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN")).GetCompilationUnitRoot();
@@ -141,7 +141,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("sensor_msgs.msg.Joy", sampleTypes);
             Assert.Contains("sensor_msgs.msg.Imu", sampleTypes);
             Assert.Equal(4, sampleTree.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                .Count(m => m.ToString() == "FoxRunRos2TransportProvider.IdValue"));
+                .Count(m => m.ToString() == "TerunRos2TransportProvider.IdValue"));
             Assert.Contains(
                 sampleTree.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "CopyBounded");
@@ -149,13 +149,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var pkgJson = JObject.Parse(File.ReadAllText(P44RbPath("Packages/dev.unity2foxglove.ros2forunity/package.json")));
             var samples = pkgJson["samples"] as JArray;
             Assert.NotNull(samples);
-            Assert.Contains(samples!, s => string.Equals((string)s["displayName"], "FoxRun ROS2 Native Subscribe", StringComparison.Ordinal));
+            Assert.Contains(samples!, s => string.Equals((string)s["displayName"], "Terun ROS2 Native Subscribe", StringComparison.Ordinal));
 
             var coreDiag = P44RbParse(
                 "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
             var coreDiagTrivia = string.Concat(coreDiag.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.Contains(
-                "Legacy FoxRun diagnostic IDs 023 through 044 and unshipped IDs 201, 205, 206, 214, 400, 401, and 601 are permanently retired and must never be reused.",
+                "Legacy Terun diagnostic IDs 023 through 044 and unshipped IDs 201, 205, 206, 214, 400, 401, and 601 are permanently retired and must never be reused.",
                 coreDiagTrivia,
                 StringComparison.Ordinal);
 
@@ -163,36 +163,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var unshippedLines = File.ReadLines(P44RbPath("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md")).ToList();
             var retired = new[]
             {
-                ("FOXRUN023", "FOXRUN600"), ("FOXRUN024", "FOXRUN200"), ("FOXRUN025", "FOXRUN201"),
-                ("FOXRUN026", "FOXRUN400"), ("FOXRUN027", "FOXRUN202"), ("FOXRUN028", "FOXRUN203"),
-                ("FOXRUN029", "FOXRUN601"), ("FOXRUN030", "FOXRUN602"), ("FOXRUN031", "FOXRUN603"),
-                ("FOXRUN032", "FOXRUN604"), ("FOXRUN033", "FOXRUN605"), ("FOXRUN034", "FOXRUN401"),
-                ("FOXRUN035", "FOXRUN204"), ("FOXRUN036", "FOXRUN205"), ("FOXRUN037", "FOXRUN206"),
-                ("FOXRUN038", "FOXRUN207"), ("FOXRUN039", "FOXRUN208"), ("FOXRUN040", "FOXRUN209"),
-                ("FOXRUN041", "FOXRUN210"), ("FOXRUN042", "FOXRUN211"), ("FOXRUN043", "FOXRUN212"),
-                ("FOXRUN044", "FOXRUN213"),
+                ("TERUN023", "TERUN600"), ("TERUN024", "TERUN200"), ("TERUN025", "TERUN201"),
+                ("TERUN026", "TERUN400"), ("TERUN027", "TERUN202"), ("TERUN028", "TERUN203"),
+                ("TERUN029", "TERUN601"), ("TERUN030", "TERUN602"), ("TERUN031", "TERUN603"),
+                ("TERUN032", "TERUN604"), ("TERUN033", "TERUN605"), ("TERUN034", "TERUN401"),
+                ("TERUN035", "TERUN204"), ("TERUN036", "TERUN205"), ("TERUN037", "TERUN206"),
+                ("TERUN038", "TERUN207"), ("TERUN039", "TERUN208"), ("TERUN040", "TERUN209"),
+                ("TERUN041", "TERUN210"), ("TERUN042", "TERUN211"), ("TERUN043", "TERUN212"),
+                ("TERUN044", "TERUN213"),
             };
             foreach (var (oldId, newId) in retired)
             {
-                Assert.Contains(shippedLines, l => l.StartsWith(oldId + " | FoxRun |", StringComparison.Ordinal));
-                Assert.Contains(unshippedLines, l => l.StartsWith(oldId + " | FoxRun |", StringComparison.Ordinal)
+                Assert.Contains(shippedLines, l => l.StartsWith(oldId + " | Terun |", StringComparison.Ordinal));
+                Assert.Contains(unshippedLines, l => l.StartsWith(oldId + " | Terun |", StringComparison.Ordinal)
                     && l.IndexOf("Retired; renumbered as " + newId + " and permanently reserved.", StringComparison.Ordinal) >= 0);
             }
             foreach (var activeId in new[]
                      {
-                         "FOXRUN200", "FOXRUN202", "FOXRUN203", "FOXRUN215", "FOXRUN216",
-                         "FOXRUN600", "FOXRUN602", "FOXRUN603", "FOXRUN604", "FOXRUN605",
-                         "FOXRUN609", "FOXRUN610", "FOXRUN616", "FOXRUN617", "FOXRUN618",
-                         "FOXRUN619", "FOXRUN620", "FOXRUN621", "FOXRUN622",
+                         "TERUN200", "TERUN202", "TERUN203", "TERUN215", "TERUN216",
+                         "TERUN600", "TERUN602", "TERUN603", "TERUN604", "TERUN605",
+                         "TERUN609", "TERUN610", "TERUN616", "TERUN617", "TERUN618",
+                         "TERUN619", "TERUN620", "TERUN621", "TERUN622",
                      })
             {
-                Assert.Contains(unshippedLines, l => l.StartsWith(activeId + " | FoxRun |", StringComparison.Ordinal));
+                Assert.Contains(unshippedLines, l => l.StartsWith(activeId + " | Terun |", StringComparison.Ordinal));
             }
             Assert.Contains(unshippedLines, l => l.IndexOf(
-                "FOXRUN204, FOXRUN207-FOXRUN212, FOXRUN402, FOXRUN606-FOXRUN608, and FOXRUN611-FOXRUN615 are retired before release with the removed closed transport model and remain permanently reserved.",
+                "TERUN204, TERUN207-TERUN212, TERUN402, TERUN606-TERUN608, and TERUN611-TERUN615 are retired before release with the removed closed transport model and remain permanently reserved.",
                 StringComparison.Ordinal) >= 0);
 
-            var r2fuDiag = P44RbParse("Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/FoxRunR2fuDiagnostics.cs");
+            var r2fuDiag = P44RbParse("Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/src/TerunR2fuDiagnostics.cs");
             var r2fuLiterals = r2fuDiag.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
                 .Select(l => l.Token.ValueText)
@@ -203,7 +203,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 var id = "FOXR2F" + n.ToString("000");
                 Assert.Contains(id, r2fuLiterals);
-                Assert.Contains(r2fuUnshippedLines, l => l.StartsWith(id + " | FoxRun.R2FU |", StringComparison.Ordinal));
+                Assert.Contains(r2fuUnshippedLines, l => l.StartsWith(id + " | Terun.R2FU |", StringComparison.Ordinal));
             }
         }
 

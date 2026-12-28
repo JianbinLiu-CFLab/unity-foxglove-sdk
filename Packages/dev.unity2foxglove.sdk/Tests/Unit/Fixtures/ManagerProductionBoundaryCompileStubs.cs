@@ -255,12 +255,12 @@ namespace Unity.FoxgloveSDK.Components
         private readonly FoxgloveSharedSensorClock _sharedSensorClock = new FoxgloveSharedSensorClock();
         private readonly Dictionary<(string topic, string schemaName, string encoding, string schemaEncoding), uint> _channelCache
             = new Dictionary<(string, string, string, string), uint>();
-        private readonly Dictionary<(string topic, string schemaName), uint> _foxRunRecordingChannelCache
+        private readonly Dictionary<(string topic, string schemaName), uint> _terunRecordingChannelCache
             = new Dictionary<(string, string), uint>();
-        private readonly FoxRunRawRecordingChannelCache _foxRunRawRecordingChannelCache
-            = new FoxRunRawRecordingChannelCache();
-        private static readonly FoxRunRawRecordingChannelDescriptor BoundaryRawRecordingDescriptor
-            = new FoxRunRawRecordingChannelDescriptor("/stale", "json", "schema", string.Empty, string.Empty);
+        private readonly TerunRawRecordingChannelCache _terunRawRecordingChannelCache
+            = new TerunRawRecordingChannelCache();
+        private static readonly TerunRawRecordingChannelDescriptor BoundaryRawRecordingDescriptor
+            = new TerunRawRecordingChannelDescriptor("/stale", "json", "schema", string.Empty, string.Empty);
 
         public bool IsRunning { get; set; } = true;
         public ulong NowNs { get; set; } = 1UL;
@@ -269,11 +269,11 @@ namespace Unity.FoxgloveSDK.Components
         public int JsonPublishCalls { get; private set; }
         internal bool HasWebSocketDemandForTest { get; set; } = true;
         internal List<string> PublishedEncodingsForTest { get; } = new List<string>();
-        internal FoxRunOrdinaryTransportFanoutResult OrdinaryTransportResultForTest { get; set; }
+        internal TerunOrdinaryTransportFanoutResult OrdinaryTransportResultForTest { get; set; }
         public GlobalEncoding DefaultPublisherEncoding { get; set; } = GlobalEncoding.Json;
         public bool AllowPublisherOverride { get; set; } = true;
         public float DefaultPublishRateHz { get; set; } = 10f;
-        internal IReadOnlyList<FoxRunTransportId> ConfiguredFoxRunPublishTransportIds
+        internal IReadOnlyList<TerunTransportId> ConfiguredTerunPublishTransportIds
             => new[] { FoxgloveWebSocketTransport.TransportId };
         public bool HasOrdinaryTransportDemand { get; set; }
         public bool SuppressLivePublishersForReplay { get; set; }
@@ -310,21 +310,21 @@ namespace Unity.FoxgloveSDK.Components
 
         public void PublishProto<T>(string topic, string schemaName, T payload, ulong logTimeNs)
             => PublishedEncodingsForTest.Add("protobuf");
-        public void PublishFoxRunJsonBytes(string topic, string schemaName, byte[] payload, ulong logTimeNs) { }
-        public void PublishFoxRunMessagePackBytes(string topic, byte[] payload, ulong logTimeNs) { }
+        public void PublishTerunJsonBytes(string topic, string schemaName, byte[] payload, ulong logTimeNs) { }
+        public void PublishTerunMessagePackBytes(string topic, byte[] payload, ulong logTimeNs) { }
         internal void PublishMsgPack(string topic, byte[] payload, ulong logTimeNs)
             => PublishedEncodingsForTest.Add("msgpack");
         internal void PublishMsgPack(FoxglovePublisherBase publisher, byte[] payload, ulong logTimeNs)
             => PublishMsgPack(publisher?.Topic, payload, logTimeNs);
 
-        internal FoxRunOrdinaryTransportFanoutResult PublishOrdinaryTransports(
-            in FoxRunOrdinaryPayloadRequest request)
+        internal TerunOrdinaryTransportFanoutResult PublishOrdinaryTransports(
+            in TerunOrdinaryPayloadRequest request)
         {
             OrdinaryTransportPublishCalls++;
             return OrdinaryTransportResultForTest;
         }
 
-        public bool TryPrepareFoxRunMessagePackRecording(
+        public bool TryPrepareTerunMessagePackRecording(
             string topic,
             out uint channelId,
             out string reason)
@@ -334,7 +334,7 @@ namespace Unity.FoxgloveSDK.Components
             return false;
         }
 
-        public bool TryPublishFoxRunMessagePackRecording(
+        public bool TryPublishTerunMessagePackRecording(
             string topic,
             byte[] payload,
             ulong logTimeNs,
@@ -417,13 +417,13 @@ namespace Unity.FoxgloveSDK.Components
         internal void RefreshRemoteForTest() => RefreshRemoteMcapFileServerIfNeeded();
         internal void StartCursorForTest() => StartReplayCursorEndpointIfNeeded();
         internal void RefreshCursorForTest() => RefreshReplayCursorEndpointIfNeeded();
-        internal void BeginFoxRunPublishSessionForTest()
-            => BeginFoxRunPublishSessionIfNeeded();
+        internal void BeginTerunPublishSessionForTest()
+            => BeginTerunPublishSessionIfNeeded();
 
-        internal void EndFoxRunPublishSessionForTest()
-            => EndFoxRunPublishSession();
+        internal void EndTerunPublishSessionForTest()
+            => EndTerunPublishSession();
 
-        internal void EndFoxRunTransportSession() { }
+        internal void EndTerunTransportSession() { }
 
         internal void StopSidecarsForTest()
         {
@@ -444,22 +444,22 @@ namespace Unity.FoxgloveSDK.Components
         internal void SeedChannelCachesForTest()
         {
             _channelCache[("/stale", "schema", "json", string.Empty)] = 1U;
-            _foxRunRecordingChannelCache[("/stale", "schema")] = 2U;
-            _foxRunRawRecordingChannelCache.GetOrAdd(BoundaryRawRecordingDescriptor, () => 3U);
+            _terunRecordingChannelCache[("/stale", "schema")] = 2U;
+            _terunRawRecordingChannelCache.GetOrAdd(BoundaryRawRecordingDescriptor, () => 3U);
         }
 
         internal int ChannelCacheCountForTest
             => _channelCache.Count
-               + _foxRunRecordingChannelCache.Count
-               + (_foxRunRawRecordingChannelCache.TryGet(BoundaryRawRecordingDescriptor, out _) ? 1 : 0);
+               + _terunRecordingChannelCache.Count
+               + (_terunRawRecordingChannelCache.TryGet(BoundaryRawRecordingDescriptor, out _) ? 1 : 0);
 
         internal int NextChannelIdForTest => _connectionState.NextChannelId;
 
         internal void SetNextChannelIdForTest(int value)
             => _connectionState.NextChannelId = value;
 
-        private bool BeginFoxRunTransportSessionIfNeeded() => true;
-        private void BeginFoxRunSubscriptionSessionIfNeeded() { }
+        private bool BeginTerunTransportSessionIfNeeded() => true;
+        private void BeginTerunSubscriptionSessionIfNeeded() { }
         private void EnsureRuntimeCreated() { }
         private void RegisterAssetRoots() { }
         private void SetupPlaybackControl() { }
@@ -468,8 +468,8 @@ namespace Unity.FoxgloveSDK.Components
         private void SetupAllowedOrigins() { }
         private void StartCertificateDistributorIfNeeded() { }
         private void StopCertificateDistributor() { }
-        private void RegisterFoxRunSubscriptionCatalogService() { }
-        private void UnregisterFoxRunSubscriptionCatalogService() { }
+        private void RegisterTerunSubscriptionCatalogService() { }
+        private void UnregisterTerunSubscriptionCatalogService() { }
         private bool PublishPendingRecordingSidecar() => true;
         private void CleanupPendingRecordingSidecar() { }
         private void ClearClientEvents() { }

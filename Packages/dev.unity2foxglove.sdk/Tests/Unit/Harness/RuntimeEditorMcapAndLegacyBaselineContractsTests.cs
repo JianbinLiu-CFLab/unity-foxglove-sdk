@@ -122,36 +122,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase163ReleaseLedgerRvizQosAndCursorBridgeContractsHold()
         {
             var goldenRoot = RoslynNegativeContractAssert.ParseRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/FoxRunGenerationModelFixture_FoxRun.golden.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(new[] { goldenRoot }, "__AppendFoxRunJsonString",
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs");
+            RoslynNegativeContractAssert.AssertNoInvocation(new[] { goldenRoot }, "__AppendTerunJsonString",
                 call => call.ArgumentList.Arguments.Count >= 2
                         && call.ArgumentList.Arguments[1].Expression.ToString()
-                            .IndexOf("__foxRunCapture_3_0", StringComparison.Ordinal) >= 0);
+                            .IndexOf("__terunCapture_3_0", StringComparison.Ordinal) >= 0);
 
             var shippedRows = B3R2LoadAnalyzerReleaseRows(
                 "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Shipped.md");
             var unshippedRows = B3R2LoadAnalyzerReleaseRows(
                 "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/AnalyzerReleases.Unshipped.md");
-            foreach (var id in new[] { "FOXRUN006", "FOXRUN014", "FOXRUN018" })
+            foreach (var id in new[] { "TERUN006", "TERUN014", "TERUN018" })
             {
                 Assert.Contains(shippedRows, r =>
                     string.Equals(r.RuleId, id, StringComparison.Ordinal)
-                    && string.Equals(r.Category, "FoxRun", StringComparison.Ordinal));
+                    && string.Equals(r.Category, "Terun", StringComparison.Ordinal));
                 Assert.DoesNotContain(unshippedRows, r =>
                     string.Equals(r.RuleId, id, StringComparison.Ordinal)
-                    && string.Equals(r.Category, "FoxRun", StringComparison.Ordinal));
+                    && string.Equals(r.Category, "Terun", StringComparison.Ordinal));
             }
             Assert.Contains(shippedRows, r =>
-                string.Equals(r.RuleId, "FOXRUN028", StringComparison.Ordinal)
-                && string.Equals(r.Category, "FoxRun", StringComparison.Ordinal));
+                string.Equals(r.RuleId, "TERUN028", StringComparison.Ordinal)
+                && string.Equals(r.Category, "Terun", StringComparison.Ordinal));
             Assert.Contains(unshippedRows, r =>
-                string.Equals(r.RuleId, "FOXRUN203", StringComparison.Ordinal)
-                && string.Equals(r.Category, "FoxRun", StringComparison.Ordinal));
+                string.Equals(r.RuleId, "TERUN203", StringComparison.Ordinal)
+                && string.Equals(r.Category, "Terun", StringComparison.Ordinal));
             Assert.Contains(unshippedRows, r =>
-                string.Equals(r.RuleId, "FOXRUN028", StringComparison.Ordinal)
-                && string.Equals(r.Category, "FoxRun", StringComparison.Ordinal)
+                string.Equals(r.RuleId, "TERUN028", StringComparison.Ordinal)
+                && string.Equals(r.Category, "Terun", StringComparison.Ordinal)
                 && string.Equals(r.Severity, "Error", StringComparison.Ordinal)
-                && string.Equals(r.Notes, "Retired; renumbered as FOXRUN203 and permanently reserved.", StringComparison.Ordinal));
+                && string.Equals(r.Notes, "Retired; renumbered as TERUN203 and permanently reserved.", StringComparison.Ordinal));
 
             var pyReport = RuntimeR2fuLidarAndCameraContractsTests.B3RunPythonReport(
                 "import ast, importlib.util, json, pathlib, sys\n"
@@ -242,14 +242,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B3R2AssertContainsLine(zhArchLines, "connectionGraph", StringComparison.Ordinal);
             B3R2AssertContainsLine(zhArchLines, "clientPublish", StringComparison.Ordinal);
 
-            var zhFoxRun = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_FoxRun自动发布.md");
-            var zhFoxRunLines = B3R2AllDocLines(zhFoxRun);
-            Assert.DoesNotContain(zhFoxRunLines, l => l.IndexOf("RateHz =", StringComparison.Ordinal) >= 0);
-            B3R2AssertContainsLine(zhFoxRunLines, "省略 `Hz`", StringComparison.Ordinal);
-            B3R2AssertContainsLine(zhFoxRunLines, "Default Subscribe Rate Hz", StringComparison.Ordinal);
-            foreach (var token in new[] { "Policy", "Trigger", "Tolerance", "OnlyIf", "FOXRUN005" })
-                B3R2AssertContainsLine(zhFoxRunLines, token, StringComparison.Ordinal);
+            var zhTerun = MarkdownContractDocument.LoadRepositoryFile(
+                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md");
+            var zhTerunLines = B3R2AllDocLines(zhTerun);
+            Assert.DoesNotContain(zhTerunLines, l => l.IndexOf("RateHz =", StringComparison.Ordinal) >= 0);
+            B3R2AssertContainsLine(zhTerunLines, "省略 `Hz`", StringComparison.Ordinal);
+            B3R2AssertContainsLine(zhTerunLines, "Default Subscribe Rate Hz", StringComparison.Ordinal);
+            foreach (var token in new[] { "Policy", "Trigger", "Tolerance", "OnlyIf", "TERUN005" })
+                B3R2AssertContainsLine(zhTerunLines, token, StringComparison.Ordinal);
 
             var editorRoots = B3R2ParseRequiredSourceSet(
                 "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs",
@@ -445,7 +445,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             "FoxgloveManagerEditor.DataTransport.cs",
             "FoxgloveManagerEditor.Diagnostics.cs",
-            "FoxgloveManagerEditor.FoxServices.cs",
+            "FoxgloveManagerEditor.TerunServices.cs",
             "FoxgloveManagerEditor.Helpers.cs",
             "FoxgloveManagerEditor.Mcap.cs",
             "FoxgloveManagerEditor.PublishData.cs",

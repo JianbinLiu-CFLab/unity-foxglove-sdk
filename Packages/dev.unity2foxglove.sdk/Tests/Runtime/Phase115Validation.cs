@@ -13,6 +13,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 
@@ -61,7 +62,7 @@ namespace Unity.FoxgloveSDK.Tests
                 sectionNames.SequenceEqual(
                     new[]
                     {
-                        "foxRun",
+                        "terun",
                         "protobufRegistry",
                         "sdkTypedPublishers"
                     })
@@ -69,11 +70,11 @@ namespace Unity.FoxgloveSDK.Tests
                 "115-A2: aggregate contains only SDK-owned neutral sections");
 
             Check(
-                aggregate.Sections.FoxRun.Present
-                && aggregate.Sections.FoxRun.ContractCount == 1
+                aggregate.Sections.Terun.Present
+                && aggregate.Sections.Terun.ContractCount == 1
                 && aggregate.Sections.ProtobufRegistry.EntryCount
                    == aggregate.Sections.ProtobufRegistry.Entries.Count
-                && aggregate.SectionHashes.FoxRun.Length == 64
+                && aggregate.SectionHashes.Terun.Length == 64
                 && aggregate.SectionHashes.ProtobufRegistry.Length == 64
                 && aggregate.SectionHashes.SdkTypedPublishers.Length == 64
                 && aggregate.SdkSchemaManifestHash.Length == 64,
@@ -246,11 +247,11 @@ namespace Unity.FoxgloveSDK.Tests
             return false;
         }
 
-        private static FoxRunCanonicalManifest FixtureManifest()
-            => FoxRunManifestBuilder.Build(
+        private static TerunCanonicalManifest FixtureManifest()
+            => TerunManifestBuilder.Build(
                 new[]
                 {
-                    new FoxRunManifestMember(
+                    new TerunManifestMember(
                         "Fixture",
                         "Telemetry",
                         "Speed",
@@ -262,11 +263,11 @@ namespace Unity.FoxgloveSDK.Tests
                         "/fixture/speed",
                         20f,
                         "fixture.Telemetry",
-                        (int)FoxRunPolicy.FixedRate,
+                        (int)TerunPolicy.FixedRate,
                         0f,
                         jsonFieldName: "speed",
-                        flow: (int)FoxRunFlow.Publish,
-                        encoding: (int)FoxRunEncoding.Protobuf,
+                        flow: (int)TerunFlow.Publish,
+                        encoding: (int)TerunEncoding.Protobuf,
                         publishTransportIds:
                             new[]
                             {

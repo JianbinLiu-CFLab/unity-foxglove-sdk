@@ -64,8 +64,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(SchemaGenHasCall(drawSettings, "EditorUtility.RevealInFinder", exactArgs: new[] { "resolvedRoot" }));
 
             var builderRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
-            var buildFoxRun = SchemaGenFindMethod(builderRoot, "BuildFoxRunSection");
-            var typeLoop = buildFoxRun.DescendantNodes().OfType<ForEachStatementSyntax>()
+            var buildTerun = SchemaGenFindMethod(builderRoot, "BuildTerunSection");
+            var typeLoop = buildTerun.DescendantNodes().OfType<ForEachStatementSyntax>()
                 .Single(f => f.Identifier.ValueText == "type" && f.Expression.ToString() == "types");
             Assert.True(typeLoop.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a =>
                 a.IsKind(SyntaxKind.AddAssignmentExpression)
@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && a.Right.ToString() == "contract.Fields.Count"));
 
             Assert.True(builderRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Any(inv => inv.Expression.ToString() == "FoxRunManifestHasher.Sha256Hex"));
+                .Any(inv => inv.Expression.ToString() == "TerunManifestHasher.Sha256Hex"));
 
             var sortedField = SchemaGenFindField(builderRoot, "SortedSdkTypedPublisherEntries");
             Assert.NotNull(sortedField);
@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var buildSorted = SchemaGenFindMethod(builderRoot, "BuildSortedSdkTypedPublisherEntries");
             Assert.True(SchemaGenHasCall(buildSorted, "ValidatePublisherCatalog", exactArgs: new[] { "entries" }));
 
-            var hasherRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestHasher.cs");
+            var hasherRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestHasher.cs");
             var sha256Hex = SchemaGenFindMethod(hasherRoot, "Sha256Hex");
             Assert.True(sha256Hex.DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Any(l =>
                 !l.UsingKeyword.IsKind(SyntaxKind.None)
@@ -129,36 +129,36 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var diagsRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
             var diagsClass = SchemaGenFindClass(diagsRoot, "Diags");
             SchemaGenAssertMods(diagsClass.Modifiers, SyntaxKind.InternalKeyword, SyntaxKind.StaticKeyword);
-            var unknownDiag = SchemaGenFindMethod(diagsClass, "UnknownFoxRunDiagnostic");
+            var unknownDiag = SchemaGenFindMethod(diagsClass, "UnknownTerunDiagnostic");
             SchemaGenAssertMods(unknownDiag.Modifiers, SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword);
             Assert.Equal("DiagnosticDescriptor", unknownDiag.ReturnType.ToString());
 
-            var carrierRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxRunDescriptorCarrierEmitter.cs");
-            var carrierClass = SchemaGenFindClass(carrierRoot, "FoxRunDescriptorCarrierEmitter");
+            var carrierRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/TerunDescriptorCarrierEmitter.cs");
+            var carrierClass = SchemaGenFindClass(carrierRoot, "TerunDescriptorCarrierEmitter");
             SchemaGenAssertMods(carrierClass.Modifiers, SyntaxKind.InternalKeyword, SyntaxKind.StaticKeyword);
             var escapeLit = SchemaGenFindMethod(carrierClass, "EscapeStringLiteral");
             SchemaGenAssertMods(escapeLit.Modifiers, SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword);
             Assert.Equal("string", escapeLit.ReturnType.ToString());
 
-            var typeHelpersRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxService/FoxServiceRoslynTypeHelpers.cs");
-            var typeHelpersClass = SchemaGenFindClass(typeHelpersRoot, "FoxServiceRoslynTypeHelpers");
+            var typeHelpersRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/TerunService/TerunServiceRoslynTypeHelpers.cs");
+            var typeHelpersClass = SchemaGenFindClass(typeHelpersRoot, "TerunServiceRoslynTypeHelpers");
             SchemaGenAssertMods(typeHelpersClass.Modifiers, SyntaxKind.InternalKeyword, SyntaxKind.StaticKeyword);
             var inheritedMembers = SchemaGenFindMethod(typeHelpersClass, "InheritedAndDeclaredMembers");
             SchemaGenAssertMods(inheritedMembers.Modifiers, SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword);
 
-            var dtoRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxService/FoxServiceRoslynDtoValidator.cs");
-            Assert.True(SchemaGenHasUsingStatic(dtoRoot, "Unity.FoxgloveSDK.SourceGenerators.FoxServiceRoslynTypeHelpers"));
-            var dtoClass = SchemaGenFindClass(dtoRoot, "FoxServiceRoslynDtoValidator");
+            var dtoRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/TerunService/TerunServiceRoslynDtoValidator.cs");
+            Assert.True(SchemaGenHasUsingStatic(dtoRoot, "Unity.FoxgloveSDK.SourceGenerators.TerunServiceRoslynTypeHelpers"));
+            var dtoClass = SchemaGenFindClass(dtoRoot, "TerunServiceRoslynDtoValidator");
             SchemaGenAssertMods(dtoClass.Modifiers, SyntaxKind.InternalKeyword, SyntaxKind.StaticKeyword);
             Assert.True(dtoClass.DescendantNodes().OfType<LocalDeclarationStatementSyntax>()
                 .Any(l => l.Declaration.Variables.Any(v => v.Identifier.ValueText == "validatedTypes")));
 
-            var schemaRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxService/FoxServiceRoslynSchemaBuilder.cs");
-            Assert.True(SchemaGenHasUsingStatic(schemaRoot, "Unity.FoxgloveSDK.SourceGenerators.FoxServiceRoslynTypeHelpers"));
-            var schemaClass = SchemaGenFindClass(schemaRoot, "FoxServiceRoslynSchemaBuilder");
+            var schemaRoot = SchemaGenParse("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/TerunService/TerunServiceRoslynSchemaBuilder.cs");
+            Assert.True(SchemaGenHasUsingStatic(schemaRoot, "Unity.FoxgloveSDK.SourceGenerators.TerunServiceRoslynTypeHelpers"));
+            var schemaClass = SchemaGenFindClass(schemaRoot, "TerunServiceRoslynSchemaBuilder");
             SchemaGenAssertMods(schemaClass.Modifiers, SyntaxKind.InternalKeyword, SyntaxKind.StaticKeyword);
             Assert.True(schemaClass.Members.OfType<MethodDeclarationSyntax>()
-                .Any(m => m.Identifier.ValueText == "Build" && m.ReturnType.ToString() == "FoxServiceSchemaModel"));
+                .Any(m => m.Identifier.ValueText == "Build" && m.ReturnType.ToString() == "TerunServiceSchemaModel"));
         }
 
         private static bool SchemaGenHasUsingStatic(SyntaxNode root, string target)

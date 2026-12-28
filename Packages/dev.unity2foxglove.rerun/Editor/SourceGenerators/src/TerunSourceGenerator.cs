@@ -30,7 +30,7 @@ namespace Unity.RerunSDK.SourceGenerators
         private static readonly SymbolDisplayFormat FullTypeNames = new(
             typeQualificationStyle: SymbolDisplayTypeQualificationStyle.NameAndContainingTypesAndNamespaces);
 
-        // A number means the same as the FOXRUN diagnostic with this number in the Foxglove SDK. 023 is not used there.
+        // A number means the same as the TERUN diagnostic with this number in the Foxglove SDK. 023 is not used there.
         private static readonly DiagnosticDescriptor ClassMustBePartial = Error(
             "TERUN001", "Class not partial", "Class '{0}' must be declared partial to use [Terun]");
 

@@ -123,9 +123,9 @@ namespace Unity.FoxgloveSDK.Tests
             Assert(File.Exists(Path.Combine(fullDir, "Settings", "UniversalRenderPipelineGlobalSettings.asset.meta")), "FullDemo URP global settings meta exists");
 
             var fullScene = File.ReadAllText(Path.Combine(fullDir, "Scenes", "FullDemoVisualization.unity"));
-            Assert(!fullScene.Contains("Assembly-CSharp::Phase53FoxRunTriggerSmoke"), "FullDemo scene has current FoxRun trigger class identifier");
-            Assert(fullScene.Contains("Assembly-CSharp::FoxRunTriggerTelemetrySmoke"),
-                "FullDemo scene contains current FoxRun trigger telemetry component");
+            Assert(!fullScene.Contains("Assembly-CSharp::Phase53TerunTriggerSmoke"), "FullDemo scene has current Terun trigger class identifier");
+            Assert(fullScene.Contains("Assembly-CSharp::TerunTriggerTelemetrySmoke"),
+                "FullDemo scene contains current Terun trigger telemetry component");
 
             var defaultVolumeProfile = File.ReadAllText(Path.Combine(fullDir, "Settings", "DefaultVolumeProfile.asset"));
             Assert(!defaultVolumeProfile.Contains("Unity.RenderPipelines.Core.Editor.Tests"), "FullDemo default volume profile has no URP Editor.Tests components");
@@ -133,9 +133,9 @@ namespace Unity.FoxgloveSDK.Tests
             var demoSetupSource = File.ReadAllText(Path.Combine(fullDir, "Scripts", "FoxgloveDemoSetup.cs"));
             Assert(demoSetupSource.Contains("OnClientMessage -= OnClientMessageReceived"), "FullDemo demo setup unsubscribes client message callback");
             Assert(demoSetupSource.Contains("public partial class FoxgloveDemoSetup")
-                   && demoSetupSource.Contains("[FoxService(")
+                   && demoSetupSource.Contains("[TerunService(")
                    && !demoSetupSource.Contains("_resetSvcId"),
-                "FullDemo demo setup exposes reset service through declarative FoxService");
+                "FullDemo demo setup exposes reset service through declarative TerunService");
             Assert(demoSetupSource.Contains("Mathf.Clamp") && demoSetupSource.Contains("ScaleMinimum") && demoSetupSource.Contains("ScaleMaximum"), "FullDemo demo setup clamps remote scale parameter");
 
             var sampleSyncSource = File.ReadAllText(Path.Combine(repoRoot, "Scripts", "samples", "sync_full_demo.py"));
@@ -185,12 +185,12 @@ namespace Unity.FoxgloveSDK.Tests
                     Assert(!Directory.Exists(Path.Combine(sampleDir, f)), $"{Path.GetFileName(sampleDir)}: no {f}/");
                 }
 
-                // No *_FoxRun.g.cs
+                // No *_Terun.g.cs
                 var allFiles = Directory.GetFiles(sampleDir, "*.cs", SearchOption.AllDirectories);
                 foreach (var file in allFiles)
                 {
                     var name = Path.GetFileName(file);
-                    Assert(!name.Contains("_FoxRun"), $"{Path.GetFileName(sampleDir)}: no generated {name}");
+                    Assert(!name.Contains("_Terun"), $"{Path.GetFileName(sampleDir)}: no generated {name}");
                 }
             }
 
@@ -206,7 +206,7 @@ namespace Unity.FoxgloveSDK.Tests
                 foreach (var file in allFiles)
                 {
                     var name = Path.GetFileName(file);
-                    Assert(!name.Contains("_FoxRun"), $"{Path.GetFileName(sampleDir)}: no generated {name}");
+                    Assert(!name.Contains("_Terun"), $"{Path.GetFileName(sampleDir)}: no generated {name}");
                 }
             }
 

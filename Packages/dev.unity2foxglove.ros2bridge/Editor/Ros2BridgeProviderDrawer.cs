@@ -14,7 +14,7 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
 {
     [InitializeOnLoad]
     internal sealed class Ros2BridgeProviderDrawer :
-        IFoxRunTransportProviderDrawer
+        ITerunTransportProviderDrawer
     {
         private readonly Ros2BridgeHealthDrawer
             _healthDrawer =
@@ -22,7 +22,7 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
 
         static Ros2BridgeProviderDrawer()
         {
-            FoxRunTransportProviderDrawerRegistry.Register(
+            TerunTransportProviderDrawerRegistry.Register(
                 new Ros2BridgeProviderDrawer());
         }
 
@@ -34,9 +34,9 @@ namespace Unity2Foxglove.Ros2Bridge.Editor
 
         public int Order => 300;
 
-        public FoxRunTransportCapabilities Capabilities =>
-            FoxRunTransportCapabilities.Publish
-            | FoxRunTransportCapabilities.Subscribe;
+        public TerunTransportCapabilities Capabilities =>
+            TerunTransportCapabilities.Publish
+            | TerunTransportCapabilities.Subscribe;
 
         public void EnsureProvider(FoxgloveManager manager)
         {

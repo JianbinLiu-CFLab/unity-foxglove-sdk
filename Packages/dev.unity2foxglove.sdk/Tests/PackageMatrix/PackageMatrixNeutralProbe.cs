@@ -7,10 +7,10 @@ namespace Unity2Foxglove.PackageMatrix
 {
     internal static class PackageMatrixNeutralProbe
     {
-        internal static FoxRunTransportId ParseProviderId(string value)
-            => new FoxRunTransportId(value);
+        internal static TerunTransportId ParseProviderId(string value)
+            => new TerunTransportId(value);
 
-        internal static FoxRunTransportCapabilities PublishCapability =>
-            FoxRunTransportCapabilities.Publish;
+        internal static TerunTransportCapabilities PublishCapability =>
+            TerunTransportCapabilities.Publish;
     }
 }

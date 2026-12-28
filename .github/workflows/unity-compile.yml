@@ -416,13 +416,13 @@ jobs:
             'dev.unity2foxglove.ros2forunity.runtime.humble.win64',
             'dev.unity2foxglove.ros2forunity.runtime.jazzy.win64',
             'dev.unity2foxglove.ros2forunity.runtime.lyrical.win64',
-            'dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.humble.win64',
-            'dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64',
-            'dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.lyrical.win64'
+            'dev.terun.ros2.interfaces.typesupport.humble.win64',
+            'dev.terun.ros2.interfaces.typesupport.jazzy.win64',
+            'dev.terun.ros2.interfaces.typesupport.lyrical.win64'
           )) { $manifestObject.dependencies.PSObject.Properties.Remove($name) }
           foreach ($packageName in @(
             ("dev.unity2foxglove.ros2forunity.runtime.{0}.win64" -f $env:DISTRO),
-            ("dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.{0}.win64" -f $env:DISTRO)
+            ("dev.terun.ros2.interfaces.typesupport.{0}.win64" -f $env:DISTRO)
           )) {
             $manifestObject.dependencies | Add-Member -NotePropertyName $packageName -NotePropertyValue ("file:../../Packages/{0}" -f $packageName)
           }
@@ -476,7 +476,7 @@ jobs:
           --timeout-seconds 1800
           --nographics
 
-      - name: Run distro FoxRun typesupport PlayMode test
+      - name: Run distro Terun typesupport PlayMode test
         if: needs.unity_scope.outputs.packaged_typesupport == 'true'
         shell: pwsh
         run: |

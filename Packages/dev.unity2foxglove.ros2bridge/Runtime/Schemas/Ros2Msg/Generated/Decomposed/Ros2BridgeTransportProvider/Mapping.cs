@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Schemas/Ros2Msg/Generated
-// Purpose: Manager-local FoxRun transport Provider for the ROS 2 sidecar.
+// Purpose: Manager-local Terun transport Provider for the ROS 2 sidecar.
 
 using System;
 using System.Collections.Generic;
@@ -31,8 +31,8 @@ namespace Unity2Foxglove.Ros2Bridge
                || Ros2CdrSerializerRegistry.TryGetByClrType(valueType, out _);
 
         private static bool TryMapOrdinary(
-            in FoxRunOrdinaryPayloadRequest request,
-            out FoxRunOrdinaryPayloadContribution contribution,
+            in TerunOrdinaryPayloadRequest request,
+            out TerunOrdinaryPayloadContribution contribution,
             out string reason)
         {
             string schemaName;
@@ -144,7 +144,7 @@ namespace Unity2Foxglove.Ros2Bridge
             }
 
             Ros2CdrPayloadValidator.Validate(payload);
-            contribution = new FoxRunOrdinaryPayloadContribution(
+            contribution = new TerunOrdinaryPayloadContribution(
                 schemaName,
                 payload,
                 Ros2BridgeMcapCodecs.MessageEncoding,
@@ -162,7 +162,7 @@ namespace Unity2Foxglove.Ros2Bridge
         private static bool RejectLogicalType(
             string logicalSchemaName,
             Type expectedType,
-            out FoxRunOrdinaryPayloadContribution contribution,
+            out TerunOrdinaryPayloadContribution contribution,
             out string reason)
         {
             contribution = default;

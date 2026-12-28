@@ -23,19 +23,19 @@ namespace Unity.FoxgloveSDK.Editor
             if (topic.IsStream)
             {
                 sb.AppendLine(
-                    $"{pad}    private global::Unity.FoxgloveSDK.Components.FoxRunStream<{GlobalTypeName(topic.Members[0].TypeName)}> __foxRunMessagePackStream_{transactionIndex};");
+                    $"{pad}    private global::Terun.TerunStream<{GlobalTypeName(topic.Members[0].TypeName)}> __terunMessagePackStream_{transactionIndex};");
                 return;
             }
 
             sb.AppendLine(
-                $"{pad}    private sealed class __FoxRunMessagePackTransaction_{transactionIndex}");
+                $"{pad}    private sealed class __TerunMessagePackTransaction_{transactionIndex}");
             sb.AppendLine($"{pad}    {{");
             for (var memberIndex = 0; memberIndex < topic.Members.Count; memberIndex++)
             {
                 sb.AppendLine(
                     $"{pad}        internal readonly {GlobalTypeName(topic.Members[memberIndex].TypeName)} Value_{memberIndex};");
             }
-            sb.Append($"{pad}        internal __FoxRunMessagePackTransaction_{transactionIndex}(");
+            sb.Append($"{pad}        internal __TerunMessagePackTransaction_{transactionIndex}(");
             for (var memberIndex = 0; memberIndex < topic.Members.Count; memberIndex++)
             {
                 if (memberIndex != 0)
@@ -52,11 +52,11 @@ namespace Unity.FoxgloveSDK.Editor
             sb.AppendLine($"{pad}        }}");
             sb.AppendLine($"{pad}    }}");
             sb.AppendLine(
-                $"{pad}    private __FoxRunMessagePackTransaction_{transactionIndex} __foxRunMessagePackPending_{transactionIndex};");
+                $"{pad}    private __TerunMessagePackTransaction_{transactionIndex} __terunMessagePackPending_{transactionIndex};");
             sb.AppendLine(
-                $"{pad}    private __FoxRunMessagePackTransaction_{transactionIndex} __foxRunMessagePackApplied_{transactionIndex};");
-            sb.AppendLine($"{pad}    private double __foxRunMessagePackLastApplySec_{transactionIndex};");
-            sb.AppendLine($"{pad}    private double __foxRunMessagePackNextApplySec_{transactionIndex};");
+                $"{pad}    private __TerunMessagePackTransaction_{transactionIndex} __terunMessagePackApplied_{transactionIndex};");
+            sb.AppendLine($"{pad}    private double __terunMessagePackLastApplySec_{transactionIndex};");
+            sb.AppendLine($"{pad}    private double __terunMessagePackNextApplySec_{transactionIndex};");
         }
 
         private static void EmitTransactionSurface(
@@ -77,17 +77,17 @@ namespace Unity.FoxgloveSDK.Editor
             {
                 var member = topics[index].Members[0];
                 var mode = member.Mode == 3
-                    ? "FoxRunFlow.PublishAndSubscribe"
-                    : "FoxRunFlow.Subscribe";
+                    ? "TerunFlow.PublishAndSubscribe"
+                    : "TerunFlow.Subscribe";
                 sb.AppendLine(
                     $"{pad}            case {index}: return new FoxgloveInputTopicInfo(" +
                     $"\"{StringLiteralEmitter.CSharpStringLiteral(topics[index].Topic)}\", " +
                     $"{WireEncodingLiteral(member.Encoding)}, {mode}, " +
                     $"publishTransportIds: {TopicMetadataEmitter.TransportIdsLiteral(member.PublishTransportIds)}, " +
                     $"subscribeTransportId: {TopicMetadataEmitter.NullableStringLiteral(member.SubscribeTransportId)}, " +
-                    $"hasExplicitEncoding: {BoolLiteral(HasExplicit(member, FoxRunNamedArgumentPresence.Encoding))}, " +
+                    $"hasExplicitEncoding: {BoolLiteral(HasExplicit(member, TerunNamedArgumentPresence.Encoding))}, " +
                     $"supportsWebSocket: true, " +
-                    $"deliveryPolicy: new FoxRunDeliveryPolicy(" +
+                    $"deliveryPolicy: new TerunDeliveryPolicy(" +
                     $"{TopicMetadataEmitter.ReliabilityLiteral(member.Reliability)}, " +
                     $"{TopicMetadataEmitter.DurabilityLiteral(member.Durability)}, " +
                     $"{TopicMetadataEmitter.HistoryLiteral(member.History)}, " +
@@ -116,7 +116,7 @@ namespace Unity.FoxgloveSDK.Editor
             for (var index = 0; index < topics.Count; index++)
                 EmitStageCase(sb, topics[index], index, pad);
             sb.AppendLine($"{pad}            default:");
-            sb.AppendLine($"{pad}                error = \"Unknown FoxRun MessagePack transaction index.\";");
+            sb.AppendLine($"{pad}                error = \"Unknown Terun MessagePack transaction index.\";");
             sb.AppendLine($"{pad}                return false;");
             sb.AppendLine($"{pad}        }}");
             sb.AppendLine($"{pad}    }}");
@@ -132,7 +132,7 @@ namespace Unity.FoxgloveSDK.Editor
                 if (!topics[index].IsStream)
                 {
                     sb.AppendLine(
-                        $"{pad}                global::System.Threading.Interlocked.Exchange(ref __foxRunMessagePackPending_{index}, null);");
+                        $"{pad}                global::System.Threading.Interlocked.Exchange(ref __terunMessagePackPending_{index}, null);");
                 }
                 sb.AppendLine($"{pad}                break;");
             }
@@ -151,14 +151,14 @@ namespace Unity.FoxgloveSDK.Editor
             if (topic.IsStream)
             {
                 var typeName = GlobalTypeName(topic.Members[0].TypeName);
-                sb.AppendLine($"{pad}                var __stream = __foxRunMessagePackStream_{transactionIndex};");
+                sb.AppendLine($"{pad}                var __stream = __terunMessagePackStream_{transactionIndex};");
                 sb.AppendLine($"{pad}                if (__stream == null)");
                 sb.AppendLine($"{pad}                {{");
-                sb.AppendLine($"{pad}                    error = \"FoxRunStream field is not owned by the active MessagePack registration.\";");
+                sb.AppendLine($"{pad}                    error = \"TerunStream field is not owned by the active MessagePack registration.\";");
                 sb.AppendLine($"{pad}                    return false;");
                 sb.AppendLine($"{pad}                }}");
                 sb.AppendLine(
-                    $"{pad}                var __ingress = (global::Unity.FoxgloveSDK.Components.IFoxRunStreamInputIngress<{typeName}>)__stream;");
+                    $"{pad}                var __ingress = (global::Unity.FoxgloveSDK.Components.ITerunStreamInputIngress<{typeName}>)__stream;");
                 sb.AppendLine(
                     $"{pad}                if (!__ingress.TryReserveInput(out var __reservation))");
                 sb.AppendLine($"{pad}                {{");
@@ -169,7 +169,7 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.AppendLine($"{pad}                try");
                 sb.AppendLine($"{pad}                {{");
                 sb.AppendLine(
-                    $"{pad}                    if (!__TryDecodeFoxRunMessagePackTopic_{transactionIndex}(payload, limits, out {typeName} __value, out error))");
+                    $"{pad}                    if (!__TryDecodeTerunMessagePackTopic_{transactionIndex}(payload, limits, out {typeName} __value, out error))");
                 sb.AppendLine($"{pad}                        return false;");
                 sb.AppendLine(
                     $"{pad}                    __ingress.CommitOwnedInput(__reservation, __value, static _ => {{ }});");
@@ -186,10 +186,10 @@ namespace Unity.FoxgloveSDK.Editor
             else
             {
                 sb.AppendLine(
-                    $"{pad}                if (!__TryDecodeFoxRunMessagePackTopic_{transactionIndex}(payload, limits, out var __transaction, out error))");
+                    $"{pad}                if (!__TryDecodeTerunMessagePackTopic_{transactionIndex}(payload, limits, out var __transaction, out error))");
                 sb.AppendLine($"{pad}                    return false;");
                 sb.AppendLine(
-                    $"{pad}                global::System.Threading.Interlocked.Exchange(ref __foxRunMessagePackPending_{transactionIndex}, __transaction);");
+                    $"{pad}                global::System.Threading.Interlocked.Exchange(ref __terunMessagePackPending_{transactionIndex}, __transaction);");
                 sb.AppendLine($"{pad}                error = string.Empty;");
                 sb.AppendLine($"{pad}                return true;");
             }
@@ -204,7 +204,7 @@ namespace Unity.FoxgloveSDK.Editor
         {
             sb.AppendLine();
             sb.AppendLine(
-                $"{pad}    private int __FoxRunFlushMessagePackTransactions(double nowSeconds, int inheritedSubscribeRateHz)");
+                $"{pad}    private int __TerunFlushMessagePackTransactions(double nowSeconds, int inheritedSubscribeRateHz)");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine($"{pad}        var applied = 0;");
             for (var index = 0; index < topics.Count; index++)
@@ -222,15 +222,15 @@ namespace Unity.FoxgloveSDK.Editor
                     hasHeartbeat ? 1f / member.Hz : 0f);
                 var policy = TopicMetadataEmitter.PolicyLiteral(member.Policy);
                 sb.AppendLine(
-                    $"{pad}        var __pending_{index} = global::System.Threading.Volatile.Read(ref __foxRunMessagePackPending_{index});");
+                    $"{pad}        var __pending_{index} = global::System.Threading.Volatile.Read(ref __terunMessagePackPending_{index});");
                 if (!string.IsNullOrWhiteSpace(member.OnlyIf))
                 {
                     sb.AppendLine(
                         $"{pad}        if (__pending_{index} != null && !{ConditionEmitter.ConditionAccess(member.OnlyIf, member.ConditionMemberKind)})");
                     sb.AppendLine($"{pad}        {{");
                     sb.AppendLine(
-                        $"{pad}            global::System.Threading.Interlocked.CompareExchange(ref __foxRunMessagePackPending_{index}, null, __pending_{index});");
-                    sb.AppendLine($"{pad}            __foxRunMessagePackApplied_{index} = null;");
+                        $"{pad}            global::System.Threading.Interlocked.CompareExchange(ref __terunMessagePackPending_{index}, null, __pending_{index});");
+                    sb.AppendLine($"{pad}            __terunMessagePackApplied_{index} = null;");
                     sb.AppendLine($"{pad}        }}");
                     sb.AppendLine($"{pad}        else if (__pending_{index} != null)");
                 }
@@ -241,38 +241,38 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.AppendLine($"{pad}        {{");
                 sb.AppendLine($"{pad}            var __rate_{index} = {rate};");
                 sb.AppendLine(
-                    $"{pad}            if ({policy} != FoxRunPolicy.Trigger && nowSeconds >= __foxRunMessagePackNextApplySec_{index})");
+                    $"{pad}            if ({policy} != TerunPolicy.Trigger && nowSeconds >= __terunMessagePackNextApplySec_{index})");
                 sb.AppendLine($"{pad}            {{");
                 sb.AppendLine(
-                    $"{pad}                var __changed_{index} = __foxRunMessagePackApplied_{index} == null;");
+                    $"{pad}                var __changed_{index} = __terunMessagePackApplied_{index} == null;");
                 for (var memberIndex = 0; memberIndex < topic.Members.Count; memberIndex++)
                 {
                     var field = topic.Members[memberIndex];
                     var changed = LocalChangeExpr(
                         "__pending_" + index + ".Value_" + memberIndex,
                         field.TypeName,
-                        "__foxRunMessagePackApplied_" + index + ".Value_" + memberIndex,
+                        "__terunMessagePackApplied_" + index + ".Value_" + memberIndex,
                         field.Tolerance);
                     sb.AppendLine(
                         $"{pad}                if (!__changed_{index}) __changed_{index} = {changed};");
                 }
                 sb.AppendLine(
-                    $"{pad}                if (Unity.FoxgloveSDK.Util.FoxRunUpdatePolicy.ShouldApply(");
+                    $"{pad}                if (Unity.FoxgloveSDK.Util.TerunUpdatePolicy.ShouldApply(");
                 sb.AppendLine($"{pad}                        {policy}, true,");
                 sb.AppendLine(
-                    $"{pad}                        __foxRunMessagePackApplied_{index} != null,");
+                    $"{pad}                        __terunMessagePackApplied_{index} != null,");
                 sb.AppendLine($"{pad}                        __changed_{index}, nowSeconds,");
                 sb.AppendLine(
-                    $"{pad}                        __foxRunMessagePackLastApplySec_{index}, {interval}))");
+                    $"{pad}                        __terunMessagePackLastApplySec_{index}, {interval}))");
                 sb.AppendLine($"{pad}                {{");
                 sb.AppendLine(
-                    $"{pad}                    if (__FoxRunApplyMessagePackTransaction_{index}(nowSeconds, __rate_{index})) applied++;");
+                    $"{pad}                    if (__TerunApplyMessagePackTransaction_{index}(nowSeconds, __rate_{index})) applied++;");
                 sb.AppendLine($"{pad}                }}");
                 if (member.Policy == 2 && !hasHeartbeat)
                 {
                     sb.AppendLine($"{pad}                else if (!__changed_{index})");
                     sb.AppendLine(
-                        $"{pad}                    global::System.Threading.Interlocked.CompareExchange(ref __foxRunMessagePackPending_{index}, null, __pending_{index});");
+                        $"{pad}                    global::System.Threading.Interlocked.CompareExchange(ref __terunMessagePackPending_{index}, null, __pending_{index});");
                 }
                 sb.AppendLine($"{pad}            }}");
                 sb.AppendLine($"{pad}        }}");
@@ -287,25 +287,25 @@ namespace Unity.FoxgloveSDK.Editor
                     continue;
                 sb.AppendLine();
                 sb.AppendLine(
-                    $"{pad}    private bool __FoxRunApplyMessagePackTransaction_{index}(double nowSeconds, float applyRateHz)");
+                    $"{pad}    private bool __TerunApplyMessagePackTransaction_{index}(double nowSeconds, float applyRateHz)");
                 sb.AppendLine($"{pad}    {{");
                 sb.AppendLine(
-                    $"{pad}        var __transaction = global::System.Threading.Interlocked.Exchange(ref __foxRunMessagePackPending_{index}, null);");
+                    $"{pad}        var __transaction = global::System.Threading.Interlocked.Exchange(ref __terunMessagePackPending_{index}, null);");
                 sb.AppendLine($"{pad}        if (__transaction == null) return false;");
                 for (var memberIndex = 0; memberIndex < topic.Members.Count; memberIndex++)
                 {
                     sb.AppendLine(
                         $"{pad}        {TypeExprEmitter.MemberAccess(topic.Members[memberIndex].MemberName)} = __transaction.Value_{memberIndex};");
                 }
-                sb.AppendLine($"{pad}        __foxRunMessagePackApplied_{index} = __transaction;");
-                sb.AppendLine($"{pad}        __foxRunMessagePackLastApplySec_{index} = nowSeconds;");
+                sb.AppendLine($"{pad}        __terunMessagePackApplied_{index} = __transaction;");
+                sb.AppendLine($"{pad}        __terunMessagePackLastApplySec_{index} = nowSeconds;");
                 sb.AppendLine(
-                    $"{pad}        __foxRunMessagePackNextApplySec_{index} = applyRateHz > 0f ? nowSeconds + 1d / applyRateHz : nowSeconds;");
+                    $"{pad}        __terunMessagePackNextApplySec_{index} = applyRateHz > 0f ? nowSeconds + 1d / applyRateHz : nowSeconds;");
                 if (topic.Members.Any(candidate => candidate.Mode == 3))
                 {
                     var publishIndex = IndexOf(publishTopics, topic.Topic);
                     if (publishIndex >= 0)
-                        sb.AppendLine($"{pad}        __FoxRunMarkRemoteApplied_{publishIndex}();");
+                        sb.AppendLine($"{pad}        __TerunMarkRemoteApplied_{publishIndex}();");
                 }
                 sb.AppendLine($"{pad}        return true;");
                 sb.AppendLine($"{pad}    }}");
@@ -338,14 +338,14 @@ namespace Unity.FoxgloveSDK.Editor
                 sb.AppendLine($"{pad}                if (__stream == null)");
                 sb.AppendLine($"{pad}                {{");
                 sb.AppendLine(
-                    $"{pad}                    error = \"FoxRunStream field '{StringLiteralEmitter.CSharpStringLiteral(member.MemberName)}' must be initialized before registration.\";");
+                    $"{pad}                    error = \"TerunStream field '{StringLiteralEmitter.CSharpStringLiteral(member.MemberName)}' must be initialized before registration.\";");
                 sb.AppendLine($"{pad}                    return false;");
                 sb.AppendLine($"{pad}                }}");
                 sb.AppendLine(
-                    $"{pad}                if (global::System.Threading.Interlocked.CompareExchange(ref __foxRunMessagePackStream_{index}, __stream, null) != null)");
+                    $"{pad}                if (global::System.Threading.Interlocked.CompareExchange(ref __terunMessagePackStream_{index}, __stream, null) != null)");
                 sb.AppendLine($"{pad}                {{");
                 sb.AppendLine(
-                    $"{pad}                    error = \"FoxRunStream field is already owned by a MessagePack input provider.\";");
+                    $"{pad}                    error = \"TerunStream field is already owned by a MessagePack input provider.\";");
                 sb.AppendLine($"{pad}                    return false;");
                 sb.AppendLine($"{pad}                }}");
                 sb.AppendLine($"{pad}                error = string.Empty;");
@@ -354,7 +354,7 @@ namespace Unity.FoxgloveSDK.Editor
             }
             sb.AppendLine($"{pad}            default:");
             sb.AppendLine(
-                $"{pad}                error = \"Transaction index does not identify a MessagePack FoxRunStream field.\";");
+                $"{pad}                error = \"Transaction index does not identify a MessagePack TerunStream field.\";");
             sb.AppendLine($"{pad}                return false;");
             sb.AppendLine($"{pad}        }}");
             sb.AppendLine($"{pad}    }}");
@@ -370,7 +370,7 @@ namespace Unity.FoxgloveSDK.Editor
                     continue;
                 sb.AppendLine($"{pad}            case {index}:");
                 sb.AppendLine(
-                    $"{pad}                global::System.Threading.Interlocked.Exchange(ref __foxRunMessagePackStream_{index}, null)?.Clear();");
+                    $"{pad}                global::System.Threading.Interlocked.Exchange(ref __terunMessagePackStream_{index}, null)?.Clear();");
                 sb.AppendLine($"{pad}                break;");
             }
             sb.AppendLine($"{pad}        }}");

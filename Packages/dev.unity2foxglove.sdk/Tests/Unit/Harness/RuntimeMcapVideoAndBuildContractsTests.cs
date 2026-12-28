@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string R2fuSelectionPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs";
         private const string R2fuInspectorPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
         private const string R2fuPlayModeGuardPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs";
-        private const string FoxrunPlayModeHookPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs";
+        private const string TerunPlayModeHookPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs";
 
         /// <summary>
         /// Verifies Phase 163-10 MCAP reader/replay negative boundaries and Phase 163-14 publisher lookup contract.
@@ -264,7 +264,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("\"bad_raw_cmp\": []", sgReport, StringComparison.Ordinal);
             Assert.Contains("\"has_sha256\": true", sgReport, StringComparison.Ordinal);
 
-            var hookRoots = B1bMcapParseAcrossProfiles(FoxrunPlayModeHookPath);
+            var hookRoots = B1bMcapParseAcrossProfiles(TerunPlayModeHookPath);
             var onPlayModeMethods = B1bMcapFindMethods(hookRoots, "OnPlayModeStateChanged");
             Assert.NotEmpty(onPlayModeMethods);
             RoslynNegativeContractAssert.AssertNoInvocation(onPlayModeMethods, "Refresh",

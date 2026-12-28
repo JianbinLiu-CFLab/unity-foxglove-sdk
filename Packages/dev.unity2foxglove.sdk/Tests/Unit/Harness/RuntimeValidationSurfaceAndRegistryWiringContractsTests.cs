@@ -19,23 +19,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly string P45RvRepoRoot = P45RvFindRepoRoot();
 
         [Fact]
-        public void FoxServiceDtoTypeShapeAndCiSafeRunnerContractsHold()
+        public void TerunServiceDtoTypeShapeAndCiSafeRunnerContractsHold()
         {
             var genCsproj = XDocument.Load(P45RvPath(
                 "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"));
             Assert.Contains(
                 genCsproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => ((string)e.Attribute("Include") ?? string.Empty).Contains("FoxServiceDtoValidation", StringComparison.Ordinal));
+                e => ((string)e.Attribute("Include") ?? string.Empty).Contains("TerunServiceDtoValidation", StringComparison.Ordinal));
 
-            var reflVal = P45RvParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxServiceDtoReflectionValidator.cs");
+            var reflVal = P45RvParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceDtoReflectionValidator.cs");
             Assert.Contains(
                 reflVal.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "validatedTypes");
 
-            var typeShape = P45RvParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunTypeShape.cs");
+            var typeShape = P45RvParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunTypeShape.cs");
             Assert.Contains(
                 typeShape.DescendantNodes().OfType<ClassDeclarationSyntax>(),
-                c => c.Identifier.ValueText == "FoxRunTypeShape");
+                c => c.Identifier.ValueText == "TerunTypeShape");
 
             var programTrees = P45RvParseWithPartials("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             Assert.Contains(
@@ -58,10 +58,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToHashSet(StringComparer.Ordinal);
             foreach (var expected in new[]
             {
-                "FoxServiceDtoSerializationAnalyzerValidation.cs",
+                "TerunServiceDtoSerializationAnalyzerValidation.cs",
                 "Phase164_55Validation.cs",
-                "FoxRunWireHardeningValidation.cs",
-                "FoxServiceDtoGraphWalkerConvergenceValidation.cs",
+                "TerunWireHardeningValidation.cs",
+                "TerunServiceDtoGraphWalkerConvergenceValidation.cs",
                 "ValidationRegistryDescriptiveNamesValidation.cs"
             })
             {

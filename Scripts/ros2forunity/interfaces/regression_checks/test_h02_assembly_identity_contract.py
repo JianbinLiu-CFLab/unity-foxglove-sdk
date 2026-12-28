@@ -3,7 +3,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[4]
-MODEL = ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/FoxRunR2fuGenerationModel.cs"
+MODEL = ROOT / "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/Terun/TerunR2fuGenerationModel.cs"
 
 
 class H02AssemblyIdentityContractTests(unittest.TestCase):

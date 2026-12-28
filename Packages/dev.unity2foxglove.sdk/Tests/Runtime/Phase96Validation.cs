@@ -74,65 +74,65 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyQosHelpers()
         {
-            Check((int)FoxRunQosProfile.Default == 1, "96B-1: Default profile enum value is stable");
-            Check((int)FoxRunQosProfile.SensorData == 2, "96B-2: Sensor Data profile enum value is stable");
-            Check((int)FoxRunQosProfile.SystemDefault == 3, "96B-3: System Default profile enum value is stable");
-            Check((int)FoxRunQosHistory.KeepAll == 3, "96B-4: Keep All history enum value is stable");
+            Check((int)TerunQosProfile.Default == 1, "96B-1: Default profile enum value is stable");
+            Check((int)TerunQosProfile.SensorData == 2, "96B-2: Sensor Data profile enum value is stable");
+            Check((int)TerunQosProfile.SystemDefault == 3, "96B-3: System Default profile enum value is stable");
+            Check((int)TerunQosHistory.KeepAll == 3, "96B-4: Keep All history enum value is stable");
 
-            var reliable = FoxRunRos2QosProfileResolver.FromProfile(FoxRunQosProfile.Default);
-            Check(reliable.Reliability == FoxRunQosReliability.Reliable
-                  && reliable.Durability == FoxRunQosDurability.Volatile
-                  && reliable.History == FoxRunQosHistory.KeepLast
+            var reliable = TerunRos2QosProfileResolver.FromProfile(TerunQosProfile.Default);
+            Check(reliable.Reliability == TerunQosReliability.Reliable
+                  && reliable.Durability == TerunQosDurability.Volatile
+                  && reliable.History == TerunQosHistory.KeepLast
                   && reliable.Depth == 10,
                 "96B-5: Default maps to reliable volatile Keep Last depth 10");
 
-            var sensor = FoxRunRos2QosProfileResolver.FromProfile(FoxRunQosProfile.SensorData);
-            Check(sensor.Reliability == FoxRunQosReliability.BestEffort
-                  && sensor.Durability == FoxRunQosDurability.Volatile
-                  && sensor.History == FoxRunQosHistory.KeepLast
+            var sensor = TerunRos2QosProfileResolver.FromProfile(TerunQosProfile.SensorData);
+            Check(sensor.Reliability == TerunQosReliability.BestEffort
+                  && sensor.Durability == TerunQosDurability.Volatile
+                  && sensor.History == TerunQosHistory.KeepLast
                   && sensor.Depth == 5,
                 "96B-6: Sensor Data maps to best-effort volatile Keep Last depth 5");
 
-            var systemDefault = FoxRunRos2QosProfileResolver.FromProfile(FoxRunQosProfile.SystemDefault);
-            Check(systemDefault.Reliability == FoxRunQosReliability.SystemDefault
-                  && systemDefault.Durability == FoxRunQosDurability.SystemDefault
-                  && systemDefault.History == FoxRunQosHistory.SystemDefault
+            var systemDefault = TerunRos2QosProfileResolver.FromProfile(TerunQosProfile.SystemDefault);
+            Check(systemDefault.Reliability == TerunQosReliability.SystemDefault
+                  && systemDefault.Durability == TerunQosDurability.SystemDefault
+                  && systemDefault.History == TerunQosHistory.SystemDefault
                   && systemDefault.Depth == 0,
                 "96B-7: System Default preserves every transport-default policy");
 
-            var custom = FoxRunRos2QosProfileResolver.Resolve(
-                FoxRunQosProfile.Default,
+            var custom = TerunRos2QosProfileResolver.Resolve(
+                TerunQosProfile.Default,
                 hasProfile: true,
-                FoxRunQosReliability.BestEffort,
+                TerunQosReliability.BestEffort,
                 hasReliability: true,
-                FoxRunQosDurability.TransientLocal,
+                TerunQosDurability.TransientLocal,
                 hasDurability: true,
-                FoxRunQosHistory.KeepLast,
+                TerunQosHistory.KeepLast,
                 hasHistory: true,
                 depth: 1,
                 hasDepth: true,
-                FoxRunResolvedQos.Default);
+                TerunResolvedQos.Default);
             Check(custom.Success
-                  && custom.Qos.Reliability == FoxRunQosReliability.BestEffort
-                  && custom.Qos.Durability == FoxRunQosDurability.TransientLocal
-                  && custom.Qos.History == FoxRunQosHistory.KeepLast
+                  && custom.Qos.Reliability == TerunQosReliability.BestEffort
+                  && custom.Qos.Durability == TerunQosDurability.TransientLocal
+                  && custom.Qos.History == TerunQosHistory.KeepLast
                   && custom.Qos.Depth == 1,
                 "96B-8: explicit portable policy overrides remain exact");
 
-            var invalid = FoxRunRos2QosProfileResolver.Resolve(
-                FoxRunQosProfile.Default,
+            var invalid = TerunRos2QosProfileResolver.Resolve(
+                TerunQosProfile.Default,
                 hasProfile: false,
                 default,
                 hasReliability: false,
                 default,
                 hasDurability: false,
-                FoxRunQosHistory.KeepAll,
+                TerunQosHistory.KeepAll,
                 hasHistory: true,
                 depth: 1,
                 hasDepth: true,
-                FoxRunResolvedQos.Default);
+                TerunResolvedQos.Default);
             Check(!invalid.Success
-                  && invalid.DiagnosticCode == FoxRunQosDiagnosticCode.DepthRequiresKeepLast,
+                  && invalid.DiagnosticCode == TerunQosDiagnosticCode.DepthRequiresKeepLast,
                 "96B-9: Keep All with depth fails closed");
         }
 
@@ -151,7 +151,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(!legacy.Qos.HasValue,
                 "96C-2: legacy frame keeps QoS optional");
 
-            var qos = FoxRunResolvedQos.SensorData;
+            var qos = TerunResolvedQos.SensorData;
             var profiled = new Ros2BridgeFrame(
                 "/lidar/front",
                 "foxglove_msgs/msg/PointCloud",

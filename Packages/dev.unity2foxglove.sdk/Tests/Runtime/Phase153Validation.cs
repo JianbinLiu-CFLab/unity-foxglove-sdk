@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 153 validation for FoxRun topic contracts and local bus boundaries.
+// Purpose: Phase 153 validation for Terun topic contracts and local bus boundaries.
 
 using System;
 using System.IO;
@@ -28,12 +28,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyTypedBusBehaviorShape()
         {
-            // Migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // Migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyGeneratedSourceSurface()
         {
-            // Migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // Migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyValidationCoverage()

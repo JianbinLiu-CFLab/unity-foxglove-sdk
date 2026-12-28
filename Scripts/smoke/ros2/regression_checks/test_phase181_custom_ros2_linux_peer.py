@@ -118,6 +118,7 @@ class Phase181CustomRos2LinuxPeerTests(unittest.TestCase):
                     "COLCON_PREFIX_PATH": "/opt/ros/lyrical",
                     "PYTHONPATH": "/existing/python",
                     "PATH": "/existing/bin",
+                    "LD_LIBRARY_PATH": "/existing/lib",
                 },
                 install,
             )
@@ -133,6 +134,10 @@ class Phase181CustomRos2LinuxPeerTests(unittest.TestCase):
             self.assertEqual(
                 os.pathsep.join((str(install / "bin"), "/existing/bin")),
                 environment["PATH"],
+            )
+            self.assertEqual(
+                os.pathsep.join((str(install / "lib"), "/existing/lib")),
+                environment["LD_LIBRARY_PATH"],
             )
 
     def test_linux_parser_exposes_distinct_publisher_subscriber_bidirectional_and_orchestrate_roles(self):

@@ -56,7 +56,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var logHubRoots = R5LtcParseWithPartials(
-                CoreRoot + "/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+                CoreRoot + "/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var triggerMethods = logHubRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "Trigger"))
                 .ToArray();
@@ -233,7 +233,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             R5LtcAssertNoTokenOrLiteral(mgrMainRoots, "Ros2Bridge", StringComparison.Ordinal);
 
             var mgrProvidersRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+                CoreRoot + "/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             R5LtcAssertNoTokenOrLiteral(mgrProvidersRoots, "Ros2Bridge", StringComparison.Ordinal);
 
             var bridgePubRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(

@@ -58,7 +58,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B4B2AssertNoSymbolOrLiteralContaining(managerRoots, "Ros2Bridge", StringComparison.Ordinal);
 
             var managerProviderRoots = B4B2ParseSingleAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var demandProps = managerProviderRoots
                 .SelectMany(r => r.DescendantNodes().OfType<PropertyDeclarationSyntax>())
                 .Where(p => string.Equals(p.Identifier.ValueText, "HasOrdinaryTransportDemand", StringComparison.Ordinal))

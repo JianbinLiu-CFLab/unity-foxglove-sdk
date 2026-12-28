@@ -85,10 +85,10 @@ public static class Phase162LocalZenohPlaySetup
 
             SetField(manager, "_foxgloveOutputEnabled", false, "configure FoxgloveManager output mode");
             SetField(manager, "_defaultPublisherEncoding", GlobalEncoding.Protobuf, "configure FoxgloveManager publisher encoding");
-            if (manager.GetComponent<FoxRunRos2TransportProvider>() == null)
-                manager.gameObject.AddComponent<FoxRunRos2TransportProvider>();
-            manager.ConfigureFoxRunTransports(
-                new[] { FoxRunRos2TransportProvider.IdValue },
+            if (manager.GetComponent<TerunRos2TransportProvider>() == null)
+                manager.gameObject.AddComponent<TerunRos2TransportProvider>();
+            manager.ConfigureTerunTransports(
+                new[] { TerunRos2TransportProvider.IdValue },
                 subscriptionsEnabled: false,
                 subscribeTransportId: string.Empty);
 

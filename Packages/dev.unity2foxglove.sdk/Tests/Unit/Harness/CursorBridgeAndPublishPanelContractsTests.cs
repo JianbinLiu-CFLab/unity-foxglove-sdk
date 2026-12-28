@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
     /// Verifies structural contracts for the Unity replay cursor extension, cursor endpoint,
-    /// FoxRun Publish panel wire paths, and Windows ROS2 environment path caching.
+    /// Terun Publish panel wire paths, and Windows ROS2 environment path caching.
     /// </summary>
     [Trait("Domain", "Harness")]
     public sealed class CursorBridgeAndPublishPanelContractsTests
@@ -136,16 +136,16 @@ print('OK')
         }
 
         /// <summary>
-        /// Verifies the FoxRun Publish panel wire paths (JSON, Protobuf, MessagePack),
+        /// Verifies the Terun Publish panel wire paths (JSON, Protobuf, MessagePack),
         /// independent Python probe wrapper, and Windows ROS2 vendor/Qt path caches.
         /// </summary>
         [Fact]
-        public void FoxRunPublishPanelAndRos2EnvCacheContractsHold()
+        public void TerunPublishPanelAndRos2EnvCacheContractsHold()
         {
-            var panelPkg = P46ExtParseJson("Tools/foxglove-extensions/foxrun-publish-panel/package.json");
-            Assert.Equal("foxrun-publish-panel", panelPkg["name"]?.Value<string>());
+            var panelPkg = P46ExtParseJson("Tools/foxglove-extensions/terun-publish-panel/package.json");
+            Assert.Equal("terun-publish-panel", panelPkg["name"]?.Value<string>());
 
-            var (panelTokens, _) = P46ExtLexTsBundle("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
+            var (panelTokens, _) = P46ExtLexTsBundle("Tools/foxglove-extensions/terun-publish-panel/src/index.ts");
             Assert.True(P46ExtHasSeq(panelTokens, "context", ".", "callService", "(", "CATALOG_SERVICE", ",", "{", "}", ")"));
             Assert.True(P46ExtHasSeq(panelTokens, "if", "(", "contract", ".", "encoding", "===", "\"json\"", ")"));
             Assert.True(P46ExtHasSeq(panelTokens, "function", "renderFieldForm"));
@@ -153,22 +153,22 @@ print('OK')
             Assert.True(P46ExtHasSeq(panelTokens, "await", "directClient", ".", "publish"));
             Assert.True(P46ExtHasSeq(panelTokens, "encodeMessagePackMessage", "(", "contract", ".", "fields", ",", "message", ")"));
 
-            var (protoTokens, _) = P46ExtLexTsBundle("Tools/foxglove-extensions/foxrun-publish-panel/src/protocol.ts");
-            Assert.True(P46ExtHasSeq(protoTokens, "type", "DirectFoxRunEncoding", "="));
+            var (protoTokens, _) = P46ExtLexTsBundle("Tools/foxglove-extensions/terun-publish-panel/src/protocol.ts");
+            Assert.True(P46ExtHasSeq(protoTokens, "type", "DirectTerunEncoding", "="));
             Assert.True(P46ExtHasSeq(protoTokens, "encoding", "!==", "\"protobuf\"", "&&", "encoding", "!==", "\"msgpack\""));
             Assert.True(P46ExtHasSeq(protoTokens, "MESSAGE_DATA_OPCODE", "=", "1"));
 
-            var (pbTokens, _) = P46ExtLexTsBundle("Tools/foxglove-extensions/foxrun-publish-panel/src/protobuf.ts");
+            var (pbTokens, _) = P46ExtLexTsBundle("Tools/foxglove-extensions/terun-publish-panel/src/protobuf.ts");
             Assert.True(P46ExtHasSeq(pbTokens, "export", "function", "encodeProtobufMessage"));
 
-            var (mpTokens, _) = P46ExtLexTsBundle("Tools/foxglove-extensions/foxrun-publish-panel/src/msgpack.ts");
+            var (mpTokens, _) = P46ExtLexTsBundle("Tools/foxglove-extensions/terun-publish-panel/src/msgpack.ts");
             Assert.True(P46ExtHasSeq(mpTokens, "export", "function", "encodeMessagePackMessage"));
 
             const string probeAndEnvAst = @"
 import ast, pathlib, sys
 repo = pathlib.Path(sys.argv[1])
 
-probe_tree = ast.parse((repo / 'Scripts/smoke/websocket/phase176_foxrun_publish_panel_probe.py').read_text(encoding='utf-8'))
+probe_tree = ast.parse((repo / 'Scripts/smoke/websocket/phase176_terun_publish_panel_probe.py').read_text(encoding='utf-8'))
 assert any(
     isinstance(n, ast.ImportFrom) and n.module == 'phase175_protobuf_inbound_publish'
     and any(a.name == 'main' and a.asname == 'phase175_main' for a in n.names)

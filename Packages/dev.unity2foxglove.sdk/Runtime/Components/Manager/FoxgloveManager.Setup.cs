@@ -250,7 +250,7 @@ namespace Unity.FoxgloveSDK.Components
                 _runtime.SetReplayLiveSuppression(false);
                 if (_runtime.ReplayStartBlockedBySchemaMismatch)
                 {
-                    Debug.LogError("[Foxglove] Replay startup aborted because FoxRun schema mismatch blocked replay. Startup cleanup will restore live publishers.");
+                    Debug.LogError("[Foxglove] Replay startup aborted because Terun schema mismatch blocked replay. Startup cleanup will restore live publishers.");
                     return false;
                 }
 
@@ -263,7 +263,7 @@ namespace Unity.FoxgloveSDK.Components
                 && _runtime.ReplayStartHadSchemaMismatch
                 && !_disableLivePublishers)
             {
-                Debug.LogWarning("[Foxglove] FoxRun schema mismatch detected in Warn mode while live publishers are enabled; Foxglove may show mixed replay/live data.");
+                Debug.LogWarning("[Foxglove] Terun schema mismatch detected in Warn mode while live publishers are enabled; Foxglove may show mixed replay/live data.");
             }
 
             if (_replayAutoPlay && !_enableRemoteMcapFileServer)

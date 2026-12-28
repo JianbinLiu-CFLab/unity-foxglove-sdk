@@ -19,10 +19,10 @@ If you only want to run the ready-made demo project, start with `Unity2Foxglove/
 - [04_Foxglove_Desktop_Operation](en/04_Foxglove_Desktop_Operation.md): connect Foxglove and use 3D, Image, Plot, Parameters, Service Call, and Problems panels.
 - [05_Verifying_Basic_Visualization](en/05_Verifying_Basic_Visualization.md): import and verify the minimal Basic Visualization sample.
 - [06_Parameters_and_Services](en/06_Parameters_and_Services.md): edit runtime parameters and call Unity services from Foxglove.
-- [07_FoxRun_Zero_Code_Publishing](en/07_FoxRun_Zero_Code_Publishing.md): generate FoxRun publish, subscribe, Provider selection, delivery policy, trigger, full-duplex, and bounded-stream contracts.
+- [07_Terun_Zero_Code_Publishing](en/07_Terun_Zero_Code_Publishing.md): generate Terun publish, subscribe, Provider selection, delivery policy, trigger, full-duplex, and bounded-stream contracts.
 - [08_MCAP_Recording_and_Replay](en/08_MCAP_Recording_and_Replay.md): record `.mcap` files, open them in Foxglove, and replay them in Unity.
 - [09_IL2CPP_Build_Guide](en/09_IL2CPP_Build_Guide.md): build and verify standalone Players with the repository build script.
-- [10_Architecture](en/10_Architecture.md): advanced overview of runtime, protocol, FoxRun, MCAP, and replay internals.
+- [10_Architecture](en/10_Architecture.md): advanced overview of runtime, protocol, Terun, MCAP, and replay internals.
 - [11_Troubleshooting](en/11_Troubleshooting.md): symptom-based fixes for connection, topics, panels, builds, and replay.
 - [12_Inspector_Reference](en/12_Inspector_Reference.md): field-by-field reference for the main Unity components.
 - [13_Schema_Coverage](en/13_Schema_Coverage.md): official protobuf schema coverage, generic parity, and typed publisher UX boundaries.

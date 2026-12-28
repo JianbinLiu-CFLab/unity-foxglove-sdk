@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Shared/FoxgloveSourceEmitter
-// Purpose: Provider-neutral FoxRun partial-class source emitter.
+// Purpose: Provider-neutral Terun partial-class source emitter.
 
 using System;
 using System.Collections.Generic;
@@ -33,15 +33,15 @@ namespace Unity.FoxgloveSDK.Editor
             public readonly int Mode;
             public readonly float Tolerance;
             public readonly string OnlyIf;
-            public readonly FoxRunConditionMemberKind ConditionMemberKind;
+            public readonly TerunConditionMemberKind ConditionMemberKind;
             public readonly bool IsAggregateMember;
             public readonly string JsonFieldName;
             public readonly string Encoding;
             public readonly int ProtobufFieldNumber;
-            public readonly FoxRunProtobufMetadata ProtobufMetadata;
-            public readonly FoxRunTypeShape TypeShape;
+            public readonly TerunProtobufMetadata ProtobufMetadata;
+            public readonly TerunTypeShape TypeShape;
             public readonly bool GeneratesWebSocketCodec;
-            public readonly FoxRunNamedArgumentPresence NamedArgumentPresence;
+            public readonly TerunNamedArgumentPresence NamedArgumentPresence;
             public readonly bool IsStream;
             public readonly IReadOnlyList<string> PublishTransportIds;
             public readonly string SubscribeTransportId;
@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.Editor
                 string schemaName,
                 string encoding,
                 int protobufFieldNumber = 0,
-                FoxRunTypeShape typeShape = null)
+                TerunTypeShape typeShape = null)
                 : this(
                     memberName,
                     typeName,
@@ -107,17 +107,17 @@ namespace Unity.FoxgloveSDK.Editor
                 int mode = FlowPublish,
                 string canonicalType = "",
                 string encoding =
-                    FoxRunGenerationDescriptorConstants.InheritEncoding,
+                    TerunGenerationDescriptorConstants.InheritEncoding,
                 int protobufFieldNumber = 0,
-                FoxRunTypeShape typeShape = null,
+                TerunTypeShape typeShape = null,
                 bool generatesWebSocketCodec = true,
                 bool hasExplicitHz = true,
-                FoxRunConditionMemberKind conditionMemberKind =
-                    FoxRunConditionMemberKind.None,
-                FoxRunNamedArgumentPresence namedArgumentPresence =
-                    FoxRunNamedArgumentPresence.None,
+                TerunConditionMemberKind conditionMemberKind =
+                    TerunConditionMemberKind.None,
+                TerunNamedArgumentPresence namedArgumentPresence =
+                    TerunNamedArgumentPresence.None,
                 bool isStream = false,
-                FoxRunProtobufMetadata protobufMetadata = null,
+                TerunProtobufMetadata protobufMetadata = null,
                 IReadOnlyList<string> publishTransportIds = null,
                 string subscribeTransportId = null,
                 string reliability = "inherit",
@@ -129,9 +129,9 @@ namespace Unity.FoxgloveSDK.Editor
                 MemberName = memberName ?? string.Empty;
                 TypeName = typeName ?? string.Empty;
                 CanonicalType = string.IsNullOrWhiteSpace(canonicalType)
-                    ? FoxRunCanonicalTypeNormalizer.NormalizeTypeName(
+                    ? TerunCanonicalTypeNormalizer.NormalizeTypeName(
                         TypeName)
-                    : FoxRunCanonicalTypeNormalizer.NormalizeTypeName(
+                    : TerunCanonicalTypeNormalizer.NormalizeTypeName(
                         canonicalType);
                 Topic = topic ?? string.Empty;
                 Hz = hz;
@@ -147,7 +147,7 @@ namespace Unity.FoxgloveSDK.Editor
                     ? DefaultJsonFieldName(MemberName)
                     : jsonFieldName;
                 Encoding = string.IsNullOrWhiteSpace(encoding)
-                    ? FoxRunGenerationDescriptorConstants.InheritEncoding
+                    ? TerunGenerationDescriptorConstants.InheritEncoding
                     : encoding;
                 TypeShape = typeShape;
                 ProtobufMetadata =
@@ -155,15 +155,15 @@ namespace Unity.FoxgloveSDK.Editor
                     ?? (protobufFieldNumber != 0
                         || string.Equals(
                             Encoding,
-                            FoxRunGenerationDescriptorConstants
+                            TerunGenerationDescriptorConstants
                                 .ProtobufEncoding,
                             StringComparison.Ordinal)
                         || string.Equals(
                             Encoding,
-                            FoxRunGenerationDescriptorConstants
+                            TerunGenerationDescriptorConstants
                                 .InheritEncoding,
                             StringComparison.Ordinal)
-                            ? FoxRunProtobufMetadata.FromTypeShape(
+                            ? TerunProtobufMetadata.FromTypeShape(
                                 typeShape,
                                 protobufFieldNumber)
                             : null);
@@ -190,13 +190,13 @@ namespace Unity.FoxgloveSDK.Editor
                 ? className
                 : ns + "." + className;
             return IdentifierUtils.SanitizeFileStem(identity)
-                   + "_FoxRun.g.cs";
+                   + "_Terun.g.cs";
         }
 
-        public static string EmitClass(FoxRunGenerationType type)
+        public static string EmitClass(TerunGenerationType type)
             => EmitCoreClass(type);
 
-        public static string EmitCoreClass(FoxRunGenerationType type)
+        public static string EmitCoreClass(TerunGenerationType type)
         {
             if (type == null)
                 throw new ArgumentNullException(nameof(type));
@@ -235,10 +235,10 @@ namespace Unity.FoxgloveSDK.Editor
 
         internal static bool UsesLegacyWebSocketInput(TopicMember member)
             => member.GeneratesWebSocketCodec
-               && !string.Equals(member.Encoding, FoxRunGenerationDescriptorConstants.MessagePackEncoding, StringComparison.Ordinal);
+               && !string.Equals(member.Encoding, TerunGenerationDescriptorConstants.MessagePackEncoding, StringComparison.Ordinal);
 
         internal static IReadOnlyList<string> GeneratedMethodNames(
-            FoxRunGenerationType type)
+            TerunGenerationType type)
         {
             if (type == null)
                 throw new ArgumentNullException(nameof(type));
@@ -252,7 +252,7 @@ namespace Unity.FoxgloveSDK.Editor
             string ns,
             string className,
             IReadOnlyList<TopicMember> members,
-            FoxRunGenerationType generationType)
+            TerunGenerationType generationType)
         {
             if (members == null || members.Count == 0)
                 throw new ArgumentException(

@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: ManualAcceptance/Phase179
-// Purpose: Unity-side owned-copy and latest-wins acceptance probe for FoxRun ROS2 input.
+// Purpose: Unity-side owned-copy and latest-wins acceptance probe for Terun ROS2 input.
 
 using System;
 using System.Globalization;
 using System.Text;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
@@ -15,13 +16,13 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 #endif
 
 /// <summary>
-/// Proves that generated FoxRun ROS2 input applies an owned message copy on the
+/// Proves that generated Terun ROS2 input applies an owned message copy on the
 /// main thread. This component never creates a ROS2 node or subscription and
 /// never retains the framework-owned callback object.
 /// </summary>
 /// <remarks>
 /// Publish values such as <c>run-001|seq=0|total=64</c> through a matching local
-/// ROS2 runtime on <c>/foxrun/phase179/string</c>. The packaged lifetime probe
+/// ROS2 runtime on <c>/terun/phase179/string</c>. The packaged lifetime probe
 /// proves that the original callback object is invalid after callback return;
 /// this component independently proves that the generated owned copy remains
 /// readable on the following Unity frame.
@@ -31,7 +32,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 [AddComponentMenu("Foxglove/Manual Acceptance/Phase179 ROS2 Ownership Probe")]
 public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
 {
-    public const string Topic = "/foxrun/phase179/string";
+    public const string Topic = "/terun/phase179/string";
     private const int MaximumMarkersPerEnable = 32;
     private const int MaximumInspectorValueLength = 256;
     private const int MaximumMarkerTokenLength = 96;
@@ -42,30 +43,30 @@ public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
     [SerializeField] private FoxgloveManager manager;
 
     [Header("Captured Subscription Session Policy")]
-    [Tooltip("Immutable FoxRun subscription-session snapshot captured when the assigned Manager starts or ends a session.")]
+    [Tooltip("Immutable Terun subscription-session snapshot captured when the assigned Manager starts or ends a session.")]
     [SerializeField] private bool capturedSessionEnabled;
     [SerializeField] private ulong capturedSessionGeneration;
     [SerializeField] private string capturedDefaultSubscribeTransportId =
         FoxgloveWebSocketTransport.Id;
-    [SerializeField] private FoxRunEncoding capturedFoxgloveEncoding =
-        FoxRunEncoding.Protobuf;
-    [SerializeField] private FoxRunDeliveryReliability capturedDeliveryReliability =
-        FoxRunDeliveryReliability.ProviderDefault;
-    [SerializeField] private FoxRunDeliveryDurability capturedDeliveryDurability =
-        FoxRunDeliveryDurability.ProviderDefault;
-    [SerializeField] private FoxRunDeliveryHistory capturedDeliveryHistory =
-        FoxRunDeliveryHistory.ProviderDefault;
+    [SerializeField] private TerunEncoding capturedFoxgloveEncoding =
+        TerunEncoding.Protobuf;
+    [SerializeField] private TerunDeliveryReliability capturedDeliveryReliability =
+        TerunDeliveryReliability.ProviderDefault;
+    [SerializeField] private TerunDeliveryDurability capturedDeliveryDurability =
+        TerunDeliveryDurability.ProviderDefault;
+    [SerializeField] private TerunDeliveryHistory capturedDeliveryHistory =
+        TerunDeliveryHistory.ProviderDefault;
     [SerializeField] private int capturedDeliveryDepth;
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
     // The generated host owns this current message. It is intentionally not
     // serialized or shown in Inspector; only the bounded managed copies below
     // are acceptance evidence.
-    [FoxRun(
+    [Terun(
         Topic,
-        Mode = FoxRunFlow.Subscribe,
+        Mode = TerunFlow.Subscribe,
         SubscribeTransportId =
-            FoxRunRos2TransportProvider.IdValue)]
+            TerunRos2TransportProvider.IdValue)]
     private std_msgs.msg.String inputString;
 #else
     [Header("Native Input Availability")]
@@ -131,9 +132,9 @@ public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
     private bool _evidenceComplete;
     private bool _burstCompletionPending;
     private int _burstCompletionSequence = -1;
-    private Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2SubscriptionAcceptanceSnapshot
+    private Unity2Foxglove.Ros2ForUnity.Native.TerunRos2SubscriptionAcceptanceSnapshot
         _latestBindingSnapshot;
-    private Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2AcceptanceAttemptSnapshot
+    private Unity2Foxglove.Ros2ForUnity.Native.TerunRos2AcceptanceAttemptSnapshot
         _latestAttemptSnapshot;
 #else
     private bool _warnedUnavailable;
@@ -198,8 +199,8 @@ public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
             return;
 
         _sessionPolicyManager = manager;
-        _sessionPolicyManager.FoxRunSubscriptionSessionChanged += OnFoxRunSubscriptionSessionChanged;
-        CaptureManagerSessionPolicy(_sessionPolicyManager.ActiveFoxRunSubscriptionSessionPolicy);
+        _sessionPolicyManager.TerunSubscriptionSessionChanged += OnTerunSubscriptionSessionChanged;
+        CaptureManagerSessionPolicy(_sessionPolicyManager.ActiveTerunSubscriptionSessionPolicy);
     }
 
     private void DetachManagerSessionPolicyObserver()
@@ -207,16 +208,16 @@ public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
         if (_sessionPolicyManager == null)
             return;
 
-        _sessionPolicyManager.FoxRunSubscriptionSessionChanged -= OnFoxRunSubscriptionSessionChanged;
+        _sessionPolicyManager.TerunSubscriptionSessionChanged -= OnTerunSubscriptionSessionChanged;
         _sessionPolicyManager = null;
     }
 
-    private void OnFoxRunSubscriptionSessionChanged(FoxRunSubscriptionSessionPolicy policy)
+    private void OnTerunSubscriptionSessionChanged(TerunSubscriptionSessionPolicy policy)
     {
         CaptureManagerSessionPolicy(policy);
     }
 
-    private void CaptureManagerSessionPolicy(FoxRunSubscriptionSessionPolicy policy)
+    private void CaptureManagerSessionPolicy(TerunSubscriptionSessionPolicy policy)
     {
         if (policy == null)
             return;
@@ -329,7 +330,7 @@ public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
     {
         if (!_burstCompletionPending || !burstArmed || burstAttemptEpoch <= 0)
             return;
-        if (!Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2SubscriptionAcceptanceDiagnostics.TryCompleteAcceptanceAttempt(
+        if (!Unity2Foxglove.Ros2ForUnity.Native.TerunRos2SubscriptionAcceptanceDiagnostics.TryCompleteAcceptanceAttempt(
                 this,
                 Topic,
                 burstAttemptEpoch,
@@ -370,7 +371,7 @@ public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
         }
         finally
         {
-            Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2SubscriptionAcceptanceDiagnostics.EndAttempt(
+            Unity2Foxglove.Ros2ForUnity.Native.TerunRos2SubscriptionAcceptanceDiagnostics.EndAttempt(
                 this,
                 Topic,
                 completedEpoch);
@@ -379,7 +380,7 @@ public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
 
     private bool RefreshBindingCounters()
     {
-        if (!Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2SubscriptionAcceptanceDiagnostics.TryGet(
+        if (!Unity2Foxglove.Ros2ForUnity.Native.TerunRos2SubscriptionAcceptanceDiagnostics.TryGet(
                 this,
                 Topic,
                 out var snapshot))
@@ -403,7 +404,7 @@ public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
            + " pending=" + bindingPendingCount.ToString(CultureInfo.InvariantCulture);
 
     private void CopyAttemptSnapshot(
-        Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2AcceptanceAttemptSnapshot snapshot)
+        Unity2Foxglove.Ros2ForUnity.Native.TerunRos2AcceptanceAttemptSnapshot snapshot)
     {
         burstAttemptEpoch = snapshot.Epoch;
         burstAttemptReceived = snapshot.Received;
@@ -622,7 +623,7 @@ public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
     private void EndActiveBurstAttempt()
     {
         if (burstAttemptEpoch > 0)
-            Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2SubscriptionAcceptanceDiagnostics.EndAttempt(
+            Unity2Foxglove.Ros2ForUnity.Native.TerunRos2SubscriptionAcceptanceDiagnostics.EndAttempt(
                 this,
                 Topic,
                 burstAttemptEpoch);
@@ -705,12 +706,12 @@ public sealed partial class Phase179Ros2OwnershipProbe : MonoBehaviour
             return;
         }
 
-        var status = Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2SubscriptionAcceptanceDiagnostics.ArmAttempt(
+        var status = Unity2Foxglove.Ros2ForUnity.Native.TerunRos2SubscriptionAcceptanceDiagnostics.ArmAttempt(
             this,
             Topic,
             out _latestAttemptSnapshot);
         burstArmed = status
-                     == Unity2Foxglove.Ros2ForUnity.Native.FoxRunRos2AcceptanceArmStatus.Armed;
+                     == Unity2Foxglove.Ros2ForUnity.Native.TerunRos2AcceptanceArmStatus.Armed;
         CopyAttemptSnapshot(_latestAttemptSnapshot);
         _burstCompletionPending = false;
         _burstCompletionSequence = -1;

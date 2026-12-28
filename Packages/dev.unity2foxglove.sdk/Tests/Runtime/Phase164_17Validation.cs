@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyQoSReducerReusesSamplingStateAndLayout()
         {
-            // 164-17A..D migrated to FoxRunProviderDescriptorQosAndWebSocketStructuralContractTests and RuntimePhase16411To16419HotPathAndCdrContractsTests.
+            // 164-17A..D migrated to TerunProviderDescriptorQosAndWebSocketStructuralContractTests and RuntimePhase16411To16419HotPathAndCdrContractsTests.
         }
 
         private static void VerifyLaserScanJsonUsesCapacityHintedCopies()

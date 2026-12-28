@@ -12,7 +12,7 @@ namespace Unity.FoxgloveSDK.Tests
 {
     /// <summary>
     /// Validates the shared fixed-rate scheduler and its ordinary publisher
-    /// plus FoxRun integration points.
+    /// plus Terun integration points.
     /// </summary>
     public static class Phase72Validation
     {
@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             VerifySchedulerSurfaceAndSimulation();
             VerifyPublisherIntegration();
-            VerifyFoxRunIntegration();
+            VerifyTerunIntegration();
 
             Console.WriteLine($"Phase 72: {_passed} checks passed.");
         }
@@ -78,7 +78,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(InvokeShouldPublish(0d, 0f, ref state, true),
                 "72A-16: ordinary publishers can publish every frame for non-positive rates");
             Check(!InvokeShouldPublish(0d, 0f, ref state, false),
-                "72A-17: FoxRun callers can reject raw non-positive rates");
+                "72A-17: Terun callers can reject raw non-positive rates");
 
             state = Activator.CreateInstance(_stateType);
             Check(InvokeShouldPublish(0d, 10f, ref state, true),
@@ -94,7 +94,7 @@ namespace Unity.FoxgloveSDK.Tests
             // 72B-3 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
-        private static void VerifyFoxRunIntegration()
+        private static void VerifyTerunIntegration()
         {
             // 72C-4 and 72C-5 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }

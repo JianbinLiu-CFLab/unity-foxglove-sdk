@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_gateway_and_governance_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_gateway_and_governance_script_contracts";
-        private const string ScriptContractTestSha256 = "9d607e35ae86b6d36eb1ca5f70101c4723133ea63ded021dafbdbd3745cdad35";
+        private const string ScriptContractTestSha256 = "0cfbaaa1faf4e5a9f0b8cd112b668b25a63336480f0f833011b87aad754ab4c9";
 
         private static readonly string[] UnityEditorSymbols = { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN" };
         private static readonly string[] UnityPlayerSymbols = { "UNITY_5_3_OR_NEWER", "UNITY_STANDALONE_WIN" };
@@ -163,10 +163,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && ea.ArgumentList.Arguments[0].Expression.ToString() == "key"
                     && a.Right.ToString() == "id");
 
-            var managerProviders = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+            var managerProviders = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             var managerPublishOrdinary = GetMethod(managerProviders, "PublishOrdinaryTransport");
             Assert.Contains(managerPublishOrdinary.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                oc => oc.Type.ToString() == "FoxRunTransportPublishRoute"
+                oc => oc.Type.ToString() == "TerunTransportPublishRoute"
                     && oc.ArgumentList != null
                     && oc.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "contribution.MessageEncoding")
                     && oc.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "contribution.SchemaEncoding"));
@@ -181,7 +181,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 var lifecycle = GetMethod(managerLifecycle, lifecycleName);
                 Assert.Contains(lifecycle.DescendantNodes().OfType<IdentifierNameSyntax>(),
-                    id => id.Identifier.ValueText == "EndFoxRunTransportSession");
+                    id => id.Identifier.ValueText == "EndTerunTransportSession");
             }
 
             AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase163_14Validation.cs");
@@ -321,9 +321,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void Phase164_21FoxRunHubOptimizationContracts()
+        public void Phase164_21TerunHubOptimizationContracts()
         {
-            var trees = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+            var trees = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
 
             var fields = trees.SelectMany(t => t.DescendantNodes().OfType<FieldDeclarationSyntax>()).ToList();
             Assert.Contains(fields, f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
@@ -409,7 +409,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => (inv.Expression is MemberAccessExpressionSyntax ma && ma.Name.Identifier.ValueText == "FoxgloveLog_GetTopic")
                     || (inv.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "FoxgloveLog_GetTopic"));
             Assert.Contains(tryPublish.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "FoxRunPolicy.Change");
+                m => m.ToString() == "TerunPolicy.Change");
             Assert.Contains(tryPublish.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression is MemberAccessExpressionSyntax ma
                     && ma.Expression.ToString() == "FixedRatePublishScheduler"

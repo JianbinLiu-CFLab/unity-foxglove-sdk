@@ -25,17 +25,17 @@
   <ItemGroup Condition="'$(FoxgloveSdkTestSurfaceRos2NativeOnly)' != 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Attributes/*.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Publishing/Session/**/*.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxRun/FoxRun*.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxRun/Decomposed/FoxRunInputRouter/*.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxRun/IFoxRun*.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxRun/Transport/*.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxRun/FoxgloveLogHub.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/*.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxRun/IFoxgloveLogConditionSource.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxRun/FoxTopic*.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxRun/IFoxTopic*.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxService/FoxgloveGeneratedServiceDescriptor.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/FoxService/FoxgloveLocalServiceCall.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/Terun*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/Decomposed/TerunInputRouter/*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/ITerun*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/Transport/*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/FoxgloveLogHub.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/Decomposed/FoxgloveLogHub/*.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/IFoxgloveLogConditionSource.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/TerunTopic*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Terun/ITerunTopic*.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/TerunService/FoxgloveGeneratedServiceDescriptor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/TerunService/FoxgloveLocalServiceCall.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Manager/*Builder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Manager/*Debouncer.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Manager/*Normalizer.cs" />
@@ -72,8 +72,8 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/**/*.cs" LinkBase="Ros2ForUnityRuntime" Condition="('$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true') and Exists('$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime')" />
     <Compile Remove="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/**/*.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/**/*.cs" LinkBase="Ros2ForUnityRuntime/Native/FoxRun" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/**/*.cs" LinkBase="Ros2ForUnityEditor/Native/FoxRun" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/**/*.cs" LinkBase="Ros2ForUnityRuntime/Native/Terun" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Editor/Native/Terun/**/*.cs" LinkBase="Ros2ForUnityEditor/Native/Terun" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs" Link="Ros2ForUnityRuntime/Native/Ros2ForUnityNativeBridgeLifecycleGate.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeRuntimeIdentity.cs" Link="Ros2ForUnityRuntime/Native/Ros2ForUnityNativeRuntimeIdentity.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityNativeBridgeRecovery.cs" Link="Ros2ForUnityRuntime/Native/Ros2ForUnityNativeBridgeRecovery.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
@@ -81,40 +81,40 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs" Link="Ros2ForUnityRuntime/Native/Ros2ForUnityCompressedImageInboundBridge.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs" Link="Ros2ForUnityRuntime/Native/Ros2ForUnityImuInboundBridge.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityInboundTimestamp.cs" Link="Ros2ForUnityRuntime/Native/Ros2ForUnityInboundTimestamp.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
-    <!-- Phase181's named custom catalog files remain inside the focused native FoxRun allowlist above. -->
+    <!-- Phase181's named custom catalog files remain inside the focused native Terun allowlist above. -->
   </ItemGroup>
 
   <ItemGroup Condition="'$(FoxgloveSdkTestSurfaceRos2NativeOnly)' != 'true'">
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/FoxgloveSourceEmitter/**/*.cs" LinkBase="Shared/FoxgloveSourceEmitter" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TypedMessagePack/**/*.cs" LinkBase="Shared/TypedMessagePack" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/FoxServiceSourceEmitter/**/*.cs" LinkBase="Shared/FoxServiceSourceEmitter" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/FoxServiceSchema/**/*.cs" LinkBase="Shared/FoxServiceSchema" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/FoxServiceDtoValidation/**/*.cs" LinkBase="Shared/FoxServiceDtoValidation" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TerunServiceSourceEmitter/**/*.cs" LinkBase="Shared/TerunServiceSourceEmitter" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TerunServiceSchema/**/*.cs" LinkBase="Shared/TerunServiceSchema" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TerunServiceDtoValidation/**/*.cs" LinkBase="Shared/TerunServiceDtoValidation" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/SourceGenerators/src/**/*.cs" LinkBase="SourceGenerators" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/FoxRunManifest/**/*.cs" LinkBase="Shared/FoxRunManifest" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TerunManifest/**/*.cs" LinkBase="Shared/TerunManifest" />
     <Compile Include="$(MSBuildThisFileDirectory)../../dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeCapabilityModel.cs" Link="Ros2ForUnityEditor/Ros2ForUnityRuntimeCapabilityModel.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/FoxRunDescriptor/**/*.cs" LinkBase="Shared/FoxRunDescriptor" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/FoxRunEditorRegistry/**/*.cs" LinkBase="Shared/FoxRunEditorRegistry" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TerunDescriptor/**/*.cs" LinkBase="Shared/TerunDescriptor" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/TerunEditorRegistry/**/*.cs" LinkBase="Shared/TerunEditorRegistry" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/OpenH264/**/*.cs" LinkBase="Shared/OpenH264" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Publishers/OpenH264OfficialBinaryManifest.cs" Link="Editor/Publishers/OpenH264OfficialBinaryManifest.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Publishers/OpenH264InstallLocation.cs" Link="Editor/Publishers/OpenH264InstallLocation.cs" Condition="'$(IncludeOpenH264EditorSurface)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/Process/**/*.cs" LinkBase="Shared/Process" />
     <Compile Include="$(MSBuildThisFileDirectory)../Editor/Shared/SchemaManifest/**/*.cs" LinkBase="Shared/SchemaManifest" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/FoxRun/FoxrunManifestWriter.cs" Link="Editor/FoxRun/FoxrunManifestWriter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/FoxRun/FoxRunSchemaInfoWriter.cs" Link="Editor/FoxRun/FoxRunSchemaInfoWriter.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/FoxRun/FoxRunReflectionGenerationModelLowerer.cs" Link="Editor/FoxRun/FoxRunReflectionGenerationModelLowerer.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs" Link="Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/FoxRun/FoxrunMemberData.cs" Link="Editor/FoxRun/FoxrunMemberData.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/FoxRun/FoxServiceDtoReflectionValidator.cs" Link="Editor/FoxRun/FoxServiceDtoReflectionValidator.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunManifestWriter.cs" Link="Editor/Terun/TerunManifestWriter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunSchemaInfoWriter.cs" Link="Editor/Terun/TerunSchemaInfoWriter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunReflectionGenerationModelLowerer.cs" Link="Editor/Terun/TerunReflectionGenerationModelLowerer.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunReflectionTypeShapeBuilder.cs" Link="Editor/Terun/TerunReflectionTypeShapeBuilder.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunMemberData.cs" Link="Editor/Terun/TerunMemberData.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunServiceDtoReflectionValidator.cs" Link="Editor/Terun/TerunServiceDtoReflectionValidator.cs" />
     <!-- C9: execute the manager client-event drain in the focused surface;
          source-text assertions alone cannot protect its retirement barrier. -->
     <Compile Include="$(MSBuildThisFileDirectory)../Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs" Link="Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs" Condition="'$(IncludeClientEventManagerSurface)' == 'true'" />
     <!-- C5: exercise the actual reflection discovery and code-generation
          boundary in the focused unit project, rather than only text-slicing it. -->
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/FoxRun/FoxrunAssemblyScanner.cs" Link="Editor/FoxRun/FoxrunAssemblyScanner.cs" Condition="'$(IncludeFoxRunEditorDiscoverySurface)' == 'true'" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/FoxRun/FoxrunServiceValidator.cs" Link="Editor/FoxRun/FoxrunServiceValidator.cs" Condition="'$(IncludeFoxRunEditorDiscoverySurface)' == 'true'" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/FoxRun/FoxrunCodeGenerator.cs" Link="Editor/FoxRun/FoxrunCodeGenerator.cs" Condition="'$(IncludeFoxRunEditorDiscoverySurface)' == 'true'" />
-    <Compile Include="$(MSBuildThisFileDirectory)../Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs" Link="Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs" Condition="'$(IncludeFoxRunEditorDiscoverySurface)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunAssemblyScanner.cs" Link="Editor/Terun/TerunAssemblyScanner.cs" Condition="'$(IncludeTerunEditorDiscoverySurface)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunServiceValidator.cs" Link="Editor/Terun/TerunServiceValidator.cs" Condition="'$(IncludeTerunEditorDiscoverySurface)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/Terun/TerunCodeGenerator.cs" Link="Editor/Terun/TerunCodeGenerator.cs" Condition="'$(IncludeTerunEditorDiscoverySurface)' == 'true'" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs" Link="Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs" Condition="'$(IncludeTerunEditorDiscoverySurface)' == 'true'" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(IncludeRos2ForUnityNative)' == 'true'">
@@ -146,14 +146,14 @@
 
   <Target Name="_ValidatePhase179NativeCompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'">
     <ItemGroup>
-      <_Phase179Contract Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2GeneratedContract'" />
-      <_Phase179Registrar Include="@(Compile)" Condition="'%(Compile.Filename)' == 'IFoxRunRos2SubscriptionRegistrar'" />
+      <_Phase179Contract Include="@(Compile)" Condition="'%(Compile.Filename)' == 'TerunRos2GeneratedContract'" />
+      <_Phase179Registrar Include="@(Compile)" Condition="'%(Compile.Filename)' == 'ITerunRos2SubscriptionRegistrar'" />
       <_Phase179LifecycleGate Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2ForUnityNativeBridgeLifecycleGate'" />
-      <_Phase179InboundHub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2SubscriptionHub'" />
-      <_Phase179InboundBackend Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2ForUnityFoxRunInboundBackend'" />
-      <_Phase179InboundDiagnostics Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2SubscriptionDiagnostics'" />
+      <_Phase179InboundHub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'TerunRos2SubscriptionHub'" />
+      <_Phase179InboundBackend Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2ForUnityTerunInboundBackend'" />
+      <_Phase179InboundDiagnostics Include="@(Compile)" Condition="'%(Compile.Filename)' == 'TerunRos2SubscriptionDiagnostics'" />
       <_Phase179CompileStub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2ForUnityNativeCompileStubs'" />
-      <_Phase179UnrelatedNative Include="@(Compile)" Condition="$([System.String]::Copy('%(Compile.Identity)').Replace('\\','/').Contains('/Runtime/Native/')) and '%(Compile.Filename)' != 'Ros2ForUnityNativeBridgeLifecycleGate' and '%(Compile.Filename)' != 'Ros2ForUnityNativeRuntimeIdentity' and '%(Compile.Filename)' != 'Ros2ForUnityNativeBridgeRecovery' and '%(Compile.Filename)' != 'Ros2ForUnityPointCloud2InboundBridge' and '%(Compile.Filename)' != 'Ros2ForUnityCompressedImageInboundBridge' and '%(Compile.Filename)' != 'Ros2ForUnityImuInboundBridge' and '%(Compile.Filename)' != 'Ros2ForUnityInboundTimestamp' and !$([System.String]::Copy('%(Compile.Identity)').Replace('\\','/').Contains('/Runtime/Native/FoxRun/'))" />
+      <_Phase179UnrelatedNative Include="@(Compile)" Condition="$([System.String]::Copy('%(Compile.Identity)').Replace('\\','/').Contains('/Runtime/Native/')) and '%(Compile.Filename)' != 'Ros2ForUnityNativeBridgeLifecycleGate' and '%(Compile.Filename)' != 'Ros2ForUnityNativeRuntimeIdentity' and '%(Compile.Filename)' != 'Ros2ForUnityNativeBridgeRecovery' and '%(Compile.Filename)' != 'Ros2ForUnityPointCloud2InboundBridge' and '%(Compile.Filename)' != 'Ros2ForUnityCompressedImageInboundBridge' and '%(Compile.Filename)' != 'Ros2ForUnityImuInboundBridge' and '%(Compile.Filename)' != 'Ros2ForUnityInboundTimestamp' and !$([System.String]::Copy('%(Compile.Identity)').Replace('\\','/').Contains('/Runtime/Native/Terun/'))" />
     </ItemGroup>
     <Error Condition="!$([System.String]::Copy('$(DefineConstants)').Contains('UNITY2FOXGLOVE_ROS2_FOR_UNITY'))" Text="Phase179 Native lane must define UNITY2FOXGLOVE_ROS2_FOR_UNITY." />
     <Error Condition="'@(_Phase179Contract)' == '' or '@(_Phase179Registrar)' == '' or '@(_Phase179LifecycleGate)' == '' or '@(_Phase179InboundHub)' == '' or '@(_Phase179InboundBackend)' == '' or '@(_Phase179InboundDiagnostics)' == '' or '@(_Phase179CompileStub)' == ''" Text="Phase179 Native lane compiled no named host/binding/lifecycle/stub surface (vacuous green)." />
@@ -162,15 +162,15 @@
 
   <Target Name="_ValidatePhase181CustomRos2CompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'">
     <ItemGroup>
-      <_Phase181CustomInterfaceStub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunCustomRos2InterfaceCompileStubs'" />
-      <_Phase181CustomCatalogContract Include="@(Compile)" Condition="'%(Compile.Filename)' == 'IFoxRunRos2CustomTypesupportCatalog'" />
-      <_Phase181CustomCatalogRegistry Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2CustomTypesupportCatalogRegistry'" />
-      <_Phase181CustomCatalogReadiness Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2CustomTypesupportReadiness'" />
-      <_Phase181CustomTransportHost Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2CustomNativeTransportHost'" />
-      <_Phase181CustomPublisherHub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2CustomPublisherHub'" />
-      <_Phase181CustomPublisherBinding Include="@(Compile)" Condition="'%(Compile.Filename)' == 'FoxRunRos2CustomPublisherBinding'" />
-      <_Phase181CustomPublisherSource Include="@(Compile)" Condition="'%(Compile.Filename)' == 'IFoxRunRos2CustomPublisherSource'" />
-      <_Phase181CustomSubscriptionSource Include="@(Compile)" Condition="'%(Compile.Filename)' == 'IFoxRunRos2CustomSubscriptionSource'" />
+      <_Phase181CustomInterfaceStub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'TerunCustomRos2InterfaceCompileStubs'" />
+      <_Phase181CustomCatalogContract Include="@(Compile)" Condition="'%(Compile.Filename)' == 'ITerunRos2CustomTypesupportCatalog'" />
+      <_Phase181CustomCatalogRegistry Include="@(Compile)" Condition="'%(Compile.Filename)' == 'TerunRos2CustomTypesupportCatalogRegistry'" />
+      <_Phase181CustomCatalogReadiness Include="@(Compile)" Condition="'%(Compile.Filename)' == 'TerunRos2CustomTypesupportReadiness'" />
+      <_Phase181CustomTransportHost Include="@(Compile)" Condition="'%(Compile.Filename)' == 'TerunRos2CustomNativeTransportHost'" />
+      <_Phase181CustomPublisherHub Include="@(Compile)" Condition="'%(Compile.Filename)' == 'TerunRos2CustomPublisherHub'" />
+      <_Phase181CustomPublisherBinding Include="@(Compile)" Condition="'%(Compile.Filename)' == 'TerunRos2CustomPublisherBinding'" />
+      <_Phase181CustomPublisherSource Include="@(Compile)" Condition="'%(Compile.Filename)' == 'ITerunRos2CustomPublisherSource'" />
+      <_Phase181CustomSubscriptionSource Include="@(Compile)" Condition="'%(Compile.Filename)' == 'ITerunRos2CustomSubscriptionSource'" />
       <_Phase181CustomMapperEmitter Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2CustomDtoMapperEmitter'" />
       <_Phase181CustomPublishEmitter Include="@(Compile)" Condition="'%(Compile.Filename)' == 'Ros2CustomPublishEmitter'" />
     </ItemGroup>

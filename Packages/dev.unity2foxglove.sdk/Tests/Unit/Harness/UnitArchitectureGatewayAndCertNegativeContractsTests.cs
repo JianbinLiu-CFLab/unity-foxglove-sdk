@@ -283,14 +283,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies FoxRun link.xml emitter grouping, FullDemo InputActions exclusion across scripts
+        /// Verifies Terun link.xml emitter grouping, FullDemo InputActions exclusion across scripts
         /// and documentation, and certificate pair staged-write isolation.
         /// </summary>
         [Fact]
         public void DemoSampleAssetsAndCertificateStagingContractsHold()
         {
             var codegenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             Assert.NotEmpty(codegenRoots);
             foreach (var root in codegenRoots)
             {

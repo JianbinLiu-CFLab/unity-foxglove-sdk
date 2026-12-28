@@ -118,8 +118,8 @@ def build_player_environment(
     env["RMW_IMPLEMENTATION"] = rmw
     env["ROS_DOMAIN_ID"] = str(domain_id)
     env["ROS_AUTOMATIC_DISCOVERY_RANGE"] = discovery_range
-    env["UNITY2FOXGLOVE_FOXRUN_INTERFACE_REVISION"] = str(interface_revision)
-    env["UNITY2FOXGLOVE_FOXRUN_INTERFACE_DIGEST"] = interface_digest
+    env["TERUN_INTERFACE_REVISION"] = str(interface_revision)
+    env["TERUN_INTERFACE_DIGEST"] = interface_digest
     apply_explicit_zenoh_session_config(
         env,
         rmw=rmw,

@@ -14,7 +14,7 @@
   <Target Name="ValidatePhase186PackageMatrixSurface" BeforeTargets="CoreCompile">
     <ItemGroup>
       <_MatrixCoreProviderRegistry Include="@(Compile)"
-          Condition="$([System.String]::Copy('%(Compile.Identity)').Replace('\','/').EndsWith('/Runtime/Components/FoxRun/Transport/FoxRunTransportProviderRegistry.cs'))" />
+          Condition="$([System.String]::Copy('%(Compile.Identity)').Replace('\','/').EndsWith('/Runtime/Components/Terun/Transport/TerunTransportProviderRegistry.cs'))" />
       <_MatrixR2fuFacade Include="@(Compile)"
           Condition="$([System.String]::Copy('%(Compile.Identity)').Replace('\','/').EndsWith('/Runtime/Unity2FoxgloveRos2ContextFactory.cs'))" />
       <_MatrixBridgeRuntime Include="@(Compile)"

@@ -89,7 +89,7 @@ public sealed partial class SchemaSerializationP3Tests
                     SchemaIdentityMode.Strict,
                     registry);
 
-                Assert.Equal(FoxRunReplaySchemaGuardState.Match, result.State);
+                Assert.Equal(TerunReplaySchemaGuardState.Match, result.State);
                 Assert.False(result.IsBlocking);
             }
             finally
@@ -156,7 +156,7 @@ public sealed partial class SchemaSerializationP3Tests
                         diagnosticEngine,
                         SchemaIdentityMode.Strict,
                         registry);
-                    Assert.Equal(FoxRunReplaySchemaGuardState.MissingCurrent, diagnostic.State);
+                    Assert.Equal(TerunReplaySchemaGuardState.MissingCurrent, diagnostic.State);
                     Assert.Contains("module8.Component", diagnostic.Message);
                     Assert.Contains("shape.v1", diagnostic.Message);
                 }

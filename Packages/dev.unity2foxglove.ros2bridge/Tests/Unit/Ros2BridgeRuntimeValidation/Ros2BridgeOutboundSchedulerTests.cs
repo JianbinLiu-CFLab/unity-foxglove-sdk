@@ -30,11 +30,11 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             var defaultQos = Frame(
                 "/phase186/scheduler/qos",
                 2,
-                FoxRunResolvedQos.Default);
+                TerunResolvedQos.Default);
             var sensorQos = Frame(
                 "/phase186/scheduler/qos",
                 3,
-                FoxRunResolvedQos.SensorData);
+                TerunResolvedQos.SensorData);
 
             foreach (var frame in new[]
                      {

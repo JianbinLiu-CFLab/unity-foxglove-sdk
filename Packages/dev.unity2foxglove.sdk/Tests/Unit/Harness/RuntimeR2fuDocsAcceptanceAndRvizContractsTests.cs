@@ -81,7 +81,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var allFourDocs = readmeAndRoadmap.Concat(optionalReadmeLines).Concat(optionalNoticeLines).ToArray();
 
             B2R2AssertContainsLine(readmeLines,
-                "does not require ROS for its core WebSocket, MCAP, Replay, or FoxRun workflows",
+                "does not require ROS for its core WebSocket, MCAP, Replay, or Terun workflows",
                 StringComparison.Ordinal);
             B2R2AssertContainsLine(readmeLines, "dev.unity2foxglove.ros2forunity", StringComparison.Ordinal);
             B2R2AssertContainsLine(readmeLines, "optional", StringComparison.OrdinalIgnoreCase);

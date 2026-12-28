@@ -1,0 +1,130 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Runtime
+// Purpose: Structural release gate for the public typed Terun MessagePack contract.
+
+using System;
+using System.IO;
+using System.Linq;
+using Terun;
+using Unity.FoxgloveSDK.Components;
+
+namespace Unity.FoxgloveSDK.Tests
+{
+    public static class TerunMessagePackPublicContractValidation
+    {
+        private static int _passed;
+
+        public static void Validate()
+        {
+            Console.WriteLine("\n--- Terun MessagePack public contract validation ---");
+            _passed = 0;
+
+            Check(
+                (int)TerunEncoding.Protobuf == 1
+                && (int)TerunEncoding.JSON == 2
+                && (int)TerunEncoding.MessagePack == 3,
+                "185A-1: public Terun encoding values remain stable, reserve zero for omission, and append MessagePack");
+
+
+            var diagnostics = Read("Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.Diagnostics.cs");
+            Check(
+                ContainsAll(diagnostics, "TERUN616", "TERUN617", "TERUN618", "TERUN619"),
+                "185A-3: typed MessagePack shape, metadata, topology, and schedule diagnostics are reserved");
+
+            // 185A-4 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+            VerifyPublicDocumentation();
+            VerifyDependencyBoundary();
+
+            Console.WriteLine("Terun MessagePack public contract: " + _passed + " checks passed.\n");
+        }
+
+        private static void VerifyPublicDocumentation()
+        {
+            var documentationPaths = new[]
+            {
+                "README.md",
+                "Packages/dev.unity2foxglove.sdk/README.md",
+                "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/README.md",
+                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md",
+                FindChineseTerunGuide(),
+                "Packages/dev.unity2foxglove.sdk/Documentation~/en/10_Architecture.md",
+                "Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md"
+            };
+            foreach (var path in documentationPaths)
+            {
+                var docWords = Read(path).Split(
+                    new[] { ' ', '\t', '\r', '\n', '`', '*', '_', '(', ')', '[', ']', '{', '}', '.', ',', ':', ';', '/', '\\', '"', '\'', '-', '#', '<', '>' },
+                    StringSplitOptions.RemoveEmptyEntries);
+                Check(
+                    docWords.Any(word => string.Equals(word, "MessagePack", StringComparison.OrdinalIgnoreCase)),
+                    "185A-doc: " + path + " includes MessagePack in its maintained Terun surface");
+            }
+
+            var inventory = Read("docs/research-shared-emitter-architecture.md");
+            Check(
+                ContainsAll(
+                    inventory,
+                    "MessagePackPublishDispatchEmitter.cs",
+                    "MessagePackInputDispatchEmitter.cs"),
+                "185A-6: shared-emitter inventory lists output and bounded-input MessagePack modules together");
+        }
+
+        private static void VerifyDependencyBoundary()
+        {
+            var project = Read("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            Check(
+                ContainsAll(
+                    project,
+                    "../../Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs",
+                    "../../Runtime/Schemas/MsgPack/FoxgloveMsgPackReader.cs",
+                    "../../Runtime/Schemas/MsgPack/FoxgloveMsgPackReadLimits.cs"),
+                "185A-7: the maintained writer, reader, and limits are explicit compile surfaces");
+
+            // 185A-8 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
+        }
+
+        internal static string Root()
+            => Phase16Validation.FindRepoRoot()
+               ?? throw new DirectoryNotFoundException("Could not find repository root.");
+
+        internal static string Read(string relativePath)
+            => PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
+
+        internal static bool Exists(string relativePath)
+            => File.Exists(Path.Combine(
+                Root(),
+                relativePath.Replace('/', Path.DirectorySeparatorChar)));
+
+        internal static bool ContainsAll(string source, params string[] values)
+        {
+            foreach (var value in values)
+                if (!source.Contains(value, StringComparison.Ordinal))
+                    return false;
+            return true;
+        }
+
+        private static string FindChineseTerunGuide()
+        {
+            var directory = Path.Combine(
+                Root(),
+                "Packages",
+                "dev.unity2foxglove.sdk",
+                "Documentation~",
+                "zh");
+            var matches = Directory.GetFiles(directory, "07_Terun*.md");
+            if (matches.Length != 1)
+                throw new InvalidOperationException("Expected exactly one maintained Chinese Terun guide.");
+            return Path.GetRelativePath(Root(), matches[0]).Replace('\\', '/');
+        }
+
+        internal static void Check(bool condition, string label)
+        {
+            if (!condition)
+                throw new InvalidOperationException("[FAIL] " + label);
+            Console.WriteLine("[PASS] " + label);
+            _passed++;
+        }
+    }
+}

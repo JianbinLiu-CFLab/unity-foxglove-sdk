@@ -32,15 +32,15 @@ namespace Unity.FoxgloveSDK.Components
                 throw new InvalidOperationException(
                     "A previous server session still owns callbacks; complete its cleanup before restarting.");
 
-            if (!BeginFoxRunTransportSessionIfNeeded())
+            if (!BeginTerunTransportSessionIfNeeded())
             {
                 _startServerAfterTransportCapture = true;
                 return;
             }
 
             _startServerAfterTransportCapture = false;
-            BeginFoxRunPublishSessionIfNeeded();
-            BeginFoxRunSubscriptionSessionIfNeeded();
+            BeginTerunPublishSessionIfNeeded();
+            BeginTerunSubscriptionSessionIfNeeded();
 
             if (IsRunning)
             {
@@ -62,7 +62,7 @@ namespace Unity.FoxgloveSDK.Components
 
             try
             {
-                FoxRunSchemaInfoRegistry.RegisterGeneratedSchemas(_runtime.Schemas);
+                TerunSchemaInfoRegistry.RegisterGeneratedSchemas(_runtime.Schemas);
                 _runtime.EnableMessageEncoding(MsgPackEncoding);
                 RegisterAssetRoots();
                 SetupPlaybackControl();
@@ -80,7 +80,7 @@ namespace Unity.FoxgloveSDK.Components
 
                 SetupAllowedOrigins();
                 StartCertificateDistributorIfNeeded();
-                RegisterFoxRunSubscriptionCatalogService();
+                RegisterTerunSubscriptionCatalogService();
                 RegisterComponentPublishContractsService();
                 RegisterTopicContractService();
                 _runtime.StartWithSessionSetup(
@@ -132,7 +132,7 @@ namespace Unity.FoxgloveSDK.Components
                 new FoxgloveManagerTeardownState.StartupCleanupStep("stop remote MCAP file server", StopRemoteMcapFileServer),
                 new FoxgloveManagerTeardownState.StartupCleanupStep("stop replay cursor endpoint", StopReplayCursorEndpoint),
                 new FoxgloveManagerTeardownState.StartupCleanupStep("stop certificate distributor", StopCertificateDistributor),
-                new FoxgloveManagerTeardownState.StartupCleanupStep("unregister FoxRun subscription catalog service", UnregisterFoxRunSubscriptionCatalogService),
+                new FoxgloveManagerTeardownState.StartupCleanupStep("unregister Terun subscription catalog service", UnregisterTerunSubscriptionCatalogService),
                 new FoxgloveManagerTeardownState.StartupCleanupStep("unregister Component publish contracts service", UnregisterComponentPublishContractsService),
                 new FoxgloveManagerTeardownState.StartupCleanupStep("unregister topic contract service", UnregisterTopicContractService),
 
@@ -288,7 +288,7 @@ namespace Unity.FoxgloveSDK.Components
                 var preTailFailure = RunStopPreTailCleanup(
                     () => DetachTransportForwarders(cleanupSession),
                     () => DetachRuntimeForwarders(cleanupSession),
-                    UnregisterFoxRunSubscriptionCatalogService,
+                    UnregisterTerunSubscriptionCatalogService,
                     UnregisterComponentPublishContractsService,
                     UnregisterTopicContractService);
                 firstFailure ??= preTailFailure;
@@ -325,8 +325,8 @@ namespace Unity.FoxgloveSDK.Components
         {
             ClearTopicContractSessionState();
             _channelCache.Clear();
-            _foxRunRecordingChannelCache.Clear();
-            _foxRunRawRecordingChannelCache.Clear();
+            _terunRecordingChannelCache.Clear();
+            _terunRawRecordingChannelCache.Clear();
             _connectionState.ResetChannelIds(FirstAutoChannelId);
         }
 

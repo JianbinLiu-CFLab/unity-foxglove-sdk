@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness
-// Purpose: Plan 233-U2 structured contracts for FoxgloveManager state/structure decomposition, shared FoxRun emitter optimizations, build preprocess parity, and MCAP reader decomposition.
+// Purpose: Plan 233-U2 structured contracts for FoxgloveManager state/structure decomposition, shared Terun emitter optimizations, build preprocess parity, and MCAP reader decomposition.
 
 using System;
 using System.Collections.Generic;
@@ -122,14 +122,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies shared FoxRun descriptor emitter optimization guards, atomic write parity in
-        /// FoxrunCodeGenerator/FoxrunBuildPreprocess, and McapReader chunk-helper decomposition.
+        /// Verifies shared Terun descriptor emitter optimization guards, atomic write parity in
+        /// TerunCodeGenerator/TerunBuildPreprocess, and McapReader chunk-helper decomposition.
         /// </summary>
         [Fact]
         public void SharedEmitterLegacyParityAndMcapReaderNegativeContractsHold()
         {
             var validatorRoots = U2MdeParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
             var isNativeContainer = validatorRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "IsUnityNativeContainerTypeName"))
                 .ToArray();
@@ -138,7 +138,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Empty(method.DescendantNodes().OfType<ImplicitArrayCreationExpressionSyntax>());
 
             var modelRoots = U2MdeParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModel.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModel.cs");
             var selectCanonical = modelRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "SelectCanonicalSourceType"))
                 .ToArray();
@@ -150,12 +150,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "ElementTypeName", StringComparison.Ordinal));
 
             var comparerRoots = U2MdeParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationDescriptorComparer.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorComparer.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(comparerRoots, "Except");
             RoslynNegativeContractAssert.AssertNoInvocation(comparerRoots, "Intersect");
 
             var reconcilerRoots = U2MdeParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGeneratedSourceReconciler.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGeneratedSourceReconciler.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 reconcilerRoots,
                 "ReadAllText",
@@ -166,7 +166,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoUsingDirective(reconcilerRoots, "System.Linq");
 
             var codegenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 codegenRoots,
                 "WriteAllBytes",
@@ -184,7 +184,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var buildPreprocessRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 buildPreprocessRoots,
                 "WriteAllText",

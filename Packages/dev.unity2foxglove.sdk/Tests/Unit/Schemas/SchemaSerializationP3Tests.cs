@@ -401,7 +401,7 @@ namespace Unity.FoxgloveSDK.UnitTests
                     SchemaIdentityMode.Strict,
                     registry);
 
-                Assert.Equal(FoxRunReplaySchemaGuardState.Match, result.State);
+                Assert.Equal(TerunReplaySchemaGuardState.Match, result.State);
                 Assert.False(result.IsBlocking);
             }
             finally

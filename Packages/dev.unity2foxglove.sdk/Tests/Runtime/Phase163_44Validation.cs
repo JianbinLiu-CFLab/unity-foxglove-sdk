@@ -152,7 +152,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyProgramLifecycle(string repoRoot)
         {
             var program = Read(repoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-            // 163-44C-1, 163-44C-2 TempMcapHelper.Cleanup guard, 163-44C-5..7 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 163-44C-1, 163-44C-2 TempMcapHelper.Cleanup guard, 163-44C-5..7 migrated to DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
             var runTests = PhaseValidationSourceHelpers.SourceMethod(program, "RunTests");
             Check(runTests.TrimStart().StartsWith("static int RunTests(bool includeLocalEvidence)", StringComparison.Ordinal),
                 "163-44C-2: RunTests signature remains stable");

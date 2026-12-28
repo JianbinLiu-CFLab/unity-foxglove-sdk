@@ -75,7 +75,7 @@ def check_package_build_artifacts(results: list[CheckResult], package_entries: l
 
 
 def check_manual_phase_service_guards(results: list[CheckResult], demo_entries: list[Path] | None = None) -> None:
-    """Reject active phase-only FoxService demo endpoints in committed Unity project scripts."""
+    """Reject active phase-only TerunService demo endpoints in committed Unity project scripts."""
     demo_entries = demo_entries if demo_entries is not None else list(UNITY_DEMO_SCRIPTS.rglob("*.cs"))
     offenders: list[str] = []
     for path in demo_entries:
@@ -86,13 +86,13 @@ def check_manual_phase_service_guards(results: list[CheckResult], demo_entries: 
             stripped = line.lstrip()
             if stripped.startswith("//"):
                 continue
-            if '[FoxService("/phase141d/' in stripped:
+            if '[TerunService("/phase141d/' in stripped:
                 offenders.append(f"{rel(path)}:{line_number}")
     add(
         results,
-        "manual phase FoxService demos stay disabled",
+        "manual phase TerunService demos stay disabled",
         not offenders,
-        "; ".join(offenders[:MAX_REPORTED_OFFENDERS]) if offenders else "no active phase-only FoxService demos",
+        "; ".join(offenders[:MAX_REPORTED_OFFENDERS]) if offenders else "no active phase-only TerunService demos",
     )
 
 

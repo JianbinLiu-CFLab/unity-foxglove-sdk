@@ -54,9 +54,9 @@ namespace Unity.FoxgloveSDK.Editor
             return Path.GetFullPath(Path.Combine(ProjectRoot, CurrentEvidenceRootProjectRelative));
         }
 
-        public static string ResolveFoxRunOutputDirectory()
+        public static string ResolveTerunOutputDirectory()
         {
-            return Path.Combine(ResolveCurrentEvidenceRoot(), "FoxRun");
+            return Path.Combine(ResolveCurrentEvidenceRoot(), "Terun");
         }
 
         public static string ResolveUnity2FoxgloveOutputDirectory()

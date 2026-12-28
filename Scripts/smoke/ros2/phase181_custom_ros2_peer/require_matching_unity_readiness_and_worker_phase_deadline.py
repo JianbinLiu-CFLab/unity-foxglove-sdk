@@ -106,7 +106,7 @@ def compute_static_source_digest(static_interface_package: pathlib.Path) -> str:
     if not files or len({relative.lower() for relative, _ in files}) != len(files):
         raise PeerFailure("FAIL_INTERFACE_DIGEST", "The static interface source is empty or has ambiguous paths.")
     digest = hashlib.sha256()
-    _append_digest_frame(digest, b"unity2foxglove:foxrun-ros2-interface-digest:v1")
+    _append_digest_frame(digest, b"terun:ros2-interface-digest:v1")
     _append_digest_frame(digest, b"1")
     for relative, content in sorted(files, key=lambda item: item[0]):
         _append_digest_frame(digest, relative.encode("utf-8"))

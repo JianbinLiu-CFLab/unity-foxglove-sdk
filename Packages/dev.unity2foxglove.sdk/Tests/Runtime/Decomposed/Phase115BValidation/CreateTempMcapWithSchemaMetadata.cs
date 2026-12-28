@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.Tests
                 recorder.AddChannel(1, "/phase115b/" + label, "json", "", "", "");
                 recorder.WriteMessage(1, 10, Encoding.UTF8.GetBytes("{}"));
                 if (metadataJson != null)
-                    recorder.WriteMetadata(FoxRunSchemaMcapMetadata.MetadataName, metadataJson);
+                    recorder.WriteMetadata(TerunSchemaMcapMetadata.MetadataName, metadataJson);
                 recorder.Close();
             }
 
@@ -50,11 +50,11 @@ namespace Unity.FoxgloveSDK.Tests
             }
         }
 
-        private static FoxRunSchemaManifestInfo FixtureRuntimeInfo(string globalHash)
+        private static TerunSchemaManifestInfo FixtureRuntimeInfo(string globalHash)
         {
-            var manifest = FoxRunManifestBuilder.Build(new[]
+            var manifest = TerunManifestBuilder.Build(new[]
             {
-                new FoxRunManifestMember(
+                new TerunManifestMember(
                     "Demo",
                     "RobotState",
                     "_batteryLevel",
@@ -70,18 +70,18 @@ namespace Unity.FoxgloveSDK.Tests
                     0.001f)
             });
 
-            return new FoxRunSchemaManifestInfo(
+            return new TerunSchemaManifestInfo(
                 manifest.ManifestVersion,
                 manifest.Package,
                 manifest.Generator.Name,
                 manifest.Generator.MajorVersion,
                 globalHash,
-                manifest.Sections.FoxRun.ManifestHash,
-                manifest.Sections.FoxRun.Types.Select(type =>
-                    new FoxRunSchemaTypeInfo(
+                manifest.Sections.Terun.ManifestHash,
+                manifest.Sections.Terun.Types.Select(type =>
+                    new TerunSchemaTypeInfo(
                         type.DeclaringType,
                         type.Contracts.Select(contract =>
-                            new FoxRunSchemaContractInfo(
+                            new TerunSchemaContractInfo(
                                 contract.DeclaringType,
                                 contract.Topic,
                                 contract.SchemaName,
@@ -93,7 +93,7 @@ namespace Unity.FoxgloveSDK.Tests
                                 contract.Policy.Hz,
                                 contract.Policy.Tolerance,
                                 contract.Fields.Select(field =>
-                                    new FoxRunSchemaFieldInfo(
+                                    new TerunSchemaFieldInfo(
                                         field.JsonName,
                                         field.MemberName,
                                         field.MemberKind,

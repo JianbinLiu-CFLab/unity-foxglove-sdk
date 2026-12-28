@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/SourceGenerators
-// Purpose: Provider-neutral FoxRun and FoxService source generation.
+// Purpose: Provider-neutral Terun and TerunService source generation.
 
 using System;
 using System.Collections.Generic;
@@ -17,13 +17,13 @@ namespace Unity.FoxgloveSDK.SourceGenerators
 {
     public sealed partial class FoxgloveLogSourceGenerator : IIncrementalGenerator
     {
-#if !FOXRUN_PROVIDER_ANALYZER
+#if !TERUN_PROVIDER_ANALYZER
         private static void Generate(
             SourceProductionContext context,
             ImmutableArray<MemberData> items)
         {
             var members =
-                new List<FoxRunRoslynGenerationMember>();
+                new List<TerunRoslynGenerationMember>();
             var locations =
                 new Dictionary<string, Location>(
                     StringComparer.Ordinal);
@@ -75,13 +75,13 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 return;
 
             var model =
-                FoxRunRoslynGenerationModelLowerer
+                TerunRoslynGenerationModelLowerer
                     .Lower(members);
             var invalid =
                 new HashSet<string>(
                     StringComparer.Ordinal);
             foreach (var diagnostic in
-                     FoxRunGenerationModelValidator
+                     TerunGenerationModelValidator
                          .Validate(model))
             {
                 var argument =
@@ -104,7 +104,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 }
             }
 
-            ReportFoxRunHintCollisions(
+            ReportTerunHintCollisions(
                 context,
                 model.Types,
                 firstByClass,
@@ -145,7 +145,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             }
 
             var emitted =
-                new List<FoxRunGenerationType>();
+                new List<TerunGenerationType>();
             foreach (var type in model.Types)
             {
                 if (invalid.Contains(
@@ -179,30 +179,30 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             }
 
             var descriptor =
-                FoxRunGenerationDescriptorJsonWriter
+                TerunGenerationDescriptorJsonWriter
                     .Write(
-                        new FoxRunGenerationModel(
+                        new TerunGenerationModel(
                             emitted,
                             model.DescriptorVersion,
                             model.GeneratorVersion));
             context.AddSource(
-                "FoxRunGeneratedDescriptorInfo.g.cs",
-                FoxRunDescriptorCarrierEmitter
+                "TerunGeneratedDescriptorInfo.g.cs",
+                TerunDescriptorCarrierEmitter
                     .DescriptorCarrierSource(
                         descriptor));
         }
 #endif
 
-#if !FOXRUN_PROVIDER_ANALYZER
-        private static void ReportFoxRunHintCollisions(
+#if !TERUN_PROVIDER_ANALYZER
+        private static void ReportTerunHintCollisions(
             SourceProductionContext context,
-            IReadOnlyList<FoxRunGenerationType> types,
+            IReadOnlyList<TerunGenerationType> types,
             IReadOnlyDictionary<(string Ns, string ClassName), MemberData> firstByClass,
             ISet<string> invalid)
         {
-            var owners = new Dictionary<string, FoxRunGenerationType>(StringComparer.OrdinalIgnoreCase);
+            var owners = new Dictionary<string, TerunGenerationType>(StringComparer.OrdinalIgnoreCase);
             var reported = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var type in types ?? Array.Empty<FoxRunGenerationType>())
+            foreach (var type in types ?? Array.Empty<TerunGenerationType>())
             {
                 if (type == null)
                     continue;
@@ -245,7 +245,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
 #endif
 
         private static string DiagnosticDeclaringType(
-            FoxRunGenerationDiagnostic diagnostic)
+            TerunGenerationDiagnostic diagnostic)
         {
             if (diagnostic == null)
                 return string.Empty;
@@ -266,7 +266,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
         }
 
         private static Location LocationFor(
-            FoxRunGenerationDiagnostic diagnostic,
+            TerunGenerationDiagnostic diagnostic,
             IReadOnlyDictionary<string, Location>
                 locations)
         {

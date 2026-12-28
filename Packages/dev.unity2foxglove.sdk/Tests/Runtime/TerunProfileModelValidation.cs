@@ -1,0 +1,359 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Runtime
+// Purpose: Migrated Phase184 behavior evidence on the ROS-free Provider model.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Terun;
+using Unity.FoxgloveSDK.Components;
+
+namespace Unity.FoxgloveSDK.Tests
+{
+    /// <summary>
+    /// Keeps the five historical Phase184 selections executable after the
+    /// Phase186 breaking boundary. ROS-specific continuity is certified by
+    /// the optional Provider packages; this core validation now exercises the
+    /// equivalent open Provider contracts.
+    /// </summary>
+    public static partial class TerunProfileModelValidation
+    {
+        private static readonly HashSet<string>
+            ForbiddenArtifactDirectories =
+                new(StringComparer.OrdinalIgnoreCase)
+                {
+                    "bin",
+                    "obj",
+                    "Library",
+                    "Temp",
+                    "Logs",
+                    "node_modules",
+                    "__pycache__",
+                    ".cache",
+                    ".gradle",
+                    ".nuget"
+                };
+
+        private static int _passed;
+
+        public static void ValidatePhase184A()
+        {
+            Begin("Phase 184A migrated: open Provider declaration API");
+            VerifyCleanDeclarationApi();
+            VerifyTransportIdentity();
+            VerifyDeliveryPolicyLegality();
+            End("Phase 184A");
+        }
+
+        public static void ValidatePhase184B()
+        {
+            Begin("Phase 184B migrated: frozen Provider sessions");
+            VerifyPublishSessionFreeze();
+            VerifySubscriptionSessionFreeze();
+            End("Phase 184B");
+        }
+
+        public static void ValidatePhase184C()
+        {
+            Begin("Phase 184C migrated: neutral delivery policy");
+            VerifyRosFreeCoreBoundary();
+            VerifyPortableDeliveryAxes();
+            End("Phase 184C");
+        }
+
+        public static void ValidatePhase184D()
+        {
+            Begin("Phase 184D migrated: isolated Provider fanout");
+            VerifyProviderOriginScoping();
+            VerifyObserverIsolation();
+            VerifyWriterOwnership();
+            End("Phase 184D");
+        }
+
+        public static void ValidatePhase184E()
+        {
+            Begin("Phase 184E: bounded Terun input streams");
+            VerifyBoundedStreamBehavior();
+            VerifyNoPackageTestOrSampleArtifactDirectories();
+            End("Phase 184E");
+        }
+
+        private static void VerifyCleanDeclarationApi()
+        {
+            var fieldProperties =
+                PublicPropertyNames(typeof(TerunAttribute));
+            var aggregateProperties =
+                PublicPropertyNames(typeof(TerunMessageAttribute));
+            var expectedFieldProperties =
+                new HashSet<string>(
+                    new[]
+                    {
+                        "Topic",
+                        "Hz",
+                        "SchemaName",
+                        "Policy",
+                        "Mode",
+                        "PublishTransportIds",
+                        "SubscribeTransportId",
+                        "Encoding",
+                        "Reliability",
+                        "Durability",
+                        "History",
+                        "Depth",
+                        "ProtobufFieldNumber",
+                        "Tolerance",
+                        "OnlyIf"
+                    },
+                    StringComparer.Ordinal);
+            var expectedAggregateProperties =
+                new HashSet<string>(
+                    new[]
+                    {
+                        "Topic",
+                        "Hz",
+                        "SchemaName",
+                        "Policy",
+                        "PublishTransportIds",
+                        "Encoding",
+                        "Reliability",
+                        "Durability",
+                        "History",
+                        "Depth",
+                        "Tolerance",
+                        "OnlyIf"
+                    },
+                    StringComparer.Ordinal);
+
+            Check(
+                fieldProperties.SetEquals(expectedFieldProperties),
+                "Structural 184A-1: field declarations expose only scheduling, Provider IDs, encoding, and neutral delivery axes");
+            Check(
+                aggregateProperties.SetEquals(
+                    expectedAggregateProperties),
+                "Structural 184A-2: aggregate declarations expose the matching publish-only Provider grammar");
+
+            var retired = new[]
+            {
+                "Source",
+                "Targets",
+                "QoS",
+                "Ros2Qos",
+                "PublishMode",
+                "RateHz"
+            };
+            Check(
+                retired.All(
+                    name =>
+                        !fieldProperties.Contains(name)
+                        && !aggregateProperties.Contains(name)),
+                "Structural 184A-3: closed endpoints and ROS-specific QoS aliases remain absent");
+            Check(
+                Enum.GetNames(typeof(TerunPolicy))
+                    .SequenceEqual(
+                        new[]
+                        {
+                            "FixedRate",
+                            "Change",
+                            "Trigger"
+                        })
+                && Convert.ToInt32(TerunPolicy.Trigger) == 4,
+                "Structural 184A-4: scheduling vocabulary and reserved enum slots remain stable");
+        }
+
+        private static void VerifyTransportIdentity()
+        {
+            var first =
+                new TerunTransportId("example.transport");
+            var second =
+                new TerunTransportId("example.transport");
+            Check(
+                first == second
+                && first.GetHashCode() == second.GetHashCode()
+                && first.ToString() == "example.transport",
+                "Behavioral 184A-5: Provider identity uses stable ordinal value semantics");
+            Check(
+                FoxgloveWebSocketTransport.Id
+                    == "foxglove.websocket"
+                && FoxgloveWebSocketTransport.TransportId
+                    == new TerunTransportId(
+                        FoxgloveWebSocketTransport.Id),
+                "Structural 184A-6: the built-in WebSocket Provider has one stable public ID");
+            Check(
+                !TerunTransportId.TryCreate(
+                    "closed-enum",
+                    out _)
+                && !TerunTransportId.TryCreate(
+                    "Example.Transport",
+                    out _)
+                && !TerunTransportId.TryCreate(
+                    " example.transport",
+                    out _),
+                "Behavioral 184A-7: malformed or noncanonical Provider IDs fail closed");
+        }
+
+        private static void VerifyDeliveryPolicyLegality()
+        {
+            var policy =
+                new TerunDeliveryPolicy(
+                    TerunDeliveryReliability.Reliable,
+                    TerunDeliveryDurability.Volatile,
+                    TerunDeliveryHistory.KeepLast,
+                    10);
+            Check(
+                policy.Reliability
+                    == TerunDeliveryReliability.Reliable
+                && policy.Durability
+                    == TerunDeliveryDurability.Volatile
+                && policy.History
+                    == TerunDeliveryHistory.KeepLast
+                && policy.Depth == 10,
+                "Behavioral 184A-8: a portable explicit delivery policy retains every axis");
+            Check(
+                Throws<ArgumentException>(
+                    () => new TerunDeliveryPolicy(
+                        TerunDeliveryReliability.Reliable,
+                        TerunDeliveryDurability.Volatile,
+                        TerunDeliveryHistory.KeepAll,
+                        1))
+                && Throws<ArgumentException>(
+                    () => new TerunDeliveryPolicy(
+                        TerunDeliveryReliability.Reliable,
+                        TerunDeliveryDurability.Volatile,
+                        TerunDeliveryHistory.KeepLast,
+                        0)),
+                "Behavioral 184A-9: invalid history/depth combinations fail before Provider capture");
+        }
+
+        private static void VerifyPublishSessionFreeze()
+        {
+            var state = new TerunPublishSessionState();
+            var delivery =
+                new TerunDeliveryPolicy(
+                    TerunDeliveryReliability.BestEffort,
+                    TerunDeliveryDurability.Volatile,
+                    TerunDeliveryHistory.KeepLast,
+                    5);
+            var first = state.BeginIfNeeded(
+                new[]
+                {
+                    new TerunTransportId("provider.z"),
+                    new TerunTransportId("provider.a")
+                },
+                TerunEncoding.MessagePack,
+                20f,
+                delivery);
+            var repeated = state.BeginIfNeeded(
+                new[]
+                {
+                    new TerunTransportId("provider.other")
+                },
+                TerunEncoding.JSON,
+                1f,
+                TerunDeliveryPolicy.ProviderDefault);
+
+            Check(
+                ReferenceEquals(first, repeated)
+                && first.SessionGeneration == 1
+                && first.PublishTransportIds
+                    .Select(value => value.Value)
+                    .SequenceEqual(
+                        new[]
+                        {
+                            "provider.a",
+                            "provider.z"
+                        })
+                && first.WebSocketEncoding
+                    == TerunEncoding.MessagePack
+                && first.DefaultPublishRateHz == 20f
+                && first.DefaultDeliveryPolicy.Equals(delivery),
+                "Behavioral 184B-1: publish Provider IDs and defaults are canonical and frozen for one session");
+
+            var ended = state.End();
+            var second = state.BeginIfNeeded(
+                new[]
+                {
+                    new TerunTransportId("provider.other")
+                },
+                TerunEncoding.JSON,
+                float.NaN,
+                TerunDeliveryPolicy.ProviderDefault);
+            Check(
+                !ended.SessionActive
+                && second.SessionActive
+                && second.SessionGeneration == 2
+                && second.DefaultPublishRateHz == 10f
+                && second.PublishTransportIds.Single().Value
+                    == "provider.other",
+                "Behavioral 184B-2: ending releases the snapshot and recapture advances one generation");
+        }
+
+        private static void VerifySubscriptionSessionFreeze()
+        {
+            var state = new TerunSubscriptionSessionState();
+            var source =
+                new TerunTransportId("provider.input");
+            var first = state.BeginIfNeeded(
+                source,
+                TerunEncoding.MessagePack,
+                TerunDeliveryPolicy.ProviderDefault,
+                0,
+                -1,
+                0);
+            var repeated = state.BeginIfNeeded(
+                new TerunTransportId("provider.other"),
+                TerunEncoding.JSON,
+                TerunDeliveryPolicy.ProviderDefault,
+                100,
+                100,
+                100);
+
+            Check(
+                ReferenceEquals(first, repeated)
+                && first.SubscriptionsEnabled
+                && first.SessionGeneration == 1
+                && first.DefaultProvider == source
+                && first.WebSocketEncoding
+                    == TerunEncoding.MessagePack
+                && first.TransportAdmissionRateLimitHz == 1
+                && first.DefaultSubscribeRateHz == 1
+                && first.MaxPayloadBytes == 1,
+                "Behavioral 184B-3: Subscribe freezes one Provider and clamps every admission bound");
+
+            var ended = state.End();
+            Check(
+                !ended.SubscriptionsEnabled
+                && ended.SessionGeneration == 1
+                && ended.DefaultProvider
+                    == FoxgloveWebSocketTransport.TransportId,
+                "Behavioral 184B-4: Subscribe end returns to an inert built-in snapshot without changing generation");
+        }
+
+        private static void VerifyRosFreeCoreBoundary()
+        {
+            var assembly = typeof(TerunAttribute).Assembly;
+            var retiredTypes = new[]
+            {
+                "Unity.FoxgloveSDK.Components.TerunEndpoint",
+                "Unity.FoxgloveSDK.Components.TerunResolvedQos",
+                "Unity.FoxgloveSDK.Components.TerunQosProfile",
+                "Unity.FoxgloveSDK.Components.TerunQosReliability",
+                "Unity.FoxgloveSDK.Components.TerunQosDurability",
+                "Unity.FoxgloveSDK.Components.TerunQosHistory"
+            };
+            Check(
+                retiredTypes.All(
+                    name => assembly.GetType(name, false) == null),
+                "Structural 184C-1: core exposes no ROS endpoint, profile, or QoS type");
+            Check(
+                typeof(TerunDeliveryPolicy).Assembly
+                    == assembly
+                && typeof(TerunTransportId).Assembly
+                    == assembly,
+                "Structural 184C-2: core retains only neutral Provider identity and delivery intent");
+        }
+    }
+}

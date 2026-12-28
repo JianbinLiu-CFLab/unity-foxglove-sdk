@@ -62,7 +62,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             fixture.WriteAddOn("humble", valid: false);
             fixture.WriteManifest(
                 fixture.HumbleRuntimePackage,
-                "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.jazzy.win64");
+                "dev.terun.ros2.interfaces.typesupport.jazzy.win64");
             var resolveCalls = 0;
 
             var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
@@ -174,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         public void RevisionedStaticSourceLockSelectsItsMatchingV2AddOn()
         {
             using var fixture = new SelectionFixture();
-            fixture.SetStaticSourceIdentity("unity2foxglove_foxrun_interfaces_v2", 2);
+            fixture.SetStaticSourceIdentity("terun_interfaces_v2", 2);
             var addOn = fixture.WriteAddOn("humble", valid: true);
             fixture.WriteManifest(fixture.HumbleRuntimePackage, addOn);
 

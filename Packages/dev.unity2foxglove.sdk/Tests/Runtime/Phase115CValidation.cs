@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static class Phase115CValidation
     {
-        private const string ExpectedGlobalFixtureHash = "1f649388de6fd74a3fd3edf52d16e1afd9ca4566231e9f3c1fea755d1e6441ec";
+        private const string ExpectedGlobalFixtureHash = "d4b1d5be368cc422c55cae737d4960f478c0a1e7d76d970ac0ba21d8b7cd19e0";
         private const string SdkFixtureHash = "0000000000000000000000000000000000000000000000000000000000000000";
         private static int _passed;
 
@@ -107,9 +107,9 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyCanonicalAndWriterHardening()
         {
             // 115C-B1 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
-            var manifest = FoxRunManifestBuilder.Build(Phase115BFixtureMembers());
+            var manifest = TerunManifestBuilder.Build(Phase115BFixtureMembers());
             Check(manifest.GlobalManifestHash == ExpectedGlobalFixtureHash,
-                "115C-B2: updated FoxRun fixture hash reflects G9 canonical text");
+                "115C-B2: updated Terun fixture hash reflects G9 canonical text");
         }
 
         private static void VerifyDebugOverlayNoThrowBoundary()
@@ -147,11 +147,11 @@ namespace Unity.FoxgloveSDK.Tests
             // 115C-F1 and 115C-F5 migrated to CameraWirePolicyMsgPackAndManifestContractsTests.
         }
 
-        private static IReadOnlyList<FoxRunManifestMember> Phase115BFixtureMembers()
+        private static IReadOnlyList<TerunManifestMember> Phase115BFixtureMembers()
         {
             return new[]
             {
-                new FoxRunManifestMember(
+                new TerunManifestMember(
                     "Demo",
                     "RobotState",
                     "_batteryLevel",
@@ -170,18 +170,18 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void CreateIncompleteEvidenceFixture(string currentRoot)
         {
-            var foxRun = Path.Combine(currentRoot, "FoxRun");
-            Directory.CreateDirectory(foxRun);
-            File.WriteAllText(Path.Combine(foxRun, "foxrun.manifest.json"), "{}", Encoding.UTF8);
-            File.WriteAllText(Path.Combine(foxRun, "foxrun.manifest.hash"), ExpectedGlobalFixtureHash + "\n", Encoding.UTF8);
+            var terun = Path.Combine(currentRoot, "Terun");
+            Directory.CreateDirectory(terun);
+            File.WriteAllText(Path.Combine(terun, "terun.manifest.json"), "{}", Encoding.UTF8);
+            File.WriteAllText(Path.Combine(terun, "terun.manifest.hash"), ExpectedGlobalFixtureHash + "\n", Encoding.UTF8);
         }
 
         private static void CreateCompleteEvidenceFixture(string currentRoot)
         {
             CreateIncompleteEvidenceFixture(currentRoot);
-            var foxRun = Path.Combine(currentRoot, "FoxRun");
-            File.WriteAllText(Path.Combine(foxRun, "foxrun.manifest.report.json"), "{}", Encoding.UTF8);
-            File.WriteAllText(Path.Combine(foxRun, "FoxRunSchemaInfo.g.cs"), "// schema info\n", Encoding.UTF8);
+            var terun = Path.Combine(currentRoot, "Terun");
+            File.WriteAllText(Path.Combine(terun, "terun.manifest.report.json"), "{}", Encoding.UTF8);
+            File.WriteAllText(Path.Combine(terun, "TerunSchemaInfo.g.cs"), "// schema info\n", Encoding.UTF8);
 
             var aggregate = Path.Combine(currentRoot, "Unity2Foxglove");
             Directory.CreateDirectory(aggregate);

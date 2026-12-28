@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness
-// Purpose: Plan 233-B1a structured workflow, Python AST, registry, XML, and Roslyn contracts for Phase 100-118 and FoxRunWireHardening.
+// Purpose: Plan 233-B1a structured workflow, Python AST, registry, XML, and Roslyn contracts for Phase 100-118 and TerunWireHardening.
 
 using System;
 using System.Collections.Generic;
@@ -20,8 +20,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
     /// Structured workflow, Python AST, MSBuild XML, PhaseValidationRegistry, and Roslyn AST
-    /// contracts replacing raw source-text assertions in <c>FoxRunWireHardeningValidation</c>,
-    /// <c>FoxServiceDtoGraphWalkerConvergenceValidation</c>, and <c>Phase100</c> through <c>Phase118</c>.
+    /// contracts replacing raw source-text assertions in <c>TerunWireHardeningValidation</c>,
+    /// <c>TerunServiceDtoGraphWalkerConvergenceValidation</c>, and <c>Phase100</c> through <c>Phase118</c>.
     /// </summary>
     [Trait("Phase", "233-B1a")]
     [Trait("Domain", "Harness")]
@@ -38,32 +38,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             + "    return ''\n"
             + "jobs_tree = ast.parse((root / 'Scripts/release/run_ci/jobs.py').read_text(encoding='utf-8'))\n"
             + "cli_tree = ast.parse((root / 'Scripts/release/run_ci/cli.py').read_text(encoding='utf-8'))\n"
-            + "has_ci_job = any(isinstance(n, ast.Call) and qname(n.func) == 'CiJob' and n.args and isinstance(n.args[0], ast.Constant) and n.args[0].value == 'foxrun-publish-panel' for n in ast.walk(jobs_tree))\n"
+            + "has_ci_job = any(isinstance(n, ast.Call) and qname(n.func) == 'CiJob' and n.args and isinstance(n.args[0], ast.Constant) and n.args[0].value == 'terun-publish-panel' for n in ast.walk(jobs_tree))\n"
             + "has_only_branch = False\n"
             + "npm_calls = []\n"
             + "for n in ast.walk(cli_tree):\n"
             + "    if isinstance(n, ast.Compare) and qname(n.left) == 'args.only' and len(n.ops) == 1 and isinstance(n.ops[0], ast.In):\n"
             + "        comp = n.comparators[0]\n"
-            + "        if isinstance(comp, ast.Tuple) and len(comp.elts) == 2 and isinstance(comp.elts[0], ast.Constant) and comp.elts[0].value is None and isinstance(comp.elts[1], ast.Constant) and comp.elts[1].value == 'foxrun-publish-panel':\n"
+            + "        if isinstance(comp, ast.Tuple) and len(comp.elts) == 2 and isinstance(comp.elts[0], ast.Constant) and comp.elts[0].value is None and isinstance(comp.elts[1], ast.Constant) and comp.elts[1].value == 'terun-publish-panel':\n"
             + "            has_only_branch = True\n"
-            + "    if isinstance(n, ast.Call) and qname(n.func) == 'foxrun_publish_panel_npm':\n"
+            + "    if isinstance(n, ast.Call) and qname(n.func) == 'terun_publish_panel_npm':\n"
             + "        npm_calls.append([a.value for a in n.args if isinstance(a, ast.Constant) and isinstance(a.value, str)])\n"
             + "print(json.dumps({'has_ci_job': has_ci_job, 'has_only_branch': has_only_branch, 'npm_calls': npm_calls}))\n";
 
         /// <summary>
-        /// Verifies local and GitHub Actions CI wiring for the FoxRun publish panel plus
+        /// Verifies local and GitHub Actions CI wiring for the Terun publish panel plus
         /// PhaseValidationRegistry registration contracts for Phase 141F and Phases 100-118.
         /// </summary>
         [Fact]
-        public void FoxRunWireHardeningAndRegistryContractsHold()
+        public void TerunWireHardeningAndRegistryContractsHold()
         {
             using (var doc = B1aCiRunPythonReport(RunCiPublishPanelAstScript))
             {
                 var root = doc.RootElement;
                 Assert.True(root.GetProperty("has_ci_job").GetBoolean(),
-                    "Scripts/release/run_ci/jobs.py must declare CiJob('foxrun-publish-panel', ...).");
+                    "Scripts/release/run_ci/jobs.py must declare CiJob('terun-publish-panel', ...).");
                 Assert.True(root.GetProperty("has_only_branch").GetBoolean(),
-                    "Scripts/release/run_ci/cli.py must handle args.only in (None, 'foxrun-publish-panel').");
+                    "Scripts/release/run_ci/cli.py must handle args.only in (None, 'terun-publish-panel').");
                 var npmCalls = root.GetProperty("npm_calls")
                     .EnumerateArray()
                     .Select(arr => string.Join(" ", arr.EnumerateArray().Select(e => e.GetString() ?? string.Empty)))
@@ -82,7 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     continue;
                 foreach (var item in stepsSeq.Items.OfType<StructuredYamlMapping>())
                 {
-                    if (string.Equals(item.GetScalar("name"), "Run FoxRun publish panel behavior tests", StringComparison.Ordinal))
+                    if (string.Equals(item.GetScalar("name"), "Run Terun publish panel behavior tests", StringComparison.Ordinal))
                     {
                         panelStepMap = item;
                         break;
@@ -94,7 +94,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.NotNull(panelStepMap);
             Assert.Equal(
-                "Tools/foxglove-extensions/foxrun-publish-panel",
+                "Tools/foxglove-extensions/terun-publish-panel",
                 panelStepMap.GetScalar("working-directory"));
             var panelRunLines = (panelStepMap.GetScalar("run") ?? string.Empty)
                 .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None)
@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("npm test", panelRunLines);
 
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            Assert.Equal("FoxServiceDtoGraphWalkerConvergenceValidation.Validate",
+            Assert.Equal("TerunServiceDtoGraphWalkerConvergenceValidation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase141f").TargetMethodExpression);
             Assert.Equal("Phase100Validation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase100").TargetMethodExpression);
@@ -226,16 +226,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase113To118NegativeBoundaryContractsHold()
         {
             var schemaWriterRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
             var writerForbidden = new[]
             {
-                "FoxRunManifestHasher", "WriteCanonical", "SHA256",
+                "TerunManifestHasher", "WriteCanonical", "SHA256",
                 "generatedAtUtc", "MCAP", "replay", "typed-publisher",
             };
-            B1aCiAssertNoIdentifierOrStringMatches(schemaWriterRoots, writerForbidden, "FoxRunSchemaInfoWriter");
+            B1aCiAssertNoIdentifierOrStringMatches(schemaWriterRoots, writerForbidden, "TerunSchemaInfoWriter");
 
             var playModeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 playModeRoots,
                 "GenerateSourceFiles",
@@ -251,12 +251,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(ma.Expression.ToString(), "AssetDatabase", StringComparison.Ordinal));
 
             var metadataRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaMcapMetadata.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs");
             var metadataForbidden = new[]
             {
                 "McapRecorder", "McapReplayEngine", "ReplayController", "RecordingController", "generatedAtUtc",
             };
-            B1aCiAssertNoIdentifierOrStringMatches(metadataRoots, metadataForbidden, "FoxRunSchemaMcapMetadata");
+            B1aCiAssertNoIdentifierOrStringMatches(metadataRoots, metadataForbidden, "TerunSchemaMcapMetadata");
 
             var validatorRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayFileValidator.cs");
@@ -266,7 +266,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotEmpty(validateMethods);
             B1aCiAssertNoIdentifierOrStringMatches(
                 validateMethods,
-                new[] { "FoxRun", "foxglove.foxrun.schema" },
+                new[] { "Terun", "foxglove.terun.schema" },
                 "ReplayFileValidator.ValidateReplayFileForLoad");
 
             var perfRunnerRoots = B1aCiParseDecomposedAcrossProfiles(

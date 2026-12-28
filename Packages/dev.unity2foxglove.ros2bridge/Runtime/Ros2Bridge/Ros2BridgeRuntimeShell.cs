@@ -39,9 +39,9 @@ namespace Unity2Foxglove.Ros2Bridge
         private readonly int _reconnectIntervalMs;
         private readonly int _sendTimeoutMs;
         private readonly int _joinTimeoutMs;
-        private readonly FoxRunTransportRetirementOwner _retirementOwner;
-        private readonly FoxRunTransportId _providerId;
-        private readonly FoxRunTransportDirection _direction;
+        private readonly TerunTransportRetirementOwner _retirementOwner;
+        private readonly TerunTransportId _providerId;
+        private readonly TerunTransportDirection _direction;
         private readonly ulong _generation;
         private readonly bool _enableDuplexSession;
         private readonly bool _requiresSubscription;
@@ -71,9 +71,9 @@ namespace Unity2Foxglove.Ros2Bridge
                 reconnectIntervalMs,
                 sendTimeoutMs,
                 sinkFactory,
-                FoxRunTransportRetirementOwner.Shared,
+                TerunTransportRetirementOwner.Shared,
                 StandaloneProviderId(),
-                FoxRunTransportDirection.Publish,
+                TerunTransportDirection.Publish,
                 generation: 1,
                 joinTimeoutMs: Math.Max(1000, sendTimeoutMs + 250))
         {
@@ -86,9 +86,9 @@ namespace Unity2Foxglove.Ros2Bridge
             int reconnectIntervalMs,
             int sendTimeoutMs,
             Func<IRos2BridgeSink> sinkFactory,
-            FoxRunTransportRetirementOwner retirementOwner,
-            FoxRunTransportId providerId,
-            FoxRunTransportDirection direction,
+            TerunTransportRetirementOwner retirementOwner,
+            TerunTransportId providerId,
+            TerunTransportDirection direction,
             ulong generation,
             int joinTimeoutMs,
             bool enableDuplexSession = false,
@@ -105,8 +105,8 @@ namespace Unity2Foxglove.Ros2Bridge
                 throw new ArgumentOutOfRangeException(nameof(sendTimeoutMs));
             if (joinTimeoutMs <= 0)
                 throw new ArgumentOutOfRangeException(nameof(joinTimeoutMs));
-            if (direction != FoxRunTransportDirection.Publish
-                && direction != FoxRunTransportDirection.Subscribe)
+            if (direction != TerunTransportDirection.Publish
+                && direction != TerunTransportDirection.Subscribe)
                 throw new ArgumentOutOfRangeException(nameof(direction));
 
             _host = NormalizeLoopbackHost(host);
@@ -120,7 +120,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 || enableDuplexSession;
             _requiresSubscription =
                 requiresSubscription
-                || direction == FoxRunTransportDirection.Subscribe;
+                || direction == TerunTransportDirection.Subscribe;
             _sinkFactory = sinkFactory ?? CreateTcpSink;
             _retirementOwner = retirementOwner
                                ?? throw new ArgumentNullException(nameof(retirementOwner));
@@ -258,7 +258,7 @@ namespace Unity2Foxglove.Ros2Bridge
         internal Ros2BridgePublisherReadiness PreparePublisher(
             string topic,
             string schemaName,
-            FoxRunResolvedQos qos,
+            TerunResolvedQos qos,
             out string reason)
         {
             lock (_lifecycleGate)
@@ -515,8 +515,8 @@ namespace Unity2Foxglove.Ros2Bridge
         private static IRos2BridgeSink CreateTcpSink()
             => new Ros2BridgeTcpClient();
 
-        private static FoxRunTransportId StandaloneProviderId()
-            => new FoxRunTransportId(
+        private static TerunTransportId StandaloneProviderId()
+            => new TerunTransportId(
                 "unity2foxglove.ros2bridge.runtime-"
                 + Interlocked.Increment(ref _nextStandaloneIdentity));
 

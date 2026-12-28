@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.Tests
                     && !Path.IsPathRooted((string)item["path"])),
                 "186-A8: every current Phase186 implementation has original, repository-relative provenance");
 
-            // 186-A8N migrated to RuntimeBridgeFoxRunServicesAndDocsContractsTests.
+            // 186-A8N migrated to RuntimeBridgeTerunServicesAndDocsContractsTests.
         }
 
         private static void VerifyPortableOriginProbe()
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyProviderGenerationBoundary()
         {
-            // 186-F1 and 186-F2 migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and RuntimeBridgeFoxRunServicesAndDocsContractsTests.
+            // 186-F1 and 186-F2 migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and RuntimeBridgeTerunServicesAndDocsContractsTests.
         }
 
         private static void VerifyGeneratedStandardCdrBehavior()
@@ -149,11 +149,11 @@ namespace Unity.FoxgloveSDK.Tests
                 state,
                 wire);
             var contract = new Ros2BridgeSessionContract(
-                new FoxRunTransportId("unity2foxglove.ros2bridge"),
-                FoxRunTransportDirection.Subscribe,
+                new TerunTransportId("unity2foxglove.ros2bridge"),
+                TerunTransportDirection.Subscribe,
                 "/phase186/f/lease",
                 CanonicalType,
-                FoxRunResolvedQos.Default,
+                TerunResolvedQos.Default,
                 "phase186-f-shared-binding",
                 18601,
                 186);

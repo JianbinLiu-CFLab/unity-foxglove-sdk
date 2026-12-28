@@ -25,17 +25,17 @@ namespace Unity.FoxgloveSDK.Editor
         public const string GeneratorName = "Unity2FoxgloveSchemaManifest";
         public const int GeneratorMajorVersion = 1;
 
-        public static Unity2FoxgloveSchemaManifest Build(FoxRunCanonicalManifest foxRunManifest)
+        public static Unity2FoxgloveSchemaManifest Build(TerunCanonicalManifest terunManifest)
         {
             var sections = new Unity2FoxgloveSchemaManifestSections(
-                BuildFoxRunSection(foxRunManifest),
+                BuildTerunSection(terunManifest),
                 BuildProtobufRegistrySection(),
                 BuildSdkTypedPublishersSection());
 
             var sectionHashes = new Unity2FoxgloveSchemaManifestSectionHashes(
-                FoxRunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteFoxRunSectionHashInput(sections.FoxRun)),
-                FoxRunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteProtobufRegistrySectionHashInput(sections.ProtobufRegistry)),
-                FoxRunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteSdkTypedPublishersSectionHashInput(sections.SdkTypedPublishers)));
+                TerunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteTerunSectionHashInput(sections.Terun)),
+                TerunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteProtobufRegistrySectionHashInput(sections.ProtobufRegistry)),
+                TerunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteSdkTypedPublishersSectionHashInput(sections.SdkTypedPublishers)));
 
             var manifestWithoutHash = new Unity2FoxgloveSchemaManifest(
                 ManifestVersion,
@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.Editor
                 sectionHashes,
                 "");
 
-            var sdkHash = FoxRunManifestHasher.Sha256Hex(
+            var sdkHash = TerunManifestHasher.Sha256Hex(
                 Unity2FoxgloveSchemaManifestJsonWriter.WriteAggregateHashInput(manifestWithoutHash));
 
             return new Unity2FoxgloveSchemaManifest(
@@ -57,30 +57,30 @@ namespace Unity.FoxgloveSDK.Editor
                 sdkHash);
         }
 
-        public static Unity2FoxgloveSchemaManifest Build(FoxRunSchemaManifestInfo foxRunSchemaInfo)
+        public static Unity2FoxgloveSchemaManifest Build(TerunSchemaManifestInfo terunSchemaInfo)
         {
-            var foxRun = foxRunSchemaInfo == null
-                ? BuildFoxRunSection((FoxRunCanonicalManifest)null)
-                : new Unity2FoxgloveFoxRunSummarySection(
+            var terun = terunSchemaInfo == null
+                ? BuildTerunSection((TerunCanonicalManifest)null)
+                : new Unity2FoxgloveTerunSummarySection(
                     true,
-                    foxRunSchemaInfo.ManifestVersion,
-                    foxRunSchemaInfo.GeneratorMajorVersion,
-                    foxRunSchemaInfo.GlobalManifestHash,
-                    foxRunSchemaInfo.FoxRunManifestHash,
-                    foxRunSchemaInfo.TypeCount,
-                    foxRunSchemaInfo.ContractCount,
-                    foxRunSchemaInfo.FieldCount,
+                    terunSchemaInfo.ManifestVersion,
+                    terunSchemaInfo.GeneratorMajorVersion,
+                    terunSchemaInfo.GlobalManifestHash,
+                    terunSchemaInfo.TerunManifestHash,
+                    terunSchemaInfo.TypeCount,
+                    terunSchemaInfo.ContractCount,
+                    terunSchemaInfo.FieldCount,
                     "generatedRegistry");
 
             var sections = new Unity2FoxgloveSchemaManifestSections(
-                foxRun,
+                terun,
                 BuildProtobufRegistrySection(),
                 BuildSdkTypedPublishersSection());
 
             var sectionHashes = new Unity2FoxgloveSchemaManifestSectionHashes(
-                FoxRunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteFoxRunSectionHashInput(sections.FoxRun)),
-                FoxRunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteProtobufRegistrySectionHashInput(sections.ProtobufRegistry)),
-                FoxRunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteSdkTypedPublishersSectionHashInput(sections.SdkTypedPublishers)));
+                TerunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteTerunSectionHashInput(sections.Terun)),
+                TerunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteProtobufRegistrySectionHashInput(sections.ProtobufRegistry)),
+                TerunManifestHasher.Sha256Hex(Unity2FoxgloveSchemaManifestJsonWriter.WriteSdkTypedPublishersSectionHashInput(sections.SdkTypedPublishers)));
 
             var manifestWithoutHash = new Unity2FoxgloveSchemaManifest(
                 ManifestVersion,
@@ -89,7 +89,7 @@ namespace Unity.FoxgloveSDK.Editor
                 sections,
                 sectionHashes,
                 "");
-            var sdkHash = FoxRunManifestHasher.Sha256Hex(
+            var sdkHash = TerunManifestHasher.Sha256Hex(
                 Unity2FoxgloveSchemaManifestJsonWriter.WriteAggregateHashInput(manifestWithoutHash));
 
             return new Unity2FoxgloveSchemaManifest(
@@ -101,11 +101,11 @@ namespace Unity.FoxgloveSDK.Editor
                 sdkHash);
         }
 
-        private static Unity2FoxgloveFoxRunSummarySection BuildFoxRunSection(FoxRunCanonicalManifest manifest)
+        private static Unity2FoxgloveTerunSummarySection BuildTerunSection(TerunCanonicalManifest manifest)
         {
             if (manifest == null)
             {
-                return new Unity2FoxgloveFoxRunSummarySection(
+                return new Unity2FoxgloveTerunSummarySection(
                     false,
                     0,
                     0,
@@ -117,7 +117,7 @@ namespace Unity.FoxgloveSDK.Editor
                     "");
             }
 
-            var types = manifest.Sections.FoxRun.Types ?? Array.Empty<FoxRunManifestType>();
+            var types = manifest.Sections.Terun.Types ?? Array.Empty<TerunManifestType>();
             var contracts = 0;
             var fields = 0;
             foreach (var type in types)
@@ -127,12 +127,12 @@ namespace Unity.FoxgloveSDK.Editor
                     fields += contract.Fields.Count;
             }
 
-            return new Unity2FoxgloveFoxRunSummarySection(
+            return new Unity2FoxgloveTerunSummarySection(
                 true,
                 manifest.ManifestVersion,
                 manifest.Generator.MajorVersion,
                 manifest.GlobalManifestHash,
-                manifest.Sections.FoxRun.ManifestHash,
+                manifest.Sections.Terun.ManifestHash,
                 types.Count,
                 contracts,
                 fields,
@@ -153,7 +153,7 @@ namespace Unity.FoxgloveSDK.Editor
                 .ToList()
                 .AsReadOnly();
 
-            var catalogEntryHash = FoxRunManifestHasher.Sha256Hex(
+            var catalogEntryHash = TerunManifestHasher.Sha256Hex(
                 Unity2FoxgloveSchemaManifestJsonWriter.WriteProtobufCatalogEntryHashInput(entries));
             var descriptorData = FoxgloveSchemas.FileDescriptorSetData;
             if (descriptorData == null || descriptorData.Length == 0)

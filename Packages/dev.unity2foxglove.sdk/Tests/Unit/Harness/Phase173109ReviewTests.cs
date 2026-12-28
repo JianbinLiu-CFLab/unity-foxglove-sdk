@@ -101,12 +101,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void FoxRunGeneratedLinkXmlIsIgnoredAndDemoLinkCopyIsRemoved()
+        public void TerunGeneratedLinkXmlIsIgnoredAndDemoLinkCopyIsRemoved()
         {
             var gitignoreLines = TestSources.Text(".gitignore")
                 .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
 
-            Assert.True(gitignoreLines.Any(line => string.Equals(line.Trim(), "Unity2Foxglove/Assets/FoxRun_link.xml", StringComparison.Ordinal)));
+            Assert.True(gitignoreLines.Any(line => string.Equals(line.Trim(), "Unity2Foxglove/Assets/Terun_link.xml", StringComparison.Ordinal)));
             Assert.False(File.Exists(Path.Combine(FindRepoRoot(), "Unity2Foxglove", "Assets", "link.xml")));
         }
 
@@ -136,8 +136,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var path in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2InterfacePackagePreflightTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/FoxRunRos2InterfacePackageWriterTests.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/TerunRos2InterfacePackagePreflightTests.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/TerunRos2InterfacePackageWriterTests.cs",
             })
             {
                 var syntax = CSharpSyntaxTree.ParseText(TestSources.Text(path)).GetRoot();
@@ -185,11 +185,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             => new UnitReview102To109AndWorkflowContractsTests().Phase173109NoticesDocsAndRuntimeContractsHold();
 
         [Fact]
-        public void FoxServiceDtoSideRejectsUnknownFutureValues()
+        public void TerunServiceDtoSideRejectsUnknownFutureValues()
         {
-            Assert.Equal(FoxServiceDtoRules.RequestSide, FoxServiceDtoSide.Request.ToRuleSide());
-            Assert.Equal(FoxServiceDtoRules.ResponseSide, FoxServiceDtoSide.Response.ToRuleSide());
-            Assert.Throws<ArgumentOutOfRangeException>(() => ((FoxServiceDtoSide)99).ToRuleSide());
+            Assert.Equal(TerunServiceDtoRules.RequestSide, TerunServiceDtoSide.Request.ToRuleSide());
+            Assert.Equal(TerunServiceDtoRules.ResponseSide, TerunServiceDtoSide.Response.ToRuleSide());
+            Assert.Throws<ArgumentOutOfRangeException>(() => ((TerunServiceDtoSide)99).ToRuleSide());
         }
 
         [Fact]

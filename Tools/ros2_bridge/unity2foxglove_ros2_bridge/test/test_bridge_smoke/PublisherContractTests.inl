@@ -422,7 +422,7 @@ TEST(
   GenericPublisherFactoryReceivesExactCustomTypeAndPublishesExactSerializedBytes)
 {
   const std::string custom_type =
-    "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope";
+    "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope";
   const std::vector<uint8_t> first_payload =
     {0x00, 0x01, 0x00, 0x00, 0x12, 0x34, 0x56, 0x78};
   const std::vector<uint8_t> second_payload =
@@ -470,7 +470,7 @@ TEST(
 {
   const std::string unavailable_type = "missing_phase184_interfaces/msg/MissingEnvelope";
   const std::string available_type =
-    "unity2foxglove_foxrun_interfaces_v1/msg/Phase181State48D288ED82F1Envelope";
+    "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope";
   std::vector<std::string> creation_attempts;
   size_t publish_count = 0;
 
@@ -504,7 +504,7 @@ TEST(
       parse_publish_frame(
         MakePublishRawFrame(
           "/unity/custom",
-          "unity2foxglove_foxrun_interfaces_v1/msg/OtherEnvelope"))),
+          "terun_interfaces_v1/msg/OtherEnvelope"))),
     std::runtime_error);
 
   const std::vector<std::string> expected_attempts = {unavailable_type, available_type};

@@ -17,41 +17,41 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     [Trait("Phase", "140-21")]
     [Trait("Domain", "Harness")]
-    public sealed class FoxRunGenerationParityTests
+    public sealed class TerunGenerationParityTests
     {
         [Fact]
         public void SharedValidatorReportsHostIndependentDiagnostics()
         {
-            var conflicts = new FoxRunGenerationModel(new[]
+            var conflicts = new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType("Demo", "Conflicts", new[]
+                new TerunGenerationType("Demo", "Conflicts", new[]
                 {
                     Member("_value", "/demo/conflict", "schema.A", policy: 0),
                     Member("__value", "/demo/conflict", "schema.B", policy: 1)
                 })
             });
 
-            var conflictDiagnostics = FoxRunGenerationModelValidator.Validate(conflicts);
-            Assert.Contains(conflictDiagnostics, d => d.Id == "FOXRUN002" && d.Severity == "Error");
-            Assert.Contains(conflictDiagnostics, d => d.Id == "FOXRUN003");
-            Assert.Contains(conflictDiagnostics, d => d.Id == "FOXRUN005");
+            var conflictDiagnostics = TerunGenerationModelValidator.Validate(conflicts);
+            Assert.Contains(conflictDiagnostics, d => d.Id == "TERUN002" && d.Severity == "Error");
+            Assert.Contains(conflictDiagnostics, d => d.Id == "TERUN003");
+            Assert.Contains(conflictDiagnostics, d => d.Id == "TERUN005");
 
-            var policy = new FoxRunGenerationModel(new[]
+            var policy = new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType("Demo", "Policy", new[]
+                new TerunGenerationType("Demo", "Policy", new[]
                 {
                     Member("_nanHz", "/demo/nan", hz: float.NaN),
                     Member("_infTolerance", "/demo/inf_tolerance", tolerance: float.PositiveInfinity)
                 })
             });
 
-            var policyDiagnostics = FoxRunGenerationModelValidator.Validate(policy);
-            Assert.Contains(policyDiagnostics, d => d.Id == "FOXRUN009" && d.MemberName == "_nanHz");
-            Assert.Contains(policyDiagnostics, d => d.Id == "FOXRUN009" && d.MemberName == "_infTolerance");
+            var policyDiagnostics = TerunGenerationModelValidator.Validate(policy);
+            Assert.Contains(policyDiagnostics, d => d.Id == "TERUN009" && d.MemberName == "_nanHz");
+            Assert.Contains(policyDiagnostics, d => d.Id == "TERUN009" && d.MemberName == "_infTolerance");
         }
 
         [Fact]
-        public void FoxRunGenerationSourcesKeepParityGuards()
+        public void TerunGenerationSourcesKeepParityGuards()
         {
             var generator = TestSources.SourceGeneratorSources();
 
@@ -83,7 +83,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase14021MigratedConsolePhaseIsRemoved()
             => TestSources.AssertConsolePhaseRemoved("Phase140_21Validation.cs", "--phase140-21", "Phase140_21Validation.Validate");
 
-        private static FoxRunGenerationMember Member(
+        private static TerunGenerationMember Member(
             string name,
             string topic,
             string schemaName = "",
@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             int policy = 0,
             float tolerance = 0f)
         {
-            return new FoxRunGenerationMember(
+            return new TerunGenerationMember(
                 "Demo",
                 "Probe",
                 name,

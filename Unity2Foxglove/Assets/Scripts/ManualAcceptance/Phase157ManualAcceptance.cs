@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: ManualAcceptance
-// Purpose: Phase157 FoxRun inbound and local FoxService acceptance probe.
+// Purpose: Phase157 Terun inbound and local TerunService acceptance probe.
 
 using System;
 using System.Collections;
 using Newtonsoft.Json.Linq;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using UnityEngine;
 
@@ -17,7 +18,7 @@ using UnityEngine;
 /// Usage:
 /// 1. Add this component to an enabled GameObject in a scene with a
 ///    <see cref="FoxgloveManager"/>.
-/// 2. In FoxgloveManager > Connection &amp; Security, enable FoxRun Inbound.
+/// 2. In FoxgloveManager > Connection &amp; Security, enable Terun Inbound.
 ///    Keep the server on a loopback endpoint for this acceptance.
 /// 3. Enter Play Mode and connect Foxglove to ws://127.0.0.1:8765.
 /// 4. Client-publish JSON {"requestedTargetSpeed":3.5} on
@@ -28,7 +29,7 @@ using UnityEngine;
 ///    successful /phase157/apply-command local call.
 /// </remarks>
 [DisallowMultipleComponent]
-[AddComponentMenu("Foxglove/Manual Acceptance/Phase157 FoxRun Inbound and Service Smoke")]
+[AddComponentMenu("Foxglove/Manual Acceptance/Phase157 Terun Inbound and Service Smoke")]
 public sealed partial class Phase157ManualAcceptance : MonoBehaviour
 {
     private const string ApplyCommandService = "/phase157/apply-command";
@@ -36,27 +37,27 @@ public sealed partial class Phase157ManualAcceptance : MonoBehaviour
     [Header("Manager")]
     [Tooltip("Optional manager under test. When empty, the component finds the first FoxgloveManager in the active scene.")]
     [SerializeField] private FoxgloveManager manager;
-    [Tooltip("Seconds to wait for the generated FoxService registration before failing the local-call check.")]
+    [Tooltip("Seconds to wait for the generated TerunService registration before failing the local-call check.")]
     [SerializeField] private float serviceTimeoutSeconds = 12f;
 
     [Header("Inbound Command Buffer")]
     [Tooltip("Remote-authoritative command buffer. Publish {\"requestedTargetSpeed\":3.5} to /phase157/target-speed.")]
-    [FoxRun("/phase157/target-speed", Mode = FoxRunFlow.Subscribe)]
+    [Terun("/phase157/target-speed", Mode = TerunFlow.Subscribe)]
     [SerializeField] private float requestedTargetSpeed;
     [Tooltip("Validated state applied from Requested Target Speed during Update.")]
-    [FoxRun("/phase157/applied-speed", Hz = 2f)]
+    [Terun("/phase157/applied-speed", Hz = 2f)]
     [SerializeField] private float appliedTargetSpeed;
 
     [Header("Bidirectional State")]
     [Tooltip("Low-frequency shared observed state used to verify PublishAndSubscribe echo suppression; not a closed-loop control command.")]
     // Acceptance intentionally models shared observed state with explicit bidirectional ownership.
-    [FoxRun("/phase157/shared-state", Mode = FoxRunFlow.PublishAndSubscribe, Encoding = FoxRunEncoding.JSON, Hz = 2f)]
+    [Terun("/phase157/shared-state", Mode = TerunFlow.PublishAndSubscribe, Encoding = TerunEncoding.JSON, Hz = 2f)]
     [SerializeField] private float sharedState;
 
     [Header("Observed State")]
     [Tooltip("Number of accepted command-buffer changes applied by this component.")]
     [SerializeField] private int appliedCommandCount;
-    [Tooltip("True after the existing FoxServiceHub successfully handles the local Phase157 service call.")]
+    [Tooltip("True after the existing TerunServiceHub successfully handles the local Phase157 service call.")]
 #pragma warning disable CS0414 // Manual acceptance state is observed in the Unity Inspector.
     [SerializeField] private bool localServicePassed;
 #pragma warning restore CS0414
@@ -98,9 +99,9 @@ public sealed partial class Phase157ManualAcceptance : MonoBehaviour
             yield break;
         }
 
-        if (!manager.EnableFoxRunInbound)
+        if (!manager.EnableTerunInbound)
         {
-            Fail("Enable FoxRun Inbound in FoxgloveManager > Connection & Security, then restart Play Mode.");
+            Fail("Enable Terun Inbound in FoxgloveManager > Connection & Security, then restart Play Mode.");
             yield break;
         }
 
@@ -118,7 +119,7 @@ public sealed partial class Phase157ManualAcceptance : MonoBehaviour
                     localServicePassed = true;
                     localServiceStatus = result.Response?.ToString() ?? "null";
                     lastStatus = "Local service passed; publish both Phase157 inbound topics from Foxglove.";
-                    Debug.Log("[Phase157] Local FoxService call passed: " + localServiceStatus);
+                    Debug.Log("[Phase157] Local TerunService call passed: " + localServiceStatus);
                     yield break;
                 }
 
@@ -147,7 +148,7 @@ public sealed partial class Phase157ManualAcceptance : MonoBehaviour
         Debug.Log("[Phase157] " + lastStatus);
     }
 
-    [FoxService(
+    [TerunService(
         ApplyCommandService,
         Type = "ManualAcceptance.Phase157.ApplyCommand",
         Description = "Apply a bounded Phase157 target-speed command.",

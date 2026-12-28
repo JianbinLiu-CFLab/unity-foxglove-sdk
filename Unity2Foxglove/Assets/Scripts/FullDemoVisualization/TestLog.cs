@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Samples/FullDemoVisualization
-// Purpose: Demo MonoBehaviour with [FoxRun] source-generated attributes for automatic position/health publishing.
+// Purpose: Demo MonoBehaviour with [Terun] source-generated attributes for automatic position/health publishing.
 
 using UnityEngine;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 /// <summary>
 /// Demo MonoBehaviour that publishes position and health fields
-/// automatically via <c>[FoxRun]</c> source-generated attributes.
+/// automatically via <c>[Terun]</c> source-generated attributes.
 /// </summary>
 public partial class TestLog : MonoBehaviour
 {
@@ -19,18 +20,18 @@ public partial class TestLog : MonoBehaviour
     // Minimum form: one topic path, default Publish flow, FixedRate policy,
     // configured/frozen Publish Profile cadence (10 Hz by default), and
     // profile-selected Targets.
-    [FoxRun("/debug/position")]
+    [Terun("/debug/position")]
     private Vector3 _pos;
 
     // Hz overrides this topic's scheduled publish rate to 5 Hz.
-    [FoxRun("/debug/health", Hz = 5)]
+    [Terun("/debug/health", Hz = 5)]
     private float _health = 100f;
 
     // Change-driven options:
     // - Policy = Change publishes semantic changes.
     // - Tolerance suppresses tiny Vector jitter.
     // - Hz = 1 adds a one-second heartbeat.
-    [FoxRun("/debug/position2", Policy = FoxRunPolicy.Change, Hz = 1, Tolerance = 0.01f)]
+    [Terun("/debug/position2", Policy = TerunPolicy.Change, Hz = 1, Tolerance = 0.01f)]
     private Vector3 _position2;
 
     // Conditional publish gates.
@@ -45,10 +46,10 @@ public partial class TestLog : MonoBehaviour
 
     partial void UpdateMessagePackProbe();
 
-    [FoxRun("/debug/conditional_position", Hz = 15, OnlyIf = nameof(telemetryEnabled))]
+    [Terun("/debug/conditional_position", Hz = 15, OnlyIf = nameof(telemetryEnabled))]
     public Vector3 conditionalPosition;
 
-    [FoxRun("/debug/conditional_health", Hz = 15, OnlyIf = nameof(healthPublishingEnabled))]
+    [Terun("/debug/conditional_health", Hz = 15, OnlyIf = nameof(healthPublishingEnabled))]
     public int conditionalHealth = 100;
 
     void Awake()

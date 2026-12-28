@@ -160,7 +160,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var busTestPath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxRun/FoxTopicBusTests.cs",
+                         "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicBusTests.cs",
                          "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
                      })
             {
@@ -183,7 +183,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var triggerSmokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Unity2Foxglove/Assets/Scripts/FoxRun/FoxRunTriggerTelemetrySmoke.cs");
+                "Unity2Foxglove/Assets/Scripts/Terun/TerunTriggerTelemetrySmoke.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 triggerSmokeRoots,
                 "Log",
@@ -279,7 +279,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var descReaderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxRunGenerationDescriptorJsonReader.cs");
+                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunGenerationDescriptorJsonReader.cs");
             foreach (var root in descReaderRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<CastExpressionSyntax>(), cast =>

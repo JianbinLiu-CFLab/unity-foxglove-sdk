@@ -83,15 +83,15 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
    - Server startup log is printed when entering Play Mode
    - Confirm there are no WebSocket-related red errors
 
-## 5. No /debug/ topics (FoxRun log topics absent)
+## 5. No /debug/ topics (Terun log topics absent)
 
 **Symptom**: `/debug/position` or `/debug/health` are not visible in the Foxglove Topics list.
 
 **Troubleshooting steps**:
 
 1. In `SampleScene`, select the `Testlog` GameObject and confirm its `TestLog` component is active. This component declares `/debug/position` and `/debug/health`.
-2. In the Editor, resolve any C# compilation errors. The FoxRun Roslyn generator produces C# during compilation. The runtime creates a `FoxgloveLogHub` and scans active log sources.
-3. For an IL2CPP Player, check the Unity build log for the FoxRun preprocessing step and any subsequent generation or compile errors. Launch the resulting Player and reconnect Foxglove.
+2. In the Editor, resolve any C# compilation errors. The Terun Roslyn generator produces C# during compilation. The runtime creates a `FoxgloveLogHub` and scans active log sources.
+3. For an IL2CPP Player, check the Unity build log for the Terun preprocessing step and any subsequent generation or compile errors. Launch the resulting Player and reconnect Foxglove.
 4. In the full layout's telemetry Raw Messages panel, select `/debug/position` and then `/debug/health`. Wait for new messages on each topic. See the [manual verification workflow](../README.md#manual-verification-workflow).
 
 ## 6. Camera shows a black screen
@@ -121,7 +121,7 @@ Start here when Unity cannot open the demo, Foxglove cannot connect, `/debug/*` 
 **Troubleshooting steps**:
 
 1. Connect to the running demo and open the full layout's Call Service panel. It selects `/cube/reset_pose` with `{}` as the request.
-2. If the service is missing, confirm that the server advertises `services` and `FoxgloveDemoSetup` is active on `FoxgloveManager`. Its `ResetPose` method carries a `[FoxService]` attribute. The generated provider registers the service through `FoxgloveServiceHub`. Check for compilation or registration errors in the Unity Console or Player log.
+2. If the service is missing, confirm that the server advertises `services` and `FoxgloveDemoSetup` is active on `FoxgloveManager`. Its `ResetPose` method carries a `[TerunService]` attribute. The generated provider registers the service through `FoxgloveServiceHub`. Check for compilation or registration errors in the Unity Console or Player log.
 3. Move the cube, then call the service. A successful response contains `"status": "ok"` and the cube returns to the origin. A `cube not found` response means the service was reached but could not find the scene object.
 
 ## 9. MCAP recording file is empty

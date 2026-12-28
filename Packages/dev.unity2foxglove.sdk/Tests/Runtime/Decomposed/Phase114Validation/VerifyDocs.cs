@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 114 FoxRun MCAP metadata and replay schema guard validation.
+// Purpose: Phase 114 Terun MCAP metadata and replay schema guard validation.
 
 using System;
 using System.Collections.Generic;
@@ -28,18 +28,18 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var path in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_FoxRun_Zero_Code_Publishing.md",
+                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md",
                 "Packages/dev.unity2foxglove.sdk/Documentation~/en/08_MCAP_Recording_and_Replay.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_FoxRun自动发布.md",
+                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md",
                 "docs/research-shared-emitter-architecture.md"
             })
             {
                 var doc = ReadRepoText(path);
-                Check(Regex.IsMatch(doc, Regex.Escape(FoxRunSchemaMcapMetadata.MetadataName), RegexOptions.CultureInvariant)
+                Check(Regex.IsMatch(doc, Regex.Escape(TerunSchemaMcapMetadata.MetadataName), RegexOptions.CultureInvariant)
                       && Regex.IsMatch(doc, Regex.Escape("globalManifestHash"), RegexOptions.CultureInvariant)
                       && Regex.IsMatch(doc, "mismatch", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)
                       && Regex.IsMatch(doc, "replay", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
-                    "114-G1: docs describe MCAP FoxRun schema metadata and replay mismatch guard: " + path);
+                    "114-G1: docs describe MCAP Terun schema metadata and replay mismatch guard: " + path);
             }
         }
 
@@ -52,7 +52,7 @@ namespace Unity.FoxgloveSDK.Tests
                 recorder.AddChannel(1, "/phase114/" + label, "json", "", "", "");
                 recorder.WriteMessage(1, 10, Encoding.UTF8.GetBytes("{}"));
                 if (metadataJson != null)
-                    recorder.WriteMetadata(FoxRunSchemaMcapMetadata.MetadataName, metadataJson);
+                    recorder.WriteMetadata(TerunSchemaMcapMetadata.MetadataName, metadataJson);
                 recorder.Close();
             }
 
@@ -62,17 +62,17 @@ namespace Unity.FoxgloveSDK.Tests
         private static string TempMcapPath(string label)
             => Path.Combine(Path.GetTempPath(), "unity2foxglove-phase114-" + label + "-" + Guid.NewGuid().ToString("N") + ".mcap");
 
-        private static FoxRunSchemaManifestInfo FixtureRuntimeInfo()
+        private static TerunSchemaManifestInfo FixtureRuntimeInfo()
             => ToRuntimeInfo(FixtureManifest(), ExpectedGlobalFixtureHash);
 
-        private static FoxRunSchemaManifestInfo MismatchedRuntimeInfo()
+        private static TerunSchemaManifestInfo MismatchedRuntimeInfo()
             => ToRuntimeInfo(FixtureManifest(), MismatchedHash);
 
-        private static FoxRunCanonicalManifest CreateFixtureManifest()
+        private static TerunCanonicalManifest CreateFixtureManifest()
         {
-            return FoxRunManifestBuilder.Build(new[]
+            return TerunManifestBuilder.Build(new[]
             {
-                new FoxRunManifestMember(
+                new TerunManifestMember(
                     "Demo",
                     "RobotState",
                     "_batteryLevel",
@@ -89,20 +89,20 @@ namespace Unity.FoxgloveSDK.Tests
             });
         }
 
-        private static FoxRunSchemaManifestInfo ToRuntimeInfo(FoxRunCanonicalManifest manifest, string globalHash)
+        private static TerunSchemaManifestInfo ToRuntimeInfo(TerunCanonicalManifest manifest, string globalHash)
         {
-            return new FoxRunSchemaManifestInfo(
+            return new TerunSchemaManifestInfo(
                 manifest.ManifestVersion,
                 manifest.Package,
                 manifest.Generator.Name,
                 manifest.Generator.MajorVersion,
                 globalHash,
-                manifest.Sections.FoxRun.ManifestHash,
-                manifest.Sections.FoxRun.Types.Select(type =>
-                    new FoxRunSchemaTypeInfo(
+                manifest.Sections.Terun.ManifestHash,
+                manifest.Sections.Terun.Types.Select(type =>
+                    new TerunSchemaTypeInfo(
                         type.DeclaringType,
                         type.Contracts.Select(contract =>
-                            new FoxRunSchemaContractInfo(
+                            new TerunSchemaContractInfo(
                                 contract.DeclaringType,
                                 contract.Topic,
                                 contract.SchemaName,
@@ -114,7 +114,7 @@ namespace Unity.FoxgloveSDK.Tests
                                 contract.Policy.Hz,
                                 contract.Policy.Tolerance,
                                 contract.Fields.Select(field =>
-                                    new FoxRunSchemaFieldInfo(
+                                    new TerunSchemaFieldInfo(
                                         field.JsonName,
                                         field.MemberName,
                                         field.MemberKind,

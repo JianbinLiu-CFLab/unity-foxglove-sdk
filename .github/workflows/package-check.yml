@@ -103,10 +103,10 @@ jobs:
 
       - name: Validate Phase181 custom ROS2 typesupport add-ons
         run: |
-          python3 Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro humble --require-rmw rmw_fastrtps_cpp
-          python3 Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro jazzy --require-rmw rmw_fastrtps_cpp
-          python3 Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_fastrtps_cpp
-          python3 Scripts/ros2forunity/interfaces/validate_foxrun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_zenoh_cpp
+          python3 Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro humble --require-rmw rmw_fastrtps_cpp
+          python3 Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro jazzy --require-rmw rmw_fastrtps_cpp
+          python3 Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_fastrtps_cpp
+          python3 Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_zenoh_cpp
 
       - name: Set up Python for the dataset tools
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

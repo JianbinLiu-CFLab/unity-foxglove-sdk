@@ -9,7 +9,7 @@ using System;
 namespace Unity.FoxgloveSDK.Schemas.MsgPack
 {
     /// <summary>
-    /// Immutable limits captured by one FoxRun subscription session.
+    /// Immutable limits captured by one Terun subscription session.
     /// </summary>
     public sealed class FoxgloveMsgPackReadLimits
     {

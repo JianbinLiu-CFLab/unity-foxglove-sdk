@@ -55,14 +55,14 @@ namespace Unity.FoxgloveSDK.Tests
                   && PhaseValidationSourceHelpers.SourceMethodContains(publishing, "private void PublishProtoCore(", "RecordPublishCadence(topic, ProtobufEncoding);"),
                 "140H-2B: protobuf publish path records cadence after successful publish");
             var providers = Read(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             Check(PhaseValidationSourceHelpers.SourceMethodContains(
                       providers,
-                      "public FoxRunTransportPublishResult PublishOrdinaryTransport(",
+                      "public TerunTransportPublishResult PublishOrdinaryTransport(",
                       "return session.Publish(in route);")
                   && !PhaseValidationSourceHelpers.SourceMethodContains(
                       providers,
-                      "public FoxRunTransportPublishResult PublishOrdinaryTransport(",
+                      "public TerunTransportPublishResult PublishOrdinaryTransport(",
                       "RecordPublishCadence("),
                 "140H-2C: optional Provider publish remains outside WebSocket cadence accounting");
             // 140H-2D provider RecordPublishCadence guard migrated to RuntimePhase140HTo14017CadenceMcapAndSensorContractsTests.

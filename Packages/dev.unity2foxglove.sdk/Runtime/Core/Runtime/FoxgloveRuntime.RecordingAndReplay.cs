@@ -146,9 +146,9 @@ namespace Unity.FoxgloveSDK.Core
         {
             _suppressLivePublishersForReplay = suppress;
         }
-        /// <summary>Whether the last replay enable attempt observed a confirmed FoxRun schema mismatch.</summary>
+        /// <summary>Whether the last replay enable attempt observed a confirmed Terun schema mismatch.</summary>
         public bool ReplayStartHadSchemaMismatch => _replay.LastEnableHadSchemaMismatch;
-        /// <summary>Whether the last replay enable attempt was blocked by a confirmed FoxRun schema mismatch.</summary>
+        /// <summary>Whether the last replay enable attempt was blocked by a confirmed Terun schema mismatch.</summary>
         public bool ReplayStartBlockedBySchemaMismatch => _replay.LastEnableBlockedBySchemaMismatch;
         /// <summary>Message from the last failed replay enable attempt, or an empty string.</summary>
         public string ReplayStartFailureMessage => _replay.LastEnableFailureMessage;

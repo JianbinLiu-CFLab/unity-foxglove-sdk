@@ -16,7 +16,7 @@ using Unity2Foxglove.Ros2Bridge.Protocol;
 namespace Unity2Foxglove.Ros2Bridge
 {
     internal sealed partial class Ros2BridgeWorkerLease :
-        Components.IFoxRunDetachedRetirementLease
+        Components.ITerunDetachedRetirementLease
     {
         private readonly struct WorkerStart
         {
@@ -72,7 +72,7 @@ namespace Unity2Foxglove.Ros2Bridge
             internal PublisherPreparationKey(
                 string topic,
                 string schemaName,
-                FoxRunResolvedQos qos)
+                TerunResolvedQos qos)
             {
                 Topic = topic;
                 SchemaName = schemaName;
@@ -81,7 +81,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
             internal string Topic { get; }
             internal string SchemaName { get; }
-            internal FoxRunResolvedQos Qos { get; }
+            internal TerunResolvedQos Qos { get; }
 
             public bool Equals(PublisherPreparationKey other)
                 => string.Equals(Topic, other.Topic, StringComparison.Ordinal)

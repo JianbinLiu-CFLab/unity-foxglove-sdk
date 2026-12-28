@@ -46,7 +46,7 @@ Keep the keystore `private` directory and CA private keys on the operator-contro
 
 Save the following as `$policyFile`. The `ns="/" node="*"` profiles deliberately match the dynamic root-namespace bridge names such as `u2f_imu_inbound_<instanceId>`, `u2f_pointcloud2_inbound_<instanceId>`, and `u2f_compressed_image_inbound_<instanceId>`. The wildcard is limited to the root namespace and to the listed topics. If a Unity scene uses a different namespace, replace `/` with that namespace and regenerate permissions.
 
-The `publisher` and `untrusted` profiles also match the node created by `ros2 topic pub`. They only reply to their own parameter-service requests and cannot request parameter changes from other nodes. The untrusted profile has no publish rule for the inbound topics. Add every exact FoxRun topic used by the scene before generating permissions. If the same Unity scene publishes any other outbound topics, add those exact topics to the Unity `publish="ALLOW"` list as well. Otherwise treat this template as an inbound-only policy, not a complete policy for that scene.
+The `publisher` and `untrusted` profiles also match the node created by `ros2 topic pub`. They only reply to their own parameter-service requests and cannot request parameter changes from other nodes. The untrusted profile has no publish rule for the inbound topics. Add every exact Terun topic used by the scene before generating permissions. If the same Unity scene publishes any other outbound topics, add those exact topics to the Unity `publish="ALLOW"` list as well. Otherwise treat this template as an inbound-only policy, not a complete policy for that scene.
 
 If the scene uses the Clock Publisher component, enable the commented `/clock` publish rule in the Unity profile. Keep it disabled otherwise: a process that can publish `/clock` controls the time of every `use_sim_time` node in the domain.
 
@@ -68,7 +68,7 @@ If the scene uses the Clock Publisher component, enable the commented `/clock` p
             <topic>/points</topic>
             <topic>/camera/image/compressed</topic>
             <topic>/imu/data</topic>
-            <!-- Add exact generated FoxRun topics here. -->
+            <!-- Add exact generated Terun topics here. -->
           </topics>
           <services request="ALLOW" reply="ALLOW">
             <service>~/describe_parameters</service>
@@ -92,7 +92,7 @@ If the scene uses the Clock Publisher component, enable the commented `/clock` p
             <topic>/points</topic>
             <topic>/camera/image/compressed</topic>
             <topic>/imu/data</topic>
-            <!-- Add only the exact generated FoxRun topics this publisher may send. -->
+            <!-- Add only the exact generated Terun topics this publisher may send. -->
           </topics>
           <services reply="ALLOW">
             <service>~/describe_parameters</service>

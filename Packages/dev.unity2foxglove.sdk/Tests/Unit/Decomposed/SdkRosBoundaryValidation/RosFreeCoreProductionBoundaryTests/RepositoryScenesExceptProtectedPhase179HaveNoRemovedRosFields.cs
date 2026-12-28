@@ -35,7 +35,7 @@ public sealed partial class RosFreeCoreProductionBoundaryTests
                 + @"):",
                 RegexOptions.CultureInvariant);
             const string protectedScene =
-                "Unity2Foxglove/Assets/Scenes/Phase179FoxRunRos2NativeSubscribeAcceptance.unity";
+                "Unity2Foxglove/Assets/Scenes/Phase179TerunRos2NativeSubscribeAcceptance.unity";
             var violations = new List<string>();
             foreach (var root in new[] { "Packages", "Unity2Foxglove/Assets" })
             {
@@ -67,20 +67,20 @@ public sealed partial class RosFreeCoreProductionBoundaryTests
         }
 
         [Fact]
-        public void MaintainedFoxRunGuidesUseProviderContracts()
+        public void MaintainedTerunGuidesUseProviderContracts()
         {
             var paths = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_FoxRun_Zero_Code_Publishing.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_FoxRun自动发布.md",
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/FoxRun Custom ROS2 Interface/README.md",
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/FoxRun ROS2 Native Subscribe/README.md"
+                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md",
+                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md",
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun Custom ROS2 Interface/README.md",
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe/README.md"
             };
             foreach (var path in paths)
             {
                 var source = File.ReadAllText(PathOf(path));
                 Assert.DoesNotContain(
-                    "FoxRunEndpoint",
+                    "TerunEndpoint",
                     source,
                     StringComparison.Ordinal);
                 Assert.DoesNotContain(

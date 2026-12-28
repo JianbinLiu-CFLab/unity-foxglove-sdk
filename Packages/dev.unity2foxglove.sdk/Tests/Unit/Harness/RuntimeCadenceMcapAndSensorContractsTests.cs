@@ -33,8 +33,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ManagerDiagnosticsPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs";
         private const string ManagerPublishingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.cs";
         private const string ManagerPublishingMessagePackPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Publishing.MessagePack.cs";
-        private const string ManagerFoxRunPublishingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs";
-        private const string ManagerProvidersPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs";
+        private const string ManagerTerunPublishingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPublishing.cs";
+        private const string ManagerProvidersPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs";
         private const string RemoteMcapRangeWriterPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapRangeWriter.cs";
         private const string RemoteMcapHttpServerPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs";
         private const string McapDecodeRegistryPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDecodeRegistry.cs";
@@ -181,7 +181,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var publishingRoots = B1bCadParseAcrossProfiles(ManagerPublishingPath)
                 .Concat(B1bCadParseAcrossProfiles(ManagerPublishingMessagePackPath))
-                .Concat(B1bCadParseAcrossProfiles(ManagerFoxRunPublishingPath))
+                .Concat(B1bCadParseAcrossProfiles(ManagerTerunPublishingPath))
                 .ToArray();
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(publishingRoots, "PublishRos2");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(publishingRoots, "PublishRos2BridgeCdr");

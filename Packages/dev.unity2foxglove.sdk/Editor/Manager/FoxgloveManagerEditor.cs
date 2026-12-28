@@ -6,7 +6,6 @@
 // path helpers.
 
 using System.IO;
-using System.Reflection;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Transport;
 using UnityEngine;
@@ -28,7 +27,7 @@ namespace Unity.FoxgloveSDK.Editor
         private bool _dataTransportPublishExpanded;
         private bool _dataTransportSubscribeExpanded;
         private bool _mcapExpanded;
-        private bool _foxServicesExpanded;
+        private bool _terunServicesExpanded;
         private bool _schemaEvidenceAdvancedExpanded;
         private bool _remoteFileAccessExpanded = true;
         private bool _diagnosticsExpanded;
@@ -58,10 +57,10 @@ namespace Unity.FoxgloveSDK.Editor
         private SerializedProperty _enableRecordingProperty;
         private SerializedProperty _enableReplayProperty;
         private SerializedProperty _foxgloveOutputEnabledProperty;
-        private SerializedProperty _enableFoxRunInboundProperty;
-        private SerializedProperty _defaultFoxRunPublishEncodingProperty;
-        private SerializedProperty _defaultFoxRunSubscriptionEncodingProperty;
-        private SerializedProperty _allowRemoteFoxRunInboundWithSharedTokenProperty;
+        private SerializedProperty _enableTerunInboundProperty;
+        private SerializedProperty _defaultTerunPublishEncodingProperty;
+        private SerializedProperty _defaultTerunSubscriptionEncodingProperty;
+        private SerializedProperty _allowRemoteTerunInboundWithSharedTokenProperty;
         private SerializedProperty _certificatePfxPathProperty;
         private SerializedProperty _certificatePasswordProperty;
         private SerializedProperty _rootCaFilePathProperty;
@@ -136,10 +135,10 @@ namespace Unity.FoxgloveSDK.Editor
             _enableRecordingProperty = serializedObject.FindProperty("_enableRecording");
             _enableReplayProperty = serializedObject.FindProperty("_enableReplay");
             _foxgloveOutputEnabledProperty = serializedObject.FindProperty("_foxgloveOutputEnabled");
-            _enableFoxRunInboundProperty = serializedObject.FindProperty("_enableFoxRunInbound");
-            _defaultFoxRunPublishEncodingProperty = serializedObject.FindProperty("_defaultFoxRunPublishEncoding");
-            _defaultFoxRunSubscriptionEncodingProperty = serializedObject.FindProperty("_defaultFoxRunSubscriptionEncoding");
-            _allowRemoteFoxRunInboundWithSharedTokenProperty = serializedObject.FindProperty("_allowRemoteFoxRunInboundWithSharedToken");
+            _enableTerunInboundProperty = serializedObject.FindProperty("_enableTerunInbound");
+            _defaultTerunPublishEncodingProperty = serializedObject.FindProperty("_defaultTerunPublishEncoding");
+            _defaultTerunSubscriptionEncodingProperty = serializedObject.FindProperty("_defaultTerunSubscriptionEncoding");
+            _allowRemoteTerunInboundWithSharedTokenProperty = serializedObject.FindProperty("_allowRemoteTerunInboundWithSharedToken");
             _certificatePfxPathProperty = serializedObject.FindProperty("_certificatePfxPath");
             _certificatePasswordProperty = serializedObject.FindProperty("_certificatePassword");
             _rootCaFilePathProperty = serializedObject.FindProperty("_rootCaFilePath");
@@ -194,7 +193,7 @@ namespace Unity.FoxgloveSDK.Editor
             DrawSection("Data Transport", "DataTransport", ref _dataTransportExpanded, DrawDataTransportSection);
             DrawRecordingReplayWarning();
             DrawSection("MCAP Record & Replay", "Mcap", ref _mcapExpanded, DrawMcapSection);
-            DrawSection("FoxServices", "FoxServices", ref _foxServicesExpanded, DrawFoxServicesSection);
+            DrawSection("TerunServices", "TerunServices", ref _terunServicesExpanded, DrawTerunServicesSection);
             DrawSection("Diagnostics", "Diagnostics", ref _diagnosticsExpanded, DrawDiagnosticsSection);
 
             if (EditorGUI.EndChangeCheck())
@@ -314,7 +313,7 @@ namespace Unity.FoxgloveSDK.Editor
             _dataTransportPublishExpanded = SessionState.GetBool(InspectorFoldoutKey("DataTransportPublish"), false);
             _dataTransportSubscribeExpanded = SessionState.GetBool(InspectorFoldoutKey("DataTransportSubscribe"), false);
             _mcapExpanded = SessionState.GetBool(InspectorFoldoutKey("Mcap"), false);
-            _foxServicesExpanded = SessionState.GetBool(InspectorFoldoutKey("FoxServices"), false);
+            _terunServicesExpanded = SessionState.GetBool(InspectorFoldoutKey("TerunServices"), false);
             _schemaEvidenceAdvancedExpanded = SessionState.GetBool(InspectorFoldoutKey("SchemaEvidenceAdvanced"), false);
             _remoteFileAccessExpanded = SessionState.GetBool(InspectorFoldoutKey("RemoteFileAccess"), true);
             _diagnosticsExpanded = SessionState.GetBool(InspectorFoldoutKey("Diagnostics"), false);
@@ -414,10 +413,10 @@ namespace Unity.FoxgloveSDK.Editor
                 case "_enableRecording": return _enableRecordingProperty;
                 case "_enableReplay": return _enableReplayProperty;
                 case "_foxgloveOutputEnabled": return _foxgloveOutputEnabledProperty;
-                case "_enableFoxRunInbound": return _enableFoxRunInboundProperty;
-                case "_defaultFoxRunPublishEncoding": return _defaultFoxRunPublishEncodingProperty;
-                case "_defaultFoxRunSubscriptionEncoding": return _defaultFoxRunSubscriptionEncodingProperty;
-                case "_allowRemoteFoxRunInboundWithSharedToken": return _allowRemoteFoxRunInboundWithSharedTokenProperty;
+                case "_enableTerunInbound": return _enableTerunInboundProperty;
+                case "_defaultTerunPublishEncoding": return _defaultTerunPublishEncodingProperty;
+                case "_defaultTerunSubscriptionEncoding": return _defaultTerunSubscriptionEncodingProperty;
+                case "_allowRemoteTerunInboundWithSharedToken": return _allowRemoteTerunInboundWithSharedTokenProperty;
                 case "_certificatePfxPath": return _certificatePfxPathProperty;
                 case "_certificatePassword": return _certificatePasswordProperty;
                 case "_rootCaFilePath": return _rootCaFilePathProperty;

@@ -54,22 +54,23 @@ sets the cube scale to `2`.
 
 Services are request-response actions. Foxglove sends a request, Unity performs an action, and Unity sends a response.
 
-In the Full Demo, the main service is declared with `[FoxService]`:
+In the Full Demo, the main service is declared with `[TerunService]`:
 
 | Service | Request | Expected response | What it does |
 |---|---|---|---|
 | `/cube/reset_pose` | `{}` | `{"status":"ok"}` | Resets cube position, rotation, and scale |
 
-## 6. Declarative Services With `[FoxService]`
+## 6. Declarative Services With `[TerunService]`
 
-Use `[FoxService]` when a service should live next to the Unity method that performs the action. The declaring `MonoBehaviour` must be `partial` so the generated wrapper can call the method directly.
+Use `[TerunService]` when a service should live next to the Unity method that performs the action. The declaring `MonoBehaviour` must be `partial` so the generated wrapper can call the method directly.
 
 ```csharp
+using Terun;
 using Unity.FoxgloveSDK.Components;
 
 public partial class CubeControls : MonoBehaviour
 {
-    [FoxService(
+    [TerunService(
         "/cube/reset_pose",
         Type = "Unity2Foxglove.Demo.ResetPose",
         RequestSchemaName = "Unity2Foxglove.Demo.ResetPoseRequest",
@@ -105,15 +106,15 @@ DTO member discovery follows the effective JSON shape. If a derived DTO hides an
 
 The generator reports a diagnostic with the member path when it finds a DTO member that cannot be serialized safely:
 
-- `FOXSERVICE003` for unsupported request DTO members;
-- `FOXSERVICE004` for unsupported response DTO members;
-- `FOXSERVICE007` warning for get-only or ignored members;
-- `FOXSERVICE008` for recursive DTO graphs;
-- `FOXSERVICE009` warning when a non-recursive DTO graph exceeds the conservative validation depth limit.
+- `TERUNSERVICE003` for unsupported request DTO members;
+- `TERUNSERVICE004` for unsupported response DTO members;
+- `TERUNSERVICE007` warning for get-only or ignored members;
+- `TERUNSERVICE008` for recursive DTO graphs;
+- `TERUNSERVICE009` warning when a non-recursive DTO graph exceeds the conservative validation depth limit.
 
 Avoid `UnityEngine.Object` types such as `GameObject`, `Transform`, and `MonoBehaviour` in service DTOs. Send stable data instead, for example a string object id or a small pose DTO with numeric fields. Avoid delegates, `object`, interfaces outside the supported collection contracts, multidimensional arrays, non-string dictionary keys, and self-referencing DTO graphs.
 
-The generated wrapper deserializes the request from `JToken`, calls the method directly, and serializes the response back to `JToken`. In the Unity Editor this comes from the Roslyn source generator. Before Player builds, the SDK writes physical `*_FoxService.g.cs` fallback files so IL2CPP builds do not need runtime reflection invocation.
+The generated wrapper deserializes the request from `JToken`, calls the method directly, and serializes the response back to `JToken`. In the Unity Editor this comes from the Roslyn source generator. Before Player builds, the SDK writes physical `*_TerunService.g.cs` fallback files so IL2CPP builds do not need runtime reflection invocation.
 
 ## 7. Use the Service Call Panel
 
@@ -135,9 +136,9 @@ The cube should reset and the response should show `status: "ok"`.
 
 ## 8. Generated Service Schemas
 
-`[FoxService]` generates compact JSON schema previews for request and response DTOs. Foxglove can use these previews to show the request and response shape for generated services, including nested objects, arrays, dictionaries, and scalar fields.
+`[TerunService]` generates compact JSON schema previews for request and response DTOs. Foxglove can use these previews to show the request and response shape for generated services, including nested objects, arrays, dictionaries, and scalar fields.
 
-The Manager Inspector also shows the generated services that are registered while Unity is in Play Mode. Use **FoxServices > Copy Service List** when you need a quick acceptance note or bug report with the active service names and schema names.
+The Manager Inspector also shows the generated services that are registered while Unity is in Play Mode. Use **TerunServices > Copy Service List** when you need a quick acceptance note or bug report with the active service names and schema names.
 
 ## 9. Empty Parameter List
 
@@ -160,10 +161,11 @@ Check these in order:
 
 ## 11. Manual Service API Example
 
-Use `RegisterParameter` and `RegisterService` from `FoxgloveManager` when you need to create or remove services dynamically at runtime. For static Unity actions, prefer `[FoxService]`.
+Use `RegisterParameter` and `RegisterService` from `FoxgloveManager` when you need to create or remove services dynamically at runtime. For static Unity actions, prefer `[TerunService]`.
 
 ```csharp
 using Newtonsoft.Json.Linq;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Protocol;
 

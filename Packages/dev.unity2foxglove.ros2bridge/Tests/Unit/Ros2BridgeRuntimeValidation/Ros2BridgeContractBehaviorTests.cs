@@ -115,13 +115,13 @@ catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }");
             const int timeout = 731;
             var raw = new RawWireDestination();
             var standard = new FrameDestination();
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var attempts = 0;
             using var runtime = new Ros2BridgeRuntime(
                 "127.0.0.1", 19401, 8, 25, timeout,
                 () => ++attempts == 1 ? raw : standard, owner,
-                new FoxRunTransportId("unity2foxglove.ros2bridge.contract-tests"),
-                FoxRunTransportDirection.Publish, generation: 201, joinTimeoutMs: 3000);
+                new TerunTransportId("unity2foxglove.ros2bridge.contract-tests"),
+                TerunTransportDirection.Publish, generation: 201, joinTimeoutMs: 3000);
 
             var first = Ros2BridgeFrame.CreateOwned("/bridge/raw", "foxglove_msgs/msg/Log",
                 Ros2BridgeFrame.CdrEncoding, 1001, 1, new byte[] { 0, 1, 0, 0, 5 });

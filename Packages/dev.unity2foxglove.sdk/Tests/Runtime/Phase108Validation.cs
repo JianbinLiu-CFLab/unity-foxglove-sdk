@@ -192,7 +192,6 @@ namespace Unity.FoxgloveSDK.Tests
                 : new List<string>();
             var expectedTopLevelEditorFiles = new[]
             {
-                OptionalPackage + "/Editor/FoxRunRos2CustomTypesupportInspector.cs",
                 OptionalPackage + "/Editor/Phase181Ros2RuntimeBatchSelection.cs",
                 OptionalPackage + "/Editor/Ros2ForUnityCustomTypesupportDiscovery.cs",
                 OptionalPackage + "/Editor/Ros2ForUnityCustomTypesupportPreflight.cs",
@@ -209,6 +208,7 @@ namespace Unity.FoxgloveSDK.Tests
                 OptionalPackage + "/Editor/Ros2ForUnityRuntimeSelection.cs",
                 OptionalPackage + "/Editor/Ros2ForUnityRuntimeSelectorInspector.cs",
                 OptionalPackage + "/Editor/Ros2ForUnityZenohRouterSettings.cs",
+                OptionalPackage + "/Editor/TerunRos2CustomTypesupportInspector.cs",
                 OptionalPackage + "/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef"
             };
             var editorDirectory = OptionalPackage + "/Editor";
@@ -248,13 +248,13 @@ namespace Unity.FoxgloveSDK.Tests
             Check(topLevelEditorFiles.SequenceEqual(expectedTopLevelEditorFiles)
                   && unexpectedEditorFiles.Count == 0
                   && editorFiles.Contains(
-                      OptionalPackage + "/Editor/Native/FoxRunR2fuEmitterContribution.cs",
+                      OptionalPackage + "/Editor/Native/TerunR2fuEmitterContribution.cs",
                       StringComparer.Ordinal)
                   && editorFiles.Contains(
-                      OptionalPackage + "/Editor/Native/FoxRunR2fuProviderDrawer.cs",
+                      OptionalPackage + "/Editor/Native/TerunR2fuProviderDrawer.cs",
                       StringComparer.Ordinal)
                   && editorFiles.Contains(
-                      OptionalPackage + "/Editor/SourceGenerators/src/FoxRunR2fuAnalyzerPipeline.cs",
+                      OptionalPackage + "/Editor/SourceGenerators/src/TerunR2fuAnalyzerPipeline.cs",
                       StringComparer.Ordinal),
                 "108-C4: optional package Editor surface is limited to activation, Provider integration, and its owned source generator");
         }

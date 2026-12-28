@@ -95,7 +95,7 @@ namespace Unity2Foxglove.Ros2Bridge
         }
 
         private sealed class WorkerRetirementLease :
-            Components.IFoxRunDetachedRetirementLease
+            Components.ITerunDetachedRetirementLease
         {
             private Ros2BridgeConnection _owner;
 

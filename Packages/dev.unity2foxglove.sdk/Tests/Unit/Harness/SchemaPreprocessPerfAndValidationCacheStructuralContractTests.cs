@@ -39,7 +39,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "fullCandidate"
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "assetsRoot");
 
-            var preprocess = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
+            var preprocess = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
             Assert.Contains(preprocess.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "Unity2FoxgloveSchemaManifestGenerator.GenerateArtifacts");
             Assert.Contains(preprocess.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "ImportAssetOptions.ForceSynchronousImport");
 
-            var playMode = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs");
+            var playMode = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
             Assert.Contains(playMode.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "Unity2FoxgloveSchemaManifestGenerator.GenerateArtifacts"
                     && inv.ArgumentList.Arguments.Count == 1

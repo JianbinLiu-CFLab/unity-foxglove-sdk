@@ -66,10 +66,10 @@ public partial class ParameterAndServiceTests
             });
             session.RegisterService(new ServiceDescriptor
             {
-                Name = "/foxrun/subscription-contracts",
-                Type = "/foxrun/subscription-contracts",
-                Request = new ServiceSchemaDescriptor { SchemaName = "FoxRunCatalogRequest" },
-                Response = new ServiceSchemaDescriptor { SchemaName = "FoxRunCatalogResponse" }
+                Name = "/terun/subscription-contracts",
+                Type = "/terun/subscription-contracts",
+                Request = new ServiceSchemaDescriptor { SchemaName = "TerunCatalogRequest" },
+                Response = new ServiceSchemaDescriptor { SchemaName = "TerunCatalogResponse" }
             });
 
             fake.SimulateConnect(1);

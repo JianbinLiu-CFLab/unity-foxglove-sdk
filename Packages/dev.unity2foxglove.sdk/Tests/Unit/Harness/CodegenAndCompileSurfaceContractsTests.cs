@@ -18,9 +18,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly string CodegenSurfaceRepoRoot = CodegenSurfaceFindRepoRoot();
 
         [Fact]
-        public void FoxRunCodegenBuildHookAndScannerContractsHold()
+        public void TerunCodegenBuildHookAndScannerContractsHold()
         {
-            var codegenRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+            var codegenRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             Assert.True(codegenRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "WriteSourceFileIfChanged"));
             var genManifest = codegenRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -32,16 +32,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("schema info", genManifestDoc, StringComparison.Ordinal);
             Assert.Contains("generation descriptor", genManifestDoc, StringComparison.Ordinal);
 
-            var buildRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs");
+            var buildRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs");
             Assert.True(buildRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "WriteTextIfChanged"));
 
-            var hookRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs");
+            var hookRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs");
             var hookComments = CodegenSurfaceGatherComments(hookRoot);
             Assert.Contains("artifact set", hookComments, StringComparison.Ordinal);
             Assert.Contains("next Play attempt", hookComments, StringComparison.Ordinal);
 
-            var scannerRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
+            var scannerRoot = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
             Assert.True(scannerRoot.DescendantNodes().OfType<CatchClauseSyntax>().Any(cc =>
                 cc.Declaration != null
                 && cc.Declaration.Type.ToString() == "ReflectionTypeLoadException"
@@ -59,9 +59,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var runtimeIncludes = CodegenSurfaceReadCompileIncludes("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
             var unitIncludes = CodegenSurfaceReadCompileIncludes("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
 
-            Assert.Contains(propsIncludes, p => p.EndsWith("Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs", StringComparison.Ordinal));
-            Assert.Contains(runtimeIncludes, p => p.EndsWith("../../Editor/FoxRun/FoxRunReflectionTypeShapeBuilder.cs", StringComparison.Ordinal));
-            Assert.Contains(unitIncludes, p => p.EndsWith("../Runtime/FoxRunGenerationDescriptorJsonReader.cs", StringComparison.Ordinal));
+            Assert.Contains(propsIncludes, p => p.EndsWith("Editor/Terun/TerunReflectionTypeShapeBuilder.cs", StringComparison.Ordinal));
+            Assert.Contains(runtimeIncludes, p => p.EndsWith("../../Editor/Terun/TerunReflectionTypeShapeBuilder.cs", StringComparison.Ordinal));
+            Assert.Contains(unitIncludes, p => p.EndsWith("../Runtime/TerunGenerationDescriptorJsonReader.cs", StringComparison.Ordinal));
 
             foreach (var name in new[]
                      {
@@ -76,27 +76,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void FoxRunEncodingInspectorMapsExplicitEnumValues()
+        public void TerunEncodingInspectorMapsExplicitEnumValues()
         {
-            var root = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunEncodingEditorLabels.cs");
+            var root = CodegenSurfaceParse("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunEncodingEditorLabels.cs");
             var draw = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "DrawFoxRunEncoding");
+                .Single(m => m.Identifier.ValueText == "DrawTerunEncoding");
 
             var selectedDecl = draw.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Single(v => v.Identifier.ValueText == "selected");
             var toIndex = Assert.IsType<SwitchExpressionSyntax>(selectedDecl.Initializer?.Value);
             Assert.Equal("rawValue", toIndex.GoverningExpression.ToString());
-            Assert.Contains(toIndex.Arms, a => a.Pattern.ToString() == "(int)FoxRunEncoding.Protobuf" && a.Expression.ToString() == "0");
-            Assert.Contains(toIndex.Arms, a => a.Pattern.ToString() == "(int)FoxRunEncoding.JSON" && a.Expression.ToString() == "1");
-            Assert.Contains(toIndex.Arms, a => a.Pattern.ToString() == "(int)FoxRunEncoding.MessagePack" && a.Expression.ToString() == "2");
+            Assert.Contains(toIndex.Arms, a => a.Pattern.ToString() == "(int)TerunEncoding.Protobuf" && a.Expression.ToString() == "0");
+            Assert.Contains(toIndex.Arms, a => a.Pattern.ToString() == "(int)TerunEncoding.JSON" && a.Expression.ToString() == "1");
+            Assert.Contains(toIndex.Arms, a => a.Pattern.ToString() == "(int)TerunEncoding.MessagePack" && a.Expression.ToString() == "2");
 
             var assign = draw.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .Single(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression) && a.Left.ToString() == "property.intValue");
             var fromIndex = Assert.IsType<SwitchExpressionSyntax>(assign.Right);
             Assert.Equal("selected", fromIndex.GoverningExpression.ToString());
-            Assert.Contains(fromIndex.Arms, a => a.Pattern.ToString() == "0" && a.Expression.ToString() == "(int)FoxRunEncoding.Protobuf");
-            Assert.Contains(fromIndex.Arms, a => a.Pattern.ToString() == "1" && a.Expression.ToString() == "(int)FoxRunEncoding.JSON");
-            Assert.Contains(fromIndex.Arms, a => a.Pattern is DiscardPatternSyntax && a.Expression.ToString() == "(int)FoxRunEncoding.MessagePack");
+            Assert.Contains(fromIndex.Arms, a => a.Pattern.ToString() == "0" && a.Expression.ToString() == "(int)TerunEncoding.Protobuf");
+            Assert.Contains(fromIndex.Arms, a => a.Pattern.ToString() == "1" && a.Expression.ToString() == "(int)TerunEncoding.JSON");
+            Assert.Contains(fromIndex.Arms, a => a.Pattern is DiscardPatternSyntax && a.Expression.ToString() == "(int)TerunEncoding.MessagePack");
         }
 
         private static string[] CodegenSurfaceReadCompileIncludes(string relativePath)

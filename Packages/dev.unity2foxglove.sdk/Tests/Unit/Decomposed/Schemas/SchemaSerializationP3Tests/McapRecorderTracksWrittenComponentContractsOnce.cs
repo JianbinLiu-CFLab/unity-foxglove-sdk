@@ -64,7 +64,7 @@ public sealed partial class SchemaSerializationP3Tests
             Assert.Equal(1, legacyVersion);
         }
         [Fact]
-        public void LegacyFoxRunHashFallbackUsesFullRegistry()
+        public void LegacyTerunHashFallbackUsesFullRegistry()
         {
             var path = Path.Combine(
                 Path.GetTempPath(),
@@ -95,18 +95,18 @@ public sealed partial class SchemaSerializationP3Tests
             });
             Assert.True(SdkWireSchemaIdentity.TryCompute(registry, out var recordedHash));
             Assert.NotEqual(recordedSchemaHash, recordedHash);
-            var manifest = new FoxRunSchemaManifestInfo(
+            var manifest = new TerunSchemaManifestInfo(
                 1,
                 "module8",
-                "FoxRunSchemaManifestGenerator",
+                "TerunSchemaManifestGenerator",
                 1,
                 "legacy-manifest",
-                "legacy-foxrun",
-                Array.Empty<FoxRunSchemaTypeInfo>());
-            Assert.True(FoxRunSchemaMcapMetadata.TryCreateJson(manifest, recordedHash, out var foxRunJson));
+                "legacy-terun",
+                Array.Empty<TerunSchemaTypeInfo>());
+            Assert.True(TerunSchemaMcapMetadata.TryCreateJson(manifest, recordedHash, out var terunJson));
 
-            FoxRunSchemaInfoRegistry.ClearForTests();
-            FoxRunSchemaInfoRegistry.RegisterGenerated(manifest);
+            TerunSchemaInfoRegistry.ClearForTests();
+            TerunSchemaInfoRegistry.RegisterGenerated(manifest);
             try
             {
                 using (var stream = File.Create(path))
@@ -114,7 +114,7 @@ public sealed partial class SchemaSerializationP3Tests
                 {
                     recorder.AddChannel(1, "/module8/legacy", "json", "module8.Legacy", "jsonschema", "{\"type\":\"integer\"}");
                     recorder.WriteMessage(1, 1UL, Encoding.UTF8.GetBytes("1"));
-                    recorder.WriteMetadata(FoxRunSchemaMcapMetadata.MetadataName, foxRunJson);
+                    recorder.WriteMetadata(TerunSchemaMcapMetadata.MetadataName, terunJson);
                     recorder.Close();
                 }
 
@@ -125,7 +125,7 @@ public sealed partial class SchemaSerializationP3Tests
                     SchemaIdentityMode.Strict,
                     registry);
 
-                Assert.Equal(FoxRunReplaySchemaGuardState.Match, result.State);
+                Assert.Equal(TerunReplaySchemaGuardState.Match, result.State);
                 Assert.False(result.IsBlocking);
 
                 registry.Register(new SchemaEntry
@@ -138,12 +138,12 @@ public sealed partial class SchemaSerializationP3Tests
                     engine,
                     SchemaIdentityMode.Strict,
                     registry);
-                Assert.Equal(FoxRunReplaySchemaGuardState.Mismatch, changed.State);
+                Assert.Equal(TerunReplaySchemaGuardState.Mismatch, changed.State);
                 Assert.True(changed.IsBlocking);
             }
             finally
             {
-                FoxRunSchemaInfoRegistry.ClearForTests();
+                TerunSchemaInfoRegistry.ClearForTests();
                 if (File.Exists(path))
                     File.Delete(path);
             }

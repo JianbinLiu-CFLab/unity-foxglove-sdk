@@ -306,7 +306,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var protobufWireRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunProtobufWire.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunProtobufWire.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 protobufWireRoots,
                 "TryReadOptionalFloat",

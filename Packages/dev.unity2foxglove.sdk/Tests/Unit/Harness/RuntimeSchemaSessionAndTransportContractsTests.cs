@@ -23,16 +23,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// </summary>
     public sealed class RuntimeSchemaSessionAndTransportContractsTests
     {
-        private const string SchemaInfoWriterPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs";
-        private const string ModelValidatorPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs";
-        private const string ManifestHasherPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunManifest/FoxRunManifestHasher.cs";
+        private const string SchemaInfoWriterPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs";
+        private const string ModelValidatorPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs";
+        private const string ManifestHasherPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestHasher.cs";
         private const string AssetRegistryPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Assets/FoxgloveAssetRegistry.cs";
         private const string SessionParamsPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Parameters.cs";
         private const string GraphHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs";
         private const string SessionServicesPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs";
-        private const string ServiceValidatorPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunServiceValidator.cs";
-        private const string DtoReflectionMembersPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceDtoValidation/FoxServiceDtoReflectionMembers.cs";
-        private const string ServiceSchemaBuilderPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxServiceSchema/FoxServiceSchemaReflectionBuilder.cs";
+        private const string ServiceValidatorPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs";
+        private const string DtoReflectionMembersPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs";
+        private const string ServiceSchemaBuilderPath = "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunServiceSchema/TerunServiceSchemaReflectionBuilder.cs";
         private const string McapDataLoaderPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs";
         private const string R2fuSelectionPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs";
         private const string Phase127SmokePath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs";
@@ -644,7 +644,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var tsCandidates = new[]
             {
                 Path.Combine(repoRoot, "Tools", "foxglove-extensions", "unity-cursor-bridge", "node_modules", "typescript", "lib", "typescript.js"),
-                Path.Combine(repoRoot, "Tools", "foxglove-extensions", "foxrun-publish-panel", "node_modules", "typescript", "lib", "typescript.js"),
+                Path.Combine(repoRoot, "Tools", "foxglove-extensions", "terun-publish-panel", "node_modules", "typescript", "lib", "typescript.js"),
             };
             tsModulePath = tsCandidates.FirstOrDefault(p => File.Exists(p));
             if (tsModulePath == null)

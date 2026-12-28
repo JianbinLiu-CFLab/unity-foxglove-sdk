@@ -269,7 +269,7 @@ def _load_generated_message_types(lock: StaticInterfaceLock):
         return (
             getattr(module, lock.envelope_message_name),
             getattr(module, lock.payload_message_name),
-            getattr(module, "Phase181NestedState3281D0E21244"),
+            getattr(module, "Phase181NestedState52A71D0FF7A2"),
         )
     except AttributeError as exc:
         raise PeerFailure("FAIL_INTERFACE_DIGEST", "The peer workspace does not expose the locked generated message classes.") from exc
@@ -307,29 +307,29 @@ def _assign_payload(payload, nested_type, fields: Mapping[str, object]) -> None:
     payload.count = int(fields["count"])
     payload.kind = int(fields["kind"])
     payload.message = str(fields["message"])
-    payload.foxrun_has_message = bool(fields["has_message"])
+    payload.terun_has_message = bool(fields["has_message"])
     payload.bytes = list(fields["bytes"])
-    payload.foxrun_has_bytes = bool(fields["has_bytes"])
+    payload.terun_has_bytes = bool(fields["has_bytes"])
     payload.values = list(fields["values"])
-    payload.foxrun_has_values = bool(fields["has_values"])
+    payload.terun_has_values = bool(fields["has_values"])
     nested_fields = fields["nested"]
     nested = nested_type()
     nested.enabled = bool(nested_fields["enabled"])
     nested.label = str(nested_fields["label"])
-    nested.foxrun_has_label = bool(fields["has_nested"])
+    nested.terun_has_label = bool(fields["has_nested"])
     payload.nested = nested
-    payload.foxrun_has_nested = bool(fields["has_nested"])
+    payload.terun_has_nested = bool(fields["has_nested"])
     payload.optional_count = int(fields["optional_count"])
-    payload.foxrun_has_optional_count = bool(fields["has_optional_count"])
+    payload.terun_has_optional_count = bool(fields["has_optional_count"])
     payload.optional_text = str(fields["optional_text"])
-    payload.foxrun_has_optional_text = bool(fields["has_optional_text"])
+    payload.terun_has_optional_text = bool(fields["has_optional_text"])
 def _make_envelope(node, envelope_type, payload_type, nested_type, fields: Mapping[str, object], origin: str, sequence: int):
     """Create one typed envelope with a real ROS clock stamp and stable origin sequence."""
 
     envelope = envelope_type()
-    envelope.foxrun_origin_id = origin
-    envelope.foxrun_sequence = sequence
-    envelope.foxrun_stamp = node.get_clock().now().to_msg()
+    envelope.terun_origin_id = origin
+    envelope.terun_sequence = sequence
+    envelope.terun_stamp = node.get_clock().now().to_msg()
     payload = payload_type()
     _assign_payload(payload, nested_type, fields)
     envelope.payload = payload
@@ -343,25 +343,25 @@ def _payload_evidence(envelope) -> dict[str, object]:
         "count": int(payload.count),
         "kind": int(payload.kind),
         "message": str(payload.message),
-        "has_message": bool(payload.foxrun_has_message),
+        "has_message": bool(payload.terun_has_message),
         "bytes": list(payload.bytes),
-        "has_bytes": bool(payload.foxrun_has_bytes),
+        "has_bytes": bool(payload.terun_has_bytes),
         "values": list(payload.values),
-        "has_values": bool(payload.foxrun_has_values),
+        "has_values": bool(payload.terun_has_values),
         "nested": {"enabled": bool(nested.enabled), "label": str(nested.label)},
-        "has_nested": bool(payload.foxrun_has_nested),
+        "has_nested": bool(payload.terun_has_nested),
         "optional_count": int(payload.optional_count),
-        "has_optional_count": bool(payload.foxrun_has_optional_count),
+        "has_optional_count": bool(payload.terun_has_optional_count),
         "optional_text": str(payload.optional_text),
-        "has_optional_text": bool(payload.foxrun_has_optional_text),
+        "has_optional_text": bool(payload.terun_has_optional_text),
     }
 def _envelope_metadata(envelope) -> dict[str, object]:
     """Read only the portable envelope timestamp and sequence needed for peer proof."""
 
-    stamp = getattr(envelope, "foxrun_stamp", None)
+    stamp = getattr(envelope, "terun_stamp", None)
     return {
-        "foxrun_sequence": getattr(envelope, "foxrun_sequence", None),
-        "foxrun_stamp": {
+        "terun_sequence": getattr(envelope, "terun_sequence", None),
+        "terun_stamp": {
             "sec": getattr(stamp, "sec", None),
             "nanosec": getattr(stamp, "nanosec", None),
         },

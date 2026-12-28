@@ -6,6 +6,7 @@
 
 using System;
 using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Core;
 
 namespace Unity.FoxgloveSDK.IO
 {
@@ -62,15 +63,25 @@ namespace Unity.FoxgloveSDK.IO
             }
         }
 
-        private void AddFoxRunSchemaMetadataProblems(McapDataLoaderInitialization initialization)
+        private void AddTerunSchemaMetadataProblems(McapDataLoaderInitialization initialization)
         {
-            var metadata = _reader.FindMetadata(FoxRunSchemaMcapMetadata.MetadataName);
+            var metadata = _reader.FindMetadata(TerunSchemaMcapMetadata.MetadataName);
+            if (metadata == null
+                && _reader.FindMetadata(
+                    TerunSchemaMcapMetadata.IsSchemaRecordNameOfAnotherSdkVersion,
+                    TerunSchemaMcapMetadata.ContainsSchemaIdentity) != null)
+            {
+                initialization.Problems.Add(ToProblem(TerunSchemaMcapMetadata.CreateOtherSdkVersionResult(
+                    null, TerunSchemaInfoRegistry.Current, SchemaIdentityMode.Warn)));
+                return;
+            }
+
             if (metadata == null)
             {
                 initialization.Problems.Add(new McapDataLoaderProblem(
                     McapDataLoaderProblemSeverity.Warning,
-                    "Recorded MCAP does not contain FoxRun schema metadata; local raw loading will continue.",
-                    "FoxRunSchemaMetadataMissing"));
+                    "Recorded MCAP does not contain Terun schema metadata; local raw loading will continue.",
+                    "TerunSchemaMetadataMissing"));
                 return;
             }
 
@@ -78,56 +89,56 @@ namespace Unity.FoxgloveSDK.IO
             {
                 initialization.Problems.Add(new McapDataLoaderProblem(
                     McapDataLoaderProblemSeverity.Warning,
-                    "Recorded FoxRun schema metadata is missing its value entry; local raw loading will continue.",
-                    "FoxRunSchemaMetadataMalformed"));
+                    "Recorded Terun schema metadata is missing its value entry; local raw loading will continue.",
+                    "TerunSchemaMetadataMalformed"));
                 return;
             }
 
-            var result = FoxRunSchemaMcapMetadata.EvaluateRecordedJson(value, FoxRunSchemaInfoRegistry.Current);
+            var result = TerunSchemaMcapMetadata.EvaluateRecordedJson(value, TerunSchemaInfoRegistry.Current);
             initialization.Problems.Add(ToProblem(result));
         }
 
-        private static McapDataLoaderProblem ToProblem(FoxRunReplaySchemaGuardResult result)
+        private static McapDataLoaderProblem ToProblem(TerunReplaySchemaGuardResult result)
         {
             if (result == null)
                 return new McapDataLoaderProblem(
                     McapDataLoaderProblemSeverity.Warning,
-                    "Recorded MCAP does not contain usable FoxRun schema metadata; local raw loading will continue.",
-                    "FoxRunSchemaMetadataMissing");
+                    "Recorded MCAP does not contain usable Terun schema metadata; local raw loading will continue.",
+                    "TerunSchemaMetadataMissing");
 
             switch (result.State)
             {
-                case FoxRunReplaySchemaGuardState.Match:
+                case TerunReplaySchemaGuardState.Match:
                     return new McapDataLoaderProblem(
                         McapDataLoaderProblemSeverity.Info,
-                        "Recorded FoxRun schema metadata matches the current runtime manifest hash.",
-                        "FoxRunSchemaMetadataMatch");
-                case FoxRunReplaySchemaGuardState.MissingRecorded:
+                        "Recorded Terun schema metadata matches the current runtime manifest hash.",
+                        "TerunSchemaMetadataMatch");
+                case TerunReplaySchemaGuardState.MissingRecorded:
                     return new McapDataLoaderProblem(
                         McapDataLoaderProblemSeverity.Warning,
-                        "Recorded MCAP does not contain FoxRun schema metadata; local raw loading will continue.",
-                        "FoxRunSchemaMetadataMissing");
-                case FoxRunReplaySchemaGuardState.MissingCurrent:
+                        "Recorded MCAP does not contain Terun schema metadata; local raw loading will continue.",
+                        "TerunSchemaMetadataMissing");
+                case TerunReplaySchemaGuardState.MissingCurrent:
                     return new McapDataLoaderProblem(
                         McapDataLoaderProblemSeverity.Warning,
-                        "Current runtime does not expose generated FoxRun schema info; local raw loading will continue.",
-                        "FoxRunSchemaMetadataMissingCurrent");
-                case FoxRunReplaySchemaGuardState.MalformedRecorded:
+                        "Current runtime does not expose generated Terun schema info; local raw loading will continue.",
+                        "TerunSchemaMetadataMissingCurrent");
+                case TerunReplaySchemaGuardState.MalformedRecorded:
                     return new McapDataLoaderProblem(
                         McapDataLoaderProblemSeverity.Warning,
-                        "Recorded FoxRun schema metadata is malformed; local raw loading will continue.",
-                        "FoxRunSchemaMetadataMalformed");
-                case FoxRunReplaySchemaGuardState.Mismatch:
+                        "Recorded Terun schema metadata is malformed; local raw loading will continue.",
+                        "TerunSchemaMetadataMalformed");
+                case TerunReplaySchemaGuardState.Mismatch:
                     return new McapDataLoaderProblem(
                         McapDataLoaderProblemSeverity.Error,
-                        "Recorded FoxRun schema metadata does not match the current runtime manifest; local raw loading will continue.",
-                        "FoxRunSchemaMetadataMismatch",
+                        "Recorded Terun schema metadata does not match the current runtime manifest; local raw loading will continue.",
+                        "TerunSchemaMetadataMismatch",
                         "Replay may still be blocked by Phase 114 strict schema identity policy.");
                 default:
                     return new McapDataLoaderProblem(
                         McapDataLoaderProblemSeverity.Warning,
                         result.Message ?? string.Empty,
-                        "FoxRunSchemaMetadataUnknown");
+                        "TerunSchemaMetadataUnknown");
             }
         }
     }

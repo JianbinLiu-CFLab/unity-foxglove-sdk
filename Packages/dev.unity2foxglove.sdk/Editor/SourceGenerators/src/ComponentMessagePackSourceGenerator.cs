@@ -70,22 +70,22 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             return null;
         }
 
-        private static FoxRunTypeShape BuildShape(ITypeSymbol type, HashSet<ITypeSymbol> stack)
+        private static TerunTypeShape BuildShape(ITypeSymbol type, HashSet<ITypeSymbol> stack)
         {
             if (type == null) return null;
-            if (type.SpecialType == SpecialType.System_Boolean) return FoxRunTypeShape.Canonical("bool");
-            if (type.SpecialType == SpecialType.System_Int32) return FoxRunTypeShape.Canonical("int32");
-            if (type.SpecialType == SpecialType.System_UInt32) return FoxRunTypeShape.Canonical("uint32");
-            if (type.SpecialType == SpecialType.System_Int64) return FoxRunTypeShape.Canonical("int64");
-            if (type.SpecialType == SpecialType.System_UInt64) return FoxRunTypeShape.Canonical("uint64");
-            if (type.SpecialType == SpecialType.System_Single) return FoxRunTypeShape.Canonical("float32");
-            if (type.SpecialType == SpecialType.System_Double) return FoxRunTypeShape.Canonical("float64");
-            if (type.SpecialType == SpecialType.System_String) return FoxRunTypeShape.Canonical("string");
+            if (type.SpecialType == SpecialType.System_Boolean) return TerunTypeShape.Canonical("bool");
+            if (type.SpecialType == SpecialType.System_Int32) return TerunTypeShape.Canonical("int32");
+            if (type.SpecialType == SpecialType.System_UInt32) return TerunTypeShape.Canonical("uint32");
+            if (type.SpecialType == SpecialType.System_Int64) return TerunTypeShape.Canonical("int64");
+            if (type.SpecialType == SpecialType.System_UInt64) return TerunTypeShape.Canonical("uint64");
+            if (type.SpecialType == SpecialType.System_Single) return TerunTypeShape.Canonical("float32");
+            if (type.SpecialType == SpecialType.System_Double) return TerunTypeShape.Canonical("float64");
+            if (type.SpecialType == SpecialType.System_String) return TerunTypeShape.Canonical("string");
             if (type is IArrayTypeSymbol array)
             {
-                if (array.ElementType.SpecialType == SpecialType.System_Byte) return FoxRunTypeShape.Collection(FoxRunCollectionKind.Binary, FoxRunTypeShape.Canonical("uint8"));
+                if (array.ElementType.SpecialType == SpecialType.System_Byte) return TerunTypeShape.Collection(TerunCollectionKind.Binary, TerunTypeShape.Canonical("uint8"));
                 var element = BuildShape(array.ElementType, stack);
-                return element == null ? null : FoxRunTypeShape.Collection(FoxRunCollectionKind.Array, element);
+                return element == null ? null : TerunTypeShape.Collection(TerunCollectionKind.Array, element);
             }
             if (type is INamedTypeSymbol named)
             {
@@ -93,16 +93,16 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                     && (named.Name == "List" || named.Name == "IList" || named.Name == "IReadOnlyList" || named.Name == "IEnumerable" || named.Name == "ICollection"))
                 {
                     var element = BuildShape(named.TypeArguments[0], stack);
-                    return element == null ? null : FoxRunTypeShape.Collection(FoxRunCollectionKind.List, element);
+                    return element == null ? null : TerunTypeShape.Collection(TerunCollectionKind.List, element);
                 }
                 if (named.TypeKind == TypeKind.Enum)
                 {
-                    var values = new List<FoxRunEnumValue>();
+                    var values = new List<TerunEnumValue>();
                     foreach (var field in named.GetMembers().OfType<IFieldSymbol>().Where(f => f.HasConstantValue))
                     {
                         try
                         {
-                            values.Add(new FoxRunEnumValue(field.Name, Convert.ToInt32(field.ConstantValue)));
+                            values.Add(new TerunEnumValue(field.Name, Convert.ToInt32(field.ConstantValue)));
                         }
                         catch (OverflowException)
                         {
@@ -111,10 +111,10 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                             return null;
                         }
                     }
-                    return values.Count == 0 ? null : FoxRunTypeShape.Enum(named.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), values);
+                    return values.Count == 0 ? null : TerunTypeShape.Enum(named.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), values);
                 }
                 if (named.SpecialType != SpecialType.None || !stack.Add(named)) return null;
-                var fields = new List<FoxRunTypeField>();
+                var fields = new List<TerunTypeField>();
                 foreach (var member in named.GetMembers().Where(m => m.Kind == SymbolKind.Field || m.Kind == SymbolKind.Property).OrderBy(m => m.Name, StringComparer.Ordinal))
                 {
                     if (!IsWireMember(member)) continue;
@@ -127,10 +127,10 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                     if (string.IsNullOrEmpty(wire) && json?.ConstructorArguments.Length == 1) wire = json.ConstructorArguments[0].Value as string;
                     var child = BuildShape(memberType, stack);
                     if (child == null) { stack.Remove(named); return null; }
-                    fields.Add(new FoxRunTypeField(wire ?? member.Name, member.Name, child));
+                    fields.Add(new TerunTypeField(wire ?? member.Name, member.Name, child));
                 }
                 stack.Remove(named);
-                return fields.Count == 0 ? null : FoxRunTypeShape.Object(named.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), fields, isValueType: named.IsValueType);
+                return fields.Count == 0 ? null : TerunTypeShape.Object(named.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), fields, isValueType: named.IsValueType);
             }
             return null;
         }
@@ -240,7 +240,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             // only CanonicalType here collapses every nested object/collection to
             // the same "unsupported" token, allowing a changed generated codec to
             // retain a stale manifest hash.
-            var canonical = string.Join("\n", types.Select(t => t.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + "|" + t.SchemaName + "|" + string.Join(",", t.Members.OrderBy(m => m.WireName, StringComparer.Ordinal).ThenBy(m => m.MemberName, StringComparer.Ordinal).Select(m => m.WireName + ":" + (m.Shape == null ? "unsupported" : FoxRunMessagePackTypeShapeIdentity.Build(m.Shape))))));
+            var canonical = string.Join("\n", types.Select(t => t.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + "|" + t.SchemaName + "|" + string.Join(",", t.Members.OrderBy(m => m.WireName, StringComparer.Ordinal).ThenBy(m => m.MemberName, StringComparer.Ordinal).Select(m => m.WireName + ":" + (m.Shape == null ? "unsupported" : TerunMessagePackTypeShapeIdentity.Build(m.Shape))))));
             using (var sha = SHA256.Create())
                 return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(canonical))).Replace("-", string.Empty).ToLowerInvariant();
         }
@@ -253,7 +253,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                     .ThenBy(m => m.MemberName, StringComparer.Ordinal)
                     .Select(m => m.WireName + ":" + (m.Shape == null
                         ? "unsupported"
-                        : FoxRunMessagePackTypeShapeIdentity.Build(m.Shape))));
+                        : TerunMessagePackTypeShapeIdentity.Build(m.Shape))));
             using (var sha = SHA256.Create())
                 return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(canonical))).Replace("-", string.Empty).ToLowerInvariant();
         }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: ManualAcceptance
-// Purpose: FoxRun debug overlay manual smoke component.
+// Purpose: Terun debug overlay manual smoke component.
 
 using System.Collections.Generic;
 using Unity.FoxgloveSDK.Components;
@@ -10,7 +10,7 @@ using Unity.FoxgloveSDK.Utilities;
 using UnityEngine;
 
 /// <summary>
-/// Manual Unity/Foxglove smoke test for the FoxRun debug overlay helper.
+/// Manual Unity/Foxglove smoke test for the Terun debug overlay helper.
 /// </summary>
 /// <remarks>
 /// This is a manual smoke component rather than production telemetry. When the
@@ -34,9 +34,9 @@ using UnityEngine;
 /// 6. Enable <c>Binary Value Should Not Publish</c>. The probe should keep
 ///    reporting <c>false</c>, and the valid overlay frame counter should stop
 ///    increasing while the probe is enabled.
-/// 7. Recheck <c>Assets/Generated/FoxRun/foxrun.manifest.hash</c>. This smoke
+/// 7. Recheck <c>Assets/Generated/Terun/terun.manifest.hash</c>. This smoke
 ///    component uses a non-contract debug overlay path and should not change
-///    the FoxRun manifest hash.
+///    the Terun manifest hash.
 /// </remarks>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/Manual Acceptance/Debug Overlay Smoke")]

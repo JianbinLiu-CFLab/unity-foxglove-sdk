@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Schemas/Ros2Msg/Generated
-// Purpose: Manager-local FoxRun transport Provider for the ROS 2 sidecar.
+// Purpose: Manager-local Terun transport Provider for the ROS 2 sidecar.
 
 using System;
 using System.Collections.Generic;
@@ -51,10 +51,10 @@ namespace Unity2Foxglove.Ros2Bridge
     /// <remarks>Phase192 source sections: Mapping.cs, LifecycleAndAccounting.cs, Session.cs, GeneratedSourceRegistration.cs</remarks>
     public sealed partial class Ros2BridgeTransportProvider :
         MonoBehaviour,
-        IFoxRunTransportProvider,
-        IFoxRunTransportSchemaContributor,
-        IFoxRunOrdinaryPayloadMapper,
-        IFoxRunMcapDecoderContribution
+        ITerunTransportProvider,
+        ITerunTransportSchemaContributor,
+        ITerunOrdinaryPayloadMapper,
+        ITerunMcapDecoderContribution
     {
         public const string ProviderId = "unity2foxglove.ros2bridge";
 
@@ -70,32 +70,32 @@ namespace Unity2Foxglove.Ros2Bridge
         private ulong _activeGeneration;
         private Session _activeSession;
         private readonly Dictionary<
-            IFoxRunBridgeGeneratedSubscribeSource,
+            ITerunBridgeGeneratedSubscribeSource,
             GeneratedSourceRegistration> _generatedSources =
                 new Dictionary<
-                    IFoxRunBridgeGeneratedSubscribeSource,
+                    ITerunBridgeGeneratedSubscribeSource,
                     GeneratedSourceRegistration>();
         private readonly Dictionary<
-            IFoxRunBridgeGeneratedSubscribeSource,
+            ITerunBridgeGeneratedSubscribeSource,
             string> _generatedSourceFailures =
                 new Dictionary<
-                    IFoxRunBridgeGeneratedSubscribeSource,
+                    ITerunBridgeGeneratedSubscribeSource,
                     string>();
         private double _nextGeneratedSourceScanTime;
 
-        public FoxRunTransportId Id { get; } =
-            new FoxRunTransportId(ProviderId);
+        public TerunTransportId Id { get; } =
+            new TerunTransportId(ProviderId);
 
-        public FoxRunTransportCapabilities Capabilities =>
-            FoxRunTransportCapabilities.Publish
-            | FoxRunTransportCapabilities.Subscribe;
+        public TerunTransportCapabilities Capabilities =>
+            TerunTransportCapabilities.Publish
+            | TerunTransportCapabilities.Subscribe;
 
-        public FoxRunTransportLifecycleState LifecycleState =>
+        public TerunTransportLifecycleState LifecycleState =>
             !isActiveAndEnabled || !_available
-                ? FoxRunTransportLifecycleState.Unavailable
+                ? TerunTransportLifecycleState.Unavailable
                 : _activeGeneration == 0
-                    ? FoxRunTransportLifecycleState.Available
-                    : FoxRunTransportLifecycleState.Active;
+                    ? TerunTransportLifecycleState.Available
+                    : TerunTransportLifecycleState.Active;
 
         public string StableMapperId => ProviderId + "/ordinary-cdr-v1";
         public string StableDecoderId => ProviderId + "/mcap-cdr-v1";
@@ -114,11 +114,11 @@ namespace Unity2Foxglove.Ros2Bridge
         internal bool CanPublishClock => _activeSession?.CanPublishClock == true;
 
         /// <summary>Publishes a <c>/clock</c> message that is not sent once <paramref name="claim"/> is released.</summary>
-        internal FoxRunTransportPublishResult PublishClock(
-            in FoxRunTransportPublishRoute route,
+        internal TerunTransportPublishResult PublishClock(
+            in TerunTransportPublishRoute route,
             ref Ros2BridgeClockClaim claim)
             => _activeSession?.PublishClock(in route, ref claim)
-               ?? FoxRunTransportPublishResult.Unavailable("ROS2 Bridge session has ended.");
+               ?? TerunTransportPublishResult.Unavailable("ROS2 Bridge session has ended.");
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Current = null;
@@ -131,19 +131,19 @@ namespace Unity2Foxglove.Ros2Bridge
         private void OnEnable()
         {
             ResolveManager();
-            _manager?.RegisterFoxRunTransportProvider(this);
+            _manager?.RegisterTerunTransportProvider(this);
         }
 
         private void OnDisable()
         {
             ClearGeneratedSources();
-            _manager?.UnregisterFoxRunTransportProvider(this);
+            _manager?.UnregisterTerunTransportProvider(this);
         }
 
         private void OnDestroy()
         {
             ClearGeneratedSources();
-            _manager?.UnregisterFoxRunTransportProvider(this);
+            _manager?.UnregisterTerunTransportProvider(this);
         }
 
         private void Update()
@@ -153,7 +153,7 @@ namespace Unity2Foxglove.Ros2Bridge
             var selected =
                 session != null
                 && ReferenceEquals(
-                    _manager?.ActiveFoxRunTransportSession
+                    _manager?.ActiveTerunTransportSession
                         ?.SubscribeTransport,
                     session);
             if (!selected)
@@ -181,7 +181,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
         public bool TryCaptureSession(
             ulong generation,
-            out IFoxRunTransportSession session,
+            out ITerunTransportSession session,
             out string reason)
         {
             session = null;
@@ -200,7 +200,7 @@ namespace Unity2Foxglove.Ros2Bridge
             try
             {
                 Ros2BridgeRuntime CreateRuntime(
-                    FoxRunTransportId id,
+                    TerunTransportId id,
                     Func<IRos2BridgeSink> sinkFactory,
                     bool requiresSubscription)
                     => new Ros2BridgeRuntime(
@@ -210,9 +210,9 @@ namespace Unity2Foxglove.Ros2Bridge
                         Math.Max(1, _reconnectIntervalMs),
                         Math.Max(1, _sendTimeoutMs),
                         sinkFactory,
-                        retirementOwner: FoxRunTransportRetirementOwner.Shared,
+                        retirementOwner: TerunTransportRetirementOwner.Shared,
                         providerId: id,
-                        direction: FoxRunTransportDirection.Publish,
+                        direction: TerunTransportDirection.Publish,
                         generation: generation,
                         joinTimeoutMs: Math.Max(
                             1000,
@@ -229,7 +229,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     new Ros2BridgeClockConnection(
                         runtime,
                         transport => CreateRuntime(
-                            new FoxRunTransportId(ProviderId + ".clock"),
+                            new TerunTransportId(ProviderId + ".clock"),
                             () => transport,
                             requiresSubscription: false),
                         message => Debug.LogWarning("[Foxglove][ROS2 Bridge] " + message, this)),
@@ -252,8 +252,8 @@ namespace Unity2Foxglove.Ros2Bridge
         }
 
         public bool TryResolveSchema(
-            in FoxRunTransportSchemaRequest request,
-            out FoxRunTransportSchemaContribution contribution,
+            in TerunTransportSchemaRequest request,
+            out TerunTransportSchemaContribution contribution,
             out string reason)
         {
             if (!FoxgloveRos2MsgSchemaCatalog.TryGet(
@@ -267,7 +267,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 return false;
             }
 
-            contribution = new FoxRunTransportSchemaContribution(
+            contribution = new TerunTransportSchemaContribution(
                 ProviderId + "/" + schema.SchemaName,
                 schema.SchemaName,
                 Ros2BridgeMcapCodecs.SchemaEncoding,
@@ -277,8 +277,8 @@ namespace Unity2Foxglove.Ros2Bridge
         }
 
         public bool TryMap(
-            in FoxRunOrdinaryPayloadRequest request,
-            out FoxRunOrdinaryPayloadContribution contribution,
+            in TerunOrdinaryPayloadRequest request,
+            out TerunOrdinaryPayloadContribution contribution,
             out string reason)
         {
             try

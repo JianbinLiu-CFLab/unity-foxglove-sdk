@@ -13,7 +13,7 @@ class SourceGeneratorParityTests:
     def test_provider_descriptor_ids_scan_every_compiled_source(self) -> None:
         """A Provider diagnostic ID cannot evade the ledger gate through its filename."""
         with tempfile.TemporaryDirectory() as temp:
-            source = Path(temp) / "FoxRunR2fuEmitter.cs"
+            source = Path(temp) / "TerunR2fuEmitter.cs"
             source.write_text(
                 'internal const string DiagnosticId = "FOXR2F999";\n',
                 encoding="utf-8",
@@ -40,9 +40,9 @@ class SourceGeneratorParityTests:
         groups = dict(self.validator.EXACT_SHARED_SOURCE_GROUPS)
         shared = "Editor/SourceGenerators/src/Shared/"
         validator_group = {
-            ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs",
-            ROOT / f"Packages/dev.unity2foxglove.ros2forunity/{shared}FoxRunGenerationModelValidator.cs",
-            ROOT / f"Packages/dev.unity2foxglove.ros2bridge/{shared}FoxRunGenerationModelValidator.cs",
+            ROOT / "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs",
+            ROOT / f"Packages/dev.unity2foxglove.ros2forunity/{shared}TerunGenerationModelValidator.cs",
+            ROOT / f"Packages/dev.unity2foxglove.ros2bridge/{shared}TerunGenerationModelValidator.cs",
         }
 
         self.assertEqual(validator_group, set(groups["Generation model validator"]))
@@ -69,8 +69,8 @@ class SourceGeneratorParityTests:
             "FoxgloveLogSourceGenerator.Models.cs",
             "MemberExtraction.cs",
             "Utilities.cs",
-            "FoxRunGenerationModel.cs",
-            "FoxRunTypeShape.cs",
+            "TerunGenerationModel.cs",
+            "TerunTypeShape.cs",
         }
         for package in ("ros2forunity", "ros2bridge"):
             for copy in (ROOT / f"Packages/dev.unity2foxglove.{package}/{shared}").rglob("*.cs"):
@@ -84,14 +84,14 @@ class SourceGeneratorParityTests:
         groups = tuple(self.validator.EXACT_SHARED_SOURCE_GROUPS)
         expected = {
             "Canonical type normalizer": (
-                "FoxRunCanonicalTypeNormalizer.cs",
-                "FoxRunCanonicalTypeNormalizer.cs",
-                "FoxRunCanonicalTypeNormalizer.cs",
+                "TerunCanonicalTypeNormalizer.cs",
+                "TerunCanonicalTypeNormalizer.cs",
+                "TerunCanonicalTypeNormalizer.cs",
             ),
             "Service DTO rules": (
-                "FoxServiceDtoRules.cs",
-                "FoxServiceDtoRules.cs",
-                "FoxServiceDtoRules.cs",
+                "TerunServiceDtoRules.cs",
+                "TerunServiceDtoRules.cs",
+                "TerunServiceDtoRules.cs",
             ),
         }
         by_label = dict(groups)
@@ -156,7 +156,7 @@ class SourceGeneratorParityTests:
                 "namespace Shared\n"
                 "{\n"
                 "    internal sealed class Shape {}\n\n"
-                "    internal static class FoxRunLogicalSchemaNameResolver\n"
+                "    internal static class TerunLogicalSchemaNameResolver\n"
                 "    {\n"
                 "    }\n"
                 "}\n",

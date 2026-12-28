@@ -20,7 +20,7 @@ You will follow the same path most users need: install the package, connect Foxg
 ## 4. Runtime Control
 
 - [06_Parameters_and_Services](06_Parameters_and_Services.md): edit `/cube/color`, edit `/cube/scale`, and call `/cube/reset_pose`.
-- [07_FoxRun_Zero_Code_Publishing](07_FoxRun_Zero_Code_Publishing.md): generate publish, subscribe, endpoint, QoS, trigger, full-duplex, and bounded-stream contracts with `[FoxRun]`.
+- [07_Terun_Zero_Code_Publishing](07_Terun_Zero_Code_Publishing.md): generate publish, subscribe, endpoint, QoS, trigger, full-duplex, and bounded-stream contracts with `[Terun]`.
 - [12_Inspector_Reference](12_Inspector_Reference.md): understand the main Unity component fields.
 
 ## 5. Recording, Replay, and Builds
@@ -30,7 +30,7 @@ You will follow the same path most users need: install the package, connect Foxg
 
 ## 6. Advanced Reading
 
-- [10_Architecture](10_Architecture.md): runtime, protocol, MCAP, and FoxRun internals for advanced users.
+- [10_Architecture](10_Architecture.md): runtime, protocol, MCAP, and Terun internals for advanced users.
 - [11_Troubleshooting](11_Troubleshooting.md): symptom-based fixes.
 - [13_Schema_Coverage](13_Schema_Coverage.md): official protobuf schema coverage and typed publisher boundaries.
 - [14_Typed_Sensor_Publishers](14_Typed_Sensor_Publishers.md): PointCloud, LaserScan, and CameraCalibration publisher workflows.
@@ -40,5 +40,5 @@ You will follow the same path most users need: install the package, connect Foxg
 
 - Use your own Unity project when you want to integrate the SDK into an existing application.
 - Use `Samples~/BasicVisualization` when you want the smallest importable sample.
-- Use `Samples~/FullDemoVisualization` when you want the complete importable sample with Parameters, Services, FoxRun, MCAP, Input System, and URP.
+- Use `Samples~/FullDemoVisualization` when you want the complete importable sample with Parameters, Services, Terun, MCAP, Input System, and URP.
 - Use `Unity2Foxglove` when you want a ready-to-open development and acceptance project for this repository.

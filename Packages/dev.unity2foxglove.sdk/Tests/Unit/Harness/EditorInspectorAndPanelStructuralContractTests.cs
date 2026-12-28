@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ProbeTestPath = "Scripts/smoke/ros2/regression_checks/test_pointcloud_qos_and_publish_panel_contracts.py";
         private const string ProbeTestModule = "Scripts.smoke.ros2.regression_checks.test_pointcloud_qos_and_publish_panel_contracts";
-        private const string ProbeTestSha256 = "8e83a414eff2a204e80fa33756f608df1abbbf129281756284d2949ba0c27561";
+        private const string ProbeTestSha256 = "58e82618917b41cc3fc43c7503f6e1f0e9f5dff21f017f8cf257d2a92c2d8908";
 
         [Fact]
         public void Phase164_25EditorCachesAndSelectorOwnershipContracts()
@@ -84,14 +84,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertNoInvokedMethod(drawHealth, "GetTransportStatsSnapshot");
 
             var setupDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs");
-            var providerDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs");
+            var providerDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs");
             var publishData = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            AssertIdentifierToken(setupDrawer, "IFoxRunManagerSetupDrawer");
+            AssertIdentifierToken(setupDrawer, "ITerunManagerSetupDrawer");
             Assert.Equal(1, setupDrawer.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Count(i => i.Expression.ToString() == "FoxRunManagerSetupDrawerRegistry.Register"));
-            var drawExt = GetMethod(publishData, "DrawFoxRunTransportProviderExtensions");
+                .Count(i => i.Expression.ToString() == "TerunManagerSetupDrawerRegistry.Register"));
+            var drawExt = GetMethod(publishData, "DrawTerunTransportProviderExtensions");
             Assert.Equal(1, drawExt.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Count(i => i.Expression.ToString() == "FoxRunManagerSetupDrawerRegistry.Capture"));
+                .Count(i => i.Expression.ToString() == "TerunManagerSetupDrawerRegistry.Capture"));
             Assert.Equal(1, drawExt.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Count(i => i.Expression.ToString() == "setupDrawer.Draw"));
             Assert.Equal(1, GetMethod(setupDrawer, "Draw").DescendantNodes().OfType<InvocationExpressionSyntax>()
@@ -235,23 +235,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase176SubscribeDataAndPublishPanelContracts()
         {
             var inbound = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Inbound.cs");
-            var publishing = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPublishing.cs");
-            var migration = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunPolicyMigration.cs");
-            AssertFieldExists(inbound, "_defaultFoxRunEncoding");
-            AssertFieldExists(inbound, "_defaultFoxRunSubscriptionEncoding");
-            AssertFieldExists(publishing, "_defaultFoxRunPublishEncoding");
+            var publishing = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPublishing.cs");
+            var migration = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunPolicyMigration.cs");
+            AssertFieldExists(inbound, "_defaultTerunEncoding");
+            AssertFieldExists(inbound, "_defaultTerunSubscriptionEncoding");
+            AssertFieldExists(publishing, "_defaultTerunPublishEncoding");
             Assert.Contains(migration.DescendantNodes().OfType<ClassDeclarationSyntax>(),
                 c => c.BaseList?.Types.Any(t => t.Type.ToString() == "ISerializationCallbackReceiver") == true);
             Assert.NotNull(GetMethod(migration, "OnAfterDeserialize"));
 
-            var catalog = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
-            AssertHasStringLiteral(catalog, "/foxrun/subscription-contracts");
-            AssertIdentifierToken(catalog, "IsFoxRunInboundAuthorized");
+            var catalog = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
+            AssertHasStringLiteral(catalog, "/terun/subscription-contracts");
+            AssertIdentifierToken(catalog, "IsTerunInboundAuthorized");
             AssertNoIdentifierToken(catalog, "_sharedToken");
 
             var server = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var startServer = GetMethod(server, "StartServer");
-            AssertCallBeforeCall(startServer, "RegisterFoxRunSubscriptionCatalogService", "StartWithSessionSetup");
+            AssertCallBeforeCall(startServer, "RegisterTerunSubscriptionCatalogService", "StartWithSessionSetup");
             var stopServer = server.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .Single(m => m.Identifier.ValueText == "StopServer" && m.ParameterList.Parameters.Count == 1);
             var preTailAssign = stopServer.DescendantNodes().OfType<VariableDeclaratorSyntax>()
@@ -260,7 +260,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("RunStopPreTailCleanup", preTailCall.Expression.ToString());
             var unregisterArg = Assert.Single(
                 preTailCall.ArgumentList.Arguments,
-                a => a.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "UnregisterFoxRunSubscriptionCatalogService");
+                a => a.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "UnregisterTerunSubscriptionCatalogService");
             var firstFailureAssign = stopServer.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .First(a => a.IsKind(SyntaxKind.CoalesceAssignmentExpression)
                     && a.Left.ToString() == "firstFailure"
@@ -276,24 +276,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var editorAll = ParseCSharpDirectory("Packages/dev.unity2foxglove.sdk/Editor/Manager", "FoxgloveManagerEditor*.cs");
             var subscribe = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
             var publish = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var transportId = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Transport/FoxRunTransportId.cs");
-            var r2fuDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs");
+            var transportId = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/TerunTransportId.cs");
+            var r2fuDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs");
             var bridgeDrawer = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Editor/Ros2BridgeProviderDrawer.cs");
-            var services = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.FoxServices.cs");
+            var services = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.TerunServices.cs");
 
             var secData = FindDrawSectionCall(mainEditor, "Data Transport");
             var secMcap = FindDrawSectionCall(mainEditor, "MCAP Record & Replay");
-            var secFox = FindDrawSectionCall(mainEditor, "FoxServices");
+            var secFox = FindDrawSectionCall(mainEditor, "TerunServices");
             Assert.True(secData.Span.End < secMcap.SpanStart && secMcap.Span.End < secFox.SpanStart);
             Assert.NotNull(GetMethod(editorAll, "DrawDataTransportSubsection"));
             AssertHasStringLiteral(editorAll, "Publish Data");
             AssertHasStringLiteral(editorAll, "Subscribe Data");
-            AssertInvokedMethodWithArg(subscribe, "FindCachedProperty", "\"_foxRunSubscribeTransportId\"");
+            AssertInvokedMethodWithArg(subscribe, "FindCachedProperty", "\"_terunSubscribeTransportId\"");
             Assert.Contains(subscribe.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => IsInvokedMethodName(i.Expression, "DrawSubscribeTransportSelection")
                      && i.ArgumentList.Arguments.Select(a => a.ToString()).SequenceEqual(new[] { "source", "\"Source\"" }));
             AssertMemberAccess(subscribe, "FoxgloveWebSocketTransport.Id");
-            AssertIdentifierToken(subscribe, "ActiveFoxRunSubscriptionSessionPolicy");
+            AssertIdentifierToken(subscribe, "ActiveTerunSubscriptionSessionPolicy");
             AssertIdentifierToken(subscribe, "SubscriptionsEnabled");
             var defRate = subscribe.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .First(l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "Default Subscribe Rate Hz");
@@ -301,13 +301,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .First(l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "Maximum Subscribe Rate Hz (per Topic)");
             Assert.True(defRate.Span.End < maxRate.SpanStart);
             var defRateField = Assert.Single(inbound.DescendantNodes().OfType<FieldDeclarationSyntax>(),
-                f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_foxRunDefaultSubscribeRateHz"));
+                f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_terunDefaultSubscribeRateHz"));
             Assert.Equal("10", defRateField.Declaration.Variables.Single().Initializer?.Value.ToString());
             var maxRateField = Assert.Single(inbound.DescendantNodes().OfType<FieldDeclarationSyntax>(),
-                f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_foxRunInboundMaxMessagesPerSecondPerTopic"));
+                f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_terunInboundMaxMessagesPerSecondPerTopic"));
             Assert.Equal("60", maxRateField.Declaration.Variables.Single().Initializer?.Value.ToString());
 
-            AssertInvokedMethodWithArg(publish, "FindCachedProperty", "\"_foxRunPublishTransportIds\"");
+            AssertInvokedMethodWithArg(publish, "FindCachedProperty", "\"_terunPublishTransportIds\"");
             AssertHasStringLiteral(publish, "Publish Destinations");
             AssertMemberAccess(publish, "FoxgloveWebSocketTransport.Id");
             AssertHasStringLiteral(publish, "Allow Component Publisher Override");
@@ -316,18 +316,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && f.Modifiers.Any(SyntaxKind.ConstKeyword)
                      && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "Id" && v.Initializer?.Value.ToString() == "\"foxglove.websocket\""));
 
-            AssertMemberAccess(r2fuDrawer, "FoxRunRos2TransportProvider.IdValue");
+            AssertMemberAccess(r2fuDrawer, "TerunRos2TransportProvider.IdValue");
             AssertHasStringLiteral(r2fuDrawer, "ROS 2 Native (R2FU)");
-            AssertMemberAccess(r2fuDrawer, "FoxRunTransportCapabilities.Publish");
-            AssertMemberAccess(r2fuDrawer, "FoxRunTransportCapabilities.Subscribe");
+            AssertMemberAccess(r2fuDrawer, "TerunTransportCapabilities.Publish");
+            AssertMemberAccess(r2fuDrawer, "TerunTransportCapabilities.Subscribe");
             AssertMemberAccess(bridgeDrawer, "Ros2BridgeTransportProvider.ProviderId");
             AssertHasStringLiteral(bridgeDrawer, "ROS 2 Bridge");
-            AssertMemberAccess(bridgeDrawer, "FoxRunTransportCapabilities.Publish");
-            AssertMemberAccess(bridgeDrawer, "FoxRunTransportCapabilities.Subscribe");
+            AssertMemberAccess(bridgeDrawer, "TerunTransportCapabilities.Publish");
+            AssertMemberAccess(bridgeDrawer, "TerunTransportCapabilities.Subscribe");
 
-            AssertHasStringLiteral(services, "FoxRun Runtime Topics");
-            Assert.NotNull(GetMethod(services, "DrawFoxRunTopicSummaryHeader"));
-            Assert.NotNull(GetMethod(services, "DrawFoxRunTopicSummaryRow"));
+            AssertHasStringLiteral(services, "Terun Runtime Topics");
+            Assert.NotNull(GetMethod(services, "DrawTerunTopicSummaryHeader"));
+            Assert.NotNull(GetMethod(services, "DrawTerunTopicSummaryRow"));
             AssertHasStringLiteral(services, "Publish Topics");
             AssertHasStringLiteral(services, "Subscribe Topics");
             AssertHasStringLiteralContaining(services, "Wire schema: ");
@@ -344,12 +344,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(services.DescendantNodes().OfType<IfStatementSyntax>(),
                 s => s.Condition.ToString() == "!summary.Available");
 
-            var pkgJsonPath = Path.Combine(TestSources.RepoRoot, "Tools/foxglove-extensions/foxrun-publish-panel/package.json".Replace('/', Path.DirectorySeparatorChar));
+            var pkgJsonPath = Path.Combine(TestSources.RepoRoot, "Tools/foxglove-extensions/terun-publish-panel/package.json".Replace('/', Path.DirectorySeparatorChar));
             var pkgJson = JObject.Parse(File.ReadAllText(pkgJsonPath));
-            Assert.Equal("foxrun-publish-panel", (string)pkgJson["name"]);
+            Assert.Equal("terun-publish-panel", (string)pkgJson["name"]);
 
             AssertTsCodeContainsAll(
-                "Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts",
+                "Tools/foxglove-extensions/terun-publish-panel/src/index.ts",
                 "context.callService(CATALOG_SERVICE,",
                 "contract.encoding === \"json\"",
                 "renderFieldForm",
@@ -363,15 +363,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "ensureJsonAdvertisement",
                 "releaseJsonAdvertisement");
             AssertTsCodeContainsAll(
-                "Tools/foxglove-extensions/foxrun-publish-panel/src/protocol.ts",
-                "DirectFoxRunEncoding",
+                "Tools/foxglove-extensions/terun-publish-panel/src/protocol.ts",
+                "DirectTerunEncoding",
                 "encoding !== \"protobuf\" && encoding !== \"msgpack\"",
                 "MESSAGE_DATA_OPCODE = 1");
             AssertTsCodeContainsAll(
-                "Tools/foxglove-extensions/foxrun-publish-panel/src/protobuf.ts",
+                "Tools/foxglove-extensions/terun-publish-panel/src/protobuf.ts",
                 "export function encodeProtobufMessage(");
             AssertTsCodeContainsAll(
-                "Tools/foxglove-extensions/foxrun-publish-panel/src/msgpack.ts",
+                "Tools/foxglove-extensions/terun-publish-panel/src/msgpack.ts",
                 "export function encodeMessagePackMessage(");
 
             var manualPb = ParseCSharp("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase175ProtobufManualAcceptance.cs");

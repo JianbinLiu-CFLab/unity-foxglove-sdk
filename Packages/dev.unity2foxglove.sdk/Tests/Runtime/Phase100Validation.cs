@@ -96,7 +96,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyPhase100ValidationIsWired()
         {
-            // 100I-1 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
+            // 100I-1 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.TerunWireHardeningAndRegistryContractsHold.
         }
 
         private static bool MethodBodyContainsBefore(string source, string methodName, string first, string second)

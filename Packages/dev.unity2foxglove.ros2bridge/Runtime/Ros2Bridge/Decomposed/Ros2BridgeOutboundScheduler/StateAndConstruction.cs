@@ -99,7 +99,7 @@ namespace Unity2Foxglove.Ros2Bridge
             private string Topic { get; }
             private string SchemaName { get; }
             private bool HasQos { get; }
-            private FoxRunResolvedQos Qos { get; }
+            private TerunResolvedQos Qos { get; }
 
             public bool Equals(ContractIdentity other)
                 => string.Equals(

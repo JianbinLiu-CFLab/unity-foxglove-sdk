@@ -139,7 +139,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(managerServerRoots, "RegisterRos2InteractivePublishTargetChannels");
 
             var managerProviderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunTransportProviders.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs");
             R1P130AssertNoTokenOrLiteral(managerProviderRoots, "Ros2Bridge", StringComparison.Ordinal);
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(managerProviderRoots, "Ros2InteractivePublishSchemas");
 

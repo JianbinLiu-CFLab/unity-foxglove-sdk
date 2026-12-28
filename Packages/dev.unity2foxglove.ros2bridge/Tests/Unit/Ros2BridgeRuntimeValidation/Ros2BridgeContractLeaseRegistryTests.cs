@@ -346,12 +346,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             string bindingId,
             string topic = "/phase186/lease")
             => new Ros2BridgeSessionContract(
-                new FoxRunTransportId(
+                new TerunTransportId(
                     "unity2foxglove.ros2bridge"),
-                FoxRunTransportDirection.Subscribe,
+                TerunTransportDirection.Subscribe,
                 topic,
                 "phase186_msgs/msg/Lease",
-                FoxRunResolvedQos.Default,
+                TerunResolvedQos.Default,
                 bindingId,
                 contractId,
                 generation: 7);

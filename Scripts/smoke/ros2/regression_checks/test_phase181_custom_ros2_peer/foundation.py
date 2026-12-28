@@ -47,13 +47,13 @@ class _Phase181CustomRos2PeerTests_support:
     def test_static_interface_lock_requires_identity_and_full_digest(self):
         """Verify Phase181 behavior: static interface lock requires identity and full digest."""
         peer = load_peer_module()
-        static_package = ROOT / "Packages" / "dev.unity2foxglove.foxrun.ros2.interfaces"
+        static_package = ROOT / "Packages" / "dev.terun.ros2.interfaces"
         lock = peer.load_static_interface_lock(static_package)
 
-        self.assertEqual("unity2foxglove_foxrun_interfaces_v1", lock.ros_package_name)
+        self.assertEqual("terun_interfaces_v1", lock.ros_package_name)
         self.assertEqual(1, lock.interface_revision)
         self.assertRegex(lock.interface_digest, r"^[0-9a-f]{64}$")
-        self.assertEqual("Phase181State48D288ED82F1Envelope", lock.envelope_message_name)
+        self.assertEqual("Phase181State295C529AC988Envelope", lock.envelope_message_name)
         self.assertEqual(lock.interface_digest, peer.compute_static_source_digest(static_package))
     def test_static_interface_digest_rejects_unstaged_artifact_drift(self):
         """Extra files must invalidate the complete generated-package lock."""
@@ -168,8 +168,8 @@ class _Phase181CustomRos2PeerTests_support:
         self.assertEqual("rmw_zenoh_cpp", environment["RMW_IMPLEMENTATION"])
         self.assertEqual("17", environment["ROS_DOMAIN_ID"])
         self.assertEqual("SUBNET", environment["ROS_AUTOMATIC_DISCOVERY_RANGE"])
-        self.assertEqual("1", environment["UNITY2FOXGLOVE_FOXRUN_INTERFACE_REVISION"])
-        self.assertEqual("a" * 64, environment["UNITY2FOXGLOVE_FOXRUN_INTERFACE_DIGEST"])
+        self.assertEqual("1", environment["TERUN_INTERFACE_REVISION"])
+        self.assertEqual("a" * 64, environment["TERUN_INTERFACE_DIGEST"])
         self.assertEqual("phase181-test-router", environment["UNITY2FOXGLOVE_ZENOH_TOPOLOGY_ID"])
     def test_explicit_zenoh_session_config_replaces_ambient_router_settings_for_peer_and_unity(self):
         """Verify Phase181 behavior: an owned Zenoh config is forwarded explicitly, never inherited ambiently."""
@@ -213,13 +213,13 @@ class _Phase181CustomRos2PeerTests_support:
         """Verify Phase181 behavior: player command uses a generated token and bounded auto quit."""
         peer = load_peer_module()
         command = peer.build_player_command(
-            pathlib.Path("C:/build/Phase181FoxRunCustomRos2Interface.exe"),
+            pathlib.Path("C:/build/Phase181TerunCustomRos2Interface.exe"),
             pathlib.Path("C:/build/player.log"),
             "phase181-player-token",
             450.0,
         )
 
-        self.assertEqual(str(pathlib.Path("C:/build/Phase181FoxRunCustomRos2Interface.exe")), command[0])
+        self.assertEqual(str(pathlib.Path("C:/build/Phase181TerunCustomRos2Interface.exe")), command[0])
         self.assertIn("--phase181-custom-ros2-player-auto-quit", command)
         self.assertIn("--phase181-custom-ros2-token", command)
         self.assertIn("phase181-player-token", command)

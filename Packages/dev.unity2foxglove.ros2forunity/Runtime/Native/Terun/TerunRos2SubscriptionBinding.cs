@@ -1,0 +1,405 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Ros2ForUnity.Native/Terun
+// Purpose: Typed native callback ownership, application, and teardown binding.
+
+#if UNITY2FOXGLOVE_ROS2_FOR_UNITY
+using System;
+using System.Diagnostics;
+using System.Runtime.ExceptionServices;
+using System.Threading;
+using Unity.FoxgloveSDK.Components;
+
+namespace Unity2Foxglove.Ros2ForUnity.Native
+{
+    /// <summary>
+    /// Lock-free minimum-interval admission gate for a single generated native
+    /// subscription. Spacing accepted callbacks prevents a burst at the start
+    /// of a wall-clock bucket from suppressing fresher values for its remainder.
+    /// </summary>
+    internal sealed class TerunRos2TransportAdmissionGate
+    {
+        private const long NoAcceptedTimestamp = long.MinValue;
+        private readonly long _minimumIntervalTicks;
+        private readonly long _scope;
+        private readonly string _topic;
+        private readonly int _maximumAcceptedPerSecond;
+        private long _lastAcceptedTimestamp = NoAcceptedTimestamp;
+        private int _released;
+
+        internal TerunRos2TransportAdmissionGate(
+            int maximumAcceptedPerSecond,
+            string topic = null,
+            long scope = 0L)
+        {
+            var normalized = Math.Max(1, maximumAcceptedPerSecond);
+            _scope = scope;
+            _topic = topic ?? string.Empty;
+            _maximumAcceptedPerSecond = normalized;
+            if (!string.IsNullOrEmpty(_topic))
+                TerunTopicAdmissionRegistry.Acquire(_scope, _topic);
+            _minimumIntervalTicks = normalized == int.MaxValue
+                ? 0L
+                : Math.Max(1L, (Stopwatch.Frequency + normalized - 1L) / normalized);
+        }
+
+        internal bool TryAccept(long stopwatchTimestamp)
+        {
+            if (!string.IsNullOrEmpty(_topic))
+            {
+                return TerunTopicAdmissionRegistry.TryAcceptAtStopwatch(
+                    _scope,
+                    _topic,
+                    stopwatchTimestamp,
+                    _maximumAcceptedPerSecond);
+            }
+
+            if (_minimumIntervalTicks == 0L)
+                return true;
+
+            while (true)
+            {
+                var observed = Volatile.Read(ref _lastAcceptedTimestamp);
+                if (observed != NoAcceptedTimestamp
+                    && (stopwatchTimestamp <= observed
+                        || stopwatchTimestamp - observed < _minimumIntervalTicks))
+                    return false;
+
+                if (Interlocked.CompareExchange(
+                        ref _lastAcceptedTimestamp,
+                        stopwatchTimestamp,
+                        observed) == observed)
+                    return true;
+            }
+        }
+
+        internal void Release()
+        {
+            if (Interlocked.Exchange(ref _released, 1) == 0
+                && !string.IsNullOrEmpty(_topic))
+                TerunTopicAdmissionRegistry.Release(_scope, _topic);
+        }
+    }
+
+    internal readonly struct TerunRos2SubscriptionBindingSnapshot
+    {
+        public TerunRos2SubscriptionBindingSnapshot(
+            string contractId,
+            long sessionGeneration,
+            TerunRos2SubscriptionBindingState state,
+            TerunRos2RegistrationError error,
+            string diagnostic,
+            long received,
+            long replaced,
+            long applied,
+            int pending,
+            long rejectedAfterStop,
+            long copyFailed,
+            long staleCallbacks)
+            : this(
+                contractId,
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                string.Empty,
+                TerunResolvedQos.Default,
+                sessionGeneration,
+                state,
+                error,
+                diagnostic,
+                received,
+                replaced,
+                applied,
+                pending,
+                rejectedAfterStop,
+                copyFailed,
+                staleCallbacks,
+                0,
+                0,
+                0)
+        {
+        }
+
+        /// <summary>
+        /// Contract-metadata overload for runtime diagnostics. The older
+        /// identifier-only constructor remains for generated Phase179-B callers
+        /// and tests that do not have a full generated contract object.
+        /// </summary>
+        public TerunRos2SubscriptionBindingSnapshot(
+            TerunRos2GeneratedContract contract,
+            TerunResolvedQos qos,
+            long sessionGeneration,
+            TerunRos2SubscriptionBindingState state,
+            TerunRos2RegistrationError error,
+            string diagnostic,
+            long received,
+            long replaced,
+            long applied,
+            int pending,
+            long rejectedAfterStop,
+            long copyFailed,
+            long staleCallbacks,
+            long lastReceiveStopwatchTimestamp,
+            long lastApplyStopwatchTimestamp,
+            long sameOriginDrops = 0)
+            : this(
+                RequireContract(contract).Id,
+                contract.Topic,
+                contract.DeclaringType,
+                contract.MemberName,
+                contract.CanonicalRosType,
+                qos,
+                sessionGeneration,
+                state,
+                error,
+                diagnostic,
+                received,
+                replaced,
+                applied,
+                pending,
+                rejectedAfterStop,
+                copyFailed,
+                staleCallbacks,
+                lastReceiveStopwatchTimestamp,
+                lastApplyStopwatchTimestamp,
+                sameOriginDrops)
+        {
+        }
+
+        private TerunRos2SubscriptionBindingSnapshot(
+            string contractId,
+            string topic,
+            string declaringType,
+            string memberName,
+            string canonicalRosType,
+            TerunResolvedQos qos,
+            long sessionGeneration,
+            TerunRos2SubscriptionBindingState state,
+            TerunRos2RegistrationError error,
+            string diagnostic,
+            long received,
+            long replaced,
+            long applied,
+            int pending,
+            long rejectedAfterStop,
+            long copyFailed,
+            long staleCallbacks,
+            long lastReceiveStopwatchTimestamp,
+            long lastApplyStopwatchTimestamp,
+            long sameOriginDrops)
+        {
+            ContractId = contractId ?? string.Empty;
+            Topic = topic ?? string.Empty;
+            DeclaringType = declaringType ?? string.Empty;
+            MemberName = memberName ?? string.Empty;
+            CanonicalRosType = canonicalRosType ?? string.Empty;
+            Qos = qos;
+            SessionGeneration = sessionGeneration;
+            State = state;
+            Error = error;
+            Diagnostic = TerunRos2PublicDiagnostic.Describe(error);
+            Received = received;
+            Replaced = replaced;
+            Applied = applied;
+            Pending = pending;
+            RejectedAfterStop = rejectedAfterStop;
+            CopyFailed = copyFailed;
+            StaleCallbacks = staleCallbacks;
+            LastReceiveStopwatchTimestamp = lastReceiveStopwatchTimestamp;
+            LastApplyStopwatchTimestamp = lastApplyStopwatchTimestamp;
+            SameOriginDrops = sameOriginDrops;
+        }
+
+        public string ContractId { get; }
+        public string Topic { get; }
+        public string DeclaringType { get; }
+        public string MemberName { get; }
+        public string CanonicalRosType { get; }
+        public TerunResolvedQos Qos { get; }
+        public long SessionGeneration { get; }
+        public TerunRos2SubscriptionBindingState State { get; }
+        public TerunRos2RegistrationError Error { get; }
+        public string Diagnostic { get; }
+        public long Received { get; }
+        public long Replaced { get; }
+        public long Applied { get; }
+        public int Pending { get; }
+        public long RejectedAfterStop { get; }
+        public long CopyFailed { get; }
+        public long StaleCallbacks { get; }
+        public long LastReceiveStopwatchTimestamp { get; }
+        public long LastApplyStopwatchTimestamp { get; }
+        public long SameOriginDrops { get; }
+
+        private static TerunRos2GeneratedContract RequireContract(
+            TerunRos2GeneratedContract contract)
+            => contract ?? throw new ArgumentNullException(nameof(contract));
+    }
+
+    /// <summary>
+    /// Owns one generated closed-generic subscription. Values assigned to the
+    /// component are borrowed: they remain valid only until the next successful
+    /// apply or stop. User code retaining a value must deep-copy it. Stop clears
+    /// the member only when it still references the framework-owned value.
+    /// </summary>
+    internal sealed partial class TerunRos2SubscriptionBinding<T> : ITerunRos2HostBinding, ITerunRos2TimedHostBinding, ITerunRos2DeferredCleanupStatus
+        where T : ROS2.Message, new()
+    {
+        private const long AcceptanceArming = -1;
+        private const long AcceptanceCompleting = -2;
+        private const long AcceptanceCompleted = -3;
+        private const long MaximumRecoverableRegistrationAttempts = 4;
+        private readonly object _lifecycleLock = new object();
+        private readonly Func<long> _activeGeneration;
+        private readonly long _maximumCopyBytes;
+        private readonly Func<T, TerunRos2CopyContext, T> _copy;
+        private readonly Action<T> _apply;
+        private readonly Action<T> _dispose;
+        private readonly Func<T, bool> _clearIfOwned;
+        private readonly Func<T, bool> _dropBeforeApply;
+        private readonly Func<T, T, bool> _valuesEqual;
+        private readonly Func<bool> _consumeTrigger;
+        private readonly Func<bool> _canApply;
+        private readonly TerunRos2TransportAdmissionGate _transportAdmission;
+        private readonly Func<long> _admissionTimestamp;
+        private readonly ITerunRos2NativeBackend _backend;
+        private readonly TerunResolvedQos _qos;
+        private readonly ITerunRos2NativeQosProfileFactory _qosFactory;
+        private readonly TerunRos2OwnedLatestSlot<object> _slot;
+        private readonly Func<T, object> _copyBorrowed;
+        private readonly Action<object> _applyOwned;
+        private readonly Action<object> _disposeOwned;
+        private readonly Func<object, bool> _clearOwned;
+        private readonly Func<object, object, TerunRos2PendingDecision> _decideOwned;
+        private ITerunRos2NativeSubscriptionToken _token;
+        private ITerunRos2NativeSubscriptionToken _registrationRollbackToken;
+        private int _registrationRollbackInFlight;
+        private int _state;
+        private int _stopping;
+        private long _registrationAttemptSequence;
+        private long _activeRegistrationAttempt;
+        private long _staleCallbacks;
+        private long _lastReceiveStopwatchTimestamp;
+        private long _lastApplyStopwatchTimestamp;
+        private long _sameOriginDrops;
+        private long _transportAdmissionDrops;
+        private double _policyNowSeconds;
+        private double _lastSemanticApplySeconds = double.NegativeInfinity;
+        private bool _registrationInFlight;
+        private bool _stopCleanupInProgress;
+        private bool _slotCleanupComplete;
+        private bool _cleanupPending;
+        private bool _nodeReleaseClaimed;
+        private bool _nodeReleaseInFlight;
+        private bool _teardownFailureRecorded;
+        private bool _preserveTerminalFailure;
+        private bool _conditionRejectedSinceLastApply;
+        private TerunRos2RegistrationResult _lastRegistration;
+        private long _acceptanceAdmission;
+        private long _acceptanceEpochSequence;
+        private long _acceptanceReceived;
+        private long _acceptanceReplaced;
+        private long _acceptanceApplied;
+        private int _acceptanceCallbacksInFlight;
+        private int _acceptanceArmingCallbacksInFlight;
+        private long _acceptanceArmingPublished;
+        private long _acceptanceCompletingEpoch;
+
+        public TerunRos2SubscriptionBinding(
+            TerunRos2GeneratedContract contract,
+            long sessionGeneration,
+            Func<long> activeGeneration,
+            long maximumCopyBytes,
+            Func<T, TerunRos2CopyContext, T> copy,
+            Action<T> dispose,
+            Action<T> apply,
+            Func<T, bool> clearIfOwned,
+            ITerunRos2NativeBackend backend,
+            TerunResolvedQos? qos = null,
+            ITerunRos2NativeQosProfileFactory qosFactory = null,
+            Func<T, bool> dropBeforeApply = null,
+            Func<T, T, bool> valuesEqual = null,
+            Func<bool> consumeTrigger = null,
+            Func<bool> canApply = null,
+            int transportAdmissionRateLimitHz = int.MaxValue,
+            Func<long> admissionTimestamp = null,
+            string transportAdmissionTopic = null,
+            long transportAdmissionScope = 0L)
+        {
+            Contract = contract ?? throw new ArgumentNullException(nameof(contract));
+            if (sessionGeneration < 0)
+                throw new ArgumentOutOfRangeException(nameof(sessionGeneration));
+            if (maximumCopyBytes < 0)
+                throw new ArgumentOutOfRangeException(nameof(maximumCopyBytes));
+            SessionGeneration = sessionGeneration;
+            _activeGeneration = activeGeneration ?? throw new ArgumentNullException(nameof(activeGeneration));
+            _maximumCopyBytes = maximumCopyBytes;
+            _copy = copy ?? throw new ArgumentNullException(nameof(copy));
+            _apply = apply ?? throw new ArgumentNullException(nameof(apply));
+            _clearIfOwned = clearIfOwned ?? throw new ArgumentNullException(nameof(clearIfOwned));
+            _dropBeforeApply = dropBeforeApply;
+            _valuesEqual = valuesEqual;
+            _consumeTrigger = consumeTrigger;
+            _canApply = canApply;
+            _admissionTimestamp = admissionTimestamp ?? Stopwatch.GetTimestamp;
+            _backend = backend ?? throw new ArgumentNullException(nameof(backend));
+            _qos = qos ?? TerunResolvedQos.Default;
+            _qosFactory = qosFactory;
+            _dispose = dispose ?? throw new ArgumentNullException(nameof(dispose));
+            _copyBorrowed = CopyBorrowed;
+            _applyOwned = ApplyOwned;
+            _disposeOwned = DisposeOwned;
+            _clearOwned = ClearOwned;
+            _decideOwned = DecideOwned;
+            _slot = new TerunRos2OwnedLatestSlot<object>(_disposeOwned);
+            _transportAdmission = new TerunRos2TransportAdmissionGate(
+                transportAdmissionRateLimitHz,
+                transportAdmissionTopic,
+                transportAdmissionScope);
+            _state = (int)TerunRos2SubscriptionBindingState.Configured;
+            _lastRegistration = TerunRos2RegistrationResult.Failure(
+                TerunRos2RegistrationError.RuntimeUnavailable,
+                "Native subscription has not been registered.");
+        }
+
+        public TerunRos2GeneratedContract Contract { get; }
+        public string ContractId => Contract.Id;
+        public long SessionGeneration { get; }
+        public TerunRos2SubscriptionBindingState State
+            => (TerunRos2SubscriptionBindingState)Volatile.Read(ref _state);
+        public bool CanRetryRegistration
+        {
+            get
+            {
+                lock (_lifecycleLock)
+                    return CanRetryRegistrationUnderLock();
+            }
+        }
+        public long ReceivedCount => _slot.ReceivedCount;
+        public long ReplacedCount => _slot.ReplacedCount;
+        public long AppliedCount => _slot.AppliedCount;
+        public long RejectedAfterStopCount => _slot.RejectedAfterStopCount;
+        public long CopyFailedCount => _slot.CopyFailedCount;
+        public long StaleCallbackCount => Interlocked.Read(ref _staleCallbacks);
+        internal long SameOriginDropCount => Interlocked.Read(ref _sameOriginDrops);
+        internal long TransportAdmissionDropCount =>
+            Interlocked.Read(ref _transportAdmissionDrops);
+
+        bool ITerunRos2DeferredCleanupStatus.CleanupComplete
+        {
+            get
+            {
+                lock (_lifecycleLock)
+                {
+                    return _slotCleanupComplete
+                           && _token == null
+                           && _registrationRollbackToken == null
+                           && _nodeReleaseClaimed;
+                }
+            }
+        }
+
+    }
+}
+#endif

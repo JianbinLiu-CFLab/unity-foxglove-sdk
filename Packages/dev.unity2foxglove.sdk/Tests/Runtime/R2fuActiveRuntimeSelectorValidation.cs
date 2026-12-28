@@ -30,7 +30,7 @@ namespace Unity.FoxgloveSDK.Tests
         private const string R2fuEditorAsmdefPath =
             "Packages/dev.unity2foxglove.ros2forunity/Editor/Unity2Foxglove.Ros2ForUnity.Editor.asmdef";
         private const string ProviderDrawerPath =
-            "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/FoxRunR2fuProviderDrawer.cs";
+            "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuProviderDrawer.cs";
         private const string ManagerInspectorAsmdefPath =
             "Packages/dev.unity2foxglove.sdk/Editor/Unity.FoxgloveSDK.Editor.asmdef";
         private const string ManagerDataTransportPath =
@@ -38,7 +38,7 @@ namespace Unity.FoxgloveSDK.Tests
         private const string ManagerPublishDataPath =
             "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs";
         private const string DrawerRegistryPath =
-            "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxRunTransportProviderDrawerRegistry.cs";
+            "Packages/dev.unity2foxglove.sdk/Editor/Manager/TerunTransportProviderDrawerRegistry.cs";
         private const string RegistryPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs";
         private const string ProjectPath =
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(PhaseValidationSourceHelpers
                       .QualifiedInvocationCount(
                           source,
-                          "FoxRunManagerSetupDrawerRegistry",
+                          "TerunManagerSetupDrawerRegistry",
                           "Register") == 1
                   && PhaseValidationSourceHelpers.InvocationCountInMethod(
                       source,
@@ -113,13 +113,13 @@ namespace Unity.FoxgloveSDK.Tests
                   && PhaseValidationSourceHelpers
                       .QualifiedInvocationCountInMethod(
                           publishDataSource,
-                          "DrawFoxRunTransportProviderExtensions",
-                          "FoxRunManagerSetupDrawerRegistry",
+                          "DrawTerunTransportProviderExtensions",
+                          "TerunManagerSetupDrawerRegistry",
                           "Capture") == 1
                   && PhaseValidationSourceHelpers
                       .QualifiedInvocationCountInMethod(
                           publishDataSource,
-                          "DrawFoxRunTransportProviderExtensions",
+                          "DrawTerunTransportProviderExtensions",
                           "setupDrawer",
                           "Draw") == 1,
                 "146A-D1: one always-compiled R2FU setup drawer owns exactly one active-runtime selector call inside the generic Manager extension");
@@ -134,13 +134,13 @@ namespace Unity.FoxgloveSDK.Tests
             Check(PhaseValidationSourceHelpers
                       .QualifiedInvocationCountInMethod(
                           publishDataSource,
-                          "DrawFoxRunTransportProviderExtensions",
-                          "FoxRunTransportProviderDrawerRegistry",
+                          "DrawTerunTransportProviderExtensions",
+                          "TerunTransportProviderDrawerRegistry",
                           "Capture") == 1
                   && PhaseValidationSourceHelpers
                       .QualifiedInvocationCountInMethod(
                           publishDataSource,
-                          "DrawFoxRunTransportProviderExtensions",
+                          "DrawTerunTransportProviderExtensions",
                           "drawer",
                           "EnsureProvider") == 1
                   && PhaseValidationSourceHelpers.TypeHasAttribute(
@@ -214,14 +214,14 @@ namespace Unity.FoxgloveSDK.Tests
                 .ToArray();
             var expectedPublish = new[]
             {
-                "(drawer.Capabilities & FoxRunTransportCapabilities.Publish) != 0",
+                "(drawer.Capabilities & TerunTransportCapabilities.Publish) != 0",
                 "publishTransportIds != null",
                 "!publishTransportIds.hasMultipleDifferentValues",
                 "SerializedStringArrayContains(publishTransportIds, drawer.TransportId)",
             };
             var expectedSubscribe = new[]
             {
-                "(drawer.Capabilities & FoxRunTransportCapabilities.Subscribe) != 0",
+                "(drawer.Capabilities & TerunTransportCapabilities.Subscribe) != 0",
                 "subscribeTransportId != null",
                 "!subscribeTransportId.hasMultipleDifferentValues",
                 "string.Equals(subscribeTransportId.stringValue, drawer.TransportId, System.StringComparison.Ordinal)",

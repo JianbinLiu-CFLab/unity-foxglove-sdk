@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && m.ParameterList.Parameters[0].Type?.ToString() == "ResetPoseRequest"
                     && m.ParameterList.Parameters[0].Identifier.ValueText == "request");
             Assert.Contains(resetPose.AttributeLists.SelectMany(a => a.Attributes),
-                a => a.Name.ToString() == "FoxService");
+                a => a.Name.ToString() == "TerunService");
             Assert.Contains(resetPose.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression != null
                     && SyntaxFactory.AreEquivalent(
@@ -106,7 +106,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies live and package demo scenes keep _enableFoxRunInbound and _disableNormalPublish
+        /// Verifies live and package demo scenes keep _enableTerunInbound and _disableNormalPublish
         /// enabled, and Unity.FoxgloveSDK.DotNetTests.asmdef keeps its compile boundary.
         /// </summary>
         [Fact]
@@ -114,8 +114,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var liveBlocks = ParseYamlDocuments("Unity2Foxglove/Assets/Scenes/SampleScene.unity");
             var packageBlocks = ParseYamlDocuments("Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scenes/FullDemoVisualization.unity");
-            Assert.Contains(liveBlocks, b => b.Any(l => l == "  _enableFoxRunInbound: 1"));
-            Assert.Contains(packageBlocks, b => b.Any(l => l == "  _enableFoxRunInbound: 1"));
+            Assert.Contains(liveBlocks, b => b.Any(l => l == "  _enableTerunInbound: 1"));
+            Assert.Contains(packageBlocks, b => b.Any(l => l == "  _enableTerunInbound: 1"));
             Assert.Contains(liveBlocks, b =>
                 b.Any(l => l == "  m_EditorClassIdentifier: Assembly-CSharp::FoxgloveDebugOverlaySmoke")
                 && b.Any(l => l == "  _disableNormalPublish: 1"));
@@ -167,7 +167,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManualProbeCounterAndContextContractsHold()
         {
-            var probe = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/FoxRun115FManualProbe.cs");
+            var probe = ParseTree("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Terun115FManualProbe.cs");
             var frameField = VerifyMutableInstanceField(probe, "_frameCount", "long", SyntaxKind.PrivateKeyword);
             Assert.Null(frameField.Initializer);
             var update = probe.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -185,7 +185,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && SyntaxFactory.AreEquivalent(a.Left, SyntaxFactory.ParseExpression("sampleList[2]"))
                     && SyntaxFactory.AreEquivalent(a.Right, SyntaxFactory.ParseExpression("(float)(_frameCount % 16777216L)")));
 
-            var trigger = ParseTree("Unity2Foxglove/Assets/Scripts/FoxRun/FoxRunTriggerTelemetrySmoke.cs");
+            var trigger = ParseTree("Unity2Foxglove/Assets/Scripts/Terun/TerunTriggerTelemetrySmoke.cs");
             var fixedCounter = VerifyMutableInstanceField(trigger, "fixedCounter", "long", SyntaxKind.PublicKeyword);
             Assert.Null(fixedCounter.Initializer);
             Assert.Contains(trigger.DescendantNodes().OfType<MethodDeclarationSyntax>(),

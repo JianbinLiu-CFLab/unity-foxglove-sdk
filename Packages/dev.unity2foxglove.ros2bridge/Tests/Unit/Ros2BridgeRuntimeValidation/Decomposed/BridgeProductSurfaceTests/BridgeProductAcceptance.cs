@@ -120,7 +120,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 "_generatedIdentity.Head",
                 contextFailure,
                 StringComparison.Ordinal);
-            Assert.Contains("CaptureFoxRunTransportStatuses", runtime, StringComparison.Ordinal);
+            Assert.Contains("CaptureTerunTransportStatuses", runtime, StringComparison.Ordinal);
             Assert.Contains("PublishLocalMutation", runtime, StringComparison.Ordinal);
             Assert.Contains("slowMainThread", runtime, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("ProviderDirectionsReady", runtime, StringComparison.Ordinal);
@@ -214,9 +214,9 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
             Assert.Contains("EnsureFanoutProvider", builder, StringComparison.Ordinal);
             Assert.Contains("unity2foxglove.r2fu", builder, StringComparison.Ordinal);
             Assert.Contains("Ros2BridgeTransportProvider", builder, StringComparison.Ordinal);
-            Assert.Contains("_foxRunPublishTransportIds", builder, StringComparison.Ordinal);
-            Assert.Contains("_foxRunSubscribeTransportId", builder, StringComparison.Ordinal);
-            Assert.Contains("_enableFoxRunInbound", builder, StringComparison.Ordinal);
+            Assert.Contains("_terunPublishTransportIds", builder, StringComparison.Ordinal);
+            Assert.Contains("_terunSubscribeTransportId", builder, StringComparison.Ordinal);
+            Assert.Contains("_enableTerunInbound", builder, StringComparison.Ordinal);
             Assert.DoesNotContain("WriteAllText", builder, StringComparison.Ordinal);
 
             var probe = ReadPhase186ProbeSource();
@@ -325,7 +325,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 manualStabilization,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "FoxrunCodeGenerator.GenerateManifestFilesOnlyWithResult()",
+                "TerunCodeGenerator.GenerateManifestFilesOnlyWithResult()",
                 manualStabilization,
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -403,10 +403,10 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
             var scene = File.ReadAllText(PathOf(sceneRelative));
             Assert.Contains(guidLine, scene, StringComparison.Ordinal);
             Assert.Contains(
-                "_foxRunSubscribeTransportId: unity2foxglove.ros2bridge",
+                "_terunSubscribeTransportId: unity2foxglove.ros2bridge",
                 scene,
                 StringComparison.Ordinal);
-            Assert.Contains("_enableFoxRunInbound: 1", scene, StringComparison.Ordinal);
+            Assert.Contains("_enableTerunInbound: 1", scene, StringComparison.Ordinal);
         }
 
         [Fact]
@@ -416,7 +416,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
             var runtime = ReadPhase186AcceptanceSource();
 
             Assert.Contains(
-                "\"/foxrun/phase186/\" + token + \"/\"",
+                "\"/terun/phase186/\" + token + \"/\"",
                 probe,
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
@@ -428,7 +428,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 probe,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "topic.StartsWith(\"/foxrun/phase186/p186h_\"",
+                "topic.StartsWith(\"/terun/phase186/p186h_\"",
                 runtime,
                 StringComparison.Ordinal);
             Assert.DoesNotContain(
@@ -471,18 +471,18 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
         private static string ReadCustomPublisherHubSource()
         {
             var facade = PathOf(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/"
-                + "FoxRunRos2CustomPublisherHub.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/"
+                + "TerunRos2CustomPublisherHub.cs");
             var directory = PathOf(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/"
-                + "Decomposed/FoxRunRos2CustomPublisherHub");
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/"
+                + "Decomposed/TerunRos2CustomPublisherHub");
             var fragments = new[]
             {
-                "FoxRunRos2CustomPublisherHub.Application.cs",
-                "FoxRunRos2CustomPublisherHub.Bindings.cs",
-                "FoxRunRos2CustomPublisherHub.Cleanup.cs",
-                "FoxRunRos2CustomPublisherHub.Registration.cs",
-                "FoxRunRos2CustomPublisherHub.SessionTracker.cs",
+                "TerunRos2CustomPublisherHub.Application.cs",
+                "TerunRos2CustomPublisherHub.Bindings.cs",
+                "TerunRos2CustomPublisherHub.Cleanup.cs",
+                "TerunRos2CustomPublisherHub.Registration.cs",
+                "TerunRos2CustomPublisherHub.SessionTracker.cs",
             }.Select(name => Path.Combine(directory, name));
             return string.Join(Environment.NewLine, new[] { facade }.Concat(fragments).Select(File.ReadAllText));
         }

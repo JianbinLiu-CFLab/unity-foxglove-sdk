@@ -24,10 +24,10 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void ExclusiveKeyStaysOwnedUntilRetiredLeaseCleanupReturns()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(2);
+            var owner = TerunTransportRetirementOwner.CreateForTests(2);
             Assert.True(owner.TryReserveExclusive(
                 ProviderId,
-                FoxRunTransportDirection.Publish,
+                TerunTransportDirection.Publish,
                 generation: 51,
                 workerCount: 1,
                 out var reservation));
@@ -50,7 +50,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 Assert.Equal(1, owner.OccupiedCount);
                 Assert.False(owner.TryReserveExclusive(
                     ProviderId,
-                    FoxRunTransportDirection.Publish,
+                    TerunTransportDirection.Publish,
                     generation: 52,
                     workerCount: 1,
                     out _));
@@ -64,7 +64,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Equal(0, owner.OccupiedCount);
             Assert.True(owner.TryReserveExclusive(
                 ProviderId,
-                FoxRunTransportDirection.Publish,
+                TerunTransportDirection.Publish,
                 generation: 53,
                 workerCount: 1,
                 out var replacement));
@@ -74,10 +74,10 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void ThrowingRetiredCleanupIsObservableAndStillReleasesExclusiveKey()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             Assert.True(owner.TryReserveExclusive(
                 ProviderId,
-                FoxRunTransportDirection.Publish,
+                TerunTransportDirection.Publish,
                 generation: 54,
                 workerCount: 1,
                 out var reservation));
@@ -95,7 +95,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.Equal(0, owner.OccupiedCount);
             Assert.True(owner.TryReserveExclusive(
                 ProviderId,
-                FoxRunTransportDirection.Publish,
+                TerunTransportDirection.Publish,
                 generation: 55,
                 workerCount: 1,
                 out var replacement));
@@ -157,7 +157,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void ShutdownRaceHasOneTerminalOwner()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = ControlledSink.BlockedConnect();
             using var runtime = Runtime(
                 owner,
@@ -196,7 +196,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [Fact]
         public void RecoverableConnectAndWriterFailuresDoNotLeakCapacity()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var connectFailure = ControlledSink.FailingConnect();
             using (var runtime = Runtime(
                        owner,
@@ -244,7 +244,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         public void RepeatedStartStopCyclesHaveZeroRetirementGrowth()
         {
             const int cycles = 24;
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sinks = new List<ControlledSink>();
             using var runtime = Runtime(
                 owner,
@@ -276,7 +276,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static WeakRetirementFixture CreateTimedOutWeakReferenceFixture()
         {
-            var owner = FoxRunTransportRetirementOwner.CreateForTests(1);
+            var owner = TerunTransportRetirementOwner.CreateForTests(1);
             var sink = ControlledSink.BlockedConnect();
             var manager = new object();
             var provider = new object();
@@ -320,7 +320,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                && type.GetGenericTypeDefinition() == typeof(Queue<>);
 
         private static Ros2BridgeRuntime Runtime(
-            FoxRunTransportRetirementOwner owner,
+            TerunTransportRetirementOwner owner,
             Func<IRos2BridgeSink> sinkFactory,
             ulong generation,
             int joinTimeoutMs = 250,
@@ -335,7 +335,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 sinkFactory,
                 owner,
                 ProviderId,
-                FoxRunTransportDirection.Publish,
+                TerunTransportDirection.Publish,
                 generation,
                 joinTimeoutMs);
 

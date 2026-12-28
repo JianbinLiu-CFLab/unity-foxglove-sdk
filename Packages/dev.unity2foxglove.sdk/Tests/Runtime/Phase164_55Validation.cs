@@ -34,12 +34,12 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyCursorEndpointUsesPooledBodyAndPreencodedResponses()
         {
-            // 164-55B-1 and 164-55B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 164-55B-1 and 164-55B-2 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyCursorEndpointResolvesCorsOncePerHandledRequest()
         {
-            // 164-55C-1..3 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 164-55C-1..3 migrated to SmokeReflectionPerfAndTimelineOptimizationStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyRemoteRouterParsesIsoTimesWithoutIntermediateStrings()

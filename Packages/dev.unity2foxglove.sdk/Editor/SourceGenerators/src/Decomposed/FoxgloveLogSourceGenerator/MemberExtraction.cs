@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/SourceGenerators
-// Purpose: Provider-neutral FoxRun and FoxService source generation.
+// Purpose: Provider-neutral Terun and TerunService source generation.
 
 using System;
 using System.Collections.Generic;
@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 if (field.Declaration.Variables.Count != 1)
                 {
                     // Preserve the multi-declarator diagnostic only when a
-                    // semantic FoxRun/FoxRunField attribute is actually
+                    // semantic Terun/TerunField attribute is actually
                     // present; broad syntax candidates also include ordinary
                     // attributed fields (including aliases).
                     foreach (var variable in field.Declaration.Variables)
@@ -66,7 +66,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                                item => item.IsInSource)
                            ?? Location.None;
             var attributes = symbol.GetAttributes().ToArray();
-            var hasFoxRunAttribute = attributes.Any(
+            var hasTerunAttribute = attributes.Any(
                 attribute =>
                     attribute.AttributeClass?.ToDisplayString()
                     == AttrFullName);
@@ -76,8 +76,8 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                     == FieldAttrFullName);
             // The syntax candidate intentionally includes arbitrary attributed
             // members so aliases can be resolved semantically. Do not validate a
-            // host identity until a canonical FoxRun/FoxRunField attribute exists.
-            if (!hasFoxRunAttribute && fieldAttribute == null)
+            // host identity until a canonical Terun/TerunField attribute exists.
+            if (!hasTerunAttribute && fieldAttribute == null)
                 return null;
 
             if (TryGetUnsupportedHostIdentity(
@@ -86,7 +86,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             {
                 return MemberData.ForDiagnostic(
                     location,
-                    "FOXRUN623",
+                    "TERUN623",
                     hostReason);
             }
 
@@ -112,7 +112,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 {
                     return MemberData.ForDiagnostic(
                         location,
-                        "FOXRUN021");
+                        "TERUN021");
                 }
 
                 var messageAttribute = containingType.GetAttributes()
@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 {
                     return MemberData.ForDiagnostic(
                         location,
-                        "FOXRUN018");
+                        "TERUN018");
                 }
 
                 var fieldNumber = 0;
@@ -191,7 +191,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             var streamDefinition =
                 context.SemanticModel.Compilation
                     .GetTypeByMetadataName(
-                        "Unity.FoxgloveSDK.Components.FoxRunStream`1");
+                        "Terun.TerunStream`1");
             var namedType = type as INamedTypeSymbol;
             var isStream = namedType != null
                            && namedType.IsGenericType
@@ -202,13 +202,13 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                                    streamDefinition);
             if (isStream)
             {
-                const FoxRunNamedArgumentPresence forbidden =
-                    FoxRunNamedArgumentPresence
+                const TerunNamedArgumentPresence forbidden =
+                    TerunNamedArgumentPresence
                         .PublishTransportIds
-                    | FoxRunNamedArgumentPresence.Policy
-                    | FoxRunNamedArgumentPresence.Hz
-                    | FoxRunNamedArgumentPresence.Tolerance
-                    | FoxRunNamedArgumentPresence.OnlyIf;
+                    | TerunNamedArgumentPresence.Policy
+                    | TerunNamedArgumentPresence.Hz
+                    | TerunNamedArgumentPresence.Tolerance
+                    | TerunNamedArgumentPresence.OnlyIf;
                 if (!(symbol is IFieldSymbol streamField)
                     || streamField.IsStatic
                     || topics.Count != 1
@@ -218,7 +218,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 {
                     return MemberData.ForDiagnostic(
                         location,
-                        "FOXRUN215");
+                        "TERUN215");
                 }
 
                 if (!HasNonNullStreamInitializer(
@@ -228,7 +228,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 {
                     return MemberData.ForDiagnostic(
                         location,
-                        "FOXRUN216");
+                        "TERUN216");
                 }
 
                 type = namedType.TypeArguments[0];
@@ -247,18 +247,18 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             {
                 return MemberData.ForDiagnostic(
                     location,
-                    "FOXRUN203");
+                    "TERUN203");
             }
 
             var memberType = type?.ToDisplayString()
                              ?? "object";
             var emissionType =
-                FoxRunEmissionTypeNameFormatter
+                TerunEmissionTypeNameFormatter
                     .NormalizeCSharpTypeName(memberType);
             var isArray = TryGetArrayElementType(
                 type,
                 out var elementType);
-            FoxRunRoslynTypeShapeBuilder.TryBuild(
+            TerunRoslynTypeShapeBuilder.TryBuild(
                 type,
                 out var typeShape);
 
@@ -310,7 +310,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 return true;
             if (method.Arity != 0)
                 return false;
-            if (!method.Name.StartsWith("__FoxRunApplyInput_", StringComparison.Ordinal))
+            if (!method.Name.StartsWith("__TerunApplyInput_", StringComparison.Ordinal))
                 return method.Parameters.Length == 0;
             return method.Parameters.Length == 2
                    && method.Parameters[0].RefKind == RefKind.None
@@ -344,7 +344,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             var history = 0;
             var depth = 0;
             var presence =
-                FoxRunNamedArgumentPresence.None;
+                TerunNamedArgumentPresence.None;
 
             foreach (var named in
                      attribute.NamedArguments)
@@ -353,14 +353,14 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                 {
                     case "Hz":
                         presence |=
-                            FoxRunNamedArgumentPresence.Hz;
+                            TerunNamedArgumentPresence.Hz;
                         TryReadFloatConstant(
                             named.Value,
                             out hz);
                         break;
                     case "Tolerance":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .Tolerance;
                         TryReadFloatConstant(
                             named.Value,
@@ -368,7 +368,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         break;
                     case "OnlyIf":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .OnlyIf;
                         onlyIf =
                             named.Value.Value as string
@@ -376,7 +376,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         break;
                     case "SchemaName":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .SchemaName;
                         schemaName =
                             named.Value.Value as string
@@ -384,7 +384,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         break;
                     case "Policy":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .Policy;
                         TryReadIntConstant(
                             named.Value,
@@ -392,14 +392,14 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         break;
                     case "Mode":
                         presence |=
-                            FoxRunNamedArgumentPresence.Mode;
+                            TerunNamedArgumentPresence.Mode;
                         TryReadIntConstant(
                             named.Value,
                             out mode);
                         break;
                     case "Encoding":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .Encoding;
                         TryReadIntConstant(
                             named.Value,
@@ -407,7 +407,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         break;
                     case "ProtobufFieldNumber":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .ProtobufFieldNumber;
                         TryReadIntConstant(
                             named.Value,
@@ -415,7 +415,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         break;
                     case "PublishTransportIds":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .PublishTransportIds;
                         publishTransportIds =
                             ReadStringArrayConstant(
@@ -423,14 +423,14 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         break;
                     case "SubscribeTransportId":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .SubscribeTransportId;
                         subscribeTransportId =
                             named.Value.Value as string;
                         break;
                     case "Reliability":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .Reliability;
                         TryReadIntConstant(
                             named.Value,
@@ -438,7 +438,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         break;
                     case "Durability":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .Durability;
                         TryReadIntConstant(
                             named.Value,
@@ -446,7 +446,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         break;
                     case "History":
                         presence |=
-                            FoxRunNamedArgumentPresence
+                            TerunNamedArgumentPresence
                                 .History;
                         TryReadIntConstant(
                             named.Value,
@@ -454,7 +454,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         break;
                     case "Depth":
                         presence |=
-                            FoxRunNamedArgumentPresence.Depth;
+                            TerunNamedArgumentPresence.Depth;
                         TryReadIntConstant(
                             named.Value,
                             out depth);
@@ -472,7 +472,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             if (protobufFieldNumberOverride.HasValue)
             {
                 presence |=
-                    FoxRunNamedArgumentPresence
+                    TerunNamedArgumentPresence
                         .ProtobufFieldNumber;
                 protobufFieldNumber =
                     protobufFieldNumberOverride.Value;
@@ -527,19 +527,19 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             return false;
         }
 
-        private static FoxRunConditionMemberKind
+        private static TerunConditionMemberKind
             ResolveConditionMemberKind(
                 INamedTypeSymbol containingType,
                 string onlyIf,
-                FoxRunNamedArgumentPresence presence)
+                TerunNamedArgumentPresence presence)
         {
             if ((presence
-                 & FoxRunNamedArgumentPresence.OnlyIf) == 0)
-                return FoxRunConditionMemberKind.None;
+                 & TerunNamedArgumentPresence.OnlyIf) == 0)
+                return TerunConditionMemberKind.None;
             if (containingType == null
                 || string.IsNullOrWhiteSpace(onlyIf)
                 || !IsConditionIdentifier(onlyIf))
-                return FoxRunConditionMemberKind.Missing;
+                return TerunConditionMemberKind.Missing;
 
             for (var current = containingType;
                  current != null;
@@ -561,14 +561,14 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                             declaredOnContainingType))
                     .ToArray();
                 if (accessible.Length == 0)
-                    return FoxRunConditionMemberKind.Missing;
+                    return TerunConditionMemberKind.Missing;
 
                 foreach (var member in accessible)
                 {
                     if (member is IFieldSymbol field
                         && IsBoolType(field.Type))
                     {
-                        return FoxRunConditionMemberKind
+                        return TerunConditionMemberKind
                             .Field;
                     }
 
@@ -578,7 +578,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         && IsBoolType(property.Type)
                         && property.Parameters.Length == 0)
                     {
-                        return FoxRunConditionMemberKind
+                        return TerunConditionMemberKind
                             .Property;
                     }
 
@@ -589,15 +589,15 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                         && method.Parameters.Length == 0
                         && IsBoolType(method.ReturnType))
                     {
-                        return FoxRunConditionMemberKind
+                        return TerunConditionMemberKind
                             .Method;
                     }
                 }
 
-                return FoxRunConditionMemberKind.Invalid;
+                return TerunConditionMemberKind.Invalid;
             }
 
-            return FoxRunConditionMemberKind.Missing;
+            return TerunConditionMemberKind.Missing;
         }
 
         private static bool IsConditionMemberAccessible(

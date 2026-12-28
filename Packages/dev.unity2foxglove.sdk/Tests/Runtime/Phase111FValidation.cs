@@ -75,7 +75,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyValidationWiring()
         {
-            // 111F-I1 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.FoxRunWireHardeningAndRegistryContractsHold.
+            // 111F-I1 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.TerunWireHardeningAndRegistryContractsHold.
         }
 
         private static string Normalize(string text)

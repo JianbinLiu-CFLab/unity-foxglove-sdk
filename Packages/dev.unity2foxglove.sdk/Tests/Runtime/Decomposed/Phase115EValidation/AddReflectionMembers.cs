@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Validates FoxRun analyzer diagnostics and generation-model equivalence.
+// Purpose: Validates Terun analyzer diagnostics and generation-model equivalence.
 
 using System;
 using System.Collections.Generic;
@@ -15,6 +15,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Core;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
@@ -32,47 +33,47 @@ namespace Unity.FoxgloveSDK.Tests
             string memberKind,
             Type memberType,
             int rawMemberOrder,
-            List<FoxRunReflectionGenerationMember> members)
+            List<TerunReflectionGenerationMember> members)
         {
             foreach (var attribute in CustomAttributeData.GetCustomAttributes(member)
-                         .Where(data => data.AttributeType.FullName == typeof(FoxRunAttribute).FullName))
+                         .Where(data => data.AttributeType.FullName == typeof(TerunAttribute).FullName))
             {
                 var topic = (string)attribute.ConstructorArguments[0].Value;
                 var hz = -1f;
                 var schemaName = string.Empty;
-                var policy = (int)FoxRunPolicy.FixedRate;
+                var policy = (int)TerunPolicy.FixedRate;
                 var tolerance = 0f;
-                var presence = FoxRunNamedArgumentPresence.None;
+                var presence = TerunNamedArgumentPresence.None;
                 foreach (var argument in attribute.NamedArguments)
                 {
                     switch (argument.MemberName)
                     {
                         case "Hz":
                             hz = Convert.ToSingle(argument.TypedValue.Value);
-                            presence |= FoxRunNamedArgumentPresence.Hz;
+                            presence |= TerunNamedArgumentPresence.Hz;
                             break;
                         case "SchemaName":
                             schemaName = (string)argument.TypedValue.Value ?? string.Empty;
-                            presence |= FoxRunNamedArgumentPresence.SchemaName;
+                            presence |= TerunNamedArgumentPresence.SchemaName;
                             break;
                         case "Policy":
                             policy = Convert.ToInt32(argument.TypedValue.Value);
-                            presence |= FoxRunNamedArgumentPresence.Policy;
+                            presence |= TerunNamedArgumentPresence.Policy;
                             break;
                         case "Tolerance":
                             tolerance = Convert.ToSingle(argument.TypedValue.Value);
-                            presence |= FoxRunNamedArgumentPresence.Tolerance;
+                            presence |= TerunNamedArgumentPresence.Tolerance;
                             break;
                     }
                 }
                 var isArray = TryGetArrayElementType(memberType, out var elementType);
-                members.Add(new FoxRunReflectionGenerationMember(
+                members.Add(new TerunReflectionGenerationMember(
                     declaringType.Namespace ?? string.Empty,
                     declaringType.Name,
                     member.Name,
                     memberKind,
                     memberType.FullName ?? memberType.Name,
-                    FoxRunEmissionTypeNameFormatter.FromReflectionType(memberType),
+                    TerunEmissionTypeNameFormatter.FromReflectionType(memberType),
                     isValueType: memberType.IsValueType,
                     isArray: isArray,
                     elementTypeName: elementType == null ? string.Empty : elementType.FullName ?? elementType.Name,
@@ -82,8 +83,8 @@ namespace Unity.FoxgloveSDK.Tests
                     policy: policy,
                     tolerance: tolerance,
                     rawMemberOrder: rawMemberOrder,
-                    conditionalSymbols: "FOXRUN_FIXTURE_EXTRA",
-                    typeShape: FoxRunReflectionTypeShapeBuilder.Build(memberType),
+                    conditionalSymbols: "TERUN_FIXTURE_EXTRA",
+                    typeShape: TerunReflectionTypeShapeBuilder.Build(memberType),
                     namedArgumentPresence: presence));
             }
         }
@@ -150,7 +151,7 @@ namespace Unity.FoxgloveSDK.Tests
             return json;
         }
 
-        private static FoxRunGenerationMember Member(
+        private static TerunGenerationMember Member(
             string ns,
             string className,
             string memberName,
@@ -159,7 +160,7 @@ namespace Unity.FoxgloveSDK.Tests
             string hostKind,
             int rawMemberOrder)
         {
-            return new FoxRunGenerationMember(
+            return new TerunGenerationMember(
                 ns: ns,
                 className: className,
                 memberName: memberName,
@@ -171,7 +172,7 @@ namespace Unity.FoxgloveSDK.Tests
                 topic: topic,
                 hz: 10f,
                 schemaName: string.Empty,
-                policy: (int)FoxRunPolicy.FixedRate,
+                policy: (int)TerunPolicy.FixedRate,
                 tolerance: 0f,
                 hostKind: hostKind,
                 rawMemberOrder: rawMemberOrder,

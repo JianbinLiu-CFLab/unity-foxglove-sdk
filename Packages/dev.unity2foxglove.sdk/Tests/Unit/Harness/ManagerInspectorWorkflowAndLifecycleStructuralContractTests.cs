@@ -49,7 +49,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Connection & Security",
                 "Data Transport",
                 "MCAP Record & Replay",
-                "FoxServices",
+                "TerunServices",
                 "Diagnostics",
             };
             Assert.Equal(expectedOrder, drawSectionTitles.Select(item => item.Title).ToArray());

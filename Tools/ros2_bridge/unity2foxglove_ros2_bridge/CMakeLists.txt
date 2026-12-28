@@ -157,8 +157,8 @@ if(BUILD_TESTING)
   endif()
 
   find_package(foxglove_msgs QUIET)
-  find_package(unity2foxglove_foxrun_interfaces_v1 QUIET)
-  if(foxglove_msgs_FOUND AND unity2foxglove_foxrun_interfaces_v1_FOUND)
+  find_package(terun_interfaces_v1 QUIET)
+  if(foxglove_msgs_FOUND AND terun_interfaces_v1_FOUND)
     ament_add_gtest(test_generated_duplex
       test/test_generated_duplex.cpp
     )
@@ -168,15 +168,15 @@ if(BUILD_TESTING)
       rclcpp::rclcpp
       nlohmann_json::nlohmann_json
     )
-    if(TARGET foxglove_msgs::foxglove_msgs AND TARGET unity2foxglove_foxrun_interfaces_v1::unity2foxglove_foxrun_interfaces_v1)
+    if(TARGET foxglove_msgs::foxglove_msgs AND TARGET terun_interfaces_v1::terun_interfaces_v1)
       target_link_libraries(test_generated_duplex
         foxglove_msgs::foxglove_msgs
-        unity2foxglove_foxrun_interfaces_v1::unity2foxglove_foxrun_interfaces_v1
+        terun_interfaces_v1::terun_interfaces_v1
       )
     elseif(COMMAND ament_target_dependencies)
       ament_target_dependencies(test_generated_duplex
         foxglove_msgs
-        unity2foxglove_foxrun_interfaces_v1
+        terun_interfaces_v1
       )
     else()
       message(FATAL_ERROR "No supported ROS interface dependency target API")

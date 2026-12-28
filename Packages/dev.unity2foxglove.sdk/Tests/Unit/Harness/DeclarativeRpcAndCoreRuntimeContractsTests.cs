@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly string P41RpcRepoRoot = P41RpcFindRepoRoot();
 
         [Fact]
-        public void DeclarativeFoxServiceRegistrationFallbackAndDemoContractsHold()
+        public void DeclarativeTerunServiceRegistrationFallbackAndDemoContractsHold()
         {
             var managerServices = P41RpcParse(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Services.cs");
@@ -43,13 +43,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
             Assert.Contains(
                 csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "FoxServiceDeclarativeRpcValidation.cs", StringComparison.Ordinal));
+                e => string.Equals((string)e.Attribute("Include"), "TerunServiceDeclarativeRpcValidation.cs", StringComparison.Ordinal));
 
             var serviceValidator = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunServiceValidator.cs");
-            var scanMethod = P41RpcSingleMethod(serviceValidator, "ScanFoxServiceMethods");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs");
+            var scanMethod = P41RpcSingleMethod(serviceValidator, "ScanTerunServiceMethods");
             Assert.True(P41RpcHasExactMods(scanMethod, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword));
-            Assert.Equal("FoxServiceScanResult", scanMethod.ReturnType.ToString());
+            Assert.Equal("TerunServiceScanResult", scanMethod.ReturnType.ToString());
             Assert.Single(scanMethod.ParameterList.Parameters);
             Assert.Equal("bool", scanMethod.ParameterList.Parameters[0].Type?.ToString());
 
@@ -60,7 +60,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var logErrorCall = serviceValidator.DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "Debug.LogError"
-                    && inv.ArgumentList.Arguments.Any(a => a.ToString().Contains("FOXSERVICE005", StringComparison.Ordinal)));
+                    && inv.ArgumentList.Arguments.Any(a => a.ToString().Contains("TERUNSERVICE005", StringComparison.Ordinal)));
             var logErrorText = logErrorCall.ArgumentList.Arguments[0].ToString();
             Assert.Contains("duplicate service name", logErrorText, StringComparison.Ordinal);
             Assert.Contains("skipping duplicate generated service wrappers", logErrorText, StringComparison.Ordinal);
@@ -70,16 +70,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments.Any(a => a.ToString().Contains("!duplicateNames.Contains(", StringComparison.Ordinal)));
 
             var codeGenerator = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(
                 codeGenerator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "FoxServiceSourceEmitter.GeneratedSourceName");
+                inv => inv.Expression.ToString() == "TerunServiceSourceEmitter.GeneratedSourceName");
             var emitService = P41RpcSingleMethod(codeGenerator, "EmitServiceSourceFile");
             Assert.True(P41RpcHasExactMods(emitService, SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword));
             Assert.Equal("string", emitService.ReturnType.ToString());
             var sentinelAppend = emitService.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "sb.AppendLine"
-                    && inv.ArgumentList.Arguments.Any(a => a.ToString().Contains("FoxRunGeneratedSourceReconciler.GeneratedSourceSentinel", StringComparison.Ordinal)));
+                    && inv.ArgumentList.Arguments.Any(a => a.ToString().Contains("TerunGeneratedSourceReconciler.GeneratedSourceSentinel", StringComparison.Ordinal)));
             var playerGuardAppend = emitService.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Single(inv => inv.Expression.ToString() == "sb.AppendLine"
                     && inv.ArgumentList.Arguments.Count == 1
@@ -89,7 +89,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(sentinelAppend.SpanStart < playerGuardAppend.SpanStart);
 
             var reconciler = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGeneratedSourceReconciler.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGeneratedSourceReconciler.cs");
             var patternField = reconciler.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "GeneratedServiceSourcePattern"));
             Assert.True(P41RpcHasExactMods(patternField, SyntaxKind.PublicKeyword, SyntaxKind.ConstKeyword));
@@ -97,7 +97,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var patternInit = patternField.Declaration.Variables
                 .Single(v => v.Identifier.ValueText == "GeneratedServiceSourcePattern").Initializer?.Value as LiteralExpressionSyntax;
             Assert.NotNull(patternInit);
-            Assert.Equal("*_FoxService.g.cs", patternInit.Token.ValueText);
+            Assert.Equal("*_TerunService.g.cs", patternInit.Token.ValueText);
             Assert.Contains(
                 reconciler.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "Directory.GetFiles"
@@ -123,7 +123,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Equal("request", resetPose.ParameterList.Parameters[0].Identifier.ValueText);
                 Assert.Contains(
                     resetPose.AttributeLists.SelectMany(al => al.Attributes),
-                    attr => attr.Name.ToString() == "FoxService");
+                    attr => attr.Name.ToString() == "TerunService");
             }
         }
 
@@ -178,12 +178,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[1].ToString() == "Timeout.Infinite"
                     && inv.ArgumentList.Arguments[2].ToString() == "Timeout.Infinite");
 
-            var declaredTopics = P41RpcDeclaredFoxRunTopics(
+            var declaredTopics = P41RpcDeclaredTerunTopics(
                 "Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.cs",
                 "Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.MessagePack.cs");
             Assert.NotEmpty(declaredTopics);
             var generatedRoot = P41RpcParse(
-                "Unity2Foxglove/Assets/Scripts/Generated/TestLog_FoxRun.g.cs");
+                "Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs");
             var generatedClass = generatedRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "TestLog");
             Assert.Contains(
@@ -194,7 +194,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(declaredTopics.Count.ToString(), topicCountProp.ExpressionBody?.Expression.ToString());
             var contractTopics = generatedClass.DescendantNodes()
                 .OfType<ObjectCreationExpressionSyntax>()
-                .Where(oc => oc.Type.ToString() == "FoxTopicContract"
+                .Where(oc => oc.Type.ToString() == "TerunTopicContract"
                     && oc.ArgumentList != null
                     && oc.ArgumentList.Arguments.Count > 0
                     && oc.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
@@ -211,7 +211,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && oc.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
                     && lit.Token.ValueText == "/debug/position2");
             Assert.Equal("1f", position2Info.ArgumentList.Arguments[1].Expression.ToString());
-            Assert.Equal("FoxRunPolicy.Change", position2Info.ArgumentList.Arguments[2].Expression.ToString());
+            Assert.Equal("TerunPolicy.Change", position2Info.ArgumentList.Arguments[2].Expression.ToString());
             Assert.Equal("0.01f", position2Info.ArgumentList.Arguments[3].Expression.ToString());
 
             var sessionRoot = P41RpcParse(
@@ -231,7 +231,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var logHubLifecycle = P41RpcParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/FoxgloveLogHub/LifecycleAndRegistration.cs");
             var resetStatic = P41RpcSingleMethod(logHubLifecycle, "ResetStaticState");
             Assert.Contains(
                 resetStatic.AttributeLists.SelectMany(al => al.Attributes),
@@ -254,7 +254,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(unsub.SpanStart < sub.SpanStart);
         }
 
-        private static HashSet<string> P41RpcDeclaredFoxRunTopics(params string[] relativePaths)
+        private static HashSet<string> P41RpcDeclaredTerunTopics(params string[] relativePaths)
         {
             var trees = relativePaths
                 .Select(path => CSharpSyntaxTree.ParseText(
@@ -278,22 +278,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 foreach (var attr in root.DescendantNodes().OfType<AttributeSyntax>())
                 {
                     var name = attr.Name.ToString();
-                    if (name != "FoxRun"
-                        && name != "FoxRunAttribute"
-                        && !name.EndsWith(".FoxRun", StringComparison.Ordinal)
-                        && !name.EndsWith(".FoxRunAttribute", StringComparison.Ordinal))
+                    if (name != "Terun"
+                        && name != "TerunAttribute"
+                        && !name.EndsWith(".Terun", StringComparison.Ordinal)
+                        && !name.EndsWith(".TerunAttribute", StringComparison.Ordinal))
                     {
                         continue;
                     }
 
                     Assert.True(
                         attr.ArgumentList != null && attr.ArgumentList.Arguments.Count > 0,
-                        $"Missing [FoxRun] topic argument in {tree.FilePath}.");
+                        $"Missing [Terun] topic argument in {tree.FilePath}.");
                     var first = attr.ArgumentList.Arguments[0].Expression;
                     var constant = model.GetConstantValue(first);
                     Assert.True(
                         constant.HasValue && constant.Value is string resolved && !string.IsNullOrEmpty(resolved),
-                        $"Could not resolve constant [FoxRun] topic expression '{first}' in {tree.FilePath}.");
+                        $"Could not resolve constant [Terun] topic expression '{first}' in {tree.FilePath}.");
                     topics.Add((string)constant.Value);
                 }
             }

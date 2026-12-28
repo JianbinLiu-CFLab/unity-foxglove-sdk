@@ -200,6 +200,7 @@ def build_linux_worker_environment(
         worker_environment[variable] = _prepend_search_paths((install,), worker_environment.get(variable, ""))
     worker_environment["PYTHONPATH"] = _prepend_search_paths(python_paths, worker_environment.get("PYTHONPATH", ""))
     worker_environment["PATH"] = _prepend_search_paths((install / "bin",), worker_environment.get("PATH", ""))
+    worker_environment["LD_LIBRARY_PATH"] = _prepend_search_paths((install / "lib",), worker_environment.get("LD_LIBRARY_PATH", ""))
     return worker_environment
 
 

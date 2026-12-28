@@ -41,7 +41,7 @@ ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
 DEMO_ASSETS = ROOT / "Unity2Foxglove" / "Assets"
 DEMO_CONFIGS = ROOT / "Unity2Foxglove" / "Configs"
 FULL_DEMO_VISUALIZATION_SCRIPTS = DEMO_ASSETS / "Scripts" / "FullDemoVisualization"
-FOXRUN_SCRIPTS = DEMO_ASSETS / "Scripts" / "FoxRun"
+TERUN_SCRIPTS = DEMO_ASSETS / "Scripts" / "Terun"
 
 # Destination root for the package sample that is shipped to Unity users.
 PACKAGE_SAMPLE = ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Samples~" / "FullDemoVisualization"
@@ -96,12 +96,12 @@ FILE_MAPS = (
         PACKAGE_SAMPLE / "Scripts" / "TestLog.MessagePack.cs.meta",
     ),
     FileMap(
-        FOXRUN_SCRIPTS / "FoxRunTriggerTelemetrySmoke.cs",
-        PACKAGE_SAMPLE / "Scripts" / "FoxRunTriggerTelemetrySmoke.cs",
+        TERUN_SCRIPTS / "TerunTriggerTelemetrySmoke.cs",
+        PACKAGE_SAMPLE / "Scripts" / "TerunTriggerTelemetrySmoke.cs",
     ),
     FileMap(
-        FOXRUN_SCRIPTS / "FoxRunTriggerTelemetrySmoke.cs.meta",
-        PACKAGE_SAMPLE / "Scripts" / "FoxRunTriggerTelemetrySmoke.cs.meta",
+        TERUN_SCRIPTS / "TerunTriggerTelemetrySmoke.cs.meta",
+        PACKAGE_SAMPLE / "Scripts" / "TerunTriggerTelemetrySmoke.cs.meta",
     ),
     FileMap(DEMO_ASSETS / "Settings" / "DefaultVolumeProfile.asset", PACKAGE_SAMPLE / "Settings" / "DefaultVolumeProfile.asset"),
     FileMap(DEMO_ASSETS / "Settings" / "DefaultVolumeProfile.asset.meta", PACKAGE_SAMPLE / "Settings" / "DefaultVolumeProfile.asset.meta"),

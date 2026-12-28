@@ -32,18 +32,18 @@ namespace Unity.FoxgloveSDK.Components
             T payload,
             ulong logTimeNs) { }
 
-        public void PublishFoxRunJsonBytes(
+        public void PublishTerunJsonBytes(
             string topic,
             string schemaName,
             byte[] payload,
             ulong logTimeNs) { }
 
-        public void PublishFoxRunMessagePackBytes(
+        public void PublishTerunMessagePackBytes(
             string topic,
             byte[] payload,
             ulong logTimeNs) { }
 
-        public bool TryPrepareFoxRunMessagePackRecording(
+        public bool TryPrepareTerunMessagePackRecording(
             string topic,
             out uint channelId,
             out string reason)
@@ -53,7 +53,7 @@ namespace Unity.FoxgloveSDK.Components
             return false;
         }
 
-        public bool TryPublishFoxRunMessagePackRecording(
+        public bool TryPublishTerunMessagePackRecording(
             string topic,
             byte[] payload,
             ulong logTimeNs,

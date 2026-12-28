@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifyPerformanceRunnerOptimizations();
-            VerifyFoxRunAggregationReferencesAreCached();
+            VerifyTerunAggregationReferencesAreCached();
             VerifyMcapConformanceSingleRecordSerialization();
             VerifyPhaseValidationCaseAvoidsLinqMatches();
             VerifyRegistryAndProjectWiring();
@@ -39,22 +39,22 @@ namespace Unity.FoxgloveSDK.Tests
 
             Check(!InvokesForcedCollection(timedScenario),
                 "164-57A-1: performance scenarios avoid forced GC before warmup");
-            // 164-57A-2..4 and comment check migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 164-57A-2..4 and comment check migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
-        private static void VerifyFoxRunAggregationReferencesAreCached()
+        private static void VerifyTerunAggregationReferencesAreCached()
         {
-            // 164-57B-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 164-57B-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyMcapConformanceSingleRecordSerialization()
         {
-            // 164-57C-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 164-57C-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyPhaseValidationCaseAvoidsLinqMatches()
         {
-            // 164-57D-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 164-57D-1 migrated to HarnessCdrTimelineAndDataLoaderStructuralContractTests and ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyRegistryAndProjectWiring()

@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyUpdateUsesSingleMonoBehaviourCast()
         {
-            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs");
+            var source = Read("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs");
             var update = PhaseValidationSourceHelpers.SourceMethod(source, "private void Update");
 
             Check(Count(update, "is MonoBehaviour") <= 1,

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Validates Phase 134-5 replay adapter and FoxRun hub hardening.
+// Purpose: Validates Phase 134-5 replay adapter and Terun hub hardening.
 
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using Unity.FoxgloveSDK.Components;
 namespace Unity.FoxgloveSDK.Tests
 {
     /// <summary>
-    /// Validates Phase 134-5 replay adapter and FoxRun hub hardening, including
+    /// Validates Phase 134-5 replay adapter and Terun hub hardening, including
     /// null-safe mapping repair, source-failure isolation, schema registry
     /// guards, and contract policy normalization.
     /// </summary>
@@ -26,50 +26,50 @@ namespace Unity.FoxgloveSDK.Tests
         private const string ReplayAdapterPath =
             "Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs";
         /// <summary>
-        /// FoxRun hub source path inspected for source isolation and fallback
+        /// Terun hub source path inspected for source isolation and fallback
         /// scan safeguards.
         /// </summary>
-        private const string FoxRunHubPath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveLogHub.cs";
+        private const string TerunHubPath =
+            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveLogHub.cs";
         /// <summary>
         /// Debug overlay path used to verify replay suppression and recoverable
         /// exception handling.
         /// </summary>
         private const string DebugOverlayPath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxgloveDebugOverlay.cs";
+            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/FoxgloveDebugOverlay.cs";
         /// <summary>
         /// Schema registry path inspected for static synchronization and test
         /// hook visibility.
         /// </summary>
         private const string SchemaInfoRegistryPath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs";
+            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs";
         /// <summary>
         /// Schema metadata path inspected for recoverable JSON parse failure
         /// coverage.
         /// </summary>
         private const string SchemaMcapMetadataPath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaMcapMetadata.cs";
+            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaMcapMetadata.cs";
         /// <summary>
         /// Contract policy path inspected for non-negative metadata
         /// normalization.
         /// </summary>
         private const string SchemaContractInfoPath =
-            "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaContractInfo.cs";
+            "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaContractInfo.cs";
 
         private static int _passed;
 
         /// <summary>
-        /// Runs the Phase134-5 hardening suite and fails on replay, FoxRun, or
+        /// Runs the Phase134-5 hardening suite and fails on replay, Terun, or
         /// schema-governance regressions.
         /// </summary>
         public static void Validate()
         {
             Console.WriteLine();
-            Console.WriteLine("=== Phase 134-5: Replay object adapter and FoxRun hub hardening ===");
+            Console.WriteLine("=== Phase 134-5: Replay object adapter and Terun hub hardening ===");
             _passed = 0;
 
             VerifyReplayAdapterRuntimeGuards();
-            VerifyFoxRunHubIsolatesSourceFailures();
+            VerifyTerunHubIsolatesSourceFailures();
             VerifySchemaRegistryAndMetadataGuards();
             VerifyContractPolicyNormalization();
 
@@ -81,7 +81,7 @@ namespace Unity.FoxgloveSDK.Tests
             // 134-5A-7 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
 
-        private static void VerifyFoxRunHubIsolatesSourceFailures()
+        private static void VerifyTerunHubIsolatesSourceFailures()
         {
             // 134-5B-6 migrated to SmokeScriptsRuntimeCoreAndSensorBoundaryContractsTests.
         }
@@ -95,22 +95,22 @@ namespace Unity.FoxgloveSDK.Tests
             var first = CreateManifest("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
             var same = CreateManifest(first.GlobalManifestHash);
             var conflict = CreateManifest("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
-            FoxRunSchemaInfoRegistry.ClearForTests();
+            TerunSchemaInfoRegistry.ClearForTests();
             Parallel.Invoke(
-                () => FoxRunSchemaInfoRegistry.RegisterGenerated(first),
-                () => FoxRunSchemaInfoRegistry.RegisterGenerated(same),
-                () => FoxRunSchemaInfoRegistry.RegisterGenerated(conflict),
-                () => { var _ = FoxRunSchemaInfoRegistry.Current; });
-            Check(FoxRunSchemaInfoRegistry.HasGeneratedSchemaInfo
-                  && FoxRunSchemaInfoRegistry.Current != null
-                  && FoxRunSchemaInfoRegistry.HasConflict,
+                () => TerunSchemaInfoRegistry.RegisterGenerated(first),
+                () => TerunSchemaInfoRegistry.RegisterGenerated(same),
+                () => TerunSchemaInfoRegistry.RegisterGenerated(conflict),
+                () => { var _ = TerunSchemaInfoRegistry.Current; });
+            Check(TerunSchemaInfoRegistry.HasGeneratedSchemaInfo
+                  && TerunSchemaInfoRegistry.Current != null
+                  && TerunSchemaInfoRegistry.HasConflict,
                 "134-5C-4: schema registry remains readable under concurrent registration");
-            FoxRunSchemaInfoRegistry.ClearForTests();
+            TerunSchemaInfoRegistry.ClearForTests();
         }
 
         private static void VerifyContractPolicyNormalization()
         {
-            var contract = new FoxRunSchemaContractInfo(
+            var contract = new TerunSchemaContractInfo(
                 "Type",
                 "/topic",
                 "schema",
@@ -121,11 +121,11 @@ namespace Unity.FoxgloveSDK.Tests
                 "FixedRate",
                 1f,
                 -0.5f,
-                Array.Empty<FoxRunSchemaFieldInfo>());
+                Array.Empty<TerunSchemaFieldInfo>());
             Check(contract.Tolerance == 0f,
-                "134-5D-2: FoxRun contract policy constructor clamps negative tolerance");
+                "134-5D-2: Terun contract policy constructor clamps negative tolerance");
 
-            var invalidRateContract = new FoxRunSchemaContractInfo(
+            var invalidRateContract = new TerunSchemaContractInfo(
                 "Type",
                 "/topic",
                 "schema",
@@ -136,27 +136,27 @@ namespace Unity.FoxgloveSDK.Tests
                 "FixedRate",
                 float.NaN,
                 0f,
-                Array.Empty<FoxRunSchemaFieldInfo>());
+                Array.Empty<TerunSchemaFieldInfo>());
             Check(invalidRateContract.Hz == 0f,
-                "134-5D-3: FoxRun contract policy constructor clamps NaN rate");
+                "134-5D-3: Terun contract policy constructor clamps NaN rate");
         }
 
-        private static FoxRunSchemaManifestInfo CreateManifest(string hash)
+        private static TerunSchemaManifestInfo CreateManifest(string hash)
         {
-            return new FoxRunSchemaManifestInfo(
+            return new TerunSchemaManifestInfo(
                 1,
                 "dev.unity2foxglove.sdk",
-                "Unity2Foxglove.FoxRun",
+                "Unity2Foxglove.Terun",
                 1,
                 hash,
                 hash,
-                new List<FoxRunSchemaTypeInfo>
+                new List<TerunSchemaTypeInfo>
                 {
-                    new FoxRunSchemaTypeInfo(
+                    new TerunSchemaTypeInfo(
                         "Fixture",
                         new[]
                         {
-                            new FoxRunSchemaContractInfo(
+                            new TerunSchemaContractInfo(
                                 "Fixture",
                                 "/fixture",
                                 "Fixture",
@@ -167,7 +167,7 @@ namespace Unity.FoxgloveSDK.Tests
                                 "FixedRate",
                                 1f,
                                 0f,
-                                Array.Empty<FoxRunSchemaFieldInfo>())
+                                Array.Empty<TerunSchemaFieldInfo>())
                         })
                 });
         }
@@ -180,7 +180,7 @@ namespace Unity.FoxgloveSDK.Tests
             {
                 var normalized = file.Replace('\\', '/');
                 if (normalized.Contains("/Tests/", StringComparison.Ordinal)
-                    || normalized.EndsWith("/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs", StringComparison.Ordinal))
+                    || normalized.EndsWith("/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs", StringComparison.Ordinal))
                 {
                     continue;
                 }

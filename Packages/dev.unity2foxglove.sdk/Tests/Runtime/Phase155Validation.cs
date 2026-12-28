@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 155 validation for additive FoxRun multi-sink fanout.
+// Purpose: Phase 155 validation for additive Terun multi-sink fanout.
 
 using System;
 using System.IO;
@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedSinkSideChannel()
         {
-            // 155-8 and 155-9 migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests.
+            // 155-8 and 155-9 migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests.
         }
 
         private static void VerifyValidationRegistryEntry()

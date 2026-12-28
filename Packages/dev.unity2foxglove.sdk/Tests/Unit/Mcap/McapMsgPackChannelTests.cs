@@ -123,12 +123,12 @@ namespace Unity.FoxgloveSDK.UnitTests
                 new NoopTransport(),
                 new SystemClock(),
                 new DefaultSchemaRegistry());
-            var cache = new FoxRunRawRecordingChannelCache();
+            var cache = new TerunRawRecordingChannelCache();
             uint nextChannelId = 1_000;
             var messagePackPayload = new byte[] { 0x81, 0xa1, 0x76, 0x01 };
             var schemaPayload = new byte[] { 0x7b, 0x7d };
             const string schema = "{\"type\":\"object\"}";
-            var messagePackDescriptor = new FoxRunRawRecordingChannelDescriptor(
+            var messagePackDescriptor = new TerunRawRecordingChannelDescriptor(
                 "/phase185/manager",
                 "msgpack",
                 "",
@@ -146,7 +146,7 @@ namespace Unity.FoxgloveSDK.UnitTests
                 runtime.RegisterRecordingOnlyChannel(
                     messagePackDescriptor.ToChannel(messagePackChannel));
                 var reusedMessagePackChannel = cache.GetOrAdd(
-                    new FoxRunRawRecordingChannelDescriptor(
+                    new TerunRawRecordingChannelDescriptor(
                         "/phase185/manager",
                         "msgpack",
                         "",
@@ -156,7 +156,7 @@ namespace Unity.FoxgloveSDK.UnitTests
                 Assert.Equal(messagePackChannel, reusedMessagePackChannel);
 
                 var conflictingDescriptor =
-                    new FoxRunRawRecordingChannelDescriptor(
+                    new TerunRawRecordingChannelDescriptor(
                     "/phase185/manager",
                     "json",
                     "",

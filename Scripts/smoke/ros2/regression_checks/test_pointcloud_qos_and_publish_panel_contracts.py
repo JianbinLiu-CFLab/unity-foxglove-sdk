@@ -12,7 +12,7 @@ import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[4]
 PROBE_PKG_DIR = REPO_ROOT / "Scripts/smoke/websocket/pointcloud_qos_probe"
-PANEL_PROBE_PATH = REPO_ROOT / "Scripts/smoke/websocket/phase176_foxrun_publish_panel_probe.py"
+PANEL_PROBE_PATH = REPO_ROOT / "Scripts/smoke/websocket/phase176_terun_publish_panel_probe.py"
 
 
 def _parse_ast(path: pathlib.Path) -> ast.Module:
@@ -122,7 +122,7 @@ class PointCloudQosAndPublishPanelContractTests(unittest.TestCase):
         )
 
     def test_phase176d_publish_panel_probe_delegates_to_phase175(self) -> None:
-        """Verify phase176_foxrun_publish_panel_probe delegates directly to phase175_main."""
+        """Verify phase176_terun_publish_panel_probe delegates directly to phase175_main."""
         tree = _parse_ast(PANEL_PROBE_PATH)
         imported = any(
             isinstance(node, ast.ImportFrom)

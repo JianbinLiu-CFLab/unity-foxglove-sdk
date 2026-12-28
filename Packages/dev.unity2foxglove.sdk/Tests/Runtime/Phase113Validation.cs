@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 113 FoxRun runtime schema info and drift gate validation.
+// Purpose: Phase 113 Terun runtime schema info and drift gate validation.
 
 using System;
 using System.Collections.Generic;
@@ -19,14 +19,14 @@ namespace Unity.FoxgloveSDK.Tests
     /// </summary>
     public static partial class Phase113Validation
     {
-        private const string ExpectedGlobalFixtureHash = "1f649388de6fd74a3fd3edf52d16e1afd9ca4566231e9f3c1fea755d1e6441ec";
-        private const string ExpectedFoxRunFixtureHash = "b35e6b56c8dd0da65b5d32b0835f130ae577bba655eefca8eef4fb66ddfec116";
-        private const string SchemaWriterPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxRunSchemaInfoWriter.cs";
-        private const string CodeGeneratorPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunCodeGenerator.cs";
-        private const string BuildPreprocessPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunBuildPreprocess.cs";
-        private const string PlayModeHookPath = "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunManifestPlayModeHook.cs";
-        private static readonly Lazy<FoxRunCanonicalManifest> FixtureManifestCache =
-            new Lazy<FoxRunCanonicalManifest>(CreateFixtureManifest);
+        private const string ExpectedGlobalFixtureHash = "d4b1d5be368cc422c55cae737d4960f478c0a1e7d76d970ac0ba21d8b7cd19e0";
+        private const string ExpectedTerunFixtureHash = "b35e6b56c8dd0da65b5d32b0835f130ae577bba655eefca8eef4fb66ddfec116";
+        private const string SchemaWriterPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs";
+        private const string CodeGeneratorPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs";
+        private const string BuildPreprocessPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunBuildPreprocess.cs";
+        private const string PlayModeHookPath = "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunManifestPlayModeHook.cs";
+        private static readonly Lazy<TerunCanonicalManifest> FixtureManifestCache =
+            new Lazy<TerunCanonicalManifest>(CreateFixtureManifest);
         private static int _passed;
         private static string _repoRoot;
 
@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.Tests
         public static void Validate()
         {
             Console.WriteLine();
-            Console.WriteLine("=== Phase 113: FoxRun SchemaInfo Runtime Registry And Drift Gate ===");
+            Console.WriteLine("=== Phase 113: Terun SchemaInfo Runtime Registry And Drift Gate ===");
             _passed = 0;
 
             VerifyGeneratedSourceFixture();
@@ -50,20 +50,20 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyGeneratedSourceFixture()
         {
             var manifest = FixtureManifest();
-            var source = FoxRunSchemaInfoWriter.GenerateSource(manifest);
-            var verification = FoxRunSchemaInfoWriter.VerifyGeneratedInfo(manifest, source);
+            var source = TerunSchemaInfoWriter.GenerateSource(manifest);
+            var verification = TerunSchemaInfoWriter.VerifyGeneratedInfo(manifest, source);
 
             Check(verification.IsValid
                   && verification.ActualGlobalManifestHash == ExpectedGlobalFixtureHash
-                  && verification.ActualFoxRunManifestHash == ExpectedFoxRunFixtureHash,
+                  && verification.ActualTerunManifestHash == ExpectedTerunFixtureHash,
                 "113-A1: generated schema info constants match fixture manifest hashes"
-                + $" (expected global {ExpectedGlobalFixtureHash}, expected foxrun {ExpectedFoxRunFixtureHash}, "
-                + $"actual global {verification.ActualGlobalManifestHash}, actual foxrun {verification.ActualFoxRunManifestHash})");
+                + $" (expected global {ExpectedGlobalFixtureHash}, expected terun {ExpectedTerunFixtureHash}, "
+                + $"actual global {verification.ActualGlobalManifestHash}, actual terun {verification.ActualTerunManifestHash})");
 
             Check(source.Contains("public const int TypeCount = 1;", StringComparison.Ordinal)
                   && source.Contains("public const int ContractCount = 1;", StringComparison.Ordinal)
                   && source.Contains("public const int FieldCount = 1;", StringComparison.Ordinal)
-                  && source.Contains("FoxRunSchemaInfoRegistry.RegisterGenerated", StringComparison.Ordinal),
+                  && source.Contains("TerunSchemaInfoRegistry.RegisterGenerated", StringComparison.Ordinal),
                 "113-A2: generated schema info includes counts and registration call");
 
             Check(HasBalancedGeneratedSourceDelimiters(source)
@@ -88,47 +88,47 @@ namespace Unity.FoxgloveSDK.Tests
             var manifest = FixtureManifest();
             var first = ToRuntimeInfo(manifest);
             var sameHash = ToRuntimeInfo(manifest);
-            var conflicting = new FoxRunSchemaManifestInfo(
+            var conflicting = new TerunSchemaManifestInfo(
                 first.ManifestVersion,
                 first.PackageName,
                 first.GeneratorName,
                 first.GeneratorMajorVersion,
                 "0000000000000000000000000000000000000000000000000000000000000000",
-                first.FoxRunManifestHash,
+                first.TerunManifestHash,
                 first.Types);
 
-            FoxRunSchemaInfoRegistry.ClearForTests();
+            TerunSchemaInfoRegistry.ClearForTests();
             try
             {
-                Check(!FoxRunSchemaInfoRegistry.HasGeneratedSchemaInfo
-                      && !FoxRunSchemaInfoRegistry.HasConflict
-                      && FoxRunSchemaInfoRegistry.Current == null,
+                Check(!TerunSchemaInfoRegistry.HasGeneratedSchemaInfo
+                      && !TerunSchemaInfoRegistry.HasConflict
+                      && TerunSchemaInfoRegistry.Current == null,
                     "113-B1: registry starts empty after test clear");
 
-                FoxRunSchemaInfoRegistry.RegisterGenerated(first);
-                Check(FoxRunSchemaInfoRegistry.HasGeneratedSchemaInfo
-                      && FoxRunSchemaInfoRegistry.Current == first
-                      && FoxRunSchemaInfoRegistry.Current.GlobalManifestHash == ExpectedGlobalFixtureHash
-                      && FoxRunSchemaInfoRegistry.Current.TypeCount == 1
-                      && FoxRunSchemaInfoRegistry.Current.ContractCount == 1
-                      && FoxRunSchemaInfoRegistry.Current.FieldCount == 1,
+                TerunSchemaInfoRegistry.RegisterGenerated(first);
+                Check(TerunSchemaInfoRegistry.HasGeneratedSchemaInfo
+                      && TerunSchemaInfoRegistry.Current == first
+                      && TerunSchemaInfoRegistry.Current.GlobalManifestHash == ExpectedGlobalFixtureHash
+                      && TerunSchemaInfoRegistry.Current.TypeCount == 1
+                      && TerunSchemaInfoRegistry.Current.ContractCount == 1
+                      && TerunSchemaInfoRegistry.Current.FieldCount == 1,
                     "113-B2: registry exposes manifest hash and schema metadata without reflection");
 
-                FoxRunSchemaInfoRegistry.RegisterGenerated(sameHash);
-                Check(!FoxRunSchemaInfoRegistry.HasConflict
-                      && FoxRunSchemaInfoRegistry.Current == first,
+                TerunSchemaInfoRegistry.RegisterGenerated(sameHash);
+                Check(!TerunSchemaInfoRegistry.HasConflict
+                      && TerunSchemaInfoRegistry.Current == first,
                     "113-B3: same-hash duplicate registration preserves the first manifest");
 
-                FoxRunSchemaInfoRegistry.RegisterGenerated(conflicting);
-                Check(FoxRunSchemaInfoRegistry.HasConflict
-                      && FoxRunSchemaInfoRegistry.Current == first
-                      && FoxRunSchemaInfoRegistry.ConflictingHash == conflicting.GlobalManifestHash
-                      && FoxRunSchemaInfoRegistry.ConflictMessage.Contains("different manifest hash", StringComparison.Ordinal),
+                TerunSchemaInfoRegistry.RegisterGenerated(conflicting);
+                Check(TerunSchemaInfoRegistry.HasConflict
+                      && TerunSchemaInfoRegistry.Current == first
+                      && TerunSchemaInfoRegistry.ConflictingHash == conflicting.GlobalManifestHash
+                      && TerunSchemaInfoRegistry.ConflictMessage.Contains("different manifest hash", StringComparison.Ordinal),
                     "113-B4: different-hash registration records conflict without replacing current manifest");
             }
             finally
             {
-                FoxRunSchemaInfoRegistry.ClearForTests();
+                TerunSchemaInfoRegistry.ClearForTests();
             }
         }
 
@@ -138,9 +138,9 @@ namespace Unity.FoxgloveSDK.Tests
             try
             {
                 var manifest = FixtureManifest();
-                var verification = FoxRunSchemaInfoWriter.WriteGeneratedInfoFiles(tempRoot, manifest);
-                var sourcePath = Path.Combine(tempRoot, FoxRunSchemaInfoWriter.SchemaInfoFileName);
-                var metaPath = Path.Combine(tempRoot, FoxRunSchemaInfoWriter.SchemaInfoMetaFileName);
+                var verification = TerunSchemaInfoWriter.WriteGeneratedInfoFiles(tempRoot, manifest);
+                var sourcePath = Path.Combine(tempRoot, TerunSchemaInfoWriter.SchemaInfoFileName);
+                var metaPath = Path.Combine(tempRoot, TerunSchemaInfoWriter.SchemaInfoMetaFileName);
                 var sourceBytes = File.ReadAllBytes(sourcePath);
 
                 Check(verification.IsValid
@@ -156,7 +156,7 @@ namespace Unity.FoxgloveSDK.Tests
 
                 const string customMeta = "fileFormatVersion: 2\nguid: 11111111111111111111111111111111\n";
                 File.WriteAllText(metaPath, customMeta);
-                FoxRunSchemaInfoWriter.WriteGeneratedInfoFiles(tempRoot, manifest);
+                TerunSchemaInfoWriter.WriteGeneratedInfoFiles(tempRoot, manifest);
                 Check(File.ReadAllText(metaPath) == customMeta,
                     "113-C3: writer preserves an existing schema info meta file");
             }
@@ -175,11 +175,11 @@ namespace Unity.FoxgloveSDK.Tests
                 CodeGeneratorPath,
                 BuildPreprocessPath,
                 PlayModeHookPath,
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaManifestInfo.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaTypeInfo.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaContractInfo.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaFieldInfo.cs",
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/FoxRun/FoxRunSchemaInfoRegistry.cs"
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaManifestInfo.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaTypeInfo.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaContractInfo.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaFieldInfo.cs",
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs"
             })
             {
                 Check(RepoFileExists(path), "113-D1: schema info source file exists: " + path);
@@ -188,13 +188,13 @@ namespace Unity.FoxgloveSDK.Tests
             // 113-D2..D8 migrated to Ros2SmokeBridgeAndSchemaRegistryStructuralContractTests and RuntimeCiWorkflowAndCoreTimelineContractsTests.
         }
 
-        private static FoxRunCanonicalManifest FixtureManifest() => FixtureManifestCache.Value;
+        private static TerunCanonicalManifest FixtureManifest() => FixtureManifestCache.Value;
 
-        private static FoxRunCanonicalManifest CreateFixtureManifest()
+        private static TerunCanonicalManifest CreateFixtureManifest()
         {
-            return FoxRunManifestBuilder.Build(new[]
+            return TerunManifestBuilder.Build(new[]
             {
-                new FoxRunManifestMember(
+                new TerunManifestMember(
                     "Demo",
                     "RobotState",
                     "_batteryLevel",
@@ -211,20 +211,20 @@ namespace Unity.FoxgloveSDK.Tests
             });
         }
 
-        private static FoxRunSchemaManifestInfo ToRuntimeInfo(FoxRunCanonicalManifest manifest)
+        private static TerunSchemaManifestInfo ToRuntimeInfo(TerunCanonicalManifest manifest)
         {
-            return new FoxRunSchemaManifestInfo(
+            return new TerunSchemaManifestInfo(
                 manifest.ManifestVersion,
                 manifest.Package,
                 manifest.Generator.Name,
                 manifest.Generator.MajorVersion,
                 manifest.GlobalManifestHash,
-                manifest.Sections.FoxRun.ManifestHash,
-                manifest.Sections.FoxRun.Types.Select(type =>
-                    new FoxRunSchemaTypeInfo(
+                manifest.Sections.Terun.ManifestHash,
+                manifest.Sections.Terun.Types.Select(type =>
+                    new TerunSchemaTypeInfo(
                         type.DeclaringType,
                         type.Contracts.Select(contract =>
-                            new FoxRunSchemaContractInfo(
+                            new TerunSchemaContractInfo(
                                 contract.DeclaringType,
                                 contract.Topic,
                                 contract.SchemaName,
@@ -236,7 +236,7 @@ namespace Unity.FoxgloveSDK.Tests
                                 contract.Policy.Hz,
                                 contract.Policy.Tolerance,
                                 contract.Fields.Select(field =>
-                                    new FoxRunSchemaFieldInfo(
+                                    new TerunSchemaFieldInfo(
                                         field.JsonName,
                                         field.MemberName,
                                         field.MemberKind,

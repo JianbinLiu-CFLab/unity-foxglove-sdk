@@ -34,7 +34,7 @@ namespace Unity2Foxglove.Ros2Bridge
             ulong logTimeNs,
             ulong sequence,
             byte[] payload,
-            FoxRunResolvedQos? qos)
+            TerunResolvedQos? qos)
             : this(topic, schemaName, encoding, logTimeNs, sequence, payload, qos, clonePayload: true)
         {
         }
@@ -46,7 +46,7 @@ namespace Unity2Foxglove.Ros2Bridge
             ulong logTimeNs,
             ulong sequence,
             ReadOnlyMemory<byte> payload,
-            FoxRunResolvedQos? qos = null,
+            TerunResolvedQos? qos = null,
             Ros2BridgeClockClaim clockClaim = null)
         {
             if (!MemoryMarshal.TryGetArray(payload, out var owned))
@@ -65,7 +65,7 @@ namespace Unity2Foxglove.Ros2Bridge
             ulong logTimeNs,
             ulong sequence,
             byte[] payload,
-            FoxRunResolvedQos? qos = null)
+            TerunResolvedQos? qos = null)
             => new Ros2BridgeFrame(topic, schemaName, encoding, logTimeNs, sequence, payload, qos, clonePayload: true, validateSchema: false, 0, payload?.Length ?? 0);
 
         private Ros2BridgeFrame(
@@ -75,7 +75,7 @@ namespace Unity2Foxglove.Ros2Bridge
             ulong logTimeNs,
             ulong sequence,
             byte[] payload,
-            FoxRunResolvedQos? qos,
+            TerunResolvedQos? qos,
             bool clonePayload)
             : this(topic, schemaName, encoding, logTimeNs, sequence, payload, qos, clonePayload, validateSchema: true, 0, payload?.Length ?? 0)
         {
@@ -88,7 +88,7 @@ namespace Unity2Foxglove.Ros2Bridge
             ulong logTimeNs,
             ulong sequence,
             byte[] payload,
-            FoxRunResolvedQos? qos,
+            TerunResolvedQos? qos,
             bool clonePayload,
             bool validateSchema,
             int payloadOffset,
@@ -134,12 +134,12 @@ namespace Unity2Foxglove.Ros2Bridge
             Qos = qos;
         }
 
-        internal static bool IsValidResolvedQos(FoxRunResolvedQos qos)
-            => FoxRunResolvedQos.IsDefined(qos.Profile)
-               && FoxRunResolvedQos.IsDefined(qos.Reliability)
-               && FoxRunResolvedQos.IsDefined(qos.Durability)
-               && FoxRunResolvedQos.IsDefined(qos.History)
-               && (qos.History == FoxRunQosHistory.KeepLast
+        internal static bool IsValidResolvedQos(TerunResolvedQos qos)
+            => TerunResolvedQos.IsDefined(qos.Profile)
+               && TerunResolvedQos.IsDefined(qos.Reliability)
+               && TerunResolvedQos.IsDefined(qos.Durability)
+               && TerunResolvedQos.IsDefined(qos.History)
+               && (qos.History == TerunQosHistory.KeepLast
                    ? qos.Depth > 0
                    : qos.Depth == 0);
 
@@ -156,7 +156,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 _payloadLength);
         [Obsolete("Payload returns a defensive copy on every call. Use PayloadMemory for a non-allocating read-only view, or cache Payload if a mutable copy is required.")]
         public byte[] Payload => PayloadMemory.ToArray();
-        public FoxRunResolvedQos? Qos { get; }
+        public TerunResolvedQos? Qos { get; }
 
         /// <summary>Set only for the <c>/clock</c> messages of a Clock Publisher.</summary>
         internal Ros2BridgeClockClaim ClockClaim { get; private set; }

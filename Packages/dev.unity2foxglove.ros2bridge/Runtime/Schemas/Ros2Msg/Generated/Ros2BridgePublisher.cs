@@ -40,7 +40,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 schemaName,
                 message,
                 logTimeNs,
-                FoxRunResolvedQos.Default);
+                TerunResolvedQos.Default);
 
         /// <summary>
         /// Serialize one generated Foxglove protobuf message with an exact
@@ -51,7 +51,7 @@ namespace Unity2Foxglove.Ros2Bridge
             string schemaName,
             IMessage message,
             ulong logTimeNs,
-            FoxRunResolvedQos qos)
+            TerunResolvedQos qos)
         {
             if (message == null)
                 throw new ArgumentNullException(nameof(message));

@@ -9,7 +9,7 @@ Provider packages, then configure each Manager again.
 ## Package replacement
 
 - Keep `dev.unity2foxglove.sdk` for Foxglove WebSocket, MCAP, replay, and
-  transport-neutral FoxRun.
+  transport-neutral Terun.
 - Add `dev.unity2foxglove.ros2bridge` for the loopback U2R2 sidecar.
 - Add `dev.unity2foxglove.ros2forunity` plus exactly one matching runtime for
   direct native ROS2. Bridge and R2FU do not depend on each other.
@@ -21,7 +21,7 @@ package namespaces.
 
 The R2FU project setting `_initialRosPackageName` is relocated rather than
 discarded. Its owning type keeps the exact
-`ProjectSettings/FoxRunRos2InterfacePackageSettings.asset` `FilePath` and the
+`ProjectSettings/TerunRos2InterfacePackageSettings.asset` `FilePath` and the
 same serialized field name inside `dev.unity2foxglove.ros2forunity`; it is read
 only when that optional package is installed.
 
@@ -29,30 +29,30 @@ only when that optional package is installed.
 
 The following public declaration surface was removed:
 
-- `FoxRunEndpoint`, including `None`, `Everything`, `Ros2Native`, and
+- `TerunEndpoint`, including `None`, `Everything`, `Ros2Native`, and
   `Ros2Bridge`;
-- `FoxRunAttribute.Source`;
-- `FoxRunAttribute.Targets` and `FoxRunMessageAttribute.Targets`;
-- `FoxRunQosProfile`, `FoxRunQosReliability`, `FoxRunQosDurability`,
-  `FoxRunQosHistory`, `FoxRunResolvedQos`, and the ROS-specific QoS resolvers;
+- `TerunAttribute.Source`;
+- `TerunAttribute.Targets` and `TerunMessageAttribute.Targets`;
+- `TerunQosProfile`, `TerunQosReliability`, `TerunQosDurability`,
+  `TerunQosHistory`, `TerunResolvedQos`, and the ROS-specific QoS resolvers;
 - SDK-owned ROS interface generation, typesupport preflight, CDR, U2R2,
   Bridge health/runtime, and native demand/status APIs.
 
 Use the direction-specific Provider contract and portable delivery policy:
 
 ```csharp
-[FoxRun(
+[Terun(
     "/robot/state",
-    Mode = FoxRunFlow.PublishAndSubscribe,
+    Mode = TerunFlow.PublishAndSubscribe,
     SubscribeTransportId = "unity2foxglove.ros2bridge",
     PublishTransportIds = new[]
     {
         "foxglove.websocket",
         "unity2foxglove.ros2bridge"
     },
-    Reliability = FoxRunDeliveryReliability.BestEffort,
-    Durability = FoxRunDeliveryDurability.Volatile,
-    History = FoxRunDeliveryHistory.KeepLast,
+    Reliability = TerunDeliveryReliability.BestEffort,
+    Durability = TerunDeliveryDurability.Volatile,
+    History = TerunDeliveryHistory.KeepLast,
     Depth = 5)]
 private RobotState _state;
 ```
@@ -64,8 +64,8 @@ source. Explicit IDs are never replaced by a fallback.
 ## Provider extension and Inspector changes
 
 - Third-party Editor integrations must now implement both
-  `IFoxRunTransportProviderDrawer.Order` and
-  `IFoxRunManagerSetupDrawer.Order`. These required interface members are a
+  `ITerunTransportProviderDrawer.Order` and
+  `ITerunManagerSetupDrawer.Order`. These required interface members are a
   source-breaking change; use them to give drawers a deterministic order.
 - The drawer ID `foxglove.websocket` is reserved for the built-in transport.
   A third-party drawer must not register that ID.
@@ -74,7 +74,7 @@ source. Explicit IDs are never replaced by a fallback.
   and a conflicted Provider has no Inspector subsection.
 - An empty Manager Subscribe Transport ID disables selection of a Subscribe
   source and does not fall back to foxglove.websocket. The corresponding
-  `ConfiguredFoxRunSubscribeTransportId.Value` is `null` until a source is
+  `ConfiguredTerunSubscribeTransportId.Value` is `null` until a source is
   selected.
 - Publish and Subscribe fields are closed selectors over installed Provider
   choices. Select from the installed Provider choices; the Inspector no
@@ -92,74 +92,74 @@ when its simple name remains the same.
 ### Replaced by neutral core contracts
 
 ```text
-FoxRunEndpoint
-FoxRunEndpointDiagnosticCode
-FoxRunEndpointResolution
-FoxRunEndpointResolver
-FoxRunPublishDispatchResult
-FoxRunPublishTargetPolicy
-FoxRunPublishTargetStatus
-FoxRunQosDiagnosticCode
-FoxRunQosDurability
-FoxRunQosHistory
-FoxRunQosProfile
-FoxRunQosReliability
-FoxRunQosResolution
-FoxRunResolvedPublishContract
-FoxRunResolvedQos
-FoxRunResolvedTopology
-FoxTopicSinkPublishResult
+TerunEndpoint
+TerunEndpointDiagnosticCode
+TerunEndpointResolution
+TerunEndpointResolver
+TerunPublishDispatchResult
+TerunPublishTargetPolicy
+TerunPublishTargetStatus
+TerunQosDiagnosticCode
+TerunQosDurability
+TerunQosHistory
+TerunQosProfile
+TerunQosReliability
+TerunQosResolution
+TerunResolvedPublishContract
+TerunResolvedQos
+TerunResolvedTopology
+TerunTopicSinkPublishResult
 IFoxglovePublishTargetSource
-IFoxTopicResolvedContractSink
-IFoxTopicTargetSink
+ITerunTopicResolvedContractSink
+ITerunTopicTargetSink
 ```
 
 ### Relocated to or replaced by R2FU
 
 ```text
-FoxRunCustomNativeContractDemandPolicy
-FoxRunManifestCustomNativeContract
-FoxRunNativeDemandPolicy
-FoxRunReflectionRos2CustomDtoShapeBuilder
-FoxRunReflectionRos2MessageShapeBuilder
-FoxRunRos2ContractCapability
-FoxRunRos2ContractKind
-FoxRunRos2CustomDtoDiagnostic
-FoxRunRos2CustomDtoMemberKind
-FoxRunRos2CustomDtoMemberShape
-FoxRunRos2CustomDtoSequenceRepresentation
-FoxRunRos2CustomDtoShape
-FoxRunRos2CustomIdentity
-FoxRunRos2CustomNamingPolicy
-FoxRunRos2CustomOutboundBudgetPolicy
-FoxRunRos2InterfaceContractLock
-FoxRunRos2InterfaceDigest
-FoxRunRos2InterfaceDigestInput
-FoxRunRos2InterfaceIdentity
-FoxRunRos2InterfaceInvalidLockException
-FoxRunRos2InterfaceJsonWriter
-FoxRunRos2InterfaceLock
-FoxRunRos2InterfacePackageCommand
-FoxRunRos2InterfacePackagePreflight
-FoxRunRos2InterfacePackageRenderer
-FoxRunRos2InterfacePackageWriter
-FoxRunRos2InterfacePackageWriteResult
-FoxRunRos2InterfaceRenderedFile
-FoxRunRos2InterfaceRenderedPackage
-FoxRunRos2InterfaceRenderException
-FoxRunRos2InterfaceRevisionRequiredException
-FoxRunRos2InterfaceSourcePreflightContract
-FoxRunRos2InterfaceSourcePreflightDiagnosticCode
-FoxRunRos2InterfaceSourcePreflightResult
-FoxRunRos2InterfaceSourcePreflightState
-FoxRunRos2MessageMemberKind
-FoxRunRos2MessageMemberShape
-FoxRunRos2MessageShape
-FoxRunRos2NativeCopyBudgetPolicy
-FoxRunRos2QosProfileResolver
-FoxRunRos2SequenceRepresentation
-FoxRunRos2ShapeDiagnostic
-FoxRunSchemaCustomNativeContractInfo
+TerunCustomNativeContractDemandPolicy
+TerunManifestCustomNativeContract
+TerunNativeDemandPolicy
+TerunReflectionRos2CustomDtoShapeBuilder
+TerunReflectionRos2MessageShapeBuilder
+TerunRos2ContractCapability
+TerunRos2ContractKind
+TerunRos2CustomDtoDiagnostic
+TerunRos2CustomDtoMemberKind
+TerunRos2CustomDtoMemberShape
+TerunRos2CustomDtoSequenceRepresentation
+TerunRos2CustomDtoShape
+TerunRos2CustomIdentity
+TerunRos2CustomNamingPolicy
+TerunRos2CustomOutboundBudgetPolicy
+TerunRos2InterfaceContractLock
+TerunRos2InterfaceDigest
+TerunRos2InterfaceDigestInput
+TerunRos2InterfaceIdentity
+TerunRos2InterfaceInvalidLockException
+TerunRos2InterfaceJsonWriter
+TerunRos2InterfaceLock
+TerunRos2InterfacePackageCommand
+TerunRos2InterfacePackagePreflight
+TerunRos2InterfacePackageRenderer
+TerunRos2InterfacePackageWriter
+TerunRos2InterfacePackageWriteResult
+TerunRos2InterfaceRenderedFile
+TerunRos2InterfaceRenderedPackage
+TerunRos2InterfaceRenderException
+TerunRos2InterfaceRevisionRequiredException
+TerunRos2InterfaceSourcePreflightContract
+TerunRos2InterfaceSourcePreflightDiagnosticCode
+TerunRos2InterfaceSourcePreflightResult
+TerunRos2InterfaceSourcePreflightState
+TerunRos2MessageMemberKind
+TerunRos2MessageMemberShape
+TerunRos2MessageShape
+TerunRos2NativeCopyBudgetPolicy
+TerunRos2QosProfileResolver
+TerunRos2SequenceRepresentation
+TerunRos2ShapeDiagnostic
+TerunSchemaCustomNativeContractInfo
 PointCloud2NativeFrame
 Ros2NativeOutputPolicy
 ```
@@ -230,14 +230,14 @@ Unity2FoxgloveRos2MsgRegistrySection
 
 ## Removed members on surviving core types
 
-- `FoxRunAttribute.Source`, `FoxRunAttribute.Targets`,
-  `FoxRunAttribute.QoS`, `FoxRunAttribute.Reliability`,
-  `FoxRunAttribute.Durability`, and `FoxRunAttribute.History`;
-- `FoxRunMessageAttribute.Targets`, `FoxRunMessageAttribute.QoS`,
-  `FoxRunMessageAttribute.Reliability`, `FoxRunMessageAttribute.Durability`,
-  and `FoxRunMessageAttribute.History`;
+- `TerunAttribute.Source`, `TerunAttribute.Targets`,
+  `TerunAttribute.QoS`, `TerunAttribute.Reliability`,
+  `TerunAttribute.Durability`, and `TerunAttribute.History`;
+- `TerunMessageAttribute.Targets`, `TerunMessageAttribute.QoS`,
+  `TerunMessageAttribute.Reliability`, `TerunMessageAttribute.Durability`,
+  and `TerunMessageAttribute.History`;
 - the endpoint/QoS members on `FoxgloveInputTopicInfo`,
-  `FoxRunPublishSessionPolicy`, `FoxRunSubscriptionSessionPolicy`, manifest,
+  `TerunPublishSessionPolicy`, `TerunSubscriptionSessionPolicy`, manifest,
   descriptor, schema-info, and source-generator model types;
 - `FoxgloveManager.Ros2NativeEnabled`, `Ros2BridgeEnabled`,
   `DefaultRos2BridgeOutputEnabled`, `AllowPublisherRos2BridgeOverride`,
@@ -284,16 +284,16 @@ _ros2BridgeQos
 _ros2BridgeQueueCapacity
 _ros2BridgeReconnectIntervalMs
 _ros2BridgeSendTimeoutMs
-_defaultFoxRunNativePublishRos2Qos
-_legacyDefaultFoxRunNativePublishRos2Qos
-_defaultFoxRunNativePublishQos
-_defaultFoxRunRos2Qos
-_legacyDefaultFoxRunRos2Qos
-_defaultFoxRunNativeSubscribeQos
-_defaultFoxRunEndpoint
-_defaultFoxRunSubscriptionProvider
-_defaultFoxRunSubscriptionSource
-_foxRunRos2NativeCopyBudgetBytes
+_defaultTerunNativePublishRos2Qos
+_legacyDefaultTerunNativePublishRos2Qos
+_defaultTerunNativePublishQos
+_defaultTerunRos2Qos
+_legacyDefaultTerunRos2Qos
+_defaultTerunNativeSubscribeQos
+_defaultTerunEndpoint
+_defaultTerunSubscriptionProvider
+_defaultTerunSubscriptionSource
+_terunRos2NativeCopyBudgetBytes
 ```
 
 Replacement:
@@ -320,7 +320,7 @@ _publishStandardRos2RawImage
 
 Ordinary publishers now inherit the Manager's Publish destinations and route
 through neutral Provider contributions. Provider-wide topic policy belongs to
-the Provider companion. Advanced FoxRun declarations use
+the Provider companion. Advanced Terun declarations use
 `PublishTransportIds`; ordinary publisher Inspectors do not expose a second
 routing authority.
 
@@ -340,13 +340,13 @@ aliases, so they are not data-loss removals:
 ## Upgrade sequence
 
 1. Commit or back up every external scene and prefab.
-2. Update `[FoxRun]` and `[FoxRunMessage]` declarations.
+2. Update `[Terun]` and `[TerunMessage]` declarations.
 3. Install only the SDK and optional Provider packages the project needs.
 4. Open each Manager and recreate its Publish/Subscribe selection explicitly.
 5. Re-enter Provider-specific host, port, QoS/policy, and native runtime values.
 6. Review Camera and ordinary publisher routing; do not expect removed per-
    component Bridge toggles to survive.
-7. Let Unity import every installed Provider analyzer, then regenerate FoxRun
+7. Let Unity import every installed Provider analyzer, then regenerate Terun
    sources and resolve every diagnostic.
 8. Verify the generated core partial contains no ROS/CDR/U2R2 symbol and each
    Provider contributes its own partial.

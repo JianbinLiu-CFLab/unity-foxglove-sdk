@@ -24,14 +24,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReflectionSchemaPreservesInterfaceCollectionShape()
         {
-            AssertArray(FoxServiceSchemaReflectionBuilder.Build(
-                typeof(IList<int>), FoxServiceDtoRules.RequestSide));
-            AssertArray(FoxServiceSchemaReflectionBuilder.Build(
-                typeof(IReadOnlyList<int>), FoxServiceDtoRules.ResponseSide));
-            AssertDictionary(FoxServiceSchemaReflectionBuilder.Build(
-                typeof(IDictionary<string, int>), FoxServiceDtoRules.RequestSide));
-            AssertDictionary(FoxServiceSchemaReflectionBuilder.Build(
-                typeof(IReadOnlyDictionary<string, int>), FoxServiceDtoRules.ResponseSide));
+            AssertArray(TerunServiceSchemaReflectionBuilder.Build(
+                typeof(IList<int>), TerunServiceDtoRules.RequestSide));
+            AssertArray(TerunServiceSchemaReflectionBuilder.Build(
+                typeof(IReadOnlyList<int>), TerunServiceDtoRules.ResponseSide));
+            AssertDictionary(TerunServiceSchemaReflectionBuilder.Build(
+                typeof(IDictionary<string, int>), TerunServiceDtoRules.RequestSide));
+            AssertDictionary(TerunServiceSchemaReflectionBuilder.Build(
+                typeof(IReadOnlyDictionary<string, int>), TerunServiceDtoRules.ResponseSide));
         }
 
         [Fact]
@@ -55,10 +55,10 @@ namespace Probe
             var dto = compilation.GetTypeByMetadataName("Probe.Dto");
             Assert.NotNull(dto);
 
-            AssertArray(BuildRoslyn(dto, "MutableList", FoxServiceDtoRules.RequestSide));
-            AssertArray(BuildRoslyn(dto, "ReadOnlyList", FoxServiceDtoRules.ResponseSide));
-            AssertDictionary(BuildRoslyn(dto, "MutableMap", FoxServiceDtoRules.RequestSide));
-            AssertDictionary(BuildRoslyn(dto, "ReadOnlyMap", FoxServiceDtoRules.ResponseSide));
+            AssertArray(BuildRoslyn(dto, "MutableList", TerunServiceDtoRules.RequestSide));
+            AssertArray(BuildRoslyn(dto, "ReadOnlyList", TerunServiceDtoRules.ResponseSide));
+            AssertDictionary(BuildRoslyn(dto, "MutableMap", TerunServiceDtoRules.RequestSide));
+            AssertDictionary(BuildRoslyn(dto, "ReadOnlyMap", TerunServiceDtoRules.ResponseSide));
         }
 
         [Fact]
@@ -121,30 +121,30 @@ namespace Probe
         public void ManifestSectionHashWritersRejectNullSectionsByName()
         {
             Assert.Equal("section", Assert.Throws<ArgumentNullException>(
-                () => Unity2FoxgloveSchemaManifestJsonWriter.WriteFoxRunSectionHashInput(null)).ParamName);
+                () => Unity2FoxgloveSchemaManifestJsonWriter.WriteTerunSectionHashInput(null)).ParamName);
             Assert.Equal("section", Assert.Throws<ArgumentNullException>(
                 () => Unity2FoxgloveSchemaManifestJsonWriter.WriteProtobufRegistrySectionHashInput(null)).ParamName);
             Assert.Equal("section", Assert.Throws<ArgumentNullException>(
                 () => Unity2FoxgloveSchemaManifestJsonWriter.WriteSdkTypedPublishersSectionHashInput(null)).ParamName);
         }
 
-        private static FoxServiceSchemaModel BuildRoslyn(
+        private static TerunServiceSchemaModel BuildRoslyn(
             INamedTypeSymbol dto,
             string fieldName,
             string side)
         {
             var field = dto.GetMembers(fieldName).OfType<IFieldSymbol>().Single();
-            return FoxServiceRoslynSchemaBuilder.Build(field.Type, side, 0);
+            return TerunServiceRoslynSchemaBuilder.Build(field.Type, side, 0);
         }
 
-        private static void AssertArray(FoxServiceSchemaModel model)
+        private static void AssertArray(TerunServiceSchemaModel model)
         {
             Assert.Equal("array", model.JsonType);
             Assert.NotNull(model.Element);
             Assert.Equal("integer", model.Element.JsonType);
         }
 
-        private static void AssertDictionary(FoxServiceSchemaModel model)
+        private static void AssertDictionary(TerunServiceSchemaModel model)
         {
             Assert.Equal("object", model.JsonType);
             Assert.NotNull(model.AdditionalProperties);

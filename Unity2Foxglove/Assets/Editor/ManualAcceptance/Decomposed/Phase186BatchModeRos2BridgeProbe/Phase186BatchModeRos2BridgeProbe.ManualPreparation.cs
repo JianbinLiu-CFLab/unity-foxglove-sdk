@@ -108,7 +108,7 @@ namespace Unity2Foxglove
                     Phase186RunConfiguration.LoadManualPointer(pointer);
                 ValidateManualPreparationIdentity(configuration);
                 var manifestRefresh =
-                    FoxrunCodeGenerator.GenerateManifestFilesOnlyWithResult();
+                    TerunCodeGenerator.GenerateManifestFilesOnlyWithResult();
                 AssetDatabase.SaveAssets();
                 if (manifestRefresh.SchemaInfoChanged)
                 {
@@ -159,7 +159,7 @@ namespace Unity2Foxglove
 
         private static void CompleteManualPreparation(
             Phase186RunConfiguration configuration,
-            FoxrunCodeGenerator.FoxRunManifestRefreshResult manifestRefresh)
+            TerunCodeGenerator.TerunManifestRefreshResult manifestRefresh)
         {
             ClearManualPreparation();
             Debug.Log(

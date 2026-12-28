@@ -10,7 +10,7 @@ namespace Unity.FoxgloveSDK.Editor
     /// <summary>
     /// Emits change-detection and value expressions for Unity value types
     /// (<c>float</c>, <c>double</c>, <c>Vector3</c>, <c>Vector2</c>,
-    /// <c>Quaternion</c>, <c>Color</c>) used in generated FoxRun partial
+    /// <c>Quaternion</c>, <c>Color</c>) used in generated Terun partial
     /// classes.
     /// </summary>
     public static class TypeExprEmitter
@@ -28,19 +28,19 @@ namespace Unity.FoxgloveSDK.Editor
                 case "float":
                 case "Single":
                 case "System.Single":
-                    return $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}, {lastVar}, {eps})";
+                    return $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}, {lastVar}, {eps})";
                 case "double":
                 case "Double":
                 case "System.Double":
-                    return $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.DoubleChanged({access}, {lastVar}, {eps})";
+                    return $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.DoubleChanged({access}, {lastVar}, {eps})";
                 case "Vector3":
-                    return $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.x, {lastVar}.x, {eps}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.y, {lastVar}.y, {eps}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.z, {lastVar}.z, {eps})";
+                    return $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.x, {lastVar}.x, {eps}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.y, {lastVar}.y, {eps}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.z, {lastVar}.z, {eps})";
                 case "Vector2":
-                    return $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.x, {lastVar}.x, {eps}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.y, {lastVar}.y, {eps})";
+                    return $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.x, {lastVar}.x, {eps}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.y, {lastVar}.y, {eps})";
                 case "Quaternion":
-                    return $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.x, {lastVar}.x, {eps}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.y, {lastVar}.y, {eps}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.z, {lastVar}.z, {eps}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.w, {lastVar}.w, {eps})";
+                    return $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.x, {lastVar}.x, {eps}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.y, {lastVar}.y, {eps}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.z, {lastVar}.z, {eps}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.w, {lastVar}.w, {eps})";
                 case "Color":
-                    return $"global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.r, {lastVar}.r, {eps}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.g, {lastVar}.g, {eps}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.b, {lastVar}.b, {eps}) || global::Unity.FoxgloveSDK.Components.FoxRunChangeHelper.FloatChanged({access}.a, {lastVar}.a, {eps})";
+                    return $"global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.r, {lastVar}.r, {eps}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.g, {lastVar}.g, {eps}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.b, {lastVar}.b, {eps}) || global::Unity.FoxgloveSDK.Components.TerunChangeHelper.FloatChanged({access}.a, {lastVar}.a, {eps})";
                 default:
                     return $"!EqualityComparer<{IdentifierUtils.EscapeTypeName(type)}>.Default.Equals({access}, {lastVar})";
             }

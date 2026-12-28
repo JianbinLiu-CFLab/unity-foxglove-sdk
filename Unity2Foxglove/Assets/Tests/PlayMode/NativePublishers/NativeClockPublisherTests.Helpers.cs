@@ -134,7 +134,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             var manager = host.AddComponent<FoxgloveManager>();
             Set(manager, "_startOnEnable", false);
             Set(manager, "_timeSource", source);
-            host.AddComponent<FoxRunRos2TransportProvider>();
+            host.AddComponent<TerunRos2TransportProvider>();
             host.SetActive(true);
             return manager;
         }

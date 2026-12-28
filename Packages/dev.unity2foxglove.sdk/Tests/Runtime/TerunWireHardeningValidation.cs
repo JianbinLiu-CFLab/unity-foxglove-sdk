@@ -1,0 +1,71 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Runtime
+// Purpose: Structural guard for Phase182 Terun wire-hardening evidence classification and CI wiring.
+
+using System;
+using System.IO;
+using System.Linq;
+
+namespace Unity.FoxgloveSDK.Tests
+{
+    public static class TerunWireHardeningValidation
+    {
+        private static int _passed;
+
+        public static void Validate()
+        {
+            Console.WriteLine("\n--- Terun Wire Hardening Structural Tests ---");
+            _passed = 0;
+
+            VerifyRegistryClassification();
+            VerifyExplicitCompileSurface();
+            VerifyPanelBehaviorCiWiring();
+
+            Console.WriteLine("Terun wire hardening: " + _passed + " checks passed.\n");
+        }
+
+        private static void VerifyRegistryClassification()
+        {
+            var phase182 = PhaseValidationRegistry.All.Where(item => item.Flag == "--phase182").ToArray();
+            var phase176 = PhaseValidationRegistry.All.Where(item => item.Flag == "--phase176").ToArray();
+
+            Check(phase182.Length == 1
+                  && phase182[0].Name == "Terun publish and inbound wire hardening"
+                  && phase182[0].Category == ValidationCategory.CiSafe
+                  && phase182[0].IncludeInDefault
+                  && phase182[0].Evidence == ValidationEvidence.Structural
+                  && phase176.Length == 1
+                  && phase176[0].Evidence == ValidationEvidence.Structural,
+                "182S-1: Phase176 and the single CI-safe Phase182 gate are classified as structural evidence only");
+        }
+
+        private static void VerifyExplicitCompileSurface()
+        {
+            // 182S-2 migrated to RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+        }
+
+        private static void VerifyPanelBehaviorCiWiring()
+        {
+            // 182S-3 migrated to RuntimeCiWorkflowAndCoreTimelineContractsTests.TerunWireHardeningAndRegistryContractsHold.
+        }
+
+        private static string ReadRepoText(string relativePath)
+        {
+            var root = Phase16Validation.FindRepoRoot();
+            if (root == null)
+                throw new DirectoryNotFoundException("Could not find repository root.");
+            return PhaseValidationSourceHelpers.ReadRequiredRepoText(relativePath);
+        }
+
+        private static void Check(bool condition, string label)
+        {
+            if (!condition)
+                throw new InvalidOperationException("[FAIL] " + label);
+
+            Console.WriteLine("[PASS] " + label);
+            _passed++;
+        }
+    }
+}

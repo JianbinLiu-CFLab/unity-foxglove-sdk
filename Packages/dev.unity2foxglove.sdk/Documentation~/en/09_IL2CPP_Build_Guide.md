@@ -46,12 +46,12 @@ Important log lines:
 
 ```text
 [FoxgloveBuild] Starting Windows IL2CPP Player build...
-[FoxrunBuildPreprocess] Generating FoxRun source files...
-[FoxrunCodeGenerator] Generated TestLog_FoxRun.g.cs
+[TerunBuildPreprocess] Generating Terun source files...
+[TerunCodeGenerator] Generated TestLog_Terun.g.cs
 Build succeeded
 ```
 
-If FoxRun debug topics are expected in the Player, the preprocess lines are important.
+If Terun debug topics are expected in the Player, the preprocess lines are important.
 
 ## 6. Output Files
 
@@ -76,7 +76,7 @@ Typical build log:
    - `/tf`
    - `/scene`
    - `/unity/camera`
-   - `/debug/...` if the demo includes FoxRun sources
+   - `/debug/...` if the demo includes Terun sources
 5. Open Parameters and Service Call panels if using the Full Demo.
 6. Call `/cube/reset_pose` with `{}`.
 
@@ -85,9 +85,9 @@ Typical build log:
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Unity exits with code `1` | Build failed. | Open the log path printed by the script. |
-| No `/debug/...` topics in Player | FoxRun fallback did not generate. | Look for `[FoxrunBuildPreprocess]` and generated `.g.cs` logs. |
+| No `/debug/...` topics in Player | Terun fallback did not generate. | Look for `[TerunBuildPreprocess]` and generated `.g.cs` logs. |
 | Foxglove connects but topics are empty | Player is not running or server did not start. | Check Player log and port `8765`. |
-| JSON messages become `{}` in Player | Linker preservation problem. | Verify the build log contains `[FoxrunBuildPreprocess] Wrote FoxRun_link.xml`; the SDK generates the effective linker input before every Player build. |
+| JSON messages become `{}` in Player | Linker preservation problem. | Verify the build log contains `[TerunBuildPreprocess] Wrote Terun_link.xml`; the SDK generates the effective linker input before every Player build. |
 | Compression-related build error | Compression DLLs are missing or excluded. | Verify package plugin DLLs and asmdef references. |
 
 ## 9. Scope Exclusions

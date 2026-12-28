@@ -1,6 +1,6 @@
 # ROS2 Bridge Sample
 
-This sample demonstrates all three FoxRun directions through the optional
+This sample demonstrates all three Terun directions through the optional
 `unity2foxglove.ros2bridge` transport Provider:
 
 - Unity publishes a changing `foxglove_msgs/msg/Log` value;

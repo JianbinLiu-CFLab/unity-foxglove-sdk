@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 134-18 validation for stale FoxRun physical fallback cleanup.
+// Purpose: Phase 134-18 validation for stale Terun physical fallback cleanup.
 
 using System;
 using System.IO;
@@ -41,23 +41,23 @@ namespace Unity.FoxgloveSDK.Tests
             var directory = CreateTempDirectory();
             try
             {
-                var current = Path.Combine(directory, "Current_FoxRun.g.cs");
-                var stale = Path.Combine(directory, "Stale_FoxRun.g.cs");
-                var user = Path.Combine(directory, "User_FoxRun.g.cs");
+                var current = Path.Combine(directory, "Current_Terun.g.cs");
+                var stale = Path.Combine(directory, "Stale_Terun.g.cs");
+                var user = Path.Combine(directory, "User_Terun.g.cs");
                 File.WriteAllText(current, OwnedSource("Current"));
                 File.WriteAllText(stale, OwnedSource("Stale"));
                 File.WriteAllText(stale + ".meta", "fileFormatVersion: 2\n");
                 File.WriteAllText(user, "// user-authored source must survive\n");
 
-                var deleted = FoxRunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(
+                var deleted = TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(
                     directory,
-                    new[] { "Current_FoxRun.g.cs" });
+                    new[] { "Current_Terun.g.cs" });
 
-                Check(deleted.SequenceEqual(new[] { "Stale_FoxRun.g.cs" }),
-                    "134-18-A1: stale owned FoxRun fallback file is reported as deleted");
-                Check(File.Exists(current), "134-18-A2: current generated FoxRun fallback file is preserved");
+                Check(deleted.SequenceEqual(new[] { "Stale_Terun.g.cs" }),
+                    "134-18-A1: stale owned Terun fallback file is reported as deleted");
+                Check(File.Exists(current), "134-18-A2: current generated Terun fallback file is preserved");
                 Check(!File.Exists(stale) && !File.Exists(stale + ".meta"),
-                    "134-18-A3: stale generated FoxRun fallback file and meta sidecar are removed");
+                    "134-18-A3: stale generated Terun fallback file and meta sidecar are removed");
                 Check(File.Exists(user), "134-18-A4: matching user file without ownership sentinel is preserved");
             }
             finally
@@ -71,15 +71,15 @@ namespace Unity.FoxgloveSDK.Tests
             var directory = CreateTempDirectory();
             try
             {
-                var stale = Path.Combine(directory, "RemovedType_FoxRun.g.cs");
+                var stale = Path.Combine(directory, "RemovedType_Terun.g.cs");
                 File.WriteAllText(stale, OwnedSource("RemovedType"));
 
-                var deleted = FoxRunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(
+                var deleted = TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(
                     directory,
                     Array.Empty<string>());
 
-                Check(deleted.SequenceEqual(new[] { "RemovedType_FoxRun.g.cs" }) && !File.Exists(stale),
-                    "134-18-B1: all owned fallback files are removed when no FoxRun types remain");
+                Check(deleted.SequenceEqual(new[] { "RemovedType_Terun.g.cs" }) && !File.Exists(stale),
+                    "134-18-B1: all owned fallback files are removed when no Terun types remain");
             }
             finally
             {
@@ -92,19 +92,19 @@ namespace Unity.FoxgloveSDK.Tests
             var directory = CreateTempDirectory();
             try
             {
-                var stale = Path.Combine(directory, "ReadOnly_FoxRun.g.cs");
+                var stale = Path.Combine(directory, "ReadOnly_Terun.g.cs");
                 File.WriteAllText(stale, OwnedSource("ReadOnly"));
                 File.SetAttributes(stale, File.GetAttributes(stale) | FileAttributes.ReadOnly);
 
                 try
                 {
-                    FoxRunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(
+                    TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(
                         directory,
                         Array.Empty<string>());
                 }
                 catch (InvalidOperationException ex)
                 {
-                    Check(ex.Message.Contains("ReadOnly_FoxRun.g.cs", StringComparison.Ordinal)
+                    Check(ex.Message.Contains("ReadOnly_Terun.g.cs", StringComparison.Ordinal)
                           && ex.Message.Contains("Close", StringComparison.OrdinalIgnoreCase),
                         "134-18-B2: read-only stale fallback file reports actionable cleanup failure");
                     return;
@@ -134,36 +134,36 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyMetaDeleteFailureReportsWarning()
         {
             var directory = CreateTempDirectory();
-            var originalWarningSink = FoxRunGeneratedSourceReconciler.MetaDeleteWarningSink;
-            var originalDeleteAction = FoxRunGeneratedSourceReconciler.MetaDeleteAction;
+            var originalWarningSink = TerunGeneratedSourceReconciler.MetaDeleteWarningSink;
+            var originalDeleteAction = TerunGeneratedSourceReconciler.MetaDeleteAction;
             try
             {
-                var stale = Path.Combine(directory, "MetaLocked_FoxRun.g.cs");
+                var stale = Path.Combine(directory, "MetaLocked_Terun.g.cs");
                 var meta = stale + ".meta";
                 string warning = null;
                 File.WriteAllText(stale, OwnedSource("MetaLocked"));
                 File.WriteAllText(meta, "fileFormatVersion: 2\n");
-                FoxRunGeneratedSourceReconciler.MetaDeleteAction = _ =>
+                TerunGeneratedSourceReconciler.MetaDeleteAction = _ =>
                     throw new IOException("simulated meta delete failure");
-                FoxRunGeneratedSourceReconciler.MetaDeleteWarningSink = message => warning = message;
+                TerunGeneratedSourceReconciler.MetaDeleteWarningSink = message => warning = message;
 
-                var deleted = FoxRunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(
+                var deleted = TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(
                     directory,
                     Array.Empty<string>());
 
-                Check(deleted.SequenceEqual(new[] { "MetaLocked_FoxRun.g.cs" })
+                Check(deleted.SequenceEqual(new[] { "MetaLocked_Terun.g.cs" })
                       && !File.Exists(stale)
                       && File.Exists(meta),
                     "173-054-A1: stale generated source still deletes when its meta sidecar cannot be removed");
                 Check(warning != null
-                      && warning.Contains("MetaLocked_FoxRun.g.cs.meta", StringComparison.Ordinal)
-                      && warning.Contains("Failed to remove stale FoxRun generated source meta file", StringComparison.Ordinal),
+                      && warning.Contains("MetaLocked_Terun.g.cs.meta", StringComparison.Ordinal)
+                      && warning.Contains("Failed to remove stale Terun generated source meta file", StringComparison.Ordinal),
                     "173-054-A2: stale meta cleanup failure reports a warning");
             }
             finally
             {
-                FoxRunGeneratedSourceReconciler.MetaDeleteWarningSink = originalWarningSink;
-                FoxRunGeneratedSourceReconciler.MetaDeleteAction = originalDeleteAction;
+                TerunGeneratedSourceReconciler.MetaDeleteWarningSink = originalWarningSink;
+                TerunGeneratedSourceReconciler.MetaDeleteAction = originalDeleteAction;
                 ClearReadOnlyFiles(directory);
                 TryDeleteDirectory(directory);
             }
@@ -176,31 +176,31 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifySharedDiagnosticsMapStrictly()
         {
-            // 134-18-F1 and 134-18-F2 are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
+            // 134-18-F1 and 134-18-F2 are covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests.
         }
 
         private static void VerifySchemaInfoWriterIsAtomicAndEscapeAware()
         {
             // 173-022B migrated to RuntimeR2fuLidarAndCameraContractsTests.
 
-            var escapedManifest = new FoxRunCanonicalManifest(
+            var escapedManifest = new TerunCanonicalManifest(
                 1,
                 "package",
-                new FoxRunManifestGenerator("generator", 1),
-                new FoxRunManifestSections(new FoxRunManifestFoxRunSection("fox\\\"hash", Array.Empty<FoxRunManifestType>())),
+                new TerunManifestGenerator("generator", 1),
+                new TerunManifestSections(new TerunManifestTerunSection("fox\\\"hash", Array.Empty<TerunManifestType>())),
                 "global\\\"hash");
-            var generated = FoxRunSchemaInfoWriter.GenerateSource(escapedManifest);
-            var verification = FoxRunSchemaInfoWriter.VerifyGeneratedInfo(escapedManifest, generated);
+            var generated = TerunSchemaInfoWriter.GenerateSource(escapedManifest);
+            var verification = TerunSchemaInfoWriter.VerifyGeneratedInfo(escapedManifest, generated);
             Check(verification.IsValid,
                 "134-18-G2: schema info verification parses escaped string constants correctly");
             try
             {
-                FoxRunSchemaInfoWriter.GenerateSource(BuildManifestWithRate("BadFloat", "/bad_float", float.NaN));
-                throw new InvalidOperationException("173-022C: non-finite FoxRun policy float should throw");
+                TerunSchemaInfoWriter.GenerateSource(BuildManifestWithRate("BadFloat", "/bad_float", float.NaN));
+                throw new InvalidOperationException("173-022C: non-finite Terun policy float should throw");
             }
             catch (ArgumentOutOfRangeException)
             {
-                Check(true, "173-022C: non-finite FoxRun policy float fails before source emission");
+                Check(true, "173-022C: non-finite Terun policy float fails before source emission");
             }
 
             var directory = CreateTempDirectory();
@@ -208,11 +208,11 @@ namespace Unity.FoxgloveSDK.Tests
             {
                 var first = BuildManifest("ProbeA", "/probe_a");
                 var second = BuildManifest("ProbeB", "/probe_b");
-                FoxRunSchemaInfoWriter.WriteGeneratedInfoFiles(directory, first);
-                var sourcePath = Path.Combine(directory, FoxRunSchemaInfoWriter.SchemaInfoFileName);
-                var metaPath = Path.Combine(directory, FoxRunSchemaInfoWriter.SchemaInfoMetaFileName);
+                TerunSchemaInfoWriter.WriteGeneratedInfoFiles(directory, first);
+                var sourcePath = Path.Combine(directory, TerunSchemaInfoWriter.SchemaInfoFileName);
+                var metaPath = Path.Combine(directory, TerunSchemaInfoWriter.SchemaInfoMetaFileName);
                 File.SetAttributes(sourcePath, File.GetAttributes(sourcePath) | FileAttributes.ReadOnly);
-                FoxRunSchemaInfoWriter.WriteGeneratedInfoFiles(directory, second);
+                TerunSchemaInfoWriter.WriteGeneratedInfoFiles(directory, second);
                 var rewritten = File.ReadAllText(sourcePath);
                 Check(rewritten.Contains("ProbeB", StringComparison.Ordinal)
                       && !Directory.EnumerateFiles(directory, "*.tmp-*").Any()
@@ -229,24 +229,24 @@ namespace Unity.FoxgloveSDK.Tests
         private static string OwnedSource(string className)
         {
             return "// <auto-generated/>\n"
-                   + "// " + FoxRunGeneratedSourceReconciler.GeneratedSourceSentinel + "\n"
+                   + "// " + TerunGeneratedSourceReconciler.GeneratedSourceSentinel + "\n"
                    + "public partial class " + className + " {}\n";
         }
 
-        private static FoxRunCanonicalManifest BuildManifest(string className, string topic)
+        private static TerunCanonicalManifest BuildManifest(string className, string topic)
             => BuildManifestWithRate(className, topic, 1f);
 
-        private static FoxRunCanonicalManifest BuildManifestWithRate(string className, string topic, float rateHz)
+        private static TerunCanonicalManifest BuildManifestWithRate(string className, string topic, float rateHz)
         {
-            var field = new FoxRunManifestField(
+            var field = new TerunManifestField(
                 "_value",
                 "_value",
                 "field",
                 "System.Single",
                 true,
                 false);
-            var policy = new FoxRunManifestPolicy("", rateHz, 0f);
-            var contract = new FoxRunManifestContract(
+            var policy = new TerunManifestPolicy("", rateHz, 0f);
+            var contract = new TerunManifestContract(
                 "Validation." + className,
                 topic,
                 "Validation." + className,
@@ -256,20 +256,20 @@ namespace Unity.FoxgloveSDK.Tests
                 "policy",
                 new[] { field },
                 policy);
-            var type = new FoxRunManifestType("Validation." + className, new[] { contract });
-            return new FoxRunCanonicalManifest(
+            var type = new TerunManifestType("Validation." + className, new[] { contract });
+            return new TerunCanonicalManifest(
                 1,
                 "package",
-                new FoxRunManifestGenerator("generator", 1),
-                new FoxRunManifestSections(new FoxRunManifestFoxRunSection("foxhash", new[] { type })),
+                new TerunManifestGenerator("generator", 1),
+                new TerunManifestSections(new TerunManifestTerunSection("foxhash", new[] { type })),
                 "globalhash");
         }
 
-        private static FoxRunCanonicalManifest BuildManifestThroughBuilder(string className, string topic, float rateHz)
+        private static TerunCanonicalManifest BuildManifestThroughBuilder(string className, string topic, float rateHz)
         {
-            return FoxRunManifestBuilder.Build(new[]
+            return TerunManifestBuilder.Build(new[]
             {
-                new FoxRunManifestMember(
+                new TerunManifestMember(
                     "Validation",
                     className,
                     "_value",
@@ -288,7 +288,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string CreateTempDirectory()
         {
-            var path = Path.Combine(Path.GetTempPath(), "foxrun_reconcile_" + Guid.NewGuid().ToString("N"));
+            var path = Path.Combine(Path.GetTempPath(), "terun_reconcile_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(path);
             return path;
         }

@@ -28,29 +28,29 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 public static class Phase181CustomRos2InterfacePlayerBuilder
 {
     public const string AcceptanceSceneAssetPath =
-        "Assets/Scenes/ManualAcceptance/Phase181FoxRunCustomRos2InterfaceAcceptance.unity";
+        "Assets/Scenes/ManualAcceptance/Phase181TerunCustomRos2InterfaceAcceptance.unity";
 
     private const string RuntimePackagePrefix =
         "dev.unity2foxglove.ros2forunity.runtime.";
     private const string TypesupportPackagePrefix =
-        "dev.unity2foxglove.foxrun.ros2.interfaces.typesupport.";
+        "dev.terun.ros2.interfaces.typesupport.";
     private const string StaticInterfacePackageId =
-        "dev.unity2foxglove.foxrun.ros2.interfaces";
+        "dev.terun.ros2.interfaces";
     private const string StaticInterfaceLockRelativePath =
-        "RuntimeSupport/foxrun-ros2-interface-lock.json";
+        "RuntimeSupport/terun-ros2-interface-lock.json";
     private const string ExecutableName =
-        "Phase181FoxRunCustomRos2Interface.exe";
+        "Phase181TerunCustomRos2Interface.exe";
     private const string SampleDirectoryAssetPath =
-        "Packages/dev.unity2foxglove.ros2forunity/Samples~/FoxRun Custom ROS2 Interface";
+        "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun Custom ROS2 Interface";
     private const string SampleMetadataStagingAssetPath =
         "Assets/__Phase181SampleMetadataStaging";
     private const string SampleMetadataStagingSampleAssetPath =
-        SampleMetadataStagingAssetPath + "/FoxRun Custom ROS2 Interface";
+        SampleMetadataStagingAssetPath + "/Terun Custom ROS2 Interface";
 
     private static readonly string[] SampleMetadataAssetPaths =
     {
         SampleDirectoryAssetPath,
-        SampleDirectoryAssetPath + "/Phase181FoxRunCustomRos2Interface.cs",
+        SampleDirectoryAssetPath + "/Phase181TerunCustomRos2Interface.cs",
         SampleDirectoryAssetPath + "/README.md",
     };
 
@@ -63,8 +63,8 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
         "RMW_IMPLEMENTATION",
         "ROS_DOMAIN_ID",
         "ROS_AUTOMATIC_DISCOVERY_RANGE",
-        "UNITY2FOXGLOVE_FOXRUN_INTERFACE_REVISION",
-        "UNITY2FOXGLOVE_FOXRUN_INTERFACE_DIGEST",
+        "TERUN_INTERFACE_REVISION",
+        "TERUN_INTERFACE_DIGEST",
         "UNITY2FOXGLOVE_ZENOH_TOPOLOGY_ID",
     };
 
@@ -101,7 +101,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
             var receiverObject = new GameObject("Phase181 Custom ROS2 Interface Acceptance");
             SceneManager.MoveGameObjectToScene(receiverObject, acceptanceScene);
             receiverObject.SetActive(false);
-            var receiver = receiverObject.AddComponent<Phase181FoxRunCustomRos2InterfaceAcceptance>();
+            var receiver = receiverObject.AddComponent<Phase181TerunCustomRos2InterfaceAcceptance>();
             ConfigureAcceptanceReceiver(receiver, manager);
 
             managerObject.SetActive(true);
@@ -363,19 +363,19 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
     {
         var serialized = new SerializedObject(manager);
         SetBoolean(serialized, "_foxgloveOutputEnabled", true);
-        SetBoolean(serialized, "_enableFoxRunInbound", true);
+        SetBoolean(serialized, "_enableTerunInbound", true);
         serialized.ApplyModifiedPropertiesWithoutUndo();
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
-        if (manager.GetComponent<FoxRunRos2TransportProvider>() == null)
-            manager.gameObject.AddComponent<FoxRunRos2TransportProvider>();
-        manager.ConfigureFoxRunTransports(
+        if (manager.GetComponent<TerunRos2TransportProvider>() == null)
+            manager.gameObject.AddComponent<TerunRos2TransportProvider>();
+        manager.ConfigureTerunTransports(
             new[]
             {
                 FoxgloveWebSocketTransport.Id,
-                FoxRunRos2TransportProvider.IdValue
+                TerunRos2TransportProvider.IdValue
             },
             subscriptionsEnabled: true,
-            FoxRunRos2TransportProvider.IdValue);
+            TerunRos2TransportProvider.IdValue);
 #else
         throw new InvalidOperationException(
             "Phase181 requires an active ROS2 For Unity runtime package.");
@@ -384,7 +384,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
     }
 
     private static void ConfigureAcceptanceReceiver(
-        Phase181FoxRunCustomRos2InterfaceAcceptance receiver,
+        Phase181TerunCustomRos2InterfaceAcceptance receiver,
         FoxgloveManager manager)
     {
         var serialized = new SerializedObject(receiver);
@@ -422,7 +422,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
         try
         {
             var managers = FindComponentsInScene<FoxgloveManager>(scene);
-            var receivers = FindComponentsInScene<Phase181FoxRunCustomRos2InterfaceAcceptance>(scene);
+            var receivers = FindComponentsInScene<Phase181TerunCustomRos2InterfaceAcceptance>(scene);
             if (managers.Count != 1 || receivers.Count != 1)
             {
                 throw new InvalidOperationException(
@@ -431,10 +431,10 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
 
             var serialized = new SerializedObject(managers[0]);
             if (!GetBoolean(serialized, "_foxgloveOutputEnabled")
-                || !GetBoolean(serialized, "_enableFoxRunInbound"))
+                || !GetBoolean(serialized, "_enableTerunInbound"))
             {
                 throw new InvalidOperationException(
-                    "The Phase181 acceptance Manager must enable WebSocket output and FoxRun subscriptions.");
+                    "The Phase181 acceptance Manager must enable WebSocket output and Terun subscriptions.");
             }
 
             var receiverSerialized = new SerializedObject(receivers[0]);

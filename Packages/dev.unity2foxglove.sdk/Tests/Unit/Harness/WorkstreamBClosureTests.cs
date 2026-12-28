@@ -293,7 +293,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void ReflectionDiscoveryAndCanonicalArtifactsRemainFailClosed()
         {
             var scanner = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/FoxRun/FoxrunAssemblyScanner.cs");
+                "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
 
             Assert.NotEmpty(scanner);
         }

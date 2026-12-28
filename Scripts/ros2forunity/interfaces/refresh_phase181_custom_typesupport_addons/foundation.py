@@ -37,14 +37,14 @@ import sys
 from typing import Callable, Mapping, Sequence
 
 try:
-    from foxrun_custom_typesupport_common import (
+    from terun_custom_typesupport_common import (
         SUPPORTED_DISTROS,
         addon_package_id,
         base_runtime_package_id,
         normalized_json_sha256,
     )
 except ModuleNotFoundError:  # pragma: no cover - direct script invocation
-    from Scripts.ros2forunity.interfaces.foxrun_custom_typesupport_common import (
+    from Scripts.ros2forunity.interfaces.terun_custom_typesupport_common import (
         SUPPORTED_DISTROS,
         addon_package_id,
         base_runtime_package_id,
@@ -52,9 +52,9 @@ except ModuleNotFoundError:  # pragma: no cover - direct script invocation
     )
 
 
-ERROR_CODE = "FOXRUN_TYPESUPPORT004"
+ERROR_CODE = "TERUN_TYPESUPPORT004"
 RUNTIME_PACKAGE_PREFIX = "dev.unity2foxglove.ros2forunity.runtime."
-STATIC_INTERFACE_PACKAGE_ID = "dev.unity2foxglove.foxrun.ros2.interfaces"
+STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
 _ROS2CS_INSTALL_READY_FILES = (
     "share/rosidl_generator_cs/cmake/rosidl_generator_csConfig.cmake",
     "share/builtin_interfaces/cmake/builtin_interfacesConfig.cmake",
@@ -128,7 +128,7 @@ def _static_interface_digest(root: Path) -> str:
     """Read the canonical digest that every generated add-on must embed."""
 
     lock = _read_object(
-        root / "Packages" / STATIC_INTERFACE_PACKAGE_ID / "RuntimeSupport" / "foxrun-ros2-interface-lock.json",
+        root / "Packages" / STATIC_INTERFACE_PACKAGE_ID / "RuntimeSupport" / "terun-ros2-interface-lock.json",
         "repair-static-interface-lock",
     )
     digest = _mapping_text(lock, "interfaceDigest")

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Runtime
-// Purpose: Phase 163-49 review closure for FoxRun/schema validation hardening.
+// Purpose: Phase 163-49 review closure for Terun/schema validation hardening.
 
 using System;
 using System.IO;
@@ -17,9 +17,9 @@ namespace Unity.FoxgloveSDK.Tests
         {
             _passed = 0;
 
-            // 163-49B-1 and 163-49F-1 migrated to ProfilerFoxRunEmitterAndHarnessHygieneContractsTests and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
+            // 163-49B-1 and 163-49F-1 migrated to ProfilerTerunEmitterAndHarnessHygieneContractsTests and RuntimeValidationSurfaceAndRegistryWiringContractsTests.
 
-            Console.WriteLine("[MIGRATED] Phase 163-49: all checks migrated to xUnit (ProfilerFoxRunEmitterAndHarnessHygieneContractsTests, RuntimeValidationSurfaceAndRegistryWiringContractsTests).");
+            Console.WriteLine("[MIGRATED] Phase 163-49: all checks migrated to xUnit (ProfilerTerunEmitterAndHarnessHygieneContractsTests, RuntimeValidationSurfaceAndRegistryWiringContractsTests).");
         }
 
         private static string Read(string relativePath)

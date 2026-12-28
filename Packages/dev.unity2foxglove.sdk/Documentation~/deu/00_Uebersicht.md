@@ -20,7 +20,7 @@ Der übliche Weg ist: Package installieren, Foxglove verbinden, Unity-Daten ver�
 ## 4. Laufzeitsteuerung
 
 - [Parameters and Services (English)](../en/06_Parameters_and_Services.md): `/cube/color`, `/cube/scale` bearbeiten und `/cube/reset_pose` aufrufen.
-- [FoxRun (English)](../en/07_FoxRun_Zero_Code_Publishing.md): Publish-, Subscribe-, Endpunkt-, QoS-, Trigger-, Full-Duplex- und begrenzte Stream-Verträge mit `[FoxRun]` erzeugen.
+- [Terun (English)](../en/07_Terun_Zero_Code_Publishing.md): Publish-, Subscribe-, Endpunkt-, QoS-, Trigger-, Full-Duplex- und begrenzte Stream-Verträge mit `[Terun]` erzeugen.
 - [Inspector Reference (English)](../en/12_Inspector_Reference.md): wichtige Unity Inspector-Felder verstehen.
 
 ## 5. Aufzeichnung, Wiedergabe und Builds
@@ -30,7 +30,7 @@ Der übliche Weg ist: Package installieren, Foxglove verbinden, Unity-Daten ver�
 
 ## 6. Weiterführende Themen
 
-- [Architecture (English)](../en/10_Architecture.md): Runtime, Protokoll, MCAP und FoxRun internals.
+- [Architecture (English)](../en/10_Architecture.md): Runtime, Protokoll, MCAP und Terun internals.
 - [Troubleshooting (English)](../en/11_Troubleshooting.md): symptomorientierte Fehlerbehebung.
 - [Schema Coverage (English)](../en/13_Schema_Coverage.md): offizielle Protobuf-Schema-Abdeckung und Grenzen der typed publishers.
 
@@ -38,5 +38,5 @@ Der übliche Weg ist: Package installieren, Foxglove verbinden, Unity-Daten ver�
 
 - Eigenes Unity-Projekt: für die Integration des SDK in eine bestehende Anwendung.
 - `Samples~/BasicVisualization`: für das kleinste importierbare Sample.
-- `Samples~/FullDemoVisualization`: für den vollständigen Package-Workflow mit Parameters, Services, FoxRun, MCAP, Input System und URP.
+- `Samples~/FullDemoVisualization`: für den vollständigen Package-Workflow mit Parameters, Services, Terun, MCAP, Input System und URP.
 - `Unity2Foxglove`: für Repository-Entwicklung, manuelle Abnahme und Build-Tests.

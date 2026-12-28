@@ -30,7 +30,7 @@ namespace Unity.FoxgloveSDK.Tests
             _passed = 0;
 
             VerifySharedLifecycleGateShape();
-            VerifyFoxRunSubscriptionShutdownGate();
+            VerifyTerunSubscriptionShutdownGate();
             VerifyRegistryAndProjectWiring();
 
             Console.WriteLine($"R2FU native bridge hot path performance: {_passed} checks passed.");
@@ -41,10 +41,10 @@ namespace Unity.FoxgloveSDK.Tests
             // 165-A7, 165-A8, 165-A11, 165-A12, and 173-055-E1 migrated to LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests.
         }
 
-        private static void VerifyFoxRunSubscriptionShutdownGate()
+        private static void VerifyTerunSubscriptionShutdownGate()
         {
             var hub = ReadRepoText(
-                NativeDir + "/FoxRun/FoxRunRos2SubscriptionHub.cs");
+                NativeDir + "/Terun/TerunRos2SubscriptionHub.cs");
             var hubTree = CSharpSyntaxTree.ParseText(
                 hub,
                 CSharpParseOptions.Default.WithPreprocessorSymbols(
@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.Tests
                 .DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
                 .SingleOrDefault(declaration =>
-                    declaration.Identifier.ValueText == "FoxRunRos2SubscriptionHub");
+                    declaration.Identifier.ValueText == "TerunRos2SubscriptionHub");
             Check(syntaxErrors.Length == 0
                   && hubClass != null
                   && hubClass.Members.OfType<MethodDeclarationSyntax>()
@@ -96,7 +96,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             if (string.Equals(
                     relativePath.Replace('\\', '/'),
-                    NativeDir + "/FoxRun/FoxRunRos2SubscriptionHub.cs",
+                    NativeDir + "/Terun/TerunRos2SubscriptionHub.cs",
                     StringComparison.Ordinal))
                 return PhaseValidationSourceHelpers.ReadRos2ForUnitySubscriptionHubSources();
 

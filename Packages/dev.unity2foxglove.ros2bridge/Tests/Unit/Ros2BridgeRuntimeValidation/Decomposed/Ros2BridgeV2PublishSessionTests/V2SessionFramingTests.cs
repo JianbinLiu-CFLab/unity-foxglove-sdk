@@ -62,7 +62,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         public void PreparationAndPublishCarryCurrentSessionCorrelation()
         {
             var snapshot = Snapshot();
-            var qos = FoxRunResolvedQos.Default;
+            var qos = TerunResolvedQos.Default;
             var preparation =
                 Ros2BridgeV2SessionCodec.CreatePublisherPreparation(
                     snapshot,
@@ -155,7 +155,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 logTimeNs: 123,
                 sequence: 4,
                 payload,
-                FoxRunResolvedQos.Default);
+                TerunResolvedQos.Default);
             Assert.Equal(
                 Ros2BridgeOutboundEnqueueDisposition.Accepted,
                 scheduler.Enqueue(frame, U2R2QueueOverflowPolicy.Reject));
@@ -303,7 +303,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     requestId: 2,
                     "/phase186/v2/state",
                     "phase186_msgs/msg/State",
-                    FoxRunResolvedQos.Default);
+                    TerunResolvedQos.Default);
             var wrongGeneration = U2R2ProtocolCodec.EncodeFrame(
                 new JObject
                 {

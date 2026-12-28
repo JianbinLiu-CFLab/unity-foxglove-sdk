@@ -45,21 +45,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var runtimeDoc = XDocument.Load(R2OptFullPath(runtimePath));
             Assert.True(runtimeDoc.Descendants().Any(e => e.Name.LocalName == "Compile"
-                && ((string)e.Attribute("Include") ?? string.Empty).Contains("IFoxRun*.cs", StringComparison.Ordinal)));
+                && ((string)e.Attribute("Include") ?? string.Empty).Contains("ITerun*.cs", StringComparison.Ordinal)));
 
             var propsDoc = XDocument.Load(R2OptFullPath("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
             var compileEls = propsDoc.Descendants().Where(e => e.Name.LocalName == "Compile").ToArray();
             Assert.True(compileEls.Any(e => ((string)e.Attribute("Remove") ?? string.Empty).Replace('\\', '/')
                 .EndsWith("/Runtime/Native/**/*.cs", StringComparison.Ordinal)));
             Assert.True(compileEls.Any(e => ((string)e.Attribute("Include") ?? string.Empty).Replace('\\', '/')
-                .EndsWith("/Runtime/Native/FoxRun/**/*.cs", StringComparison.Ordinal)));
+                .EndsWith("/Runtime/Native/Terun/**/*.cs", StringComparison.Ordinal)));
             Assert.True(compileEls.Any(e => ((string)e.Attribute("Include") ?? string.Empty).Replace('\\', '/')
                 .EndsWith("Ros2ForUnityNativeBridgeLifecycleGate.cs", StringComparison.Ordinal)));
             Assert.True(compileEls.Any(e => ((string)e.Attribute("Include") ?? string.Empty)
-                .Contains("IFoxRun*.cs", StringComparison.Ordinal)));
+                .Contains("ITerun*.cs", StringComparison.Ordinal)));
 
             var editorModelsEl = compileEls.Single(e => ((string)e.Attribute("Include") ?? string.Empty).Replace('\\', '/')
-                .EndsWith("dev.unity2foxglove.ros2forunity/Editor/Native/FoxRun/**/*.cs", StringComparison.Ordinal));
+                .EndsWith("dev.unity2foxglove.ros2forunity/Editor/Native/Terun/**/*.cs", StringComparison.Ordinal));
             var cond = (string)editorModelsEl.Attribute("Condition") ?? string.Empty;
             Assert.True(cond.Contains("IncludeRos2ForUnityAdapter", StringComparison.Ordinal)
                 && cond.Contains("IncludeRos2ForUnityNative", StringComparison.Ordinal));
@@ -177,10 +177,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && ma.Name.Identifier.ValueText == "GetZenohRouterEndpointRequiringEditorRestart"
                     || inv.Expression.ToString() == "GetZenohRouterEndpointRequiringEditorRestart"));
 
-            var inspRoot = R2OptParse("Packages/dev.unity2foxglove.ros2forunity/Editor/FoxRunRos2CustomTypesupportInspector.cs");
+            var inspRoot = R2OptParse("Packages/dev.unity2foxglove.ros2forunity/Editor/TerunRos2CustomTypesupportInspector.cs");
             var headerLit = inspRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .First(l => l.IsKind(SyntaxKind.StringLiteralExpression)
-                    && l.Token.ValueText.Contains("Custom FoxRun ROS 2 Interface", StringComparison.Ordinal));
+                    && l.Token.ValueText.Contains("Custom Terun ROS 2 Interface", StringComparison.Ordinal));
             var routerCall = inspRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(inv => inv.Expression.ToString() == "DrawZenohRouterSettings");
             var contractsCall = inspRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()

@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 Assert.Equal(40UL, source.EndTimeNs);
                 Assert.Equal(new[] { "/remote/a", "/remote/b" }, source.Topics.Select(topic => topic.Name));
                 Assert.Equal(new ushort[] { 1, 2 }, source.Schemas.Select(schema => schema.Id));
-                Assert.Contains(source.Problems, problem => problem.Code == "FoxRunSchemaMetadataMissing");
+                Assert.Contains(source.Problems, problem => problem.Code == "TerunSchemaMetadataMissing");
             });
         }
 

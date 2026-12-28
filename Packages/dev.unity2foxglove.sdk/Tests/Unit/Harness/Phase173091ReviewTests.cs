@@ -22,11 +22,11 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public void ReadOnlyListIsResponseOnlyNotMutableRequestCollection()
         {
-            Assert.False(FoxServiceDtoTypeNames.IsListContract("System.Collections.Generic.IReadOnlyList<T>"));
-            Assert.False(FoxServiceDtoTypeNames.IsMutableCollectionContract("System.Collections.Generic.IReadOnlyList<T>"));
-            Assert.True(FoxServiceDtoTypeNames.IsListContract(
+            Assert.False(TerunServiceDtoTypeNames.IsListContract("System.Collections.Generic.IReadOnlyList<T>"));
+            Assert.False(TerunServiceDtoTypeNames.IsMutableCollectionContract("System.Collections.Generic.IReadOnlyList<T>"));
+            Assert.True(TerunServiceDtoTypeNames.IsListContract(
                 "System.Collections.Generic.IReadOnlyList<T>",
-                FoxServiceDtoRules.ResponseSide));
+                TerunServiceDtoRules.ResponseSide));
         }
 
         [Fact]

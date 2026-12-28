@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/Schemas/Ros2Msg/Generated
-// Purpose: Manager-local FoxRun transport Provider for the ROS 2 sidecar.
+// Purpose: Manager-local Terun transport Provider for the ROS 2 sidecar.
 
 using System;
 using System.Collections.Generic;
 using System.IO;
 using Google.Protobuf;
+using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Schemas.Camera;
@@ -24,12 +25,12 @@ namespace Unity2Foxglove.Ros2Bridge
     public sealed partial class Ros2BridgeTransportProvider
     {
         private sealed class Session :
-            IFoxRunTransportSession,
-            IFoxRunTransportStatusSource,
-            IFoxRunGeneratedTransportSession,
-            IFoxRunTransportSchemaContributor,
-            IFoxRunOrdinaryValueSession,
-            IFoxRunMcapDecoderContribution
+            ITerunTransportSession,
+            ITerunTransportStatusSource,
+            ITerunGeneratedTransportSession,
+            ITerunTransportSchemaContributor,
+            ITerunOrdinaryValueSession,
+            ITerunMcapDecoderContribution
         {
             private Ros2BridgeTransportProvider _owner;
             private Ros2BridgeRuntime _runtime;
@@ -58,20 +59,20 @@ namespace Unity2Foxglove.Ros2Bridge
                 _sendTimeoutMs = sendTimeoutMs;
             }
 
-            public FoxRunTransportId Id { get; } =
-                new FoxRunTransportId(ProviderId);
+            public TerunTransportId Id { get; } =
+                new TerunTransportId(ProviderId);
 
-            public FoxRunTransportCapabilities Capabilities =>
-                FoxRunTransportCapabilities.Publish
-                | FoxRunTransportCapabilities.Subscribe;
+            public TerunTransportCapabilities Capabilities =>
+                TerunTransportCapabilities.Publish
+                | TerunTransportCapabilities.Subscribe;
 
             public ulong Generation { get; }
             public string StableMapperId => ProviderId + "/ordinary-cdr-v1";
             public string StableDecoderId => ProviderId + "/mcap-cdr-v1";
 
             public bool TryResolveSchema(
-                in FoxRunTransportSchemaRequest request,
-                out FoxRunTransportSchemaContribution contribution,
+                in TerunTransportSchemaRequest request,
+                out TerunTransportSchemaContribution contribution,
                 out string reason)
             {
                 if (!FoxgloveRos2MsgSchemaCatalog.TryGet(
@@ -85,7 +86,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     return false;
                 }
 
-                contribution = new FoxRunTransportSchemaContribution(
+                contribution = new TerunTransportSchemaContribution(
                     ProviderId + "/" + schema.SchemaName,
                     schema.SchemaName,
                     Ros2BridgeMcapCodecs.SchemaEncoding,
@@ -95,8 +96,8 @@ namespace Unity2Foxglove.Ros2Bridge
             }
 
             public bool TryMap(
-                in FoxRunOrdinaryPayloadRequest request,
-                out FoxRunOrdinaryPayloadContribution contribution,
+                in TerunOrdinaryPayloadRequest request,
+                out TerunOrdinaryPayloadContribution contribution,
                 out string reason)
             {
                 try
@@ -120,27 +121,27 @@ namespace Unity2Foxglove.Ros2Bridge
             public bool HasOrdinaryDemand(Type valueType) => MapsOrdinary(valueType);
 
             public bool TryPublishOrdinaryValue(
-                in FoxRunOrdinaryPayloadRequest request,
-                out FoxRunTransportPublishResult result)
+                in TerunOrdinaryPayloadRequest request,
+                out TerunTransportPublishResult result)
             {
                 result = PublishOrdinary(in request);
                 return true;
             }
 
             /// <summary>Maps and publishes a value. Nobody else sees the mapped payload, so it is not copied.</summary>
-            private FoxRunTransportPublishResult PublishOrdinary(
-                in FoxRunOrdinaryPayloadRequest request)
+            private TerunTransportPublishResult PublishOrdinary(
+                in TerunOrdinaryPayloadRequest request)
             {
                 if (!TryMap(
                         in request,
                         out var contribution,
                         out var reason))
                 {
-                    return FoxRunTransportPublishResult.Rejected(
+                    return TerunTransportPublishResult.Rejected(
                         Bound(reason));
                 }
 
-                var route = new FoxRunTransportPublishRoute(
+                var route = new TerunTransportPublishRoute(
                     request.StablePublisherId,
                     request.Topic,
                     contribution.LogicalSchemaName,
@@ -161,8 +162,8 @@ namespace Unity2Foxglove.Ros2Bridge
                 => _runtime?.GetStatsSnapshot()
                    ?? Ros2BridgeStatsSnapshot.Disabled;
 
-            public FoxRunTransportStatusSnapshot CaptureStatus(
-                FoxRunTransportCapabilities selectedDirections)
+            public TerunTransportStatusSnapshot CaptureStatus(
+                TerunTransportCapabilities selectedDirections)
             {
                 var runtime = _runtime;
                 var subscriptions = _subscriptions;
@@ -181,21 +182,21 @@ namespace Unity2Foxglove.Ros2Bridge
                     runtime?.GetInboundStatsSnapshot());
             }
 
-            public FoxRunTransportPublishResult PublishGenerated(
-                in FoxRunGeneratedTransportPublishRequest request)
+            public TerunTransportPublishResult PublishGenerated(
+                in TerunGeneratedTransportPublishRequest request)
             {
                 if (request.Source
-                    is IFoxRunBridgeGeneratedPublishSource bridgeSource)
+                    is ITerunBridgeGeneratedPublishSource bridgeSource)
                 {
                     try
                     {
-                        if (!bridgeSource.FoxRunBridge_TryBuildPublish(
+                        if (!bridgeSource.TerunBridge_TryBuildPublish(
                                 request.TopicIndex,
                                 request.LogTimeNs,
                                 out var route,
                                 out var reason))
                         {
-                            return FoxRunTransportPublishResult.Rejected(
+                            return TerunTransportPublishResult.Rejected(
                                 Bound(reason));
                         }
                         if (!string.Equals(
@@ -204,7 +205,7 @@ namespace Unity2Foxglove.Ros2Bridge
                                 StringComparison.Ordinal)
                             || route.LogTimeNs != request.LogTimeNs)
                         {
-                            return FoxRunTransportPublishResult.Rejected(
+                            return TerunTransportPublishResult.Rejected(
                                 "Generated Bridge route does not match the captured topic and timestamp.");
                         }
 
@@ -212,7 +213,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     }
                     catch (Exception exception)
                     {
-                        return FoxRunTransportPublishResult.Failed(
+                        return TerunTransportPublishResult.Failed(
                             Bound(exception.Message));
                     }
                 }
@@ -220,24 +221,24 @@ namespace Unity2Foxglove.Ros2Bridge
                 return PublishGeneratedOrdinary(in request);
             }
 
-            private FoxRunTransportPublishResult
+            private TerunTransportPublishResult
                 PublishGeneratedOrdinary(
-                    in FoxRunGeneratedTransportPublishRequest request)
+                    in TerunGeneratedTransportPublishRequest request)
             {
-                IFoxRunGeneratedMemberAccess selected = null;
+                ITerunGeneratedMemberAccess selected = null;
                 for (var index = 0;
                      index
-                     < request.Source.FoxRunTransport_MemberCount;
+                     < request.Source.TerunTransport_MemberCount;
                      index++)
                 {
                     var candidate =
-                        request.Source.FoxRunTransport_GetMember(
+                        request.Source.TerunTransport_GetMember(
                             index);
                     if (candidate == null
                         || !candidate.CanRead
-                        || (candidate.Flow != FoxRunFlow.Publish
+                        || (candidate.Flow != TerunFlow.Publish
                             && candidate.Flow
-                            != FoxRunFlow.PublishAndSubscribe)
+                            != TerunFlow.PublishAndSubscribe)
                         || !string.Equals(
                             candidate.Topic,
                             request.Topic,
@@ -248,7 +249,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
                     if (selected != null)
                     {
-                        return FoxRunTransportPublishResult.Rejected(
+                        return TerunTransportPublishResult.Rejected(
                             "ROS2 Bridge ordinary mapping requires exactly one generated member per topic.");
                     }
                     selected = candidate;
@@ -256,7 +257,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
                 if (selected == null)
                 {
-                    return FoxRunTransportPublishResult.Rejected(
+                    return TerunTransportPublishResult.Rejected(
                         "The generated source has no readable Bridge member for this topic.");
                 }
 
@@ -267,17 +268,17 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
                 catch (Exception exception)
                 {
-                    return FoxRunTransportPublishResult.Failed(
+                    return TerunTransportPublishResult.Failed(
                         Bound(exception.Message));
                 }
                 if (value == null)
                 {
-                    return FoxRunTransportPublishResult.Rejected(
+                    return TerunTransportPublishResult.Rejected(
                         "ROS2 Bridge cannot map a null generated value.");
                 }
 
                 var ordinary =
-                    new FoxRunOrdinaryPayloadRequest(
+                    new TerunOrdinaryPayloadRequest(
                         selected.StableMemberId,
                         request.Topic,
                         selected.LogicalSchemaName,
@@ -288,31 +289,31 @@ namespace Unity2Foxglove.Ros2Bridge
                 return PublishOrdinary(in ordinary);
             }
 
-            public FoxRunTransportPublishResult Publish(
-                in FoxRunTransportPublishRoute route)
+            public TerunTransportPublishResult Publish(
+                in TerunTransportPublishRoute route)
                 => Publish(in route, _runtime, clockClaim: null, ownsPayload: false);
 
             internal bool CanPublishClock => _clock?.IsConnected == true;
 
-            internal FoxRunTransportPublishResult PublishClock(
-                in FoxRunTransportPublishRoute route,
+            internal TerunTransportPublishResult PublishClock(
+                in TerunTransportPublishRoute route,
                 ref Ros2BridgeClockClaim claim)
             {
                 Ros2BridgeRuntime runtime = null;
                 return _clock?.TrySelect(ref claim, out runtime) == false
-                    ? FoxRunTransportPublishResult.Unavailable("The connection for /clock is not ready.")
+                    ? TerunTransportPublishResult.Unavailable("The connection for /clock is not ready.")
                     : Publish(in route, runtime, claim, ownsPayload: false);
             }
 
-            private FoxRunTransportPublishResult Publish(
-                in FoxRunTransportPublishRoute route,
+            private TerunTransportPublishResult Publish(
+                in TerunTransportPublishRoute route,
                 Ros2BridgeRuntime runtime,
                 Ros2BridgeClockClaim clockClaim,
                 bool ownsPayload)
             {
                 if (runtime == null)
                 {
-                    return FoxRunTransportPublishResult.Unavailable(
+                    return TerunTransportPublishResult.Unavailable(
                         "ROS2 Bridge session has ended.");
                 }
                 if (!string.Equals(
@@ -320,12 +321,12 @@ namespace Unity2Foxglove.Ros2Bridge
                         Ros2BridgeMcapCodecs.MessageEncoding,
                         StringComparison.Ordinal))
                 {
-                    return FoxRunTransportPublishResult.Rejected(
+                    return TerunTransportPublishResult.Rejected(
                         "ROS2 Bridge accepts only exact 'cdr' payloads.");
                 }
                 if (string.IsNullOrWhiteSpace(route.LogicalSchemaName))
                 {
-                    return FoxRunTransportPublishResult.Rejected(
+                    return TerunTransportPublishResult.Rejected(
                         "ROS2 Bridge requires a canonical schema name.");
                 }
                 if (!string.IsNullOrEmpty(route.SchemaEncoding)
@@ -334,7 +335,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         Ros2BridgeMcapCodecs.SchemaEncoding,
                         StringComparison.Ordinal))
                 {
-                    return FoxRunTransportPublishResult.Rejected(
+                    return TerunTransportPublishResult.Rejected(
                         "ROS2 Bridge schema encoding must be exactly 'ros2msg'.");
                 }
 
@@ -352,7 +353,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         qos,
                         out var reason);
                     if (readiness == Ros2BridgePublisherReadiness.Rejected)
-                        return FoxRunTransportPublishResult.Rejected(reason);
+                        return TerunTransportPublishResult.Rejected(reason);
 
                     var frame = Ros2BridgeFrame.CreateOwned(
                         route.Topic,
@@ -364,29 +365,29 @@ namespace Unity2Foxglove.Ros2Bridge
                         qos,
                         clockClaim);
                     return runtime.TryEnqueue(frame, out reason)
-                        ? FoxRunTransportPublishResult.Accepted()
-                        : FoxRunTransportPublishResult.Unavailable(reason);
+                        ? TerunTransportPublishResult.Accepted()
+                        : TerunTransportPublishResult.Unavailable(reason);
                 }
                 catch (Exception exception) when (
                     exception is ArgumentException
                     || exception is InvalidOperationException)
                 {
-                    return FoxRunTransportPublishResult.Rejected(
+                    return TerunTransportPublishResult.Rejected(
                         Bound(exception.Message));
                 }
                 catch (Exception exception)
                 {
-                    return FoxRunTransportPublishResult.Failed(
+                    return TerunTransportPublishResult.Failed(
                         Bound(exception.Message));
                 }
             }
 
-            public FoxRunTransportSubscribeResult Subscribe(
-                in FoxRunTransportSubscribeRoute route)
+            public TerunTransportSubscribeResult Subscribe(
+                in TerunTransportSubscribeRoute route)
             {
                 var subscriptions = _subscriptions;
                 return subscriptions == null
-                    ? FoxRunTransportSubscribeResult.Unavailable(
+                    ? TerunTransportSubscribeResult.Unavailable(
                         "ROS2 Bridge session has ended.")
                     : subscriptions.Subscribe(in route);
             }
@@ -428,50 +429,50 @@ namespace Unity2Foxglove.Ros2Bridge
                 }
             }
 
-            private static FoxRunResolvedQos ResolveQos(
-                FoxRunDeliveryPolicy policy)
+            private static TerunResolvedQos ResolveQos(
+                TerunDeliveryPolicy policy)
             {
-                if (policy.Equals(FoxRunDeliveryPolicy.ProviderDefault))
-                    return FoxRunResolvedQos.Default;
+                if (policy.Equals(TerunDeliveryPolicy.ProviderDefault))
+                    return TerunResolvedQos.Default;
 
-                var baseline = FoxRunResolvedQos.Default;
+                var baseline = TerunResolvedQos.Default;
                 var reliability = policy.Reliability switch
                 {
-                    FoxRunDeliveryReliability.Reliable =>
-                        FoxRunQosReliability.Reliable,
-                    FoxRunDeliveryReliability.BestEffort =>
-                        FoxRunQosReliability.BestEffort,
-                    FoxRunDeliveryReliability.SystemDefault =>
-                        FoxRunQosReliability.SystemDefault,
+                    TerunDeliveryReliability.Reliable =>
+                        TerunQosReliability.Reliable,
+                    TerunDeliveryReliability.BestEffort =>
+                        TerunQosReliability.BestEffort,
+                    TerunDeliveryReliability.SystemDefault =>
+                        TerunQosReliability.SystemDefault,
                     _ => baseline.Reliability
                 };
                 var durability = policy.Durability switch
                 {
-                    FoxRunDeliveryDurability.TransientLocal =>
-                        FoxRunQosDurability.TransientLocal,
-                    FoxRunDeliveryDurability.SystemDefault =>
-                        FoxRunQosDurability.SystemDefault,
+                    TerunDeliveryDurability.TransientLocal =>
+                        TerunQosDurability.TransientLocal,
+                    TerunDeliveryDurability.SystemDefault =>
+                        TerunQosDurability.SystemDefault,
                     _ => baseline.Durability
                 };
                 var history = policy.History switch
                 {
-                    FoxRunDeliveryHistory.KeepAll => FoxRunQosHistory.KeepAll,
-                    FoxRunDeliveryHistory.SystemDefault =>
-                        FoxRunQosHistory.SystemDefault,
+                    TerunDeliveryHistory.KeepAll => TerunQosHistory.KeepAll,
+                    TerunDeliveryHistory.SystemDefault =>
+                        TerunQosHistory.SystemDefault,
                     _ => baseline.History
                 };
-                var depth = history == FoxRunQosHistory.KeepLast
-                    ? policy.History == FoxRunDeliveryHistory.KeepLast
+                var depth = history == TerunQosHistory.KeepLast
+                    ? policy.History == TerunDeliveryHistory.KeepLast
                         ? Math.Max(1, policy.Depth)
                         : baseline.Depth
                     : 0;
                 var profile =
-                    reliability == FoxRunQosReliability.SystemDefault
-                    && durability == FoxRunQosDurability.SystemDefault
-                    && history == FoxRunQosHistory.SystemDefault
-                        ? FoxRunQosProfile.SystemDefault
-                        : FoxRunQosProfile.Default;
-                return new FoxRunResolvedQos(
+                    reliability == TerunQosReliability.SystemDefault
+                    && durability == TerunQosDurability.SystemDefault
+                    && history == TerunQosHistory.SystemDefault
+                        ? TerunQosProfile.SystemDefault
+                        : TerunQosProfile.Default;
+                return new TerunResolvedQos(
                     profile,
                     reliability,
                     durability,

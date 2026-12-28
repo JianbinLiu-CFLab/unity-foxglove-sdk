@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Shared/FoxgloveSourceEmitter
-// Purpose: Emits direct, deterministic typed MessagePack writers for FoxRun.
+// Purpose: Emits direct, deterministic typed MessagePack writers for Terun.
 
 using System;
 using System.Collections.Generic;
@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.Editor
             IReadOnlyList<FoxgloveSourceEmitter.TopicMember> fields)
             => string.Equals(
                 TopicMetadataEmitter.EffectiveEncoding(fields),
-                FoxRunGenerationDescriptorConstants.MessagePackEncoding,
+                TerunGenerationDescriptorConstants.MessagePackEncoding,
                 StringComparison.Ordinal);
 
         internal static bool MayUseMessagePack(
@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.Editor
             => fields != null
                && fields.Count > 0
                && fields.All(field =>
-                   FoxRunMessagePackTypeShapeRules.IsPublishSupported(
+                   TerunMessagePackTypeShapeRules.IsPublishSupported(
                        field.TypeShape,
                        field.CanonicalType));
 
@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.Editor
                 if (!CanEncodeMessagePack(fields))
                     continue;
 
-                sb.AppendLine($"{pad}    private byte[] __foxRunLastMessagePack_{topicIndex};");
+                sb.AppendLine($"{pad}    private byte[] __terunLastMessagePack_{topicIndex};");
                 EmitTopicBuilder(sb, fields, topicIndex, pad, objectShapes);
             }
 
@@ -73,7 +73,7 @@ namespace Unity.FoxgloveSDK.Editor
             IReadOnlyList<TypedMessagePackWriterEmitter.TypedMessagePackObjectShape> objectShapes)
         {
             sb.AppendLine();
-            sb.AppendLine($"{pad}    private byte[] __BuildFoxRunMessagePack_{topicIndex}()");
+            sb.AppendLine($"{pad}    private byte[] __BuildTerunMessagePack_{topicIndex}()");
             sb.AppendLine($"{pad}    {{");
             sb.AppendLine(
                 $"{pad}        using (var __writer = new global::Unity.FoxgloveSDK.Schemas.MsgPack.FoxgloveMsgPackWriter())");
@@ -93,8 +93,8 @@ namespace Unity.FoxgloveSDK.Editor
                 TypedMessagePackWriterEmitter.EmitValue(
                     sb,
                     candidate.Field.TypeShape
-                    ?? FoxRunTypeShape.Canonical(candidate.Field.CanonicalType),
-                    "__foxRunCapture_" + topicIndex + "_" + candidate.Index,
+                    ?? TerunTypeShape.Canonical(candidate.Field.CanonicalType),
+                    "__terunCapture_" + topicIndex + "_" + candidate.Index,
                     "__writer",
                     pad + "            ",
                     objectShapes,

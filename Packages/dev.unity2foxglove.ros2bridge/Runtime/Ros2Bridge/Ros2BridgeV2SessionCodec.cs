@@ -296,7 +296,7 @@ namespace Unity2Foxglove.Ros2Bridge
             ulong requestId,
             string topic,
             string schemaName,
-            FoxRunResolvedQos qos)
+            TerunResolvedQos qos)
         {
             ValidateSnapshot(snapshot);
             var header = new JObject
@@ -586,7 +586,7 @@ namespace Unity2Foxglove.Ros2Bridge
             return header;
         }
 
-        private static JObject CreateQos(FoxRunResolvedQos qos)
+        private static JObject CreateQos(TerunResolvedQos qos)
         {
             if (!Ros2BridgeFrame.IsValidResolvedQos(qos))
                 throw new ArgumentException(
@@ -641,7 +641,7 @@ namespace Unity2Foxglove.Ros2Bridge
             if (contract == null)
                 throw new ArgumentNullException(nameof(contract));
             if (contract.Direction
-                != FoxRunTransportDirection.Subscribe)
+                != TerunTransportDirection.Subscribe)
             {
                 throw new U2R2ProtocolException(
                     "invalid_contract",

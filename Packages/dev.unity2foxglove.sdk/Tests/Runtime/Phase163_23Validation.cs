@@ -33,42 +33,42 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void NullableNumericSinkJsonUsesNumberTokens()
         {
-            // Positive check in 163-23A-3 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests;
+            // Positive check in 163-23A-3 migrated to TerunDescriptorManifestAndServiceEditorContractsTests;
             // negative check migrated to RuntimeEditorMcapAndLegacyBaselineContractsTests.
         }
 
         private static void ConditionDiagnosticsUseStableIds()
         {
-            var validator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/FoxRunDescriptor/FoxRunGenerationModelValidator.cs");
-            var invalidOnlyIf = FoxRunGenerationModelValidator.Validate(new FoxRunGenerationModel(new[]
+            var validator = ReadRepoText("Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGenerationModelValidator.cs");
+            var invalidOnlyIf = TerunGenerationModelValidator.Validate(new TerunGenerationModel(new[]
             {
-                new FoxRunGenerationType(
+                new TerunGenerationType(
                     "Demo",
                     "ConditionalTelemetry",
                     new[]
                     {
-                        new FoxRunGenerationMember(
+                        new TerunGenerationMember(
                             "Demo", "ConditionalTelemetry", "_speed", "field", "float",
                             true, false, "", "/phase163/condition", 10f, "",
-                            (int)Components.FoxRunPolicy.FixedRate, 0f, "UnitTest", 0, "",
+                            (int)global::Terun.TerunPolicy.FixedRate, 0f, "UnitTest", 0, "",
                             onlyIf: "not valid",
-                            namedArgumentPresence: FoxRunNamedArgumentPresence.OnlyIf)
+                            namedArgumentPresence: TerunNamedArgumentPresence.OnlyIf)
                     })
             }));
 
-            Check(invalidOnlyIf.Any(diagnostic => diagnostic.Id == "FOXRUN015" && diagnostic.MemberName == "_speed"),
-                "163-23B-1: invalid OnlyIf condition names use FOXRUN015");
-            // 163-23B-2 is covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests; 163-23B-3 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests.
+            Check(invalidOnlyIf.Any(diagnostic => diagnostic.Id == "TERUN015" && diagnostic.MemberName == "_speed"),
+                "163-23B-1: invalid OnlyIf condition names use TERUN015");
+            // 163-23B-2 is covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests; 163-23B-3 migrated to TerunDescriptorManifestAndServiceEditorContractsTests.
         }
 
         private static void DescriptorCarrierChunksLargeJson()
         {
-            // 163-23C-1, 163-23C-2, and 163-23C-3 are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
+            // 163-23C-1, 163-23C-2, and 163-23C-3 are covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests.
         }
 
         private static void UnknownGeneratorDiagnosticsFailClosed()
         {
-            // 163-23D-1 and 163-23D-2 are covered behaviorally by FoxRunGeneratorDiagnosticsAndChunkingTests.
+            // 163-23D-1 and 163-23D-2 are covered behaviorally by TerunGeneratorDiagnosticsAndChunkingTests.
         }
 
         private static void AnalyzerReleaseTrackingPreservesHistory()
@@ -78,7 +78,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void PhaseWiringIsPresent()
         {
-            // 163-23G-1 migrated to FoxRunDescriptorManifestAndServiceEditorContractsTests;
+            // 163-23G-1 migrated to TerunDescriptorManifestAndServiceEditorContractsTests;
             // source-text wiring in 163-23G-2 migrated to RuntimeEditorMcapAndLegacyBaselineContractsTests.
             Check(PhaseValidationRegistry.DefaultValidations(false)
                       .Any(item => item.Flag == "--phase163-23"),

@@ -5,7 +5,7 @@ This project demonstrates the [Unity2Foxglove SDK](../Packages/dev.unity2foxglov
 ## Purpose
 
 - Exercise the SDK features configured in the checked-in sample scene
-- Provide a visual manual acceptance environment for each feature (Transform publishing, scene cube, camera streaming, parameters, services, FoxRun logging)
+- Provide a visual manual acceptance environment for each feature (Transform publishing, scene cube, camera streaming, parameters, services, Terun logging)
 - Provide an IL2CPP Player build entry point to verify SDK behavior in production builds
 
 ## Application
@@ -44,7 +44,7 @@ The scene includes the following feature demonstrations:
 | Mouse interaction | `MouseDragCube` | Left-drag rotates the cube, right-drag translates it and scrolling changes its scale. |
 | Parameters | `FoxgloveDemoSetup` | Exposes writable `/cube/color` and `/cube/scale` values. |
 | Services | `FoxgloveDemoSetup` | Provides `/cube/reset_pose` to restore the cube's position, rotation, scale and color. |
-| FoxRun logging | `TestLog` | Publishes `/debug/position` and `/debug/health` through its `[FoxRun]` annotations. |
+| Terun logging | `TestLog` | Publishes `/debug/position` and `/debug/health` through its `[Terun]` annotations. |
 
 GameObjects used by the acceptance steps:
 
@@ -58,7 +58,7 @@ flowchart TD
   CameraComp["FoxgloveCameraPublisher"]
   CubeComp["Transform, Scene, MouseDrag"]
   ManagerComp["FoxgloveManager, FoxgloveDemoSetup"]
-  HubComp["TestLog with FoxRun topics"]
+  HubComp["TestLog with Terun topics"]
 
   Scene --> Camera
   Scene --> Cube

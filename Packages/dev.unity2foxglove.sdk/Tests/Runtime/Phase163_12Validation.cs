@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.Tests
 
             Ros2CatalogGeneratorTemplateStaysInSync();
             Ros2CatalogSourceFileCountMatchesEntries();
-            FoxRunSchemaGuardDocumentsPolicyScopedBlocking();
+            TerunSchemaGuardDocumentsPolicyScopedBlocking();
             ProtobufRegistryDocumentsNamespaceBoundary();
             SchemaEvidenceSettingsSaveModeIndependently();
             PhaseWiringIsPresent();
@@ -46,23 +46,23 @@ namespace Unity.FoxgloveSDK.Tests
                 "163-12B-2: ROS2 msg catalog fallback resolves standard sensor_msgs PointCloud2");
         }
 
-        private static void FoxRunSchemaGuardDocumentsPolicyScopedBlocking()
+        private static void TerunSchemaGuardDocumentsPolicyScopedBlocking()
         {
-            var recorded = new FoxRunSchemaMcapMetadataRecord
+            var recorded = new TerunSchemaMcapMetadataRecord
             {
                 GlobalManifestHash = "recorded-hash"
             };
-            var current = new FoxRunSchemaManifestInfo(
+            var current = new TerunSchemaManifestInfo(
                 manifestVersion: 1,
                 packageName: "phase163-12",
                 generatorName: "phase163-12",
                 generatorMajorVersion: 1,
                 globalManifestHash: "current-hash",
-                foxRunManifestHash: "foxrun-hash",
-                types: Array.Empty<FoxRunSchemaTypeInfo>());
+                terunManifestHash: "terun-hash",
+                types: Array.Empty<TerunSchemaTypeInfo>());
 
-            var result = FoxRunSchemaMcapMetadata.Evaluate(recorded, current);
-            Check(result.State == FoxRunReplaySchemaGuardState.Mismatch && result.IsBlocking,
+            var result = TerunSchemaMcapMetadata.Evaluate(recorded, current);
+            Check(result.State == TerunReplaySchemaGuardState.Mismatch && result.IsBlocking,
                 "163-12C-1: schema guard marks mismatches as strict-mode blocking-capable");
             // 163-12C-2 migrated to SchemaCatalogAndCdrGeneratorReviewContractsTests.
         }

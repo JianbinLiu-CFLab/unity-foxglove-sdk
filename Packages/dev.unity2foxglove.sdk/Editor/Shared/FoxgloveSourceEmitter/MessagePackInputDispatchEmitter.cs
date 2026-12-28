@@ -32,13 +32,13 @@ namespace Unity.FoxgloveSDK.Editor
 
         private sealed class ShapeEntry
         {
-            internal ShapeEntry(FoxRunTypeShape shape, string identity)
+            internal ShapeEntry(TerunTypeShape shape, string identity)
             {
                 Shape = shape;
                 Identity = identity;
             }
 
-            internal FoxRunTypeShape Shape { get; }
+            internal TerunTypeShape Shape { get; }
             internal string Identity { get; }
         }
 
@@ -115,14 +115,14 @@ namespace Unity.FoxgloveSDK.Editor
         {
             var isMessagePack = string.Equals(
                 member.Encoding,
-                FoxRunGenerationDescriptorConstants.MessagePackEncoding,
+                TerunGenerationDescriptorConstants.MessagePackEncoding,
                 StringComparison.Ordinal);
             var isInherited = string.Equals(
                 member.Encoding,
-                FoxRunGenerationDescriptorConstants.InheritEncoding,
+                TerunGenerationDescriptorConstants.InheritEncoding,
                 StringComparison.Ordinal);
             return (isMessagePack || isInherited)
-                   && FoxRunMessagePackTypeShapeRules.IsSubscribeSupported(
+                   && TerunMessagePackTypeShapeRules.IsSubscribeSupported(
                        member.TypeShape,
                        member.CanonicalType);
         }

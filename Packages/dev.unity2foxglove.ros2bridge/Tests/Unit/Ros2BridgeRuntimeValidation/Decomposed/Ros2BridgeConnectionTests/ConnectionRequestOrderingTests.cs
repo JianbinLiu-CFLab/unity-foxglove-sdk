@@ -204,6 +204,6 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 requestId,
                 topic,
                 "phase309_msgs/msg/Ordered",
-                FoxRunResolvedQos.Default);
+                TerunResolvedQos.Default);
     }
 }

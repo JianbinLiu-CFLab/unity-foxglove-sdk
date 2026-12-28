@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness
-// Purpose: Roslyn AST, Python AST, and TypeScript token contracts for source composition, FoxRun catalog, manager boundary stubs, and camera replay suppression.
+// Purpose: Roslyn AST, Python AST, and TypeScript token contracts for source composition, Terun catalog, manager boundary stubs, and camera replay suppression.
 
 using System;
 using System.Collections.Generic;
@@ -19,7 +19,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
-    /// Verifies structural contracts for decomposed Python/C# source composition, FoxRun
+    /// Verifies structural contracts for decomposed Python/C# source composition, Terun
     /// subscription catalog wiring, Manager boundary compile-stub parity, RemoteGateway
     /// channel publish shape, and FoxglovePublisherBase replay suppression.
     /// </summary>
@@ -130,7 +130,7 @@ print('OK')
                      && c.Identifier.ValueText == "ClientEventGenerationGate");
 
             var subHubScanning = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/FoxRun/Decomposed/FoxRunRos2SubscriptionHub/FoxRunRos2SubscriptionHub.Scanning.cs",
+                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/Decomposed/TerunRos2SubscriptionHub/TerunRos2SubscriptionHub.Scanning.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
                 "UNITY_EDITOR_WIN");
             Assert.Contains(subHubScanning.DescendantNodes().OfType<MethodDeclarationSyntax>(),
@@ -141,15 +141,15 @@ print('OK')
         }
 
         /// <summary>
-        /// Verifies FoxRun publish panel catalog field checks, Manager subscription catalog snapshot
+        /// Verifies Terun publish panel catalog field checks, Manager subscription catalog snapshot
         /// handling, Manager boundary ClientEvent/interface parity, RemoteGateway Publish shape, and
         /// FoxglovePublisherBase.IsReplaySuppressed.
         /// </summary>
         [Fact]
-        public void FoxRunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold()
+        public void TerunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold()
         {
-            EnforceFoxRunPublishPanelCatalogFieldTypes();
-            EnforceFoxRunManagerSubscriptionCatalogSnapshot();
+            EnforceTerunPublishPanelCatalogFieldTypes();
+            EnforceTerunManagerSubscriptionCatalogSnapshot();
 
             var prodEvents = P49CmpParseSingle(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.ClientEvents.cs");
@@ -236,27 +236,27 @@ print('OK')
                 m => m.Name.Identifier.ValueText == "SuppressLivePublishersForReplay");
         }
 
-        internal static void EnforceFoxRunPublishPanelCatalogFieldTypes()
+        internal static void EnforceTerunPublishPanelCatalogFieldTypes()
         {
-            var panelTokens = P49CmpLexTs("Tools/foxglove-extensions/foxrun-publish-panel/src/index.ts");
+            var panelTokens = P49CmpLexTs("Tools/foxglove-extensions/terun-publish-panel/src/index.ts");
             Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "flow", "=", "=", "=", "\"string\""));
             Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "hz", "=", "=", "=", "\"number\""));
             Assert.True(P49CmpHasSeq(panelTokens, "typeof", "contract", ".", "isStream", "=", "=", "=", "\"boolean\""));
         }
 
-        internal static void EnforceFoxRunManagerSubscriptionCatalogSnapshot()
+        internal static void EnforceTerunManagerSubscriptionCatalogSnapshot()
         {
             var catalogSource = P49CmpParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.FoxRunSubscriptionCatalog.cs");
+                "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionCatalog.cs");
             var handler = catalogSource.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "HandleFoxRunSubscriptionCatalogRequest");
+                .Single(m => m.Identifier.ValueText == "HandleTerunSubscriptionCatalogRequest");
             Assert.Contains(handler.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "subscriptionPolicy"
-                     && v.Initializer?.Value.ToString() == "ActiveFoxRunSubscriptionSessionPolicy");
+                     && v.Initializer?.Value.ToString() == "ActiveTerunSubscriptionSessionPolicy");
             Assert.Contains(handler.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.LogicalAndExpression)
                      && b.Left.ToString() == "subscriptionPolicy.SubscriptionsEnabled"
-                     && b.Right.ToString() == "IsFoxRunInboundAuthorized");
+                     && b.Right.ToString() == "IsTerunInboundAuthorized");
             var memberAccesses = handler.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                 .Select(m => m.ToString())
                 .ToHashSet(StringComparer.Ordinal);
