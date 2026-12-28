@@ -25,6 +25,7 @@
     "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopTopLevelFailureGuardRecordsConnectSendAndOuterLoopFailuresCleanly",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.EveryCatalogSchemaHasOneSampleThatRoundTripsThroughCdr",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SixteenBitIntegersAreAlignedAndRoundTrip",
     "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.PointCloudAndLaserScanReuseContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.VirtualLidarAndRegistryCachingContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.CdrWriterAndBuilderSpanContractsHold",
