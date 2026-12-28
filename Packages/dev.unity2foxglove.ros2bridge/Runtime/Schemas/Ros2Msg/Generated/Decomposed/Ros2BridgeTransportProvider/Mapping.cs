@@ -32,6 +32,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
         private static bool TryMapOrdinary(
             in TerunOrdinaryPayloadRequest request,
+            Ros2BridgeSendBuffer sendBuffer,
             out TerunOrdinaryPayloadContribution contribution,
             out string reason)
         {
@@ -54,7 +55,8 @@ namespace Unity2Foxglove.Ros2Bridge
                     compressedImage.UnixNs,
                     compressedImage.FrameId,
                     compressedImage.Data,
-                    compressedImage.Format);
+                    compressedImage.Format,
+                    sendBuffer);
             }
             else if (request.Value is SensorCameraInfoFrame cameraInfo)
             {
@@ -101,7 +103,8 @@ namespace Unity2Foxglove.Ros2Bridge
                     pointCloud2.Fields,
                     pointCloud2.PointStep,
                     pointCloud2.Data,
-                    pointCloud2.IsDense);
+                    pointCloud2.IsDense,
+                    sendBuffer);
             }
             else if (request.Value is IMessage message)
             {

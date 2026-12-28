@@ -405,12 +405,7 @@ namespace Unity2Foxglove.Tests.PlayMode
                             _prepared.Enqueue(capabilities + " " + message.Topic + " " + message.SchemaName);
                             reply = ManagerOrdinaryBridgePublishTests.BridgeSuccess(message, "publisher_ready");
                             if (RefusesPublishers)
-                            {
-                                reply["status"] = "error";
-                                reply["errorCode"] = "publisher_unavailable";
-                                reply["message"] = "The topic is not allowed.";
-                                reply["terminal"] = false;
-                            }
+                                ManagerOrdinaryBridgePublishTests.RefusePublisher(reply);
                             break;
                         case U2R2Operation.HealthPing:
                             reply = ManagerOrdinaryBridgePublishTests.BridgeSuccess(message, "health_pong");

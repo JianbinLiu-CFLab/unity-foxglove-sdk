@@ -395,6 +395,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         Increment(
                             ref _counters.Sent,
                             ref entry.Contract.Counters.Sent);
+                        entry.Frame.SendBuffer?.Release();
                     }
                 }
                 else
@@ -428,6 +429,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 Increment(
                     ref _counters.Dropped,
                     ref entry.Contract.Counters.Dropped);
+                entry.Frame.SendBuffer?.Release();
                 DisposeInnerLease(entry, inner);
             }
         }

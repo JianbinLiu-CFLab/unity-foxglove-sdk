@@ -98,7 +98,7 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             bool isDense)
             => SerializeOwned(unixNs, frameId, height, width, fields, pointStep, data, isDense).ToArray();
 
-        /// <summary>Like <c>Serialize</c>, but returns the only copy of the payload.</summary>
+        /// <summary>Like <c>Serialize</c>, but returns the only copy of the payload, in <paramref name="sendBuffer"/> if there is one.</summary>
         internal static ReadOnlyMemory<byte> SerializeOwned(
             ulong unixNs,
             string frameId,
@@ -107,7 +107,8 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
             IReadOnlyList<PointCloudPackedField> fields,
             uint pointStep,
             byte[] data,
-            bool isDense)
+            bool isDense,
+            Ros2BridgeSendBuffer sendBuffer = null)
         {
             fields ??= Array.Empty<PointCloudPackedField>();
             data ??= Array.Empty<byte>();
@@ -120,7 +121,9 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
                 var capacity = 64 + Ros2CdrWriter.GetMaximumStringBytes(frameId) + data.Length;
                 for (var i = 0; i < fields.Count; i++)
                     capacity += Ros2CdrWriter.GetMaximumStringBytes(fields[i]?.Name) + 12;
-                var writer = new Ros2CdrWriter(capacity);
+                var writer = sendBuffer == null
+                    ? new Ros2CdrWriter(capacity)
+                    : new Ros2CdrWriter(sendBuffer.Rent(capacity));
                 Ros2CdrGeometryWriter.WriteTime(writer, unixNs);
                 writer.WriteString(frameId);
                 writer.WriteUInt32(height);

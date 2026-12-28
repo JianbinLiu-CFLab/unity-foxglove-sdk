@@ -5,6 +5,7 @@
 // Purpose: Manager-local Terun transport Provider for the ROS 2 sidecar.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using Google.Protobuf;
@@ -38,6 +39,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 _subscriptions;
             private Ros2BridgeClockConnection _clock;
             private readonly int _sendTimeoutMs;
+            private readonly ArrayPool<byte> _sendBuffers = Ros2BridgeSendBuffer.CreatePool();
 
             internal Session(
                 Ros2BridgeTransportProvider owner,
@@ -99,11 +101,19 @@ namespace Unity2Foxglove.Ros2Bridge
                 in TerunOrdinaryPayloadRequest request,
                 out TerunOrdinaryPayloadContribution contribution,
                 out string reason)
+                => TryMap(in request, sendBuffer: null, out contribution, out reason);
+
+            private static bool TryMap(
+                in TerunOrdinaryPayloadRequest request,
+                Ros2BridgeSendBuffer sendBuffer,
+                out TerunOrdinaryPayloadContribution contribution,
+                out string reason)
             {
                 try
                 {
                     return TryMapOrdinary(
                         in request,
+                        sendBuffer,
                         out contribution,
                         out reason);
                 }
@@ -132,10 +142,8 @@ namespace Unity2Foxglove.Ros2Bridge
             private TerunTransportPublishResult PublishOrdinary(
                 in TerunOrdinaryPayloadRequest request)
             {
-                if (!TryMap(
-                        in request,
-                        out var contribution,
-                        out var reason))
+                using var sendBuffer = new Ros2BridgeSendBuffer(_sendBuffers);
+                if (!TryMap(in request, sendBuffer, out var contribution, out var reason))
                 {
                     return TerunTransportPublishResult.Rejected(
                         Bound(reason));
@@ -151,7 +159,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     request.DeliveryPolicy,
                     contribution.MessageEncoding,
                     contribution.SchemaEncoding);
-                return Publish(in route, _runtime, clockClaim: null, ownsPayload: true);
+                return Publish(in route, _runtime, clockClaim: null, sendBuffer);
             }
 
             public IMcapMessageDecoderFactory CreateFactory()
@@ -291,7 +299,7 @@ namespace Unity2Foxglove.Ros2Bridge
 
             public TerunTransportPublishResult Publish(
                 in TerunTransportPublishRoute route)
-                => Publish(in route, _runtime, clockClaim: null, ownsPayload: false);
+                => Publish(in route, _runtime, clockClaim: null, sendBuffer: null);
 
             internal bool CanPublishClock => _clock?.IsConnected == true;
 
@@ -302,14 +310,15 @@ namespace Unity2Foxglove.Ros2Bridge
                 Ros2BridgeRuntime runtime = null;
                 return _clock?.TrySelect(ref claim, out runtime) == false
                     ? TerunTransportPublishResult.Unavailable("The connection for /clock is not ready.")
-                    : Publish(in route, runtime, claim, ownsPayload: false);
+                    : Publish(in route, runtime, claim, sendBuffer: null);
             }
 
+            /// <param name="sendBuffer">Null if the caller can still change the payload, which is then copied.</param>
             private TerunTransportPublishResult Publish(
                 in TerunTransportPublishRoute route,
                 Ros2BridgeRuntime runtime,
                 Ros2BridgeClockClaim clockClaim,
-                bool ownsPayload)
+                Ros2BridgeSendBuffer sendBuffer)
             {
                 if (runtime == null)
                 {
@@ -341,10 +350,9 @@ namespace Unity2Foxglove.Ros2Bridge
 
                 try
                 {
-                    // The queue keeps the payload, and the caller can change its own buffer later.
-                    var payload = ownsPayload
-                        ? route.Payload
-                        : route.Payload.ToArray();
+                    var payload = sendBuffer == null
+                        ? route.Payload.ToArray()
+                        : route.Payload;
                     Ros2CdrPayloadValidator.Validate(payload);
                     var qos = ResolveQos(route.DeliveryPolicy);
                     var readiness = runtime.PreparePublisher(
@@ -363,7 +371,8 @@ namespace Unity2Foxglove.Ros2Bridge
                         route.Sequence,
                         payload,
                         qos,
-                        clockClaim);
+                        clockClaim,
+                        sendBuffer);
                     return runtime.TryEnqueue(frame, out reason)
                         ? TerunTransportPublishResult.Accepted()
                         : TerunTransportPublishResult.Unavailable(reason);
