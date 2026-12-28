@@ -56,7 +56,7 @@ namespace Unity2Foxglove.Ros2Bridge
             return new Ros2BridgeFrame(topic, schemaName, encoding, logTimeNs, sequence, owned.Array, qos, clonePayload: false, validateSchema: false, owned.Offset, owned.Count)
             {
                 ClockClaim = clockClaim,
-                SendBuffer = sendBuffer
+                SendBuffer = sendBuffer?.MoveToFrame()
             };
         }
 

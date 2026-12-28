@@ -142,7 +142,7 @@ namespace Unity2Foxglove.Ros2Bridge
             private TerunTransportPublishResult PublishOrdinary(
                 in TerunOrdinaryPayloadRequest request)
             {
-                var sendBuffer = new Ros2BridgeSendBuffer(_sendBuffers);
+                using var sendBuffer = new Ros2BridgeSendBuffer(_sendBuffers);
                 if (!TryMap(in request, sendBuffer, out var contribution, out var reason))
                 {
                     return TerunTransportPublishResult.Rejected(
@@ -361,10 +361,7 @@ namespace Unity2Foxglove.Ros2Bridge
                         qos,
                         out var reason);
                     if (readiness == Ros2BridgePublisherReadiness.Rejected)
-                    {
-                        sendBuffer?.Release();
                         return TerunTransportPublishResult.Rejected(reason);
-                    }
 
                     var frame = Ros2BridgeFrame.CreateOwned(
                         route.Topic,

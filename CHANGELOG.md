@@ -37,8 +37,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   established, `/clock` uses the shared one and Unity logs one warning.
 - The ROS2 Bridge uses the memory for outgoing point clouds and compressed images
   again instead of allocating it for every message, so clouds of several MiB no
-  longer stop Unity for hundreds of milliseconds. It keeps this memory until its
-  session ends.
+  longer stop Unity for hundreds of milliseconds. It keeps up to about 256 MiB of
+  this memory until its session ends.
 
 ### Fixed
 

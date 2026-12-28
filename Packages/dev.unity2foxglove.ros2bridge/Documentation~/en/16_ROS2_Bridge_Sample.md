@@ -168,8 +168,9 @@ behind a large cloud. Only `/clock` has a connection of its own. Other programs 
 need the CPU make this worse. Reduce the points or the rate in this case.
 
 The Bridge keeps the memory of sent point clouds and compressed images for the next
-ones until its session ends. It keeps as much as it needed at the same time: a cloud
-of 12 MiB takes 16 MiB, and up to eight clouds of a topic can wait to be sent.
+ones until its session ends, but not more than about 256 MiB. A cloud of 12 MiB takes
+16 MiB, and up to eight clouds of a topic can wait to be sent. At the limit, the memory
+that was not used for the longest time goes first.
 
 64 MiB is the limit of the protocol, not a size that the default settings can send.
 A message has to reach ROS 2 within **Send Timeout (ms)** of the Bridge settings,

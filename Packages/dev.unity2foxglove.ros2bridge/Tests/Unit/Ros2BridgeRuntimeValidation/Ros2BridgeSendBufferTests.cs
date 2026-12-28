@@ -125,6 +125,70 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
             Assert.NotSame(storage, new Ros2BridgeSendBuffer(pool).Rent(size));
         }
 
+        [Fact]
+        public void PoolKeepsAtMostTheMemoryOfAFullQueue()
+        {
+            const int size = 32 * 1024 * 1024;
+            var pool = Ros2BridgeSendBuffer.CreatePool();
+            var used = UseAtTheSameTime(pool, size, 9);
+
+            Assert.Equal(8, UseAtTheSameTime(pool, size, 9).Intersect(used).Count());
+        }
+
+        [Fact]
+        public void BuffersOfAnEarlierSizeMakeRoomForTheCurrentSize()
+        {
+            var pool = new Ros2BridgeSendBufferPool(maximumArrayBytes: 64, maximumIdleBytes: 256);
+            var small = UseAtTheSameTime(pool, 4, 8);
+            var medium = UseAtTheSameTime(pool, 16, 8);
+            var large = UseAtTheSameTime(pool, 64, 3);
+
+            Assert.Equal(large.ToHashSet(), UseAtTheSameTime(pool, 64, 3).ToHashSet());
+            Assert.Equal(4, UseAtTheSameTime(pool, 16, 8).Intersect(medium).Count());
+            Assert.Empty(UseAtTheSameTime(pool, 4, 8).Intersect(small));
+        }
+
+        [Fact]
+        public void BuffersOfSeveralSizesAreKeptWhileThereIsRoom()
+        {
+            var pool = new Ros2BridgeSendBufferPool(maximumArrayBytes: 64, maximumIdleBytes: 256);
+            var used = new[] { 3, 9, 33, 64 }.SelectMany(size => UseAtTheSameTime(pool, size, 1)).ToArray();
+
+            Assert.Equal(new[] { 4, 16, 64, 64 }, used.Select(array => array.Length));
+            Assert.Equal(used[..2], new[] { 4, 16 }.SelectMany(size => UseAtTheSameTime(pool, size, 1)));
+            Assert.Same(used[2], used[3]);
+        }
+
+        [Fact]
+        public void ArrayAboveTheMessageLimitTakesNoRoom()
+        {
+            var pool = new Ros2BridgeSendBufferPool(maximumArrayBytes: 64, maximumIdleBytes: 256);
+            var used = UseAtTheSameTime(pool, 64, 4);
+
+            Assert.Equal(65, Assert.Single(UseAtTheSameTime(pool, 65, 1)).Length);
+            Assert.Equal(used.ToHashSet(), UseAtTheSameTime(pool, 64, 4).ToHashSet());
+        }
+
+        [Fact]
+        public void BufferIsGivenBackIfNoFrameTookIt()
+        {
+            var pool = new RecordingPool();
+            using (var unused = new Ros2BridgeSendBuffer(pool))
+                unused.Rent(8);
+            Assert.Same(Assert.Single(pool.Rented), Assert.Single(pool.Returned));
+
+            using (new Ros2BridgeSendBuffer(pool))
+            {
+            }
+            Assert.Single(pool.Returned);
+
+            Ros2BridgeFrame frame;
+            using (var taken = new Ros2BridgeSendBuffer(pool))
+                frame = Frame(taken, 1);
+            Assert.Single(pool.Returned);
+            Assert.Equal(1, frame.PayloadMemory.Span[4]);
+        }
+
         [Theory]
         [InlineData("")]
         [InlineData("a")]
@@ -189,10 +253,20 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 Ros2BridgeOutboundEnqueueDisposition.Accepted,
                 scheduler.Enqueue(frame, U2R2QueueOverflowPolicy.Reject));
 
+        private static byte[][] UseAtTheSameTime(ArrayPool<byte> pool, int size, int count)
+        {
+            var arrays = Enumerable.Range(0, count).Select(_ => pool.Rent(size)).ToArray();
+            foreach (var array in arrays)
+                pool.Return(array);
+            return arrays;
+        }
+
         /// <summary>Every payload byte after the CDR header has the low byte of the sequence.</summary>
         private static Ros2BridgeFrame Frame(ArrayPool<byte> pool, int sequence, int size = 5)
+            => Frame(new Ros2BridgeSendBuffer(pool), sequence, size);
+
+        private static Ros2BridgeFrame Frame(Ros2BridgeSendBuffer buffer, int sequence, int size = 5)
         {
-            var buffer = new Ros2BridgeSendBuffer(pool);
             var payload = buffer.Rent(size).AsMemory(0, size);
             payload.Span.Fill((byte)sequence);
             new byte[] { 0, 1, 0, 0 }.CopyTo(payload);

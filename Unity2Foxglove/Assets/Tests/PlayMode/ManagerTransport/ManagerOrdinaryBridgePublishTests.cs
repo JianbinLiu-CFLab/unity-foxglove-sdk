@@ -242,7 +242,8 @@ namespace Unity2Foxglove.Tests.PlayMode
         {
             First,
             WhileTheQueueIsFull,
-            WhileThePublisherIsRefused
+            WhileThePublisherIsRefused,
+            WithAnInvalidField
         }
 
         [UnityTest]
@@ -250,6 +251,7 @@ namespace Unity2Foxglove.Tests.PlayMode
         {
             const int size = 2 * 1024 * 1024 - 64 * 1024;
             var isRefused = cloud == LargeCloud.WhileThePublisherIsRefused;
+            var isInvalid = cloud == LargeCloud.WithAnInvalidField;
             var fields = new[] { new PointCloudPackedField("x", 0, PointCloudPackedNumericType.Float32) };
             var receiver = new TcpListener(IPAddress.Loopback, 0);
             var host = new GameObject(nameof(ManagerOrdinaryBridgePublishTests));
@@ -274,12 +276,14 @@ namespace Unity2Foxglove.Tests.PlayMode
                 while (isRefused && Publish(new byte[4]) != 0 && Time.realtimeSinceStartupAsDouble < deadline)
                     yield return null;
                 var points = new byte[size];
+                if (isInvalid)
+                    fields = new PointCloudPackedField[] { null };
                 for (var earlier = 0; earlier < 20 && cloud != LargeCloud.First; earlier++)
                     Publish(points);
                 yield return null;
 
                 using var allocated = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 4);
-                Assert.That(Publish(points), Is.EqualTo(isRefused ? 0 : 1));
+                Assert.That(Publish(points), Is.EqualTo(isRefused || isInvalid ? 0 : 1));
                 for (var frame = 0; frame < 3; frame++)
                     yield return null;
                 Assert.That(allocated.ToArray().Max(sample => sample.Value),
