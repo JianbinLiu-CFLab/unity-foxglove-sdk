@@ -268,7 +268,16 @@ class ReleaseDocumentUpdatesMixin:
 
             item_match = list_item_re.match(clean_line)
             if item_match and lead <= max_structural_indent:
-                list_content_indent = item_match.end()
+                item_fence = fence_re.match(clean_line[item_match.end() :])
+                if item_fence and not (
+                    item_fence.group(2)[0] == "`" and "`" in item_fence.group(3)
+                ):
+                    in_fence = True
+                    fence_char = item_fence.group(2)[0]
+                    fence_len = len(item_fence.group(2))
+                    list_content_indent = None
+                else:
+                    list_content_indent = item_match.end()
                 output.append(clean_line)
                 continue
 

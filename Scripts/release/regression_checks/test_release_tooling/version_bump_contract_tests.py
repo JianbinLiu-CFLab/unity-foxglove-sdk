@@ -215,6 +215,10 @@ class VersionBumpContractTests(unittest.TestCase):
                 "  Key | State\n"
                 "  --- | ---\n"
                 "  a | b\n\n"
+                "- ```bash\n"
+                "  echo first\n"
+                "  echo second\n"
+                "  ```\n\n"
                 "## 1.9.7 - 2026-11-02\n\n- Old.\n",
                 encoding="utf-8",
             )
@@ -244,6 +248,10 @@ class VersionBumpContractTests(unittest.TestCase):
             self.assertIn("Name | Value\n--- | ---\nfoo | bar\n", notes)
             self.assertIn(
                 "- Summary with inline table:\n  Key | State\n  --- | ---\n  a | b\n",
+                notes,
+            )
+            self.assertIn(
+                "- ```bash\n  echo first\n  echo second\n  ```\n",
                 notes,
             )
             self.assertNotIn("Replace this summary", notes)
