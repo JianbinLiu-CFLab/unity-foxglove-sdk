@@ -544,7 +544,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         {
             var defaultEntries = PhaseRegistryReflectionContract.LoadEntriesFromSourceAst();
             var allEntries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            Assert.True(defaultEntries.Count >= 200);
             Assert.True(allEntries.Count >= defaultEntries.Count);
             PhaseRegistryReflectionContract.AssertNoDuplicateFlags(allEntries);
 
@@ -574,7 +573,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         [Fact]
         public void RuntimeValidationRegistryOnlyShrinks()
         {
-            const int remaining = 204;
+            const int remaining = 180;
             var actual = PhaseRegistryReflectionContract.LoadAllKnownEntries().Count;
 
             Assert.True(actual == remaining,

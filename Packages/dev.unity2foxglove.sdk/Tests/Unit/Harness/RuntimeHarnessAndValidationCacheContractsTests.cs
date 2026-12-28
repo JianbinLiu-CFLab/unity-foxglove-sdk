@@ -197,20 +197,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 p77.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "package.json");
-
-            var csproj = XDocument.Load(P43VhPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compiled = csproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .Where(s => !string.IsNullOrEmpty(s))
-                .ToList();
-            foreach (var expectedFile in new[]
-            {
-                "Phase163_46Validation.cs"
-            })
-            {
-                Assert.Contains(compiled, c => string.Equals(c, expectedFile, StringComparison.Ordinal));
-            }
         }
 
         [Fact]

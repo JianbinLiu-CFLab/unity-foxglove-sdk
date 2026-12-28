@@ -25,7 +25,7 @@ Run one xUnit test with
 | A retired replay cursor HTTP worker cannot overwrite a newer cursor | [`Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs`](Replay/UnityReplayCursorEndpointGenerationTests.cs) | xUnit `RetiredGenerationCannotOverwriteNewerCursor` |
 | A cursor seek takes a scene snapshot; an advance dispatches a range | [`Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs`](Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs) | xUnit `ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames` |
 | New cursor bridge extension test files are included in the TypeScript project | [`unity-cursor-bridge/tests/testTypecheckDiscovery.test.ts`](../../../../Tools/foxglove-extensions/unity-cursor-bridge/tests/testTypecheckDiscovery.test.ts) | `npm run typecheck` and `npm test` in `Tools/foxglove-extensions/unity-cursor-bridge` |
-| Older source-shape checks for the cursor endpoint, tick, extension and wiring | [`Runtime/Phase163_38Validation.cs`](../Runtime/Phase163_38Validation.cs) | `--phase163-38` (Structural source-shape checks) |
+| Older source-shape checks for the cursor endpoint, tick, extension and wiring | Retired in Plan 243 W3d-1 (`--phase163-38`) | xUnit harness contracts |
 
 ## Runtime validation layout
 
@@ -193,6 +193,7 @@ any manual tool kept in the runner.
 | `--phase137e` | `Harness/EditorSplitAndValidationRobustnessStructuralContractTests.FoxgloveManagerEditorSplitContracts` | |
 | `--phase140h` | PlayMode `ManagerPublishCadenceTests` | |
 | `--phase164-36` | `Harness/TerunArtifactsScenesAndUnityAssetsContractsTests.UnityProjectSettingsAndSmokeSceneAssetContractsHold` | |
+| Plan 243 W3d-1 (24 empty/self-registry read-only flags) | Retired; see `build/plan243/ledger.csv` | |
 | Plan 243 W3a–W3b-2 (60 read-only flags, #1252, #1253, #1259) | See `build/plan243/ledger.csv` and PRs #1252, #1253, #1259 for per-check mappings | |
 
 `--phase68` and `--phase68-indexed-reader-smoke` remain in [`Phase68Validation.cs`](../Runtime/Phase68Validation.cs). Removing its stream fixture changes the inventory signatures of unrelated validations. The indexed-reader xUnit tests remain in `Tests/Unit/Mcap/`.

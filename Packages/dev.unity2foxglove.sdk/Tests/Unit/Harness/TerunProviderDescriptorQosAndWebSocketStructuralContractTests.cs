@@ -182,8 +182,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && o.ArgumentList.Arguments.Count == 1
                     && o.ArgumentList.Arguments[0].ToString() == "values.Count");
             Assert.True(HasCall(toMutable, "list.Add", "values[i]"));
-
-            AssertRuntimeProjectIncludes("Phase164_17Validation.cs");
         }
 
         /// <summary>

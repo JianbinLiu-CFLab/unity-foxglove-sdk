@@ -19,19 +19,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     public sealed class FoxgloveRuntimeSourceCompositionTests
         {
-            [Theory]
-            [InlineData("Phase164_35Validation.cs", "Scripts/smoke/test_core_smoke_scripts.py", "def load_smoke_module(")]
-            public void SplitPythonScannersUseDeclaredSourceSections(string validator, string facade, string signature)
-            {
-                var validatorRoot = CSharpSyntaxTree.ParseText(TestSources.Runtime(validator)).GetRoot();
-                Assert.True(validatorRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                    .Any(m => m.Expression is IdentifierNameSyntax id
-                        && id.Identifier.ValueText == "PhaseValidationSourceHelpers"
-                        && m.Name.Identifier.ValueText.StartsWith("ReadSplitPythonSource", StringComparison.Ordinal)));
-                var sourceLines = PhaseValidationSourceHelpers.ReadSplitPythonSource(facade)
-                    .Split(new[] { "\r\n", "\n" }, StringSplitOptions.None);
-                Assert.True(sourceLines.Any(line => line.TrimStart().StartsWith(signature, StringComparison.Ordinal)));
-            }
             [Fact]
             public void RequiredRepoTextReadsPythonFacadesWithTheirSections()
             {
@@ -914,7 +901,6 @@ print('OK')
                     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/FoxgloveRuntimeSourceCompositionTests.cs");
                 var expected = new HashSet<string>(new[]
                 {
-                    "SplitPythonScannersUseDeclaredSourceSections",
                     "RequiredRepoTextReadsPythonFacadesWithTheirSections",
                     "SchemaGeneratorFacadeDoesNotHideSectionMarkers",
                     "MessagePackInputDispatchEmitterCompositionPreservesDeclaredSections",
@@ -954,7 +940,7 @@ print('OK')
                     + string.Join(", ", expected.OrderBy(name => name, StringComparer.Ordinal))
                     + "; actual: "
                     + string.Join(", ", actual.OrderBy(name => name, StringComparer.Ordinal)));
-                Assert.Equal(1, Count(source, "[InlineData(") - 1);
+                Assert.Equal(0, Count(source, "[InlineData(") - 1);
 
                 foreach (var (path, methodName) in new[]
                 {

@@ -60,7 +60,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 "TerunServiceDtoSerializationAnalyzerValidation.cs",
                 "Phase164_55Validation.cs",
-                "TerunWireHardeningValidation.cs",
                 "TerunServiceDtoGraphWalkerConvergenceValidation.cs"
             })
             {
