@@ -92,8 +92,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var p50 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs");
             var sendRaw = FindMethod(p50, "SendRawHandshake");
             Assert.True(HasCall(sendRaw, "ConnectWithRetry", "client", "\"127.0.0.1\"", "port", "2000"));
-
-            AssertRuntimeProjectIncludes("Phase164_48Validation.cs");
         }
 
         /// <summary>

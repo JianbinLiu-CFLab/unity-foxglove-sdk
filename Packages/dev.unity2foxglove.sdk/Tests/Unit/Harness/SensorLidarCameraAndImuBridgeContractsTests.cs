@@ -214,11 +214,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var distInterp = string.Concat(
                 dist.DescendantNodes().OfType<InterpolatedStringTextSyntax>().Select(t => t.TextToken.ValueText));
             Assert.Contains("Rejected certificate distributor client because active client limit", distInterp, StringComparison.Ordinal);
-
-            var csproj = XDocument.Load(P44SlPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(
-                csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "Phase164_16Validation.cs", StringComparison.Ordinal));
         }
 
         private static string P44SlPath(string relativePath)

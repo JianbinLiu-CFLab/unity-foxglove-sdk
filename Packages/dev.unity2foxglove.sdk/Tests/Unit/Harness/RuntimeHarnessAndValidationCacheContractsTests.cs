@@ -132,7 +132,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var pPath in new[]
             {
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase32Validation.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase40Validation.cs"
             })
             {
                 var tree = P43VhParse(pPath);
@@ -193,10 +192,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToHashSet(StringComparer.Ordinal);
             Assert.Contains("FoxgloveCameraPublisher.cs", p75Lits);
             Assert.Contains("FoxgloveCameraPublisher.Video.cs", p75Lits);
-            var p77 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase77Validation.cs");
-            Assert.Contains(
-                p77.DescendantNodes().OfType<LiteralExpressionSyntax>(),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "package.json");
         }
 
         [Fact]

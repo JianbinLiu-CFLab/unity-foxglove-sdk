@@ -193,15 +193,6 @@ print('OK')
                 && inv.ArgumentList.Arguments.Count >= 1
                 && inv.ArgumentList.Arguments[0].Expression.ToString() == "_threadId == Environment.CurrentManagedThreadId"));
 
-            var camHealthValRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/CameraHealthCaptureAdmissionValidation.cs");
-            var findRepoRoot = RuntimeGuardFindMethod(camHealthValRoot, "FindRepoRoot");
-            Assert.True(findRepoRoot.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
-            Assert.True(findRepoRoot.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)));
-            Assert.Equal("string", findRepoRoot.ReturnType.ToString());
-            Assert.Empty(findRepoRoot.ParameterList.Parameters);
-            Assert.True(findRepoRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
-                .Any(ma => ma.ToString() == "AppContext.BaseDirectory"));
-
             var bridgeRoot = RuntimeGuardParse(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");

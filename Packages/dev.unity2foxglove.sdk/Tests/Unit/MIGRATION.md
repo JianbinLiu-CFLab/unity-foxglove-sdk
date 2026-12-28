@@ -19,9 +19,9 @@ Run one xUnit test with
 
 | Feature | Where it is checked | How to run |
 |---|---|---|
-| Terun source generator output | [`Runtime/Terun/SourceGeneratorOutputChecks.cs`](../Runtime/Terun/SourceGeneratorOutputChecks.cs) | `--phase31` |
-| MCAP CRC32, malformed input, recorder stream ownership and close | [`Runtime/Mcap/RecordingAndIntegrityChecks.cs`](../Runtime/Mcap/RecordingAndIntegrityChecks.cs) | `--phase31` |
-| MCAP replay load of unfinalized files and stream release | [`Runtime/Replay/McapReplayLoadChecks.cs`](../Runtime/Replay/McapReplayLoadChecks.cs) | `--phase31` |
+| Terun source generator output | [`Unit/Terun/SourceGeneratorEmissionTests.cs`](Terun/SourceGeneratorEmissionTests.cs) | xUnit `SourceGeneratorEmissionTests` |
+| MCAP CRC32, malformed input, recorder stream ownership and close | [`Unit/Mcap/McapIntegrityAndOwnershipTests.cs`](Mcap/McapIntegrityAndOwnershipTests.cs) | xUnit `McapIntegrityAndOwnershipTests` |
+| MCAP replay load of unfinalized files and stream release | [`Unit/Mcap/McapIntegrityAndOwnershipTests.cs`](Mcap/McapIntegrityAndOwnershipTests.cs) | xUnit `ReplayRejectsUnfinalizedFileAndDisposesPreviousStreamOnReload` |
 | A retired replay cursor HTTP worker cannot overwrite a newer cursor | [`Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs`](Replay/UnityReplayCursorEndpointGenerationTests.cs) | xUnit `RetiredGenerationCannotOverwriteNewerCursor` |
 | A cursor seek takes a scene snapshot; an advance dispatches a range | [`Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs`](Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs) | xUnit `ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames` |
 | New cursor bridge extension test files are included in the TypeScript project | [`unity-cursor-bridge/tests/testTypecheckDiscovery.test.ts`](../../../../Tools/foxglove-extensions/unity-cursor-bridge/tests/testTypecheckDiscovery.test.ts) | `npm run typecheck` and `npm test` in `Tools/foxglove-extensions/unity-cursor-bridge` |
@@ -194,6 +194,7 @@ any manual tool kept in the runner.
 | `--phase140h` | PlayMode `ManagerPublishCadenceTests` | |
 | `--phase164-36` | `Harness/TerunArtifactsScenesAndUnityAssetsContractsTests.UnityProjectSettingsAndSmokeSceneAssetContractsHold` | |
 | Plan 243 W3d-1 (24 empty/self-registry read-only flags) | Retired; see `build/plan243/ledger.csv` | |
+| Plan 243 W3d-2 (20 remaining read-only flags incl. `--phase31`) | `Terun/SourceGeneratorEmissionTests`, `Mcap/McapIntegrityAndOwnershipTests`, `test_validate_unity_package.py` (`test_tracked_files_exclude_openh264_draco_and_ffmpeg_installers`), `PublisherProcessAndAdapterSampleStructuralContractTests`; see `build/plan243/ledger.csv` | |
 | Plan 243 W3a–W3b-2 (60 read-only flags, #1252, #1253, #1259) | See `build/plan243/ledger.csv` and PRs #1252, #1253, #1259 for per-check mappings | |
 
 `--phase68` and `--phase68-indexed-reader-smoke` remain in [`Phase68Validation.cs`](../Runtime/Phase68Validation.cs). Removing its stream fixture changes the inventory signatures of unrelated validations. The indexed-reader xUnit tests remain in `Tests/Unit/Mcap/`.

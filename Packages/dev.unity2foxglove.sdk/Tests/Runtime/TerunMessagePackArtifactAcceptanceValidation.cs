@@ -23,12 +23,6 @@ namespace Unity.FoxgloveSDK.Tests
                 ["--phase185a"] = (
                     "Terun MessagePack public contract and source shape",
                     ValidationEvidence.Structural),
-                ["--phase185b"] = (
-                    "Terun MessagePack generated publish and fanout integration",
-                    ValidationEvidence.Structural),
-                ["--phase185c"] = (
-                    "Terun MessagePack generated bounded input integration",
-                    ValidationEvidence.Structural),
                 ["--phase185d"] = (
                     "Terun MessagePack duplex tooling and MCAP compatibility",
                     ValidationEvidence.Structural | ValidationEvidence.Conformance),
@@ -59,8 +53,6 @@ namespace Unity.FoxgloveSDK.Tests
             var types = new[]
             {
                 typeof(TerunMessagePackPublicContractValidation),
-                typeof(TerunMessagePackPublishFanoutValidation),
-                typeof(TerunMessagePackBoundedInputValidation),
                 typeof(TerunMessagePackDuplexToolingValidation),
                 typeof(TerunMessagePackArtifactAcceptanceValidation)
             };
@@ -68,8 +60,6 @@ namespace Unity.FoxgloveSDK.Tests
                 new[]
                 {
                     "TerunMessagePackPublicContractValidation",
-                    "TerunMessagePackPublishFanoutValidation",
-                    "TerunMessagePackBoundedInputValidation",
                     "TerunMessagePackDuplexToolingValidation",
                     "TerunMessagePackArtifactAcceptanceValidation"
                 },
@@ -77,7 +67,7 @@ namespace Unity.FoxgloveSDK.Tests
             Check(
                 expectedTypeNames.SetEquals(types.Select(type => type.Name))
                 && types.All(type => type.Assembly == typeof(TerunMessagePackArtifactAcceptanceValidation).Assembly),
-                "185E-1: all five descriptively named validation types are compiled into this assembly");
+                "185E-1: all remaining descriptively named validation types are compiled into this assembly");
 
             var registered = PhaseValidationRegistry.All
                 .Where(item => item.Flag != null && ExpectedSelectors.ContainsKey(item.Flag))
@@ -264,8 +254,6 @@ namespace Unity.FoxgloveSDK.Tests
             => new[]
             {
                 "TerunMessagePackPublicContractValidation",
-                "TerunMessagePackPublishFanoutValidation",
-                "TerunMessagePackBoundedInputValidation",
                 "TerunMessagePackDuplexToolingValidation",
                 "TerunMessagePackArtifactAcceptanceValidation"
             };
