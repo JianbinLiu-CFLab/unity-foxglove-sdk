@@ -373,15 +373,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                            && lit.IsKind(SyntaxKind.StringLiteralExpression)
                            && string.Equals(lit.Token.ValueText, "..", StringComparison.Ordinal)));
 
-            var p116Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Phase116Validation.cs");
-            R5PfeAssertNoHardcodedTestAssemblyTypeGetType(p116Roots);
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                p116Roots,
-                "GetReferencedAssemblies",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "dto.Assembly", StringComparison.Ordinal));
-
             var p127Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
             R5PfeAssertNoTokenOrLiteral(p127Roots, "ros2forunity.runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal);

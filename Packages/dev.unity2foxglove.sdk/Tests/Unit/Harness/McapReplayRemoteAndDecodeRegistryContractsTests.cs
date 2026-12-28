@@ -117,7 +117,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var expected in new[]
             {
                 "Phase163_11Validation.cs",
-                "Phase117Validation.cs",
                 "Phase120Validation.cs"
             })
             {

@@ -48,6 +48,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                 Assert.Equal(1, stats.ActiveClientCount);
                 Assert.Equal(1L, stats.TotalAcceptedClients);
                 Assert.True(stats.TotalRejectedClients >= 1L);
+                Assert.Contains(
+                    logger.SnapshotWarnings(),
+                    message => message.Contains("active client limit 1", StringComparison.Ordinal));
             }
             finally
             {
@@ -213,9 +216,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
 
         private sealed class CapturingTransportLogger : IFoxgloveLogger
         {
+            private readonly System.Collections.Concurrent.ConcurrentQueue<string> _warnings = new();
+
             public void LogInfo(string message) { }
-            public void LogWarning(string message) { }
+            public void LogWarning(string message) => _warnings.Enqueue(message ?? string.Empty);
             public void LogError(string message) { }
+
+            public string[] SnapshotWarnings() => _warnings.ToArray();
         }
 
         private sealed class PassiveRuntimeTransport : IFoxgloveTransport

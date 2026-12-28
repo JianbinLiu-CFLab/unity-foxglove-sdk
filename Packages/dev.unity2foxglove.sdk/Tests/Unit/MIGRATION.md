@@ -13,7 +13,7 @@ records the coverage that still lives in the runtime runner. The
 
 To search the runtime entries by keyword, run
 `dotnet run --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --list-validations`.
-Every entry name describes what it checks. Run one entry with its flag, for example `-- --phase31`.
+Every entry name describes what it checks. Run one entry with its flag, for example `-- --phase138i`.
 Run one xUnit test with
 `dotnet test Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj --filter "FullyQualifiedName~<TestName>"`.
 
@@ -32,7 +32,7 @@ Run one xUnit test with
 Phase 221 W2 layout-only moves group checks retained in the runtime runner by
 product module. Each moved entry keeps its flag, aliases, order, category,
 evidence and default selection in `Runtime/PhaseValidationRegistry.cs`, along
-with its existing failure behavior. `--phase31` is the reference split.
+with its existing failure behavior. Earlier `--phase31` (retired in Plan 243 W3d-2, PR `#1263`) established the reference split.
 
 - **Names.** An entry keeps its `Phase N` prefix and then says what it checks. For an entry that only reads source code, the description starts with `source constraints on` and does not claim a runtime measurement. At startup the registry rejects any new name that is only a phase number (`--phase164-59`).
 - **Domain folders.** Organize checks retained in the runtime validation runner under `Runtime/<Module>/<Topic>Checks.cs`. `<Module>` is the production module name, such as `Terun`, `Mcap`, `Replay`, `Transport`, `Session`, `Sensors` or `Ros2`. Each file holds one `internal static class` with the same name as the file, and the name never starts with `Phase`. Use xUnit in `Tests/Unit/` for new pure behavior and unit tests.

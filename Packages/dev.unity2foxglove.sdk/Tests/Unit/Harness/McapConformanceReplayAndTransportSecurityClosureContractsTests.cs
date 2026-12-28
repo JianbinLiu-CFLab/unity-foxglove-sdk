@@ -41,8 +41,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("Phase120Validation.Validate", p120.TargetMethodExpression);
             var p120Official = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase120-official");
             Assert.Equal("Phase120Validation.ValidateOfficial", p120Official.TargetMethodExpression);
-            foreach (var prior in new[] { "--phase116", "--phase117", "--phase118" })
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, prior);
 
             var p120b = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase120b");
             Assert.Equal("Phase120BValidation.Validate", p120b.TargetMethodExpression);
