@@ -189,13 +189,36 @@ class VersionBumpContractTests(unittest.TestCase):
                 self.assertNotIn("#v1.9.8", text)
 
     def test_create_release_notes_populates_from_promoted_changelog(self) -> None:
-        """Non-empty Unreleased changelog notes populate RELEASE_NOTES without stub text."""
+        """Non-empty Unreleased changelog notes populate RELEASE_NOTES with unwrapped list items."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             changelog = root / "CHANGELOG.md"
             changelog.write_text(
                 "# Changelog\n\n---\n\n## Unreleased\n\n"
-                "### Fixed\n\n- Fixed 64 MiB bridge sidecar limit.\n\n"
+                "### Fixed\n\n"
+                "- Fixed 64 MiB bridge sidecar limit.\n"
+                "  It previously rejected large point clouds.\n"
+                "  - Keep nested sub-bullets\n"
+                "    on their own line.\n"
+                "- Inline ```code``` on a bullet with\n"
+                "  --verify still joins cleanly.\n\n"
+                "```text\n"
+                "keep code line 1\n"
+                "keep code line 2\n"
+                "```\n\n"
+                "    - name: lidar\n"
+                "      topic: /points\n\n"
+                "Name | Value\n"
+                "--- | ---\n"
+                "foo | bar\n\n"
+                "- Summary with inline table:\n"
+                "  Key | State\n"
+                "  --- | ---\n"
+                "  a | b\n\n"
+                "- ```bash\n"
+                "  echo first\n"
+                "  echo second\n"
+                "  ```\n\n"
                 "## 1.9.7 - 2026-11-02\n\n- Old.\n",
                 encoding="utf-8",
             )
@@ -211,7 +234,26 @@ class VersionBumpContractTests(unittest.TestCase):
             self.assertIn("Release date: 2026-12-27", notes)
             self.assertIn("dev.unity2foxglove.sdk#v1.9.8", notes)
             self.assertIn("## Changes", notes)
-            self.assertIn("Fixed 64 MiB bridge sidecar limit.", notes)
+            self.assertIn(
+                "- Fixed 64 MiB bridge sidecar limit. It previously rejected large point clouds.\n",
+                notes,
+            )
+            self.assertIn("  - Keep nested sub-bullets on their own line.\n", notes)
+            self.assertIn(
+                "- Inline ```code``` on a bullet with --verify still joins cleanly.\n",
+                notes,
+            )
+            self.assertIn("```text\nkeep code line 1\nkeep code line 2\n```", notes)
+            self.assertIn("    - name: lidar\n      topic: /points\n", notes)
+            self.assertIn("Name | Value\n--- | ---\nfoo | bar\n", notes)
+            self.assertIn(
+                "- Summary with inline table:\n  Key | State\n  --- | ---\n  a | b\n",
+                notes,
+            )
+            self.assertIn(
+                "- ```bash\n  echo first\n  echo second\n  ```\n",
+                notes,
+            )
             self.assertNotIn("Replace this summary", notes)
 
 
