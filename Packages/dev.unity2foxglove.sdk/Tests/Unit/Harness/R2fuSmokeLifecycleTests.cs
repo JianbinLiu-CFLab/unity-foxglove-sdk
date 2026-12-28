@@ -75,5 +75,120 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && item.Right is BinaryExpressionSyntax delay && delay.IsKind(SyntaxKind.AddExpression)
                 && SyntaxFactory.AreEquivalent(delay.Left, SyntaxFactory.ParseExpression("Time.time")));
         }
+
+        [Theory]
+        [InlineData("ROS2 For Unity External Adapter/Phase110Ros2ForUnityStringSmoke.cs")]
+        [InlineData("RViz2 Standard Visualization Acceptance/Phase128Rviz2TfLaserScanSmoke.cs")]
+        [InlineData("RViz2 PointCloud2 Acceptance/Phase129Rviz2PointCloud2Smoke.cs")]
+        [InlineData("RViz2 MarkerArray Acceptance/Phase130Rviz2MarkerArraySmoke.cs")]
+        [InlineData("ROS2 Standard Message Expansion/Phase132StandardMessagesSmoke.cs")]
+        [InlineData("Virtual LiDAR PointCloud2 Digital Twin/Phase138VirtualLidarPointCloud2Smoke.cs")]
+        public void SmokeSamplesDisposePublishedRos2Messages(string file)
+        {
+            foreach (var root in new[]
+            {
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~",
+                "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1"
+            })
+            {
+                var path = Path.Combine(TestSources.RepoRoot, root, file);
+                var tree = CSharpSyntaxTree.ParseText(
+                    File.ReadAllText(path),
+                    CSharpParseOptions.Default.WithPreprocessorSymbols(
+                        "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                        "UNITY_EDITOR_WIN"));
+                var sample = Assert.Single(
+                    tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>(),
+                    type => type.Identifier.ValueText == Path.GetFileNameWithoutExtension(file));
+                var publishCalls = sample.DescendantNodes()
+                    .OfType<InvocationExpressionSyntax>()
+                    .Where(call =>
+                        call.Expression is MemberAccessExpressionSyntax access
+                        && access.Name.Identifier.ValueText is "Publish" or "TryPublish")
+                    .ToArray();
+
+                Assert.NotEmpty(publishCalls);
+                foreach (var call in publishCalls)
+                {
+                    Assert.True(
+                        call.ArgumentList.Arguments.Count >= 1,
+                        $"{root}/{file}: publish call '{call}' must pass a message argument.");
+                    var messageExpression = call.ArgumentList.Arguments[0].Expression;
+                    var identifier = Assert.IsType<IdentifierNameSyntax>(messageExpression);
+                    Assert.True(
+                        IsDeclaredWithUsing(call, identifier.Identifier.ValueText),
+                        $"{root}/{file}: published ROS 2 message '{identifier.Identifier.ValueText}' in '{call}' must be disposed with a using statement or using declaration.");
+                }
+            }
+        }
+
+        [Theory]
+        [InlineData("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase106Ros2ForUnityAcceptance.cs")]
+        [InlineData("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase109Ros2ForUnityStringSmoke.cs")]
+        [InlineData("Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs")]
+        public void ManualAcceptanceRos2SmokeScriptsDisposePublishedMessages(string relativePath)
+        {
+            var path = Path.Combine(TestSources.RepoRoot, relativePath);
+            var tree = CSharpSyntaxTree.ParseText(
+                File.ReadAllText(path),
+                CSharpParseOptions.Default.WithPreprocessorSymbols(
+                    "UNITY_EDITOR",
+                    "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                    "UNITY_EDITOR_WIN"));
+            var publishCalls = tree.GetRoot()
+                .DescendantNodes()
+                .OfType<InvocationExpressionSyntax>()
+                .Where(call =>
+                    call.Expression is MemberAccessExpressionSyntax access
+                    && access.Name.Identifier.ValueText is "Publish" or "TryPublish")
+                .ToArray();
+
+            Assert.NotEmpty(publishCalls);
+            foreach (var call in publishCalls)
+            {
+                Assert.True(
+                    call.ArgumentList.Arguments.Count >= 1,
+                    $"{relativePath}: publish call '{call}' must pass a message argument.");
+                var identifier = Assert.IsType<IdentifierNameSyntax>(call.ArgumentList.Arguments[0].Expression);
+                Assert.True(
+                    IsDeclaredWithUsing(call, identifier.Identifier.ValueText),
+                    $"{relativePath}: published ROS 2 message '{identifier.Identifier.ValueText}' in '{call}' must be disposed with a using statement or using declaration.");
+            }
+        }
+
+        private static bool IsDeclaredWithUsing(SyntaxNode call, string variableName)
+        {
+            foreach (var ancestor in call.Ancestors())
+            {
+                if (ancestor is UsingStatementSyntax usingStatement
+                    && usingStatement.Declaration?.Variables.Any(
+                        variable => variable.Identifier.ValueText == variableName) == true)
+                {
+                    return true;
+                }
+
+                if (ancestor is BlockSyntax block)
+                {
+                    var precedingDeclaration = block.Statements
+                        .OfType<LocalDeclarationStatementSyntax>()
+                        .Where(statement =>
+                            statement.Span.End <= call.SpanStart
+                            && statement.Declaration.Variables.Any(
+                                variable => variable.Identifier.ValueText == variableName))
+                        .LastOrDefault();
+                    if (precedingDeclaration != null)
+                        return precedingDeclaration.UsingKeyword.IsKind(SyntaxKind.UsingKeyword);
+                }
+
+                if (ancestor is MethodDeclarationSyntax
+                    or LocalFunctionStatementSyntax
+                    or AnonymousFunctionExpressionSyntax)
+                {
+                    return false;
+                }
+            }
+
+            return false;
+        }
     }
 }

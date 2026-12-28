@@ -299,8 +299,10 @@ public sealed class Phase128Rviz2TfLaserScanSmoke : MonoBehaviour
 
         try
         {
-            _tfPublisher.Publish(CreateTfMessage(sec, nanosec));
-            _scanPublisher.Publish(CreateLaserScan(sec, nanosec));
+            using (var tfMessage = CreateTfMessage(sec, nanosec))
+                _tfPublisher.Publish(tfMessage);
+            using (var scan = CreateLaserScan(sec, nanosec))
+                _scanPublisher.Publish(scan);
         }
         catch (Exception ex)
         {
