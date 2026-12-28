@@ -308,6 +308,9 @@ namespace Unity.FoxgloveSDK.Editor
                + "  <exec_depend>rosidl_default_runtime</exec_depend>\n"
                + "  <depend>builtin_interfaces</depend>\n"
                + "  <member_of_group>rosidl_interface_packages</member_of_group>\n"
+               + "  <export>\n"
+               + "    <build_type>ament_cmake</build_type>\n"
+               + "  </export>\n"
                + "</package>\n";
 
         private static string RenderCmake(

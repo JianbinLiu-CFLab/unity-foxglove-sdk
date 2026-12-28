@@ -45,6 +45,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - The ROS2 Bridge no longer reports a lost connection as connected while it
   connects again.
+- The generated ROS 2 interface package now declares its build type. Without it,
+  `colcon` did not add the package to the ROS search path, so `ros2 interface show`
+  and the ROS2 Bridge sidecar did not find the custom messages.
 
 ## 1.9.8 - 2026-12-27
 

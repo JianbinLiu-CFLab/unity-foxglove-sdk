@@ -33,7 +33,7 @@ public sealed partial class TerunRos2CustomPublisherBackendTests
                 "dev.terun.ros2.interfaces",
                 "terun_interfaces_v1",
                 1,
-                "f55758298bc45bd60d9ebb1cd92fac86d647c1574e04e16ddf72d3d7fb2531be",
+                "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52",
                 "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
                 TerunFlow.Publish,
                 TerunQosProfile.Default,

@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
     [Trait("Domain", "CustomNativeTransport")]
     public sealed class TerunRos2CustomRoundTripTests
     {
-        private const string Digest = "f55758298bc45bd60d9ebb1cd92fac86d647c1574e04e16ddf72d3d7fb2531be";
+        private const string Digest = "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52";
 
         [Fact]
         public void SameOriginIsDeepCopiedThenDroppedBeforeDtoConstructionAndDisposedExactlyOnce()

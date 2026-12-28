@@ -16,7 +16,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
     public sealed class TerunRos2CustomTypesupportCatalogRegistryTests
     {
         private const string Runtime = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
-        private const string Digest = "f55758298bc45bd60d9ebb1cd92fac86d647c1574e04e16ddf72d3d7fb2531be";
+        private const string Digest = "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52";
 
         [Fact]
         public void OneExactCatalogIsReady()

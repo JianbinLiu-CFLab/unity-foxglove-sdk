@@ -30,7 +30,7 @@ namespace Unity.FoxgloveSDK.Tests
         private const string CanonicalType =
             "terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope";
         private const string InterfaceDigest =
-            "f55758298bc45bd60d9ebb1cd92fac86d647c1574e04e16ddf72d3d7fb2531be";
+            "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52";
 
         private static int _passed;
 

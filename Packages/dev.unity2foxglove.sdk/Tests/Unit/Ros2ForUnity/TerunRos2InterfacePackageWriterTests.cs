@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
 using Terun;
 using Terun.Samples;
 using Unity.FoxgloveSDK.Components;
@@ -54,12 +55,22 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         }
 
         [Fact]
+        public void RenderedRosPackageDeclaresTheAmentBuildType()
+        {
+            var rendered = TerunRos2InterfacePackageRenderer.Render(BuildModel(typeof(SampleCustomState)));
+
+            var package = XDocument.Parse(rendered.GetText("Ros2Package~/package.xml")).Root;
+
+            Assert.Equal("ament_cmake", package?.Element("export")?.Element("build_type")?.Value);
+        }
+
+        [Fact]
         public void GenericRendererPreservesTheV1DigestWhenOnlySampleMetadataDiffers()
         {
             var rendered = TerunRos2InterfacePackageRenderer.Render(BuildModel(typeof(SampleCustomState)));
 
             Assert.Equal(
-                "688883d9f2fe655c2d9428972f8253f12a2df10ae71dc82d2a31d4cdcc0d6b19",
+                "fb078961c512c61b4aaa92638d8e6bde312a4871f073c2aee95bd0e8ac16cdb4",
                 rendered.InterfaceDigest);
             Assert.Contains(
                 "Deterministic source-only ROS2 interface package",
@@ -77,7 +88,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                 var first = TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, model);
 
                 Assert.Equal(
-                    "688883d9f2fe655c2d9428972f8253f12a2df10ae71dc82d2a31d4cdcc0d6b19",
+                    "fb078961c512c61b4aaa92638d8e6bde312a4871f073c2aee95bd0e8ac16cdb4",
                     first.Lock.InterfaceDigest);
 
                 var preflight = TerunRos2InterfacePackagePreflight.Evaluate(packageRoot, model);
