@@ -146,6 +146,8 @@ namespace Unity2Foxglove.Ros2Bridge
                         return _own;
 
                     _mainReason = "Unity keeps trying to get one. " + _own.GetStatsSnapshot().LastError;
+                    if (_transport.IsUnanswered)
+                        _mainReason += " Build the sidecar again if it is older than this package.";
                     return _main;
                 }
             }

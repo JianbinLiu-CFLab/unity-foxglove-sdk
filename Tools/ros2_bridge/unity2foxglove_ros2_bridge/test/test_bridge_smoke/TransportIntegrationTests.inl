@@ -552,6 +552,19 @@ struct RosSessions
     ASSERT_EQ("ok", ready.status);
   }
 
+  // Ends more /clock publishers than the sidecar can remember.
+  void reconnect_clock_until_publishers_are_forgotten()
+  {
+    const auto maximum = u2r2::ProtocolLimits::defaults().max_contracts();
+    for (uint64_t index = 0U; index < maximum + 2U; ++index) {
+      SCOPED_TRACE(index);
+      ASSERT_NO_FATAL_FAILURE(open_clock());
+      ASSERT_NO_FATAL_FAILURE(
+        clock->publish_next({0, 1, 0, 0, 2, 0, 0, 0, 'A', 0}));
+      ASSERT_EQ("", clock->finish());
+    }
+  }
+
   void publish_clock_until_suppressed()
   {
     const auto before = suppressed.load();
@@ -636,14 +649,8 @@ TEST(
 {
   RosSessions sessions;
   ASSERT_NO_FATAL_FAILURE(sessions.open_data());
-  const auto maximum = u2r2::ProtocolLimits::defaults().max_contracts();
-  for (uint64_t index = 0U; index < maximum + 2U; ++index) {
-    SCOPED_TRACE(index);
-    ASSERT_NO_FATAL_FAILURE(sessions.open_clock());
-    ASSERT_NO_FATAL_FAILURE(
-      sessions.clock->publish_next({0, 1, 0, 0, 2, 0, 0, 0, 'A', 0}));
-    ASSERT_EQ("", sessions.clock->finish());
-  }
+  ASSERT_NO_FATAL_FAILURE(
+    sessions.reconnect_clock_until_publishers_are_forgotten());
 
   // Overflow while subscriptions are active closes the data session so it
   // rebuilds cleanly instead of dropping external samples indefinitely.
@@ -694,6 +701,45 @@ TEST(
     u2r2::decode_frame(ReadSocketWireFrame(sessions.data->client.get())).payload);
   EXPECT_EQ("", sessions.data->finish());
   EXPECT_EQ("", sessions.clock->finish());
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  ClockReconnectsDoNotEndADataSessionWithoutSubscriptions)
+{
+  RosSessions sessions;
+  sessions.data = sessions.connect();
+  ASSERT_NO_FATAL_FAILURE(
+    sessions.data->prepare(
+      "/cloud", nlohmann::json::array({"publish", "subscribe"})));
+
+  ASSERT_NO_FATAL_FAILURE(
+    sessions.reconnect_clock_until_publishers_are_forgotten());
+
+  EXPECT_NO_FATAL_FAILURE(
+    sessions.data->publish_next({0, 1, 0, 0, 2, 0, 0, 0, 'D', 0}));
+  EXPECT_EQ("", sessions.data->finish());
+}
+
+TEST(
+  Unity2FoxgloveRos2BridgeProtocol,
+  AnOverflowClosesOnlyTheSocketOfASessionThatStillRuns)
+{
+  const auto sockets = MakeConnectedSocketPair();
+  ASSERT_NE(kInvalidSocket, sockets[0]);
+  ScopedFd peer(sockets[0]);
+  ScopedFd session(sockets[1]);
+  uint8_t byte = 1U;
+
+  DataSessionOverflowGuard ended(session.get());
+  ended.disarm();
+  ended.trigger();
+  ASSERT_EQ(1, send_socket(session.get(), &byte, 1));
+  ASSERT_EQ(1, receive_socket(peer.get(), &byte, 1));
+
+  DataSessionOverflowGuard running(session.get());
+  running.trigger();
+  EXPECT_EQ(0, receive_socket(peer.get(), &byte, 1));
 }
 
 #ifdef TCP_QUICKACK
