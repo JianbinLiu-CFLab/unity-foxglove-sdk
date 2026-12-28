@@ -22,8 +22,13 @@ namespace Unity2Foxglove.Ros2Bridge
         private volatile bool _isBusy;
         private volatile bool _hasAnswer;
         private volatile bool _isClosed;
+        private volatile bool _hasClockSession;
+
+        /// <summary>When the main connection was established, in Unix time.</summary>
         private long _currentMainSession;
-        private long _supportedMainSession;
+
+        /// <summary>When the sidecar was last known to support clock sessions, in Unix time.</summary>
+        private long _lastSupportUnixMs;
 
         /// <summary>True after the sidecar closed a connection instead of answering its <c>hello</c>.</summary>
         internal bool IsRefused => _isRefused;
@@ -56,12 +61,14 @@ namespace Unity2Foxglove.Ros2Bridge
         public void Disconnect()
         {
             _isClosed = true;
+            EndClockSession();
             _client.Disconnect();
         }
 
         public void Dispose()
         {
             _isClosed = true;
+            EndClockSession();
             _client.Dispose();
         }
 
@@ -94,19 +101,15 @@ namespace Unity2Foxglove.Ros2Bridge
                     ObserveHelloAnswer(frame, limits);
                     _hasAnswer = true;
                 }
-                else
-                {
-                    // The main connection may have reconnected while this one stayed open.
-                    MarkCurrentSessionSupported();
-                }
                 return frame;
             }
             catch (Exception exception) when (!_hasAnswer)
             {
+                // A clock session that outlived the start of the main connection belongs to the same sidecar.
                 var currentSession = Interlocked.Read(ref _currentMainSession);
                 var supportedInCurrentSession =
                     currentSession != 0
-                    && Interlocked.Read(ref _supportedMainSession) == currentSession;
+                    && Interlocked.Read(ref _lastSupportUnixMs) >= currentSession;
                 if (!_isClosed
                     && !(exception is U2R2ProtocolException)
                     && !_isBusy
@@ -129,7 +132,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 {
                     _isBusy = true;
                     _isRefused = false;
-                    MarkCurrentSessionSupported();
+                    RecordSupport();
                     return;
                 }
 
@@ -139,7 +142,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 {
                     _isBusy = false;
                     _isRefused = false;
-                    MarkCurrentSessionSupported();
+                    _hasClockSession = true;
                 }
             }
             catch (Exception)
@@ -148,12 +151,17 @@ namespace Unity2Foxglove.Ros2Bridge
             }
         }
 
-        private void MarkCurrentSessionSupported()
+        private void EndClockSession()
         {
-            var currentSession = Interlocked.Read(ref _currentMainSession);
-            if (currentSession != 0)
-                Interlocked.Exchange(ref _supportedMainSession, currentSession);
+            if (!_hasClockSession)
+                return;
+
+            _hasClockSession = false;
+            RecordSupport();
         }
+
+        private void RecordSupport()
+            => Interlocked.Exchange(ref _lastSupportUnixMs, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
 
         private static bool HasClockCapability(U2R2Message message)
         {
