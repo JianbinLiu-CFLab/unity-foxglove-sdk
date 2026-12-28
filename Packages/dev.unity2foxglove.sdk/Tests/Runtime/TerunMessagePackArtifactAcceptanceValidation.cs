@@ -119,12 +119,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyGeneratedArtifacts()
         {
-            // Positive generated source assertions in 185E-5 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
-            Check(
-                Exists("Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs")
-                && Exists("Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs.meta"),
-                "185E-5: controlled generated source/meta exists");
-
+            // 185E-5 migrated to TerunArtifactsScenesAndUnityAssetsContractsTests.
             var evidenceRoot = Environment.GetEnvironmentVariable("PHASE185_EVIDENCE_ROOT");
             if (string.IsNullOrWhiteSpace(evidenceRoot))
             {

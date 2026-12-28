@@ -240,14 +240,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 validateMethods,
                 "Where",
                 inv => inv.Expression is MemberAccessExpressionSyntax m && string.Equals(m.Expression.ToString(), "diagnostics", StringComparison.Ordinal));
-            var emitArrayMethods = codegenRoots
-                .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "EmitSourceFile"))
-                .Where(m => m.ParameterList.Parameters.Count == 1
-                    && string.Equals(m.ParameterList.Parameters[0].Type?.ToString(), "MemberData[]", StringComparison.Ordinal))
-                .ToArray();
-            Assert.NotEmpty(emitArrayMethods);
-            RoslynNegativeContractAssert.AssertNoInvocation(emitArrayMethods, "Select");
-            RoslynNegativeContractAssert.AssertNoInvocation(emitArrayMethods, "ToList");
 
             var scannerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");

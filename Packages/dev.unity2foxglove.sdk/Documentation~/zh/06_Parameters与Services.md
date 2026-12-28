@@ -103,7 +103,7 @@ DTO 成员发现按最终 JSON 形状处理。派生 DTO 用 `new` 隐藏继承�
 
 不要把 `GameObject`、`Transform`、`MonoBehaviour` 等 `UnityEngine.Object` 类型放进服务 DTO。请改成稳定数据，例如对象 id 字符串，或只包含数字字段的小型 pose DTO。也应避免 delegate、`object`、不在支持范围内的 interface、多维数组、非 string key dictionary，以及自引用 DTO。
 
-Editor 中由 Roslyn source generator 生成 wrapper。Player 构建前，SDK 会写出物理 `*_TerunService.g.cs` fallback 文件，所以 IL2CPP 不需要运行时反射调用。
+Roslyn source generator 在 Editor 和 Player 编译时都会生成 wrapper，所以 IL2CPP 不需要运行时反射调用。
 
 ## 5. 在 Foxglove 调用服务
 

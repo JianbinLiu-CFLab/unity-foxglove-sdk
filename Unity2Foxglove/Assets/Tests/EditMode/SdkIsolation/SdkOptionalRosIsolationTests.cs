@@ -137,7 +137,7 @@ namespace Unity2Foxglove.Tests.EditMode
                         args.Add("-r:" + QuoteCompilerPath(path));
                 }
                 foreach (var analyzer in assembly.compilerOptions.RoslynAnalyzerDllPaths)
-                    args.Add("-a:" + QuoteCompilerPath(analyzer));
+                    args.Add("-a:" + QuoteCompilerPath(FileUtil.GetPhysicalPath(analyzer)));
                 args.AddRange(sources.Select(QuoteCompilerPath));
                 for (var i = 0; i < probes.Length; i++)
                 {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Shared/TerunDescriptor
-// Purpose: Reconciles physical Terun fallback source files written for Player builds.
+// Purpose: Reconciles physical Terun fallback source files that earlier versions wrote for Player builds.
 
 using System;
 using System.Collections.Generic;

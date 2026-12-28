@@ -106,6 +106,12 @@ SOURCE_GENERATOR_ANALYZER_PATH = (
     "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll"
 )
 
+SOURCE_GENERATOR_ASMREF_PATH = (
+    "Editor/SourceGenerators/analyzers/"
+    "Unity2Foxglove.Ros2ForUnity.Analyzers.asmref"
+)
+SOURCE_GENERATOR_ASMREF_REFERENCE = "Unity2Foxglove.Ros2ForUnity"
+
 FORBIDDEN_PUBLIC_PHASE_PATTERN = re.compile(r"(?<![A-Za-z0-9_])(?:Phase|phase)\s*\d{2,4}[A-Z]?\b")
 RUNTIME_TOKEN_EXEMPT_SUFFIXES = {
     "Native",
@@ -175,6 +181,12 @@ def _is_editor_source_generator_artifact(path: Path) -> bool:
         return False
     if relative == SOURCE_GENERATOR_ANALYZER_PATH:
         return True
+    if relative == SOURCE_GENERATOR_ASMREF_PATH:
+        try:
+            asmref = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            return False
+        return isinstance(asmref, dict) and asmref.get("reference") == SOURCE_GENERATOR_ASMREF_REFERENCE
     return (
         relative.startswith("Editor/SourceGenerators/")
         and path.suffix.lower() in SOURCE_GENERATOR_BUILD_SUFFIXES

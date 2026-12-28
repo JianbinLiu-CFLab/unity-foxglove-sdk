@@ -114,7 +114,7 @@ The generator reports a diagnostic with the member path when it finds a DTO memb
 
 Avoid `UnityEngine.Object` types such as `GameObject`, `Transform`, and `MonoBehaviour` in service DTOs. Send stable data instead, for example a string object id or a small pose DTO with numeric fields. Avoid delegates, `object`, interfaces outside the supported collection contracts, multidimensional arrays, non-string dictionary keys, and self-referencing DTO graphs.
 
-The generated wrapper deserializes the request from `JToken`, calls the method directly, and serializes the response back to `JToken`. In the Unity Editor this comes from the Roslyn source generator. Before Player builds, the SDK writes physical `*_TerunService.g.cs` fallback files so IL2CPP builds do not need runtime reflection invocation.
+The generated wrapper deserializes the request from `JToken`, calls the method directly, and serializes the response back to `JToken`. The Roslyn source generator adds it to Editor and Player assemblies, so IL2CPP builds do not need runtime reflection invocation.
 
 ## 7. Use the Service Call Panel
 

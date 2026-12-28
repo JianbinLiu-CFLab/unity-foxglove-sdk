@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Terun
-// Purpose: IPreprocessBuildWithReport hook - generates physical .g.cs
-// fallback files for [Terun] annotated classes before IL2CPP Player build.
+// Purpose: IPreprocessBuildWithReport hook - refreshes Terun schema evidence
+// and the IL2CPP preservation file before a Player build.
 
 using System;
 using System.Collections.Generic;
@@ -21,8 +21,8 @@ using UnityEngine.SceneManagement;
 namespace Unity.FoxgloveSDK.Editor
 {
     /// <summary>
-    /// Before Player build, generates real .g.cs files for [Terun] annotated classes
-    /// so IL2CPP has the IFoxgloveLogSource implementation without relying on Roslyn analyzer.
+    /// Before a Player build, refreshes the generated Terun schema info and preserves
+    /// [Terun] types from IL2CPP stripping.
     /// </summary>
     [InitializeOnLoad]
     public class TerunBuildPreprocess : IPreprocessBuildWithReport, IPostprocessBuildWithReport, IProcessSceneWithReport, IUnityLinkerProcessor
@@ -71,7 +71,7 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         /// <summary>
-        /// Generates physical <c>_Terun.g.cs</c> fallback files and a
+        /// Refreshes the Terun manifest and schema info, generates the
         /// <c>Terun_link.xml</c> preservation file for IL2CPP builds,
         /// then forces a synchronous asset database refresh.
         ///
@@ -83,30 +83,23 @@ namespace Unity.FoxgloveSDK.Editor
         {
             _buildWasActive = true;
             RemoveStaleGeneratedLinkXmlAtStartup();
-            Debug.Log("[TerunBuildPreprocess] Generating Terun source files...");
-            List<string> files;
+            Debug.Log("[TerunBuildPreprocess] Generating Terun build artifacts...");
             List<(string AsmName, string Ns, string ClassName)> terunTypes;
             TerunCanonicalManifest manifest;
             try
             {
-                files = TerunCodeGenerator.GenerateSourceFiles(out manifest, out terunTypes);
+                TerunCodeGenerator.GenerateSourceFiles(out manifest, out terunTypes);
                 _terunTypes = terunTypes;
             }
             catch (Exception ex)
             {
                 throw new BuildFailedException(
                     "[Terun] source generation failed.\n" +
-                    "The build was stopped because physical Terun fallback source files\n" +
+                    "The build was stopped because the Terun manifest and schema info\n" +
                     "could not be generated before the Player build.\n\n" +
                     "Details:\n" +
                     "  - Failed at: generate-source\n" +
                     $"  - Reason: {ex.GetType().Name}: {ex.Message}\n");
-            }
-
-            if (files.Count > 0)
-            {
-                var names = string.Join(", ", files);
-                Debug.Log($"[TerunBuildPreprocess] Generated {files.Count} file(s): {names}");
             }
 
             try

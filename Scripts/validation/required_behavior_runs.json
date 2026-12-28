@@ -753,7 +753,7 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.TerunGenerationModelAndReconcilerContractsTests.TerunTypeIdentityProjectAndFixtureContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.TerunGenerationModelAndReconcilerContractsTests.TerunValidatorWriterAndDocCommentContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.TerunGenerationModelAndReconcilerContractsTests.TerunReconcilerSchemaInfoAndBuildPreprocessContractsHold",
-    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunDeclarationModelTests.ControlledTestLogPhysicalFallbackMatchesRoslynEmitter",
+    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunDeclarationModelTests.TestLogFixtureMatchesRoslynEmitter",
     "Unity.FoxgloveSDK.UnitTests.Harness.CameraVideoAndPointCloudContractsTests.MediaFoundationAndH265CameraVideoContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.CameraVideoAndPointCloudContractsTests.CompressedVideoAndPointCloudPublisherContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.ManagerReplayAndTransportSecurityContractsTests.RecordingReplaySchemaAndManagerStartupContractsHold",
