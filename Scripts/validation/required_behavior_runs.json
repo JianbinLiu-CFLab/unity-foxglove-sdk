@@ -739,6 +739,7 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.DataTransportInspectorAndReplayAdapterContractsTests.DataTransportInspectorDrawerAndProviderContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.DataTransportInspectorAndReplayAdapterContractsTests.DataTransportInspectorNeutralSerializationAndMigrationContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.DataTransportInspectorAndReplayAdapterContractsTests.ReplayBatchFallbackLifetimeAndValidatorContractsHold",
+    "Unity.FoxgloveSDK.UnitTests.Harness.DataTransportInspectorAndReplayAdapterContractsTests.ProviderIsCreatedOnlyForASupportedAndSelectedDirection",
     "Unity.FoxgloveSDK.UnitTests.Harness.TerunGenerationModelAndReconcilerContractsTests.TerunTypeIdentityProjectAndFixtureContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.TerunGenerationModelAndReconcilerContractsTests.TerunValidatorWriterAndDocCommentContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.TerunGenerationModelAndReconcilerContractsTests.TerunReconcilerSchemaInfoAndBuildPreprocessContractsHold",
