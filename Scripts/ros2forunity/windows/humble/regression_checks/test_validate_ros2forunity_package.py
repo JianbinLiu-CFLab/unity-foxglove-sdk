@@ -293,6 +293,61 @@ class Ros2ForUnityPackageValidatorTests(unittest.TestCase):
         self.assertTrue(no_binaries.ok)
         self.assertTrue(surface.ok)
 
+    def editor_surface_with_asmref(self, validator, relative: str, content: str):
+        """Check a package whose Editor folder is valid except for one .asmref file."""
+        with tempfile.TemporaryDirectory() as temp:
+            validator.ROOT = Path(temp)
+            validator.PACKAGE = validator.ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
+            editor = validator.PACKAGE / "Editor"
+            asmref = editor / relative
+            asmref.parent.mkdir(parents=True)
+            asmref.write_text(content, encoding="utf-8")
+            (editor / "Unity2Foxglove.Ros2ForUnity.Editor.asmdef").write_text(
+                '{"includePlatforms":["Editor"],"autoReferenced":true}', encoding="utf-8"
+            )
+            (editor / "Ros2ForUnityRuntimeDefineInstaller.cs").write_text(
+                "UNITY2FOXGLOVE_ROS2_FOR_UNITY Ros2ForUnityRuntimeSelection.GetStatus() "
+                "NamedBuildTarget.Standalone",
+                encoding="utf-8",
+            )
+            (editor / "Ros2ForUnityRuntimeSelection.cs").write_text(
+                "RuntimePackagePrefix DiscoverCandidateRuntimes UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                encoding="utf-8",
+            )
+            results = []
+            validator.check_no_runtime_artifacts(results)
+        return next(
+            result
+            for result in results
+            if result.name == "optional package editor surface only enables runtime compile symbol"
+        )
+
+    def test_only_the_exact_analyzer_asmref_is_allowed(self) -> None:
+        """Every distro accepts the analyzer .asmref only at its path and with its reference."""
+        folder = "SourceGenerators/analyzers/"
+        name = "Unity2Foxglove.Ros2ForUnity.Analyzers.asmref"
+        valid = '{"reference": "Unity2Foxglove.Ros2ForUnity"}'
+        cases = (
+            ("exact file", folder + name, valid, True),
+            ("other folder", "SourceGenerators/" + name, valid, False),
+            ("other name", folder + "Other.asmref", valid, False),
+            ("other assembly", folder + name, '{"reference": "Unity.FoxgloveSDK"}', False),
+            ("no reference", folder + name, "{}", False),
+            ("not an object", folder + name, "[]", False),
+            ("invalid JSON", folder + name, "{", False),
+        )
+        for distro in ("humble", "jazzy", "lyrical"):
+            validator = load_fresh_module(
+                "validate_ros2forunity_package",
+                ROOT / "Scripts" / "ros2forunity" / "windows" / distro / "validate_ros2forunity_package.py",
+            )
+            for label, relative, content, allowed in cases:
+                with self.subTest(distro=distro, case=label):
+                    surface = self.editor_surface_with_asmref(validator, relative, content)
+                    self.assertEqual(allowed, surface.ok, surface.detail)
+                    if not allowed:
+                        self.assertIn(Path(relative).name, surface.detail)
+
     def test_binary_outside_exact_editor_analyzer_path_remains_rejected(self) -> None:
         """A similarly named binary elsewhere must not bypass the source-generator exception."""
         with tempfile.TemporaryDirectory() as temp:
