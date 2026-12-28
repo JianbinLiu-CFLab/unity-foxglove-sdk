@@ -20,6 +20,7 @@
 #include <chrono>
 #include <cstdint>
 #include <cstring>
+#include <future>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -48,6 +49,14 @@ rmw_gid_t MakeGid(uint8_t seed)
     gid.data[index] = static_cast<uint8_t>(seed + index);
   }
   return gid;
+}
+
+void RetirePublishers(runtime::BridgeOriginRegistry & origins, uint8_t count)
+{
+  for (uint8_t seed = 1U; seed <= count; ++seed) {
+    origins.register_local(MakeGid(seed));
+    origins.retire_local(MakeGid(seed));
+  }
 }
 
 u2r2::Qos DefaultQos()
@@ -198,6 +207,150 @@ TEST(
 
   late_observer.reset();
   observer.reset();
+}
+
+TEST(BridgeOriginRegistry, AnEvictedPublisherIsNoOverflowWithoutSubscriptions)
+{
+  runtime::BridgeOriginRegistry origins(2U);
+  int notifications = 0;
+  const auto observer = origins.add_overflow_observer(
+    [&notifications]() {++notifications;});
+
+  RetirePublishers(origins, 4U);
+
+  EXPECT_FALSE(origins.retired_overflowed());
+  EXPECT_EQ(0, notifications);
+  EXPECT_EQ(runtime::BridgeSampleOrigin::external, origins.classify(MakeGid(1U)));
+}
+
+TEST(BridgeOriginRegistry, EveryCurrentObserverIsNotifiedEvenIfAnotherOneFails)
+{
+  runtime::BridgeOriginRegistry origins(2U);
+  EXPECT_THROW(origins.add_overflow_observer({}), std::invalid_argument);
+  int removed_notifications = 0;
+  int notifications = 0;
+  auto removed = origins.add_overflow_observer(
+    [&removed_notifications]() {++removed_notifications;});
+  const auto failing = origins.add_overflow_observer(
+    []() {throw std::runtime_error("observer failure");});
+  const auto observer = origins.add_overflow_observer(
+    [&notifications]() {++notifications;});
+  removed.reset();
+
+  origins.acquire_subscription();
+  RetirePublishers(origins, 4U);
+
+  EXPECT_EQ(0, removed_notifications);
+  EXPECT_EQ(1, notifications);
+}
+
+TEST(BridgeOriginRegistry, TheEndOfASubscriptionWaitsForItsRunningCallback)
+{
+  auto context = std::make_shared<rclcpp::Context>();
+  context->init(0, nullptr);
+  bridge_runtime::ProcessRosOwner ros_owner("subscription_end_test", context);
+  const auto origins = std::make_shared<runtime::BridgeOriginRegistry>(2U);
+  auto bridge = std::make_unique<BridgeNode>(
+    ros_owner.require_node(),
+    PayloadFormat::CdrWithEncapsulation,
+    2U,
+    BridgeAdmissionDiagnosticSink{},
+    BridgePublisherLifecycleObserver{},
+    std::vector<std::string>{},
+    origins);
+  std::atomic<int> started{0};
+  std::atomic<int> finished{0};
+  std::promise<void> release;
+  const auto released = release.get_future().share();
+  auto subscription = bridge->subscribe(
+    u2r2::ContractIdentity(
+      u2r2::ContractKey(71U, 1U),
+      u2r2::ContractDirection::subscribe,
+      "/subscription_end_test",
+      "std_msgs/msg/String",
+      DefaultQos()),
+    [&started, &finished, released](
+      const uint8_t *, size_t, uint64_t, runtime::BridgeSampleOrigin) {
+      ++started;
+      released.wait_for(5s);
+      ++finished;
+      return runtime::BridgeSerializedAdmission::accepted;
+    });
+  RetirePublishers(*origins, 4U);
+
+  rclcpp::NodeOptions options;
+  options.context(context);
+  const auto external = std::make_shared<rclcpp::Node>("external_publisher", options);
+  const auto publisher = external->create_generic_publisher(
+    "/subscription_end_test", "std_msgs/msg/String", rclcpp::QoS(10));
+  const std::vector<uint8_t> payload{0, 1, 0, 0, 2, 0, 0, 0, 'A', 0};
+  rclcpp::SerializedMessage message(payload.size());
+  auto & raw = message.get_rcl_serialized_message();
+  std::memcpy(raw.buffer, payload.data(), payload.size());
+  raw.buffer_length = payload.size();
+  ASSERT_TRUE(
+    WaitUntil(
+      [&]() {
+        publisher->publish(message);
+        return started.load() == 1;
+      }));
+
+  std::atomic<bool> ended{false};
+  std::thread end(
+    [&subscription, &ended]() {
+      subscription.reset();
+      ended = true;
+    });
+  std::this_thread::sleep_for(100ms);
+  EXPECT_FALSE(ended.load());
+  EXPECT_TRUE(origins->retired_overflowed());
+
+  release.set_value();
+  end.join();
+  const int delivered = started.load();
+  EXPECT_EQ(delivered, finished.load());
+  EXPECT_FALSE(origins->retired_overflowed());
+  publisher->publish(message);
+  std::this_thread::sleep_for(100ms);
+  EXPECT_EQ(delivered, started.load());
+
+  bridge.reset();
+  EXPECT_TRUE(ros_owner.stop());
+  context->shutdown("the subscription end test is complete");
+}
+
+TEST(BridgeOriginRegistry, ASubscriptionThatCannotBeCreatedIsNotCounted)
+{
+  auto context = std::make_shared<rclcpp::Context>();
+  context->init(0, nullptr);
+  bridge_runtime::ProcessRosOwner ros_owner("subscription_failure_test", context);
+  const auto origins = std::make_shared<runtime::BridgeOriginRegistry>(2U);
+  auto bridge = std::make_unique<BridgeNode>(
+    ros_owner.require_node(),
+    PayloadFormat::CdrWithEncapsulation,
+    2U,
+    BridgeAdmissionDiagnosticSink{},
+    BridgePublisherLifecycleObserver{},
+    std::vector<std::string>{},
+    origins);
+
+  EXPECT_ANY_THROW(
+    bridge->subscribe(
+      u2r2::ContractIdentity(
+        u2r2::ContractKey(72U, 1U),
+        u2r2::ContractDirection::subscribe,
+        "/subscription_failure_test",
+        "missing_interfaces/msg/Missing",
+        DefaultQos()),
+      [](const uint8_t *, size_t, uint64_t, runtime::BridgeSampleOrigin) {
+        return runtime::BridgeSerializedAdmission::accepted;
+      }));
+  RetirePublishers(*origins, 4U);
+  EXPECT_FALSE(origins->retired_overflowed());
+
+  bridge.reset();
+  EXPECT_TRUE(ros_owner.stop());
+  context->shutdown("the subscription failure test is complete");
 }
 
 TEST(
