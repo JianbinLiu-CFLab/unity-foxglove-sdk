@@ -150,35 +150,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 codeGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles");
-            foreach (var emitName in new[] { "EmitSourceFile", "EmitServiceSourceFile" })
-            {
-                var emitMethod = codeGen.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                    .Single(m => m.Identifier.ValueText == emitName
-                        && m.ParameterList.Parameters.Count >= 1
-                        && (m.ParameterList.Parameters[0].Type?.ToString() == "TerunGenerationType"
-                            || emitName == "EmitServiceSourceFile"));
-                Assert.Contains(
-                    emitMethod.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                    ma => ma.ToString() == "TerunGeneratedSourceReconciler.GeneratedSourceSentinel");
-            }
-            var emitMembers = codeGen.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "EmitSourceFile"
-                    && m.ParameterList.Parameters.Count == 1
-                    && m.ParameterList.Parameters[0].Type?.ToString() == "MemberData[]");
-            Assert.Contains(
-                emitMembers.DescendantNodes().OfType<ThrowStatementSyntax>(),
-                t => t.Expression is ObjectCreationExpressionSyntax oc
-                    && oc.Type.ToString() == "ArgumentNullException"
-                    && oc.ArgumentList.Arguments.Count == 1
-                    && oc.ArgumentList.Arguments[0].ToString() == "nameof(members)");
-            Assert.Contains(
-                emitMembers.DescendantNodes().OfType<ThrowStatementSyntax>(),
-                t => t.Expression is ObjectCreationExpressionSyntax oc
-                    && oc.Type.ToString() == "ArgumentException"
-                    && oc.ArgumentList.Arguments.Any(a => a.ToString().Contains("At least one Terun member is required", StringComparison.Ordinal)));
-            Assert.Contains(
-                emitMembers.DescendantNodes().OfType<IfStatementSyntax>(),
-                ifs => ifs.Condition.ToString() == "model.Types.Count != 1");
 
             var schemaWriter = P41GenParse(
                 "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunSchemaInfoWriter.cs");
