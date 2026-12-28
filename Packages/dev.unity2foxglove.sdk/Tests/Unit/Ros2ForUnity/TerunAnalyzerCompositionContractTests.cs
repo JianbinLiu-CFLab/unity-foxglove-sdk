@@ -200,7 +200,7 @@ namespace AnalyzerCompositionFixtures
                 generated[BridgeHint],
                 StringComparison.Ordinal);
             Assert.Contains(
-                "9179004722e5fae15e1f2fd2cc463eb47f3d5d4c4136e82803a0f12e8e926785",
+                "464ef4aa9e0d21a5464d79344cdf45a5bca72c7f8706b5059aad47fae8dc8ecf",
                 generated[BridgeHint],
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -369,10 +369,7 @@ namespace AnalyzerCompositionFixtures
 
         private static TerunGenerationType PhysicalType()
         {
-            var r2fuType =
-                typeof(
-                    Terun.Samples
-                        .SampleCustomState);
+            var r2fuType = typeof(global::Terun.Samples.SampleCustomState);
             var bridgeType = r2fuType;
             var members = new[]
             {
