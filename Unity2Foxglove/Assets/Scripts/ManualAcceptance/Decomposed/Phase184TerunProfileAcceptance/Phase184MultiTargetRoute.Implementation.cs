@@ -23,7 +23,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     [DisallowMultipleComponent]
     public sealed partial class Phase184MultiTargetRoute : Phase184AcceptanceRoute
@@ -46,7 +46,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Encoding = TerunEncoding.Protobuf,
             Policy = TerunPolicy.Change,
             Hz = 4f)]
-        [SerializeField] private Phase181State _multiTarget;
+        [SerializeField] private SampleCustomState _multiTarget;
 
         [Header("Read-only Fanout/Origin Evidence")]
         [SerializeField] private string _targetStatus = "Waiting";

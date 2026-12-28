@@ -230,7 +230,7 @@ namespace Unity2Foxglove
                 || !string.Equals(
                     RequireString(json, "interfaceType"),
                     "terun_interfaces_v1/msg/"
-                    + "Phase181State295C529AC988Envelope",
+                    + "SampleCustomStateE57FAE86F8FEEnvelope",
                     StringComparison.Ordinal))
             {
                 throw new InvalidDataException("Phase181 interface identity differs.");

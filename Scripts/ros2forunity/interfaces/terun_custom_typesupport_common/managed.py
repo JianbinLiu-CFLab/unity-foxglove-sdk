@@ -172,15 +172,15 @@ def _validate_managed_payload(
         raise AddonValidationError("repair-managed-typesupport-payload")
     if not _is_clr_pe_payload(assembly_path):
         raise AddonValidationError("repair-managed-typesupport-payload")
-    if not _contains_expected_managed_type(assembly_path, "Phase181State295C529AC988Envelope"):
+    if not _contains_expected_managed_type(assembly_path, "SampleCustomStateE57FAE86F8FEEnvelope"):
         raise AddonValidationError("repair-managed-type-map")
     type_map = managed.get("typeMap")
     if not isinstance(type_map, list) or not type_map:
         raise AddonValidationError("repair-managed-type-map")
-    expected_envelope = ROS_PACKAGE_NAME + ".msg.Phase181State295C529AC988Envelope"
+    expected_envelope = ROS_PACKAGE_NAME + ".msg.SampleCustomStateE57FAE86F8FEEnvelope"
     if not any(
         isinstance(item, dict)
-        and item.get("canonicalRosType") == ROS_PACKAGE_NAME + "/msg/Phase181State295C529AC988Envelope"
+        and item.get("canonicalRosType") == ROS_PACKAGE_NAME + "/msg/SampleCustomStateE57FAE86F8FEEnvelope"
         and item.get("managedType") == expected_envelope
         for item in type_map
     ):

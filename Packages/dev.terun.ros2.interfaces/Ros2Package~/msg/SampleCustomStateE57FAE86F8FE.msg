@@ -1,0 +1,14 @@
+uint8[] bytes
+bool terun_has_bytes
+int32 count
+uint16 kind
+string message
+bool terun_has_message
+SampleNestedState2D648BBA9F42 nested
+bool terun_has_nested
+int32 optional_count
+bool terun_has_optional_count
+string optional_text
+bool terun_has_optional_text
+int64[] values
+bool terun_has_values

@@ -98,9 +98,9 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                 if "rev-parse HEAD" in joined or "rev-parse origin/main" in joined:
                     return self._completed(f"{sha}\n")
                 if "gh repo view" in joined:
-                    return self._completed("Brotarbeiter/unity-foxglove-sdk\n")
+                    return self._completed("Brotarbeiter/csharp-terun-sdk\n")
                 if "remote get-url" in joined:
-                    return self._completed("https://github.com/Brotarbeiter/unity-foxglove-sdk.git\n")
+                    return self._completed("https://github.com/Brotarbeiter/csharp-terun-sdk.git\n")
                 wf_resp = self._green_workflow_response(joined, sha)
                 if wf_resp is not None:
                     return wf_resp
@@ -212,7 +212,7 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
             git_repo.mkdir()
             subprocess.run(["git", "init", "-q"], cwd=str(git_repo), check=True)
             subprocess.run(
-                ["git", "remote", "add", "origin", "https://github.com/Brotarbeiter/unity-foxglove-sdk.git"],
+                ["git", "remote", "add", "origin", "https://github.com/Brotarbeiter/csharp-terun-sdk.git"],
                 cwd=str(git_repo),
                 check=True,
             )
@@ -222,10 +222,10 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                 check=True,
             )
             real_pub = self.bump_module.ReleasePublisher(
-                git_repo, "1.9.8", "foxglove", dry_run=True, repo="Brotarbeiter/unity-foxglove-sdk"
+                git_repo, "1.9.8", "foxglove", dry_run=True, repo="Brotarbeiter/csharp-terun-sdk"
             )
             with self.assertRaisesRegex(ValueError, "push URL points to 'OtherOrg/other-repo'"):
-                real_pub._verify_origin_matches_repo("Brotarbeiter/unity-foxglove-sdk")
+                real_pub._verify_origin_matches_repo("Brotarbeiter/csharp-terun-sdk")
 
     def test_publish_rejects_stub_notes_and_bad_repo_slug(self) -> None:
         """Placeholder release notes and malformed --repo slugs fail closed."""
@@ -262,9 +262,9 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                     if "rev-parse HEAD" in joined or "rev-parse origin/main" in joined:
                         return self._completed(f"{sha}\n")
                     if "gh repo view" in joined:
-                        return self._completed("Brotarbeiter/unity-foxglove-sdk\n")
+                        return self._completed("Brotarbeiter/csharp-terun-sdk\n")
                     if "remote get-url" in joined:
-                        return self._completed("https://github.com/Brotarbeiter/unity-foxglove-sdk.git\n")
+                        return self._completed("https://github.com/Brotarbeiter/csharp-terun-sdk.git\n")
                     wf_resp = self._green_workflow_response(joined, sha)
                     if wf_resp is not None:
                         return wf_resp
@@ -277,7 +277,7 @@ class VersionBumpSingleEntryTests(unittest.TestCase):
                     if "gh release view" in joined:
                         return self._completed("v1.9.8\n") if release_exists else self._completed("", returncode=1)
                     if "gh release create v1.9.8" in joined or "gh release edit v1.9.8" in joined:
-                        return self._completed("https://github.com/Brotarbeiter/unity-foxglove-sdk/releases/tag/v1.9.8\n")
+                        return self._completed("https://github.com/Brotarbeiter/csharp-terun-sdk/releases/tag/v1.9.8\n")
                     raise AssertionError(f"Unexpected command: {cmd}")
                 return fake_run
 

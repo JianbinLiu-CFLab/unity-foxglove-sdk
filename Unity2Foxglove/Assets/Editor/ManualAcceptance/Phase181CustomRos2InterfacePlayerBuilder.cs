@@ -39,7 +39,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
     private const string StaticInterfaceLockRelativePath =
         "RuntimeSupport/terun-ros2-interface-lock.json";
     private const string ExecutableName =
-        "Phase181TerunCustomRos2Interface.exe";
+        "TerunCustomRos2InterfaceSample.exe";
     private const string SampleDirectoryAssetPath =
         "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun Custom ROS2 Interface";
     private const string SampleMetadataStagingAssetPath =
@@ -50,7 +50,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
     private static readonly string[] SampleMetadataAssetPaths =
     {
         SampleDirectoryAssetPath,
-        SampleDirectoryAssetPath + "/Phase181TerunCustomRos2Interface.cs",
+        SampleDirectoryAssetPath + "/TerunCustomRos2InterfaceSample.cs",
         SampleDirectoryAssetPath + "/README.md",
     };
 

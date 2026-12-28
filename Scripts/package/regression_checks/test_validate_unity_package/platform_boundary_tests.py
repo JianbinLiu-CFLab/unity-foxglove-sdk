@@ -76,7 +76,7 @@ class PackagePlatformBoundaryTests:
         self.assertTrue(phase162.rstrip().endswith("#endif"))
 
         phase181 = (assets / "Scripts" / "ManualAcceptance" / "Phase181TerunCustomRos2InterfaceAcceptance.cs").read_text(encoding="utf-8")
-        phase181_sample = next((assets / "Samples").rglob("Phase181TerunCustomRos2Interface.cs")).read_text(encoding="utf-8")
+        phase181_sample = next((assets / "Samples").rglob("TerunCustomRos2InterfaceSample.cs")).read_text(encoding="utf-8")
         phase184 = (assets / "Scripts" / "ManualAcceptance" / "Phase184TerunProfileAcceptance.cs").read_text(encoding="utf-8")
         phase184_builder = (assets / "Editor" / "ManualAcceptance" / "Phase184TerunProfileAcceptanceBuilder.cs").read_text(encoding="utf-8")
 

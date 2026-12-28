@@ -8,7 +8,7 @@ using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using Xunit;
-using TestEnvelope = terun_interfaces_v1.msg.Phase181State295C529AC988Envelope;
+using TestEnvelope = terun_interfaces_v1.msg.SampleCustomStateE57FAE86F8FEEnvelope;
 
 namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             var driver = new FailingSubscriptionDriver(new TargetInvocationException(failure));
             var contract = new TerunRos2GeneratedContract(
                 "typed-load-failure", "/native/typed_failure", "Demo.Receiver", "_incoming",
-                "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
+                "terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope",
                 TerunFlow.Subscribe, TerunRos2RouteEndpoint.R2fu, TerunQosProfile.Default,
                 hasExplicitQosProfile: true,
                 qosReliability: default, hasExplicitQosReliability: false,

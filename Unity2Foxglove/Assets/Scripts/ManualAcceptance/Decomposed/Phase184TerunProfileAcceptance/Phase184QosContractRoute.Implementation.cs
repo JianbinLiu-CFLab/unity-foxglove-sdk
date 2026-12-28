@@ -19,7 +19,7 @@ using Debug = UnityEngine.Debug;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     [DisallowMultipleComponent]
     public sealed partial class Phase184QosContractRoute : Phase184AcceptanceRoute
@@ -42,7 +42,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Reliability = TerunDeliveryReliability.SystemDefault,
             Durability = TerunDeliveryDurability.SystemDefault,
             History = TerunDeliveryHistory.SystemDefault)]
-        [SerializeField] private Phase181State _qosSystemDefault;
+        [SerializeField] private SampleCustomState _qosSystemDefault;
 
         [Terun(
             KeepAllTopic,
@@ -53,7 +53,7 @@ namespace Unity2Foxglove.ManualAcceptance
                 Ros2BridgeTransportProvider.ProviderId
             },
             History = TerunDeliveryHistory.KeepAll)]
-        [SerializeField] private Phase181State _qosKeepAll;
+        [SerializeField] private SampleCustomState _qosKeepAll;
 
         [Terun(
             KeepLastDepthTopic,
@@ -67,7 +67,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Durability = TerunDeliveryDurability.TransientLocal,
             History = TerunDeliveryHistory.KeepLast,
             Depth = 7)]
-        [SerializeField] private Phase181State _qosKeepLastDepth;
+        [SerializeField] private SampleCustomState _qosKeepLastDepth;
 
         [Header("Read-only QoS Evidence")]
         [SerializeField] private int _readyContracts;

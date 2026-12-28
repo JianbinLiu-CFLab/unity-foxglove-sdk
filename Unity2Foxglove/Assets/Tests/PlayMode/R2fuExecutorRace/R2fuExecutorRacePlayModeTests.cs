@@ -24,7 +24,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         public void SelectedTerunAddOnCreatesEndpointsInPlayMode()
         {
             var envelopeType = System.Type.GetType(
-                "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope, terun_interfaces_v1_assembly");
+                "terun_interfaces_v1.msg.SampleCustomStateE57FAE86F8FEEnvelope, terun_interfaces_v1_assembly");
             var expectedRmw = System.Environment.GetEnvironmentVariable("U2F_R2FU_TEST_RMW");
             if (envelopeType == null && string.IsNullOrEmpty(expectedRmw))
                 Assert.Ignore("No generated Terun add-on is selected.");

@@ -18,7 +18,7 @@ using Debug = UnityEngine.Debug;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     public abstract class Phase184AcceptanceRoute : MonoBehaviour
     {
@@ -99,25 +99,25 @@ namespace Unity2Foxglove.ManualAcceptance
             Debug.Log(line, this);
         }
 
-        protected static Phase181State State(string token, string stage, int count)
+        protected static SampleCustomState State(string token, string stage, int count)
         {
             var label = token + "-" + stage;
-            return new Phase181State
+            return new SampleCustomState
             {
                 Count = count,
-                Kind = Phase181StateKind.Active,
+                Kind = SampleStateKind.Active,
                 Message = label,
                 Bytes = new byte[] { 0x18, 0x04, (byte)(count & 0xff) },
                 Values = new List<long> { count, count + 1L, count + 2L },
-                Nested = new Phase181NestedState { Enabled = true, Label = label },
+                Nested = new SampleNestedState { Enabled = true, Label = label },
                 OptionalCount = count,
                 OptionalText = label,
             };
         }
 
-        protected bool IsState(Phase181State value, string stage)
+        protected bool IsState(SampleCustomState value, string stage)
             => value != null
-               && value.Kind == Phase181StateKind.Active
+               && value.Kind == SampleStateKind.Active
                && string.Equals(
                    value.Message,
                    RunToken + "-" + stage,

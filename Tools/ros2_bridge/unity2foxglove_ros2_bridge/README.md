@@ -57,13 +57,13 @@ ros2 interface show foxglove_msgs/msg/PointCloud
 
 If `ros-$ROS_DISTRO-foxglove-msgs` is unavailable in your apt setup, add `foxglove_msgs` to a source workspace and build it there. Phase 94 does not include an automatic installer.
 
-For a generated Terun custom interface, source the same Phase181 interface
+For a generated Terun custom interface, source the same interface
 workspace used by the ROS 2 peer before building and running the sidecar:
 
 ```bash
 source /opt/ros/$ROS_DISTRO/setup.bash
-source /path/to/phase181_workspace/install/setup.bash
-ros2 interface show terun_interfaces_v1/msg/Phase181State295C529AC988Envelope
+source /path/to/interface_workspace/install/setup.bash
+ros2 interface show terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope
 ```
 
 The sidecar does not substitute a Foxglove or standard ROS message when that

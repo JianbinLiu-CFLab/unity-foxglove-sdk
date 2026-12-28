@@ -302,7 +302,6 @@
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase99Validation.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests/RepositoryScenesExceptProtectedPhase179HaveNoRemovedRosFields.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase181CustomInterfaceFixture.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Phase190ConformanceVectorTests.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Phase190ConformanceVectors.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173085ReviewTests.cs",

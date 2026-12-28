@@ -15,7 +15,7 @@ def _generate_serialized_payload(
     code = (
         "from rclpy.serialization import serialize_message;"
         "from terun_interfaces_v1.msg import "
-        "Phase181State295C529AC988Envelope as E;"
+        "SampleCustomStateE57FAE86F8FEEnvelope as E;"
         "m=E();"
         "m.terun_origin_id=" + repr(origin_id) + ";"
         "m.terun_sequence=1;"

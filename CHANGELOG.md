@@ -29,6 +29,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   Unity packages `dev.terun.ros2.interfaces*`. Old and new nodes do not see each
   other's messages. Build your other ROS 2 nodes with the new interfaces at the
   same time as you upgrade Unity.
+- **Breaking:** The sample **Terun Custom ROS2 Interface** has new names. Its types
+  are `SampleCustomState`, `SampleNestedState` and `SampleStateKind` in the
+  namespace `Terun.Samples`, its component is `TerunCustomRos2InterfaceSample`, and
+  its topics start with `/terun/custom/`. If you have imported the sample, delete
+  your copy and import it again.
 - The Foxglove extension `foxrun-publish-panel` is now `terun-publish-panel`. Install
   the new one, remove the old one, and pass your layout to the migration tool.
 - The Clock Publisher of the ROS2 Bridge sends `/clock` on a connection of its own, so
@@ -44,6 +49,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 - The ROS2 Bridge no longer reports a lost connection as connected while it
   connects again.
+- The generated ROS 2 interface package now declares its build type. Without it,
+  `colcon` did not add the package to the ROS search path, so `ros2 interface show`
+  and the ROS2 Bridge sidecar did not find the custom messages.
 
 ## 1.9.8 - 2026-12-27
 

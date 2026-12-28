@@ -38,7 +38,7 @@ import phase181_custom_ros2_peer_protocol as protocol
 STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
 ROS_PACKAGE_NAME = "terun_interfaces_v1"
 LOCK_RELATIVE_PATH = pathlib.PurePosixPath("RuntimeSupport/terun-ros2-interface-lock.json")
-DEFAULT_TOPIC_PREFIX = "/terun/phase181/custom"
+DEFAULT_TOPIC_PREFIX = "/terun/custom"
 DEFAULT_TOPICS = {
     "publish": DEFAULT_TOPIC_PREFIX + "/publish",
     "subscribe": DEFAULT_TOPIC_PREFIX + "/subscribe",

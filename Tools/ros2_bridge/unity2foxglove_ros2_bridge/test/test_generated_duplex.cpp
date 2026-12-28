@@ -25,7 +25,7 @@
 
 #include <rclcpp/serialization.hpp>
 #include <foxglove_msgs/msg/log.hpp>
-#include <terun_interfaces_v1/msg/phase181_state295_c529_ac988_envelope.hpp>
+#include <terun_interfaces_v1/msg/sample_custom_state_e57_fae86_f8_fe_envelope.hpp>
 
 #include "unity2foxglove_ros2_bridge/bridge_writer.hpp"
 
@@ -263,7 +263,7 @@ TEST(GeneratedDuplex, GeneratedFoxgloveLogIsSuppressedLocallyAndForwardedExterna
 TEST(GeneratedDuplex, Phase181EnvelopeIsSuppressedLocallyAndForwardedExternally)
 {
   using Phase181 = terun_interfaces_v1::msg::
-    Phase181State295C529AC988Envelope;
+    SampleCustomStateE57FAE86F8FEEnvelope;
   Phase181 message;
   message.terun_origin_id = "phase186-f-external";
   message.terun_sequence = 18602U;
@@ -290,7 +290,7 @@ TEST(GeneratedDuplex, Phase181EnvelopeIsSuppressedLocallyAndForwardedExternally)
     "phase181",
     "/phase186/f/phase181",
     "terun_interfaces_v1/msg/"
-    "Phase181State295C529AC988Envelope",
+    "SampleCustomStateE57FAE86F8FEEnvelope",
     18602U,
     message);
 }

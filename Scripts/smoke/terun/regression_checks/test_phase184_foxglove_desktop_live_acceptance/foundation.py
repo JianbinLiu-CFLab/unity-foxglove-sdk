@@ -249,7 +249,7 @@ def base_run_config(
         "bridgePort": port + 1,
         "interfacePackage": "unity2foxglove_phase181_v1",
         "interfaceType": (
-            "unity2foxglove_phase181_v1/msg/Phase181State"
+            "unity2foxglove_phase181_v1/msg/SampleCustomState"
         ),
         "interfaceDigest": "a" * 64,
         "topics": list(

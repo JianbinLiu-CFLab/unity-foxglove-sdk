@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "689bf3b61084c001fdf971ca2626c96127d680e01b234384a084aa2d6e83cee0";
+            "d51af0742ee0050db8a1de957a25b2b28990d7cef01ef0725f6bc9cc58096f2d";
 
         private const string TestsCsprojRelPath =
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
@@ -318,7 +318,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "GeneratedFoxgloveLogIsSuppressedLocallyAndForwardedExternally",
                 "Phase181EnvelopeIsSuppressedLocallyAndForwardedExternally",
                 "\"terun_interfaces_v1/msg/\"",
-                "\"Phase181State295C529AC988Envelope\"");
+                "\"SampleCustomStateE57FAE86F8FEEnvelope\"");
         }
 
         /// <summary>

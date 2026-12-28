@@ -271,7 +271,7 @@ namespace Unity.FoxgloveSDK.Editor
                + "  \"license\": \"Apache-2.0\",\n"
                + "  \"description\": \""
                + (sampleMetadata
-                   ? "Phase181 sample source-only ROS2 interface package generated from Terun custom DTO contracts; applications must generate their own interface package."
+                   ? "Sample source-only ROS2 interface package generated from Terun custom DTO contracts; applications must generate their own interface package."
                    : "Deterministic source-only ROS2 interface package generated from Terun custom DTO contracts.")
                + "\",\n"
                + "  \"unity\": \"6000.0\"\n"
@@ -280,7 +280,7 @@ namespace Unity.FoxgloveSDK.Editor
         private static string RenderReadme(string rosPackageName, bool sampleMetadata)
             => "# Terun ROS2 Interfaces\n\n"
                + (sampleMetadata
-                   ? "This is the generated Phase181 sample source-only interface package for the checked-in sample and acceptance fixtures. Applications must generate their own interface package from their DTO contracts."
+                   ? "This is the generated sample source-only interface package for the checked-in sample and acceptance fixtures. Applications must generate their own interface package from their DTO contracts."
                    : "This is a source-only static interface package.")
                + " It contains generated `.msg` files, no ros2cs assembly, native DLL, typesupport, CMake build output, or runtime endpoint.\n\n"
                + "## Linux ROS2 workspace\n\n"
@@ -308,6 +308,9 @@ namespace Unity.FoxgloveSDK.Editor
                + "  <exec_depend>rosidl_default_runtime</exec_depend>\n"
                + "  <depend>builtin_interfaces</depend>\n"
                + "  <member_of_group>rosidl_interface_packages</member_of_group>\n"
+               + "  <export>\n"
+               + "    <build_type>ament_cmake</build_type>\n"
+               + "  </export>\n"
                + "</package>\n";
 
         private static string RenderCmake(

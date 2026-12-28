@@ -22,7 +22,7 @@ You will install the package, add a `FoxgloveManager`, publish a Transform, opti
 3. Click **+ > Install package from git URL...** and enter:
 
 ```http
-https://github.com/Brotarbeiter/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.sdk#v1.9.8
+https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/dev.unity2foxglove.sdk#v1.9.8
 ```
 
 ![package-manager-add-menu](../Pictures/01/package-manager-add-menu.png)

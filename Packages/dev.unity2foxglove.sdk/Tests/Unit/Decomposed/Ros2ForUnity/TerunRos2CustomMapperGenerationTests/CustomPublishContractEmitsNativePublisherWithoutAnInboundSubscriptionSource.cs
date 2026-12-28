@@ -66,7 +66,7 @@ public sealed partial class TerunRos2CustomMapperGenerationTests
                         "children",
                         TerunRos2CustomDtoMemberKind.Sequence,
                         "Phase181.NestedState[]",
-                        "Phase181NestedState52A71D0FF7A2[]",
+                        "SampleNestedState2D648BBA9F42[]",
                         "Phase181.NestedState",
                         nestedShape.CanonicalIdentity,
                         true,
@@ -269,7 +269,7 @@ public sealed partial class TerunRos2CustomMapperGenerationTests
                     {
                         new TerunRos2CustomDtoMemberShape(
                             "Children", "children", TerunRos2CustomDtoMemberKind.Sequence,
-                            "Phase181.NestedState[]", "Phase181NestedState52A71D0FF7A2[]",
+                            "Phase181.NestedState[]", "SampleNestedState2D648BBA9F42[]",
                             "Phase181.NestedState", nestedShape.CanonicalIdentity, true, true, true,
                             TerunRos2CustomDtoSequenceRepresentation.Array,
                             nestedShape),
@@ -301,7 +301,7 @@ public sealed partial class TerunRos2CustomMapperGenerationTests
             var hostType = assembly.GetType("Phase184.GeneratedCleanupProbe", throwOnError: true);
             var envelopeType = assembly.GetType("terun_interfaces_v1.msg.Phase184OtherStateA184D001Envelope", throwOnError: true);
             var payloadType = assembly.GetType("terun_interfaces_v1.msg.Phase184OtherStateA184D001", throwOnError: true);
-            var nestedType = assembly.GetType("terun_interfaces_v1.msg.Phase181NestedState52A71D0FF7A2", throwOnError: true);
+            var nestedType = assembly.GetType("terun_interfaces_v1.msg.SampleNestedState2D648BBA9F42", throwOnError: true);
             var timeType = assembly.GetType("builtin_interfaces.msg.Time", throwOnError: true);
             var envelope = Activator.CreateInstance(envelopeType);
             var payload = Activator.CreateInstance(payloadType);

@@ -1,6 +1,6 @@
 # Terun Custom ROS2 Interface
 
-This source-only sample demonstrates Phase181 custom Terun DTO transport for
+This source-only sample demonstrates custom Terun DTO transport for
 the selected ROS2 For Unity runtime and its matching static typesupport add-on.
 This is the optional ROS2 Native Provider path. Foxglove WebSocket needs only
 `dev.unity2foxglove.sdk`; the localhost sidecar Bridge instead uses the
@@ -22,10 +22,10 @@ separate one-way declarations when production ownership must be unambiguous.
 ## Static interface lock and identity
 
 The DTO namespace, type names, and public member shapes in
-`Phase181TerunCustomRos2Interface.cs` intentionally match the locked v1
+`TerunCustomRos2InterfaceSample.cs` intentionally match the locked v1
 interface in `dev.terun.ros2.interfaces`. The source generator
 uses that identity to select
-`terun_interfaces_v1/msg/Phase181State295C529AC988Envelope`.
+`terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope`.
 
 Do not rename or reshape those DTOs locally. Make an explicit interface
 revision and rebuild the matching Humble, Jazzy, or Lyrical typesupport add-on
@@ -38,13 +38,13 @@ custom DTO contracts can register.
    distro-specific typesupport add-on.
 2. Select the same ROS2 For Unity runtime/RMW in the Manager's **Data
    Transport > ROS 2 Native Runtime (R2FU) — Shared** section.
-3. Import this sample and add `Phase181TerunCustomRos2Interface` to a scene
+3. Import this sample and add `TerunCustomRos2InterfaceSample` to a scene
    with a `FoxgloveManager`.
 4. In the Manager, select `unity2foxglove.r2fu` for the required publish and/or
    subscribe direction. The Inspector creates the hidden same-GameObject
    Provider companion and enables subscriptions when requested.
 
-For Windows-local bring-up, use the matching distro's Phase181 peer helper
+For Windows-local bring-up, use the matching distro's peer helper
 after the Unity scene has reported its custom-interface READY marker. Linux and
 Player evidence remain separate release-gate rows rather than being inferred
 from this local Editor sample.

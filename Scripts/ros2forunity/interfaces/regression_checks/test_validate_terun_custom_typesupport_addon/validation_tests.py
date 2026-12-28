@@ -80,7 +80,7 @@ class CustomTypesupportAddonValidationTests(unittest.TestCase):
                 fixture.refresh_inventory()
                 self._assert_invalid(fixture)
         with self.subTest("static source drift"), self._fixture() as fixture:
-            fixture.write_static("Ros2Package~/msg/Phase181State295C529AC988Envelope.msg", "string changed\n")
+            fixture.write_static("Ros2Package~/msg/SampleCustomStateE57FAE86F8FEEnvelope.msg", "string changed\n")
             self._assert_invalid(fixture)
 
     def test_inventory_hash_drift_missing_native_and_unexpected_file_fail_closed(self) -> None:

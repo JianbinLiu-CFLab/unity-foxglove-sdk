@@ -14,7 +14,7 @@ Unity-native SDK for [Rerun](https://rerun.io): record Unity runtime data to `.r
 In Unity Package Manager, choose **Install package from git URL...** and enter:
 
 ```text
-https://github.com/Brotarbeiter/unity-foxglove-sdk.git?path=/Packages/dev.unity2foxglove.rerun
+https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/dev.unity2foxglove.rerun
 ```
 
 Add a tag at the end, for example `#rerun-v0.5.0`, to keep a released version. Unity installs the `com.unity.collections` dependency automatically.
@@ -102,7 +102,7 @@ See [Documentation~/README.md](Documentation~/README.md).
 
 ## Citation
 
-If you use this package in research, please cite the [`CITATION.cff`](https://github.com/Brotarbeiter/unity-foxglove-sdk/blob/main/CITATION.cff) of this repository.
+If you use this package in research, please cite the [`CITATION.cff`](https://github.com/Brotarbeiter/csharp-terun-sdk/blob/main/CITATION.cff) of this repository.
 
 ## License
 

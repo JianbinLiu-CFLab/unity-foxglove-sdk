@@ -261,11 +261,11 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
 
         all_cfg_strings = _string_constants(cfg_mod)
         self.assertIn(
-            "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
+            "terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope",
             all_cfg_strings,
         )
         self.assertIn(
-            "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2",
+            "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52",
             all_cfg_strings,
         )
         self.assertEqual(ast.literal_eval(_find_assign_value(cfg_mod, "STANDARD_SCHEMA_TYPE")), "foxglove_msgs/msg/Log")

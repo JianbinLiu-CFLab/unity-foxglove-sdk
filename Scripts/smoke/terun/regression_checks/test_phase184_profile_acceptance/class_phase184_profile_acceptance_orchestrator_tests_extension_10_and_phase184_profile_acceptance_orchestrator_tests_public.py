@@ -163,7 +163,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_extension_10:
             interface_package="terun_interfaces_v1",
             interface_type=(
                 "terun_interfaces_v1"
-                "/msg/Phase181State295C529AC988Envelope"
+                "/msg/SampleCustomStateE57FAE86F8FEEnvelope"
             ),
             interface_digest="a" * 64,
         )
