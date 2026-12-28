@@ -43,15 +43,15 @@ public partial class PlayerDebug : MonoBehaviour
 
 - 类是 `partial`，并且直接或间接继承 `MonoBehaviour`。它不能是泛型类，也不能写在另一个类里面。
 - 字段或属性不是 `static`，属性要有 `get`。自动属性上的 `[field: Terun("…")]` 同样录制这个属性。
-- 脚本不属于 assembly definition（`.asmdef`）。打包时生成的代码在 `Assembly-CSharp` 中，如果脚本属于别的程序集，打包会停止并说明原因。Editor 脚本和测试脚本会被忽略。
+- 如果脚本属于 assembly definition（`.asmdef`），这个程序集要引用 `Unity.RerunSDK`。
 - 场景里有正在录制的 `RerunManager`。它每秒查找一次启用中的 `[Terun]` 脚本。
 - 子类和父类都用了 `[Terun]` 时，只录子类的值。
 - 回放时，只有路径正好是物体在层级中的位置（例如 `world/Player`）才能自动找到物体。其他路径请在 **Replay Targets** 里指定。
 
 ## 工作方式
 
-- 在 Editor 里，源码生成器在 Unity 编译时补全你的类。
-- 打包 Player 之前，本包把同样的代码写到 `Assets/Scripts/Generated/Terun`，并写出 `Assets/Terun_link.xml`，让 IL2CPP 保留你的类。
+- 源码生成器在 Unity 编译时补全你的类，Editor 和打包 Player 都一样。
+- 打包 Player 之前，本包写出 `Assets/Terun_link.xml`，让 IL2CPP 保留你的类。
 
 生成的成员以 `Terun_` 开头，请不要自己调用。
 
