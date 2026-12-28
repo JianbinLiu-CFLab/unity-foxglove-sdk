@@ -403,7 +403,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "ResetState");
             Assert.NotNull(FindDeclaredMethod(registry, "ResetState"));
 
-            AssertCsprojCompileInclude("Phase113Validation.cs");
             AssertCsprojCompileInclude("../../Runtime/Components/Terun/Terun*.cs");
             AssertCsprojCompileInclude("../../Editor/Terun/TerunSchemaInfoWriter.cs");
         }

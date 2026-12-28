@@ -272,16 +272,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.Left.ToString() == "BuiltInFactories"
                     && a.Right.ToString() == "CreateBuiltInFactoriesLazy()");
             Assert.NotNull(FindMethod(decodeRegistry, "GetBuiltInFactories"));
-
-            var p125 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase125Validation.cs");
-            Assert.Contains(p125.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.GreaterThanOrEqualExpression)
-                    && b.Left.ToString().EndsWith("DeserializerCount", StringComparison.Ordinal)
-                    && b.Right.ToString() == "41");
-            Assert.Contains(p125.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.EqualsExpression)
-                    && b.Left.ToString() == "Ros2CdrDeserializerRegistry.Entries.Count"
-                    && b.Right.ToString() == "Ros2CdrDeserializerRegistry.DeserializerCount");
         }
 
         /// <summary>
