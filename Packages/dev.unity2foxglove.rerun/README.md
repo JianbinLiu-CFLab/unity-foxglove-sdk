@@ -70,7 +70,7 @@ For live gRPC output, install Cysharp `YetAnotherHttpHandler` 1.11.5 as describe
 | `Runtime/Utilities` | Shared runtime helpers. |
 | `Runtime/Plugins` | Apache Arrow, Google Protobuf, gRPC, and compression dependencies. |
 | `Editor/SourceGenerators` | Source generator for `[Terun]`. |
-| `Editor/Shared` | Shared source emitter for Editor and Player fallback. |
+| `Editor/Shared` | Source emitter of the `[Terun]` source generator. |
 
 ## Samples
 
