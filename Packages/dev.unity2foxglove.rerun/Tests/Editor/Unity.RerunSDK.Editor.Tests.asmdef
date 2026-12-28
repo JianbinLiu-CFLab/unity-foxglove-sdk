@@ -3,7 +3,8 @@
     "rootNamespace": "Unity.RerunSDK.Editor.Tests",
     "references": [
         "Unity.RerunSDK",
-        "Unity.RerunSDK.Editor"
+        "Unity.RerunSDK.Editor",
+        "Unity.RerunSDK.AsmdefProbe"
     ],
     "includePlatforms": [
         "Editor"
