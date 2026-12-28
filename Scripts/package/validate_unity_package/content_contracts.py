@@ -166,6 +166,18 @@ def check_google_protobuf_collision(results: list[CheckResult]) -> None:
 
 
 
+def _read_text_with_bom_detection(path: Path) -> str:
+    """Read text matching C# File.ReadAllText BOM detection for UTF-32, UTF-16, and UTF-8."""
+    raw = path.read_bytes()
+    if raw.startswith((b"\x00\x00\xfe\xff", b"\xff\xfe\x00\x00")):
+        return raw.decode("utf-32")
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16")
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return raw.decode("utf-8-sig")
+    return raw.decode("utf-8")
+
+
 def check_sample_hygiene_and_layout(results: list[CheckResult]) -> None:
     """Verify sample file layout, forbidden directories, generated files, and absolute-path hygiene."""
     basic = SAMPLES / "BasicVisualization"
@@ -260,7 +272,7 @@ def check_sample_hygiene_and_layout(results: list[CheckResult]) -> None:
             if path.suffix.lower() not in abs_extensions:
                 continue
             try:
-                text = path.read_text(encoding="utf-8")
+                text = _read_text_with_bom_detection(path)
             except (OSError, UnicodeDecodeError):
                 continue
             if windows_root in text or unix_root in text:

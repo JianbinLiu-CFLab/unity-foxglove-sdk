@@ -48,7 +48,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly IReadOnlyDictionary<string, int> LegacyAllowlist =
             new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgePackageBoundaryTests.cs", 6 },
+                { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgePackageBoundaryTests.cs", 4 },
                 { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgeProductSurfaceTests.cs", 33 },
                 { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Decomposed/BridgeProductSurfaceTests/BridgeProductAcceptance.cs", 18 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/TerunRos2NativeSubscriptionValidation/VerifyPermanentOptionalCompilationCiGates.cs", 1 },

@@ -147,6 +147,7 @@ namespace Unity.FoxgloveSDK.SourceGenerators
         private static void Emit(SourceProductionContext context, Compilation compilation, ImmutableArray<ComponentMessagePackTypeModel> items)
         {
             var types = items.Where(t => t != null).OrderBy(t => t.Type.ToDisplayString(), StringComparer.Ordinal).ToArray();
+            if (types.Length == 0) return;
             foreach (var type in types)
             {
                 if (string.IsNullOrWhiteSpace(type.SchemaName))
@@ -193,12 +194,12 @@ namespace Unity.FoxgloveSDK.SourceGenerators
             sb.AppendLine("        private static void RegisterEditor() => ComponentMessagePackGeneratedBootstrap.RegisterGenerated(Create());");
             sb.AppendLine("#endif");
             sb.AppendLine("#endif");
+            var objectShapes = new List<TypedMessagePackWriterEmitter.TypedMessagePackObjectShape>();
             foreach (var type in types)
             {
                 var supported = IsSupported(type);
                 if (!supported) continue;
                 var method = MethodName(type.Type);
-                var objectShapes = new List<TypedMessagePackWriterEmitter.TypedMessagePackObjectShape>();
                 foreach (var member in type.Members) TypedMessagePackWriterEmitter.CollectTypedMessagePackObjectShapes(member.Shape, objectShapes);
                 sb.Append("        private static byte[] ").Append(method).Append("(object value)\n        {\n            var typed = (" ).Append(type.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)).AppendLine(")value;\n            using (var writer = new global::Unity.FoxgloveSDK.Schemas.MsgPack.FoxgloveMsgPackWriter())\n            {\n                writer.WriteMapHeader(" + type.Members.Count + ");");
                 foreach (var member in type.Members.OrderBy(m => m.WireName, StringComparer.Ordinal).ThenBy(m => m.MemberName, StringComparer.Ordinal))
@@ -210,9 +211,9 @@ namespace Unity.FoxgloveSDK.SourceGenerators
                     sb.Append(code);
                 }
                 sb.AppendLine("                return writer.ToArray();\n            }\n        }");
-                for (var shapeIndex = 0; shapeIndex < objectShapes.Count; shapeIndex++)
-                    TypedMessagePackWriterEmitter.EmitObjectWriter(sb, objectShapes[shapeIndex].Shape, shapeIndex, "        ", objectShapes);
             }
+            for (var shapeIndex = 0; shapeIndex < objectShapes.Count; shapeIndex++)
+                TypedMessagePackWriterEmitter.EmitObjectWriter(sb, objectShapes[shapeIndex].Shape, shapeIndex, "        ", objectShapes);
             sb.AppendLine("    }");
             sb.AppendLine("}");
             context.AddSource("ComponentMessagePackManifest.g.cs", sb.ToString());

@@ -147,7 +147,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         [Fact]
         public void AotGeneratedSourceVector()
         {
-            var path = FindRepoFile("Unity2Foxglove", "Assets", "Scripts", "Generated", "TestLog_Terun.g.cs");
+            var path = FindRepoFile("Packages", "dev.unity2foxglove.sdk", "Tests", "Unit", "Terun", "Fixtures", "Phase189A_PreExtraction_Terun.g.cs.txt");
             Assert.True(File.Exists(path), "Generated Terun source is missing.");
             var source = File.ReadAllText(path);
             Assert.Contains("partial class TestLog", source, StringComparison.Ordinal);

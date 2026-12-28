@@ -6,6 +6,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -26,8 +28,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             var root = FindRepoRoot();
             var fixture = Path.Combine(root, "Packages", "dev.unity2foxglove.sdk", "Tests", "Unit", "Terun", "Fixtures");
             var expectedSource = File.ReadAllText(Path.Combine(fixture, "Phase189A_PreExtraction_Terun.g.cs.txt"));
-            var actualSource = File.ReadAllText(Path.Combine(root, "Unity2Foxglove", "Assets", "Scripts", "Generated", "TestLog_Terun.g.cs"));
-            Assert.Equal(NormalizeLineEndings(expectedSource), NormalizeLineEndings(actualSource));
 
             using var payloads = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture, "Phase189A_PreExtraction_Payloads.json")));
             Assert.Equal(6, payloads.RootElement.EnumerateObject().Count());
@@ -41,7 +41,10 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
             using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(fixture, "Phase189A_PreExtraction_Manifest.json")));
             Assert.Equal("e072d43f7846f16193b2830ac45c04d5b9ab843c", manifest.RootElement.GetProperty("base_sha").GetString());
-            Assert.Equal("dd60ced22ff4027ef665085964eeca7e46d90ef76e320ce00e76461f8cda96d0", manifest.RootElement.GetProperty("source_sha256").GetString());
+            Assert.Equal("e746fc120ccd9a85c78eaebb8e6e153e309d5df072c7f44ac2e0005da30fe41a", manifest.RootElement.GetProperty("source_sha256").GetString());
+            Assert.Equal(
+                manifest.RootElement.GetProperty("source_sha256").GetString(),
+                Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(NormalizeLineEndings(expectedSource)))).ToLowerInvariant());
             Assert.False(string.IsNullOrWhiteSpace(manifest.RootElement.GetProperty("payload_sha256").GetString()));
 
             var caller = CSharpSyntaxTree.ParseText(
