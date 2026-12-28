@@ -97,7 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         for error in errors:
             print(error)
-        print("Rename the path.")
+        print("Rename the path. Maintained files do not carry a phase number.")
         return 1
     print("MAINTAINED_NAME_PATH_GUARD_OK")
     return 0
