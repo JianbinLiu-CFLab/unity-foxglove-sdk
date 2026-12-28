@@ -297,7 +297,7 @@ public sealed class Phase127R2FURealProjectSmoke : MonoBehaviour
 
         _nextPublishAt = Time.unscaledTime + _publishIntervalSeconds;
         _publishedCount++;
-        var message = new std_msgs.msg.String
+        using var message = new std_msgs.msg.String
         {
             Data = "phase127 unity smoke " + _publishedCount
         };
@@ -660,10 +660,11 @@ public sealed class Phase127R2FURealProjectSmoke : MonoBehaviour
 
             _nextPublishAt = Time.realtimeSinceStartup + PublishIntervalSeconds;
             _published++;
-            _publisher.Publish(new std_msgs.msg.String
+            using var message = new std_msgs.msg.String
             {
                 Data = "phase127 unity smoke " + _published
-            });
+            };
+            _publisher.Publish(message);
         }
 
         private void QueueReceived(std_msgs.msg.String message)

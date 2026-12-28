@@ -170,6 +170,76 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                 });
         }
 
+        [UnityTest]
+        [Category("NativeMessageMemory")]
+        public IEnumerator VirtualLidarSamplePointCloud2PublishesDoNotLeakNativeMemory()
+        {
+            const uint pointStep = 16u;
+            const uint width = 524_288u; // 524,288 * 16 = 8 MiB
+            var payload = new byte[width * pointStep];
+            var fields = new[]
+            {
+                new PointCloudPackedField("x", 0, PointCloudPackedNumericType.Float32),
+                new PointCloudPackedField("y", 4, PointCloudPackedNumericType.Float32),
+                new PointCloudPackedField("z", 8, PointCloudPackedNumericType.Float32),
+                new PointCloudPackedField("intensity", 12, PointCloudPackedNumericType.Float32)
+            };
+
+            yield return RunNativeMessageMemoryTest(
+                "VirtualLidarSamplePointCloud2",
+                null,
+                (host, prefix, frameId, setup) =>
+                {
+                    var topic = prefix + "/sample_points";
+                    var pointCloud = host.AddComponent<FoxglovePointCloudPublisher>();
+                    SetNativeFixtureField(typeof(FoxglovePublisherBase), pointCloud, "_publishOnEnable", false);
+                    SetNativeFixtureField(typeof(FoxglovePublisherBase), pointCloud, "_topic", prefix + "/bridge_points");
+                    SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_enableMotionCompensation", false);
+                    SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_publishPackedPointCloudTfAnchor", false);
+                    SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_outputMode",
+                        PointCloudOutputMode.PackedPointCloud);
+
+                    var sampleType = Type.GetType("Phase138VirtualLidarPointCloud2Smoke, Assembly-CSharp", throwOnError: true);
+                    var sample = host.AddComponent(sampleType);
+                    SetNativeFixtureField(sampleType, sample, "_topic", topic);
+                    SetNativeFixtureField(sampleType, sample, "_publishIntervalSeconds", 0f);
+                    SetNativeFixtureField(sampleType, sample, "_copyDataBeforePublish", false);
+                    SetNativeFixtureField(sampleType, sample, "_pointCloudPublisher", pointCloud);
+
+                    var nextPublishAtField = sampleType.GetField("_nextPublishAt", BindingFlags.Instance | BindingFlags.NonPublic);
+                    var lastErrorField = sampleType.GetField("_lastError", BindingFlags.Instance | BindingFlags.NonPublic);
+                    Assert.That(nextPublishAtField, Is.Not.Null);
+                    Assert.That(lastErrorField, Is.Not.Null);
+
+                    setup.ConfigureReady = () =>
+                    {
+                        var handler = (Action<PackedPointCloudFrame>)typeof(FoxglovePointCloudPublisher)
+                            .GetField(nameof(pointCloud.PackedPointCloudFrameReady), BindingFlags.Instance | BindingFlags.NonPublic)
+                            .GetValue(pointCloud);
+                        Assert.That(handler, Is.Not.Null, "The Virtual LiDAR sample is not subscribed.");
+                        var frame = new PackedPointCloudFrame(1_702_345_678_000_000_000UL, frameId, 1u, width, fields, pointStep, payload, true);
+                        setup.PublishOnce = () =>
+                        {
+                            nextPublishAtField.SetValue(sample, 0f);
+                            handler.Invoke(frame);
+                            Assert.That((string)lastErrorField.GetValue(sample), Is.Empty,
+                                "The Virtual LiDAR sample reported a publish error.");
+                        };
+                    };
+                    setup.Subscribe = (node, onReceived) =>
+                    {
+                        using (var sensorQos = new QualityOfServiceProfile(QosPresetProfile.SENSOR_DATA))
+                        {
+                            node.CreateSubscription<sensor_msgs.msg.PointCloud2>(topic, message =>
+                            {
+                                if (message.Header.Frame_id == frameId && message.Data.Length == payload.Length)
+                                    onReceived();
+                            }, sensorQos);
+                        }
+                    };
+                });
+        }
+
         private sealed class MemoryTestBindingSetup
         {
             public Action ConfigureReady;
@@ -245,9 +315,12 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     yield return null;
                 Assert.That((bool)canBootstrap.GetValue(null), Is.True, fixtureScene.path);
 
-                StartNativeBridge(bridgeTypeName, createdBridges, activeBridges);
+                if (!string.IsNullOrEmpty(bridgeTypeName))
+                    StartNativeBridge(bridgeTypeName, createdBridges, activeBridges);
 
-                executor = Object.FindFirstObjectByType<ROS2UnityComponent>();
+                executor = host.GetComponent<ROS2UnityComponent>();
+                if (executor == null)
+                    executor = Object.FindFirstObjectByType<ROS2UnityComponent>();
                 if (executor == null)
                     executor = host.AddComponent<ROS2UnityComponent>();
                 var startupDeadline = Time.realtimeSinceStartupAsDouble + 15d;

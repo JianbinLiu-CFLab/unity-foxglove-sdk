@@ -145,7 +145,7 @@ public sealed class Phase109Ros2ForUnityStringSmoke : MonoBehaviour
             return;
 
         _nextPublishTime = now + _publishIntervalSeconds;
-        var message = new std_msgs.msg.String
+        using var message = new std_msgs.msg.String
         {
             Data = "phase109 unity tick " + (_publishedCount + 1)
         };

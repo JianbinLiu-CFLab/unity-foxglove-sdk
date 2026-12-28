@@ -317,7 +317,7 @@ public sealed class Phase110Ros2ForUnityStringSmoke : MonoBehaviour
             return;
 
         _nextPublishTime = now + _publishIntervalSeconds;
-        var message = new std_msgs.msg.String
+        using var message = new std_msgs.msg.String
         {
             Data = "unity2foxglove string tick " + (_publishedCount + 1)
         };
@@ -499,7 +499,7 @@ public sealed class Phase110Ros2ForUnityStringSmoke : MonoBehaviour
             return;
 
         _nextPublishTime = now + _publishIntervalSeconds;
-        var message = new std_msgs.msg.String
+        using var message = new std_msgs.msg.String
         {
             Data = "unity2foxglove string tick " + (_publishedCount + 1)
         };
