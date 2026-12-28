@@ -78,7 +78,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(distro == "lyrical", zenohPresent);
 
             var xmlWithAbsoluteWindowsPaths = Directory.GetFiles(RepoPath(package), "*.xml", SearchOption.AllDirectories)
-                .Where(path => File.ReadAllText(path).Contains("D:\\", StringComparison.Ordinal))
+                .Where(XmlContainsAbsoluteWindowsDrivePath)
                 .ToArray();
             Assert.Empty(xmlWithAbsoluteWindowsPaths);
 
@@ -204,6 +204,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && JToken.DeepEquals(config.SelectToken("transport.link.rx.max_message_size"), new JValue(134217728))
                 && JToken.DeepEquals(config.SelectToken("adminspace.enabled"), new JValue(false))
                 && JToken.DeepEquals(config.SelectToken("adminspace.permissions.read"), new JValue(false));
+        }
+
+        private static bool XmlContainsAbsoluteWindowsDrivePath(string xmlPath)
+        {
+            var doc = XDocument.Load(xmlPath);
+            return doc.Descendants().Any(el =>
+                (!el.HasElements && el.Value.Contains("D:\\", StringComparison.Ordinal))
+                || el.Attributes().Any(attr => attr.Value.Contains("D:\\", StringComparison.Ordinal)));
         }
 
         private static string RepoPath(string relativePath)

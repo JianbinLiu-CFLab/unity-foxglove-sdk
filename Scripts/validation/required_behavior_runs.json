@@ -919,7 +919,8 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.SourceHelpersAnchorDeclarationsAndFailClosedOnUnbalancedBodies",
     "Unity.FoxgloveSDK.UnitTests.ServiceAndCapabilityTests.ProtocolDtoTypesRemainAvailable",
     "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.AcceptanceAndDemoRvizConfigsEnforceFrameRatesQueuesAndTfQos",
-    "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.RvizParserRejectsWrongNestingAndDuplicateKeys"
+    "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.RvizParserRejectsWrongNestingAndDuplicateKeys",
+    "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.NativePluginMetaCheckRejectsInvalidWin64Metadata"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
@@ -1002,6 +1003,7 @@
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.TerunRos2NativeSubscriptionAdapterTests.TwoMainThreadAppliesFailTheSingleApplyAttemptGate",
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.ExplicitCommunicationModesTakePrecedenceAndKeepManifestLabels",
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.LegacySingleRmwManifestProducesOneDeterministicDefaultMode",
-    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent"
+    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent",
+    "FoxgloveSdk.UnitTests.Ros2ForUnity.Ros2ForUnityScanIntervalGateTests.NativeBridgeUpdatePrewarmsRos2OnlyFromGuardedPlayMode"
   ]
 }

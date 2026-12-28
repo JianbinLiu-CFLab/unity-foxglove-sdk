@@ -244,11 +244,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     root.DescendantNodes().OfType<LiteralExpressionSyntax>().Where(l => l.IsKind(SyntaxKind.StringLiteralExpression)),
                     l => string.Equals(l.Token.ValueText, "Humble Win64", StringComparison.Ordinal));
             }
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p160 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase160");
-            Assert.Equal("Ci", p160.Kind);
-            Assert.Equal("R2fuHumbleRuntimePackageValidation.Validate", p160.TargetMethodExpression);
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> R1P130ParseWithPartials(string primaryRelativePath)

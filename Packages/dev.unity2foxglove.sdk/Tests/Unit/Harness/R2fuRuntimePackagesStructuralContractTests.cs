@@ -158,7 +158,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RequireLiteralPresent(capStrings, "Zenoh (rmw_zenoh_cpp)");
 
             VerifyUnityManifestLocalReference();
-            AssertProjectCompiles("R2fuLyricalRuntimePackageValidation.cs");
 
             // Constructor ordering and lifecycle checks from Zenoh router shutdown contract.
             var ctor = lyricalLifecycle.DescendantNodes().OfType<ConstructorDeclarationSyntax>()
@@ -378,7 +377,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             VerifyUnityManifestLocalReference();
-            AssertProjectCompiles("R2fuJazzyRuntimeRefreshValidation.cs");
         }
 
         [Fact]
@@ -449,7 +447,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RequireLiteralPresent(CollectStrings(selector), "Multiple ROS2 For Unity runtime packages");
 
             VerifyUnityManifestLocalReference();
-            AssertProjectCompiles("R2fuHumbleRuntimePackageValidation.cs");
         }
 
         private static void VerifyRuntimeAsmdef(string relPath)

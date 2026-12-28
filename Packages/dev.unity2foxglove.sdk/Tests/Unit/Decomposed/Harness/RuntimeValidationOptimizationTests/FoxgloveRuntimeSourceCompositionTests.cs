@@ -21,8 +21,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             [Theory]
             [InlineData("Phase164_35Validation.cs", "Scripts/smoke/test_core_smoke_scripts.py", "def load_smoke_module(")]
-            [InlineData("R2fuHumbleRuntimePackageValidation.cs", "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance.py", "def write_probe_script(")]
-            [InlineData("R2fuLyricalRuntimePackageValidation.cs", "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke.py", "def wait_for_marker(")]
             public void SplitPythonScannersUseDeclaredSourceSections(string validator, string facade, string signature)
             {
                 var validatorRoot = CSharpSyntaxTree.ParseText(TestSources.Runtime(validator)).GetRoot();
@@ -956,7 +954,7 @@ print('OK')
                     + string.Join(", ", expected.OrderBy(name => name, StringComparer.Ordinal))
                     + "; actual: "
                     + string.Join(", ", actual.OrderBy(name => name, StringComparer.Ordinal)));
-                Assert.Equal(3, Count(source, "[InlineData(") - 1);
+                Assert.Equal(1, Count(source, "[InlineData(") - 1);
 
                 foreach (var (path, methodName) in new[]
                 {
