@@ -61,8 +61,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "AssetDatabase.Refresh"
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "ImportAssetOptions.ForceSynchronousImport");
-
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase163_24Validation.cs");
         }
 
         [Fact]

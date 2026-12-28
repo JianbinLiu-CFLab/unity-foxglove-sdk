@@ -78,16 +78,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count == 3
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "FoxgloveDemoSetup.ScaleMinimum"
                     && i.ArgumentList.Arguments[2].Expression.ToString() == "FoxgloveDemoSetup.ScaleMaximum");
-
-            var systemInfo = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/SystemInfoPublisherValidation.cs");
-            Assert.Contains(systemInfo.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Phase16Validation.FindRepoRoot"
-                    && i.ArgumentList.Arguments.Count == 0);
-            Assert.Contains(systemInfo.DescendantNodes().OfType<ClassDeclarationSyntax>(),
-                c => c.Identifier.ValueText == "CheckCounter"
-                    && c.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword))
-                    && c.Modifiers.Any(m => m.IsKind(SyntaxKind.SealedKeyword)));
-
         }
 
         /// <summary>

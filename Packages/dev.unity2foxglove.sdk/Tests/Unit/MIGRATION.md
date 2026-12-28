@@ -25,7 +25,7 @@ Run one xUnit test with
 | A retired replay cursor HTTP worker cannot overwrite a newer cursor | [`Unit/Replay/UnityReplayCursorEndpointGenerationTests.cs`](Replay/UnityReplayCursorEndpointGenerationTests.cs) | xUnit `RetiredGenerationCannotOverwriteNewerCursor` |
 | A cursor seek takes a scene snapshot; an advance dispatches a range | [`Unit/Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs`](Replay/CursorProgress/ExternalReplayCursorProgressTests.SceneDispatch.cs) | xUnit `ExternalSeekTakesSceneSnapshotAndAdvanceDispatchesRangeWithoutReplayFrames` |
 | New cursor bridge extension test files are included in the TypeScript project | [`unity-cursor-bridge/tests/testTypecheckDiscovery.test.ts`](../../../../Tools/foxglove-extensions/unity-cursor-bridge/tests/testTypecheckDiscovery.test.ts) | `npm run typecheck` and `npm test` in `Tools/foxglove-extensions/unity-cursor-bridge` |
-| Older source-shape checks for the cursor endpoint, tick, extension and wiring | [`Runtime/Phase163_38Validation.cs`](../Runtime/Phase163_38Validation.cs) | `--phase163-38` (Structural source-shape checks) |
+| Older source-shape checks for the cursor endpoint, tick, extension and wiring | Retired in Plan 243 W3d-1 (`--phase163-38`) | xUnit harness contracts |
 
 ## Runtime validation layout
 
@@ -72,7 +72,7 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase7 | Protocol | `Protocol/ServiceAndCapabilityTests` | full | Runtime flag retired. Capabilities, logger, service registry/call, param subscription and time-frame checks, plus the Stop/Start parameter survival and handler delegate checks on an injected fake transport. |
 | Phase6 | Protocol | `Protocol/ParameterAndServiceTests`, `Core/Session/FoxgloveSessionWireTests` | full | Runtime flag retired. Tests cover capabilities, parameter subscriptions, service routing, and timeout boundaries. |
 | Phase40 | Sensors | `Sensors/CameraBackpressurePolicyTests` | partial | Runtime retains the Unity Editor inspector layout checks. |
-| Phase67 | Protocol | `Core/Session/FoxgloveSessionWireTests` | partial | Runtime retains the Manager status facade and Unity logger routing source checks. |
+| Phase67 | Protocol | `Core/Session/FoxgloveSessionWireTests`, PlayMode `ManagerStatusFacadeTests` | full | Runtime flag retired in Plan 243 W3c. |
 | Phase134_35 | Mcap | | runtime | Checks the runtime MCAP test parser's own record, channel and chunk limits and the `Scripts/mcap/McapInspector.cs` limits. |
 | Phase144 | Transport | | runtime | Optional `--phase144`. Real receive loop, in-flight Ping and app URL matrix; existing xUnit covers only parts of it. |
 | Phase140_21 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape and pure validator checks migrated to xUnit; console checks removed in Phase 4. |
@@ -187,6 +187,14 @@ any manual tool kept in the runner.
 | `--phase163-55` | `Harness/HarnessCdrTimelineAndDataLoaderStructuralContractTests`, `Harness/ProfilerTerunEmitterAndHarnessHygieneContractsTests` | |
 | `--phase164-7` | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests`, `Mcap/RecordingConfigurationSnapshotTests` | |
 | `--phase164-9` | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests`, `Mcap/McapSpecComplianceTests` | |
+| `--phase17` | `Scripts/package/validate_unity_package.py` (`check_sample_hygiene_and_layout`), `Scripts/samples/sync_full_demo.py --mode validate`, `Architecture/UnityDemoSamplesAssetsTests` | |
+| `--phase67` | PlayMode `ManagerStatusFacadeTests`, `Core/Session/FoxgloveSessionWireTests` | |
+| `--phase71`, `--phase134-24`, `--phase145`, `--phase163-2`, `--phase163-14`, `--phase163-25`, `--phase163-26` | none; empty shells retired in Plan 243 W3c | |
+| `--phase137e` | `Harness/EditorSplitAndValidationRobustnessStructuralContractTests.FoxgloveManagerEditorSplitContracts` | |
+| `--phase140h` | PlayMode `ManagerPublishCadenceTests` | |
+| `--phase164-36` | `Harness/TerunArtifactsScenesAndUnityAssetsContractsTests.UnityProjectSettingsAndSmokeSceneAssetContractsHold` | |
+| Plan 243 W3d-1 (24 empty/self-registry read-only flags) | Retired; see `build/plan243/ledger.csv` | |
+| Plan 243 W3a–W3b-2 (60 read-only flags, #1252, #1253, #1259) | See `build/plan243/ledger.csv` and PRs #1252, #1253, #1259 for per-check mappings | |
 
 `--phase68` and `--phase68-indexed-reader-smoke` remain in [`Phase68Validation.cs`](../Runtime/Phase68Validation.cs). Removing its stream fixture changes the inventory signatures of unrelated validations. The indexed-reader xUnit tests remain in `Tests/Unit/Mcap/`.
 

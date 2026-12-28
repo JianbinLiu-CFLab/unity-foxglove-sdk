@@ -42,6 +42,7 @@ def main() -> int:
     check_sdk_meta_guid_uniqueness(results)
     check_package_meta_yaml(results)
     check_sample_boundaries(results)
+    check_sample_hygiene_and_layout(results)
     check_forbidden_public_content(results, samples_files, docs_files)
     check_forbidden_sample_artifacts(results, samples_entries)
     check_package_build_artifacts(results, package_entries)

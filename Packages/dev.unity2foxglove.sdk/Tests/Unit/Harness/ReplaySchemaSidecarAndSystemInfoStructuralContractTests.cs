@@ -515,8 +515,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 e => e.Expression.ToString() == "LowerHex"
                     && e.ArgumentList.Arguments.Count == 1
                     && e.ArgumentList.Arguments[0].Expression.ToString() == "value >> 4");
-
-            AssertTestProjectCompiles("Phase164_49Validation.cs");
         }
 
         private static void AssertTestProjectCompiles(string includeValue)
