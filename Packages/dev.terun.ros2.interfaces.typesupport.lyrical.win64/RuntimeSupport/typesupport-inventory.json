@@ -8,25 +8,25 @@
       "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
     },
     {
-      "byteLength": 848,
+      "byteLength": 839,
       "classification": "metadata",
       "path": "package.json",
       "role": "metadata",
-      "sha256": "5b0be4e98b1b443f6adf6794ef421052aa2b302106669218d4ec5df3724e6172"
+      "sha256": "99c1cc13557b7b5d80f890d66b03c08d444c1d8d8b16fbff575e4a040ada2e8b"
     },
     {
-      "byteLength": 332,
+      "byteLength": 323,
       "classification": "metadata",
       "path": "README.md",
       "role": "notice",
-      "sha256": "a438abcd1ee63515be615e20a0290873ce3ac25cd4bdfbb13644235d67b1ea24"
+      "sha256": "2fea1a5af84c0a06b1534af275943be680b1e59a86aca48ccf9e453dc1eeac98"
     },
     {
-      "byteLength": 40960,
+      "byteLength": 41472,
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/terun_interfaces_v1_assembly.dll",
       "role": "managed",
-      "sha256": "542d6deb3f61cab7a2bfb6d9d5fe4dd1e5a81adc3033da32a8a38b2ad2926edd"
+      "sha256": "455735d42b7efa946f89da1a1f6f9d603350d098f2559821e2e964fa5bdbf099"
     },
     {
       "byteLength": 699,
@@ -40,7 +40,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_generator_c.dll",
       "role": "native",
-      "sha256": "11fc560a39cc23603cd35d9407308b68b4f996d9134a88eae1f43d34af05643e"
+      "sha256": "211172690845dab210274451082c01cfc286a08eace8abf48c228f56737a7c44"
     },
     {
       "byteLength": 773,
@@ -54,7 +54,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_c.dll",
       "role": "native",
-      "sha256": "7e0698def8575a768e363e2f08e336cbc70331858acb28e4800169b1cfb27793"
+      "sha256": "121d35e73621c59cc033a1722bcb0deb64e722e47c224963a192b0e26e715b99"
     },
     {
       "byteLength": 773,
@@ -68,7 +68,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_cpp.dll",
       "role": "native",
-      "sha256": "c17cc8579a0e574cf697f9aa828dce2af1a8910b7a97fd22a55cc78dc2b2b267"
+      "sha256": "a5355542de8adf55c5f6236e9526269a95ac8434b6afff2770f9ac6dbf5fb8a9"
     },
     {
       "byteLength": 773,
@@ -82,7 +82,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
       "role": "native",
-      "sha256": "868c5b63519d52b110b5760628c76f8e962b2f0f22e0c0d1a770824d9ad9490b"
+      "sha256": "795ac2577fcde5439000a78a3db54a11b23b00bbac5be761ae36e17fe857f1ad"
     },
     {
       "byteLength": 773,
@@ -96,7 +96,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
       "role": "native",
-      "sha256": "be137cb1bab30d246e93ebd06afb2460b211b232f1792c1c75831f1a4db2d197"
+      "sha256": "45c9a31a54922562e5ab8ea0e572ee3e710850a921eb3bf5070db7e02e547e15"
     },
     {
       "byteLength": 773,
@@ -110,7 +110,7 @@
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_introspection_c.dll",
       "role": "native",
-      "sha256": "133a062068fe5c1a82034df5379586042d01499519a1d617d90e34fa804fc2f5"
+      "sha256": "95dea420e4932c3f15aafd95514c84601e16a24bfdb89a712d23eabfc38cc601"
     },
     {
       "byteLength": 773,
@@ -120,11 +120,11 @@
       "sha256": "ee4189e11f3e7d183fe7542913f93026b0e04462157b95ceb8ba0797404e1dbb"
     },
     {
-      "byteLength": 29184,
+      "byteLength": 29696,
       "classification": "transitive",
       "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_introspection_cpp.dll",
       "role": "native",
-      "sha256": "9a6468c556f5cd5f643ac82bb5f64857df398ac7a069d8acbdae4c54a2fcbeeb"
+      "sha256": "ef115375b7b923b74311d0e0839c1c5046f26e7fc3928f3e4041a2aff4bde3d4"
     },
     {
       "byteLength": 773,
@@ -136,128 +136,128 @@
     {
       "byteLength": 15360,
       "classification": "direct",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_nested_state52_a71_d0_ff7_a2__rosidl_typesupport_c_native.dll",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_c_native.dll",
       "role": "native",
-      "sha256": "b323e45bf7a7ef3e31dd44439e488220a26d860d9504cb0666efb61525e62274"
+      "sha256": "70d8b7b578184ee193c7e828103293bf128bb9607877cc4921d8a38c23e69a8f"
     },
     {
       "byteLength": 773,
       "classification": "metadata",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_nested_state52_a71_d0_ff7_a2__rosidl_typesupport_c_native.dll.meta",
-      "role": "importer",
-      "sha256": "7c71bc1be306dffcafec407335a1733deb2d174027f7f467fbd229177dbfce9f"
-    },
-    {
-      "byteLength": 15360,
-      "classification": "direct",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_nested_state52_a71_d0_ff7_a2__rosidl_typesupport_fastrtps_c_native.dll",
-      "role": "native",
-      "sha256": "738ef1e6c2de502ee769467263e06ba0e9e4665311f84360a9131d4283e84f31"
-    },
-    {
-      "byteLength": 773,
-      "classification": "metadata",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_nested_state52_a71_d0_ff7_a2__rosidl_typesupport_fastrtps_c_native.dll.meta",
-      "role": "importer",
-      "sha256": "9ebd63b9baece3b5ca6bb1d5176c88d92a0b8802710bd6513eb14e69d325a266"
-    },
-    {
-      "byteLength": 15360,
-      "classification": "direct",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_nested_state52_a71_d0_ff7_a2__rosidl_typesupport_introspection_c_native.dll",
-      "role": "native",
-      "sha256": "9d8f8dbe897787937ef7d9caecb3645fac19c9da42e36897719449cebc1a2e56"
-    },
-    {
-      "byteLength": 773,
-      "classification": "metadata",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_nested_state52_a71_d0_ff7_a2__rosidl_typesupport_introspection_c_native.dll.meta",
-      "role": "importer",
-      "sha256": "869ba38b55e2ec07c3d2f66e2f694aadebf6710e0726664f0a6195d81eddee2b"
-    },
-    {
-      "byteLength": 15360,
-      "classification": "direct",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988__rosidl_typesupport_c_native.dll",
-      "role": "native",
-      "sha256": "3a34bdcc70d34e4bccacef7192ab516f3e1f3c1364b251537f2cbe5e6a0690a6"
-    },
-    {
-      "byteLength": 773,
-      "classification": "metadata",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988__rosidl_typesupport_c_native.dll.meta",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_c_native.dll.meta",
       "role": "importer",
       "sha256": "0b210007508b63275e69b4330feee7cc79facfc5d87f50ae0c4e001299e4c745"
     },
     {
       "byteLength": 15360,
       "classification": "direct",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988__rosidl_typesupport_fastrtps_c_native.dll",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
       "role": "native",
-      "sha256": "d8161d6ab88563f38d3ef311e47832fa93d433a5f8a23ad66f8090d00a4c670e"
+      "sha256": "428a750bee628c754bbb0f115138ca18e4ac592c0a583e03d1d2887d20a1a2df"
     },
     {
       "byteLength": 773,
       "classification": "metadata",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988__rosidl_typesupport_fastrtps_c_native.dll.meta",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll.meta",
       "role": "importer",
       "sha256": "de792ffc0e9b8c033c62311631c4dbf4ea5e3aed20ef41486602e7fb63d04b28"
     },
     {
       "byteLength": 15360,
       "classification": "direct",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988__rosidl_typesupport_introspection_c_native.dll",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_introspection_c_native.dll",
       "role": "native",
-      "sha256": "eff9aa6b7dba991a78c7e192bc36bded2c09d14559029c4c1bce94434455414f"
+      "sha256": "c44542015331d0234504ee95a86de515a797e5c1f30725998cf63046c61c332f"
     },
     {
       "byteLength": 773,
       "classification": "metadata",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988__rosidl_typesupport_introspection_c_native.dll.meta",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_introspection_c_native.dll.meta",
       "role": "importer",
       "sha256": "73a8a475d485fc0f44c77808f5b2da34712297b23c68098c7ccb5381dd39153d"
     },
     {
       "byteLength": 15360,
       "classification": "direct",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988_envelope__rosidl_typesupport_c_native.dll",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_c_native.dll",
       "role": "native",
-      "sha256": "87227987311baafc2752c4834c9e01179ef80e4412f6b65059895639cb733242"
+      "sha256": "5feec6f1143b99f8a7f6a42860e85b6b1f9d30147d830a2e98e2448f9507a9f1"
     },
     {
       "byteLength": 773,
       "classification": "metadata",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988_envelope__rosidl_typesupport_c_native.dll.meta",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_c_native.dll.meta",
       "role": "importer",
       "sha256": "31130fa6ddc580ba085cad1ffea1076ca30642cacc8940ff3b6abf3c1823ad8f"
     },
     {
       "byteLength": 15360,
       "classification": "direct",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988_envelope__rosidl_typesupport_fastrtps_c_native.dll",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
       "role": "native",
-      "sha256": "1439192e6fee3efe9fec7a0623819bf2cf78f86fb3c47a76dbbf44efd4486199"
+      "sha256": "a9036540d90ab04cf7f9b4e15dfcf16176248e59d23d6c7a01d83b5b562d51c2"
     },
     {
       "byteLength": 773,
       "classification": "metadata",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988_envelope__rosidl_typesupport_fastrtps_c_native.dll.meta",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll.meta",
       "role": "importer",
       "sha256": "11012182f6ef5aa355acf5d8e364572066d4d299d6a800a9a8edc58846939441"
     },
     {
       "byteLength": 15360,
       "classification": "direct",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988_envelope__rosidl_typesupport_introspection_c_native.dll",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_introspection_c_native.dll",
       "role": "native",
-      "sha256": "fc99eda195f701a21a1cde503963e174c17a1b0f6f3c69c9b72101e4e9ea4066"
+      "sha256": "688397806a830d93d94433347510ee3d018ae9e9f65f768cc6e56d6396588bf9"
     },
     {
       "byteLength": 773,
       "classification": "metadata",
-      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_phase181_state295_c529_ac988_envelope__rosidl_typesupport_introspection_c_native.dll.meta",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_introspection_c_native.dll.meta",
       "role": "importer",
       "sha256": "a8cbd241eb6811ce7e8fa49f158e7d4676c4245b1c3aabfefb4b22c83765ff2e"
+    },
+    {
+      "byteLength": 15360,
+      "classification": "direct",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_c_native.dll",
+      "role": "native",
+      "sha256": "12a0ed39b97f64bf3b1bd3947ad2db523cf5c6aefb519a1cd93cb0be8fa70391"
+    },
+    {
+      "byteLength": 773,
+      "classification": "metadata",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_c_native.dll.meta",
+      "role": "importer",
+      "sha256": "7c71bc1be306dffcafec407335a1733deb2d174027f7f467fbd229177dbfce9f"
+    },
+    {
+      "byteLength": 15360,
+      "classification": "direct",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
+      "role": "native",
+      "sha256": "f0fd9c2391873f1ee26bf28e7a5f0ac313bef03e4724b0d14410615898e71305"
+    },
+    {
+      "byteLength": 773,
+      "classification": "metadata",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll.meta",
+      "role": "importer",
+      "sha256": "9ebd63b9baece3b5ca6bb1d5176c88d92a0b8802710bd6513eb14e69d325a266"
+    },
+    {
+      "byteLength": 15360,
+      "classification": "direct",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_introspection_c_native.dll",
+      "role": "native",
+      "sha256": "e031026662b1c3bab0f7e4cc48803487ea2421d61742d6bff23d2286e6478d4b"
+    },
+    {
+      "byteLength": 773,
+      "classification": "metadata",
+      "path": "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_introspection_c_native.dll.meta",
+      "role": "importer",
+      "sha256": "869ba38b55e2ec07c3d2f66e2f694aadebf6710e0726664f0a6195d81eddee2b"
     },
     {
       "byteLength": 574,
@@ -267,25 +267,25 @@
       "sha256": "6d6c92678bd81462b18346a7c192ed3f1140602c6ccd810d0f5fdaf83123caaa"
     },
     {
-      "byteLength": 2965,
+      "byteLength": 2968,
       "classification": "metadata",
       "path": "Runtime/Terun/Generated/TerunCustomTypesupportCatalog.g.cs",
       "role": "catalog",
-      "sha256": "33c505c5f9bd2f968cdef3a7335e9068ba2181c0c900a773c40cbfa86c5adc1f"
+      "sha256": "c8252a4cee6196ac1030f41984b31f925fc857e02b1263a26a293976af05a315"
     },
     {
-      "byteLength": 12264,
+      "byteLength": 12375,
       "classification": "metadata",
       "path": "RuntimeSupport/typesupport-manifest.json",
       "role": "metadata",
-      "sha256": "d2249ac4cf23e251305ebfb310b3a553bc6822e91e3ab9bcc6931077714701cc"
+      "sha256": "709406ad380137053879402c149400e01e9588cf8f3bcc0cbc3d2175f5e1e912"
     },
     {
-      "byteLength": 22343,
+      "byteLength": 22324,
       "classification": "metadata",
       "path": "THIRD_PARTY_NOTICES.md",
       "role": "notice",
-      "sha256": "9c1f19b82b769c787a2257fd5a633dbd6c9ab4f7dfdaabd311f5f54af83df5b5"
+      "sha256": "4014f918ad4efc0c803f902a0faf0f0f742962f3d47f513038e6e90574837a14"
     }
   ],
   "schemaVersion": 1
