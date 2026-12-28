@@ -164,8 +164,6 @@ print('OK')
                 && c.SpanStart > imuScan.SpanStart
                 && c.SpanStart < imuRefresh.SpanStart));
 
-            Assert.True(File.Exists(P49HrnResolveFile("Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs")));
-
             var pcBridge = P49HrnParseSingle(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");

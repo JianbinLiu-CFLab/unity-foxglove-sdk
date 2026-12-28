@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 onClientMsg.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.Expression.ToString() == "encoding");
 
-            var testLogGen = P45McParse("Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs");
+            var testLogGen = P45McParse("Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
             Assert.Contains(
                 testLogGen.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "/phase185/messagepack/full-duplex");
@@ -256,14 +256,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 batchRunner.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "EnsureExecutorStarted");
-
-            var codeGen = P45McParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
-            Assert.Contains(
-                codeGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "FoxgloveSourceEmitter.GeneratedSourceName"
-                    && i.ArgumentList.Arguments.Count == 2
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "kv.Key.Ns"
-                    && i.ArgumentList.Arguments[1].Expression.ToString() == "kv.Key.ClassName");
         }
 
         private static string P45McPath(string relativePath)

@@ -7,7 +7,6 @@
 #if UNITY_EDITOR
 using System;
 using System.IO;
-using System.Linq;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEditor;
@@ -26,7 +25,7 @@ namespace Unity.FoxgloveSDK.Editor
                 var evidenceRoot = ResolveEvidenceRoot();
                 Directory.CreateDirectory(evidenceRoot);
 
-                var generatedFiles = TerunCodeGenerator.GenerateSourceFiles(
+                TerunCodeGenerator.GenerateSourceFiles(
                     out var manifest,
                     out var terunTypes);
                 var verification = TerunCodeGenerator.VerifyGeneratedSchemaInfoFiles(manifest);
@@ -41,12 +40,7 @@ namespace Unity.FoxgloveSDK.Editor
                     ["manifestVersion"] = manifest.ManifestVersion,
                     ["manifestHash"] = verification.ActualGlobalManifestHash,
                     ["sdkSchemaManifestHash"] = aggregate.SdkSchemaManifestHash,
-                    ["generatedFileCount"] = generatedFiles.Count,
-                    ["discoveredTypeCount"] = terunTypes.Count,
-                    ["generatedFiles"] = new JArray(
-                        generatedFiles
-                            .OrderBy(value => value, StringComparer.Ordinal)
-                            .Take(256))
+                    ["discoveredTypeCount"] = terunTypes.Count
                 };
                 var evidencePath = Path.Combine(evidenceRoot, EvidenceFileName);
                 File.WriteAllText(
@@ -54,8 +48,7 @@ namespace Unity.FoxgloveSDK.Editor
                     evidence.ToString(Formatting.Indented) + Environment.NewLine);
                 Debug.Log(
                     "PHASE185_BATCH_GENERATOR_PASS "
-                    + "files=" + generatedFiles.Count
-                    + " types=" + terunTypes.Count
+                    + "types=" + terunTypes.Count
                     + " evidence=" + evidencePath);
             }
             catch (Exception exception)

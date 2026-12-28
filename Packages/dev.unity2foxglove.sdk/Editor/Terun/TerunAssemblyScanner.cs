@@ -30,7 +30,6 @@ namespace Unity.FoxgloveSDK.Editor
 
         private static TerunAndServiceScanResult ScanTerunMembersAndServices(bool ignoreReflectionTypeLoadExceptions)
         {
-            var byClass = new Dictionary<(string Ns, string ClassName), List<MemberData>>();
             var manifestMembers = new List<TerunManifestMember>();
             var reflectionMembers = new List<TerunReflectionGenerationMember>();
             var serviceEntries = new List<TerunServiceScanEntry>();
@@ -58,7 +57,7 @@ namespace Unity.FoxgloveSDK.Editor
                 if (members.Count > 0)
                 {
                     terunTypes.Add((asm.GetName().Name, ns, type.Name));
-                    AddTerunMembers(key, members, byClass, manifestMembers, reflectionMembers);
+                    AddTerunMembers(members, manifestMembers, reflectionMembers);
                 }
 
                 if (methods.Count > 0)
@@ -70,7 +69,7 @@ namespace Unity.FoxgloveSDK.Editor
             }, out complete);
 
             return new TerunAndServiceScanResult(
-                new TerunScanResult(byClass, manifestMembers, reflectionMembers, complete),
+                new TerunScanResult(manifestMembers, reflectionMembers, complete),
                 BuildTerunServiceScanResult(serviceEntries),
                 terunTypes);
         }
@@ -83,14 +82,12 @@ namespace Unity.FoxgloveSDK.Editor
                 && string.Equals(_scanAssemblyFingerprint, fingerprint, StringComparison.Ordinal))
                 return _cachedTerunScan;
 
-            var byClass = new Dictionary<(string Ns, string ClassName), List<MemberData>>();
             var manifestMembers = new List<TerunManifestMember>();
             var reflectionMembers = new List<TerunReflectionGenerationMember>();
             var complete = true;
 
             VisitLoadedTerunComponentTypes(ignoreReflectionTypeLoadExceptions, (asm, type) =>
             {
-                var ns = type.Namespace ?? "";
                 var members = ScanType(type);
                 if (members.Count > 0
                     && !TryValidatePhysicalHostIdentity(
@@ -102,14 +99,12 @@ namespace Unity.FoxgloveSDK.Editor
                     return;
                 }
                 AddTerunMembers(
-                    (ns, type.Name),
                     members,
-                    byClass,
                     manifestMembers,
                     reflectionMembers);
             }, out complete);
 
-            var result = new TerunScanResult(byClass, manifestMembers, reflectionMembers, complete);
+            var result = new TerunScanResult(manifestMembers, reflectionMembers, complete);
             if (ignoreReflectionTypeLoadExceptions && complete)
             {
                 _scanAssemblyFingerprint = fingerprint;
@@ -119,21 +114,15 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         private static void AddTerunMembers(
-            (string Ns, string ClassName) key,
             List<MemberData> members,
-            Dictionary<(string Ns, string ClassName), List<MemberData>> byClass,
             List<TerunManifestMember> manifestMembers,
             List<TerunReflectionGenerationMember> reflectionMembers)
         {
             if (members == null || members.Count == 0)
                 return;
 
-            if (!byClass.TryGetValue(key, out var list))
-                byClass[key] = list = new List<MemberData>();
-
             foreach (var member in members)
             {
-                list.Add(member);
                 manifestMembers.Add(member.ToManifestMember());
                 reflectionMembers.Add(member.ToReflectionMember());
             }
@@ -473,18 +462,15 @@ namespace Unity.FoxgloveSDK.Editor
 
         private sealed class TerunScanResult
         {
-            public readonly Dictionary<(string Ns, string ClassName), List<MemberData>> ByClass;
             public readonly List<TerunManifestMember> ManifestMembers;
             public readonly List<TerunReflectionGenerationMember> ReflectionMembers;
             public readonly bool IsComplete;
 
             public TerunScanResult(
-                Dictionary<(string Ns, string ClassName), List<MemberData>> byClass,
                 List<TerunManifestMember> manifestMembers,
                 List<TerunReflectionGenerationMember> reflectionMembers,
                 bool isComplete = true)
             {
-                ByClass = byClass;
                 ManifestMembers = manifestMembers;
                 ReflectionMembers = reflectionMembers;
                 IsComplete = isComplete;

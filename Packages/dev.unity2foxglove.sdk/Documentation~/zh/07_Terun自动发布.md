@@ -223,11 +223,11 @@ MessagePack 输入 topic 可以包含普通成员，或恰好一个 `TerunStream
 4. 使用 Topics、Raw Messages 或 Plot 查看输出。
 5. 可选的 **Terun Publish** 扩展展示生成的可写 JSON、Protobuf 与 MessagePack 契约，不猜测 topic 或编码。Protobuf 与 MessagePack 使用二进制 MessageData；MessagePack 保留供自定义面板使用的逻辑 type shape，同时线 schema 字段保持为空。
 
-Roslyn 生成器是创作期权威。Editor Play Mode 会刷新 canonical descriptor、manifest、hash 和 runtime schema info；Player 构建前还会生成物理 `.g.cs` fallback。MCAP 记录外部边界表示，Replay 会核对 Terun schema identity，并在回放权威期间抑制实时 WebSocket 与 native fanout。
+Roslyn 生成器是创作期权威。Editor Play Mode 会刷新 canonical descriptor、manifest、hash 和 runtime schema info，Player 构建前的步骤也会刷新它们。生成的 partial class 只存在于编译内存：Unity 在 Editor 和 Player 编译时，对每个引用了 `Unity.FoxgloveSDK` 的程序集（包括你自己的 asmdef）运行生成器，不需要引用 Editor 程序集。asmdef 启用 **Override References** 时，`[TerunService]` 还需要 `Newtonsoft.Json.dll`，Protobuf 类型还需要 `Google.Protobuf.dll`。MCAP 记录外部边界表示，Replay 会核对 Terun schema identity，并在回放权威期间抑制实时 WebSocket 与 native fanout。
 
 规范清单（canonical manifest）是可确定的治理（governance）证据。仅供报告的时间戳
-（timestamps）和警告不参与契约指纹；生成的 manifest、descriptor、hash 与 fallback
-source 是已忽略的本机（machine-local）构建状态，不是需要纳入版本管理的创作输入。
+（timestamps）和警告不参与契约指纹；生成的 manifest、descriptor 与 hash
+是已忽略的本机（machine-local）构建状态，不是需要纳入版本管理的创作输入。
 
 Editor Play Mode 会注册包含 manifest hash 的 runtime schema info；该证据会写入 MCAP
 元数据，并在之后的 Replay 中用于检测契约漂移。
@@ -253,6 +253,6 @@ Replay 治理分离；Replay 使用随 MCAP 记录的 Terun 契约身份。
 | 流保留的样本少于发送量 | 检查流自己的有限 `MaxInputHz`、容量、overflow、`MaxBatch` 与 `Stats`；流始终有界。 |
 | Trigger 不生效 | 是否从 Unity 主线程调用了对应的发布或应用触发方法。 |
 | 全双工值没有立即回传 | 刚应用的外部版本会执行一次 echo suppression，这是设计行为。 |
-| Editor 正常、Player 异常 | 检查 build preprocess 日志与生成的 fallback source。 |
+| Editor 正常、Player 异常 | 检查 build preprocess 日志与 Player 构建的编译信息。 |
 
 Player 验证见 [09_IL2CPP构建](09_IL2CPP构建.md)，生成器与运行时边界见 [10_架构说明](10_架构说明.md)。

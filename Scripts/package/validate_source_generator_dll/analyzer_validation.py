@@ -221,30 +221,6 @@ def validate_analyzer_contracts(target_names: tuple[str, ...]) -> bool:
             )
         hint_tokens[hint_token] = name
 
-        if name in PHYSICAL_HINT_CONTRACTS:
-            physical_source, physical_token = (
-                PHYSICAL_HINT_CONTRACTS[name]
-            )
-            physical_text = (
-                physical_source.read_text(encoding="utf-8")
-                if physical_source.exists()
-                else ""
-            )
-            if physical_token not in physical_text:
-                failures.append(
-                    f"{name}: physical hint contract missing "
-                    f"{physical_token}"
-                )
-            normalized = (
-                physical_token.split('"')[1]
-                .replace("-", "_")
-            )
-            if normalized not in hint_token:
-                failures.append(
-                    f"{name}: Roslyn/physical hint mismatch: "
-                    f"{physical_token} vs {hint_token}"
-                )
-
     if set(target_names) == set(TARGETS):
         composition_text = (
             COMPOSITION_TEST.read_text(encoding="utf-8")
