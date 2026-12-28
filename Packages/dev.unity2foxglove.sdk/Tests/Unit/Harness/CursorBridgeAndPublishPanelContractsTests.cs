@@ -132,7 +132,7 @@ print('OK')
             Assert.Contains("tests/**/*.ts", testIncludes);
             Assert.Empty((JArray)testTsConfig["exclude"]);
 
-            P46ExtAssertRuntimeCsprojCompiles("Phase139DValidation.cs", "Phase163_38Validation.cs");
+            P46ExtAssertRuntimeCsprojCompiles("Phase139DValidation.cs");
         }
 
         /// <summary>

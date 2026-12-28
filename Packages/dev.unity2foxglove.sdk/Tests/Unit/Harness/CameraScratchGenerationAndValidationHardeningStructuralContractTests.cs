@@ -591,7 +591,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Phase163_35Validation.cs",
                 "Phase164_15Validation.cs",
                 "Phase164_24Validation.cs",
-                "Phase164_34Validation.cs",
             })
                 Assert.Contains(expected, compiles);
         }

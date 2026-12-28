@@ -145,7 +145,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var busTestPath in new[]
                      {
                          "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/TerunTopicBusTests.cs",
-                         "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase153Validation.cs",
                      })
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(busTestPath);

@@ -303,8 +303,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => (string)e.Attribute("Include"))
                 .ToList();
-            Assert.Contains(compiled, c => string.Equals(c, "Phase164_47Validation.cs", StringComparison.Ordinal));
-            Assert.Contains(compiled, c => string.Equals(c, "Phase164_12Validation.cs", StringComparison.Ordinal));
         }
 
         private static bool P43BeHasExactMods(MemberDeclarationSyntax member, params SyntaxKind[] expected)

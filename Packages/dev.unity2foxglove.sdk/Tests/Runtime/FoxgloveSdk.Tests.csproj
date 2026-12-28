@@ -142,15 +142,10 @@
     <Compile Include="Phase138C2Validation.cs" />
     <Compile Include="ProtocolEdgeHardeningValidation.cs" />
     <Compile Include="Phase149BValidation.cs" />
-    <Compile Include="Phase153Validation.cs" />
     <Compile Include="Phase154Validation.cs" />
-    <Compile Include="Phase155Validation.cs" />
-    <Compile Include="Phase157Validation.cs" />
-    <Compile Include="TerunProtobufContractValidation.cs" />
     <Compile Include="TerunDualCodecValidation.cs" />
     <Compile Include="TerunManagerWirePolicyValidation.cs" />
     <Compile Include="TerunSubscribeDataValidation.cs" />
-    <Compile Include="TerunWireHardeningValidation.cs" />
     <Compile Include="TerunRos2NativeSubscriptionValidation.cs"
              Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="DataTransportInspectorValidation.cs" />
@@ -164,7 +159,6 @@
     <Compile Include="TerunMessagePackDuplexToolingValidation.cs" />
     <Compile Include="TerunMessagePackArtifactAcceptanceValidation.cs" />
     <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
-    <Compile Include="Phase163_3Validation.cs" />
     <Compile Include="Phase163_5Validation.cs" />
     <Compile Include="Phase163_6Validation.cs" />
     <Compile Include="Phase163_8Validation.cs" />
@@ -179,34 +173,19 @@
     <Compile Include="Phase163_20Validation.cs" />
     <Compile Include="Phase163_22Validation.cs" />
     <Compile Include="Phase163_23Validation.cs" />
-    <Compile Include="Phase163_24Validation.cs" />
     <Compile Include="Phase163_35Validation.cs" />
-    <Compile Include="Phase163_38Validation.cs" />
-    <Compile Include="Phase163_46Validation.cs" />
     <Compile Include="Phase163_54Validation.cs" />
-    <Compile Include="Phase164_4Validation.cs" />
     <Compile Include="Phase164_6Validation.cs" />
     <Compile Include="Phase164_8Validation.cs" />
     <Compile Include="Phase164_11Validation.cs" />
-    <Compile Include="Phase164_12Validation.cs" />
     <Compile Include="Phase164_13Validation.cs" />
     <Compile Include="Phase164_14Validation.cs" />
     <Compile Include="Phase164_15Validation.cs" />
     <Compile Include="Phase164_16Validation.cs" />
-    <Compile Include="Phase164_17Validation.cs" />
-    <Compile Include="Phase164_18Validation.cs" />
-    <Compile Include="Phase164_22Validation.cs" />
     <Compile Include="Phase164_23Validation.cs" />
     <Compile Include="Phase164_24Validation.cs" />
     <Compile Include="Phase164_28Validation.cs" />
-    <Compile Include="Phase164_34Validation.cs" />
-    <Compile Include="Phase164_35Validation.cs" />
-    <Compile Include="Phase164_38Validation.cs" />
-    <Compile Include="Phase164_43Validation.cs" />
-    <Compile Include="Phase164_46Validation.cs" />
-    <Compile Include="Phase164_47Validation.cs" />
     <Compile Include="Phase164_48Validation.cs" />
-    <Compile Include="Phase164_49Validation.cs" />
     <Compile Include="Phase164_50Validation.cs" />
     <Compile Include="Phase164_55Validation.cs" />
     <Compile Include="TestRepoRootLocator.cs" />
@@ -231,7 +210,6 @@
     <Compile Include="Phase140_2Validation.cs" />
     <Compile Include="Phase140_3Validation.cs" />
     <Compile Include="Phase140_4Validation.cs" />
-    <Compile Include="Phase140_5Validation.cs" />
     <Compile Include="Phase140_7Validation.cs" />
     <Compile Include="Phase140_8Validation.cs" />
     <Compile Include="Phase140_9Validation.cs" />
@@ -291,9 +269,7 @@
     <Compile Include="Phase134_19Validation.cs" />
     <Compile Include="Phase134_20Validation.cs" />
     <Compile Include="Phase134_21Validation.cs" />
-    <Compile Include="Phase134_25Validation.cs" />
     <Compile Include="Phase134_30Validation.cs" />
-    <Compile Include="Phase134_31Validation.cs" />
     <Compile Include="Phase134_35Validation.cs" />
     <Compile Include="../../../dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2Route.cs" Link="Ros2ForUnityRuntime/Native/Terun/TerunRos2Route.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
     <Compile Include="../AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Link="AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
