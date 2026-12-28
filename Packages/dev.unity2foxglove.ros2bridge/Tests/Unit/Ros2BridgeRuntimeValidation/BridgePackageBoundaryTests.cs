@@ -17,7 +17,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
     public sealed class BridgePackageBoundaryTests
     {
         [Fact]
-        public void BridgeOwnsIndependentAnalyzerAndPhysicalContribution()
+        public void BridgeOwnsIndependentAnalyzer()
         {
             var root = FindRepositoryRoot();
             var generatorRoot = Path.Combine(
@@ -29,13 +29,6 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
             var project = File.ReadAllText(Path.Combine(
                 generatorRoot,
                 "TerunBridgeSourceGenerator.csproj"));
-            var contribution = File.ReadAllText(Path.Combine(
-                root,
-                "Packages",
-                "dev.unity2foxglove.ros2bridge",
-                "Editor",
-                "Terun",
-                "TerunBridgeEmitterContribution.cs"));
             var analyzer = Path.Combine(
                 generatorRoot,
                 "analyzers",
@@ -61,14 +54,6 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
                 StringComparison.Ordinal);
             Assert.True(File.Exists(analyzer), analyzer);
             Assert.True(File.Exists(analyzer + ".meta"), analyzer + ".meta");
-            Assert.Contains(
-                "HintNameSuffix => \"typed-cdr\"",
-                contribution,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "TerunBridgeSourceEmitter.EmitBridgeContribution",
-                contribution,
-                StringComparison.Ordinal);
         }
 
         [Fact]

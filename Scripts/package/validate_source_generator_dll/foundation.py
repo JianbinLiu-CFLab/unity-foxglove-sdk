@@ -127,18 +127,6 @@ HINT_CONTRACTS = {
         "_unity2foxglove_ros2bridge_typed_cdr_Terun.g.cs",
     ),
 }
-PHYSICAL_HINT_CONTRACTS = {
-    "r2fu": (
-        REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2forunity/Editor/Native/TerunR2fuEmitterContribution.cs",
-        'HintNameSuffix => "typed-ros2"',
-    ),
-    "ros2bridge": (
-        REPO_ROOT
-        / "Packages/dev.unity2foxglove.ros2bridge/Editor/Terun/TerunBridgeEmitterContribution.cs",
-        'HintNameSuffix => "typed-cdr"',
-    ),
-}
 COMPOSITION_TEST = (
     REPO_ROOT
     / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/"
@@ -290,7 +278,6 @@ __all__ = [
     "HINT_CONTRACTS",
     "META_GUID_PATTERN",
     "PACKAGE_ROOTS",
-    "PHYSICAL_HINT_CONTRACTS",
     "PROJECT",
     "PROVIDER_DEPENDENCIES",
     "PROVIDER_TYPE_SHAPE",

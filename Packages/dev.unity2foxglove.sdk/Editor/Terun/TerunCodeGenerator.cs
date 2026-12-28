@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor/Terun
-// Purpose: Scans assemblies for [Terun] attributed fields and generates
-// IFoxgloveLogSource implementation .cs files for FoxgloveLogHub.
+// Purpose: Scans assemblies for [Terun] attributed fields and writes the
+// manifest, schema-info, and descriptor artifacts of a Player build.
 
 using System;
 using System.Collections.Generic;
@@ -16,9 +16,8 @@ using UnityEngine;
 namespace Unity.FoxgloveSDK.Editor
 {
     /// <summary>
-    /// Generates real .g.cs files for [Terun] annotated classes.
-    /// Used by IPreprocessBuildWithReport to produce IL2CPP-compatible source files.
-    /// Shares code generation logic with FoxgloveLogSourceGenerator (Roslyn ISG).
+    /// Writes the Terun artifacts that a build needs besides the partial classes,
+    /// which the Roslyn source generators add to every Editor and Player assembly.
     /// </summary>
     public static partial class TerunCodeGenerator
     {
@@ -125,158 +124,49 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         /// <summary>
-        /// Scan all loaded assemblies for [Terun] fields/properties on partial classes,
-        /// and generate _Terun.g.cs files under Assets/Scripts/Generated/.
-        /// Returns the list of generated file paths.
+        /// Scan all loaded assemblies for [Terun] members, write the manifest,
+        /// schema-info, and descriptor files, and remove the physical fallback
+        /// sources that earlier package versions wrote to Assets/Scripts/Generated/.
         /// Files are only written if content differs from existing file (prevents recompile loop).
         /// </summary>
-        public static List<string> GenerateSourceFiles()
+        public static void GenerateSourceFiles()
         {
-            return GenerateSourceFiles(out _);
+            GenerateSourceFiles(out _);
         }
 
-        public static List<string> GenerateSourceFiles(out TerunCanonicalManifest manifest)
+        public static void GenerateSourceFiles(out TerunCanonicalManifest manifest)
         {
-            return GenerateSourceFiles(out manifest, out _);
+            GenerateSourceFiles(out manifest, out _);
         }
 
-        public static List<string> GenerateSourceFiles(
+        public static void GenerateSourceFiles(
             out TerunCanonicalManifest manifest,
             out List<(string AsmName, string Ns, string ClassName)> terunTypes)
         {
-            var result = new List<string>();
             // Player preprocessing must fail closed when any loaded assembly is
             // only partially discoverable. Continuing with a truncated scan can
-            // reconcile away valid generated sources and link.xml preservation
-            // entries before IL2CPP sees them.
+            // drop link.xml preservation entries before IL2CPP sees them.
             var editorScan = ScanTerunMembersAndServices(ignoreReflectionTypeLoadExceptions: false);
             var scan = editorScan.Terun;
             EnsureCanonicalArtifactGenerationAllowed(scan.IsComplete);
             var serviceScan = editorScan.Services;
             terunTypes = editorScan.TerunTypes;
-            var byClass = scan.ByClass;
             var model = LowerReflectionMembers(scan.ReflectionMembers);
             ValidateGenerationModel(model);
             ValidateGenerationIdentities(model, serviceScan.ByClass);
             var outputDirectory = Path.Combine(Application.dataPath, "Scripts/Generated");
-            var transportContributions =
-                TerunTransportEmitterContributionRegistry.Capture();
-
-            if (byClass.Count > 0 || serviceScan.ByClass.Count > 0)
-            {
-                Directory.CreateDirectory(outputDirectory);
-
-                foreach (var type in model.Types)
-                {
-                    // Roslyn analyzers generate the Player-safe partial inside
-                    // every asmdef assembly. A physical fallback written to
-                    // Assets/Scripts/Generated is only valid for the default
-                    // Assembly-CSharp host; placing an asmdef-owned partial in
-                    // Assembly-CSharp creates a second type and IL2CPP then
-                    // reports missing private Terun fields. Reconcile such
-                    // stale files instead of emitting them into the wrong
-                    // assembly.
-                    if (!RequiresPhysicalFallback(type))
-                        continue;
-                    var kv = (Key: (Ns: type.Namespace, ClassName: type.ClassName), Value: type);
-                    var source = EmitSourceFile(kv.Value);
-                    var fileName = FoxgloveSourceEmitter.GeneratedSourceName(kv.Key.Ns, kv.Key.ClassName);
-                    var absolutePath = Path.Combine(outputDirectory, fileName);
-                    var sourceBytes = Utf8NoBom.GetBytes(source);
-
-                    if (WriteSourceFileIfChanged(absolutePath, sourceBytes))
-                    {
-                        Debug.Log($"[TerunCodeGenerator] Generated {fileName}");
-                    }
-
-                    result.Add(fileName);
-
-                    foreach (var contribution in transportContributions)
-                    {
-                        var providerSource =
-                            TerunTransportContributionSource.EmitSourceFile(
-                            model,
-                            type,
-                            contribution);
-                        if (string.IsNullOrWhiteSpace(providerSource))
-                            continue;
-
-                        var providerFileName =
-                            TerunTransportContributionSource.SourceName(
-                                type.Namespace,
-                                type.ClassName,
-                                contribution);
-                        var providerAbsolutePath =
-                            Path.Combine(outputDirectory, providerFileName);
-                        var providerSourceBytes =
-                            Utf8NoBom.GetBytes(providerSource);
-                        if (WriteSourceFileIfChanged(
-                                providerAbsolutePath,
-                                providerSourceBytes))
-                        {
-                            Debug.Log(
-                                "[TerunCodeGenerator] Generated "
-                                + providerFileName);
-                        }
-
-                        result.Add(providerFileName);
-                    }
-                }
-
-                foreach (var kv in serviceScan.ByClass
-                             .OrderBy(item => string.IsNullOrEmpty(item.Key.Ns) ? item.Key.ClassName : item.Key.Ns + "." + item.Key.ClassName, StringComparer.Ordinal))
-                {
-                    var source = EmitServiceSourceFile(kv.Key.Ns, kv.Key.ClassName, kv.Value);
-                    var fileName = TerunServiceSourceEmitter.GeneratedSourceName(kv.Key.Ns, kv.Key.ClassName);
-                    var absolutePath = Path.Combine(outputDirectory, fileName);
-                    var sourceBytes = Utf8NoBom.GetBytes(source);
-
-                    if (WriteSourceFileIfChanged(absolutePath, sourceBytes))
-                    {
-                        Debug.Log($"[TerunCodeGenerator] Generated {fileName}");
-                    }
-
-                    result.Add(fileName);
-                }
-            }
-
-            var deleted = TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(outputDirectory, result);
+            var deleted = TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(outputDirectory, Array.Empty<string>());
             if (deleted.Count > 0)
                 Debug.Log("[TerunCodeGenerator] Removed stale generated file(s): " + string.Join(", ", deleted));
 
             manifest = WriteManifestFiles(scan.ManifestMembers);
             WriteSchemaInfoFiles(manifest);
             WriteDescriptorFile(model);
-
-            return result;
-        }
-
-        private static bool RequiresPhysicalFallback(TerunGenerationType type)
-        {
-            if (type == null || string.IsNullOrWhiteSpace(type.DeclaringType))
-                return false;
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
-            {
-                try
-                {
-                    if (assembly.GetType(type.DeclaringType, throwOnError: false) != null)
-                        return string.Equals(assembly.GetName().Name, "Assembly-CSharp", StringComparison.Ordinal)
-                               || string.Equals(assembly.GetName().Name, "Assembly-CSharp-firstpass", StringComparison.Ordinal);
-                }
-                catch (ReflectionTypeLoadException)
-                {
-                    // A partially loadable optional assembly cannot prove
-                    // ownership; leave it to the analyzer and do not emit a
-                    // fallback into the default assembly.
-                }
-            }
-            return false;
         }
 
         /// <summary>
         /// Refresh canonical Terun manifest artifacts, generated runtime
-        /// schema info, and generation descriptor evidence without writing
-        /// physical Player publisher fallback files.
+        /// schema info, and generation descriptor evidence.
         /// </summary>
         public static TerunCanonicalManifest GenerateManifestFilesOnly()
         {
@@ -291,8 +181,7 @@ namespace Unity.FoxgloveSDK.Editor
         /// <summary>
         /// Refresh canonical Terun manifest artifacts and generated runtime
         /// schema info under the configured schema evidence root. This is used by Editor
-        /// Play Mode so local contract evidence is current without writing
-        /// physical _Terun.g.cs Player fallback source files.
+        /// Play Mode so local contract evidence is current.
         /// </summary>
         public static TerunCanonicalManifest GenerateManifestAndSchemaInfoFilesOnly()
         {
@@ -554,78 +443,6 @@ namespace Unity.FoxgloveSDK.Editor
         private static string GetManifestOutputDirectory()
         {
             return Unity2FoxgloveSchemaEvidencePaths.ResolveTerunOutputDirectory();
-        }
-
-        /// <summary>
-        /// Generate a complete .g.cs source file string for a single class.
-        /// Delegates to <c>FoxgloveSourceEmitter.EmitClass</c> for output
-        /// consistency with the Roslyn ISG path.
-        /// </summary>
-        public static string EmitSourceFile(MemberData[] members)
-        {
-            if (members == null)
-                throw new ArgumentNullException(nameof(members));
-            if (members.Length == 0)
-                throw new ArgumentException("At least one Terun member is required to emit a source file.", nameof(members));
-
-            var reflectionMembers = new TerunReflectionGenerationMember[members.Length];
-            for (var i = 0; i < members.Length; i++)
-                reflectionMembers[i] = members[i].ToReflectionMember();
-
-            var model = LowerReflectionMembers(reflectionMembers);
-            ValidateGenerationModel(model);
-            ValidateGenerationIdentities(model, null);
-            if (model.Types.Count != 1)
-                throw new ArgumentException("Members must describe exactly one Terun declaring type.", nameof(members));
-
-            return EmitSourceFile(model.Types[0]);
-        }
-
-        public static string EmitSourceFile(TerunGenerationType type)
-        {
-            if (type == null)
-                throw new ArgumentNullException(nameof(type));
-            ValidatePhysicalHostIdentity(
-                type.Namespace,
-                type.ClassName,
-                "TERUN623");
-            var core = FoxgloveSourceEmitter.EmitCoreClass(type);
-
-            // Wrap with a Player-only guard so Editor compilation uses the Roslyn
-            // generated in-memory source and Player builds use the physical file.
-            var sb = new StringBuilder();
-            sb.AppendLine("// <auto-generated/>");
-            sb.AppendLine("// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.");
-            sb.AppendLine("// SPDX-License-Identifier: Apache-2.0");
-            sb.AppendLine("// " + TerunGeneratedSourceReconciler.GeneratedSourceSentinel);
-            sb.AppendLine("// In the Unity Editor, the Roslyn analyzer already generates this partial type in memory.");
-            sb.AppendLine("#if !UNITY_EDITOR");
-            sb.Append(core);
-            sb.AppendLine("#endif");
-            return sb.ToString();
-        }
-
-        public static string EmitServiceSourceFile(
-            string ns,
-            string className,
-            IReadOnlyList<TerunServiceSourceEmitter.ServiceMethod> methods)
-        {
-            if (methods == null || methods.Count == 0)
-                throw new ArgumentException("At least one TerunService method is required to emit a source file.", nameof(methods));
-
-            ValidatePhysicalHostIdentity(ns, className, "TERUNSERVICE010");
-
-            var core = TerunServiceSourceEmitter.EmitClass(ns, className, methods);
-            var sb = new StringBuilder();
-            sb.AppendLine("// <auto-generated/>");
-            sb.AppendLine("// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.");
-            sb.AppendLine("// SPDX-License-Identifier: Apache-2.0");
-            sb.AppendLine("// " + TerunGeneratedSourceReconciler.GeneratedSourceSentinel);
-            sb.AppendLine("// In the Unity Editor, the Roslyn analyzer already generates this partial type in memory.");
-            sb.AppendLine("#if !UNITY_EDITOR");
-            sb.Append(core);
-            sb.AppendLine("#endif");
-            return sb.ToString();
         }
 
         private static bool WriteSourceFileIfChanged(string path, byte[] bytes)

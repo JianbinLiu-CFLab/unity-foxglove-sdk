@@ -134,7 +134,6 @@ namespace Unity.FoxgloveSDK.Tests
                 "Scripts/smoke/websocket/phase40_slow_camera_client.py",
                 "Scripts/smoke/websocket/tf_websocket_smoke.py",
                 "Scripts/smoke/assets/fetch_asset_smoke.py",
-                "Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs",
             };
 
             foreach (var relativePath in requiredHeaderFiles)

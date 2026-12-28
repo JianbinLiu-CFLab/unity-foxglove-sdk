@@ -144,20 +144,6 @@ namespace Unity.FoxgloveSDK.Tests
                 return false;
             }
         }
-        internal sealed class FakeEmitterContribution :
-            ITerunTransportEmitterContribution
-        {
-            public string ProviderId => "unity2foxglove.example";
-            public string HintNameSuffix => "transport";
-
-            public void Emit(
-                in TerunTransportEmitterContext context,
-                StringBuilder output)
-            {
-                output.AppendLine(
-                    "namespace Demo { partial class Source { private const int ProviderMarker = 1; } }");
-            }
-        }
 
         private sealed class OrdinaryProvider :
             ITerunTransportProvider
