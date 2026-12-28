@@ -285,6 +285,7 @@ namespace Unity2Foxglove.Ros2Bridge
             {
                 return TryMapOrdinary(
                     in request,
+                    sendBuffer: null,
                     out contribution,
                     out reason);
             }

@@ -18,19 +18,22 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
         public static byte[] Serialize(ulong unixNs, string frameId, byte[] data, string format)
             => SerializeOwned(unixNs, frameId, data, format).ToArray();
 
-        /// <summary>Like <c>Serialize</c>, but returns the only copy of the payload.</summary>
-        internal static ReadOnlyMemory<byte> SerializeOwned(ulong unixNs, string frameId, byte[] data, string format)
+        /// <summary>Like <c>Serialize</c>, but returns the only copy of the payload, in <paramref name="sendBuffer"/> if there is one.</summary>
+        internal static ReadOnlyMemory<byte> SerializeOwned(
+            ulong unixNs, string frameId, byte[] data, string format, Ros2BridgeSendBuffer sendBuffer = null)
         {
             if (data == null)
                 throw new ArgumentNullException(nameof(data));
 
             format = string.IsNullOrWhiteSpace(format) ? "jpeg" : format;
             // The payload keeps this buffer, so it must not grow.
-            var writer = new Ros2CdrWriter(
-                32
-                + Ros2CdrWriter.GetMaximumStringBytes(frameId)
-                + Ros2CdrWriter.GetMaximumStringBytes(format)
-                + data.Length);
+            var capacity = 32
+                           + Ros2CdrWriter.GetMaximumStringBytes(frameId)
+                           + Ros2CdrWriter.GetMaximumStringBytes(format)
+                           + data.Length;
+            var writer = sendBuffer == null
+                ? new Ros2CdrWriter(capacity)
+                : new Ros2CdrWriter(sendBuffer.Rent(capacity));
             Ros2CdrGeometryWriter.WriteTime(writer, unixNs);
             writer.WriteString(frameId);
             writer.WriteString(format);
