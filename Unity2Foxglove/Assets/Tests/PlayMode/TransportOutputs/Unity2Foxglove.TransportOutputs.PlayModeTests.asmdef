@@ -3,7 +3,6 @@
   "rootNamespace": "Unity2Foxglove.Tests.PlayMode",
   "references": [
     "Unity.FoxgloveSDK",
-    "Unity.FoxgloveSDK.Editor",
     "Unity.FoxgloveSDK.Sensors",
     "Unity.FoxgloveSDK.Proto",
     "Unity.FoxgloveSDK.Proto.Generated",
