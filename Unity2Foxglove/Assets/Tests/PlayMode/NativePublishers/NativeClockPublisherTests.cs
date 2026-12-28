@@ -210,23 +210,79 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         [UnityTest]
         public IEnumerator ClockRestartsWhileAndAfterItsExecutorIsBusy()
         {
-            CreateManager(FoxgloveTimeSource.Simulation);
+            var manager = CreateManager(FoxgloveTimeSource.Simulation);
+            var capWarnings = CountWarnings("Too many ROS2 /clock nodes");
             var clock = AddClockPublisher();
             yield return WaitForMessages(5);
+            var firstPublisher = NativePublisher(clock);
+            Assert.That(firstPublisher, Is.Not.Null);
             var release = new ManualResetEventSlim();
             yield return KeepExecutorBusy(clock, release);
 
+            // First restart: old node is still in the executing snapshot and waits in pendingNodeDisposals / Ros2cs.
             clock.enabled = false;
             clock.enabled = true;
+            var afterFirstRestartNs = manager.NowNs;
             Drain();
-            yield return WaitForMessages(5);
+            yield return WaitUntil(
+                () => NativePublisher(clock) != null && !ReferenceEquals(NativePublisher(clock), firstPublisher),
+                "The clock did not create a new publisher after the first restart while the executor was busy.");
+            var secondPublisher = NativePublisher(clock);
+            Assert.That(firstPublisher.IsDisposed, Is.False);
+            yield return WaitForFreshMessages(5, afterFirstRestartNs);
 
-            // The executor has not seen the new node yet, so the component keeps it and its name for now.
+            // Second restart: the executor has not seen the new node yet, so TryRemoveNode keeps it registered for now.
             clock.enabled = false;
             clock.enabled = true;
+            var afterSecondRestartNs = manager.NowNs;
+            Drain();
+            yield return WaitUntil(
+                () => NativePublisher(clock) != null && !ReferenceEquals(NativePublisher(clock), secondPublisher),
+                "The clock did not create a new publisher after the second restart while the executor was busy.");
+            var thirdPublisher = NativePublisher(clock);
+            Assert.That(firstPublisher.IsDisposed, Is.False);
+            Assert.That(secondPublisher.IsDisposed, Is.False);
+            yield return WaitForFreshMessages(5, afterSecondRestartNs);
+
+            // Third restart reaches the third pending node; fourth disable hits the pending-node cap (4).
+            clock.enabled = false;
+            clock.enabled = true;
+            yield return WaitUntil(
+                () => NativePublisher(clock) != null && !ReferenceEquals(NativePublisher(clock), thirdPublisher),
+                "The clock did not create a fourth publisher while the executor was busy.");
+            var fourthPublisher = NativePublisher(clock);
+
+            clock.enabled = false;
+            clock.enabled = true;
+            yield return WaitUntil(() => capWarnings() > 0, "The pending-node cap warning was not logged.");
+            Assert.That(NativePublisher(clock), Is.Null);
             yield return WaitUntilClockStops();
+
             release.Set();
-            yield return WaitForMessages(5);
+            yield return WaitUntil(
+                () => firstPublisher.IsDisposed
+                      && secondPublisher.IsDisposed
+                      && thirdPublisher.IsDisposed
+                      && fourthPublisher.IsDisposed,
+                "Pending clock publishers were not released after the executor became free.");
+            var recoveredNs = manager.NowNs;
+            yield return WaitUntil(
+                () => NativePublisher(clock) != null,
+                "The clock did not recover after the executor became free.");
+            yield return WaitForFreshMessages(5, recoveredNs);
+
+            // Once pending nodes are gone, a clean restart returns to the base node name.
+            var recoveredPublisher = NativePublisher(clock);
+            clock.enabled = false;
+            yield return WaitUntil(
+                () => recoveredPublisher.IsDisposed,
+                "The recovered publisher was not released after the executor became free.");
+            clock.enabled = true;
+            yield return WaitUntil(
+                () => NativePublisher(clock) != null && !ReferenceEquals(NativePublisher(clock), recoveredPublisher),
+                "The clock did not restart cleanly after the executor became free.");
+            var expectedBaseName = "u2f_clock_" + unchecked((uint)clock.GetInstanceID()).ToString("x8");
+            Assert.That(((ROS2Node)Get(clock, "_node")).name, Is.EqualTo(expectedBaseName));
         }
 
         [UnityTest]
