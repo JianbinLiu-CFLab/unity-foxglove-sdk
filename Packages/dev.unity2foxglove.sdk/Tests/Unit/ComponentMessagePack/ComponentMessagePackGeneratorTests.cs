@@ -81,6 +81,30 @@ namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
         }
 
         [Fact]
+        public void TwoSchemasWithNestedObjectsShareOneManifest()
+        {
+            const string source = "using Unity.FoxgloveSDK.Protocol; "
+                + "public sealed class Stamp { public int Sec; } public sealed class Point { public int X; } "
+                + "[FoxgloveSchema(\"demo.A\")] public sealed class A { public Stamp Time; public Point Position; } "
+                + "[FoxgloveSchema(\"demo.B\")] public sealed class B { public Point Position; public Stamp Time; }";
+
+            var manifest = BuildManifest(source, "TwoNestedSchemasFixture", out _);
+
+            Assert.Equal(new[] { "demo.A", "demo.B" }, manifest.Entries.Select(entry => entry.LogicalSchemaName).OrderBy(name => name, StringComparer.Ordinal));
+            Assert.All(manifest.Entries, entry => Assert.True(entry.IsAvailable));
+        }
+
+        [Fact]
+        public void CompilationWithoutSchemasGetsNoManifest()
+        {
+            var compilation = CSharpCompilation.Create("NoSchemaFixture", new[] { CSharpSyntaxTree.ParseText("public sealed class Plain { public int Value; }") }, References(), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+            var driver = CSharpGeneratorDriver.Create(new ComponentMessagePackSourceGenerator()).RunGenerators(compilation);
+
+            Assert.Empty(driver.GetRunResult().GeneratedTrees);
+        }
+
+        [Fact]
         public void ManifestHashChangesWhenNestedShapeChanges()
         {
             var first = GenerateManifest("public sealed class Stamp { public ulong Sec; public uint Nsec; }\n"

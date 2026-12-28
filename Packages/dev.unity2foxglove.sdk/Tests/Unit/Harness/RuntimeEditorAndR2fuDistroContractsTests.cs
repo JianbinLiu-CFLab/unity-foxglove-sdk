@@ -38,7 +38,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string HumbleRos2ForUnityPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
         private const string JazzyRos2ForUnityPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
         private const string LyricalRos2ForUnityPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
-        private const string LyricalValidationPath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs";
 
         /// <summary>
         /// Verifies Phase 163-25 Manager and Camera Inspector UI isolation and undo contracts.
@@ -268,21 +267,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 RoslynNegativeContractAssert.AssertNoInvocation(scope, "SetStandalonePrefixPath");
                 RoslynNegativeContractAssert.AssertNoInvocation(scope, "SetStandaloneRmwImplementation");
                 RoslynNegativeContractAssert.AssertNoInvocation(scope, "SetStandaloneRcutilsConsoleMode");
-            }
-
-            var lyricalValRoots = B1bEdParseAcrossProfiles(LyricalValidationPath);
-            foreach (var root in lyricalValRoots)
-            {
-                var hardcodedParentTraversal = root.DescendantNodes()
-                    .OfType<ArgumentListSyntax>()
-                    .Where(al => al.Arguments.Count >= 5
-                                 && string.Equals(al.Arguments[0].Expression.ToString(), "AppContext.BaseDirectory", StringComparison.Ordinal)
-                                 && B1bEdIsDotDotLiteral(al.Arguments[1].Expression)
-                                 && B1bEdIsDotDotLiteral(al.Arguments[2].Expression)
-                                 && B1bEdIsDotDotLiteral(al.Arguments[3].Expression)
-                                 && B1bEdIsDotDotLiteral(al.Arguments[4].Expression))
-                    .ToArray();
-                Assert.Empty(hardcodedParentTraversal);
             }
         }
 

@@ -48,7 +48,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly IReadOnlyDictionary<string, int> LegacyAllowlist =
             new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgePackageBoundaryTests.cs", 6 },
+                { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgePackageBoundaryTests.cs", 4 },
                 { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgeProductSurfaceTests.cs", 33 },
                 { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Decomposed/BridgeProductSurfaceTests/BridgeProductAcceptance.cs", 18 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/TerunRos2NativeSubscriptionValidation/VerifyPermanentOptionalCompilationCiGates.cs", 1 },
@@ -76,8 +76,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase67Validation.cs", 13 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase90Validation.cs", 1 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ProtocolEdgeHardeningValidation.cs", 3 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuHumbleRuntimePackageValidation.cs", 1 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuJazzyRuntimeRefreshValidation.cs", 2 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/TerunRos2NativeBoundaryTests.cs", 57 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RepositoryBoundaryAndAssetGovernanceContractTests.cs", 3 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/SchemaEvidenceManifestWriterContractTests.cs", 6 },

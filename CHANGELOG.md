@@ -55,9 +55,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   point clouds, camera images, `CameraInfo`, camera TF anchors, and IMU frames,
   fixing a native memory leak during sustained publishing.
 - The Humble, Jazzy, and Lyrical runtime packages no longer stall every frame while a
-  ROS 2 callback blocks the executor and a node or `/clock` publisher is removed. The
+  ROS 2 callback blocks the executor and a publisher, such as `/clock`, is removed. The
   removal is retried every frame, and each retry waited up to 250 ms. All retries during
   one blocked executor spin now share that wait.
+- `[Terun]` and `[TerunService]` now work in your own asmdefs, in the Editor and in
+  Player builds. The asmdef only needs a reference to `Unity.FoxgloveSDK`, and to
+  `Unity2Foxglove.Ros2Bridge` or `Unity2Foxglove.Ros2ForUnity` if you use them.
+  Before, such classes got no generated code and no error. Classes that were ignored
+  because of a mistake, for example a missing `partial`, now cause a compile error.
+- Player builds no longer write `*_Terun.g.cs` and `*_TerunService.g.cs` files to
+  `Assets/Scripts/Generated/`. The next Player build removes the old ones.
+- The MessagePack codecs that the SDK generates for its own message types are now
+  registered, and several nested message types in one assembly compile.
 - The ROS 2 For Unity `/clock` publisher now retries with bounded suffixed node
   names when re-enabled while the previous node is still waiting on a busy
   ROS 2 executor, preventing `already exists` node creation failures.

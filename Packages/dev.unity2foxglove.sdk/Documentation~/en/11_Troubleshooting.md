@@ -136,10 +136,11 @@ If it times out:
 Check the IL2CPP build log for:
 
 ```text
-[TerunBuildPreprocess] Generating Terun source files...
+[TerunBuildPreprocess] Generating Terun build artifacts...
 ```
 
-If it is missing, the Player build did not run the Terun fallback generation step.
+If it is missing, the Player build did not run the Terun preprocess step. If it is there, check
+that the class is `partial` and that its asmdef references `Unity.FoxgloveSDK`.
 
 ## 10. MCAP File Missing or Empty
 

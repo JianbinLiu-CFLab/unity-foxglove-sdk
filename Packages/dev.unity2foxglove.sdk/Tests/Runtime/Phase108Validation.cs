@@ -248,9 +248,6 @@ namespace Unity.FoxgloveSDK.Tests
             Check(topLevelEditorFiles.SequenceEqual(expectedTopLevelEditorFiles)
                   && unexpectedEditorFiles.Count == 0
                   && editorFiles.Contains(
-                      OptionalPackage + "/Editor/Native/TerunR2fuEmitterContribution.cs",
-                      StringComparer.Ordinal)
-                  && editorFiles.Contains(
                       OptionalPackage + "/Editor/Native/TerunR2fuProviderDrawer.cs",
                       StringComparer.Ordinal)
                   && editorFiles.Contains(

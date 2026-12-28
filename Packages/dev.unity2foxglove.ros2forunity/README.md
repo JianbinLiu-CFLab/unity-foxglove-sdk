@@ -140,7 +140,7 @@ marker and a current positive contract baseline. Graph absence, a no-apply
 window, or a matching `ROS_DOMAIN_ID` alone are never interoperability proof.
 
 Custom asmdefs need references to `Unity.FoxgloveSDK`,
-`Unity2Foxglove.Ros2ForUnity.Native`, and the selected runtime/message
+`Unity2Foxglove.Ros2ForUnity`, `Unity2Foxglove.Ros2ForUnity.Native`, and the selected runtime/message
 assemblies. `FOXR2F007` means `R2FU generation requires the optional Native
 assembly reference`; add the Native reference and let Unity recompile instead
 of changing the contract to a WebSocket encoding.

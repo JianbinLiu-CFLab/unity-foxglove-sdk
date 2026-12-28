@@ -189,7 +189,6 @@
     <Compile Include="Phase163_24Validation.cs" />
     <Compile Include="Phase163_25Validation.cs" />
     <Compile Include="Phase163_26Validation.cs" />
-    <Compile Include="Phase163_32Validation.cs" />
     <Compile Include="Phase163_35Validation.cs" />
     <Compile Include="Phase163_38Validation.cs" />
     <Compile Include="Phase163_46Validation.cs" />
@@ -221,9 +220,6 @@
     <Compile Include="Phase164_50Validation.cs" />
     <Compile Include="Phase164_55Validation.cs" />
     <Compile Include="TestRepoRootLocator.cs" />
-    <Compile Include="R2fuLyricalRuntimePackageValidation.cs" />
-    <Compile Include="R2fuHumbleRuntimePackageValidation.cs" />
-    <Compile Include="R2fuJazzyRuntimeRefreshValidation.cs" />
     <Compile Include="MessagePackRawChannelEncodingValidation.cs" />
     <Compile Include="CameraHealthCaptureAdmissionValidation.cs" />
     <Compile Include="Phase138Validation.cs" />

@@ -62,8 +62,6 @@ datasets/*
 # ISG generated source files are rebuilt before IL2CPP/CI builds
 Unity2Foxglove/Assets/Scripts/Generated/*
 Unity2Foxglove/Assets/Scripts/Generated.meta
-!Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs
-!Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs.meta
 Unity2Foxglove/Assets/Generated/Terun/
 Unity2Foxglove/Assets/Generated.meta
 Unity2Foxglove/Assets/Generated/Terun.meta
