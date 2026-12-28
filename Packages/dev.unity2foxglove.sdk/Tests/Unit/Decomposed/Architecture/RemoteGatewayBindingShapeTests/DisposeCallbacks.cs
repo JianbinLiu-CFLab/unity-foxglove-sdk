@@ -288,10 +288,11 @@ namespace Unity.FoxgloveSDK.RemoteGateway
             typeof(FoxgloveRemoteGatewayController).GetField(""_manager"", BindingFlags.Instance | BindingFlags.NonPublic)
                 .SetValue(controller, new Unity.FoxgloveSDK.Components.FoxgloveManager());
 
+            var isSuccessfulStart = returnGatewayHandle && !returnGatewayError && !throwConnectionStatus && !throwMirrorAttach;
             try
             {
                 Attempt(controller, deviceToken);
-                if (!throwMirrorAttach && !(returnGatewayHandle && !throwConnectionStatus))
+                if (!throwMirrorAttach && !isSuccessfulStart)
                     Attempt(controller, deviceToken);
 
                 return new StartupProbeResult
@@ -310,6 +311,8 @@ namespace Unity.FoxgloveSDK.RemoteGateway
             }
             finally
             {
+                if (isSuccessfulStart)
+                    typeof(FoxgloveRemoteGatewayController).GetMethod(""StopGateway"", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(controller, null);
                 Unity.FoxgloveSDK.Components.FoxgloveManager.SetMirrorSinkAction = null;
             }
         }
