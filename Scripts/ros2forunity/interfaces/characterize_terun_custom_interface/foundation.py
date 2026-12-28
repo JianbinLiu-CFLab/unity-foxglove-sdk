@@ -38,7 +38,7 @@ except ModuleNotFoundError:  # pragma: no cover - package import test path
 ERROR_CODE = "TERUN_TOOLCHAIN002"
 ROS_PACKAGE_NAME = "terun_interfaces_v1"
 MANAGED_ASSEMBLY_NAME = ROS_PACKAGE_NAME + "_assembly"
-ENVELOPE_TYPE_NAME = ROS_PACKAGE_NAME + ".msg.Phase181State295C529AC988Envelope"
+ENVELOPE_TYPE_NAME = ROS_PACKAGE_NAME + ".msg.SampleCustomStateE57FAE86F8FEEnvelope"
 ROS2_MESSAGE_IDENTITY = "ROS2.Message"
 _LONGEST_NATIVE_TARGET = "terun_interfaces_v1__rosidl_typesupport_introspection_c__pyext.dir"
 _LONGEST_NATIVE_OBJECT = "95441c87d059a3e1deffafe69425029c/_terun_interfaces_v1_s.ep.rosidl_typesupport_introspection_c.c.obj"

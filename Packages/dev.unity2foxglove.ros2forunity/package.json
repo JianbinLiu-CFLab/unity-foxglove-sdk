@@ -16,7 +16,7 @@
     },
     {
       "displayName": "Terun Custom ROS2 Interface",
-      "description": "Imports a source-only Phase181 sample for locked custom Terun DTO native ROS2 Publish, Subscribe, and bidirectional contracts.",
+      "description": "Imports a source-only sample for locked custom Terun DTO native ROS2 Publish, Subscribe, and bidirectional contracts.",
       "path": "Samples~/Terun Custom ROS2 Interface"
     },
     {

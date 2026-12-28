@@ -151,8 +151,8 @@ class _Phase181CustomRos2PeerTests_validation:
                 ros_package_name="terun_interfaces_v1",
                 interface_revision=1,
                 interface_digest="a" * 64,
-                payload_message_name="Phase181State295C529AC988",
-                envelope_message_name="Phase181State295C529AC988Envelope",
+                payload_message_name="SampleCustomStateE57FAE86F8FE",
+                envelope_message_name="SampleCustomStateE57FAE86F8FEEnvelope",
             )
             result_path.write_text(
                 json.dumps({"interfaceDigest": "b" * 64, "verdict": "PASS"}),
@@ -204,8 +204,8 @@ class _Phase181CustomRos2PeerTests_validation:
             ros_package_name="terun_interfaces_v1",
             interface_revision=1,
             interface_digest="a" * 64,
-            payload_message_name="Phase181State295C529AC988",
-            envelope_message_name="Phase181State295C529AC988Envelope",
+            payload_message_name="SampleCustomStateE57FAE86F8FE",
+            envelope_message_name="SampleCustomStateE57FAE86F8FEEnvelope",
         )
         marker = peer.protocol.UnityMarker(
             "PHASE181_CUSTOM_ROS2_READY",

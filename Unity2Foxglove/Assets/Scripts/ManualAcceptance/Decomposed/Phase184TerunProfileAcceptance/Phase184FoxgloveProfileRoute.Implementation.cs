@@ -19,7 +19,7 @@ using Debug = UnityEngine.Debug;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     [DisallowMultipleComponent]
     public sealed partial class Phase184FoxgloveProfileRoute : Phase184AcceptanceRoute
@@ -30,7 +30,7 @@ namespace Unity2Foxglove.ManualAcceptance
         private const float ProfileResponseTimeoutSeconds = 60f;
 
         [Terun(InheritedTopic, Mode = TerunFlow.PublishAndSubscribe)]
-        [SerializeField] private Phase181State _inheritedFoxglove;
+        [SerializeField] private SampleCustomState _inheritedFoxglove;
 
         [Terun(
             JsonTopic,
@@ -43,7 +43,7 @@ namespace Unity2Foxglove.ManualAcceptance
             Encoding = TerunEncoding.JSON,
             Policy = TerunPolicy.Change,
             OnlyIf = nameof(AcceptExplicitJson))]
-        [SerializeField] private Phase181State _explicitJson;
+        [SerializeField] private SampleCustomState _explicitJson;
 
         [Header("Read-only Profile Evidence")]
         [SerializeField] private bool _acceptExplicitJson = true;
@@ -52,7 +52,7 @@ namespace Unity2Foxglove.ManualAcceptance
         [SerializeField] private bool _sameValueAppliedAfterRecovery;
         [SerializeField] private bool _laterLocalMutation;
 
-        private Phase181State _valueBeforeDisabledWindow;
+        private SampleCustomState _valueBeforeDisabledWindow;
         private float _gateReopenAt;
         private float _localMutationAt;
         private bool _gateClosed;

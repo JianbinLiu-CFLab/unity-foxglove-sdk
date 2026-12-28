@@ -353,7 +353,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
                 "0.1.0-preview.1",
                 package["dependencies"][STATIC_INTERFACE_PACKAGE_ID],
             )
-            self.assertIn("Phase181 sample", package["description"])
+            self.assertIn("Generated sample", package["description"])
 
     def test_generated_catalog_uses_resolved_runtime_rmw_capability(self) -> None:
         """Catalog capability must follow the validated runtime manifest, not distro defaults."""

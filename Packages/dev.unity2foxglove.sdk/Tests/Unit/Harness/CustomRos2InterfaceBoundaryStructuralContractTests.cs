@@ -400,8 +400,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("TerunRos2SubscriptionHub", CollectIdentifiers(providerTree));
             Assert.Contains(CollectStringLiterals(providerTree), s => s.Contains("not untyped byte payloads", StringComparison.Ordinal));
 
-            var sampleSrc = AdapterRoot + "/Samples~/Terun Custom ROS2 Interface/Phase181TerunCustomRos2Interface.cs";
-            var sampleImp = "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/Terun Custom ROS2 Interface/Phase181TerunCustomRos2Interface.cs";
+            var sampleSrc = AdapterRoot + "/Samples~/Terun Custom ROS2 Interface/TerunCustomRos2InterfaceSample.cs";
+            var sampleImp = "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/Terun Custom ROS2 Interface/TerunCustomRos2InterfaceSample.cs";
             foreach (var rel in new[] { sampleSrc, sampleImp })
             {
                 var tree = ParseTree(rel, CustomEditorSymbols);
@@ -418,8 +418,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains("_inputPort", CollectFieldNames(tree));
             }
             var impTypes = CollectTypeNames(ParseTree(sampleImp, CustomEditorSymbols));
-            Assert.Contains("Phase181State", impTypes);
-            Assert.Contains("Phase181NestedState", impTypes);
+            Assert.Contains("SampleCustomState", impTypes);
+            Assert.Contains("SampleNestedState", impTypes);
 
             var accPath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase181TerunCustomRos2InterfaceAcceptance.cs";
             var accEditor = ParseTree(accPath, CustomEditorSymbols);
@@ -473,12 +473,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(accEditor.DescendantNodes().OfType<UsingDirectiveSyntax>(),
                 u => u.Name.ToString() == "ROS2" || u.Name.ToString().StartsWith("ROS2.", StringComparison.Ordinal));
             Assert.Contains(accNoCustom.DescendantNodes().OfType<FieldDeclarationSyntax>(),
-                f => f.Declaration.Type.ToString() == "Phase181State"
+                f => f.Declaration.Type.ToString() == "SampleCustomState"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_inputPort")
                     && f.AttributeLists.SelectMany(al => al.Attributes).Any(a => a.Name.ToString() == "Terun"));
             Assert.Contains(accNoCustom.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "InputPort"
-                    && p.Type.ToString() == "Phase181State"
+                    && p.Type.ToString() == "SampleCustomState"
                     && p.ExpressionBody != null
                     && p.ExpressionBody.Expression.ToString() == "_inputPort");
 

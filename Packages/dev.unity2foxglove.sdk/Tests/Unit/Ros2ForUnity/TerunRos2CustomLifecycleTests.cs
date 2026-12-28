@@ -112,7 +112,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 "/phase181/custom-lifecycle",
                 "Phase181.Source",
                 "State",
-                "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
+                "terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope",
                 TerunFlow.PublishAndSubscribe,
                 TerunRos2RouteEndpoint.R2fu,
                 TerunQosProfile.Default,
@@ -131,9 +131,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 staticInterfacePackageId: "dev.terun.ros2.interfaces",
                 rosPackageName: "terun_interfaces_v1",
                 interfaceRevision: 1,
-                interfaceDigest: "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2",
+                interfaceDigest: "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52",
                 baseRuntimePackageId: "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
-                canonicalPayloadType: "terun_interfaces_v1/msg/Phase181State295C529AC988");
+                canonicalPayloadType: "terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FE");
         }
 
         private sealed class TestEnvelope : ROS2.Message, IDisposable

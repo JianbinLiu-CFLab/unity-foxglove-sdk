@@ -18,17 +18,6 @@ if str(REPOSITORY_ROOT) not in sys.path:
 from Scripts.architecture.reviewed_renames import completed_renames, load_reviewed_renames  # noqa: E402
 
 PHASE_PATH_PATTERN = re.compile(r"(?i)phase\d+")
-ALLOWED_TYPESUPPORT_ARTIFACT_PATTERN = re.compile(
-    r"^Packages/dev\.terun\.ros2\.interfaces\.typesupport\."
-    r"(?:humble|jazzy|lyrical)\.win64/"
-    r"Runtime/Ros2ForUnity/Plugins/Windows/x86_64/"
-    r"terun_interfaces_v1_phase181_"
-    r"(?:nested_state52_a71_d0_ff7_a2|state295_c529_ac988(?:_envelope)?)"
-    r"__rosidl_typesupport_(?:c|fastrtps_c|introspection_c)_native\.dll(?:\.meta)?$"
-)
-ALLOWLISTED_PATH_PATTERNS = (
-    ALLOWED_TYPESUPPORT_ARTIFACT_PATTERN,
-)
 
 
 def is_maintained_path(path: str) -> bool:
@@ -44,14 +33,6 @@ def is_maintained_path(path: str) -> bool:
     }
 
 
-def is_allowlisted_path(path: str, allowlist: Iterable[str] = ()) -> bool:
-    """Return whether a generated path is covered by the reviewed allowlist."""
-    normalized = path.replace("\\", "/").removeprefix("./")
-    return normalized in set(allowlist) or any(
-        pattern.fullmatch(normalized) for pattern in ALLOWLISTED_PATH_PATTERNS
-    )
-
-
 def check_new_paths(
     current_paths: Iterable[str],
     *,
@@ -60,13 +41,14 @@ def check_new_paths(
 ) -> list[str]:
     """Return errors for newly introduced phase-numbered maintained paths."""
     baseline = {path.replace("\\", "/") for path in baseline_paths}
+    allowed = set(allowlist)
     errors = []
     for path in sorted({path.replace("\\", "/") for path in current_paths}):
         if (
             path not in baseline
             and is_maintained_path(path)
             and PHASE_PATH_PATTERN.search(path)
-            and not is_allowlisted_path(path, allowlist)
+            and path not in allowed
         ):
             errors.append(f"NEW_PHASE_PATH {path}")
     return errors
@@ -115,10 +97,7 @@ def main(argv: list[str] | None = None) -> int:
     if errors:
         for error in errors:
             print(error)
-        print(
-            "Rename the path; reviewed generated typesupport artifacts are listed in "
-            "ALLOWED_TYPESUPPORT_ARTIFACT_PATTERN in Scripts/release/maintained_name_path_guard.py."
-        )
+        print("Rename the path. Maintained files do not carry a phase number.")
         return 1
     print("MAINTAINED_NAME_PATH_GUARD_OK")
     return 0

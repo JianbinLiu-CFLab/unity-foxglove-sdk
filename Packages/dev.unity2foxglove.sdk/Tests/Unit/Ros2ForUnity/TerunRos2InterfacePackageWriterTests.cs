@@ -7,10 +7,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
 using Terun;
+using Terun.Samples;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
-using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using Xunit;
 
@@ -22,7 +23,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         public void RendererProducesDeterministicPayloadEnvelopeAndPortableRosPackageFiles()
         {
             var rendered = TerunRos2InterfacePackageRenderer.Render(
-                BuildModel(typeof(Phase181State)),
+                BuildModel(typeof(SampleCustomState)),
                 sampleMetadata: true);
 
             Assert.True(rendered.HasCustomContracts);
@@ -31,7 +32,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             Assert.Contains(rendered.Files, file => file.RelativePath == "Ros2Package~/package.xml");
             Assert.Contains(rendered.Files, file => file.RelativePath == "Ros2Package~/CMakeLists.txt");
             Assert.Contains(
-                "Phase181 sample",
+                "Sample source-only",
                 rendered.GetText("package.json"),
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -49,23 +50,33 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             Assert.DoesNotContain(
                 "ros2Custom",
                 TerunGenerationDescriptorJsonWriter.Write(
-                    BuildModel(typeof(Phase181State))),
+                    BuildModel(typeof(SampleCustomState))),
                 StringComparison.OrdinalIgnoreCase);
+        }
+
+        [Fact]
+        public void RenderedRosPackageDeclaresTheAmentBuildType()
+        {
+            var rendered = TerunRos2InterfacePackageRenderer.Render(BuildModel(typeof(SampleCustomState)));
+
+            var package = XDocument.Parse(rendered.GetText("Ros2Package~/package.xml")).Root;
+
+            Assert.Equal("ament_cmake", package?.Element("export")?.Element("build_type")?.Value);
         }
 
         [Fact]
         public void GenericRendererPreservesTheV1DigestWhenOnlySampleMetadataDiffers()
         {
-            var rendered = TerunRos2InterfacePackageRenderer.Render(BuildModel(typeof(Phase181State)));
+            var rendered = TerunRos2InterfacePackageRenderer.Render(BuildModel(typeof(SampleCustomState)));
 
             Assert.Equal(
-                "6368297351ba1f539e8953ad129237ceb9de4d23725346579693fed672fb11e1",
+                "fb078961c512c61b4aaa92638d8e6bde312a4871f073c2aee95bd0e8ac16cdb4",
                 rendered.InterfaceDigest);
             Assert.Contains(
                 "Deterministic source-only ROS2 interface package",
                 rendered.GetText("package.json"),
                 StringComparison.Ordinal);
-            Assert.DoesNotContain("Phase181 sample", rendered.GetText("package.json"), StringComparison.Ordinal);
+            Assert.DoesNotContain("Sample source-only", rendered.GetText("package.json"), StringComparison.Ordinal);
         }
 
         [Fact]
@@ -73,11 +84,11 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                var model = BuildModel(typeof(Phase181State));
+                var model = BuildModel(typeof(SampleCustomState));
                 var first = TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, model);
 
                 Assert.Equal(
-                    "6368297351ba1f539e8953ad129237ceb9de4d23725346579693fed672fb11e1",
+                    "fb078961c512c61b4aaa92638d8e6bde312a4871f073c2aee95bd0e8ac16cdb4",
                     first.Lock.InterfaceDigest);
 
                 var preflight = TerunRos2InterfacePackagePreflight.Evaluate(packageRoot, model);
@@ -95,19 +106,19 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             Assert.Throws<TerunRos2InterfaceRenderException>(() =>
                 TerunRos2InterfacePackageRenderer.Render(
-                    BuildModel(typeof(Phase181State)),
+                    BuildModel(typeof(SampleCustomState)),
                     "project_interfaces_v1"));
             Assert.Throws<TerunRos2InterfaceRenderException>(() =>
                 TerunRos2InterfacePackageRenderer.Render(
-                    BuildModel(typeof(Phase181State)),
+                    BuildModel(typeof(SampleCustomState)),
                     "terun_interfaces_v2"));
         }
 
         [Fact]
         public void RendererSharesOneEnvelopeFileAcrossContractsUsingTheSameDto()
         {
-            var rendered = TerunRos2InterfacePackageRenderer.Render(BuildModelWithSharedDtoContracts(typeof(Phase181State)));
-            var envelopePath = "Ros2Package~/msg/Phase181State295C529AC988Envelope.msg";
+            var rendered = TerunRos2InterfacePackageRenderer.Render(BuildModelWithSharedDtoContracts(typeof(SampleCustomState)));
+            var envelopePath = "Ros2Package~/msg/SampleCustomStateE57FAE86F8FEEnvelope.msg";
 
             Assert.Equal(3, rendered.Lock.Contracts.Count);
             Assert.Single(rendered.Files, file => string.Equals(file.RelativePath, envelopePath, StringComparison.Ordinal));
@@ -130,11 +141,11 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         public void RendererAndCheckedInStaticPackageMatchTheExactGoldenUtf8LfFiles()
         {
             var rendered = TerunRos2InterfacePackageRenderer.Render(
-                BuildModel(typeof(Phase181State)),
+                BuildModel(typeof(SampleCustomState)),
                 sampleMetadata: true);
             var repoRoot = FindRepoRoot();
             AssertGoldenEquals(
-                Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Tests", "Unit", "Terun", "Fixtures", "Phase181InterfaceGolden"),
+                Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Tests", "Unit", "Terun", "Fixtures", "CustomInterfaceGolden"),
                 rendered.Files);
             AssertGoldenEquals(
                 Path.Combine(repoRoot, "Packages", TerunRos2InterfaceIdentity.UnityPackageId),
@@ -146,7 +157,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                var model = BuildModel(typeof(Phase181State));
+                var model = BuildModel(typeof(SampleCustomState));
                 var first = TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, model);
                 var retainedMeta = Path.Combine(packageRoot, "RuntimeSupport", "retained.asset.meta");
                 Directory.CreateDirectory(Path.GetDirectoryName(retainedMeta));
@@ -167,11 +178,11 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(Phase181State)));
+                TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(SampleCustomState)));
                 var before = Snapshot(packageRoot);
 
                 var error = Assert.Throws<TerunRos2InterfaceRevisionRequiredException>(() =>
-                    TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(Phase181StateV2))));
+                    TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(SampleCustomStateV2))));
                 Assert.Contains("Restore the locked v1 DTO schema", error.Message, StringComparison.Ordinal);
                 Assert.Equal(before, Snapshot(packageRoot));
 
@@ -179,7 +190,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                     TerunRos2InterfacePackageWriter.Generate(
                         repoRoot,
                         packageRoot,
-                        BuildModel(typeof(Phase181StateV2)),
+                        BuildModel(typeof(SampleCustomStateV2)),
                         nextRevision: "terun_interfaces_v2"));
                 Assert.Equal(before, Snapshot(packageRoot));
             });
@@ -194,21 +205,21 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                     TerunRos2InterfacePackageWriter.Generate(
                         repoRoot,
                         packageRoot,
-                        BuildModel(typeof(Phase181State)),
+                        BuildModel(typeof(SampleCustomState)),
                         nextRevision: "project_interfaces_v1"));
 
                 Assert.Throws<TerunRos2InterfaceRevisionRequiredException>(() =>
                     TerunRos2InterfacePackageWriter.Generate(
                         repoRoot,
                         packageRoot,
-                        BuildModel(typeof(Phase181StateV2)),
+                        BuildModel(typeof(SampleCustomStateV2)),
                         nextRevision: "other_interfaces_v2"));
 
                 Assert.Throws<TerunRos2InterfaceRevisionRequiredException>(() =>
                     TerunRos2InterfacePackageWriter.Generate(
                         repoRoot,
                         packageRoot,
-                        BuildModel(typeof(Phase181StateV2)),
+                        BuildModel(typeof(SampleCustomStateV2)),
                         nextRevision: "project_interfaces_v2"));
             });
         }
@@ -218,7 +229,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(Phase181State)));
+                TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(SampleCustomState)));
                 var before = Snapshot(packageRoot);
                 File.WriteAllText(
                     Path.Combine(packageRoot, "RuntimeSupport", "terun-ros2-interface-lock.json"),
@@ -226,7 +237,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                 var malformed = Snapshot(packageRoot);
 
                 Assert.Throws<TerunRos2InterfaceInvalidLockException>(() =>
-                    TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(Phase181State))));
+                    TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(SampleCustomState))));
                 Assert.Equal(malformed, Snapshot(packageRoot));
 
                 Directory.Delete(packageRoot, recursive: true);
@@ -242,14 +253,14 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                var model = BuildModel(typeof(Phase181State));
+                var model = BuildModel(typeof(SampleCustomState));
                 TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, model);
                 var before = Snapshot(packageRoot);
 
                 Assert.Throws<OperationCanceledException>(() => TerunRos2InterfacePackageWriter.Generate(
                     repoRoot,
                     packageRoot,
-                    BuildModel(typeof(Phase181StateV2)),
+                    BuildModel(typeof(SampleCustomStateV2)),
                     nextRevision: "terun_interfaces_v2",
                     isCancellationRequested: () => true));
                 Assert.Equal(before, Snapshot(packageRoot));
@@ -257,7 +268,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                 Assert.Throws<TerunRos2InterfaceRenderException>(() => TerunRos2InterfacePackageWriter.Generate(
                     repoRoot,
                     packageRoot,
-                    BuildModel(typeof(Phase181StateV2)),
+                    BuildModel(typeof(SampleCustomStateV2)),
                     nextRevision: "terun_interfaces_v2",
                     beforeCommit: () => throw new IOException("simulated interruption")));
                 Assert.Equal(before, Snapshot(packageRoot));
@@ -269,7 +280,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             var shape = TerunReflectionRos2CustomDtoShapeBuilder.Build(dtoType);
             return TerunGenerationModel.FromMembers(new[]
             {
-                CreateMember(shape, dtoType, "State", "/phase181/custom_state", rawMemberOrder: 0)
+                CreateMember(shape, dtoType, "State", "/terun/sample_custom_state", rawMemberOrder: 0)
             });
         }
 
@@ -292,8 +303,8 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             int rawMemberOrder)
         {
             return new TerunGenerationMember(
-                typeof(Phase181CustomInterfaceFixture).Namespace,
-                nameof(Phase181CustomInterfaceFixture),
+                typeof(CustomInterfaceSampleFixture).Namespace,
+                nameof(CustomInterfaceSampleFixture),
                 memberName,
                 "property",
                 dtoType.FullName,

@@ -23,7 +23,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     [DisallowMultipleComponent]
     public sealed partial class Phase184StreamRoute : Phase184AcceptanceRoute
@@ -43,8 +43,8 @@ namespace Unity2Foxglove.ManualAcceptance
             Durability = TerunDeliveryDurability.Volatile,
             History = TerunDeliveryHistory.KeepLast,
             Depth = 5)]
-        private TerunStream<Phase181State> _inputStream =
-            new TerunStream<Phase181State>(
+        private TerunStream<SampleCustomState> _inputStream =
+            new TerunStream<SampleCustomState>(
                 new TerunStreamOptions(
                     32,
                     1000d,
@@ -65,7 +65,7 @@ namespace Unity2Foxglove.ManualAcceptance
             History = TerunDeliveryHistory.KeepLast,
             Depth = 5,
             Policy = TerunPolicy.Change)]
-        [SerializeField] private Phase181State _zenohOrigin;
+        [SerializeField] private SampleCustomState _zenohOrigin;
 
         [Header("Read-only Stream Evidence")]
         [SerializeField] private long _received;
@@ -266,7 +266,7 @@ namespace Unity2Foxglove.ManualAcceptance
                    + "_laterLocal_" + _laterLocalOrigin;
         }
 
-        private void ObserveRetainedSample(Phase181State sample)
+        private void ObserveRetainedSample(SampleCustomState sample)
         {
             if (sample == null)
             {

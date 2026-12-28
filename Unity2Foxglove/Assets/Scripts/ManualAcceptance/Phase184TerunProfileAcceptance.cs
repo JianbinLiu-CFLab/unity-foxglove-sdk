@@ -22,7 +22,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     /// <summary>
     /// Selects exactly one Phase184 route component before ordinary Unity

@@ -6,9 +6,9 @@ find_package(rosidl_default_generators REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 
 rosidl_generate_interfaces(${PROJECT_NAME}
-  "msg/Phase181NestedState52A71D0FF7A2.msg"
-  "msg/Phase181State295C529AC988.msg"
-  "msg/Phase181State295C529AC988Envelope.msg"
+  "msg/SampleCustomStateE57FAE86F8FE.msg"
+  "msg/SampleNestedState2D648BBA9F42.msg"
+  "msg/SampleCustomStateE57FAE86F8FEEnvelope.msg"
   DEPENDENCIES builtin_interfaces
 )
 

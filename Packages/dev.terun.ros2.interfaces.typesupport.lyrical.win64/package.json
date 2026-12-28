@@ -7,7 +7,7 @@
     "dev.unity2foxglove.ros2forunity": "0.1.0-preview.1",
     "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64": "0.1.0-preview.1"
   },
-  "description": "Generated Phase181 sample Lyrical Win64 custom ROS2 typesupport add-on for the locked Terun interface package; applications must generate their own add-on.",
+  "description": "Generated sample Lyrical Win64 custom ROS2 typesupport add-on for the locked Terun interface package; applications must generate their own add-on.",
   "displayName": "Terun ROS2 Typesupport - Lyrical Win64",
   "license": "Apache-2.0",
   "name": "dev.terun.ros2.interfaces.typesupport.lyrical.win64",

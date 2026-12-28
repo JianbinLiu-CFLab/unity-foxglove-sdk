@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.Editor
                     "Unit",
                     "Terun",
                     "Fixtures",
-                    "Phase181CustomInterfaceFixture.cs"));
+                    "CustomInterfaceSampleFixture.cs"));
                 var model =
                     TerunCodeGenerator
                         .CollectReflectionGenerationModelForTransportProviders(requireComplete: true);

@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             var publisherSection = source.Substring(publisherStart);
             Assert.Contains("new global::Unity2Foxglove.Ros2ForUnity.Native.TerunRos2CustomPublisherContract(", publisherSection, StringComparison.Ordinal);
             Assert.Contains(
-                "\"terun_interfaces_v1/msg/Phase181State295C529AC988\"",
+                "\"terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FE\"",
                 publisherSection,
                 StringComparison.Ordinal);
             Assert.Contains("TerunRos2CustomTypesupportMetadata.InterfaceDigest", publisherSection, StringComparison.Ordinal);
@@ -62,11 +62,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 source,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "registrar.Register<global::terun_interfaces_v1.msg.Phase181State295C529AC988Envelope>",
+                "registrar.Register<global::terun_interfaces_v1.msg.SampleCustomStateE57FAE86F8FEEnvelope>",
                 source,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "new global::terun_interfaces_v1.msg.Phase181State295C529AC988Envelope()",
+                "new global::terun_interfaces_v1.msg.SampleCustomStateE57FAE86F8FEEnvelope()",
                 source,
                 StringComparison.Ordinal);
             Assert.Contains("target.Terun_origin_id = origin;", source, StringComparison.Ordinal);
@@ -80,11 +80,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.Contains("new long[__source_Values.Count]", source, StringComparison.Ordinal);
             Assert.Contains("new byte[__source_Bytes.Length]", source, StringComparison.Ordinal);
             Assert.Contains(
-                "new global::terun_interfaces_v1.msg.Phase181NestedState52A71D0FF7A2[__source_Children.Count]",
+                "new global::terun_interfaces_v1.msg.SampleNestedState2D648BBA9F42[__source_Children.Count]",
                 source,
                 StringComparison.Ordinal);
             Assert.Contains(
-                "__target_Children[__i] = __source_Children[__i] == null ? new global::terun_interfaces_v1.msg.Phase181NestedState52A71D0FF7A2() : __TerunRos2CustomNested_1MapDtoToPayload_0(__source_Children[__i], budget);",
+                "__target_Children[__i] = __source_Children[__i] == null ? new global::terun_interfaces_v1.msg.SampleNestedState2D648BBA9F42() : __TerunRos2CustomNested_1MapDtoToPayload_0(__source_Children[__i], budget);",
                 source,
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -161,7 +161,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             // wire-level null distinction in Terun_has_nested while retaining
             // a concrete wrapper that the generated native writer can marshal.
             Assert.Contains(
-                "target.Nested = source.Nested == null ? new global::terun_interfaces_v1.msg.Phase181NestedState52A71D0FF7A2() : __TerunRos2CustomNested_1MapDtoToPayload_0(source.Nested, budget);",
+                "target.Nested = source.Nested == null ? new global::terun_interfaces_v1.msg.SampleNestedState2D648BBA9F42() : __TerunRos2CustomNested_1MapDtoToPayload_0(source.Nested, budget);",
                 source,
                 StringComparison.Ordinal);
             Assert.Contains("target.Terun_has_nested = source.Nested != null;", source, StringComparison.Ordinal);

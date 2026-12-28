@@ -225,8 +225,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.DoesNotContain(
                     root.DescendantNodes().OfType<ClassDeclarationSyntax>(),
-                    c => string.Equals(c.Identifier.ValueText, "Phase181State", StringComparison.Ordinal)
-                         || string.Equals(c.Identifier.ValueText, "Phase181NestedState", StringComparison.Ordinal));
+                    c => string.Equals(c.Identifier.ValueText, "SampleCustomState", StringComparison.Ordinal)
+                         || string.Equals(c.Identifier.ValueText, "SampleNestedState", StringComparison.Ordinal));
             }
             RoslynNegativeContractAssert.AssertNoUsingDirective(acceptanceRoots, "ROS2");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(acceptanceRoots, "CreateNode");
@@ -235,8 +235,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var samplePath in new[]
             {
-                R2fuRoot + "/Samples~/Terun Custom ROS2 Interface/Phase181TerunCustomRos2Interface.cs",
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/Terun Custom ROS2 Interface/Phase181TerunCustomRos2Interface.cs",
+                R2fuRoot + "/Samples~/Terun Custom ROS2 Interface/TerunCustomRos2InterfaceSample.cs",
+                "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/Terun Custom ROS2 Interface/TerunCustomRos2InterfaceSample.cs",
             })
             {
                 var sampleRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(samplePath);

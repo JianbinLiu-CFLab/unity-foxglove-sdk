@@ -55,19 +55,17 @@ class RegressionInventoryTests(unittest.TestCase):
         )
         self.assertEqual([], errors)
 
-    def test_maintained_name_guard_allows_reviewed_generated_typesupport_paths(self):
-        """Reviewed ROS typesupport plugin outputs remain allowlisted."""
-        errors = maintained_name_path_guard.check_new_paths(
-            {
-                "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/"
+    def test_maintained_name_guard_rejects_phase_numbered_typesupport_libraries(self):
+        """A generated library with a phase number in its name is rejected in every distro package."""
+        for distro in ("humble", "jazzy", "lyrical"):
+            path = (
+                f"Packages/dev.terun.ros2.interfaces.typesupport.{distro}.win64/"
                 "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/"
-                "terun_interfaces_v1_phase181_state295_c529_ac988__"
-                "rosidl_typesupport_c_native.dll"
-            },
-            baseline_paths=set(),
-            allowlist=set(),
-        )
-        self.assertEqual([], errors)
+                "terun_interfaces_v1_phase181_state295_c529_ac988__rosidl_typesupport_c_native.dll"
+            )
+            with self.subTest(distro=distro):
+                errors = maintained_name_path_guard.check_new_paths({path}, baseline_paths=set())
+                self.assertEqual([f"NEW_PHASE_PATH {path}"], errors)
 
     def test_maintained_name_guard_rejects_unknown_typesupport_package(self):
         """Unknown ROS distro packages cannot bypass the path guard."""

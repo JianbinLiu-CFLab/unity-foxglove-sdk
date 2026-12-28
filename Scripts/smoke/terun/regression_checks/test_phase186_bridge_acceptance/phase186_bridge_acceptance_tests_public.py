@@ -25,11 +25,11 @@ class _Phase186BridgeAcceptanceTests_generated:
             for topic in config['topics']:
                 self.assertIn(topic, source)
             self.assertIn('Foxglove.Log', source)
-            self.assertIn('Phase181State', source)
+            self.assertIn('SampleCustomState', source)
             self.assertIn(protocol.INTERFACE_DIGEST, source)
             self.assertIn('Mode = TerunFlow.PublishAndSubscribe', source)
             self.assertIn('SubscribeTransportId = Ros2BridgeTransportProvider.ProviderId', source)
-            self.assertNotIn('/terun/phase181/', source)
+            self.assertNotIn('/terun/custom/', source)
             self.assertNotIn('/terun/phase184/', source)
     def test_generated_unity_binding_install_and_cleanup_are_content_owned(self) -> None:
         """Verify that generated unity binding install and cleanup are content owned."""

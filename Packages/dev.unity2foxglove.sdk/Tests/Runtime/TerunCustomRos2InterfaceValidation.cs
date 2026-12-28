@@ -101,9 +101,9 @@ namespace Unity.FoxgloveSDK.Tests
         private const string R2fuTransportProviderPath =
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs";
         private const string AcceptanceSamplePath =
-            "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun Custom ROS2 Interface/Phase181TerunCustomRos2Interface.cs";
+            "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun Custom ROS2 Interface/TerunCustomRos2InterfaceSample.cs";
         private const string ImportedAcceptanceSamplePath =
-            "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/Terun Custom ROS2 Interface/Phase181TerunCustomRos2Interface.cs";
+            "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/Terun Custom ROS2 Interface/TerunCustomRos2InterfaceSample.cs";
         private const string AcceptanceSampleReadmePath =
             "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun Custom ROS2 Interface/README.md";
         private const string R2fuPackageJsonPath =
