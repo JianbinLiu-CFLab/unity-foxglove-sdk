@@ -186,18 +186,19 @@ class Ros2SampleSyncTests:
             self.assertEqual(original_mode, stat.S_IMODE(imported_file.stat().st_mode))
 
     def test_ros2_sample_compare_roots_limits_ignored_and_allowlisted_paths(self) -> None:
-        """Only Unity metadata and the documented imported-owned probe are ignored."""
+        """Only Unity metadata is ignored; Phase110Ros2ForUnityStringSmoke.cs drift is reported."""
         module = load_module("sync_ros2_samples_boundaries_under_test", "Scripts/samples/sync_ros2_samples.py")
+        self.assertEqual(set(), module.ALLOWLISTED_RELATIVE_FILES)
+        smoke = Path("ROS2 For Unity External Adapter") / "Phase110Ros2ForUnityStringSmoke.cs"
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             package = root / "package"
             imported = root / "imported"
             package.mkdir()
             imported.mkdir()
-            allowlisted = next(iter(module.ALLOWLISTED_RELATIVE_FILES))
             for relative, package_text, imported_text in (
                 (Path("Asset.cs.meta"), "package-meta", "imported-meta"),
-                (allowlisted, "package-probe", "imported-probe"),
+                (smoke, "package-probe", "imported-probe"),
                 (Path("Runtime.cs"), "package-runtime", "imported-runtime"),
             ):
                 (package / relative).parent.mkdir(parents=True, exist_ok=True)
@@ -207,7 +208,24 @@ class Ros2SampleSyncTests:
 
             drift = module.compare_roots(package, imported)
 
-        self.assertEqual([module.Drift("changed", Path("Runtime.cs"))], drift)
+        self.assertEqual(
+            [module.Drift("changed", smoke), module.Drift("changed", Path("Runtime.cs"))],
+            drift,
+        )
+
+    def test_repo_ros2_samples_have_zero_drift(self) -> None:
+        """Package and imported ROS2 samples stay byte-identical, including Phase110Ros2ForUnityStringSmoke.cs."""
+        completed = subprocess.run(
+            [sys.executable, "-B", str(ROOT / "Scripts" / "samples" / "sync_ros2_samples.py"), "--dry-run"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=30,
+            check=False,
+        )
+        self.assertEqual(0, completed.returncode, completed.stdout + completed.stderr)
+        self.assertIn("GREEN: package and imported ROS2 samples are in sync.", completed.stdout)
 
 
 __all__ = ["Ros2SampleSyncTests"]

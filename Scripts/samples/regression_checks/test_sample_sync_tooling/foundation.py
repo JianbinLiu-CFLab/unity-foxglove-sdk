@@ -7,6 +7,7 @@ import json
 import os
 import re
 import stat
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -44,6 +45,7 @@ __all__ = [
     "os",
     "re",
     "stat",
+    "subprocess",
     "sys",
     "tempfile",
     "unittest",

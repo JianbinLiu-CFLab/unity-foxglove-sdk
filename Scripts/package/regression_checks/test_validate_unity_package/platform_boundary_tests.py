@@ -196,5 +196,85 @@ class PackagePlatformBoundaryTests:
         offenders = [path for path in tracked if path.lower().endswith("/foxglove.dll")]
         self.assertEqual([], offenders)
 
+    def test_tracked_files_exclude_r2fu_assets_and_unapproved_binaries(self) -> None:
+        """Tracked files omit R2FU imports, packages, metadata XML, and unapproved ROS2 binaries."""
+        approved_binaries = frozenset({
+            "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll",
+            "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
+        })
+        runtime_tokens = ("ros2", "ros2cs", "rcl", "rmw_", "fastdds", "fastrtps", "cyclonedds", "foonathan", "rcutils")
+        owned_adapter_analyzer = "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll"
+        tracked = [
+            path
+            for path in subprocess.run(
+                ["git", "ls-files", "-z"],
+                cwd=ROOT,
+                check=True,
+                stdout=subprocess.PIPE,
+            ).stdout.decode("utf-8").split("\0")
+            if path
+        ]
+        offenders = []
+        for path in tracked:
+            normalized = path.replace("\\", "/")
+            file_name = Path(normalized).name
+            lower_name = file_name.lower()
+            suffix = Path(normalized).suffix.lower()
+            if normalized.startswith("Unity2Foxglove/Assets/Ros2ForUnity") or "/Assets/Ros2ForUnity/" in normalized:
+                offenders.append(normalized)
+            elif normalized.startswith(("third-party/ros2-for-unity/install/", "third-party/ros2-for-unity/build/", "third-party/ros2-for-unity/log/")):
+                offenders.append(normalized)
+            elif suffix == ".unitypackage" or (lower_name.startswith("ros2forunity") and lower_name.endswith(".zip")):
+                offenders.append(normalized)
+            elif normalized.startswith("Packages/dev.unity2foxglove.ros2forunity.runtime."):
+                continue
+            elif normalized in approved_binaries:
+                continue
+            elif lower_name in ("metadata_ros2cs.xml", "metadata_ros2_for_unity.xml"):
+                offenders.append(normalized)
+            elif suffix in (".dll", ".so", ".dylib") and any(token in lower_name for token in runtime_tokens):
+                offenders.append(normalized)
+            elif (
+                normalized.startswith("Packages/dev.unity2foxglove.ros2forunity/")
+                and normalized != owned_adapter_analyzer
+                and suffix in (".dll", ".so", ".dylib", ".zip", ".unitypackage")
+            ):
+                offenders.append(normalized)
+        self.assertEqual([], offenders)
+
+    def test_core_topology_matrix_imports_sdk_samples_without_r2fu(self) -> None:
+        """The core topology Unity probe compiles SDK sample scripts without R2FU installed."""
+        from Scripts.package import run_package_topology_unity_matrix as matrix
+
+        with tempfile.TemporaryDirectory() as temp:
+            cases = {name: project for name, project, _ in matrix._matrix_cases(Path(temp))}
+            core_project = cases["core"]
+            manifest = json.loads((core_project / "Packages" / "manifest.json").read_text(encoding="utf-8"))
+            self.assertNotIn("dev.unity2foxglove.ros2forunity", manifest["dependencies"])
+            copied = sorted(
+                path.name
+                for path in (core_project / "Assets" / "Samples" / "Unity2Foxglove SDK").rglob("*.cs")
+            )
+            expected = sorted(
+                path.name
+                for path in (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Samples~").rglob("*.cs")
+            )
+            self.assertEqual(expected, copied)
+
 
 __all__ = ["PackagePlatformBoundaryTests"]

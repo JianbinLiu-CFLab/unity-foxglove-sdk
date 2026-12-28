@@ -49,11 +49,7 @@ def default_imported_root(root: Path = ROOT) -> Path:
     )
 
 
-# The imported demo project extends the original string smoke with batch
-# acceptance hooks. Keep that file intentionally imported-owned.
-ALLOWLISTED_RELATIVE_FILES = {
-    Path("ROS2 For Unity External Adapter") / "Phase110Ros2ForUnityStringSmoke.cs",
-}
+ALLOWLISTED_RELATIVE_FILES: set[Path] = set()
 
 IGNORED_SUFFIXES = {
     ".meta",

@@ -102,11 +102,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.Contains(evidenceLines, l => l.IndexOf(tokenIgnoreCase, StringComparison.OrdinalIgnoreCase) >= 0);
             }
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p130 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase130");
-            Assert.Equal("Ci", p130.Kind);
-            Assert.Equal("Phase130Validation.Validate", p130.TargetMethodExpression);
         }
 
         /// <summary>

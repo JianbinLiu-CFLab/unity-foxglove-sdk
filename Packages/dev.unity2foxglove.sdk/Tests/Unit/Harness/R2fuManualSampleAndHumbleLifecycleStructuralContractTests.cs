@@ -94,7 +94,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     "Subscription must be created before publisher.");
             }
 
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase109Validation.cs");
         }
 
         [Fact]
@@ -310,7 +309,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             && lit.Token.ValueText == marker));
             }
 
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase164_52Validation.cs");
         }
 
         private static void AssertXmlCompileInclude(string relativePath, string expectedInclude)

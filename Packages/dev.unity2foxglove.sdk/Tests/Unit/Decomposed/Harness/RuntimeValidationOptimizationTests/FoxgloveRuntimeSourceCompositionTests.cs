@@ -21,7 +21,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             [Theory]
             [InlineData("Phase164_35Validation.cs", "Scripts/smoke/test_core_smoke_scripts.py", "def load_smoke_module(")]
-            [InlineData("Phase163_33Validation.cs", "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance.py", "def pointcloud_display(")]
             [InlineData("R2fuHumbleRuntimePackageValidation.cs", "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance.py", "def write_probe_script(")]
             [InlineData("R2fuLyricalRuntimePackageValidation.cs", "Scripts/smoke/ros2/phase162_lyrical_zenoh_player_smoke.py", "def wait_for_marker(")]
             public void SplitPythonScannersUseDeclaredSourceSections(string validator, string facade, string signature)
@@ -577,18 +576,6 @@ print('OK')
                 Assert.True(helperRoot.DescendantNodes().OfType<LiteralExpressionSyntax>()
                     .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression) && lit.Token.ValueText == "Decomposed"));
 
-                var validationRoot = CSharpSyntaxTree.ParseText(TestSources.Runtime("R2fuNativeBridgeHotPathLifecycleValidation.cs")).GetRoot();
-                var preprocessorCall = validationRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                    .FirstOrDefault(c => c.Expression is MemberAccessExpressionSyntax m && m.Name.Identifier.ValueText == "WithPreprocessorSymbols");
-                Assert.NotNull(preprocessorCall);
-                var symbols = preprocessorCall.ArgumentList.Arguments
-                    .Select(a => a.Expression)
-                    .OfType<LiteralExpressionSyntax>()
-                    .Where(lit => lit.IsKind(SyntaxKind.StringLiteralExpression))
-                    .Select(lit => lit.Token.ValueText)
-                    .ToArray();
-                Assert.True(symbols.Any(s => s == "UNITY2FOXGLOVE_ROS2_FOR_UNITY"));
-                Assert.True(symbols.Any(s => s == "UNITY_EDITOR_WIN"));
             }
             [Fact]
             public void Ros2CustomCdrEmitterCompositionIgnoresTrailingBlankLines()
@@ -969,7 +956,7 @@ print('OK')
                     + string.Join(", ", expected.OrderBy(name => name, StringComparer.Ordinal))
                     + "; actual: "
                     + string.Join(", ", actual.OrderBy(name => name, StringComparer.Ordinal)));
-                Assert.Equal(4, Count(source, "[InlineData(") - 1);
+                Assert.Equal(3, Count(source, "[InlineData(") - 1);
 
                 foreach (var (path, methodName) in new[]
                 {

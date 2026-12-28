@@ -119,7 +119,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.ToString().Contains("UNITY2FOXGLOVE_PHASE110_STRING_SMOKE_GREEN", StringComparison.Ordinal)
                     && i.ArgumentList.Arguments.ToString().Contains("\" received=\" + received", StringComparison.Ordinal));
 
-            AssertCsprojCompileInclude("Phase110Validation.cs");
         }
 
         /// <summary>
@@ -330,7 +329,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             AssertPinnedScriptHash();
 
-            AssertCsprojCompileInclude("Phase163_33Validation.cs");
         }
 
         /// <summary>

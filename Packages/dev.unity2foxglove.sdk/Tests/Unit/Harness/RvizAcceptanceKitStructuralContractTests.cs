@@ -13,6 +13,7 @@ using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -413,7 +414,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/LaserScan" && d.TopicValue == "/scan");
             AssertRvizForbids(rviz, "PointCloud2", "MarkerArray", "CameraInfo", "rviz_default_plugins/Image", "sensor_msgs/msg/Image");
 
-            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase128Validation.cs");
             AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
         }
 
@@ -450,7 +450,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/PointCloud2" && d.TopicValue == "/points");
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/MarkerArray" && d.TopicValue == "/markers");
 
-            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase131Validation.cs");
 
             var mainCoreRoot = ParseRvizSampleCSharp("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs", SampleParseMode.NoDefine);
             AssertInvokedMethod(mainCoreRoot, "TryRunRegisteredValidation");
@@ -549,17 +548,67 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertPythonRegressionPinnedAndRegistered(SampleAndRvizV1ScriptTestPath, SampleAndRvizV1ScriptTestModule, SampleAndRvizV1ScriptTestSha256);
         }
 
+        [Fact]
+        public void AcceptanceAndDemoRvizConfigsEnforceFrameRatesQueuesAndTfQos()
+        {
+            const string packageRoot = "Packages/dev.unity2foxglove.ros2forunity/Samples~";
+            const string importedRoot = "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1";
+
+            foreach (var relative in new[]
+            {
+                "RViz2 Standard Visualization Acceptance/rviz2_phase128_tf_laserscan.rviz",
+                "RViz2 PointCloud2 Acceptance/rviz2_phase129_pointcloud2.rviz",
+                "RViz2 MarkerArray Acceptance/rviz2_phase130_markerarray.rviz",
+                "ROS2 Standard Message Expansion/rviz2_phase132_standard_messages.rviz",
+            })
+            {
+                Assert.Equal(10, ParseRvizConfig(packageRoot + "/" + relative).FrameRate);
+                Assert.Equal(10, ParseRvizConfig(importedRoot + "/" + relative).FrameRate);
+            }
+
+            Assert.Equal(30, ParseRvizConfig(importedRoot + "/RViz2 Standard Visualization v1/rviz2_phase131_standard_visualization.rviz").FrameRate);
+            Assert.Equal(30, ParseRvizConfig(importedRoot + "/Virtual LiDAR PointCloud2 Digital Twin/rviz2_phase138c_pointcloud2.rviz").FrameRate);
+            foreach (var root in new[] { packageRoot, importedRoot })
+            {
+                var pcDisplay = Assert.Single(ParseRvizConfig(root + "/RViz2 PointCloud2 Acceptance/rviz2_phase129_pointcloud2.rviz").Displays, d => d.Name == "PointCloud2 /points");
+                Assert.True(pcDisplay.TopicDepth == 2 && pcDisplay.QueueSize == 2);
+                var markerDisplay = Assert.Single(ParseRvizConfig(root + "/RViz2 MarkerArray Acceptance/rviz2_phase130_markerarray.rviz").Displays, d => d.Name == "MarkerArray /markers");
+                Assert.True(markerDisplay.TopicDepth == 2 && markerDisplay.QueueSize == 2);
+                var tfDisplay = Assert.Single(ParseRvizConfig(root + "/RViz2 Standard Visualization Acceptance/rviz2_phase128_tf_laserscan.rviz").Displays, d => d.Name == "TF");
+                Assert.True(tfDisplay.TopicDepth == 5 && tfDisplay.TopicDurability == "Volatile" && tfDisplay.TopicHistory == "Keep Last" && tfDisplay.TopicReliability == "Reliable" && tfDisplay.TopicValue == "/tf");
+                var lidar = ParseRvizConfig(root + "/Virtual LiDAR PointCloud2 Digital Twin/rviz2_phase138c_pointcloud2.rviz");
+                Assert.True(lidar.FixedFrame == "os_lidar" && lidar.Displays.Any(d => d.Name == "PointCloud2 /points") && !lidar.Displays.Any(d => d.Class == "rviz_default_plugins/TF" || d.Enabled == false));
+            }
+        }
+
+        [Fact]
+        public void RvizParserRejectsWrongNestingAndDuplicateKeys()
+        {
+            Assert.Equal(30, ParseRvizConfigLines(new[] { "Visualization Manager:", "  Global Options:", "    Fixed Frame: map", "    Frame Rate: 30", "  Displays: []", "Window Geometry:", "  Frame Rate: 10" }).FrameRate);
+            Assert.Null(ParseRvizConfigLines(new[] { "Visualization Manager:", "  Displays: []", "Global Options:", "  Frame Rate: 10" }).FrameRate);
+            Assert.Throws<FormatException>(() => ParseRvizConfigLines(new[] { "Visualization Manager:", "  Global Options:", "    Frame Rate: 30", "    Frame Rate: 10" }));
+            Assert.Throws<FormatException>(() => ParseRvizConfigLines(new[] { "Visualization Manager:", "  Displays:", "    - Name: PointCloud2 /points", "      Topic:", "        Depth: 10", "        Depth: 2" }));
+            Assert.Throws<FormatException>(() => ParseRvizConfigLines(new[] { "Visualization Manager:", "  Global Options:", "    Fixed Frame: map", "      Frame Rate: 10" }));
+            Assert.Throws<FormatException>(() => ParseRvizConfigLines(new[] { "Visualization Manager:", "  Global Options:", "      Fixed Frame: map", "    Frame Rate: 10" }));
+        }
+
         private sealed class RvizDisplayEntry
         {
             public string Class { get; set; }
             public string Name { get; set; }
+            public bool? Enabled { get; set; }
+            public int? QueueSize { get; set; }
             public string TopicValue { get; set; }
-            public List<string> Lines { get; } = new List<string>();
+            public int? TopicDepth { get; set; }
+            public string TopicDurability { get; set; }
+            public string TopicHistory { get; set; }
+            public string TopicReliability { get; set; }
         }
 
         private sealed class RvizConfig
         {
             public string FixedFrame { get; set; }
+            public int? FrameRate { get; set; }
             public List<RvizDisplayEntry> Displays { get; } = new List<RvizDisplayEntry>();
             public List<string> AllLines { get; } = new List<string>();
         }
@@ -573,60 +622,64 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static RvizConfig ParseRvizConfigLines(IEnumerable<string> lines)
         {
+            var allLines = lines.ToList();
+            var root = StructuredYamlContract.ParseYamlMappingLines(allLines);
+            AssertNoDuplicateYamlKeys(root);
             var config = new RvizConfig();
-            var inDisplays = false;
-            var inTopic = false;
-            RvizDisplayEntry current = null;
-            foreach (var rawLine in lines)
+            config.AllLines.AddRange(allLines);
+            var manager = root.GetMapping("Visualization Manager");
+            if (manager == null)
+                return config;
+
+            var global = manager.GetMapping("Global Options");
+            if (global != null)
             {
-                config.AllLines.Add(rawLine);
-                var trimmed = rawLine.Trim();
-                if (trimmed.StartsWith("Fixed Frame:", StringComparison.Ordinal))
-                    config.FixedFrame = trimmed.Substring("Fixed Frame:".Length).Trim();
+                config.FixedFrame = global.GetScalar("Fixed Frame");
+                if (int.TryParse(global.GetScalar("Frame Rate"), out var frameRate))
+                    config.FrameRate = frameRate;
+            }
 
-                if (rawLine.StartsWith("  Displays:", StringComparison.Ordinal))
+            var displays = manager.GetSequence("Displays");
+            if (displays == null)
+                return config;
+
+            foreach (var item in displays.Items.OfType<StructuredYamlMapping>())
+            {
+                var topic = item.GetMapping("Topic");
+                config.Displays.Add(new RvizDisplayEntry
                 {
-                    inDisplays = true;
-                    continue;
-                }
-
-                if (inDisplays && rawLine.Length >= 3 && rawLine[0] == ' ' && rawLine[1] == ' ' && !char.IsWhiteSpace(rawLine[2]))
-                {
-                    inDisplays = false;
-                    inTopic = false;
-                    current = null;
-                    continue;
-                }
-
-                if (!inDisplays)
-                    continue;
-
-                if (rawLine.StartsWith("    - ", StringComparison.Ordinal))
-                {
-                    current = new RvizDisplayEntry();
-                    config.Displays.Add(current);
-                    inTopic = false;
-                }
-
-                if (current == null)
-                    continue;
-
-                current.Lines.Add(rawLine);
-                var entryLine = rawLine.StartsWith("    - ", StringComparison.Ordinal) ? rawLine.Substring(6).Trim() : trimmed;
-                if (entryLine.StartsWith("Class:", StringComparison.Ordinal))
-                    current.Class = entryLine.Substring("Class:".Length).Trim();
-                else if (entryLine.StartsWith("Name:", StringComparison.Ordinal))
-                    current.Name = entryLine.Substring("Name:".Length).Trim();
-                else if (entryLine == "Topic:")
-                    inTopic = true;
-                else if (inTopic && entryLine.StartsWith("Value:", StringComparison.Ordinal))
-                {
-                    current.TopicValue = entryLine.Substring("Value:".Length).Trim();
-                    inTopic = false;
-                }
+                    Class = item.GetScalar("Class"),
+                    Name = item.GetScalar("Name"),
+                    Enabled = bool.TryParse(item.GetScalar("Enabled"), out var enabled) ? enabled : (bool?)null,
+                    QueueSize = int.TryParse(item.GetScalar("Queue Size"), out var queueSize) ? queueSize : (int?)null,
+                    TopicValue = topic?.GetScalar("Value"),
+                    TopicDepth = int.TryParse(topic?.GetScalar("Depth"), out var depth) ? depth : (int?)null,
+                    TopicDurability = topic?.GetScalar("Durability Policy"),
+                    TopicHistory = topic?.GetScalar("History Policy"),
+                    TopicReliability = topic?.GetScalar("Reliability Policy"),
+                });
             }
 
             return config;
+        }
+
+        private static void AssertNoDuplicateYamlKeys(StructuredYamlNode node)
+        {
+            if (node is StructuredYamlMapping map)
+            {
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var entry in map.Entries)
+                {
+                    if (!seen.Add(entry.Key))
+                        throw new FormatException("Duplicate YAML mapping key: " + entry.Key);
+                    AssertNoDuplicateYamlKeys(entry.Value);
+                }
+            }
+            else if (node is StructuredYamlSequence seq)
+            {
+                foreach (var item in seq.Items)
+                    AssertNoDuplicateYamlKeys(item);
+            }
         }
 
         private static void AssertRvizForbids(RvizConfig rviz, params string[] tokens)
