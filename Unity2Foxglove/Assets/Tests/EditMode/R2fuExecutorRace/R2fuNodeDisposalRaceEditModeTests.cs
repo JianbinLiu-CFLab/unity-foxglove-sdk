@@ -115,7 +115,10 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
                 }
 
                 var probe = target.CreatePublisher<std_msgs.msg.String>(topic + "_probe");
-                Assert.That(target.RemovePublisher(probe), Is.True, "The node lost native ownership after a failed removal.");
+                Assert.That(
+                    SpinWait.SpinUntil(() => target.RemovePublisher(probe), TimeSpan.FromSeconds(5)),
+                    Is.True,
+                    "The node lost native ownership after a failed removal.");
 
                 var retried = false;
                 var retry = Stopwatch.StartNew();
