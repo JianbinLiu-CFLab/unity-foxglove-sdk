@@ -4,9 +4,11 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.Components;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -103,6 +105,33 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                             && inv.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
                             && lit.Token.ValueText == keyLiteral));
             }
+        }
+
+        /// <summary>
+        /// Runs the Inspector's own rule: a drawer creates its Provider only for a direction that it supports,
+        /// that selects its transport ID, and that has one value for all edited objects.
+        /// </summary>
+        [Fact]
+        public void ProviderIsCreatedOnlyForASupportedAndSelectedDirection()
+        {
+            const string id = "demo.provider";
+            const int publish = (int)TerunTransportCapabilities.Publish;
+            const int subscribe = (int)TerunTransportCapabilities.Subscribe;
+            var selected = new[] { "other.provider", id };
+            var other = new[] { "other.provider", "Demo.Provider" };
+            var rule = P41InspCompileProviderRule();
+
+            Assert.True(rule(publish, selected, false, "", false, false));
+            Assert.True(rule(subscribe, other, false, id, false, false));
+            Assert.True(rule(publish | subscribe, selected, true, id, false, false));
+            Assert.True(rule(publish | subscribe, selected, false, id, true, false));
+
+            Assert.False(rule(publish, other, false, id, false, false));
+            Assert.False(rule(subscribe, selected, false, "Demo.Provider", false, false));
+            Assert.False(rule(publish | subscribe, other, false, "other.provider", false, false));
+            Assert.False(rule(publish | subscribe, selected, true, id, true, false));
+            Assert.False(rule(publish | subscribe, null, false, null, false, false));
+            Assert.False(rule(publish | subscribe, selected, false, id, false, true));
         }
 
         [Fact]
@@ -239,6 +268,65 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 codeGen.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "TerunGenerationModelValidator.Validate");
+        }
+
+        private delegate bool P41InspProviderRule(
+            int capabilities, string[] publishIds, bool publishMixed, string subscribeId, bool subscribeMixed, bool multiEdit);
+
+        /// <summary>Compiles the product methods with small stand-ins for the Unity Editor types they use.</summary>
+        private static P41InspProviderRule P41InspCompileProviderRule()
+        {
+            var product = P41InspParse("Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+            var source = @"
+                public enum TerunTransportCapabilities { Publish = 1, Subscribe = 2 }
+                public interface ITerunTransportProviderDrawer
+                {
+                    string TransportId { get; }
+                    TerunTransportCapabilities Capabilities { get; }
+                }
+                public sealed class SerializedObject { public bool isEditingMultipleObjects; }
+                public sealed class SerializedProperty
+                {
+                    public string[] items;
+                    public string stringValue;
+                    public bool hasMultipleDifferentValues;
+                    public bool isArray => items != null;
+                    public int arraySize => items.Length;
+                    public SerializedProperty GetArrayElementAtIndex(int index)
+                        => new SerializedProperty { stringValue = items[index] };
+                }
+                public sealed class Inspector : ITerunTransportProviderDrawer
+                {
+                    private readonly SerializedObject serializedObject = new SerializedObject();
+                    public string TransportId => ""demo.provider"";
+                    public TerunTransportCapabilities Capabilities { get; private set; }
+                    public static bool Run(
+                        int capabilities, string[] publishIds, bool publishMixed,
+                        string subscribeId, bool subscribeMixed, bool multiEdit)
+                    {
+                        var inspector = new Inspector { Capabilities = (TerunTransportCapabilities)capabilities };
+                        inspector.serializedObject.isEditingMultipleObjects = multiEdit;
+                        return inspector.ShouldEnsureProvider(
+                            inspector,
+                            publishIds == null ? null : new SerializedProperty
+                                { items = publishIds, hasMultipleDifferentValues = publishMixed },
+                            subscribeId == null ? null : new SerializedProperty
+                                { stringValue = subscribeId, hasMultipleDifferentValues = subscribeMixed });
+                    }"
+                + P41InspSingleMethod(product, "ShouldEnsureProvider")
+                + P41InspSingleMethod(product, "SerializedStringArrayContains")
+                + "}";
+            var platform = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator);
+            var compilation = CSharpCompilation.Create(
+                "ProviderRule",
+                new[] { CSharpSyntaxTree.ParseText(source) },
+                platform.Select(path => MetadataReference.CreateFromFile(path)),
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            using var image = new MemoryStream();
+            var emitted = compilation.Emit(image);
+            Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
+            return Assembly.Load(image.ToArray()).GetType("Inspector", true)
+                .GetMethod("Run").CreateDelegate<P41InspProviderRule>();
         }
 
         private static CompilationUnitSyntax P41InspParse(string relativePath)
