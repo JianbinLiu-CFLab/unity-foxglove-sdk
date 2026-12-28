@@ -199,15 +199,22 @@ class VersionBumpContractTests(unittest.TestCase):
                 "- Fixed 64 MiB bridge sidecar limit.\n"
                 "  It previously rejected large point clouds.\n"
                 "  - Keep nested sub-bullets\n"
-                "    on their own line.\n\n"
-                "```inline``` code on a line\n"
-                "still joins cleanly.\n\n"
+                "    on their own line.\n"
+                "- Inline ```code``` on a bullet with\n"
+                "  --verify still joins cleanly.\n\n"
                 "```text\n"
                 "keep code line 1\n"
                 "keep code line 2\n"
                 "```\n\n"
-                "    indented code 1\n"
-                "    indented code 2\n\n"
+                "    - name: lidar\n"
+                "      topic: /points\n\n"
+                "Name | Value\n"
+                "--- | ---\n"
+                "foo | bar\n\n"
+                "- Summary with inline table:\n"
+                "  Key | State\n"
+                "  --- | ---\n"
+                "  a | b\n\n"
                 "## 1.9.7 - 2026-11-02\n\n- Old.\n",
                 encoding="utf-8",
             )
@@ -228,9 +235,17 @@ class VersionBumpContractTests(unittest.TestCase):
                 notes,
             )
             self.assertIn("  - Keep nested sub-bullets on their own line.\n", notes)
-            self.assertIn("```inline``` code on a line still joins cleanly.\n", notes)
+            self.assertIn(
+                "- Inline ```code``` on a bullet with --verify still joins cleanly.\n",
+                notes,
+            )
             self.assertIn("```text\nkeep code line 1\nkeep code line 2\n```", notes)
-            self.assertIn("    indented code 1\n    indented code 2\n", notes)
+            self.assertIn("    - name: lidar\n      topic: /points\n", notes)
+            self.assertIn("Name | Value\n--- | ---\nfoo | bar\n", notes)
+            self.assertIn(
+                "- Summary with inline table:\n  Key | State\n  --- | ---\n  a | b\n",
+                notes,
+            )
             self.assertNotIn("Replace this summary", notes)
 
 

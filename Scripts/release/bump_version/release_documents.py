@@ -190,49 +190,64 @@ class ReleaseDocumentUpdatesMixin:
         self.write_if_changed(path, text, f"insert changelog section for {self.version}")
 
     @staticmethod
-    def _unwrap_markdown_prose(text: str) -> str:
-        """Join hard-wrapped prose and list continuation lines for GitHub Release rendering."""
-        list_item_re = re.compile(r"^[ \t]*(?:[-*+]|\d+[.)])[ \t]+")
-        fence_re = re.compile(r"^[ \t]*(`{3,}|~{3,})(.*)$")
+    def _unwrap_markdown_list_items(text: str) -> str:
+        """Join hard-wrapped list continuation lines while preserving all other Markdown blocks."""
+        list_item_re = re.compile(r"^([ ]*)(?:[-*+]|\d+[.)])[ ]{1,4}(?=\S)")
+        fence_re = re.compile(r"^([ ]*)(`{3,}|~{3,})(.*)$")
         thematic_break_re = re.compile(r"^([-*_])(?:[ \t]*\1){2,}$")
         ref_link_re = re.compile(r"^[ \t]*\[[^\]]+\]:[ \t]*\S")
+        table_sep_re = re.compile(
+            r"^[ \t]*\|?[ \t]*:?-{1,}:?[ \t]*(?:\|[ \t]*:?-{1,}:?[ \t]*)+\|?[ \t]*$"
+        )
+        lines = [raw.rstrip("\r") for raw in text.splitlines()]
         output: list[str] = []
         in_fence = False
         fence_char = ""
         fence_len = 0
-        in_prose = False
+        list_content_indent: int | None = None
 
-        for raw_line in text.splitlines():
-            clean_line = raw_line.rstrip("\r")
+        for idx, clean_line in enumerate(lines):
             stripped = clean_line.strip()
             fence_match = fence_re.match(clean_line)
             if in_fence:
                 if (
                     fence_match
-                    and fence_match.group(1)[0] == fence_char
-                    and len(fence_match.group(1)) >= fence_len
-                    and not fence_match.group(2).strip()
+                    and fence_match.group(2)[0] == fence_char
+                    and len(fence_match.group(2)) >= fence_len
+                    and not fence_match.group(3).strip()
                 ):
                     in_fence = False
                     fence_char = ""
                     fence_len = 0
-                in_prose = False
-                output.append(clean_line)
-                continue
-
-            if fence_match and not (
-                fence_match.group(1)[0] == "`" and "`" in fence_match.group(2)
-            ):
-                in_fence = True
-                fence_char = fence_match.group(1)[0]
-                fence_len = len(fence_match.group(1))
-                in_prose = False
+                list_content_indent = None
                 output.append(clean_line)
                 continue
 
             if not stripped:
-                in_prose = False
+                list_content_indent = None
                 output.append("")
+                continue
+
+            if clean_line.startswith("\t"):
+                list_content_indent = None
+                output.append(clean_line)
+                continue
+
+            lead = len(clean_line) - len(clean_line.lstrip(" "))
+            max_structural_indent = (
+                3 if list_content_indent is None else list_content_indent + 3
+            )
+
+            if (
+                fence_match
+                and lead <= max_structural_indent
+                and not (fence_match.group(2)[0] == "`" and "`" in fence_match.group(3))
+            ):
+                in_fence = True
+                fence_char = fence_match.group(2)[0]
+                fence_len = len(fence_match.group(2))
+                list_content_indent = None
+                output.append(clean_line)
                 continue
 
             if (
@@ -241,28 +256,30 @@ class ReleaseDocumentUpdatesMixin:
                 or stripped.startswith("|")
                 or thematic_break_re.match(stripped)
                 or ref_link_re.match(clean_line)
+                or (
+                    "|" in stripped
+                    and idx + 1 < len(lines)
+                    and table_sep_re.match(lines[idx + 1]) is not None
+                )
             ):
-                in_prose = False
+                list_content_indent = None
                 output.append(clean_line)
                 continue
 
-            if list_item_re.match(clean_line):
-                in_prose = True
+            item_match = list_item_re.match(clean_line)
+            if item_match and lead <= max_structural_indent:
+                list_content_indent = item_match.end()
                 output.append(clean_line)
                 continue
 
-            if not in_prose and clean_line.startswith(("    ", "\t")):
-                output.append(clean_line)
-                continue
-
-            if in_prose and output:
+            if list_content_indent is not None and lead == list_content_indent and output:
                 prev = output[-1]
                 trailing_backslashes = len(prev) - len(prev.rstrip("\\"))
                 if not prev.endswith("  ") and trailing_backslashes % 2 == 0:
                     output[-1] = f"{prev.rstrip(' \t')} {stripped}"
                     continue
 
-            in_prose = True
+            list_content_indent = None
             output.append(clean_line)
 
         return "\n".join(output)
@@ -273,7 +290,7 @@ class ReleaseDocumentUpdatesMixin:
         if path.exists():
             return
 
-        promoted = self._unwrap_markdown_prose(
+        promoted = self._unwrap_markdown_list_items(
             getattr(self, "_promoted_changelog_body", "").strip()
         )
         if promoted:
