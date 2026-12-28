@@ -50,10 +50,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(PointCloudMessageBuilder.SerializeProtobuf(frame)
                 .SequenceEqual(PointCloudMessageBuilder.SerializeProtobuf(frame, layout)));
         }
-
-        [Fact]
-        public void Phase14064MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_64Validation.cs", "--phase140-64", "Phase140_64Validation.Validate");
     }
 
     [Trait("Phase", "140-65")]
@@ -80,10 +76,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             // ForVendor preserves the insertion order of the canonical All list.
             Assert.True(ouster.Select(s => s.Model).SequenceEqual(all.Where(s => s.Vendor == LidarVendor.Ouster).Select(s => s.Model)));
         }
-
-        [Fact]
-        public void Phase14065MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_65Validation.cs", "--phase140-65", "Phase140_65Validation.Validate");
     }
 
     [Trait("Phase", "140-66")]
@@ -128,10 +120,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotEmpty(TestSources.Text("Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py"));
             Assert.NotEmpty(TestSources.Text("Scripts/schema/generate_ros2_cdr_serializers/serialization.py"));
         }
-
-        [Fact]
-        public void Phase14066MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_66Validation.cs", "--phase140-66", "Phase140_66Validation.Validate");
     }
 
     [Trait("Phase", "140-67")]
@@ -166,10 +154,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Ros2BridgeFrameWriter.Write(frame, stream);
             Assert.True(stream.ToArray().SequenceEqual(bytes));
         }
-
-        [Fact]
-        public void Phase14067MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_67Validation.cs", "--phase140-67", "Phase140_67Validation.Validate");
 
         [Fact]
         public void RequestDeadlineAtomicallySettlesAgainstAConcurrentResponse()

@@ -260,7 +260,6 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase163-16", "Phase 163-16: validation for video sidecar and codec review fixes", Phase163_16Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             Ci("--phase163-17", "Phase 163-17: validation for point-cloud, LaserScan, and geometry payload fixes", Phase163_17Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             Ci("--phase163-18", "Phase 163-18: validation for virtual LiDAR, IMU, and sensor simulation fixes", Phase163_18Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase163-19", "Phase 163-19: validation for ROS2 CDR writer and generator review fixes", Phase163_19Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             Ci("--phase163-20", "Phase 163-20: validation for ROS2 Bridge and R2FU boundary review fixes", Phase163_20Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             Ci("--phase163-22", "Phase 163-22: validation for Terun emitter model and descriptor contracts", Phase163_22Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase163-23", "Phase 163-23: validation for source generator and analyzer behavior", Phase163_23Validation.Validate, evidence: ValidationEvidence.Behavior),

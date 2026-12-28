@@ -26,6 +26,8 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
 
             Assert.Equal(FoxgloveRos2MsgSchemaCatalog.SourceFileCount, catalogNames.Length);
             Assert.Equal(catalogNames.Length, catalogNames.Distinct(StringComparer.Ordinal).Count());
+            Assert.Equal(catalogNames.Length, Ros2CdrSerializerRegistry.SerializerCount);
+            Assert.Equal(catalogNames.Length, Ros2CdrDeserializerRegistry.DeserializerCount);
             Assert.Equal(
                 catalogNames.OrderBy(name => name, StringComparer.Ordinal),
                 serializers.Select(entry => entry.SchemaName).OrderBy(name => name, StringComparer.Ordinal));
@@ -35,6 +37,22 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
                 var sample = entry.CreateSample();
                 Assert.Equal(sample, Ros2CdrDeserializerRegistry.Deserialize(entry.SchemaName, entry.Serialize(sample)));
             }
+        }
+
+        [Fact]
+        public void SixteenBitIntegersAreAlignedAndRoundTrip()
+        {
+            var writer = new Ros2CdrWriter();
+            writer.WriteUInt8(0xAB);
+            writer.WriteInt16(-1234);
+            writer.WriteUInt16(4567);
+            var bytes = writer.ToArray();
+            var reader = new Ros2CdrReader(bytes);
+
+            Assert.Equal(new byte[] { 0x00, 0x01, 0x00, 0x00, 0xAB, 0x00, 0x2E, 0xFB, 0xD7, 0x11 }, bytes);
+            Assert.Equal(0xAB, reader.ReadUInt8());
+            Assert.Equal(-1234, reader.ReadInt16());
+            Assert.Equal(4567, reader.ReadUInt16());
         }
 
         [Fact]
