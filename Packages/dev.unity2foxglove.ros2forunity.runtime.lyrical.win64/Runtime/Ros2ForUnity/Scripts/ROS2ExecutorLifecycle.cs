@@ -8,6 +8,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Threading;
 
 namespace ROS2
@@ -33,6 +34,7 @@ internal sealed class ROS2ExecutorLifecycle : IDisposable
     private static readonly TimeSpan ExecutorJoinTimeout = TimeSpan.FromSeconds(2);
     private readonly object lifecycleMutex = new object();
     private readonly object spinGate = new object();
+    private readonly object spinWaitLock = new object();
     private readonly Func<ROS2ExecutorSnapshot> captureSnapshot;
     private readonly Action snapshotFinished;
     private readonly Action stopped;
@@ -40,6 +42,9 @@ internal sealed class ROS2ExecutorLifecycle : IDisposable
     private readonly int lifecycleOwnerThreadId;
     private readonly int interval;
     private readonly double spinTimeout;
+    private long spinGeneration;
+    private long waitGeneration = -1;
+    private long waitDeadlineTicks;
     private Thread executorThread;
     private volatile bool quitting;
     private bool running;
@@ -63,6 +68,34 @@ internal sealed class ROS2ExecutorLifecycle : IDisposable
     }
 
     internal object SpinGate => spinGate;
+
+    /// <summary>
+    /// Returns the remaining shared wait budget for the current executor spin, initializing a new deadline on the
+    /// first wait of that spin. Reading the sequence number under <see cref="spinWaitLock"/> prevents stale reads
+    /// across spin transitions, and concurrent callers share one deadline instead of each waiting the full timeout.
+    /// </summary>
+    internal TimeSpan GetRemainingSpinGateWait(TimeSpan timeout)
+    {
+        lock (spinWaitLock)
+        {
+            long generation = Interlocked.Read(ref spinGeneration);
+            long now = Stopwatch.GetTimestamp();
+            if (generation > waitGeneration)
+            {
+                waitGeneration = generation;
+                waitDeadlineTicks = now + (long)(timeout.TotalSeconds * Stopwatch.Frequency);
+                return timeout;
+            }
+
+            long remainingTicks = waitDeadlineTicks - now;
+            if (remainingTicks <= 0)
+            {
+                return TimeSpan.Zero;
+            }
+
+            return TimeSpan.FromSeconds((double)remainingTicks / Stopwatch.Frequency);
+        }
+    }
 
     internal bool IsExecutorThread =>
         ReferenceEquals(Volatile.Read(ref executorThread), Thread.CurrentThread);
@@ -240,6 +273,8 @@ internal sealed class ROS2ExecutorLifecycle : IDisposable
 
             try
             {
+                // Advance before waiting on spinGate so callers blocked on a previous spin timeout see the new spin.
+                Interlocked.Increment(ref spinGeneration);
                 lock (spinGate)
                 {
                     Ros2cs.SpinOnce(snapshot.Nodes, spinTimeout);

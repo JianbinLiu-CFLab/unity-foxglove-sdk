@@ -91,34 +91,17 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
         {
             var id = Process.GetCurrentProcess().Id;
             using (var core = new ROS2UnityCore())
-            using (var entered = new ManualResetEventSlim(false))
             using (var release = new ManualResetEventSlim(false))
             {
                 Assert.That(core.Ok(), Is.True, "R2FU runtime did not initialize.");
                 var blockingNode = core.CreateNode("u2f_r2fu_node_block_" + id);
                 var topic = "/u2f_test/r2fu_node_block_" + id;
-                var publisher = blockingNode.CreatePublisher<std_msgs.msg.String>(topic);
-                var blocked = 0;
-                blockingNode.CreateSubscription<std_msgs.msg.String>(topic, _ =>
-                {
-                    if (Interlocked.Exchange(ref blocked, 1) != 0)
-                        return;
-                    entered.Set();
-                    release.Wait(TimeSpan.FromSeconds(10));
-                });
                 var target = core.CreateNode("u2f_r2fu_node_target_" + id);
                 target.CreateSubscription<std_msgs.msg.String>(topic + "_target", _ => { });
+                IPublisher<std_msgs.msg.String> publisher = null;
                 try
                 {
-                    var clock = Stopwatch.StartNew();
-                    while (!entered.IsSet && clock.Elapsed < TimeSpan.FromSeconds(5))
-                    {
-                        using (var message = new std_msgs.msg.String { Data = "block" })
-                            publisher.Publish(message);
-                        entered.Wait(20);
-                    }
-                    Assert.That(entered.IsSet, Is.True, "The blocking callback never ran.");
-
+                    publisher = BlockExecutor(blockingNode, topic, release);
                     var attempt = Stopwatch.StartNew();
                     var removed = core.TryRemoveNode(target);
                     var elapsed = attempt.Elapsed;
@@ -144,6 +127,96 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
                 blockingNode.RemovePublisher(publisher);
                 core.RemoveNode(blockingNode);
             }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        [Category("R2fuExecutorRace")]
+        public void RepeatedRemovalsDuringOneBlockedSpinWaitOnlyOnce(bool componentOwner)
+        {
+            if (!componentOwner)
+            {
+                using (var core = new ROS2UnityCore())
+                    VerifyRemovalsShareOneWait(core.CreateNode, core.RemoveNode);
+                return;
+            }
+
+            var host = new UnityEngine.GameObject("r2fu-blocked-removal");
+            var component = host.AddComponent<ROS2UnityComponent>();
+            void Send(string message) => typeof(ROS2UnityComponent)
+                .GetMethod(message, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(component, null);
+            try
+            {
+                Assert.That(component.Ok(), Is.True, "R2FU runtime did not initialize.");
+                Send("Update"); // Unity does not send it here in Edit Mode, and the component starts its executor in it.
+                VerifyRemovalsShareOneWait(component.CreateNode, component.RemoveNode);
+            }
+            finally
+            {
+                try
+                {
+                    Send("OnDestroy");
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(host);
+                }
+            }
+        }
+
+        /// <summary>
+        /// An owner that retries a removal every frame must lose the bounded wait once per blocked spin, not once per frame.
+        /// </summary>
+        private static void VerifyRemovalsShareOneWait(Func<string, ROS2Node> createNode, Action<ROS2Node> removeNode)
+        {
+            const int attempts = 8;
+            var id = Process.GetCurrentProcess().Id;
+            using (var release = new ManualResetEventSlim(false))
+            {
+                var blockingNode = createNode("u2f_r2fu_shared_wait_block_" + id);
+                var target = createNode("u2f_r2fu_shared_wait_target_" + id);
+                var topic = "/u2f_test/r2fu_shared_wait_" + id;
+                var publisher = target.CreatePublisher<std_msgs.msg.String>(topic + "_target");
+                try
+                {
+                    BlockExecutor(blockingNode, topic, release);
+                    var clock = Stopwatch.StartNew();
+                    for (var i = 0; i < attempts; i++)
+                        Assert.That(target.RemovePublisher(publisher), Is.False, "Removal " + i + " succeeded while the executor held the spin gate.");
+                    Assert.That(clock.Elapsed, Is.LessThan(TimeSpan.FromSeconds(1)),
+                        attempts + " removals during one blocked spin did not share one wait.");
+                }
+                finally
+                {
+                    release.Set();
+                }
+
+                Assert.That(SpinWait.SpinUntil(() => target.RemovePublisher(publisher), TimeSpan.FromSeconds(5)), Is.True,
+                    "The retained publisher could not be removed after the callback returned.");
+                removeNode(target);
+                removeNode(blockingNode);
+            }
+        }
+
+        /// <summary>Holds the executor of the node inside a subscription callback until release is set, at most ten seconds.</summary>
+        private static IPublisher<std_msgs.msg.String> BlockExecutor(ROS2Node node, string topic, ManualResetEventSlim release)
+        {
+            var entered = 0;
+            var publisher = node.CreatePublisher<std_msgs.msg.String>(topic);
+            node.CreateSubscription<std_msgs.msg.String>(topic, _ =>
+            {
+                if (Interlocked.Exchange(ref entered, 1) == 0)
+                    release.Wait(TimeSpan.FromSeconds(10));
+            });
+            var clock = Stopwatch.StartNew();
+            while (Volatile.Read(ref entered) == 0 && clock.Elapsed < TimeSpan.FromSeconds(5))
+            {
+                using (var message = new std_msgs.msg.String { Data = "block" })
+                    publisher.Publish(message);
+                Thread.Sleep(20);
+            }
+            Assert.That(Volatile.Read(ref entered), Is.EqualTo(1), "The blocking callback never ran.");
+            return publisher;
         }
 
         /// <summary>

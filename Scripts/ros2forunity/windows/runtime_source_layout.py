@@ -169,6 +169,13 @@ def _standalone_rmw_guard(source: str, supported: tuple[str, ...]) -> str:
     return source.replace(reported, reported + "\n                if (standaloneBuild)\n                    ValidateStandaloneRmw(rmwImpl);")
 
 
+def _plain_stop_flag_reads(source: str) -> str:
+    """Drop the explicit volatile reads of the executor's stop flag, which is already a volatile field."""
+    if "private volatile bool quitting;" not in source or source.count("Volatile.Read(ref quitting)") != 2:
+        raise ValueError("Unexpected volatile executor stop flag in the RC")
+    return source.replace("Volatile.Read(ref quitting)", "quitting")
+
+
 def prepare_rc_runtime_sources(scripts: Path, supported_rmw: tuple[str, ...]) -> None:
     """Adapt RC sources for SDK shutdown, clock ownership and the Unity compiler."""
     main = scripts / "ROS2ForUnity.cs"
@@ -195,10 +202,7 @@ def prepare_rc_runtime_sources(scripts: Path, supported_rmw: tuple[str, ...]) ->
     split_rc_context_source(main)
 
     executor = scripts / "ROS2ExecutorLifecycle.cs"
-    text = executor.read_text(encoding="utf-8")
-    if "private volatile bool quitting;" not in text or text.count("Volatile.Read(ref quitting)") != 2:
-        raise ValueError("Unexpected volatile executor stop flag in the RC")
-    executor.write_text(text.replace("Volatile.Read(ref quitting)", "quitting"), encoding="utf-8", newline="\n")
+    executor.write_text(_plain_stop_flag_reads(executor.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
     for clock_name in ("ROS2TimeSource.cs", "ROS2ScalableTimeSource.cs"):
         _preserve_clock_lifetime(scripts / "Time" / clock_name)
     _preserve_clock_source_ownership(scripts / "Time" / "ROS2Clock.cs")

@@ -54,6 +54,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - The ROS 2 For Unity adapter now disposes each ROS 2 message after publishing
   point clouds, camera images, `CameraInfo`, camera TF anchors, and IMU frames,
   fixing a native memory leak during sustained publishing.
+- The Humble, Jazzy, and Lyrical runtime packages no longer stall every frame while a
+  ROS 2 callback blocks the executor and a node or `/clock` publisher is removed. The
+  removal is retried every frame, and each retry waited up to 250 ms. All retries during
+  one blocked executor spin now share that wait.
 - The ROS 2 For Unity `/clock` publisher now retries with bounded suffixed node
   names when re-enabled while the previous node is still waiting on a busy
   ROS 2 executor, preventing `already exists` node creation failures.
