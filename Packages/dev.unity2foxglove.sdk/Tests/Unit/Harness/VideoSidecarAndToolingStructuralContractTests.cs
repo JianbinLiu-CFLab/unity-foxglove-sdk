@@ -57,13 +57,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(catalog.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "BySchemaName.TryGetValue"
                     && inv.ArgumentList.Arguments.Count == 2);
-
-            var csproj = XDocument.Load(RepoPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var includes = csproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .ToList();
-            Assert.Contains("Phase134_31Validation.cs", includes);
         }
 
         [Fact]

@@ -282,9 +282,10 @@ public sealed class Phase130Rviz2MarkerArraySmoke : MonoBehaviour
 
         try
         {
-            _tfPublisher.Publish(CreateTfMessage(sec, nanosec));
-            var markerArray = CreateMarkerArray(sec, nanosec);
-            _markerPublisher.Publish(markerArray);
+            using (var tfMessage = CreateTfMessage(sec, nanosec))
+                _tfPublisher.Publish(tfMessage);
+            using (var markerArray = CreateMarkerArray(sec, nanosec))
+                _markerPublisher.Publish(markerArray);
         }
         catch (Exception ex)
         {

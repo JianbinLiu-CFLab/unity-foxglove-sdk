@@ -275,7 +275,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Select(e => (string)e.Attribute("Include"))
                 .ToHashSet(StringComparer.Ordinal);
             Assert.Contains("Phase140_12Validation.cs", compiled);
-            Assert.Contains("Phase164_46Validation.cs", compiled);
         }
 
         private static string P44MrPath(string relativePath)

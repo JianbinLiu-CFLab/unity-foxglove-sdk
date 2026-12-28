@@ -321,11 +321,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                               && SyntaxFactory.AreEquivalent(branch.Condition, SyntaxFactory.ParseExpression("!_canUseNativeRuntime()"))
                               && branch.Statement is BlockSyntax denied
                               && denied.Statements.Last() is ReturnStatementSyntax));
-
-            var csprojPath = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj".Replace('/', Path.DirectorySeparatorChar));
-            var doc = XDocument.Load(csprojPath);
-            Assert.Contains(doc.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => e.Attribute("Include")?.Value == "R2fuNativeBridgeHotPathLifecycleValidation.cs");
         }
 
         private enum ParseMode

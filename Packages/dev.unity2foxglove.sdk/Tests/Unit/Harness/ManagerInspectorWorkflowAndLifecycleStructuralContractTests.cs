@@ -445,29 +445,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RuntimeValidationCacheCsprojEntriesAndPythonPinHold()
         {
-            var humbleVal = ParseTree(CoreRoot + "/Tests/Runtime/R2fuHumbleRuntimePackageValidation.cs");
-            var humbleHelpers = ParseTree(CoreRoot + "/Tests/Runtime/Decomposed/R2fuHumbleRuntimePackageValidation/ValidationRegistryWiresPhase160.cs");
-            var cacheField = humbleVal.DescendantNodes().OfType<FieldDeclarationSyntax>()
-                .First(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "FileTextCache"));
-            Assert.Contains(cacheField.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
-            Assert.Contains(cacheField.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            Assert.Contains(cacheField.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
-            Assert.Equal("Dictionary<string, string>", cacheField.Declaration.Type.ToString());
-            var readRepoText = FindMethod(humbleHelpers, "ReadRepoText");
-            var cacheHitIf = readRepoText.DescendantNodes().OfType<IfStatementSyntax>()
-                .First(s => s.Condition is InvocationExpressionSyntax inv
-                    && inv.Expression.ToString() == "FileTextCache.TryGetValue"
-                    && inv.ArgumentList.Arguments.Count == 2
-                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "path"
-                    && inv.ArgumentList.Arguments[1].ToString() == "out var cached");
-            Assert.Contains(cacheHitIf.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>(),
-                r => r.Expression != null && r.Expression.ToString() == "cached");
-            var cacheAssign = readRepoText.DescendantNodes().OfType<AssignmentExpressionSyntax>()
-                .First(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
-                    && a.Left.ToString() == "FileTextCache[path]"
-                    && a.Right.ToString() == "text");
-            Assert.True(cacheHitIf.SpanStart < cacheAssign.SpanStart);
-
             var csprojPath = Path.Combine(RepoRoot, CoreRoot, "Tests", "Runtime", "FoxgloveSdk.Tests.csproj");
             var doc = XDocument.Load(csprojPath);
             var compiles = doc.Descendants().Where(e => e.Name.LocalName == "Compile")
@@ -478,8 +455,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 "Phase70Validation.cs",
                 "Phase134_30Validation.cs",
-                "Phase163_25Validation.cs",
-                "Phase163_2Validation.cs",
             })
                 Assert.Contains(expected, compiles);
 

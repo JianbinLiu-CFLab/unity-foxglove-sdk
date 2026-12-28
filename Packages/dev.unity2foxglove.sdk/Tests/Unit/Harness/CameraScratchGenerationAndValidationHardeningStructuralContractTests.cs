@@ -191,15 +191,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var buildRoot = ParseTree(CoreRoot + "/Editor/Terun/TerunBuildPreprocess.cs");
             var onPreprocess = FindMethod(buildRoot, "OnPreprocessBuild");
-            var genAssign = onPreprocess.DescendantNodes().OfType<AssignmentExpressionSyntax>()
-                .First(a => a.Left.ToString() == "files"
-                    && a.Right.ToString() == "TerunCodeGenerator.GenerateSourceFiles(out manifest, out terunTypes)");
+            var genCall = onPreprocess.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .First(i => i.ToString() == "TerunCodeGenerator.GenerateSourceFiles(out manifest, out terunTypes)");
             var ensureLinkCall = onPreprocess.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .First(i => i.Expression.ToString() == "EnsureTerunLinkXml"
                     && i.ArgumentList.Arguments.Count == 2
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "linkPath"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "terunTypes");
-            Assert.True(genAssign.SpanStart < ensureLinkCall.SpanStart);
+            Assert.True(genCall.SpanStart < ensureLinkCall.SpanStart);
 
             var ensureLink = FindMethod(buildRoot, "EnsureTerunLinkXml");
             Assert.Contains(ensureLink.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
@@ -591,7 +590,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Phase163_35Validation.cs",
                 "Phase164_15Validation.cs",
                 "Phase164_24Validation.cs",
-                "Phase164_34Validation.cs",
             })
                 Assert.Contains(expected, compiles);
         }

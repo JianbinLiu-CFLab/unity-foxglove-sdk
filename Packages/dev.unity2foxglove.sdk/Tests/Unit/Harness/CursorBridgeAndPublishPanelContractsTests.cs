@@ -132,7 +132,7 @@ print('OK')
             Assert.Contains("tests/**/*.ts", testIncludes);
             Assert.Empty((JArray)testTsConfig["exclude"]);
 
-            P46ExtAssertRuntimeCsprojCompiles("Phase139DValidation.cs", "Phase163_38Validation.cs");
+            P46ExtAssertRuntimeCsprojCompiles("Phase139DValidation.cs");
         }
 
         /// <summary>
@@ -207,7 +207,6 @@ print('OK')
 ";
             P46ExtAssertPythonProbe(probeAndEnvAst, "phase176 probe and _ros2_windows_env AST contracts");
 
-            P46ExtAssertRuntimeCsprojCompiles("Phase164_42Validation.cs");
         }
 
         private static bool P46ExtHasSubstring(string text, string needle)

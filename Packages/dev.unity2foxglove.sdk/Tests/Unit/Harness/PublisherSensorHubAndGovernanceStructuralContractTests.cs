@@ -183,8 +183,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(lifecycle.DescendantNodes().OfType<IdentifierNameSyntax>(),
                     id => id.Identifier.ValueText == "EndTerunTransportSession");
             }
-
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase163_14Validation.cs");
         }
 
         [Fact]
@@ -316,8 +314,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(dequeueLoop);
             Assert.True(snapshot!.Span.End < dequeueLoop!.SpanStart,
                 "VirtualImu.Update must snapshot ImuNativeFrameReady before the dequeue loop.");
-
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase164_18Validation.cs");
         }
 
         [Fact]

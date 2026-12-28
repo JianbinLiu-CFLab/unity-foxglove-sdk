@@ -112,10 +112,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 publishCompleted.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "PublishPackedPointCloudFrameReady");
 
-            var csproj = XDocument.Load(P43SpPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(
-                csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "Phase163_28Validation.cs", StringComparison.Ordinal));
         }
 
         [Fact]

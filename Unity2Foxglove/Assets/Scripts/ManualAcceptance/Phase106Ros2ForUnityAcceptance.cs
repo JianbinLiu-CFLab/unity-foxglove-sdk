@@ -156,7 +156,7 @@ public sealed class Phase106Ros2ForUnityAcceptance : MonoBehaviour
         _nextPublishTime = now + _publishIntervalSeconds;
         _publishCount++;
 
-        var message = new std_msgs.msg.String
+        using var message = new std_msgs.msg.String
         {
             Data = "phase106 unity publish count=" + _publishCount
         };

@@ -187,7 +187,7 @@ class RegressionInventoryTests(unittest.TestCase):
             "Scripts.package.regression_checks.test_validate_phase186_package_matrix": 14,
             "Scripts.remotegateway.regression_checks.test_remote_gateway_tooling": 26,
             "Scripts.ros2forunity.windows.humble.regression_checks.test_build_r2fu_runtime_package": 23,
-            "Scripts.samples.regression_checks.test_sample_sync_tooling": 25,
+            "Scripts.samples.regression_checks.test_sample_sync_tooling": 26,
         }
         loader = unittest.TestLoader()
         observed = {

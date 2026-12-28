@@ -3,6 +3,7 @@
   "rootNamespace": "Unity2Foxglove.Tests.PlayMode",
   "references": [
     "Unity.FoxgloveSDK",
+    "Unity.FoxgloveSDK.Proto.Generated",
     "Unity2Foxglove.Ros2Bridge",
     "Unity2Foxglove.Ros2Bridge.Generated",
     "UnityEngine.TestRunner"
@@ -13,7 +14,8 @@
   "overrideReferences": true,
   "precompiledReferences": [
     "nunit.framework.dll",
-    "Newtonsoft.Json.dll"
+    "Newtonsoft.Json.dll",
+    "Google.Protobuf.dll"
   ],
   "autoReferenced": false,
   "defineConstraints": [

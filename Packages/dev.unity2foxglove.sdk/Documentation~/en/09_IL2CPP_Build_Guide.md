@@ -46,8 +46,7 @@ Important log lines:
 
 ```text
 [FoxgloveBuild] Starting Windows IL2CPP Player build...
-[TerunBuildPreprocess] Generating Terun source files...
-[TerunCodeGenerator] Generated TestLog_Terun.g.cs
+[TerunBuildPreprocess] Generating Terun build artifacts...
 Build succeeded
 ```
 
@@ -85,7 +84,7 @@ Typical build log:
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Unity exits with code `1` | Build failed. | Open the log path printed by the script. |
-| No `/debug/...` topics in Player | Terun fallback did not generate. | Look for `[TerunBuildPreprocess]` and generated `.g.cs` logs. |
+| No `/debug/...` topics in Player | The class is not `partial`, or its asmdef does not reference `Unity.FoxgloveSDK`. | Fix the declaration and look for generator diagnostics in the build log. |
 | Foxglove connects but topics are empty | Player is not running or server did not start. | Check Player log and port `8765`. |
 | JSON messages become `{}` in Player | Linker preservation problem. | Verify the build log contains `[TerunBuildPreprocess] Wrote Terun_link.xml`; the SDK generates the effective linker input before every Player build. |
 | Compression-related build error | Compression DLLs are missing or excluded. | Verify package plugin DLLs and asmdef references. |

@@ -11,7 +11,6 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
-using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -34,7 +33,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void TerunMessagePackArtifactsAndCustomInterfaceContractsHold()
         {
-            var generatedRoot = P47FxParseSingle("Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs");
+            var generatedRoot = P47FxParseSingle("Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
             Assert.Contains(generatedRoot.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "/phase185/messagepack/full-duplex");
             Assert.Contains(generatedRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
@@ -123,8 +122,7 @@ print('OK')
         }
 
         /// <summary>
-        /// Verifies Unity project settings, URP pipeline asset, and Phase138 smoke scene YAML documents
-        /// plus runtime test project wiring for Phase164_36Validation.
+        /// Verifies Unity project settings, URP pipeline asset, and smoke scene YAML lighting/asset documents.
         /// </summary>
         [Fact]
         public void UnityProjectSettingsAndSmokeSceneAssetContractsHold()
@@ -148,13 +146,23 @@ print('OK')
                 d.Fields.TryGetValue("m_Name", out var name) && name == "Vehicle"
                 && d.Fields.TryGetValue("m_Layer", out var layer) && layer == "2");
 
-            var doc = XDocument.Load(P47FxResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var includes = doc.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))
-                .Where(v => !string.IsNullOrEmpty(v))
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("Phase164_36Validation.cs", includes);
+            foreach (var scenePath in new[]
+            {
+                "Unity2Foxglove/Assets/Scenes/Phase138_Foxglove_MCAP_Smoke.unity",
+                "Unity2Foxglove/Assets/Scenes/Phase110Acceptance.unity",
+                "Unity2Foxglove/Assets/Scenes/RViz2_Smokes.unity",
+            })
+            {
+                var lightingDocs = P47FxParseUnityYamlDocuments(scenePath);
+                Assert.True(lightingDocs.Any(d => d.Fields.TryGetValue("m_AmbientMode", out var v) && v == "3"),
+                    scenePath + " must use color ambient (m_AmbientMode: 3)");
+                Assert.True(lightingDocs.Any(d => d.Fields.TryGetValue("m_EnableBakedLightmaps", out var v) && v == "0"),
+                    scenePath + " must disable baked lightmaps without lighting data");
+                Assert.True(lightingDocs.Any(d =>
+                        d.Fields.TryGetValue("m_LightingDataAsset", out var v)
+                        && v == "{fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}"),
+                    scenePath + " must not reference a baked lighting data asset");
+            }
         }
 
         private sealed class P47FxYamlDoc

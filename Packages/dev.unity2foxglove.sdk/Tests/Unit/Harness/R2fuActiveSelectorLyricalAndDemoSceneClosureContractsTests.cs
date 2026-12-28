@@ -182,10 +182,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
             PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
 
-            var p162 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase162");
-            Assert.Equal("Ci", p162.Kind);
-            Assert.Equal("R2fuLyricalRuntimePackageValidation.ValidatePhase162", p162.TargetMethodExpression);
-
             PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138");
             PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138b");
         }

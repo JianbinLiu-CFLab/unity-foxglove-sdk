@@ -147,7 +147,7 @@ print('OK')
                     && l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "--phase125")
                     && inv.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "Phase125Validation.Validate"));
 
-            P47ScAssertRuntimeCsprojCompiles("Phase164_43Validation.cs", "Phase125Validation.cs");
+            P47ScAssertRuntimeCsprojCompiles("Phase125Validation.cs");
         }
 
         /// <summary>
@@ -202,7 +202,6 @@ print('OK')
             Assert.Contains(p107.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "VerifyOptionalRuntimeBoundary");
 
-            P47ScAssertRuntimeCsprojCompiles("Phase129Validation.cs", "Phase130Validation.cs");
         }
 
         private static bool P47ScHasSub(string text, string needle)

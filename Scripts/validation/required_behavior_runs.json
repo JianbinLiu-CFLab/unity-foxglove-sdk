@@ -744,7 +744,7 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.TerunGenerationModelAndReconcilerContractsTests.TerunTypeIdentityProjectAndFixtureContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.TerunGenerationModelAndReconcilerContractsTests.TerunValidatorWriterAndDocCommentContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.TerunGenerationModelAndReconcilerContractsTests.TerunReconcilerSchemaInfoAndBuildPreprocessContractsHold",
-    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunDeclarationModelTests.ControlledTestLogPhysicalFallbackMatchesRoslynEmitter",
+    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunDeclarationModelTests.TestLogFixtureMatchesRoslynEmitter",
     "Unity.FoxgloveSDK.UnitTests.Harness.CameraVideoAndPointCloudContractsTests.MediaFoundationAndH265CameraVideoContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.CameraVideoAndPointCloudContractsTests.CompressedVideoAndPointCloudPublisherContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.ManagerReplayAndTransportSecurityContractsTests.RecordingReplaySchemaAndManagerStartupContractsHold",
@@ -917,7 +917,10 @@
     "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.QueueAndConfigureWaitForQueueGateRelease",
     "Unity.FoxgloveSDK.UnitTests.Harness.WebSocketProtocolBehaviorTests.BroadcastTextDeliversMessageToMultipleClients",
     "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.SourceHelpersAnchorDeclarationsAndFailClosedOnUnbalancedBodies",
-    "Unity.FoxgloveSDK.UnitTests.ServiceAndCapabilityTests.ProtocolDtoTypesRemainAvailable"
+    "Unity.FoxgloveSDK.UnitTests.ServiceAndCapabilityTests.ProtocolDtoTypesRemainAvailable",
+    "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.AcceptanceAndDemoRvizConfigsEnforceFrameRatesQueuesAndTfQos",
+    "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.RvizParserRejectsWrongNestingAndDuplicateKeys",
+    "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.NativePluginMetaCheckRejectsInvalidWin64Metadata"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
@@ -958,6 +961,11 @@
   ],
   "unity-playmode": [
     "Unity2Foxglove.Tests.PlayMode.ManagerOrdinaryBridgePublishTests.ManagerSendsNeutralCameraFrameToTheSelectedBridge",
+    "Unity2Foxglove.Tests.PlayMode.ManagerPublishCadenceTests.FixedAndRenderSchedulersTrackIndependentStateAndResetOnEnable",
+    "Unity2Foxglove.Tests.PlayMode.ManagerPublishCadenceTests.JsonAndProtobufRecordCadenceWhileOrdinaryProviderAndCoreApiStayIsolated",
+    "Unity2Foxglove.Tests.PlayMode.ManagerStatusFacadeTests.RemoveStatusWarnsOnceWhenServerIsNotRunning",
+    "Unity2Foxglove.Tests.PlayMode.ManagerStatusFacadeTests.StatusHelpersDelegateToRuntimeAndUnityLoggerDoesNotEmitStatus",
+    "Unity2Foxglove.Tests.PlayMode.ManagerStatusFacadeTests.StatusHelpersWarnOnceWhenServerIsNotRunning",
     "Unity2Foxglove.Tests.PlayMode.ReplayPublisherRecoveryTests.ReplayExitInsideUpdateReleasesPublisherSuppression",
     "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitJsonRecoversAfterMalformedMessage",
     "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ExplicitProtobufFrameTransformsWithJsonLikePrefixSetLocalPose",
@@ -1000,6 +1008,8 @@
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.TerunRos2NativeSubscriptionAdapterTests.TwoMainThreadAppliesFailTheSingleApplyAttemptGate",
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.ExplicitCommunicationModesTakePrecedenceAndKeepManifestLabels",
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.LegacySingleRmwManifestProducesOneDeterministicDefaultMode",
-    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent"
+    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent",
+    "FoxgloveSdk.UnitTests.Ros2ForUnity.Ros2ForUnityScanIntervalGateTests.NativeBridgeUpdatePrewarmsRos2OnlyFromGuardedPlayMode",
+    "FoxgloveSdk.UnitTests.Ros2ForUnity.Ros2ForUnityScanIntervalGateTests.NativeBridgeCallbackGetterUsesReadyRuntimeOnly"
   ]
 }

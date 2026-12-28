@@ -47,6 +47,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
+- The ROS 2 For Unity samples now dispose each ROS 2 message after publishing
+  (including the Virtual LiDAR `PointCloud2`, RViz2 `PointCloud2`, `MarkerArray`,
+  `LaserScan`, `TFMessage`, standard messages, and string smoke samples), fixing
+  native memory leaks in the sample scenes.
+- The ROS 2 For Unity adapter now disposes each ROS 2 message after publishing
+  point clouds, camera images, `CameraInfo`, camera TF anchors, and IMU frames,
+  fixing a native memory leak during sustained publishing.
+- `[Terun]` and `[TerunService]` now work in your own asmdefs, in the Editor and in
+  Player builds. The asmdef only needs a reference to `Unity.FoxgloveSDK`, and to
+  `Unity2Foxglove.Ros2Bridge` or `Unity2Foxglove.Ros2ForUnity` if you use them.
+  Before, such classes got no generated code and no error. Classes that were ignored
+  because of a mistake, for example a missing `partial`, now cause a compile error.
+- Player builds no longer write `*_Terun.g.cs` and `*_TerunService.g.cs` files to
+  `Assets/Scripts/Generated/`. The next Player build removes the old ones.
+- The MessagePack codecs that the SDK generates for its own message types are now
+  registered, and several nested message types in one assembly compile.
+- The ROS 2 For Unity `/clock` publisher now retries with bounded suffixed node
+  names when re-enabled while the previous node is still waiting on a busy
+  ROS 2 executor, preventing `already exists` node creation failures.
 - The ROS2 Bridge no longer reports a lost connection as connected while it
   connects again.
 - The generated ROS 2 interface package now declares its build type. Without it,

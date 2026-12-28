@@ -354,14 +354,19 @@ discovery. Previously generated input routes can still receive messages.
 ## 13. Generated Evidence and Player Builds
 
 The Roslyn generator is the authoring authority. Editor Play Mode refreshes the
-canonical descriptor, manifest, hashes, and runtime schema info. Player builds
-also generate physical fallback `.g.cs` files before compilation. These
+canonical descriptor, manifest, hashes, and runtime schema info, and so does the
+step before a Player build. The generated partial classes exist only in memory:
+Unity runs the generator for the Editor and for the Player, in every assembly that
+references `Unity.FoxgloveSDK`, including your own asmdefs. No reference to an
+Editor assembly is needed. If the asmdef uses **Override References**, also add
+`Newtonsoft.Json.dll` for `[TerunService]` and `Google.Protobuf.dll` for Protobuf
+types. These
 artifacts describe the resolved contract and support replay governance; they do
 not create a second runtime declaration model.
 
 The canonical manifest is deterministic governance evidence. Report-only
 timestamps and warnings are excluded from its contract fingerprints, while the
-generated manifest, descriptor, hashes, and fallback sources remain ignored
+generated manifest, descriptor, and hashes remain ignored
 machine-local build state rather than versioned authoring input.
 
 Editor Play Mode registers runtime schema info carrying the manifest hash used
@@ -382,8 +387,7 @@ hashes and is not a replay guard key.
 During IL2CPP preprocessing, expect logs such as:
 
 ```text
-[TerunBuildPreprocess] Generating Terun source files...
-[TerunCodeGenerator] Generated RobotTelemetry_Terun.g.cs
+[TerunBuildPreprocess] Generating Terun build artifacts...
 ```
 
 MCAP records the external boundary representation. Replay compares the
@@ -401,7 +405,7 @@ suppresses live Provider fanout while replay is authoritative.
 | Stream drops or retains fewer samples than offered | Check its finite `MaxInputHz`, capacity, overflow policy, `MaxBatch`, and `Stats`; every stream is intentionally bounded. |
 | Trigger value does not move | Call the correct generated publish or apply trigger from the Unity main thread. |
 | Full-duplex value does not echo immediately | One-shot suppression of the just-applied inbound version is intentional. |
-| Editor works but Player does not | Inspect the build-preprocess logs and generated fallback source. |
+| Editor works but Player does not | Inspect the build-preprocess logs and the compiler messages of the Player build. |
 
 See [09_IL2CPP_Build_Guide](09_IL2CPP_Build_Guide.md) for Player verification
 and [10_Architecture](10_Architecture.md) for generator and runtime ownership.

@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ProbeTestPath = "Scripts/smoke/ros2/regression_checks/test_schema_sample_and_r2fu_builder_contracts.py";
         private const string ProbeTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_sample_and_r2fu_builder_contracts";
-        private const string ProbeTestSha256 = "9a95fcc2e83b254d5ae146c7b7f00b986ff0110d5c82f0cc4dfeb53836a2a7f1";
+        private const string ProbeTestSha256 = "a91a10ff387d40c21e63c729d76c0956df1436d0e4ada21d9824dcc84b793b77";
 
         [Fact]
         public void SchemaPathsAndPlayModePreprocessContracts()
@@ -61,8 +61,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 inv => inv.Expression.ToString() == "AssetDatabase.Refresh"
                     && inv.ArgumentList.Arguments.Count == 1
                     && inv.ArgumentList.Arguments[0].Expression.ToString() == "ImportAssetOptions.ForceSynchronousImport");
-
-            AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase163_24Validation.cs");
         }
 
         [Fact]

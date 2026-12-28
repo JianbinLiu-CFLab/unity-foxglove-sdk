@@ -372,39 +372,45 @@ public sealed class Phase132StandardMessagesSmoke : MonoBehaviour
         {
             if (_publishCamera && _cameraSource != null && _cameraInfoPublisher != null && _imagePublisher != null)
             {
-                _cameraInfoPublisher.Publish(_cameraSource.CreateCameraInfo(sec, nanosec));
+                using (var cameraInfo = _cameraSource.CreateCameraInfo(sec, nanosec))
+                    _cameraInfoPublisher.Publish(cameraInfo);
                 _cameraSource.RecordCameraInfoPublished();
                 _publishedCameraInfoCount++;
 
-                _imagePublisher.Publish(_cameraSource.CreateImage(sec, nanosec, _frameIndex));
+                using (var image = _cameraSource.CreateImage(sec, nanosec, _frameIndex))
+                    _imagePublisher.Publish(image);
                 _cameraSource.RecordImagePublished();
                 _publishedImageCount++;
             }
 
             if (_publishImu && _imuSource != null && _imuPublisher != null)
             {
-                _imuPublisher.Publish(_imuSource.CreateImu(sec, nanosec));
+                using (var imu = _imuSource.CreateImu(sec, nanosec))
+                    _imuPublisher.Publish(imu);
                 _imuSource.RecordPublished();
                 _publishedImuCount++;
             }
 
             if (_publishOdometry && _odometrySource != null && _odometryPublisher != null)
             {
-                _odometryPublisher.Publish(_odometrySource.CreateOdometry(sec, nanosec));
+                using (var odometry = _odometrySource.CreateOdometry(sec, nanosec))
+                    _odometryPublisher.Publish(odometry);
                 _odometrySource.RecordPublished();
                 _publishedOdometryCount++;
             }
 
             if (_publishPose && _poseSource != null && _posePublisher != null)
             {
-                _posePublisher.Publish(_poseSource.CreatePoseStamped(sec, nanosec));
+                using (var pose = _poseSource.CreatePoseStamped(sec, nanosec))
+                    _posePublisher.Publish(pose);
                 _poseSource.RecordPublished();
                 _publishedPoseCount++;
             }
 
             if (_publishNavSatFix && _navSatFixSource != null && _navSatFixPublisher != null)
             {
-                _navSatFixPublisher.Publish(_navSatFixSource.CreateNavSatFix(sec, nanosec));
+                using (var navSatFix = _navSatFixSource.CreateNavSatFix(sec, nanosec))
+                    _navSatFixPublisher.Publish(navSatFix);
                 _navSatFixSource.RecordPublished();
                 _publishedNavSatFixCount++;
             }

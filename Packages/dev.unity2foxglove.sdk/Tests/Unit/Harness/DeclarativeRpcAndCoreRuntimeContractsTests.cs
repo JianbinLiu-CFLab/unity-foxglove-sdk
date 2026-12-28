@@ -74,19 +74,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 codeGenerator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "TerunServiceSourceEmitter.GeneratedSourceName");
-            var emitService = P41RpcSingleMethod(codeGenerator, "EmitServiceSourceFile");
-            Assert.True(P41RpcHasExactMods(emitService, SyntaxKind.PublicKeyword, SyntaxKind.StaticKeyword));
-            Assert.Equal("string", emitService.ReturnType.ToString());
-            var sentinelAppend = emitService.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Single(inv => inv.Expression.ToString() == "sb.AppendLine"
-                    && inv.ArgumentList.Arguments.Any(a => a.ToString().Contains("TerunGeneratedSourceReconciler.GeneratedSourceSentinel", StringComparison.Ordinal)));
-            var playerGuardAppend = emitService.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Single(inv => inv.Expression.ToString() == "sb.AppendLine"
-                    && inv.ArgumentList.Arguments.Count == 1
-                    && inv.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
-                    && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                    && lit.Token.ValueText == "#if !UNITY_EDITOR");
-            Assert.True(sentinelAppend.SpanStart < playerGuardAppend.SpanStart);
 
             var reconciler = P41RpcParse(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunDescriptor/TerunGeneratedSourceReconciler.cs");
@@ -183,7 +170,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Unity2Foxglove/Assets/Scripts/FullDemoVisualization/TestLog.MessagePack.cs");
             Assert.NotEmpty(declaredTopics);
             var generatedRoot = P41RpcParse(
-                "Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs");
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
             var generatedClass = generatedRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "TestLog");
             Assert.Contains(

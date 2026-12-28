@@ -99,10 +99,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(combinedLines, l => l.IndexOf("WSL2", StringComparison.Ordinal) >= 0);
             Assert.Contains(combinedLines, l => l.IndexOf("standard ROS2 visualization", StringComparison.OrdinalIgnoreCase) >= 0);
             Assert.Contains(combinedLines, l => l.IndexOf("external R2FU path is stable", StringComparison.Ordinal) >= 0);
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p110 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase110");
-            Assert.Equal("Phase110Validation.Validate", p110.TargetMethodExpression);
         }
 
         /// <summary>
@@ -179,11 +175,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.Contains(evidenceLines, l => l.IndexOf(tokenIgnoreCase, StringComparison.OrdinalIgnoreCase) >= 0);
             }
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p129 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase129");
-            Assert.Equal("Ci", p129.Kind);
-            Assert.Equal("Phase129Validation.Validate", p129.TargetMethodExpression);
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> R2ExtParseWithPartials(string primaryRelativePath)

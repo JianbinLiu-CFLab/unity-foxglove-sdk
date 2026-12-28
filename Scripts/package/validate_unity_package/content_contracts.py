@@ -166,11 +166,131 @@ def check_google_protobuf_collision(results: list[CheckResult]) -> None:
 
 
 
+def _read_text_with_bom_detection(path: Path) -> str:
+    """Read text matching C# File.ReadAllText BOM detection for UTF-32, UTF-16, and UTF-8."""
+    raw = path.read_bytes()
+    if raw.startswith((b"\x00\x00\xfe\xff", b"\xff\xfe\x00\x00")):
+        return raw.decode("utf-32")
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16")
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return raw.decode("utf-8-sig")
+    return raw.decode("utf-8")
+
+
+def check_sample_hygiene_and_layout(results: list[CheckResult]) -> None:
+    """Verify sample file layout, forbidden directories, generated files, and absolute-path hygiene."""
+    basic = SAMPLES / "BasicVisualization"
+    full = SAMPLES / "FullDemoVisualization"
+    maze = SAMPLES / "Virtual LiDAR Maze Demo"
+    bridge_sample = ROS2_BRIDGE_PACKAGE / "Samples~" / "Ros2BridgeSample"
+
+    missing_required: list[str] = []
+    for path in (
+        basic / "README.md",
+        basic / "Scenes" / "BasicVisualization.unity",
+        full / "README.md",
+        bridge_sample / "README.md",
+        bridge_sample / "FoxgloveRos2BridgeLayout.json",
+        bridge_sample / "Scripts" / "Ros2BridgeSampleController.cs",
+        bridge_sample / "Scripts" / "Ros2BridgeSampleLaserScan.cs",
+        bridge_sample / "Scripts" / "Ros2BridgeSamplePointCloud.cs",
+        maze / "README.md",
+    ):
+        if not path.is_file():
+            missing_required.append(rel(path))
+    add(
+        results,
+        "samples include required layout and guide files",
+        not missing_required,
+        "; ".join(missing_required) if missing_required else "all sample guides, layouts, and scripts present",
+    )
+
+    legacy_basic_layout = basic / "FoxgloveLayout.json"
+    add(
+        results,
+        "Basic sample omits legacy FoxgloveLayout.json",
+        not legacy_basic_layout.exists(),
+        rel(legacy_basic_layout) if legacy_basic_layout.exists() else "legacy layout absent",
+    )
+
+    full_scene = full / "Scenes" / "FullDemoVisualization.unity"
+    has_trigger = (
+        full_scene.is_file()
+        and "Assembly-CSharp::TerunTriggerTelemetrySmoke" in full_scene.read_text(encoding="utf-8", errors="replace")
+    )
+    add(
+        results,
+        "FullDemo scene references TerunTriggerTelemetrySmoke",
+        has_trigger,
+        rel(full_scene) if has_trigger else f"missing TerunTriggerTelemetrySmoke in {rel(full_scene)}",
+    )
+
+    common_forbidden_dirs = ("Generated", "TutorialInfo", "Plugins", "Library", "Logs", "Recordings")
+    editor_free_samples = (basic, full)
+    all_samples = (basic, full, bridge_sample, maze)
+    hygiene_offenders: list[str] = []
+    for sample_dir in all_samples:
+        forbidden_dirs = (*common_forbidden_dirs, "Editor") if sample_dir in editor_free_samples else common_forbidden_dirs
+        for name in forbidden_dirs:
+            candidate = sample_dir / name
+            if candidate.exists():
+                hygiene_offenders.append(rel(candidate))
+        if sample_dir.is_dir():
+            for cs_file in sample_dir.rglob("*.cs"):
+                if "_Terun" in cs_file.name:
+                    hygiene_offenders.append(rel(cs_file))
+    add(
+        results,
+        "samples omit forbidden directories and _Terun scripts",
+        not hygiene_offenders,
+        "; ".join(hygiene_offenders[:MAX_REPORTED_OFFENDERS]) if hygiene_offenders else "no forbidden sample dirs or _Terun scripts",
+    )
+
+    abs_extensions = {
+        ".asmdef", ".asset", ".controller", ".cs", ".inputactions", ".json",
+        ".mat", ".md", ".meta", ".prefab", ".txt", ".unity", ".xml",
+    }
+    windows_root = str(ROOT).replace("/", "\\")
+    unix_root = str(ROOT).replace("\\", "/")
+    demo_root = ROOT / "Unity2Foxglove"
+    scan_targets = (
+        *all_samples,
+        demo_root / "README.md",
+        demo_root / "Assets",
+        demo_root / "Packages",
+        demo_root / "ProjectSettings",
+        demo_root / "Configs",
+        demo_root / "Docs",
+    )
+    abs_offenders: list[str] = []
+    for target in scan_targets:
+        if not target.exists():
+            continue
+        files = (target,) if target.is_file() else (p for p in target.rglob("*") if p.is_file())
+        for path in files:
+            if path.suffix.lower() not in abs_extensions:
+                continue
+            try:
+                text = _read_text_with_bom_detection(path)
+            except (OSError, UnicodeDecodeError):
+                continue
+            if windows_root in text or unix_root in text:
+                abs_offenders.append(rel(path))
+    add(
+        results,
+        "samples and demo project omit repo-root absolute paths",
+        not abs_offenders,
+        "; ".join(abs_offenders[:MAX_REPORTED_OFFENDERS]) if abs_offenders else "no repo-root absolute paths found",
+    )
+
+
 __all__ = [
     'check_forbidden_public_content',
     'check_forbidden_sample_artifacts',
     'check_google_protobuf_collision',
     'check_manual_phase_service_guards',
     'check_package_build_artifacts',
+    'check_sample_hygiene_and_layout',
     'check_validation_naming',
 ]

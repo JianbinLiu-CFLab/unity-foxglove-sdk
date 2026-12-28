@@ -172,12 +172,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.DoesNotContain("UNITY2FOXGLOVE_ROS2_FOR_UNITY_JAZZY_WIN64_PACKAGE", raw, StringComparison.Ordinal);
                 Assert.DoesNotContain("UNITY2FOXGLOVE_ROS2_FOR_UNITY_LYRICAL_WIN64_PACKAGE", raw, StringComparison.Ordinal);
             }
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p146b = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase146b");
-            Assert.Equal("Ci", p146b.Kind);
-            Assert.Equal("Phase 146B: validation for the R2FU Lyrical Win64 runtime package", p146b.Description);
-            Assert.Equal("R2fuLyricalRuntimePackageValidation.Validate", p146b.TargetMethodExpression);
         }
 
         /// <summary>

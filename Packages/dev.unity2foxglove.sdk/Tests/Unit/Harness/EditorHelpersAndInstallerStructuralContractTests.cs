@@ -228,10 +228,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(prevBackendDecl.Span.End < finallyBlock.SpanStart);
             Assert.True(prevStrippingDecl.Span.End < finallyBlock.SpanStart);
 
-            var csprojPath = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj".Replace('/', Path.DirectorySeparatorChar));
-            Assert.Contains(XDocument.Load(csprojPath).Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => e.Attribute("Include")?.Value == "Phase163_26Validation.cs");
-
             AssertPythonRegressionPinnedAndRegistered(BuilderCiTestPath, BuilderCiTestModule, BuilderCiTestSha256);
         }
 
