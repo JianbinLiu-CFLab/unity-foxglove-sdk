@@ -118,7 +118,6 @@ _WORKFLOW_RUNNER_MODULES: dict[str, tuple[str, ...]] = {
         "Scripts.release.regression_checks.test_release_tooling",
         "Scripts.samples.regression_checks.test_sample_sync_tooling",
         "Scripts.remotegateway.regression_checks.test_remote_gateway_tooling",
-        "Scripts.validation.regression_checks.test_ci_safe_baseline",
         "Scripts.validation.regression_checks.test_plan_audit_lib",
         "Scripts.validation.regression_checks.test_lifecycle_ownership",
         "Scripts.validation.regression_checks.test_lifecycle_owner_renames",
