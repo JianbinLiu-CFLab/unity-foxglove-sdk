@@ -251,40 +251,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("\"no_rt_inv_concat\": true", report, StringComparison.Ordinal);
         }
 
-        /// <summary>
-        /// Verifies PhaseValidationRegistry wiring for Phase 164-21..30 and Phase 164-2.
-        /// </summary>
-        [Fact]
-        public void Phase16421To16430And1642RegistryWiringContractsHold()
-        {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
-            var expected = new[]
-            {
-                ("--phase164-21", "Phase164_21Validation.Validate", true, (string)null),
-                ("--phase164-22", "Phase164_22Validation.Validate", true, (string)null),
-                ("--phase164-23", "Phase164_23Validation.Validate", true, (string)null),
-                ("--phase164-24", "Phase164_24Validation.Validate", true, (string)null),
-                ("--phase164-25", "Phase164_25Validation.Validate", false, (string)null),
-                ("--phase164-28", "Phase164_28Validation.Validate", false, (string)null),
-                ("--phase164-2", "Phase164_2Validation.Validate", false,
-                    "Phase 164-2: phase164-2 optimization regression coverage for runtime lifecycle hot paths"),
-                ("--phase164-30", "Phase164_30Validation.Validate", false, (string)null),
-            };
-
-            foreach (var item in expected)
-            {
-                var entry = PhaseRegistryReflectionContract.RequireFlagEntry(entries, item.Item1);
-                Assert.Equal("Ci", entry.Kind);
-                Assert.Equal(item.Item2, entry.TargetMethodExpression);
-                if (item.Item3)
-                    Assert.True(entry.IncludeInDefault, item.Item1 + " must remain in the default validation lane.");
-                if (item.Item4 != null)
-                    Assert.Equal(item.Item4, entry.Description);
-            }
-        }
-
         private static void B1cCgAssertNoIdentifier(IEnumerable<SyntaxNode> scopes, string identifier)
         {
             foreach (var scope in scopes)

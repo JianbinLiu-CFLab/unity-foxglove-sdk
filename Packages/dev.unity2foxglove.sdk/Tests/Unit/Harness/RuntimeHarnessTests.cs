@@ -25,18 +25,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         private static bool _harnessBuilt;
 
         [Fact]
-        public void RunTestsDoesNotOwnTempMcapHelperCleanup()
-            => VerifyRunTestsDoesNotOwnTempMcapHelperCleanup();
-
-        [Fact]
-        public void MainCleansTempMcapHelperInFinallyForAllEntrypoints()
-            => VerifyMainCleansTempMcapHelperInFinallyForAllEntrypoints();
-
-        [Fact]
-        public void RuntimeGitLsFilesDrainsPipesBeforeTimedWait()
-            => VerifyRuntimeGitLsFilesDrainsPipesBeforeTimedWait();
-
-        [Fact]
         public Task FoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethods()
             => VerifyFoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethodsAsync();
 

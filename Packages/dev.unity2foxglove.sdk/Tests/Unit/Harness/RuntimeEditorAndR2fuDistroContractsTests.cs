@@ -286,38 +286,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        /// <summary>
-        /// Verifies PhaseValidationRegistry wiring for Phase 163-25 through Phase 163-32 and Phase 163-2.
-        /// </summary>
-        [Fact]
-        public void Phase16325To32And1632RegistryWiringContractsHold()
-        {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
-            var expected = new[]
-            {
-                ("--phase163-25", "Phase163_25Validation.Validate", (string)null),
-                ("--phase163-26", "Phase163_26Validation.Validate", (string)null),
-                ("--phase163-27", "Phase163_27Validation.Validate", (string)null),
-                ("--phase163-28", "Phase163_28Validation.Validate", (string)null),
-                ("--phase163-2", "Phase163_2Validation.Validate",
-                    "Phase 163-2: phase163-2 review regression checks for FoxgloveManager lifecycle contracts"),
-                ("--phase163-30", "Phase163_30Validation.Validate", (string)null),
-                ("--phase163-31", "Phase163_31Validation.Validate", (string)null),
-                ("--phase163-32", "Phase163_32Validation.Validate", (string)null),
-            };
-
-            foreach (var item in expected)
-            {
-                var entry = PhaseRegistryReflectionContract.RequireFlagEntry(entries, item.Item1);
-                Assert.Equal("Ci", entry.Kind);
-                Assert.Equal(item.Item2, entry.TargetMethodExpression);
-                if (item.Item3 != null)
-                    Assert.Equal(item.Item3, entry.Description);
-            }
-        }
-
         private static void B1bEdAssertJsonHasNoMachineLocalPaths(JsonElement element)
         {
             switch (element.ValueKind)

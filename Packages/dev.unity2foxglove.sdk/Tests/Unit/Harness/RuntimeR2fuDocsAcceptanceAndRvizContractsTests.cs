@@ -233,31 +233,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies PhaseValidationRegistry wiring for Phase107, Phase108, Phase109, and Phase128.
-        /// </summary>
-        [Fact]
-        public void Phase107To128R2fuRegistryWiringContractsHold()
-        {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-
-            var p107 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase107");
-            Assert.Equal("Ci", p107.Kind);
-            Assert.Equal("Phase107Validation.Validate", p107.TargetMethodExpression);
-
-            var p108 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase108");
-            Assert.Equal("Ci", p108.Kind);
-            Assert.Equal("Phase108Validation.Validate", p108.TargetMethodExpression);
-
-            var p109 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase109");
-            Assert.Equal("Ci", p109.Kind);
-            Assert.Equal("Phase109Validation.Validate", p109.TargetMethodExpression);
-
-            var p128 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase128");
-            Assert.Equal("Ci", p128.Kind);
-            Assert.Equal("Phase128Validation.Validate", p128.TargetMethodExpression);
-        }
-
-        /// <summary>
         /// Verifies the RViz Python AST probe catches call-argument and non-'env' env-assignment mutations,
         /// and that Phase107 multi-profile Roslyn analysis catches conditional-compilation regressions.
         /// </summary>

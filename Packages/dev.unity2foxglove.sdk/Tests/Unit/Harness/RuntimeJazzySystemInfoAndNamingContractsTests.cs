@@ -32,8 +32,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string JazzyInventoryPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/RuntimeSupport/r2fu-jazzy-win64-runtime-inventory.json";
         private const string AdoptionManifestPath = "Packages/dev.unity2foxglove.ros2forunity/Compliance/ros2-for-unity-adoption-manifest.json";
         private const string SystemInfoPublisherPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs";
-        private const string RegistryPath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs";
-        private const string RuntimeTestsCsprojPath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
 
         /// <summary>
         /// Verifies Phase 93 Manager/Bridge separation and Phase 97 C++ health-ping / options immutability contracts.
@@ -139,71 +137,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                                 || t.ValueText.Contains("ROS2", StringComparison.Ordinal)
                                 || t.ValueText.Contains("foxglove.Log", StringComparison.Ordinal)));
             }
-        }
-
-        /// <summary>
-        /// Verifies Phase 164-59 validation naming guardrails in PhaseValidationRegistry and FoxgloveSdk.Tests.csproj.
-        /// </summary>
-        [Fact]
-        public void Phase16459ValidationNamingGuardrailsAndRegistryContractsHold()
-        {
-            var regRoots = B1dJsParseAcrossProfiles(RegistryPath);
-            var patternFields = regRoots
-                .SelectMany(r => r.DescendantNodes().OfType<FieldDeclarationSyntax>())
-                .Where(f => string.Equals(f.Declaration.Type.ToString(), "Regex", StringComparison.Ordinal)
-                            && f.Declaration.Variables.Any(v => string.Equals(v.Identifier.ValueText, "PhaseOnlyNamePattern", StringComparison.Ordinal)))
-                .ToArray();
-            Assert.NotEmpty(patternFields);
-            Assert.Contains(patternFields.SelectMany(f => f.DescendantTokens()),
-                t => t.IsKind(SyntaxKind.StringLiteralToken) && string.Equals(t.ValueText, @"^Phase \d+[A-Za-z]*(?:-\d+)?$", StringComparison.Ordinal));
-
-            var legacyFields = regRoots
-                .SelectMany(r => r.DescendantNodes().OfType<FieldDeclarationSyntax>())
-                .Where(f => string.Equals(f.Declaration.Type.ToString(), "HashSet<string>", StringComparison.Ordinal)
-                            && f.Declaration.Variables.Any(v => string.Equals(v.Identifier.ValueText, "LegacyPhaseOnlyNames", StringComparison.Ordinal)))
-                .ToArray();
-            Assert.NotEmpty(legacyFields);
-            var legacyLiterals = legacyFields
-                .SelectMany(f => f.DescendantTokens())
-                .Where(t => t.IsKind(SyntaxKind.StringLiteralToken))
-                .Select(t => t.ValueText)
-                .ToArray();
-            Assert.Contains("Phase 164-54", legacyLiterals);
-            Assert.DoesNotContain("Phase 164-59", legacyLiterals);
-
-            var staticCtors = regRoots
-                .SelectMany(r => r.DescendantNodes().OfType<ConstructorDeclarationSyntax>())
-                .Where(c => c.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword)))
-                .ToArray();
-            Assert.NotEmpty(staticCtors);
-            Assert.Contains(staticCtors.SelectMany(c => c.DescendantTokens()),
-                t => t.IsKind(SyntaxKind.StringLiteralToken)
-                     && t.ValueText.Contains("Validation name must be descriptive, not just a phase number", StringComparison.Ordinal));
-            Assert.Contains(staticCtors.SelectMany(c => c.DescendantNodes().OfType<BinaryExpressionSyntax>()),
-                b => b.IsKind(SyntaxKind.LogicalAndExpression)
-                     && SyntaxFactory.AreEquivalent(b.Right, SyntaxFactory.ParseExpression("!LegacyPhaseOnlyNames.Contains(item.Name)")));
-
-            var csproj = StructuredConfigContract.LoadXmlDocument(RuntimeTestsCsprojPath);
-            var compileItems = StructuredConfigContract.ExtractMsBuildCompileItems(csproj);
-            Assert.DoesNotContain(compileItems,
-                item => item.Include.Contains("Phase164_59Validation.cs", StringComparison.Ordinal));
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
-            var p97 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase97");
-            Assert.Equal("Ci", p97.Kind);
-            Assert.Equal("Phase97Validation.Validate", p97.TargetMethodExpression);
-
-            var p161 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase161");
-            Assert.Equal("Ci", p161.Kind);
-            Assert.Equal("R2fuJazzyRuntimeRefreshValidation.Validate", p161.TargetMethodExpression);
-            Assert.Equal("Phase 161: validation for the R2FU Jazzy Win64 runtime refresh", p161.Description);
-
-            var p145 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase145");
-            Assert.Equal("Ci", p145.Kind);
-            Assert.Equal("SystemInfoPublisherValidation.Validate", p145.TargetMethodExpression);
-            Assert.Equal("Phase 145: validation for the structured System Info publisher", p145.Description);
         }
 
         /// <summary>

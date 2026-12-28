@@ -45,9 +45,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(noticeMatch.Success);
             Assert.Equal(manifestMatch.Groups[1].Value, noticeMatch.Groups[1].Value);
         }
-
-        [Fact]
-        public void Phase14024MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_24Validation.cs", "--phase140-24", "Phase140_24Validation.Validate");
     }
 }

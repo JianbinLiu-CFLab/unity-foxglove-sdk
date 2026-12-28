@@ -144,12 +144,8 @@ partial class Program
         var failures = CollectValidationFailures(
             validations.Select(validation =>
                 (validation.Name, new Func<int>(() => RunValidation(validation)))));
-        var (passed, migrated, failed) = PhaseValidationCase.SummarizeOutcomes(
-            validations,
-            failures,
-            validation => validation.Name);
         Console.WriteLine(
-            $"\nDefault validation coverage: passed={passed} migrated={migrated} failed={failed} total={validations.Count}");
+            $"\nDefault validation coverage: passed={validations.Count - failures.Count} failed={failures.Count} total={validations.Count}");
         if (failures.Count == 0)
         {
             Console.WriteLine("All checks passed.");

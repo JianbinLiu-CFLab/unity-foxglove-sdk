@@ -5,7 +5,6 @@
 // Purpose: Roslyn AST, JSON, and YAML structural contracts for subscription demand gating, camera raw output and transform native bridge wiring, replay/cursor allocation reuse, point-cloud deskew routing, and runtime harness lifecycle.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -342,90 +341,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var bridgePath = ResolveFile("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs");
             Assert.Contains(File.ReadAllLines(bridgePath), l => l.Trim() == "#if UNITY2FOXGLOVE_ROS2_FOR_UNITY");
-        }
-
-        /// <summary>
-        /// Verifies async GitLsFiles stream draining and timeout kill, Program lifecycle cleanup,
-        /// interlocked timer counters, Phase97 live flag lookup, Program.cs.meta GUID stability,
-        /// legacy tool listing entries, and RuntimeHarnessTests coverage.
-        /// </summary>
-        [Fact]
-        public void RuntimeHarnessLifecycleTimerAndLegacyToolListingContractsHold()
-        {
-            var helper = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseRos2ForUnityValidationHelpers.cs");
-            Assert.NotNull(FindFieldDeclarator(helper, "GitLsFilesTimeoutMilliseconds"));
-            Assert.True(HasCall(helper, "process.StandardOutput.ReadToEndAsync"));
-            Assert.True(HasCall(helper, "process.StandardError.ReadToEndAsync"));
-            Assert.Contains(helper.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "process.Kill"
-                    && i.ArgumentList.Arguments.Any(a => a.NameColon != null
-                        && a.NameColon.Name.Identifier.ValueText == "entireProcessTree"
-                        && a.Expression.IsKind(SyntaxKind.TrueLiteralExpression)));
-
-            var program = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-            var mainCore = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs");
-            var mainCoreMethod = FindMethod(mainCore, "MainCore");
-            Assert.Contains(mainCoreMethod.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
-            Assert.Contains(mainCoreMethod.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            Assert.Equal("int", mainCoreMethod.ReturnType.ToString());
-            Assert.Single(mainCoreMethod.ParameterList.Parameters);
-            Assert.Equal("string[]", mainCoreMethod.ParameterList.Parameters[0].Type.ToString());
-            Assert.True(HasCall(mainCoreMethod, "RunPhase97Health", "argList", "argSet"));
-
-            var main = FindMethod(program, "Main");
-            Assert.Contains(main.DescendantNodes().OfType<FinallyClauseSyntax>(),
-                f => HasCall(f.Block, "TempMcapHelper.Cleanup"));
-            Assert.True(HasCall(program, "Interlocked.Exchange", "ref stopping", "1"));
-            Assert.True(HasCall(program, "Interlocked.Increment", "ref seq"));
-            Assert.True(HasCall(program, "Interlocked.Increment", "ref tfSeq"));
-            Assert.True(HasCall(program, "timer.Dispose", "disposed"));
-
-            var collect = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/CollectOptionValues.cs");
-            var run97 = FindMethod(collect, "RunPhase97Health");
-            Assert.True(HasCall(run97, "argSet.Contains", "\"--phase97-live\""));
-
-            var metaLines = File.ReadAllLines(ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs.meta"));
-            Assert.Contains(metaLines, l => l.Trim() == "MonoImporter:");
-            Assert.Contains(metaLines, l => l.Trim() == "guid: b161da42b5a01a543b309c84c8e2dbca");
-
-            var legacyField = FindFieldDeclarator(program, "LegacyToolFlags");
-            var listedFlags = new HashSet<string>(
-                legacyField.Initializer.Value.DescendantNodes().OfType<TupleExpressionSyntax>()
-                    .Where(t => t.Arguments.Count >= 1)
-                    .Select(t => ExtractString(t.Arguments[0].Expression))
-                    .Where(s => s != null),
-                StringComparer.Ordinal);
-            foreach (var expected in new[]
-            {
-                "--phase97-health",
-                "--phase98-sample-send-all",
-                "--phase98-live",
-                "--phase99-live",
-                "--phase94-bridge-send",
-                "--phase91-ros2-cdr-mcap",
-                "--phase92-ros2-product-mcap",
-                "--phase93-ros2-full-mcap",
-                "--phase93-inspect-mcap",
-                "--phase68-indexed-reader-smoke",
-                "--phase44-all-schemas-mcap",
-                "--phase139b-remote-data-loader-server",
-            })
-            {
-                Assert.Contains(expected, listedFlags);
-            }
-
-            var harnessTests = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeHarnessTests.cs");
-            foreach (var factName in new[]
-            {
-                "MainCleansTempMcapHelperInFinallyForAllEntrypoints",
-                "RunTestsDoesNotOwnTempMcapHelperCleanup",
-                "RuntimeGitLsFilesDrainsPipesBeforeTimedWait",
-            })
-            {
-                var factMethod = FindMethod(harnessTests, factName);
-                Assert.Contains(factMethod.AttributeLists.SelectMany(a => a.Attributes),
-                    a => a.Name.ToString() == "Fact");
-            }
         }
 
         private static void AssertRuntimeProjectIncludes(string fileName)

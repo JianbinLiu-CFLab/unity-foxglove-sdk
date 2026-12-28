@@ -4,7 +4,6 @@
 // Module: Tests/Unit
 // Purpose: Phase 173-093 review regression guards.
 
-using System;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
@@ -38,18 +37,6 @@ namespace Unity.FoxgloveSDK.UnitTests
             var runDotnet = TestSources.Slice(source, "def run_dotnet", "def main");
 
             Assert.NotEmpty(runDotnet);
-        }
-
-        [Fact]
-        public void ValidationNamingGuardsUseSharedSourceReader()
-        {
-            var rootLocator = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TestRepoRootLocator.cs");
-            var helper = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationSourceHelpers.cs");
-            var project = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-
-            Assert.NotEmpty(helper);
-            Assert.NotEmpty(rootLocator);
-            Assert.NotEmpty(project);
         }
 
         [Fact]

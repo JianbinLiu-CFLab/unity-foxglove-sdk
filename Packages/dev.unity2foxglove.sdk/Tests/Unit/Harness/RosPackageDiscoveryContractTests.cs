@@ -15,33 +15,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class RosPackageDiscoveryContractTests
     {
         [Theory]
-        [InlineData("R2fuActiveRuntimeSelectorValidation")]
-        [InlineData("R2fuHumbleRuntimePackageValidation")]
-        [InlineData("R2fuJazzyRuntimeRefreshValidation")]
-        [InlineData("R2fuLyricalRuntimePackageValidation")]
-        public void RuntimePackageValidatorsResolveFromTheSharedRoot(string validator)
-        {
-            var runtime = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime");
-            var paths = Directory.GetFiles(Path.Combine(runtime, "Decomposed", validator), "*.cs", SearchOption.AllDirectories)
-                .Append(Path.Combine(runtime, validator + ".cs"));
-            var methods = paths.SelectMany(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path)).GetRoot()
-                .DescendantNodes().OfType<ClassDeclarationSyntax>().Where(node => node.Identifier.ValueText == validator)
-                .SelectMany(node => node.Members.OfType<MethodDeclarationSyntax>())).ToArray();
-            var resolver = Assert.Single(methods, method => method.Identifier.ValueText == "RepoPath");
-            var combine = Assert.IsType<InvocationExpressionSyntax>(resolver.ExpressionBody.Expression);
-            Assert.True(SyntaxFactory.AreEquivalent(combine.Expression, SyntaxFactory.ParseExpression("Path.Combine")));
-            var root = combine.ArgumentList.Arguments.First().Expression;
-            Assert.True(SyntaxFactory.AreEquivalent(root, SyntaxFactory.ParseExpression("Phase16Validation.FindRepoRoot()"))
-                || SyntaxFactory.AreEquivalent(root, SyntaxFactory.ParseExpression("PhaseValidationSourceHelpers.FindRequiredRepoRoot()")));
-            Assert.DoesNotContain(methods.SelectMany(method => method.DescendantNodes().OfType<InvocationExpressionSyntax>()),
-                call => call.ArgumentList.Arguments.Count >= 5
-                    && SyntaxFactory.AreEquivalent(call.ArgumentList.Arguments.First().Expression,
-                        SyntaxFactory.ParseExpression("AppContext.BaseDirectory"))
-                    && call.ArgumentList.Arguments.Skip(1).Take(4)
-                        .All(arg => arg.Expression is LiteralExpressionSyntax literal && literal.Token.ValueText == ".."));
-        }
-
-        [Theory]
         [InlineData("Packages/dev.unity2foxglove.ros2forunity/Samples~")]
         [InlineData("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1")]
         public void VirtualLidarSampleExposesThePackedPointCloudBuilder(string samples)

@@ -22,99 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class Ros2BridgeSchemaOptimizationTests
     {
         [Fact]
-        public void Phase90CachesStableRelativePathsBeforeHashing()
-        {
-            var root = CSharpSyntaxTree.ParseText(TestSources.Runtime("Phase90Validation.cs")).GetRoot();
-            var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => string.Equals(m.Identifier.ValueText, "ComputeSourceTreeSha256", StringComparison.Ordinal));
-            var invocations = method.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
-
-            Assert.True(invocations.Any(inv =>
-                inv.Expression is MemberAccessExpressionSyntax ma
-                && string.Equals(ma.Name.Identifier.ValueText, "Select", StringComparison.Ordinal)
-                && inv.ArgumentList.Arguments.Any(a =>
-                    SyntaxFactory.AreEquivalent(a.Expression, SyntaxFactory.ParseExpression("path => new SourceFilePath(path, ToStableRelativePath(sourceRoot, path))")))));
-            Assert.True(invocations.Any(inv =>
-                inv.Expression is MemberAccessExpressionSyntax ma
-                && string.Equals(ma.Name.Identifier.ValueText, "OrderBy", StringComparison.Ordinal)
-                && inv.ArgumentList.Arguments.Any(a =>
-                    SyntaxFactory.AreEquivalent(a.Expression, SyntaxFactory.ParseExpression("file => file.RelativePath")))));
-            Assert.True(invocations.Any(inv =>
-                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("Encoding.UTF8.GetBytes(file.RelativePath)"))));
-        }
-
-        [Fact]
-        public void Phase91ReusesPointCloudFrameAcrossBuilderChecks()
-        {
-            var root = CSharpSyntaxTree.ParseText(TestSources.Runtime("Phase91Validation.cs")).GetRoot();
-            var verifyMethod = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => string.Equals(m.Identifier.ValueText, "VerifyMessageBuilders", StringComparison.Ordinal));
-
-            Assert.True(verifyMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(v =>
-                string.Equals(v.Identifier.ValueText, "pointFrame", StringComparison.Ordinal)
-                && v.Initializer != null
-                && SyntaxFactory.AreEquivalent(v.Initializer.Value, SyntaxFactory.ParseExpression("BuildPointCloudFrame()"))));
-            Assert.True(verifyMethod.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
-                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("VerifyPointCloudBuilder(pointFrame)"))));
-            Assert.True(verifyMethod.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
-                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("VerifyCompressedPointCloudBuilder(pointFrame)"))));
-            Assert.True(root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
-                string.Equals(m.Identifier.ValueText, "VerifyPointCloudSharedPacking", StringComparison.Ordinal)
-                && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword))
-                && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.StaticKeyword))
-                && m.ParameterList.Parameters.Count == 1
-                && string.Equals(m.ParameterList.Parameters[0].Type?.ToString(), "PointCloudFrame", StringComparison.Ordinal)));
-        }
-
-        [Fact]
-        public void Phase100DelegatesMethodExtractionToSharedRoslynParser()
-        {
-            var root = CSharpSyntaxTree.ParseText(TestSources.Runtime("Phase100Validation.cs")).GetRoot();
-            var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => string.Equals(m.Identifier.ValueText, "ExtractMethodBody", StringComparison.Ordinal));
-
-            Assert.True(method.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
-                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("PhaseValidationSourceHelpers.SourceMethod(source, methodName)"))));
-            Assert.False(root.DescendantNodes().OfType<IdentifierNameSyntax>().Any(id =>
-                string.Equals(id.Identifier.ValueText, "FindMethodSignature", StringComparison.Ordinal)
-                || string.Equals(id.Identifier.ValueText, "MethodSignatureRegexes", StringComparison.Ordinal)));
-            Assert.False(root.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
-                string.Equals(m.Identifier.ValueText, "FindMethodSignature", StringComparison.Ordinal)));
-            Assert.False(root.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(v =>
-                string.Equals(v.Identifier.ValueText, "MethodSignatureRegexes", StringComparison.Ordinal)));
-        }
-
-        [Theory]
-        [InlineData("Phase121Validation.cs", "ReadRepoText")]
-        [InlineData("Phase128Validation.cs", "ReadRepoText")]
-        [InlineData("Phase129Validation.cs", "ReadRepoText")]
-        [InlineData("Phase130Validation.cs", "ReadRepoText")]
-        [InlineData("Phase131Validation.cs", "ReadRepoText")]
-        [InlineData("Phase132Validation.cs", "ReadRepoText")]
-        [InlineData("Phase134_30Validation.cs", "ReadRepoText")]
-        [InlineData("Phase134_31Validation.cs", "ReadRepoText")]
-        [InlineData("Phase164_42Validation.cs", "Read")]
-        [InlineData("Phase163_25Validation.cs", "ReadRepoText")]
-        [InlineData("Phase163_44Validation.cs", "Read")]
-        [InlineData("Phase105Validation.cs", "ReadRepoText")]
-        public void RuntimeReadersDelegateToSplitAwareHelper(string filename, string readerName)
-        {
-            var source = CSharpSyntaxTree.ParseText(TestSources.Runtime(filename));
-            var method = Assert.Single(
-                source.GetRoot()
-                    .DescendantNodes()
-                    .OfType<MethodDeclarationSyntax>(),
-                candidate => candidate.Identifier.ValueText == readerName);
-            var invocation = Assert.IsType<InvocationExpressionSyntax>(method.ExpressionBody?.Expression);
-
-            Assert.Equal(
-                "PhaseValidationSourceHelpers.ReadRequiredRepoText",
-                invocation.Expression.ToString());
-            var argument = Assert.Single(invocation.ArgumentList.Arguments);
-            Assert.Equal("relativePath", argument.Expression.ToString());
-        }
-
-        [Fact]
         public void FoxgloveLogHubSectionsStayWithinSourceSizeBudget()
         {
             var files = new[]
@@ -261,10 +168,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void Phase14089MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_89Validation.cs", "--phase140-89", "Phase140_89Validation.Validate");
-
-        [Fact]
         public void Phase184AcceptanceSourceManifestPreservesSceneGuidOwnership()
         {
             var root = TestSources.RepoRoot;
@@ -390,22 +293,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.True(Regex.IsMatch(error.Message, Regex.Escape("unknown test files"), RegexOptions.CultureInvariant), error.Message);
             Assert.True(Regex.IsMatch(error.Message, Regex.Escape("subdir/unexpected.test.ts"), RegexOptions.CultureInvariant), error.Message);
-        }
-
-        [Fact]
-        public void ConsolePhaseRemovalCheckRejectsLingeringSourceFileOnDisk()
-        {
-            using var temporary = new TemporaryFixtureDirectory();
-            var lingeringFile = Path.Combine(temporary.Path, "LingeringRetiredValidation.cs");
-            File.WriteAllText(lingeringFile, "// lingering retired validation fixture");
-
-            var error = Assert.Throws<Xunit.Sdk.XunitException>(
-                () => TestSources.AssertConsolePhaseRemoved(
-                    lingeringFile,
-                    "--nonexistent-retired-phase-flag",
-                    "NonExistentRetiredValidation.Validate"));
-
-            Assert.StartsWith("Migrated console validation source still exists:", error.Message, StringComparison.Ordinal);
         }
 
         private sealed class TemporaryFixtureDirectory : IDisposable

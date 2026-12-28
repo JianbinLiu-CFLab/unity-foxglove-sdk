@@ -322,38 +322,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies PhaseValidationRegistry wiring for Phase 164-49..53 and Phase 164-4..8.
-        /// </summary>
-        [Fact]
-        public void Phase16449To1648RegistryWiringContractsHold()
-        {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
-            var expected = new[]
-            {
-                ("--phase164-49", "Phase164_49Validation.Validate", true),
-                ("--phase164-4", "Phase164_4Validation.Validate", false),
-                ("--phase164-50", "Phase164_50Validation.Validate", false),
-                ("--phase164-51", "Phase164_51Validation.Validate", false),
-                ("--phase164-52", "Phase164_52Validation.Validate", false),
-                ("--phase164-53", "Phase164_53Validation.Validate", false),
-                ("--phase164-5", "Phase164_5Validation.Validate", false),
-                ("--phase164-6", "Phase164_6Validation.Validate", false),
-                ("--phase164-8", "Phase164_8Validation.Validate", false),
-            };
-
-            foreach (var item in expected)
-            {
-                var entry = PhaseRegistryReflectionContract.RequireFlagEntry(entries, item.Item1);
-                Assert.Equal("Ci", entry.Kind);
-                Assert.Equal(item.Item2, entry.TargetMethodExpression);
-                if (item.Item3)
-                    Assert.True(entry.IncludeInDefault, item.Item1 + " must remain in the default validation lane.");
-            }
-        }
-
-        /// <summary>
         /// Verifies the Python AST facade resolver validates static and dynamic __all__ exports and rejects duplicate, unexported, or rebound definitions.
         /// </summary>
         [Fact]

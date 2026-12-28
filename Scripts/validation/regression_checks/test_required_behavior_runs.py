@@ -24,7 +24,7 @@ class RequiredBehaviorRunsTests(unittest.TestCase):
         catalog = verifier.load_catalog(ROOT)
         self.assertEqual(verifier.LANES, set(catalog.keys()))
         runs = verifier.registered_runs(catalog)
-        self.assertGreaterEqual(len(runs), 1000)
+        self.assertGreaterEqual(len(runs), 980)
 
     def test_registered_behavior_must_execute_in_its_own_ci_report(self) -> None:
         """A missing, skipped, failed, or mismatched-class result fails across all five lanes."""

@@ -77,13 +77,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("WaitForExit(GitCommitTimeoutMs)", method, StringComparison.Ordinal);
         }
 
-        [Fact]
-        public void Phase14096MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved(
-                "Phase140_96Validation.cs",
-                "--phase140-96",
-                "Phase140_96Validation.Validate");
-
         private static MethodDeclarationSyntax Method(string relativePath, string methodName, string parameterName = null)
         {
             return CSharpSyntaxTree.ParseText(Text(relativePath))

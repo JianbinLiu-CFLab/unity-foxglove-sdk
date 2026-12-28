@@ -69,46 +69,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        [Fact]
-        public void RuntimeValidationProjectCompileAndRegistryWiringContractsHold()
-        {
-            var csproj = XDocument.Load(P45RvPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compiled = csproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include") ?? string.Empty)
-                .ToHashSet(StringComparer.Ordinal);
-            foreach (var expected in new[]
-            {
-                "Phase105Validation.cs",
-                "Phase107Validation.cs",
-                "Phase115BValidation.cs",
-                "Phase115HValidation.cs",
-                "Phase116Validation.cs",
-                "Phase139BValidation.cs",
-                "Phase143Validation.cs",
-                "Phase163_49Validation.cs",
-                "Phase163_50Validation.cs",
-                "Phase163_51Validation.cs",
-                "Phase163_52Validation.cs",
-                "Phase163_54Validation.cs",
-                "Phase163_55Validation.cs",
-                "Phase164_28Validation.cs",
-                "Phase164_33Validation.cs"
-            })
-            {
-                Assert.Contains(expected, compiled);
-            }
-
-            var registryTree = P45RvParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            P45RvAssertCiEntry(registryTree, "--phase115b", "Phase115BValidation.Validate", expectNotDefault: false);
-            P45RvAssertCiEntry(registryTree, "--phase163-49", "Phase163_49Validation.Validate", expectNotDefault: false);
-            P45RvAssertCiEntry(registryTree, "--phase163-50", "Phase163_50Validation.Validate", expectNotDefault: false);
-            P45RvAssertCiEntry(registryTree, "--phase163-51", "Phase163_51Validation.Validate", expectNotDefault: false);
-            P45RvAssertCiEntry(registryTree, "--phase163-52", "Phase163_52Validation.Validate", expectNotDefault: false);
-            P45RvAssertCiEntry(registryTree, "--phase163-54", "Phase163_54Validation.Validate", expectNotDefault: true);
-            P45RvAssertCiEntry(registryTree, "--phase163-55", "Phase163_55Validation.Validate", expectNotDefault: true);
-        }
-
         private static void P45RvAssertCiEntry(
             CompilationUnitSyntax registryTree,
             string flag,

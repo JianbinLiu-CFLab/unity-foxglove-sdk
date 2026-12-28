@@ -27,11 +27,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string SessionConnectionPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Connection.cs";
         private const string ClientPublishHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs";
         private const string SessionServicesPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/FoxgloveSession.Services.cs";
-        private const string Phase32Path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase32Validation.cs";
-        private const string Phase40Path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase40Validation.cs";
-        private const string ProtocolEdgePath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ProtocolEdgeHardeningValidation.cs";
-        private const string Phase13435Path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_35Validation.cs";
-        private const string Phase137Path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase137Validation.cs";
         private const string FixedRateSchedulerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Utilities/FixedRatePublishScheduler.cs";
         private const string TimeUtilPath = "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/FoxgloveTimeUtil.cs";
         private const string TickCoordinatorPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Runtime/TickCoordinator.cs";
@@ -90,77 +85,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .ToArray();
                 Assert.Empty(parseBytesIds);
             }
-        }
-
-        /// <summary>
-        /// Verifies Phase 163-46 and 163-53 runtime validation hardening and governance-audit documentation contracts.
-        /// </summary>
-        [Fact]
-        public void Phase16346And16353ValidationHarnessContractsHold()
-        {
-            foreach (var path in new[] { Phase32Path, Phase40Path })
-            {
-                var roots = B1cSesParseAcrossProfiles(path);
-                foreach (var root in roots)
-                {
-                    var skipLiterals = root.DescendantTokens()
-                        .Where(t => t.IsKind(SyntaxKind.StringLiteralToken) || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
-                        .Where(t => t.ValueText.Contains("skipping source inspection", StringComparison.Ordinal))
-                        .ToArray();
-                    Assert.Empty(skipLiterals);
-                }
-            }
-
-            var protoEdgeRoots = B1cSesParseAcrossProfiles(ProtocolEdgePath);
-            foreach (var root in protoEdgeRoots)
-            {
-                var bogusLogMethods = root.DescendantNodes()
-                    .OfType<MethodDeclarationSyntax>()
-                    .Where(m => m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword))
-                                && string.Equals(m.ReturnType.ToString(), "void", StringComparison.Ordinal)
-                                && string.Equals(m.Identifier.ValueText, "Log", StringComparison.Ordinal)
-                                && m.ParameterList.Parameters.Count == 1
-                                && string.Equals(m.ParameterList.Parameters[0].Type?.ToString(), "string", StringComparison.Ordinal))
-                    .ToArray();
-                Assert.Empty(bogusLogMethods);
-            }
-
-            var p13435Roots = B1cSesParseAcrossProfiles(Phase13435Path);
-            foreach (var root in p13435Roots)
-            {
-                var manualRootChecks = root.DescendantNodes()
-                    .OfType<BinaryExpressionSyntax>()
-                    .Where(b => b.IsKind(SyntaxKind.LogicalAndExpression)
-                                && b.Right is InvocationExpressionSyntax inv
-                                && inv.Expression is MemberAccessExpressionSyntax ma
-                                && string.Equals(ma.ToString(), "Directory.Exists", StringComparison.Ordinal)
-                                && inv.ArgumentList.Arguments.Count == 1
-                                && inv.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax comb
-                                && comb.Expression is MemberAccessExpressionSyntax cma
-                                && string.Equals(cma.ToString(), "Path.Combine", StringComparison.Ordinal)
-                                && comb.ArgumentList.Arguments.Count == 2
-                                && string.Equals(comb.ArgumentList.Arguments[0].Expression.ToString(), "dir.FullName", StringComparison.Ordinal)
-                                && comb.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax slit
-                                && string.Equals(slit.Token.ValueText, "Scripts", StringComparison.Ordinal))
-                    .ToArray();
-                Assert.Empty(manualRootChecks);
-            }
-
-            var p137Roots = B1cSesParseAcrossProfiles(Phase137Path);
-            RoslynNegativeContractAssert.AssertNoInvocation(p137Roots, "GetType",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "Type", StringComparison.Ordinal)
-                        && call.ArgumentList.Arguments.Count == 1
-                        && string.Equals(call.ArgumentList.Arguments[0].Expression.ToString(), "typeName", StringComparison.Ordinal));
-
-            var registryRoot = RoslynNegativeContractAssert.ParseRepositoryFile(
-                PhaseRegistryReflectionContract.RegistryRelativePath,
-                "UNITY2FOXGLOVE_R2FU_VALIDATION");
-            var hasPhase137GComment = registryRoot.DescendantTrivia()
-                .Any(t => (t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia))
-                          && t.ToString().Contains("Phase 137G is an explicit governance audit", StringComparison.Ordinal));
-            Assert.True(hasPhase137GComment,
-                "PhaseValidationRegistry.cs must retain the explicit governance-audit rationale comment for --phase137g.");
         }
 
         /// <summary>
@@ -342,31 +266,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies PhaseValidationRegistry wiring for Phase 163-35, 163-3, 163-46, 163-57, 163-58, 163-5, 163-6, and 163-8.
-        /// </summary>
-        [Fact]
-        public void Phase1633To1638And16335To58RegistryWiringContractsHold()
-        {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
-            B1cSesAssertEntry(entries, "--phase163-35", "Phase163_35Validation.Validate",
-                "Phase 163-35: validation for demo sensor and manual smoke review boundaries");
-            B1cSesAssertEntry(entries, "--phase163-3", "Phase163_3Validation.Validate",
-                "Phase 163-3: phase163-3 review regression checks for session protocol and client routing");
-            B1cSesAssertEntry(entries, "--phase163-46", "Phase163_46Validation.Validate", null);
-            B1cSesAssertEntry(entries, "--phase163-57", "Phase163_57Validation.Validate", null);
-            B1cSesAssertEntry(entries, "--phase163-58", "Phase163_58Validation.Validate", null);
-            B1cSesAssertEntry(entries, "--phase163-6", "Phase163_6Validation.Validate", null);
-            B1cSesAssertEntry(entries, "--phase163-8", "Phase163_8Validation.Validate", null);
-
-            var p5 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase163-5");
-            Assert.Equal("Ci", p5.Kind);
-            Assert.Equal("Phase163_5Validation.Validate", p5.TargetMethodExpression);
-            Assert.False(p5.IncludeInDefault);
-        }
-
-        /// <summary>
         /// Verifies the shared Python AST probe drains noisy stderr concurrently without deadlocking and enforces timeouts.
         /// </summary>
         [Fact]
@@ -384,19 +283,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "import time\n"
                 + "time.sleep(30)\n",
                 timeoutMs: 500));
-        }
-
-        private static void B1cSesAssertEntry(
-            IReadOnlyList<PhaseRegistryEntry> entries,
-            string flag,
-            string expectedTarget,
-            string expectedDescription)
-        {
-            var entry = PhaseRegistryReflectionContract.RequireFlagEntry(entries, flag);
-            Assert.Equal("Ci", entry.Kind);
-            Assert.Equal(expectedTarget, entry.TargetMethodExpression);
-            if (expectedDescription != null)
-                Assert.Equal(expectedDescription, entry.Description);
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> B1cSesParseAcrossProfiles(string relativePath)

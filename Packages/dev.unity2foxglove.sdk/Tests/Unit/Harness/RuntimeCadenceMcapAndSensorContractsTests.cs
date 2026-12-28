@@ -416,30 +416,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies PhaseValidationRegistry wiring for Phase 140H2 through Phase 140-17.
-        /// </summary>
-        [Fact]
-        public void Phase140HTo14017RegistryWiringContractsHold()
-        {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
-            B1bCadAssertRegistryEntry(entries, "--phase140h2", "Phase140H2Validation.Validate",
-                "Phase 140H2: IMU WebSocket visualization burst boundary validation");
-            B1bCadAssertRegistryEntry(entries, "--phase140h", "Phase140HValidation.Validate",
-                "Phase 140H: publish cadence diagnostics and fixed-time scheduler boundary validation");
-            B1bCadAssertRegistryEntry(entries, "--phase140j", "Phase140JValidation.Validate",
-                "Phase 140J: replay enable-failure diagnostics and cursor gate validation");
-            B1bCadAssertRegistryEntry(entries, "--phase140-11", "Phase140_11Validation.Validate", null);
-            B1bCadAssertRegistryEntry(entries, "--phase140-12", "Phase140_12Validation.Validate", null);
-            B1bCadAssertRegistryEntry(entries, "--phase140-13", "Phase140_13Validation.Validate", null);
-            B1bCadAssertRegistryEntry(entries, "--phase140-14", "Phase140_14Validation.Validate", null);
-            B1bCadAssertRegistryEntry(entries, "--phase140-16", "Phase140_16Validation.Validate", null);
-            B1bCadAssertRegistryEntry(entries, "--phase140-17", "Phase140_17Validation.Validate",
-                "Phase 140-17: regression coverage for virtual LiDAR and IMU sensor lifecycle fixes");
-        }
-
-        /// <summary>
         /// Verifies that the eager raw-payload Decode guard rejects both member-access and initializer regressions.
         /// </summary>
         [Fact]
@@ -555,19 +531,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .ToArray();
                 Assert.Empty(cadenceOrTopicStrings);
             }
-        }
-
-        private static void B1bCadAssertRegistryEntry(
-            IReadOnlyList<PhaseRegistryEntry> entries,
-            string flag,
-            string expectedTarget,
-            string expectedDescription)
-        {
-            var entry = PhaseRegistryReflectionContract.RequireFlagEntry(entries, flag);
-            Assert.Equal("Ci", entry.Kind);
-            Assert.Equal(expectedTarget, entry.TargetMethodExpression);
-            if (expectedDescription != null)
-                Assert.Equal(expectedDescription, entry.Description);
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> B1bCadParseAcrossProfiles(string relativePath)

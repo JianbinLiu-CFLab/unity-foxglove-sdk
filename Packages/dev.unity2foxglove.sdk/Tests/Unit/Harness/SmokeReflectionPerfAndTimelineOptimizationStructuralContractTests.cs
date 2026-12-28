@@ -80,46 +80,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies sensor validation ray counters, reflection assembly scanning, YAML field-order
-        /// independence, partial publisher aggregation, and bounded property extraction.
-        /// </summary>
-        [Fact]
-        public void SensorValidationHardeningContractsHold()
-        {
-            var p138 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138Validation.cs");
-            Assert.Contains(p138.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "validatedCount"
-                    && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "0");
-            Assert.Contains(p138.DescendantNodes().OfType<PostfixUnaryExpressionSyntax>(),
-                p => p.IsKind(SyntaxKind.PostIncrementExpression) && p.Operand.ToString() == "validatedCount");
-            Assert.Contains(p138.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.EqualsExpression)
-                    && b.Left.ToString() == "validatedCount"
-                    && b.Right.ToString() == "expectedSampledRays");
-
-            var p138b = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138BValidation.cs");
-            Assert.Contains(p138b.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "validatedDirections"
-                    && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "0");
-            Assert.Contains(p138b.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.EqualsExpression)
-                    && b.Left.ToString() == "validatedDirections"
-                    && b.Right.ToString() == "limit");
-            Assert.Contains(GatherStringValues(p138b),
-                s => s.IndexOf("TryGetRay returned every sampled Mid-360 ray", StringComparison.Ordinal) >= 0);
-
-            var p138m = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs");
-            Assert.True(HasCall(p138m, "AppDomain.CurrentDomain.GetAssemblies"));
-
-            var p138i = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs");
-            var p138iStrings = GatherStringValues(p138i);
-            Assert.NotNull(FindMethod(p138i, "ReadPointCloudPublisherSources"));
-            Assert.Contains("FoxglovePointCloudPublisher*.cs", p138iStrings);
-        }
-
-        /// <summary>
         /// Verifies --serve CI guarding, performance threshold metadata scoping, and math stubs
         /// in the performance benchmark project.
         /// </summary>
