@@ -53,7 +53,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_validation:
             bridge_port=18767,
             phase181_workspace=ROOT / "build" / "phase181" / "jazzy-fastrtps" / "peer-workspace",
             interface_package="terun_interfaces_v1",
-            interface_type="terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
+            interface_type="terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope",
             interface_digest="a" * 64,
         )
         module.protocol.validate_run_config(config, ROOT)
@@ -127,7 +127,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_validation:
             / "jazzy-fastrtps"
             / "peer-workspace",
             interface_package="terun_interfaces_v1",
-            interface_type="terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
+            interface_type="terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope",
             interface_digest="b" * 64,
             execution_mode="manual",
         )
@@ -166,7 +166,7 @@ class _Phase184ProfileAcceptanceOrchestratorTests_validation:
             / "jazzy-fastrtps"
             / "peer-workspace",
             interface_package="terun_interfaces_v1",
-            interface_type="terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
+            interface_type="terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope",
             interface_digest="c" * 64,
         )
         self.assertEqual(

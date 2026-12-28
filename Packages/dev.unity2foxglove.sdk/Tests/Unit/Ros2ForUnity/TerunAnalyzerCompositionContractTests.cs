@@ -65,16 +65,16 @@ namespace AnalyzerCompositionFixtures
             Mode = TerunFlow.PublishAndSubscribe,
             PublishTransportIds = new[] { ""unity2foxglove.r2fu"" },
             SubscribeTransportId = ""unity2foxglove.r2fu"")]
-        private global::Unity.FoxgloveSDK.Tests.Terun.Fixtures.Phase181State _r2fu =
-            new global::Unity.FoxgloveSDK.Tests.Terun.Fixtures.Phase181State();
+        private global::Terun.Samples.SampleCustomState _r2fu =
+            new global::Terun.Samples.SampleCustomState();
 #endif
 
         [Terun(""/phase186/composition/bridge"",
             Mode = TerunFlow.PublishAndSubscribe,
             PublishTransportIds = new[] { ""unity2foxglove.ros2bridge"" },
             SubscribeTransportId = ""unity2foxglove.ros2bridge"")]
-        private global::Unity.FoxgloveSDK.Tests.Terun.Fixtures.Phase181State _bridge =
-            new global::Unity.FoxgloveSDK.Tests.Terun.Fixtures.Phase181State();
+        private global::Terun.Samples.SampleCustomState _bridge =
+            new global::Terun.Samples.SampleCustomState();
     }
 }";
 
@@ -196,7 +196,7 @@ namespace AnalyzerCompositionFixtures
                 StringComparison.Ordinal);
             Assert.Contains(
                 "terun_interfaces_v1/msg/"
-                + "Phase181State295C529AC988Envelope",
+                + "SampleCustomStateE57FAE86F8FEEnvelope",
                 generated[BridgeHint],
                 StringComparison.Ordinal);
             Assert.Contains(
@@ -218,7 +218,7 @@ namespace AnalyzerCompositionFixtures
         {
             const string topic = "/phase223/group";
             const string provider = "unity2foxglove.r2fu";
-            var dto = typeof(Unity.FoxgloveSDK.Tests.Terun.Fixtures.Phase181State);
+            var dto = typeof(global::Terun.Samples.SampleCustomState);
             var members = new[] { "Left", "Right" }.Select(name => new TerunGenerationMember(
                 Namespace, ClassName, name, "field", dto.FullName, false, false, string.Empty,
                 topic, -1f, string.Empty, 1, 0f, "field", 0, string.Empty,
@@ -324,7 +324,7 @@ namespace AnalyzerCompositionFixtures
                             .Assembly.Location,
                         typeof(
                             terun_interfaces_v1.msg
-                                .Phase181State295C529AC988Envelope)
+                                .SampleCustomStateE57FAE86F8FEEnvelope)
                             .Assembly.Location,
                     });
             }
@@ -371,8 +371,8 @@ namespace AnalyzerCompositionFixtures
         {
             var r2fuType =
                 typeof(
-                    Unity.FoxgloveSDK.Tests.Terun.Fixtures
-                        .Phase181State);
+                    Terun.Samples
+                        .SampleCustomState);
             var bridgeType = r2fuType;
             var members = new[]
             {

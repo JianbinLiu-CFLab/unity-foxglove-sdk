@@ -8,7 +8,7 @@ using System.IO;
 using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
-using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+using Terun.Samples;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using Xunit;
 
@@ -38,13 +38,13 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                var missing = TerunRos2InterfacePackagePreflight.Evaluate(packageRoot, BuildModel(typeof(Phase181State)));
+                var missing = TerunRos2InterfacePackagePreflight.Evaluate(packageRoot, BuildModel(typeof(SampleCustomState)));
                 Assert.Equal(TerunRos2InterfaceSourcePreflightState.MissingSource, missing.State);
                 Assert.Equal(TerunRos2InterfaceSourcePreflightDiagnosticCode.SourcePackageMissing, missing.DiagnosticCode);
                 Assert.NotEmpty(missing.Contracts);
 
                 Directory.CreateDirectory(packageRoot);
-                var missingLock = TerunRos2InterfacePackagePreflight.Evaluate(packageRoot, BuildModel(typeof(Phase181State)));
+                var missingLock = TerunRos2InterfacePackagePreflight.Evaluate(packageRoot, BuildModel(typeof(SampleCustomState)));
                 Assert.Equal(TerunRos2InterfaceSourcePreflightState.InvalidSource, missingLock.State);
                 Assert.Equal(TerunRos2InterfaceSourcePreflightDiagnosticCode.SourceLockMissing, missingLock.DiagnosticCode);
             });
@@ -55,7 +55,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                var model = BuildModel(typeof(Phase181State));
+                var model = BuildModel(typeof(SampleCustomState));
                 TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, model);
 
                 var result = TerunRos2InterfacePackagePreflight.Evaluate(packageRoot, model);
@@ -76,7 +76,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
 
             var result = TerunRos2InterfacePackagePreflight.Evaluate(
                 packageRoot,
-                BuildModel(typeof(Phase181State)),
+                BuildModel(typeof(SampleCustomState)),
                 sampleMetadata: true);
 
             Assert.Equal(TerunRos2InterfaceSourcePreflightState.ReadyForBuild, result.State);
@@ -88,11 +88,11 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(Phase181State)));
+                TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(SampleCustomState)));
 
                 var result = TerunRos2InterfacePackagePreflight.Evaluate(
                     packageRoot,
-                    BuildModelWithSharedDtoContracts(typeof(Phase181State)));
+                    BuildModelWithSharedDtoContracts(typeof(SampleCustomState)));
 
                 Assert.Equal(TerunRos2InterfaceSourcePreflightState.ReadyForBuild, result.State);
                 Assert.Equal(TerunRos2InterfaceSourcePreflightDiagnosticCode.None, result.DiagnosticCode);
@@ -104,7 +104,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                var model = BuildModel(typeof(Phase181State));
+                var model = BuildModel(typeof(SampleCustomState));
                 var generated = TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, model);
                 var payload = Path.Combine(packageRoot, "Ros2Package~", "msg", generated.Lock.Contracts[0].PayloadMessageName + ".msg");
                 File.Delete(payload);
@@ -126,7 +126,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                var model = BuildModel(typeof(Phase181State));
+                var model = BuildModel(typeof(SampleCustomState));
                 TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, model);
                 var lockPath = Path.Combine(
                     packageRoot,
@@ -158,7 +158,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                var model = BuildModel(typeof(Phase181State));
+                var model = BuildModel(typeof(SampleCustomState));
                 var generated = TerunRos2InterfacePackageWriter.Generate(
                     repoRoot,
                     packageRoot,
@@ -194,9 +194,9 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         {
             WithTempPackage((repoRoot, packageRoot) =>
             {
-                TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(Phase181State)));
+                TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, BuildModel(typeof(SampleCustomState)));
 
-                var result = TerunRos2InterfacePackagePreflight.Evaluate(packageRoot, BuildModel(typeof(Phase181StateV2)));
+                var result = TerunRos2InterfacePackagePreflight.Evaluate(packageRoot, BuildModel(typeof(SampleCustomStateV2)));
 
                 Assert.Equal(TerunRos2InterfaceSourcePreflightState.RevisionRequired, result.State);
                 Assert.Equal(TerunRos2InterfaceSourcePreflightDiagnosticCode.LockedSchemaChanged, result.DiagnosticCode);
@@ -209,7 +209,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             var shape = TerunReflectionRos2CustomDtoShapeBuilder.Build(dtoType);
             return TerunGenerationModel.FromMembers(new[]
             {
-                CreateMember(shape, "State", "/phase181/custom_state", 0)
+                CreateMember(shape, "State", "/terun/sample_custom_state", 0)
             });
         }
 
@@ -230,8 +230,8 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             string topic,
             int rawMemberOrder)
             => new TerunGenerationMember(
-                typeof(Phase181CustomInterfaceFixture).Namespace,
-                nameof(Phase181CustomInterfaceFixture),
+                typeof(CustomInterfaceSampleFixture).Namespace,
+                nameof(CustomInterfaceSampleFixture),
                 memberName,
                 "property",
                 shape.FullyQualifiedTypeName,

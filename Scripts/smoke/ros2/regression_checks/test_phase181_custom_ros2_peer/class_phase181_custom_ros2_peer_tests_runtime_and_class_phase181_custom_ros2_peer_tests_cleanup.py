@@ -400,7 +400,7 @@ class _Phase181CustomRos2PeerTests_runtime:
             with log.open("a", encoding="utf-8") as stream:
                 stream.write(
                     "PHASE181_CUSTOM_ROS2_APPLIED token=phase181-stop-check "
-                    "topic=/unity2foxglove/phase181/custom/subscribe\n"
+                    "topic=/unity2foxglove/custom/subscribe\n"
                 )
 
             clean_stop, end_offset = peer.observe_no_late_unity_apply(

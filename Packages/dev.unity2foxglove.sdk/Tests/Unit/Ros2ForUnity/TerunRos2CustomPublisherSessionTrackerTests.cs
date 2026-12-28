@@ -502,7 +502,7 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
                 "dev.terun.ros2.interfaces",
                 "terun_interfaces_v1",
                 1,
-                "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2",
+                "f55758298bc45bd60d9ebb1cd92fac86d647c1574e04e16ddf72d3d7fb2531be",
                 "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
                 TerunFlow.Publish,
                 TerunQosProfile.Default,
@@ -600,7 +600,7 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
             public string RosPackageName => "terun_interfaces_v1";
             public int InterfaceRevision => 1;
             public string InterfaceDigest =>
-                "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2";
+                "f55758298bc45bd60d9ebb1cd92fac86d647c1574e04e16ddf72d3d7fb2531be";
             public string BaseRuntimePackageId =>
                 "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
             public string Platform => "win64";

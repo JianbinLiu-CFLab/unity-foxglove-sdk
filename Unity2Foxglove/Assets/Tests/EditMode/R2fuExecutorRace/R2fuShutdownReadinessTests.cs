@@ -83,7 +83,7 @@ namespace Unity2Foxglove.Tests.EditMode.Ros2ForUnity
             Assert.That(package, Is.Not.Null);
             Assert.That(Ros2ForUnityNativePluginBootstrap.RegisterEditorPackagePluginDirectory(package.resolvedPath), Is.True);
             return Type.GetType(
-                "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope, terun_interfaces_v1_assembly",
+                "terun_interfaces_v1.msg.SampleCustomStateE57FAE86F8FEEnvelope, terun_interfaces_v1_assembly",
                 throwOnError: true);
         }
 

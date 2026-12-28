@@ -49,7 +49,7 @@ class _Fixture:
         self.write_static("Ros2Package~/package.xml", "<package/>\n")
         self.write_static("Ros2Package~/CMakeLists.txt", "project(terun_interfaces_v1)\n")
         self.write_static(
-            "Ros2Package~/msg/Phase181State295C529AC988Envelope.msg",
+            "Ros2Package~/msg/SampleCustomStateE57FAE86F8FEEnvelope.msg",
             "string terun_origin_id\n",
         )
         interface_digest = compute_static_interface_digest(self.static)
@@ -94,7 +94,7 @@ class _Fixture:
         managed_fixture[0x80:0x84] = b"PE\0\0"
         managed_fixture[0x84:0x86] = b"d\x86"
         managed_fixture[0xC0:0xC4] = b"BSJB"
-        managed_fixture[0xD0:0xD0 + len(b"Phase181State295C529AC988Envelope")] = b"Phase181State295C529AC988Envelope"
+        managed_fixture[0xD0:0xD0 + len(b"SampleCustomStateE57FAE86F8FEEnvelope")] = b"SampleCustomStateE57FAE86F8FEEnvelope"
         self.write(
             "Runtime/Ros2ForUnity/Plugins/terun_interfaces_v1_assembly.dll",
             bytes(managed_fixture),
@@ -156,8 +156,8 @@ class _Fixture:
                 },
                 "typeMap": [
                     {
-                        "canonicalRosType": "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
-                        "managedType": "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope",
+                        "canonicalRosType": "terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope",
+                        "managedType": "terun_interfaces_v1.msg.SampleCustomStateE57FAE86F8FEEnvelope",
                     }
                 ],
                 "ros2Message": {

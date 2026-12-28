@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Sample
-// Purpose: Source-only Phase181 custom Terun DTO native ROS2 interface sample.
+// Purpose: Source-only custom Terun DTO native ROS2 interface sample.
 
 using System;
 using System.Collections.Generic;
@@ -14,31 +14,31 @@ using UnityEngine;
 // by dev.terun.ros2.interfaces v1. Do not rename their
 // namespace, type names, or public members without intentionally revising the
 // static interface package and rebuilding its distro-specific typesupport add-on.
-namespace Unity.FoxgloveSDK.Tests.Terun.Fixtures
+namespace Terun.Samples
 {
     [Serializable]
-    public enum Phase181StateKind : ushort
+    public enum SampleStateKind : ushort
     {
         Unknown = 0,
         Active = 1,
     }
 
     [Serializable]
-    public sealed class Phase181NestedState
+    public sealed class SampleNestedState
     {
         public bool Enabled { get; set; }
         public string Label { get; set; }
     }
 
     [Serializable]
-    public sealed class Phase181State
+    public sealed class SampleCustomState
     {
         public int Count { get; set; }
-        public Phase181StateKind Kind { get; set; }
+        public SampleStateKind Kind { get; set; }
         public string Message { get; set; }
         public byte[] Bytes { get; set; }
         public List<long> Values { get; set; }
-        public Phase181NestedState Nested { get; set; }
+        public SampleNestedState Nested { get; set; }
         public int? OptionalCount { get; set; }
         public string OptionalText { get; set; }
     }
@@ -46,20 +46,20 @@ namespace Unity.FoxgloveSDK.Tests.Terun.Fixtures
 
 namespace Unity2Foxglove.Ros2ForUnity.Samples
 {
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     /// <summary>
-    /// Demonstrates the three Phase181 custom DTO contract directions. The
+    /// Demonstrates the three custom DTO contract directions. The
     /// generated binding chooses the selected static typesupport add-on; this
     /// sample neither creates a ROS2 node nor retains a ROS2 message object.
     /// </summary>
     [DisallowMultipleComponent]
     [AddComponentMenu("Foxglove/ROS2 For Unity/Terun Custom ROS2 Interface")]
-    public sealed partial class Phase181TerunCustomRos2Interface : MonoBehaviour
+    public sealed partial class TerunCustomRos2InterfaceSample : MonoBehaviour
     {
-        public const string NativePublishTopic = "/terun/phase181/custom/publish";
-        public const string NativeSubscribeTopic = "/terun/phase181/custom/subscribe";
-        public const string NativeBidirectionalTopic = "/terun/phase181/custom/bidirectional";
+        public const string NativePublishTopic = "/terun/custom/publish";
+        public const string NativeSubscribeTopic = "/terun/custom/subscribe";
+        public const string NativeBidirectionalTopic = "/terun/custom/bidirectional";
         private const string NativeTransportId = "unity2foxglove.r2fu";
 
         [Header("Custom DTO Native ROS2 Contracts")]
@@ -71,7 +71,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Samples
             {
                 NativeTransportId
             })]
-        [SerializeField] private Phase181State _nativePublish = CreateState("publish-only", 1);
+        [SerializeField] private SampleCustomState _nativePublish = CreateState("publish-only", 1);
 
         [Tooltip("The selected native ROS2 runtime applies this custom DTO on Unity's main thread.")]
         [Terun(
@@ -79,13 +79,13 @@ namespace Unity2Foxglove.Ros2ForUnity.Samples
             Mode = TerunFlow.Subscribe,
             SubscribeTransportId =
                 NativeTransportId)]
-        [SerializeField] private Phase181State _inputPort;
+        [SerializeField] private SampleCustomState _inputPort;
 
         /// <summary>
         /// Gets the latest custom DTO applied through the native Subscribe input port.
         /// Keeping this observable makes the sample's ownership boundary explicit.
         /// </summary>
-        public Phase181State NativeInputPort => _inputPort;
+        public SampleCustomState NativeInputPort => _inputPort;
 
         [Tooltip("Native ROS2 is the inbound source while Foxglove is the explicit JSON output target.")]
         [Terun(
@@ -98,7 +98,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Samples
             {
                 FoxgloveWebSocketTransport.Id
             })]
-        [SerializeField] private Phase181State _nativeInputWebSocketOutput = CreateState("bidirectional", 2);
+        [SerializeField] private SampleCustomState _nativeInputWebSocketOutput = CreateState("bidirectional", 2);
 
         private void Reset()
         {
@@ -107,15 +107,15 @@ namespace Unity2Foxglove.Ros2ForUnity.Samples
             _nativeInputWebSocketOutput = CreateState("bidirectional", 2);
         }
 
-        private static Phase181State CreateState(string label, int count)
-            => new Phase181State
+        private static SampleCustomState CreateState(string label, int count)
+            => new SampleCustomState
             {
                 Count = count,
-                Kind = Phase181StateKind.Active,
+                Kind = SampleStateKind.Active,
                 Message = label,
                 Bytes = new byte[] { 0x18, 0x1, 0x81 },
                 Values = new List<long> { count, count + 1L, count + 2L },
-                Nested = new Phase181NestedState { Enabled = true, Label = label },
+                Nested = new SampleNestedState { Enabled = true, Label = label },
                 OptionalCount = count,
                 OptionalText = label,
             };

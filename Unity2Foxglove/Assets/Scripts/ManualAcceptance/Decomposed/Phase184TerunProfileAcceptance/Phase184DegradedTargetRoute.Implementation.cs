@@ -19,7 +19,7 @@ using Debug = UnityEngine.Debug;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     [DisallowMultipleComponent]
     public sealed partial class Phase184DegradedTargetRoute : Phase184AcceptanceRoute
@@ -44,7 +44,7 @@ namespace Unity2Foxglove.ManualAcceptance
             },
             Encoding = TerunEncoding.Protobuf,
             Policy = TerunPolicy.Change)]
-        [SerializeField] private Phase181State _degradedTarget;
+        [SerializeField] private SampleCustomState _degradedTarget;
 
         [Header("Read-only Degraded Evidence")]
         [SerializeField] private string _targetStatus = "Waiting";
@@ -179,7 +179,7 @@ namespace Unity2Foxglove.ManualAcceptance
                 || payload == null
                 || payload.Length == 0
                 || payload.Length > MaximumDegradedClientReadyPayloadBytes
-                || !TerunInboundJson.TryReadObject<Phase181State>(
+                || !TerunInboundJson.TryReadObject<SampleCustomState>(
                     payload,
                     "clientReady",
                     out var ready,

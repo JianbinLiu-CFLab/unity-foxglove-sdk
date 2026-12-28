@@ -14,18 +14,18 @@ namespace terun_interfaces_v1.msg
     /// and inspected by the Phase181 candidate/add-on validators; this class
     /// must never be treated as a custom message payload at runtime.
     /// </summary>
-    public sealed class Phase181State295C529AC988Envelope : ROS2.Message
+    public sealed class SampleCustomStateE57FAE86F8FEEnvelope : ROS2.Message
     {
         public string Terun_origin_id { get; set; }
         public ulong Terun_sequence { get; set; }
         public builtin_interfaces.msg.Time Terun_stamp { get; set; }
-        public Phase181State295C529AC988 Payload { get; set; }
+        public SampleCustomStateE57FAE86F8FE Payload { get; set; }
         public bool IsDisposed { get { return false; } }
         public void Dispose() { }
     }
 
     /// <summary>Compile-surface-only payload identity for a closed mapping.</summary>
-    public sealed class Phase181State295C529AC988 : ROS2.Message
+    public sealed class SampleCustomStateE57FAE86F8FE : ROS2.Message
     {
         public byte[] Bytes { get; set; }
         public bool Terun_has_bytes { get; set; }
@@ -33,7 +33,7 @@ namespace terun_interfaces_v1.msg
         public ushort Kind { get; set; }
         public string Message { get; set; }
         public bool Terun_has_message { get; set; }
-        public Phase181NestedState52A71D0FF7A2 Nested { get; set; }
+        public SampleNestedState2D648BBA9F42 Nested { get; set; }
         public bool Terun_has_nested { get; set; }
         public int Optional_count { get; set; }
         public bool Terun_has_optional_count { get; set; }
@@ -46,7 +46,7 @@ namespace terun_interfaces_v1.msg
     }
 
     /// <summary>Compile-surface-only nested message identity.</summary>
-    public sealed class Phase181NestedState52A71D0FF7A2 : ROS2.Message
+    public sealed class SampleNestedState2D648BBA9F42 : ROS2.Message
     {
         public bool Enabled { get; set; }
         public string Label { get; set; }

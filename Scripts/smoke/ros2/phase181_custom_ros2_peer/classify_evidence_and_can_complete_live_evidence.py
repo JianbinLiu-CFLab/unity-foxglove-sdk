@@ -269,7 +269,7 @@ def _load_generated_message_types(lock: StaticInterfaceLock):
         return (
             getattr(module, lock.envelope_message_name),
             getattr(module, lock.payload_message_name),
-            getattr(module, "Phase181NestedState52A71D0FF7A2"),
+            getattr(module, "SampleNestedState2D648BBA9F42"),
         )
     except AttributeError as exc:
         raise PeerFailure("FAIL_INTERFACE_DIGEST", "The peer workspace does not expose the locked generated message classes.") from exc

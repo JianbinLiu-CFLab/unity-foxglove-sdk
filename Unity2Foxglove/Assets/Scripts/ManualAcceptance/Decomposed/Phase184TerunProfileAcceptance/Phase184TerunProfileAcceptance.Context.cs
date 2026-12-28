@@ -18,7 +18,7 @@ using Debug = UnityEngine.Debug;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     public sealed partial class Phase184TerunProfileAcceptance
     {

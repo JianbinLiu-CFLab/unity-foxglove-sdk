@@ -347,9 +347,9 @@ def _load_ros_types():
     try:
         from foxglove_msgs.msg import Log
         from terun_interfaces_v1.msg import (
-            Phase181NestedState52A71D0FF7A2,
-            Phase181State295C529AC988,
-            Phase181State295C529AC988Envelope,
+            SampleNestedState2D648BBA9F42,
+            SampleCustomStateE57FAE86F8FE,
+            SampleCustomStateE57FAE86F8FEEnvelope,
         )
     except ImportError as exc:
         raise LiveActorFailure(
@@ -357,9 +357,9 @@ def _load_ros_types():
         ) from exc
     return (
         Log,
-        Phase181NestedState52A71D0FF7A2,
-        Phase181State295C529AC988,
-        Phase181State295C529AC988Envelope,
+        SampleNestedState2D648BBA9F42,
+        SampleCustomStateE57FAE86F8FE,
+        SampleCustomStateE57FAE86F8FEEnvelope,
     )
 
 

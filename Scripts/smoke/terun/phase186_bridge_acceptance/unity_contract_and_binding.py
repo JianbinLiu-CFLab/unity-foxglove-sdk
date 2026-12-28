@@ -32,7 +32,7 @@ def _render_unity_contract(
     sequence = f"_phase186GeneratedSequence{index}"
     topic_name = f"Phase186GeneratedTopic{index}"
     if kind.startswith("custom_"):
-        type_name = "Phase181State"
+        type_name = "SampleCustomState"
         initializer = (
             f'CreatePhase186State("bootstrap-{index}", {index})'
             if kind in {"custom_duplex", "custom_publish"}
@@ -240,7 +240,7 @@ using Unity2Foxglove.Ros2Bridge;
 
 namespace Unity2Foxglove.ManualAcceptance
 {{
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     public sealed partial class Phase186Ros2BridgeAcceptance
     {{
@@ -327,7 +327,7 @@ namespace Unity2Foxglove.ManualAcceptance
         }}
 
         private static void Phase186ObserveCustom(
-            Phase181State value,
+            SampleCustomState value,
             ref string observed,
             ref long sequence,
             ref GeneratedEvidence evidence,
@@ -347,18 +347,18 @@ namespace Unity2Foxglove.ManualAcceptance
             Phase186RecordSequence(value.Count, ref sequence, ref evidence);
         }}
 
-        private static Phase181State CreatePhase186State(string label, int sequence)
-            => new Phase181State
+        private static SampleCustomState CreatePhase186State(string label, int sequence)
+            => new SampleCustomState
             {{
                 Count = sequence,
-                Kind = Phase181StateKind.Active,
+                Kind = SampleStateKind.Active,
                 Message = "phase186:" + Phase186GeneratedTokenHash.Substring(0, 12)
                           + ":" + sequence.ToString(
                               global::System.Globalization.CultureInfo.InvariantCulture)
                           + ":" + label,
                 Bytes = new byte[] {{ 0x01, 0x86, 0x48, 0xD2 }},
                 Values = new List<long> {{ sequence, sequence + 1L }},
-                Nested = new Phase181NestedState {{ Enabled = true, Label = label }},
+                Nested = new SampleNestedState {{ Enabled = true, Label = label }},
                 OptionalCount = sequence,
                 OptionalText = label,
             }};

@@ -43,7 +43,7 @@ class _Phase186BridgeAcceptanceTests_fixtures:
             self.assertEqual(3, fanout_source.count('"unity2foxglove.r2fu"'))
             self.assertEqual(3, fanout_source.count('unity-local-b-'))
             self.assertEqual(('custom_publish', 'custom_publish', 'custom_publish'), protocol.CASE_CONTRACT_KINDS['fanout-fairness-health'])
-            self.assertEqual(3, fanout_source.count('[SerializeField] private Phase181State'))
+            self.assertEqual(3, fanout_source.count('[SerializeField] private SampleCustomState'))
             self.assertNotIn('[SerializeField] private Foxglove.Log', fanout_source)
     def test_duplex_binding_warms_publisher_without_claiming_local_mutation(self) -> None:
         """Verify that duplex binding warms publisher without claiming local mutation."""

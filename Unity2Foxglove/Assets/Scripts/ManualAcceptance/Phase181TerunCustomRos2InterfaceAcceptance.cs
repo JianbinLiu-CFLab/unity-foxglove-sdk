@@ -17,7 +17,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 
 namespace Unity2Foxglove.ManualAcceptance
 {
-    using Unity.FoxgloveSDK.Tests.Terun.Fixtures;
+    using Terun.Samples;
 
     /// <summary>
     /// Main-thread-only manual acceptance view for the Phase181 custom DTO
@@ -39,9 +39,9 @@ namespace Unity2Foxglove.ManualAcceptance
         }
 #endif
 
-        public const string NativePublishTopic = "/terun/phase181/custom/publish";
-        public const string NativeSubscribeTopic = "/terun/phase181/custom/subscribe";
-        public const string NativeBidirectionalTopic = "/terun/phase181/custom/bidirectional";
+        public const string NativePublishTopic = "/terun/custom/publish";
+        public const string NativeSubscribeTopic = "/terun/custom/subscribe";
+        public const string NativeBidirectionalTopic = "/terun/custom/bidirectional";
         private const string NativeTransportId = "unity2foxglove.r2fu";
 
         private const int MaximumMarkerCount = 32;
@@ -60,14 +60,14 @@ namespace Unity2Foxglove.ManualAcceptance
             {
                 NativeTransportId
             })]
-        [SerializeField] private Phase181State _nativePublish;
+        [SerializeField] private SampleCustomState _nativePublish;
 
         [Terun(
             NativeSubscribeTopic,
             Mode = TerunFlow.Subscribe,
             SubscribeTransportId =
                 NativeTransportId)]
-        [SerializeField] private Phase181State _inputPort;
+        [SerializeField] private SampleCustomState _inputPort;
 
         // The peer protocol explicitly owns the native inbound/output-loop evidence.
         [Terun(
@@ -79,15 +79,15 @@ namespace Unity2Foxglove.ManualAcceptance
             {
                 NativeTransportId
             })]
-        [SerializeField] private Phase181State _nativeInputWebSocketOutput;
+        [SerializeField] private SampleCustomState _nativeInputWebSocketOutput;
 
         // Keep the declarations source-generator-visible before an add-on is
         // selected. Generated native bindings remain conditionally compiled,
         // while this public read-only surface prevents bootstrap builds from
         // treating the locked sample values as unused fields.
-        public Phase181State NativePublishValue => _nativePublish;
-        public Phase181State InputPort => _inputPort;
-        public Phase181State NativeInputWebSocketOutput => _nativeInputWebSocketOutput;
+        public SampleCustomState NativePublishValue => _nativePublish;
+        public SampleCustomState InputPort => _inputPort;
+        public SampleCustomState NativeInputWebSocketOutput => _nativeInputWebSocketOutput;
 
 #if !(UNITY2FOXGLOVE_ROS2_FOR_UNITY && TERUN_CUSTOM_ROS2_INTERFACES && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN))
         [Header("Custom Interface Availability")]
@@ -102,7 +102,7 @@ namespace Unity2Foxglove.ManualAcceptance
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && TERUN_CUSTOM_ROS2_INTERFACES && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
         [SerializeField] private string _runtime = string.Empty;
         [SerializeField] private string _rmwImplementation = string.Empty;
-        [SerializeField] private string _interfaceDigestPrefix = "bab826c255cd";
+        [SerializeField] private string _interfaceDigestPrefix = "f55758298bc4";
         [SerializeField] private string _subscribeMessage = string.Empty;
         [SerializeField] private string _subscribeNestedLabel = string.Empty;
         [SerializeField] private int _subscribeCount;
@@ -248,7 +248,7 @@ namespace Unity2Foxglove.ManualAcceptance
                     && IsReady(snapshot.State)
                     && string.Equals(
                         snapshot.CanonicalRosType,
-                        "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
+                        "terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope",
                         StringComparison.Ordinal))
                 {
                     _interfaceReady = true;
@@ -403,11 +403,11 @@ namespace Unity2Foxglove.ManualAcceptance
             CompletePlayer(2, "timeout");
         }
 
-        private bool IsCorrelatedInitialPayload(Phase181State state)
+        private bool IsCorrelatedInitialPayload(SampleCustomState state)
         {
             if (state == null
                 || state.Count != 181
-                || state.Kind != Phase181StateKind.Active
+                || state.Kind != SampleStateKind.Active
                 || !string.Equals(state.Message, _runToken, StringComparison.Ordinal)
                 || state.Bytes == null
                 || state.Bytes.Length != 3
@@ -431,10 +431,10 @@ namespace Unity2Foxglove.ManualAcceptance
             return true;
         }
 
-        private bool IsNullEmptyRemotePayload(Phase181State state)
+        private bool IsNullEmptyRemotePayload(SampleCustomState state)
             => state != null
                && state.Count == RunTokenProbeCount(_runToken)
-               && state.Kind == Phase181StateKind.Active
+               && state.Kind == SampleStateKind.Active
                && string.Equals(state.Message, string.Empty, StringComparison.Ordinal)
                && state.Bytes != null
                && state.Bytes.Length == 0
@@ -444,7 +444,7 @@ namespace Unity2Foxglove.ManualAcceptance
                && !state.OptionalCount.HasValue
                && state.OptionalText == null;
 
-        private void CopySafeState(Phase181State source)
+        private void CopySafeState(SampleCustomState source)
         {
             _subscribeCount = source.Count;
             _subscribeMessageWasNull = source.Message == null;
@@ -460,15 +460,15 @@ namespace Unity2Foxglove.ManualAcceptance
             _subscribeOptionalTextPresent = source.OptionalText != null;
         }
 
-        private static Phase181State CreateState(string label, int count, bool emptyValues)
-            => new Phase181State
+        private static SampleCustomState CreateState(string label, int count, bool emptyValues)
+            => new SampleCustomState
             {
                 Count = count,
-                Kind = Phase181StateKind.Active,
+                Kind = SampleStateKind.Active,
                 Message = emptyValues ? string.Empty : label,
                 Bytes = emptyValues ? Array.Empty<byte>() : new byte[] { 0x18, 0x1, 0x81 },
                 Values = emptyValues ? new List<long>() : new List<long> { count, count + 1L, count + 2L },
-                Nested = emptyValues ? null : new Phase181NestedState { Enabled = true, Label = label },
+                Nested = emptyValues ? null : new SampleNestedState { Enabled = true, Label = label },
                 OptionalCount = emptyValues ? null : count,
                 OptionalText = emptyValues ? null : label,
             };

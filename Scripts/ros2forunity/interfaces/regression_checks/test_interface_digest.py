@@ -75,7 +75,7 @@ class InterfaceDigestTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[4]
         package_root = root / "Packages" / "dev.terun.ros2.interfaces"
         self.assertEqual(
-            "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2",
+            "f55758298bc45bd60d9ebb1cd92fac86d647c1574e04e16ddf72d3d7fb2531be",
             verify_package(package_root),
         )
 

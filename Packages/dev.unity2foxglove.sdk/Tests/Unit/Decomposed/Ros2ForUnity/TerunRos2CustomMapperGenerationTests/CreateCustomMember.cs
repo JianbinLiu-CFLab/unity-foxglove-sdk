@@ -139,25 +139,25 @@ namespace terun_interfaces_v1.msg
         public bool IsDisposed { get; private set; }
         public virtual void Dispose() { DisposeCalls++; IsDisposed = true; if (ThrowOnDispose) throw new global::System.InvalidOperationException(DisposeFailureMessage ?? ""cleanup""); }
     }
-    public sealed class Phase181NestedState52A71D0FF7A2 : DisposableMessage
+    public sealed class SampleNestedState2D648BBA9F42 : DisposableMessage
     {
         public bool Enabled { get; set; }
         public string Label { get; set; }
         public bool Terun_has_label { get; set; }
     }
-    public sealed class Phase181State295C529AC988 : DisposableMessage
+    public sealed class SampleCustomStateE57FAE86F8FE : DisposableMessage
     {
         public byte[] Bytes { get; set; }
         public bool Terun_has_bytes { get; set; }
         public int Count { get; set; }
-        public Phase181NestedState52A71D0FF7A2[] Children { get; set; }
+        public SampleNestedState2D648BBA9F42[] Children { get; set; }
         public bool Terun_has_children { get; set; }
         public ushort Kind { get; set; }
         public string[] Labels { get; set; }
         public bool Terun_has_labels { get; set; }
         public string Message { get; set; }
         public bool Terun_has_message { get; set; }
-        public Phase181NestedState52A71D0FF7A2 Nested { get; set; }
+        public SampleNestedState2D648BBA9F42 Nested { get; set; }
         public bool Terun_has_nested { get; set; }
         public int Optional_count { get; set; }
         public bool Terun_has_optional_count { get; set; }
@@ -166,16 +166,16 @@ namespace terun_interfaces_v1.msg
         public long[] Values { get; set; }
         public bool Terun_has_values { get; set; }
     }
-    public sealed class Phase181State295C529AC988Envelope : DisposableMessage
+    public sealed class SampleCustomStateE57FAE86F8FEEnvelope : DisposableMessage
     {
         public string Terun_origin_id { get; set; }
         public ulong Terun_sequence { get; set; }
         public global::builtin_interfaces.msg.Time Terun_stamp { get; set; }
-        public Phase181State295C529AC988 Payload { get; set; }
+        public SampleCustomStateE57FAE86F8FE Payload { get; set; }
     }
     public sealed class Phase184OtherStateA184D001 : DisposableMessage
     {
-        public Phase181NestedState52A71D0FF7A2[] Children { get; set; }
+        public SampleNestedState2D648BBA9F42[] Children { get; set; }
         public bool Terun_has_children { get; set; }
         public int Optional_count { get; set; }
         public bool Terun_has_optional_count { get; set; }
@@ -303,7 +303,7 @@ namespace terun_interfaces_v1.msg
             var nested = new TerunRos2CustomDtoShape(
                 "Phase181.NestedState",
                 "phase181/NestedState",
-                "Phase181NestedState52A71D0FF7A2",
+                "SampleNestedState2D648BBA9F42",
                 hasPublicParameterlessConstructor: true,
                 isSupported: true,
                 members: new[]
@@ -319,7 +319,7 @@ namespace terun_interfaces_v1.msg
             var state = new TerunRos2CustomDtoShape(
                 "Phase181.State",
                 "phase181/State",
-                "Phase181State295C529AC988",
+                "SampleCustomStateE57FAE86F8FE",
                 hasPublicParameterlessConstructor: true,
                 isSupported: true,
                 members: new[]
@@ -331,7 +331,7 @@ namespace terun_interfaces_v1.msg
                         "System.Int32", "int32", "", "", false, true, true),
                     new TerunRos2CustomDtoMemberShape("Children", "children", TerunRos2CustomDtoMemberKind.Sequence,
                         "System.Collections.Generic.List<Phase181.NestedState>",
-                        "Phase181NestedState52A71D0FF7A2[]",
+                        "SampleNestedState2D648BBA9F42[]",
                         "Phase181.NestedState",
                         nested.CanonicalIdentity,
                         true,
@@ -347,7 +347,7 @@ namespace terun_interfaces_v1.msg
                     new TerunRos2CustomDtoMemberShape("Message", "message", TerunRos2CustomDtoMemberKind.String,
                         "System.String", "string", "", "", true, true, true),
                     new TerunRos2CustomDtoMemberShape("Nested", "nested", TerunRos2CustomDtoMemberKind.NestedDto,
-                        "Phase181.NestedState", "Phase181NestedState52A71D0FF7A2", "", nested.CanonicalIdentity,
+                        "Phase181.NestedState", "SampleNestedState2D648BBA9F42", "", nested.CanonicalIdentity,
                         true, true, true, nestedShape: nested),
                     new TerunRos2CustomDtoMemberShape("OptionalCount", "optional_count", TerunRos2CustomDtoMemberKind.Scalar,
                         "System.Nullable<System.Int32>", "int32", "", "", true, true, true),

@@ -31,7 +31,7 @@ public static class Phase181BatchModeCustomRos2InteropProbe
     private const double CompletionDwellSeconds = 3.0;
     private const int MaximumPlayEntryRetries = 3;
     private const string EnvelopeTypeName =
-        "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope";
+        "terun_interfaces_v1.msg.SampleCustomStateE57FAE86F8FEEnvelope";
     private const string GeneratedAssemblyName = "terun_interfaces_v1_assembly";
 
     private static readonly Regex SafeNativeLibraryName = new Regex(
@@ -285,9 +285,9 @@ public static class Phase181BatchModeCustomRos2InteropProbe
         if (condition.IndexOf("PHASE181_CUSTOM_ROS2_APPLIED", StringComparison.Ordinal) < 0)
             return;
 
-        if (condition.IndexOf("topic=/terun/phase181/custom/subscribe", StringComparison.Ordinal) >= 0)
+        if (condition.IndexOf("topic=/terun/custom/subscribe", StringComparison.Ordinal) >= 0)
             _subscribeApplied = true;
-        if (condition.IndexOf("topic=/terun/phase181/custom/bidirectional", StringComparison.Ordinal) >= 0)
+        if (condition.IndexOf("topic=/terun/custom/bidirectional", StringComparison.Ordinal) >= 0)
             _bidirectionalAppliedCount++;
     }
 

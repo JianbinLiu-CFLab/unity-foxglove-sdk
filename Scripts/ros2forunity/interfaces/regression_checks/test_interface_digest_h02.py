@@ -41,14 +41,14 @@ class H02DigestParityTests(unittest.TestCase):
         """Canonicalize line endings before comparing interface digests."""
         tmp, package = self._copy()
         try:
-            msg = package / "Ros2Package~" / "msg" / "Phase181State295C529AC988Envelope.msg"; msg.write_bytes(msg.read_bytes().replace(b"\n", b"\r\n"))
+            msg = package / "Ros2Package~" / "msg" / "SampleCustomStateE57FAE86F8FEEnvelope.msg"; msg.write_bytes(msg.read_bytes().replace(b"\n", b"\r\n"))
             self._set_digest(package); self.assertEqual(compute_static_interface_digest(package), verify_package(package))
         finally: tmp.cleanup()
     def test_boundary_missing_contract_source_and_malformed_lock_fail_closed(self):
         """Fail closed for missing contract sources and malformed locks."""
         tmp, package = self._copy()
         try:
-            (package / "Ros2Package~" / "msg" / "Phase181State295C529AC988Envelope.msg").unlink()
+            (package / "Ros2Package~" / "msg" / "SampleCustomStateE57FAE86F8FEEnvelope.msg").unlink()
             with self.assertRaises(ValueError): verify_package(package)
         finally: tmp.cleanup()
         tmp, package = self._copy()

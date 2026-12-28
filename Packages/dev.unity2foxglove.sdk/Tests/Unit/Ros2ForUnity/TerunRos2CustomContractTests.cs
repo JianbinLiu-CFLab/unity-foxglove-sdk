@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
     [Trait("Domain", "CustomNativeTransport")]
     public sealed class TerunRos2CustomContractTests
     {
-        private const string Digest = "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2";
+        private const string Digest = "f55758298bc45bd60d9ebb1cd92fac86d647c1574e04e16ddf72d3d7fb2531be";
 
         [Fact]
         public void LegacyCameraTimestampClampsFirstUnrepresentableSecond()
@@ -69,8 +69,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 "/phase181/state",
                 "Phase181.Source",
                 "State",
-                "terun_interfaces_v1/msg/Phase181State295C529AC988",
-                "terun_interfaces_v1/msg/Phase181State295C529AC988Envelope",
+                "terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FE",
+                "terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FEEnvelope",
                 "dev.terun.ros2.interfaces",
                 "terun_interfaces_v1",
                 1,

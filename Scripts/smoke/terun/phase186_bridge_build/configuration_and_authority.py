@@ -42,10 +42,10 @@ except ImportError:  # Direct script execution from outside the repository root.
 
 INTERFACE_TYPE = (
     "terun_interfaces_v1/msg/"
-    "Phase181State295C529AC988Envelope"
+    "SampleCustomStateE57FAE86F8FEEnvelope"
 )
 INTERFACE_DIGEST = (
-    "bab826c255cd954749ce6b04a228cf50cbea87db3cbdd121d6b026b2453bf5e2"
+    "f55758298bc45bd60d9ebb1cd92fac86d647c1574e04e16ddf72d3d7fb2531be"
 )
 ROS_PACKAGE_NAME = "terun_interfaces_v1"
 STANDARD_ROS_PACKAGE_NAME = "foxglove_msgs"

@@ -84,7 +84,7 @@ def run_config(
         "bridgeHost": "127.0.0.1",
         "bridgePort": 18766,
         "interfacePackage": "unity2foxglove_phase181_v1",
-        "interfaceType": "unity2foxglove_phase181_v1/msg/Phase181State",
+        "interfaceType": "unity2foxglove_phase181_v1/msg/SampleCustomState",
         "interfaceDigest": "a" * 64,
         "topics": list(contract.topics),
         "observationWindows": {

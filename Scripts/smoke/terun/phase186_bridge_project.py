@@ -66,31 +66,31 @@ _PHASE181_DTO_SOURCE = """// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove c
 using System;
 using System.Collections.Generic;
 
-namespace Unity.FoxgloveSDK.Tests.Terun.Fixtures
+namespace Terun.Samples
 {
     [Serializable]
-    public enum Phase181StateKind : ushort
+    public enum SampleStateKind : ushort
     {
         Unknown = 0,
         Active = 1,
     }
 
     [Serializable]
-    public sealed class Phase181NestedState
+    public sealed class SampleNestedState
     {
         public bool Enabled { get; set; }
         public string Label { get; set; }
     }
 
     [Serializable]
-    public sealed class Phase181State
+    public sealed class SampleCustomState
     {
         public int Count { get; set; }
-        public Phase181StateKind Kind { get; set; }
+        public SampleStateKind Kind { get; set; }
         public string Message { get; set; }
         public byte[] Bytes { get; set; }
         public List<long> Values { get; set; }
-        public Phase181NestedState Nested { get; set; }
+        public SampleNestedState Nested { get; set; }
         public int? OptionalCount { get; set; }
         public string OptionalText { get; set; }
     }

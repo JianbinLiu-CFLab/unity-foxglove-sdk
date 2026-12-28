@@ -4,7 +4,7 @@ int32 count
 uint16 kind
 string message
 bool terun_has_message
-Phase181NestedState52A71D0FF7A2 nested
+SampleNestedState2D648BBA9F42 nested
 bool terun_has_nested
 int32 optional_count
 bool terun_has_optional_count

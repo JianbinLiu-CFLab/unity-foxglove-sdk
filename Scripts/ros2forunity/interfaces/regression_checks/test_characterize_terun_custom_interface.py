@@ -227,7 +227,7 @@ except BaseException:
                 "managedAssembly": {"name": "terun_interfaces_v1_assembly"},
                 "messages": [
                     {
-                        "fullName": "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope",
+                        "fullName": "terun_interfaces_v1.msg.SampleCustomStateE57FAE86F8FEEnvelope",
                         "interfaces": ["ROS2.Message"],
                         "constructors": [".ctor()"],
                         "disposable": True,
@@ -242,7 +242,7 @@ except BaseException:
                 inspect_managed_evidence(
                     evidence,
                     "terun_interfaces_v1_assembly",
-                    "terun_interfaces_v1.msg.Phase181State295C529AC988Envelope",
+                    "terun_interfaces_v1.msg.SampleCustomStateE57FAE86F8FEEnvelope",
                     "ROS2.Message",
                 )
 
@@ -366,7 +366,7 @@ except BaseException:
         (ros_package / "msg").mkdir(parents=True)
         (ros_package / "package.xml").write_text("<package/>", encoding="utf-8")
         (ros_package / "CMakeLists.txt").write_text("project(terun_interfaces_v1)", encoding="utf-8")
-        (ros_package / "msg" / "Phase181State295C529AC988Envelope.msg").write_text("string message\n", encoding="utf-8")
+        (ros_package / "msg" / "SampleCustomStateE57FAE86F8FEEnvelope.msg").write_text("string message\n", encoding="utf-8")
         return package
 
     @staticmethod

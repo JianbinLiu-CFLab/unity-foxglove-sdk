@@ -53,7 +53,7 @@ class _Phase181CustomRos2PeerTests_support:
         self.assertEqual("terun_interfaces_v1", lock.ros_package_name)
         self.assertEqual(1, lock.interface_revision)
         self.assertRegex(lock.interface_digest, r"^[0-9a-f]{64}$")
-        self.assertEqual("Phase181State295C529AC988Envelope", lock.envelope_message_name)
+        self.assertEqual("SampleCustomStateE57FAE86F8FEEnvelope", lock.envelope_message_name)
         self.assertEqual(lock.interface_digest, peer.compute_static_source_digest(static_package))
     def test_static_interface_digest_rejects_unstaged_artifact_drift(self):
         """Extra files must invalidate the complete generated-package lock."""
@@ -213,13 +213,13 @@ class _Phase181CustomRos2PeerTests_support:
         """Verify Phase181 behavior: player command uses a generated token and bounded auto quit."""
         peer = load_peer_module()
         command = peer.build_player_command(
-            pathlib.Path("C:/build/Phase181TerunCustomRos2Interface.exe"),
+            pathlib.Path("C:/build/TerunCustomRos2InterfaceSample.exe"),
             pathlib.Path("C:/build/player.log"),
             "phase181-player-token",
             450.0,
         )
 
-        self.assertEqual(str(pathlib.Path("C:/build/Phase181TerunCustomRos2Interface.exe")), command[0])
+        self.assertEqual(str(pathlib.Path("C:/build/TerunCustomRos2InterfaceSample.exe")), command[0])
         self.assertIn("--phase181-custom-ros2-player-auto-quit", command)
         self.assertIn("--phase181-custom-ros2-token", command)
         self.assertIn("phase181-player-token", command)

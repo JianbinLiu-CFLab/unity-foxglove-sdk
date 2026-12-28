@@ -31,15 +31,15 @@ try
     using var standard = node.CreatePublisher<std_msgs.msg.String>("/packaged_typesupport/standard");
     Console.WriteLine("Standard publisher constructed.");
 
-    using var publisher = node.CreatePublisher<Phase181State295C529AC988Envelope>("/packaged_typesupport/terun");
+    using var publisher = node.CreatePublisher<SampleCustomStateE57FAE86F8FEEnvelope>("/packaged_typesupport/terun");
     var received = false;
-    using var subscription = node.CreateSubscription<Phase181State295C529AC988Envelope>(
+    using var subscription = node.CreateSubscription<SampleCustomStateE57FAE86F8FEEnvelope>(
         "/packaged_typesupport/terun", message => received |= message.Terun_sequence == 42);
     using var service = node.CreateService<AddTwoInts_Request, AddTwoInts_Response>("/packaged_typesupport/add",
         request => new AddTwoInts_Response { Sum = request.A + request.B });
     using var client = node.CreateClient<AddTwoInts_Request, AddTwoInts_Response>("/packaged_typesupport/add");
 
-    using var envelope = new Phase181State295C529AC988Envelope { Terun_sequence = 42 };
+    using var envelope = new SampleCustomStateE57FAE86F8FEEnvelope { Terun_sequence = 42 };
     using var add = new AddTwoInts_Request { A = 7, B = 2 };
     Task<AddTwoInts_Response> pending = null;
     var deadline = Stopwatch.StartNew();
