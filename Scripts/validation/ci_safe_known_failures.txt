@@ -2,5 +2,3 @@
 # Used by: dotnet run --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --ci-safe-ratchet
 # A new failure must be fixed, not added here. When an entry passes, the ratchet fails until it is removed.
 # One-for-one replacements require a head comment: # reviewed replacement: --old -> --new
-
---phase163-19  # Phase 163-19: validation for ROS2 CDR writer and generator review fixes

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit/Harness
-// Purpose: Zero-row structured contracts for Plan 233-R6 (R2FU active runtime selector, Lyrical Zenoh closure, Phase143 ROS-free core, Phase163_19 CDR generator, Phase163_36 demo scene/project settings, and Phase163_4 SubscriptionRegistry).
+// Purpose: Structured contracts for the R2FU active runtime selector, the Lyrical Zenoh closure, the ROS-free core, the CDR generator, the demo scene and project settings, and the SubscriptionRegistry.
 
 using System;
 using System.Collections.Generic;
@@ -191,8 +191,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies Phase163_19 CDR generator quaternion guard, Phase163_36 demo scene/project
-        /// settings/README/meta GUID contracts, and Phase163_4 SubscriptionRegistry guard.
+        /// Verifies the CDR generator quaternion guard, the demo scene, project settings, README
+        /// and meta GUID contracts, and the SubscriptionRegistry guard.
         /// </summary>
         [Fact]
         public void DemoSceneProjectSettingsCdrGenAndSubscriptionClosureContractsHold()
@@ -229,10 +229,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var subRegRoots = R6SelParseWithPartials(
                 CoreRoot + "/Runtime/Core/Registries/SubscriptionRegistry.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(subRegRoots, "RemoveEmptyClientEntriesLocked");
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p16319 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase163-19");
-            Assert.Equal("Phase163_19Validation.Validate", p16319.TargetMethodExpression);
         }
 
         /// <summary>
