@@ -224,6 +224,7 @@ class RerunIntegrationValidationTests(unittest.TestCase):
             "/world/Arm": ("[[1.0, 2.0, -3.0]]",),
             "/logs/player": ("generated in the player",),
             "/metrics/player": ("[42.0]",),
+            "/metrics/asmdef": ("[7.0]",),
             "/world/terun_member": ("[[1.0, 2.0, -3.0]]",),
             "/world/terun": ("[[4.0, 5.0, -6.0]]",),
             "/world/Camera": ("[[255, 216, 255, ", "[image/jpeg]"),

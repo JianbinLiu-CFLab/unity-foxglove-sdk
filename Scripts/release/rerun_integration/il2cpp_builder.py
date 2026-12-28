@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 _FOXGLOVE_SCENE = """        var host = new GameObject("FoxgloveIl2CppHost");
@@ -18,6 +19,7 @@ _RERUN_SCENE = """        var host = new GameObject("RerunIl2CppHost");
         manager.FindProperty("_outputMode").intValue = (int)Unity.RerunSDK.Core.RerunOutputMode.FileOnly;
         manager.ApplyModifiedPropertiesWithoutUndo();
         host.AddComponent<CapturePlayer>();
+        host.AddComponent<AsmdefPlayer>();
         var arm = new GameObject("Arm");
         arm.transform.position = new Vector3(1, 2, 3);
         arm.AddComponent<Unity.RerunSDK.Unity.RerunTransformPublisher>();
@@ -76,6 +78,16 @@ public sealed partial class CapturePlayer : MonoBehaviour
 }
 """
 
+_ASMDEF_PLAYER = """using Terun;
+using UnityEngine;
+
+public sealed partial class AsmdefPlayer : MonoBehaviour
+{
+    [Terun("/metrics/asmdef", Hz = 5f)]
+    private int Answer => 7;
+}
+"""
+
 _BUILDER = """using System;
 using UnityEditor;
 using UnityEditor.Build;
@@ -112,13 +124,16 @@ public static class RerunIl2CppValidation
 def write_il2cpp_builder(project: Path, mode: str) -> None:
     """Write the IL2CPP build entry point and, for Rerun, the Player that records its publishers and replays the file.
 
-    The scripts have no assembly definition, because [Terun] only supports Player scripts without one.
+    One script with [Terun] belongs to an assembly definition, the others to Assembly-CSharp.
     """
     scripts = {"Editor/RerunIl2CppValidation.cs": _BUILDER.replace("@SCENE@", _FOXGLOVE_SCENE)}
     if mode == "rerun-only":
         scripts = {
             "Editor/RerunIl2CppValidation.cs": _BUILDER.replace("@SCENE@", _RERUN_SCENE),
             "CapturePlayer.cs": _CAPTURE_PLAYER,
+            "AsmdefPlayer/AsmdefPlayer.cs": _ASMDEF_PLAYER,
+            "AsmdefPlayer/RerunAsmdefPlayer.asmdef": json.dumps(
+                {"name": "RerunAsmdefPlayer", "references": ["Unity.RerunSDK"]}),
         }
     for name, source in scripts.items():
         path = project / "Assets" / name
