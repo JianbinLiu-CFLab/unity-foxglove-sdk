@@ -359,6 +359,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         private static StructuredYamlMapping ParseMapping(IReadOnlyList<string> lines, ref int index, int minIndent)
         {
             var entries = new List<KeyValuePair<string, StructuredYamlNode>>();
+            int? expectedIndent = minIndent > 0 ? minIndent : (int?)null;
             while (index < lines.Count)
             {
                 SkipBlankAndCommentLines(lines, ref index);
@@ -373,6 +374,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 var trimmed = line.Substring(indent);
                 if (trimmed.StartsWith("- ", StringComparison.Ordinal) || string.Equals(trimmed, "-", StringComparison.Ordinal))
                     break;
+
+                if (expectedIndent.HasValue && indent != expectedIndent.Value)
+                    throw new FormatException("Inconsistent YAML mapping indentation: '" + trimmed + "'.");
+                expectedIndent ??= indent;
 
                 if (trimmed.StartsWith("? ", StringComparison.Ordinal) || string.Equals(trimmed, "?", StringComparison.Ordinal))
                     throw new FormatException("Unsupported YAML explicit complex key: '" + trimmed + "'.");

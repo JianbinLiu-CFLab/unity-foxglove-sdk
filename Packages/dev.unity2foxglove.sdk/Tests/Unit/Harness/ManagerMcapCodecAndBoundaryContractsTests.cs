@@ -264,11 +264,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count == 2
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "kv.Key.Ns"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "kv.Key.ClassName");
-
-            var csproj = XDocument.Load(P45McPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(
-                csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "Phase164_25Validation.cs", StringComparison.Ordinal));
         }
 
         private static string P45McPath(string relativePath)

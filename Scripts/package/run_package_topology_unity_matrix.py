@@ -151,11 +151,29 @@ def _resolution_cases(root: Path) -> Iterable[tuple[str, Path, bool]]:
     yield "missing-file-package", missing_file, True
 
 
+def _copy_sdk_sample_scripts(project: Path, package_root: Path = PACKAGE_ROOT) -> None:
+    """Import SDK sample scripts into the R2FU-free core project so Unity compiles them."""
+    samples_root = package_root / "dev.unity2foxglove.sdk" / "Samples~"
+    destination_root = project / "Assets" / "Samples" / "Unity2Foxglove SDK"
+    for relative in (
+        Path("FullDemoVisualization") / "Scripts",
+        Path("Virtual LiDAR Maze Demo"),
+    ):
+        source = samples_root / relative
+        if not source.is_dir():
+            raise FileNotFoundError(f"Missing SDK sample script directory: {source}")
+        target = destination_root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(source, target, dirs_exist_ok=True)
+
+
 def _matrix_cases(root: Path) -> Iterable[tuple[str, Path, bool]]:
     """Yield all README profiles and distro combinations."""
     for profile in ("core", "bridge", "gateway"):
         project = _new_project(root, profile)
         compose_manifest(project, profile, package_root=PACKAGE_ROOT)
+        if profile == "core":
+            _copy_sdk_sample_scripts(project, package_root=PACKAGE_ROOT)
         yield profile, project, False
     for profile in ("native", "native-custom"):
         for distro in DISTROS:

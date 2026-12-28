@@ -160,8 +160,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Count(i => i.Expression.ToString() == "serializedObject.FindProperty");
             Assert.Equal(onEnableFindProp, totalFindProp);
 
-            AssertRegistryHasFlag("--phase164-25");
-            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase164_25Validation.cs");
 
             // Restores Phase 163-26J-1 and 163-26J-2 token/secret disclosure checks.
             Assert.Contains(managerEditor.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),

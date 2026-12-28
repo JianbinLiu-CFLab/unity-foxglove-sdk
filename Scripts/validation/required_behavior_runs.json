@@ -917,7 +917,9 @@
     "Unity.FoxgloveSDK.UnitTests.Sensors.CameraJpegEncoderAllocationTests.QueueAndConfigureWaitForQueueGateRelease",
     "Unity.FoxgloveSDK.UnitTests.Harness.WebSocketProtocolBehaviorTests.BroadcastTextDeliversMessageToMultipleClients",
     "Unity.FoxgloveSDK.UnitTests.Harness.ValidationDeclarationSelectionTests.SourceHelpersAnchorDeclarationsAndFailClosedOnUnbalancedBodies",
-    "Unity.FoxgloveSDK.UnitTests.ServiceAndCapabilityTests.ProtocolDtoTypesRemainAvailable"
+    "Unity.FoxgloveSDK.UnitTests.ServiceAndCapabilityTests.ProtocolDtoTypesRemainAvailable",
+    "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.AcceptanceAndDemoRvizConfigsEnforceFrameRatesQueuesAndTfQos",
+    "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.RvizParserRejectsWrongNestingAndDuplicateKeys"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",

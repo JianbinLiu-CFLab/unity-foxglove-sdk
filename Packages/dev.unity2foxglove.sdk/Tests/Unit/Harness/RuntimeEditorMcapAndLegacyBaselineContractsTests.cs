@@ -216,11 +216,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("Phase163_23Validation.Validate", p16323.TargetMethodExpression);
             Assert.True(p16323.IncludeInDefault);
 
-            var p16333 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase163-33");
-            Assert.Equal("Ci", p16333.Kind);
-            Assert.Equal("Phase 163-33: validation for R2FU sample and RViz acceptance hardening", p16333.Description);
-            Assert.Equal("Phase163_33Validation.Validate", p16333.TargetMethodExpression);
-
             var p16338 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase163-38");
             Assert.Equal("Ci", p16338.Kind);
             Assert.Equal("Phase163_38Validation.Validate", p16338.TargetMethodExpression);

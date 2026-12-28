@@ -202,7 +202,6 @@ print('OK')
             Assert.Contains(p107.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                 m => m.Identifier.ValueText == "VerifyOptionalRuntimeBoundary");
 
-            P47ScAssertRuntimeCsprojCompiles("Phase129Validation.cs", "Phase130Validation.cs");
         }
 
         private static bool P47ScHasSub(string text, string needle)

@@ -140,7 +140,10 @@ class SchemaSampleAndR2fuBuilderContractTests(unittest.TestCase):
         sync_strings = _all_string_constants(sync)
         self.assertIn("--apply", sync_strings)
         self.assertIn("--dry-run", sync_strings)
-        self.assertTrue(any("Phase110Ros2ForUnityStringSmoke.cs" in s for s in sync_strings))
+        self.assertIn("ALLOWLISTED_RELATIVE_FILES", sync_assign)
+        allowlist = sync_assign["ALLOWLISTED_RELATIVE_FILES"]
+        self.assertEqual("set()", ast.unparse(allowlist))
+        self.assertFalse(any("Phase110Ros2ForUnityStringSmoke.cs" in s for s in sync_strings))
         self.assertIn(".meta", _all_string_constants(sync_assign["IGNORED_SUFFIXES"]))
 
         humble_sync = _parse_python("Scripts/ros2forunity/windows/humble/sync_r2fu_artifact_to_unity2foxglove.py")

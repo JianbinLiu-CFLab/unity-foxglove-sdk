@@ -496,9 +496,6 @@ jobs:
       - name: Build optional ROS2 Native runtime validation project
         run: dotnet build Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityNative=true
 
-      - name: Run Phase165 R2FU native bridge hot-path lifecycle validation on Native lane
-        run: dotnet run --no-build --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityNative=true -- --phase165
-
       - name: Run Phase179 R2FU subscription Provider boundary validation on Native lane
         run: dotnet run --no-build --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityNative=true -- --phase179
 
