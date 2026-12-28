@@ -588,6 +588,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Null(ParseRvizConfigLines(new[] { "Visualization Manager:", "  Displays: []", "Global Options:", "  Frame Rate: 10" }).FrameRate);
             Assert.Throws<FormatException>(() => ParseRvizConfigLines(new[] { "Visualization Manager:", "  Global Options:", "    Frame Rate: 30", "    Frame Rate: 10" }));
             Assert.Throws<FormatException>(() => ParseRvizConfigLines(new[] { "Visualization Manager:", "  Displays:", "    - Name: PointCloud2 /points", "      Topic:", "        Depth: 10", "        Depth: 2" }));
+            Assert.Throws<FormatException>(() => ParseRvizConfigLines(new[] { "Visualization Manager:", "  Global Options:", "    Fixed Frame: map", "      Frame Rate: 10" }));
+            Assert.Throws<FormatException>(() => ParseRvizConfigLines(new[] { "Visualization Manager:", "  Global Options:", "      Fixed Frame: map", "    Frame Rate: 10" }));
         }
 
         private sealed class RvizDisplayEntry
