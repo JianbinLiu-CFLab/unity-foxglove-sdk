@@ -189,13 +189,119 @@ class ReleaseDocumentUpdatesMixin:
         text = text[: insertion.end()] + stub_entry + text[insertion.end() :]
         self.write_if_changed(path, text, f"insert changelog section for {self.version}")
 
+    @staticmethod
+    def _unwrap_markdown_list_items(text: str) -> str:
+        """Join hard-wrapped list continuation lines while preserving all other Markdown blocks."""
+        list_item_re = re.compile(r"^([ ]*)(?:[-*+]|\d+[.)])[ ]{1,4}(?=\S)")
+        fence_re = re.compile(r"^([ ]*)(`{3,}|~{3,})(.*)$")
+        thematic_break_re = re.compile(r"^([-*_])(?:[ \t]*\1){2,}$")
+        ref_link_re = re.compile(r"^[ \t]*\[[^\]]+\]:[ \t]*\S")
+        table_sep_re = re.compile(
+            r"^[ \t]*\|?[ \t]*:?-{1,}:?[ \t]*(?:\|[ \t]*:?-{1,}:?[ \t]*)+\|?[ \t]*$"
+        )
+        lines = [raw.rstrip("\r") for raw in text.splitlines()]
+        output: list[str] = []
+        in_fence = False
+        fence_char = ""
+        fence_len = 0
+        list_content_indent: int | None = None
+
+        for idx, clean_line in enumerate(lines):
+            stripped = clean_line.strip()
+            fence_match = fence_re.match(clean_line)
+            if in_fence:
+                if (
+                    fence_match
+                    and fence_match.group(2)[0] == fence_char
+                    and len(fence_match.group(2)) >= fence_len
+                    and not fence_match.group(3).strip()
+                ):
+                    in_fence = False
+                    fence_char = ""
+                    fence_len = 0
+                list_content_indent = None
+                output.append(clean_line)
+                continue
+
+            if not stripped:
+                list_content_indent = None
+                output.append("")
+                continue
+
+            if clean_line.startswith("\t"):
+                list_content_indent = None
+                output.append(clean_line)
+                continue
+
+            lead = len(clean_line) - len(clean_line.lstrip(" "))
+            max_structural_indent = (
+                3 if list_content_indent is None else list_content_indent + 3
+            )
+
+            if (
+                fence_match
+                and lead <= max_structural_indent
+                and not (fence_match.group(2)[0] == "`" and "`" in fence_match.group(3))
+            ):
+                in_fence = True
+                fence_char = fence_match.group(2)[0]
+                fence_len = len(fence_match.group(2))
+                list_content_indent = None
+                output.append(clean_line)
+                continue
+
+            if (
+                stripped.startswith("#")
+                or stripped.startswith(">")
+                or stripped.startswith("|")
+                or thematic_break_re.match(stripped)
+                or ref_link_re.match(clean_line)
+                or (
+                    "|" in stripped
+                    and idx + 1 < len(lines)
+                    and table_sep_re.match(lines[idx + 1]) is not None
+                )
+            ):
+                list_content_indent = None
+                output.append(clean_line)
+                continue
+
+            item_match = list_item_re.match(clean_line)
+            if item_match and lead <= max_structural_indent:
+                item_fence = fence_re.match(clean_line[item_match.end() :])
+                if item_fence and not (
+                    item_fence.group(2)[0] == "`" and "`" in item_fence.group(3)
+                ):
+                    in_fence = True
+                    fence_char = item_fence.group(2)[0]
+                    fence_len = len(item_fence.group(2))
+                    list_content_indent = None
+                else:
+                    list_content_indent = item_match.end()
+                output.append(clean_line)
+                continue
+
+            if list_content_indent is not None and lead == list_content_indent and output:
+                prev = output[-1]
+                trailing_backslashes = len(prev) - len(prev.rstrip("\\"))
+                if not prev.endswith("  ") and trailing_backslashes % 2 == 0:
+                    output[-1] = f"{prev.rstrip(' \t')} {stripped}"
+                    continue
+
+            list_content_indent = None
+            output.append(clean_line)
+
+        return "\n".join(output)
+
     def create_release_notes(self) -> None:
         """Create release notes populated from promoted changelog notes, or a stub when empty."""
         path = self.root / "docs/releases" / f"RELEASE_NOTES_v{self.version}.md"
         if path.exists():
             return
 
-        promoted = getattr(self, "_promoted_changelog_body", "").strip()
+        promoted = self._unwrap_markdown_list_items(
+            getattr(self, "_promoted_changelog_body", "").strip()
+        )
         if promoted:
             content = (
                 f"# Unity2Foxglove v{self.version} Release Notes\n\n"
