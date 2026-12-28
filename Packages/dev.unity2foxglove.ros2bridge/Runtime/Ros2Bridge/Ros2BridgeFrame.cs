@@ -47,14 +47,16 @@ namespace Unity2Foxglove.Ros2Bridge
             ulong sequence,
             ReadOnlyMemory<byte> payload,
             TerunResolvedQos? qos = null,
-            Ros2BridgeClockClaim clockClaim = null)
+            Ros2BridgeClockClaim clockClaim = null,
+            Ros2BridgeSendBuffer sendBuffer = null)
         {
             if (!MemoryMarshal.TryGetArray(payload, out var owned))
                 throw new ArgumentException("ROS 2 bridge payload must be backed by an array.", nameof(payload));
 
             return new Ros2BridgeFrame(topic, schemaName, encoding, logTimeNs, sequence, owned.Array, qos, clonePayload: false, validateSchema: false, owned.Offset, owned.Count)
             {
-                ClockClaim = clockClaim
+                ClockClaim = clockClaim,
+                SendBuffer = sendBuffer
             };
         }
 
@@ -150,16 +152,21 @@ namespace Unity2Foxglove.Ros2Bridge
         public ulong Sequence { get; }
         /// <summary>Read-only view of the serialized payload without allocating a defensive copy.</summary>
         public ReadOnlyMemory<byte> PayloadMemory =>
-            new ReadOnlyMemory<byte>(
-                _payload,
-                _payloadOffset,
-                _payloadLength);
+            SendBuffer?.IsReleased == true
+                ? throw new InvalidOperationException("The ROS 2 bridge payload is no longer available after sending.")
+                : new ReadOnlyMemory<byte>(
+                    _payload,
+                    _payloadOffset,
+                    _payloadLength);
         [Obsolete("Payload returns a defensive copy on every call. Use PayloadMemory for a non-allocating read-only view, or cache Payload if a mutable copy is required.")]
         public byte[] Payload => PayloadMemory.ToArray();
         public TerunResolvedQos? Qos { get; }
 
         /// <summary>Set only for the <c>/clock</c> messages of a Clock Publisher.</summary>
         internal Ros2BridgeClockClaim ClockClaim { get; private set; }
+
+        /// <summary>The reusable storage of the payload, or null if the payload has its own array.</summary>
+        internal Ros2BridgeSendBuffer SendBuffer { get; private set; }
 
         internal int PayloadLength => _payloadLength;
 

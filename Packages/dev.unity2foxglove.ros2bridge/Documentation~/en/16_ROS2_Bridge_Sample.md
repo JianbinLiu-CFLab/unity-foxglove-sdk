@@ -162,10 +162,14 @@ exceed replay bytes`. Build the sidecar again from the same version as the packa
 
 Large messages also need time on the way to ROS 2. In a test with the Unity Editor
 on Windows and the sidecar in WSL on the same computer, point clouds of 4, 7.5 and
-12 MiB at 10 Hz all arrived. Unity kept more than 90 fps up to 7.5 MiB and about
-80 fps with 12 MiB. The Bridge sends one message at a time, so other topics wait
+12 MiB at 10 Hz all arrived. Unity stayed at its limit of 100 fps, and its longest
+frame took 55 ms. The Bridge sends one message at a time, so other topics wait
 behind a large cloud. Only `/clock` has a connection of its own. Other programs that
 need the CPU make this worse. Reduce the points or the rate in this case.
+
+The Bridge keeps the memory of sent point clouds and compressed images for the next
+ones until its session ends. It keeps as much as it needed at the same time: a cloud
+of 12 MiB takes 16 MiB, and up to eight clouds of a topic can wait to be sent.
 
 64 MiB is the limit of the protocol, not a size that the default settings can send.
 A message has to reach ROS 2 within **Send Timeout (ms)** of the Bridge settings,

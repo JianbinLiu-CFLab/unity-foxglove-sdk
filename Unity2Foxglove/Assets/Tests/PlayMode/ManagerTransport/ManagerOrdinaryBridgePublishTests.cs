@@ -238,10 +238,18 @@ namespace Unity2Foxglove.Tests.PlayMode
             }
         }
 
-        [UnityTest]
-        public IEnumerator LargeCloudIsSerializedIntoOneBuffer()
+        public enum LargeCloud
         {
-            const int size = 2 * 1024 * 1024;
+            First,
+            WhileTheQueueIsFull,
+            WhileThePublisherIsRefused
+        }
+
+        [UnityTest]
+        public IEnumerator OnlyTheFirstLargeCloudsNeedNewBuffers([Values] LargeCloud cloud)
+        {
+            const int size = 2 * 1024 * 1024 - 64 * 1024;
+            var isRefused = cloud == LargeCloud.WhileThePublisherIsRefused;
             var fields = new[] { new PointCloudPackedField("x", 0, PointCloudPackedNumericType.Float32) };
             var receiver = new TcpListener(IPAddress.Loopback, 0);
             var host = new GameObject(nameof(ManagerOrdinaryBridgePublishTests));
@@ -251,7 +259,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             try
             {
                 receiver.Start(1);
-                var received = ReceiveBridgePublish(receiver, measured.Task);
+                var received = ReceiveBridgePublish(receiver, measured.Task, isRefused);
                 var manager = host.AddComponent<FoxgloveManager>();
                 var provider = host.AddComponent<Ros2BridgeTransportProvider>();
                 SetTransportConfiguration(manager, "_startOnEnable", false);
@@ -261,28 +269,33 @@ namespace Unity2Foxglove.Tests.PlayMode
                 host.SetActive(true);
 
                 var deadline = Time.realtimeSinceStartupAsDouble + 15;
-                while (!Publish(new byte[4]) && Time.realtimeSinceStartupAsDouble < deadline)
+                while (Publish(new byte[4]) == 0 && Time.realtimeSinceStartupAsDouble < deadline)
+                    yield return null;
+                while (isRefused && Publish(new byte[4]) != 0 && Time.realtimeSinceStartupAsDouble < deadline)
                     yield return null;
                 var points = new byte[size];
+                for (var earlier = 0; earlier < 20 && cloud != LargeCloud.First; earlier++)
+                    Publish(points);
                 yield return null;
 
                 using var allocated = ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame", 4);
-                Assert.That(Publish(points), Is.True);
+                Assert.That(Publish(points), Is.EqualTo(isRefused ? 0 : 1));
                 for (var frame = 0; frame < 3; frame++)
                     yield return null;
-                Assert.That(allocated.ToArray().Max(sample => sample.Value), Is.InRange(size, size * 3 / 2));
+                Assert.That(allocated.ToArray().Max(sample => sample.Value),
+                    cloud == LargeCloud.First ? Is.InRange(size, size * 3 / 2) : Is.LessThan(size / 2));
 
                 measured.SetResult(true);
                 while (!received.IsCompleted && Time.realtimeSinceStartupAsDouble < deadline)
                     yield return null;
                 Assert.That(received.IsCompletedSuccessfully, Is.True, provider.GetStatsSnapshot().LastError);
 
-                bool Publish(byte[] data)
+                int Publish(byte[] data)
                 {
                     var frame = new PackedPointCloudFrame(7, "cloud", 1, (uint)data.Length / 4, fields, 4, data, true);
                     var request = new TerunOrdinaryPayloadRequest("cloud", "/u2f_test/cloud",
                         typeof(PackedPointCloudFrame).FullName, frame, 7, 1, TerunDeliveryPolicy.ProviderDefault);
-                    return manager.PublishOrdinaryTransports(in request).AnyAccepted;
+                    return manager.PublishOrdinaryTransports(in request).Accepted;
                 }
             }
             finally
@@ -303,7 +316,8 @@ namespace Unity2Foxglove.Tests.PlayMode
 
         private static async Task<(U2R2Message Message, byte[] Payload)> ReceiveBridgePublish(
             TcpListener listener,
-            Task beforePublisherIsReady = null)
+            Task beforePublisherIsReady = null,
+            bool refusesPublisher = false)
         {
             using var client = await listener.AcceptTcpClientAsync().ConfigureAwait(false);
             client.ReceiveTimeout = 12000;
@@ -327,9 +341,17 @@ namespace Unity2Foxglove.Tests.PlayMode
 
             var preparation = U2R2ProtocolCodec.ParseV2(ReadBridgeFrame(stream));
             Assert.That(preparation.Operation, Is.EqualTo(U2R2Operation.PreparePublisher));
+            var ready = BridgeSuccess(preparation, "publisher_ready");
+            if (refusesPublisher)
+            {
+                RefusePublisher(ready);
+                WriteBridgeReply(stream, ready);
+            }
             if (beforePublisherIsReady != null)
                 await beforePublisherIsReady.ConfigureAwait(false);
-            WriteBridgeReply(stream, BridgeSuccess(preparation, "publisher_ready"));
+            if (refusesPublisher)
+                return default;
+            WriteBridgeReply(stream, ready);
 
             var publishFrame = ReadBridgeFrame(stream);
             var publish = U2R2ProtocolCodec.ParseV2(publishFrame);
@@ -351,6 +373,14 @@ namespace Unity2Foxglove.Tests.PlayMode
                 ["status"] = "ok"
             };
 
+        internal static void RefusePublisher(JObject reply)
+        {
+            reply["status"] = "error";
+            reply["errorCode"] = "publisher_unavailable";
+            reply["message"] = "The topic is not allowed.";
+            reply["terminal"] = false;
+        }
+
         internal static void WriteBridgeReply(Stream stream, JObject header)
         {
             var bytes = U2R2ProtocolCodec.EncodeFrame(header, Array.Empty<byte>());
@@ -363,7 +393,7 @@ namespace Unity2Foxglove.Tests.PlayMode
             ReadBridgeBytes(stream, fixedHeader, 0);
             var headerSize = BinaryPrimitives.ReadUInt32LittleEndian(fixedHeader.AsSpan(8, 4));
             var payloadSize = BinaryPrimitives.ReadUInt32LittleEndian(fixedHeader.AsSpan(12, 4));
-            Assert.That((long)headerSize + payloadSize, Is.InRange(1, 64 * 1024));
+            Assert.That((long)headerSize + payloadSize, Is.InRange(1, 4 * 1024 * 1024));
             var frame = new byte[fixedHeader.Length + (int)headerSize + (int)payloadSize];
             fixedHeader.CopyTo(frame, 0);
             ReadBridgeBytes(stream, frame, fixedHeader.Length);

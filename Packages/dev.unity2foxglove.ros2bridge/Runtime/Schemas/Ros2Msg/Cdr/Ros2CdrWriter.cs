@@ -50,6 +50,19 @@ namespace Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg
 
             _maximumBytes = maximumBytes;
             _buffer = new byte[initialCapacity];
+            WriteEncapsulationHeader();
+        }
+
+        /// <summary>Create a writer that fills the given buffer, whatever it contains.</summary>
+        internal Ros2CdrWriter(byte[] buffer)
+        {
+            _maximumBytes = int.MaxValue;
+            _buffer = buffer;
+            WriteEncapsulationHeader();
+        }
+
+        private void WriteEncapsulationHeader()
+        {
             _buffer[0] = 0x00;
             _buffer[1] = 0x01;
             _buffer[2] = 0x00;

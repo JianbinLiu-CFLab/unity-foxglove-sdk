@@ -119,7 +119,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                 item => item.SpanStart > readiness.SpanStart && item.SpanStart < enqueue.SpanStart);
             Assert.True(SyntaxFactory.AreEquivalent(guard.Condition,
                 SyntaxFactory.ParseExpression("readiness == Ros2BridgePublisherReadiness.Rejected")));
-            Assert.IsType<ReturnStatementSyntax>(guard.Statement);
+            Assert.Single(guard.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>());
             Assert.Contains(block.Statements.OfType<ReturnStatementSyntax>(), statement => statement.Span.Contains(enqueue.Span));
             Assert.DoesNotContain(method.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 member => member.Name.Identifier.ValueText == "TryEnqueuePrepared");

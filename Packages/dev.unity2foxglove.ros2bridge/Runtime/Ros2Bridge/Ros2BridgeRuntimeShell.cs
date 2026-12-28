@@ -319,10 +319,14 @@ namespace Unity2Foxglove.Ros2Bridge
                 {
                     RecordRejectedAfterStop();
                     reason = GetUnavailableReason();
-                    return false;
                 }
-                return _run.TryEnqueue(frame, out reason);
+                else if (_run.TryEnqueue(frame, out reason))
+                {
+                    return true;
+                }
             }
+            frame?.SendBuffer?.Release();
+            return false;
         }
 
         internal bool TryEnqueuePrepared(

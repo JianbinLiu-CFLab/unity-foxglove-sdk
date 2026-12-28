@@ -202,6 +202,7 @@ namespace Unity2Foxglove.Ros2Bridge
                     ref _counters.Dropped,
                     ref contract.Counters.Dropped);
             }
+            victim.Value.Frame.SendBuffer?.Release();
         }
 
         private Ros2BridgeOutboundCloseResult CloseCore()
@@ -218,6 +219,7 @@ namespace Unity2Foxglove.Ros2Bridge
                 Increment(
                     ref _counters.Dropped,
                     ref entry.Contract.Counters.Dropped);
+                entry.Frame.SendBuffer?.Release();
             }
             foreach (var contract in _contracts.Values)
                 contract.Queue.Clear();
