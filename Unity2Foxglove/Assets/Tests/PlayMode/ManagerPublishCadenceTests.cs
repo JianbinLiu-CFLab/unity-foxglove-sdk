@@ -8,9 +8,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
+using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using UnityEngine;
@@ -77,12 +79,24 @@ namespace Unity2Foxglove.Tests.PlayMode
             var runtimeField = typeof(FoxgloveManager).GetField("_runtime", NonPublicInstance);
             (runtimeField.GetValue(_manager) as FoxgloveRuntime)?.Dispose();
             _runtime = new FoxgloveRuntime(new CadenceRecordingTransport(), new SystemClock(), schemas);
+            var mirror = new CadenceRecordingMirrorSink();
+            _runtime.SetMirrorSink(mirror);
             _runtime.Start("cadence-test");
             runtimeField.SetValue(_manager, _runtime);
             _manager.PublishCadenceDiagnosticsEnabled = true;
 
             _manager.PublishJson("/cadence/json", null, new { value = 1 }, 1UL);
             _manager.PublishProto("/cadence/proto", "test.CadenceProto", new byte[] { 1, 2, 3 }, 2UL);
+
+            Assert.That(mirror.Published.Count, Is.EqualTo(2));
+            Assert.That(mirror.Published[0].Topic, Is.EqualTo("/cadence/json"));
+            Assert.That(mirror.Published[0].Encoding, Is.EqualTo("json"));
+            Assert.That(mirror.Published[0].LogTimeNs, Is.EqualTo(1UL));
+            Assert.That(Encoding.UTF8.GetString(mirror.Published[0].Payload), Does.Contain("\"value\":1"));
+            Assert.That(mirror.Published[1].Topic, Is.EqualTo("/cadence/proto"));
+            Assert.That(mirror.Published[1].Encoding, Is.EqualTo("protobuf"));
+            Assert.That(mirror.Published[1].LogTimeNs, Is.EqualTo(2UL));
+            Assert.That(mirror.Published[1].Payload, Is.EqualTo(new byte[] { 1, 2, 3 }));
 
             var request = new TerunOrdinaryPayloadRequest(
                 "cadence-ordinary",
@@ -150,6 +164,19 @@ namespace Unity2Foxglove.Tests.PlayMode
 
             public bool CallShouldPublishNow() => ShouldPublishNow();
             public bool CallShouldPublishNowFixed() => ShouldPublishNowFixed();
+        }
+
+        private sealed class CadenceRecordingMirrorSink : IFoxgloveMirrorSink
+        {
+            public readonly List<(string Topic, string Encoding, ulong LogTimeNs, byte[] Payload)> Published =
+                new List<(string, string, ulong, byte[])>();
+
+            public bool HasChannelDemand(AdvertiseChannel channel) => true;
+            public void RegisterChannel(AdvertiseChannel channel) { }
+            public void UnregisterChannel(uint channelId) { }
+
+            public void Publish(AdvertiseChannel channel, ulong logTimeNs, byte[] payload)
+                => Published.Add((channel.Topic, channel.Encoding, logTimeNs, payload));
         }
 
         private sealed class CadenceRecordingTransport : IFoxgloveTransport

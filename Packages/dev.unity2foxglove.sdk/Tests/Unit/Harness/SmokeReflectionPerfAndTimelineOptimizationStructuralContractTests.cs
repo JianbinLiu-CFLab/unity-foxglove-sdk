@@ -143,8 +143,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var codeGen = ParseTree("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             var generate = codeGen.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "GenerateSourceFiles"
-                    && m.Body != null
-                    && m.Body.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(v => v.Identifier.ValueText == "byClass"));
+                    && m.ParameterList.Parameters.Count == 2);
             Assert.Contains(generate.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "editorScan"
                     && v.Initializer != null

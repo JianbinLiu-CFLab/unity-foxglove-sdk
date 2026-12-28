@@ -22,7 +22,7 @@ The boundary is equally important:
 | Source | Link | Evidence Role | Boundary |
 | --- | --- | --- | --- |
 | Unity Manual: Scripting restrictions | https://docs.unity.cn/Manual/ScriptingRestrictions.html | Unity AOT platforms cannot implement `System.Reflection.Emit`; reflection-only usage can be affected by stripping; IL2CPP/AOT needs compile-time evidence. | Technical basis for Terun's generated publish-and-subscribe binding path; not a novelty source by itself. |
-| Unity Manual: Roslyn analyzers and source generators | https://docs.unity.cn/Manual/roslyn-analyzers.html | Unity supports Roslyn analyzers/source generators as an additional script-compilation step, with Unity-specific packaging constraints. | Supports Editor-time generation feasibility; not the IL2CPP physical-file fallback by itself. |
+| Unity Manual: Roslyn analyzers and source generators | https://docs.unity.cn/Manual/roslyn-analyzers.html | Unity supports Roslyn analyzers/source generators as an additional script-compilation step, with Unity-specific packaging constraints. | Supports generation in Editor and Player compilation, within the scope of the assembly that owns the analyzer. |
 | System.Text.Json reflection versus source generation | https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/reflection-vs-source-generation | Microsoft documents reflection metadata collection, source generation, reduced memory/startup cost, trimming support, and Native AOT constraints. | General .NET source-generation precedent; serialization contracts, not bidirectional Unity telemetry bindings. |
 | MessagePack-CSharp AOT code generation | https://github.com/MessagePack-CSharp/MessagePack-CSharp | Shows Unity/Xamarin AOT support through source-generated formatters and explains that dynamic code generation is limited to Mono/.NET Framework targets. | Strong AOT-source-generation precedent, but focused on serialization rather than runtime telemetry binding and main-thread application. |
 | Foxglove SDK WebSocket Server guide | https://docs.foxglove.dev/docs/sdk/websocket-server | Official WebSocket server capability surface: default `127.0.0.1:8765`, status messages, time, and PlaybackControl semantics. | Official target semantics for Unity2Foxglove parity; not Unity-specific. |
@@ -119,14 +119,14 @@ Core sources:
 
 Positioning:
 
-AOT-safe source generation is a known and important pattern. Unity2Foxglove's narrower contribution is applying a dual-host/shared-emitter generation model to bidirectional Unity telemetry bindings: Editor Roslyn generation for ergonomics plus physical `.g.cs` fallback for IL2CPP Player builds, with direct output access and generated staged main-thread input application.
+AOT-safe source generation is a known and important pattern. Unity2Foxglove's narrower contribution is applying a dual-host/shared-emitter generation model to bidirectional Unity telemetry bindings: Roslyn generation in Editor and Player compilation plus a build-time evidence scan, with direct output access and generated staged main-thread input application.
 
 ## Claim-To-Source Map
 
 | Claim Area | Sources To Use | Notes |
 | --- | --- | --- |
 | IL2CPP/AOT makes reflection-heavy or runtime-codegen telemetry fragile | Unity scripting restrictions; Unity Roslyn source generators; System.Text.Json; MessagePack-CSharp | Unity provides the platform-specific constraint; .NET and MessagePack show source generation as an established AOT strategy. |
-| Unity supports source generators but package/player workflow has Unity-specific constraints | Unity Roslyn analyzers/source generators | Supports why Terun has both Editor generator and physical fallback instead of relying only on an analyzer DLL; current validation checks the checked-in Unity analyzer DLL against a freshly built Release DLL, not only the generator source. |
+| Unity supports source generators but package/player workflow has Unity-specific constraints | Unity Roslyn analyzers/source generators | Supports why the analyzer DLLs belong to the runtime assemblies through an `.asmref`; current validation checks the checked-in Unity analyzer DLL against a freshly built Release DLL, not only the generator source. |
 | Unity data streaming exists, but not as a Foxglove/MCAP telemetry package | psiUnity; XREcho | Compare scope: XR/HoloLens/`\psi` and XR behavior recording versus Foxglove/MCAP/robotics visualization. |
 | Unity robotics pipelines commonly rely on ROS/ROS2 middleware | Unity ROS-TCP-Connector; Unity Robotics Hub; Unity Simulation Pro; SimNav-XR; Unity and ROS as Digital and Communication Layer | These support the "external middleware/bridge" contrast. |
 | Foxglove and ROS bridges already exist | Foxglove WebSocket Server guide; `foxglove_bridge`; `rosbridge_suite` | Positions Unity2Foxglove as an in-Unity bridge, not as a replacement for ROS bridges. |

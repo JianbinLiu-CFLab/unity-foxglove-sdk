@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("Terun OnlyIf condition member name is invalid or missing.", valLiterals);
             Assert.Contains("Terun OnlyIf must name a bool field, bool property, or zero-argument bool method.", valLiterals);
 
-            var testLogGen = P44FrParse("Unity2Foxglove/Assets/Scripts/Generated/TestLog_Terun.g.cs");
+            var testLogGen = P44FrParse("Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Fixtures/Phase189A_PreExtraction_Terun.g.cs.txt");
             Assert.Contains(
                 testLogGen.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression)

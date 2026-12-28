@@ -191,7 +191,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
         }
 
         [Fact]
-        public void R2fuOwnsAnIndependentControlledAnalyzerAndPhysicalContribution()
+        public void R2fuOwnsAnIndependentControlledAnalyzer()
         {
             var root = FindRepositoryRoot();
             var generatorRoot = Path.Combine(
@@ -205,13 +205,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
             var sharedScanner = File.ReadAllText(Path.Combine(generatorRoot, "src", "Shared", "FoxgloveLogSourceGenerator.cs"));
             var providerPipeline = File.ReadAllText(Path.Combine(generatorRoot, "src", "TerunR2fuAnalyzerPipeline.cs"));
             var releaseLedger = File.ReadAllText(Path.Combine(generatorRoot, "AnalyzerReleases.Unshipped.md"));
-            var contribution = File.ReadAllText(Path.Combine(
-                root,
-                "Packages",
-                "dev.unity2foxglove.ros2forunity",
-                "Editor",
-                "Native",
-                "TerunR2fuEmitterContribution.cs"));
             var analyzer = Path.Combine(
                 generatorRoot,
                 "analyzers",
@@ -249,16 +242,6 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
                     Regex.IsMatch(releaseLedger, Regex.Escape("FOXR2F" + number.ToString("000")), RegexOptions.CultureInvariant),
                     "Missing FOXR2F" + number.ToString("000")));
             Assert.False(Regex.IsMatch(releaseLedger, Regex.Escape("TERUN"), RegexOptions.CultureInvariant));
-            var contributionRoot = CSharpSyntaxTree.ParseText(
-                contribution,
-                new CSharpParseOptions(preprocessorSymbols: new[] { "UNITY_EDITOR", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" })).GetRoot();
-            Assert.True(contributionRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
-                SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("TerunR2fuSourceEmitter.Emit"))));
-            Assert.True(contributionRoot.DescendantNodes().OfType<PropertyDeclarationSyntax>().Any(p =>
-                string.Equals(p.Identifier.ValueText, "HintNameSuffix", StringComparison.Ordinal)
-                && p.ExpressionBody != null
-                && p.ExpressionBody.Expression is LiteralExpressionSyntax lit
-                && string.Equals(lit.Token.ValueText, "typed-ros2", StringComparison.Ordinal)));
         }
 
         [Fact]
