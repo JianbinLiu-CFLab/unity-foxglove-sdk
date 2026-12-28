@@ -359,11 +359,12 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
                 try
                 {
-                    _publisher.Publish(Ros2ForUnityImuMessageBuilder.Build(
+                    using var message = Ros2ForUnityImuMessageBuilder.Build(
                         frame,
                         _source.ImuOrientationCovariance,
                         _source.ImuAngularVelocityCovariance,
-                        _source.ImuLinearAccelerationCovariance));
+                        _source.ImuLinearAccelerationCovariance);
+                    _publisher.Publish(message);
                     _warnedPublishFailure = false;
                 }
                 catch (Exception ex)

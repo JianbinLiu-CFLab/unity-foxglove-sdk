@@ -47,6 +47,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ### Fixed
 
+- The ROS 2 For Unity adapter now disposes each ROS 2 message after publishing
+  point clouds, camera images, `CameraInfo`, camera TF anchors, and IMU frames,
+  fixing a native memory leak during sustained publishing.
 - The ROS2 Bridge no longer reports a lost connection as connected while it
   connects again.
 - The generated ROS 2 interface package now declares its build type. Without it,
