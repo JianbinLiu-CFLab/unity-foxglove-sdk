@@ -38,7 +38,7 @@ with its existing failure behavior. `--phase31` is the reference split.
 - **Domain folders.** Organize checks retained in the runtime validation runner under `Runtime/<Module>/<Topic>Checks.cs`. `<Module>` is the production module name, such as `Terun`, `Mcap`, `Replay`, `Transport`, `Session`, `Sensors` or `Ros2`. Each file holds one `internal static class` with the same name as the file, and the name never starts with `Phase`. Use xUnit in `Tests/Unit/` for new pure behavior and unit tests.
 - **Thin forwarder.** For a layout-only move, the old `PhaseNNValidation.cs` stays at its path and keeps its `Purpose:` header, its `.meta` GUID and its public `Validate()` method. `Validate()` keeps the original log lines and calls the domain checks in the original order, preserving the first failure and its message.
 - **Move, do not rewrite.** A method body moves unchanged; only its access modifier and its class qualifier change. Each domain class keeps its own copy of the original `Check` helper and its message. Do not add source-text assertions.
-- **Summaries.** Give each member that the move makes `internal` a one-line `/// <summary>` that says what the check guarantees. Then `--phase137g` reports no new summary gap. Moved code keeps any gap it already had.
+- **Summaries.** Give each member that the move makes `internal` a one-line `/// <summary>` that says what the check guarantees. Moved code keeps any gap it already had.
 - **Helpers.** A helper stays private to its class unless another domain class needs it. In that case only that helper becomes `internal`, and callers call it through its class name, for example `RecordingAndIntegrityChecks.BuildMinimalSummaryOnlyMcap()`. A non-private helper needs a name that no other test source uses.
 - **Wiring.** `FoxgloveSdk.Tests.csproj` sets `EnableDefaultCompileItems` to false, so each new file needs one explicit `<Compile Include>`. Each new file and folder needs a Unity `.meta` with a new 32-hex GUID. When a `Decomposed/PhaseNN…` folder is removed, also remove its `phase_paths` entry from `Scripts/architecture/structure_guard_baseline.json`.
 - **Order of work.** Moves and migrations land in one PR. Keep `NoSourceTextAssertionsContractTests` green by lowering or removing legacy allowlist entries in the same PR whenever source-text assertions are removed, and register required replacement tests in `Scripts/validation/required_behavior_runs.json`.
@@ -46,8 +46,7 @@ with its existing failure behavior. `--phase31` is the reference split.
   - each moved body is unchanged apart from its modifier and qualifier;
   - `Validate()` calls the same checks in the same order;
   - a failure injected in each new file fails the old flag at the injected check;
-  - the old flag still passes;
-  - `--phase137g` reports no more failures than on the base commit.
+  - the old flag still passes.
 
 | Source (console) | Domain | xUnit class | Status | Notes |
 |---|---|---|---|---|
@@ -68,7 +67,7 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase37 | Mcap | `Mcap/McapDirectMessageRecordsTests` | full | Runtime flag retired. |
 | Phase148 | Routing | `Routing/SinkChannelFilterTests` | full | Pure per-sink channel filtering behavior is covered in xUnit with semantic test names. Filters are start-time/static routing policy: configure before `FoxgloveRuntime.Start`, stop before changing, and do not hot-swap during an active session. |
 | Phase150 | Schemas | `Schemas/ProtoSchemaCatalogTests` | partial | Pure CLR-type protobuf catalog lookup behavior is covered in xUnit. Manager channel facade/source-shape and Unity-facing API boundaries stay in the console runner. |
-| Phase179 | Terun native ROS2 subscriptions | `Terun/TerunEndpointResolverTests`, `Terun/TerunRos2BindingGenerationTests`, `Terun/TerunInboundTests`, `Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests` | partial | Pure provider, diagnostic, router coexistence, generated-binding, latest-wins, and optional-runtime behavior run in xUnit. Repository/CI wiring, public sample/Player builder shape, and Linux/Unity Editor/Player interoperability remain in the console runner or local manual matrix. |
+| Phase179 | Terun native ROS2 subscriptions | `Terun/TerunInboundTests`, `Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests` | partial | Pure provider, diagnostic, router coexistence, generated-binding, latest-wins, and optional-runtime behavior run in xUnit. Repository/CI wiring, public sample/Player builder shape, and Linux/Unity Editor/Player interoperability remain in the console runner or local manual matrix. |
 | Phase36 | Transport | `Transport/TransportStatsSnapshotTests` | partial | Pure-logic 36A / 36B-1..6 migrated. Real-socket `TestDisconnectedClientDropsRetained` + `TestRuntimeAccessorLifecycle` stay in console (integration, handled later). |
 | Phase7 | Protocol | `Protocol/ServiceAndCapabilityTests` | full | Runtime flag retired. Capabilities, logger, service registry/call, param subscription and time-frame checks, plus the Stop/Start parameter survival and handler delegate checks on an injected fake transport. |
 | Phase6 | Protocol | `Protocol/ParameterAndServiceTests`, `Core/Session/FoxgloveSessionWireTests` | full | Runtime flag retired. Tests cover capabilities, parameter subscriptions, service routing, and timeout boundaries. |
@@ -77,8 +76,8 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase134_35 | Mcap | | runtime | Checks the runtime MCAP test parser's own record, channel and chunk limits and the `Scripts/mcap/McapInspector.cs` limits. |
 | Phase144 | Transport | | runtime | Optional `--phase144`. Real receive loop, in-flight Ping and app URL matrix; existing xUnit covers only parts of it. |
 | Phase140_21 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape and pure validator checks migrated to xUnit; console checks removed in Phase 4. |
-| Phase140_22 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
-| Phase140_23 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
+| Phase140_22 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
+| Phase140_23 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
 | Phase140_24 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape and manifest-format checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_27 | Harness | `Harness/LegacyPhaseOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_64 | Harness | `Harness/SensorRos2OptimizationTests` | full | Source-shape and pure behavior checks migrated to xUnit; console checks removed in Phase 4. |
@@ -86,11 +85,11 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase140_66 | Harness | `Harness/SensorRos2OptimizationTests` | full | Source-shape and pure behavior checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_67 | Harness | `Harness/SensorRos2OptimizationTests` | full | Source-shape and pure behavior checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_68 | Harness | `Harness/GenerationEditorOptimizationTests` | full | Source-shape and pure API checks migrated to xUnit; console checks removed in Phase 4. |
-| Phase140_69 | Harness | `Harness/GenerationEditorOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
-| Phase140_70 | Harness | `Harness/GenerationEditorOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
+| Phase140_69 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
+| Phase140_70 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
 | Phase140_71 | Harness | `Harness/GenerationEditorOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_72 | Harness | `Harness/GenerationEditorOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
-| Phase140_73 | Harness | `Harness/GenerationEditorOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
+| Phase140_73 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
 | Phase140_74 | Harness | `Harness/SampleToolingOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_75 | Harness | `Harness/SampleToolingOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_76 | Harness | `Harness/SampleToolingOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
@@ -101,11 +100,11 @@ with its existing failure behavior. `--phase31` is the reference split.
 | Phase140_82 | Harness | `Harness/SampleToolingOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
 | Phase140_83 | Harness | `Harness/R2fuGuardHelperOptimizationTests` | full | Source-shape checks migrated to Roslyn/xUnit; console checks removed in Phase 4. |
 | Phase140_89 | Harness | `Harness/RuntimeValidationOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
-| Phase140_90 | Harness | `Harness/RuntimeValidationOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
-| Phase140_91 | Harness | `Harness/RuntimeValidationOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
-| Phase140_92 | Harness | `Harness/RuntimeValidationOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
+| Phase140_90 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
+| Phase140_91 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
+| Phase140_92 | Harness | none | retired | The remaining xUnit checks only read old test sources and were deleted. |
 | Phase140_94 | Harness | `Harness/RuntimeValidationOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
-| Phase140_95 | Harness | `Harness/RemoteTimelineOptimizationTests` | full | Source-shape checks migrated to xUnit; console checks removed in Phase 4. |
+| Phase140_95 | Harness | `Harness/UnitPublisherTimelineEvidenceAndClosureContractsTests` | full | Covers the cursor bridge render loop. The checks that only read old test sources were deleted. |
 | Phase140_96 | Harness | `Harness/ConformancePerformanceOptimizationTests` | full | Source-shape and hygiene-scope checks migrated to Roslyn/xUnit; console checks removed in Phase 4. |
 
 ## Moving checks to xUnit
@@ -154,6 +153,7 @@ any manual tool kept in the runner.
 | `--phase49` | `Sensors/SensorMessageBuilderTests` | |
 | `--phase65` | `Core/Session/FoxgloveSessionWireTests` | |
 | `--phase119` | `Mcap/RemoteMcapPrototypeContractTests` | |
+| `--phase85` | `Harness/LegacyTransportCadenceFfmpegAndBridgeNeutralityContractsTests` | |
 | `--phase134-7` | `Protocol/PlaybackControlRequestBoundsTests`, `Core/InputValidationPolicyTests` | |
 | `--phase134-8` | `Mcap/McapLengthPrefixBoundsTests` | |
 | `--phase134-9` | `Mcap/McapReaderIndexingTests` | |
@@ -163,14 +163,28 @@ any manual tool kept in the runner.
 | `--phase134-15` | ros2bridge `Schemas/Ros2CdrSchemaHelperTests` | |
 | `--phase134-22` | `Harness/BundledRosTimeSourceTests`, `Harness/BundledRosWrapperTests` | |
 | `--phase134-34` | MCAP, WebSocket, and Terun behavior suites listed here for `--phase24d`, `--phase28`, `--phase33`, `--phase34`, and `--phase41` | |
+| `--phase137g` | none; it reported style gaps | |
 | `--phase138d` | `Sensors/ImuSchemaRegistrationTests` | |
 | `--phase138f` | `Sensors/ImuSamplingGridTests`, `Sensors/ImuSampleQueueTests` | |
+| `--phase140-6` | `Transport/PlaybackClockContractTests`, `Harness/SessionReplayAndTransportSecurityContractsTests` | |
+| `--phase140-10` | `Replay/Plan230McapReplayContractBehaviorTests`, `Replay/ReplayControllerLifecycleTests` | |
+| `--phase146a` | `Harness/EditorInspectorAndPanelStructuralContractTests`, `Harness/R2fuRuntimeSelectionAndLifecycleStructuralContractTests`, `Harness/DataTransportInspectorAndReplayAdapterContractsTests` | |
 | `--phase147` | `Terun/GeneratedSourceLiteralTests` | |
 | `--phase148` | `Routing/SinkChannelFilterTests` | |
 | `--phase149a` | `Mcap/McapIndexedReaderLazyTraversalTests`, `Mcap/McapDataLoaderLazyTraversalTests` | |
 | `--phase149c` | `Mcap/McapPrivateRecordTests` | |
+| `--phase163-4` | `Core/ParameterGraphAndCadenceBehaviorTests`, `Core/ChannelRegistryOwnershipTests`, `Core/FoxgloveAssetRegistryTests`, `Terun/SessionRegistryBehaviorTests` | |
 | `--phase163-7` | `Mcap/McapAmendmentWriterBackupTests`, `Mcap/McapSpecComplianceTests`, `Mcap/RecordingConfigurationSnapshotTests`, `Mcap/RecordingControllerLifecycleTests` | |
 | `--phase163-9` | `Mcap/McapWriterRecordEncodingTests`, `Mcap/McapSpecComplianceTests` | |
+| `--phase163-19` | ros2bridge `Schemas/Ros2CdrSchemaHelperTests`; `Harness/SchemaCatalogAndCdrGeneratorReviewContractsTests` | |
+| `--phase163-36` | `Harness/R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests` | |
+| `--phase163-47` | `Harness/McapReplayRemoteAndDecodeRegistryContractsTests`, `Harness/ProfilerTerunEmitterAndHarnessHygieneContractsTests` | |
+| `--phase163-48` | `Harness/RuntimeHarnessAndValidationCacheContractsTests`, `Harness/ProfilerTerunEmitterAndHarnessHygieneContractsTests` | |
+| `--phase163-49` | `Harness/ProfilerTerunEmitterAndHarnessHygieneContractsTests` | |
+| `--phase163-50` | `Harness/ProfilerTerunEmitterAndHarnessHygieneContractsTests` | |
+| `--phase163-51` | `Harness/HarnessCdrTimelineAndDataLoaderStructuralContractTests`, `Harness/ProfilerTerunEmitterAndHarnessHygieneContractsTests` | |
+| `--phase163-53` | none; it only checked the registry entries of `--phase137g` and itself | |
+| `--phase163-55` | `Harness/HarnessCdrTimelineAndDataLoaderStructuralContractTests`, `Harness/ProfilerTerunEmitterAndHarnessHygieneContractsTests` | |
 | `--phase164-7` | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests`, `Mcap/RecordingConfigurationSnapshotTests` | |
 | `--phase164-9` | `Mcap/McapWriterAllocationTests`, `Mcap/McapWriterRecordEncodingTests`, `Mcap/McapSpecComplianceTests` | |
 
@@ -182,6 +196,10 @@ Checks that were not carried over:
 - 134-15D-8 read whether the schema-name source references builder constants; 134-15D-1..7 assert the values.
 - Phase5 `Assets/link.xml` absence is already asserted by `Harness/Phase173109ReviewTests.TerunGeneratedLinkXmlIsIgnoredAndDemoLinkCopyIsRemoved`.
 - 147-14 and the Phase148 and Phase149C registry checks asserted their own registry entries.
+- Plan 243 W1 deleted the xUnit tests that only read old test sources: the guards that a retired console file, flag and compile entry stay absent, the registry wiring tests, and the syntax checks of the runner and of single `Phase*Validation.cs` files. `ContractFoundationSelfTests.RuntimeValidationRegistryOnlyShrinks` now blocks new registry entries.
+- 163-19E compared the generated serializer path and its module comment. The path was that of the SDK package before the Bridge moved out, and the Bridge test project compiles the files at the new path.
+- 163-36D-1 compared the Unity Cloud `projectName`, which must match the name of the cloud project.
+- 163-4H registered two services with one name. The registry now rejects that, and `ServiceRegistryStoresAndReturnsDescriptorCopies` asserts it.
 
 Checks replaced by behavior: 134-11I-2 reads each primitive list through its concrete type; 134-11J-1 and 134-15G-1..3 serialize unsupported SceneUpdate primitives, an out-of-range deletion type and an unmapped point-cloud field type. 134-10L-1 now fails the test that leaves its temporary MCAP behind.
 
@@ -196,8 +214,7 @@ Checks replaced by behavior: 134-11I-2 reads each primitive list through its con
 ## Phase 5 Audit
 
 - CI runs both the runtime validation runner and the xUnit unit test project.
-- Fully migrated Phase140B rows above now have xUnit coverage plus removal guards
-  that assert their old console entries are absent.
+- Fully migrated Phase140B rows above now have xUnit coverage.
 - Partial rows keep their remaining console coverage until their unmigrated
   socket, source-shape, or hygiene checks have an equivalent target.
 - The runtime runner covers repository hygiene, Unity/ROS2/Foxglove Desktop

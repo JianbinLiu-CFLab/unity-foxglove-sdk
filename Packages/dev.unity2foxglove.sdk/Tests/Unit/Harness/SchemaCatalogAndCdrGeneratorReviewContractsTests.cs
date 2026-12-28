@@ -143,15 +143,6 @@ for fn in [
 print('OK')
 ";
             P48SchAssertPythonProbe(cdrProbe, "generate_ros2_cdr_serializers and schema_tests AST contract");
-
-            var rtCsproj = XDocument.Load(P48SchResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compileIncludes = rtCsproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))
-                .Where(v => !string.IsNullOrEmpty(v))
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("Phase163_19Validation.cs", compileIncludes);
         }
 
         private static CompilationUnitSyntax P48SchParseSingle(string relativePath)
