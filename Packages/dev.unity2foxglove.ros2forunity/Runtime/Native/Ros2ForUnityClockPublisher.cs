@@ -6,6 +6,7 @@
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using ROS2;
 using Unity.FoxgloveSDK.Components;
@@ -23,7 +24,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
     public sealed class Ros2ForUnityClockPublisher : GameTimeClockPublisher
     {
         private const int NodeRemovalRetryMilliseconds = 1000;
+        private const int MaxPendingNodes = 4;
 
+        private readonly List<ROS2Node> _pendingNodes = new List<ROS2Node>();
         private ROS2UnityComponent _ros2Unity;
         private ROS2Node _node;
         private IPublisher<Ros2ForUnityClockMessage> _publisher;
@@ -72,10 +75,48 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             if (!_ros2Unity.Ok())
                 throw new InvalidOperationException("The ROS2 For Unity runtime is not ready.");
 
-            _node = _ros2Unity.CreateNode("u2f_clock_" + unchecked((uint)GetInstanceID()).ToString("x8"));
+            _node = _ros2Unity.CreateNode(NextNodeName());
             _publisher = _node.CreatePublisher<Ros2ForUnityClockMessage>(ClockTopic);
             _message = new Ros2ForUnityClockMessage();
             return true;
+        }
+
+        private string NextNodeName()
+        {
+            PruneReleasedPendingNodes();
+            var baseName = "u2f_clock_" + unchecked((uint)GetInstanceID()).ToString("x8");
+            if (_pendingNodes.Count == 0)
+                return baseName;
+
+            if (_pendingNodes.Count >= MaxPendingNodes)
+                throw new InvalidOperationException(
+                    "Too many ROS2 /clock nodes are still waiting for a busy executor to release them.");
+
+            for (var suffix = 0; ; suffix++)
+            {
+                var candidate = suffix == 0 ? baseName : baseName + "_" + suffix;
+                if (!IsPendingNodeName(candidate))
+                    return candidate;
+            }
+        }
+
+        private void PruneReleasedPendingNodes()
+        {
+            for (var i = _pendingNodes.Count - 1; i >= 0; i--)
+            {
+                if (_pendingNodes[i].clock == null)
+                    _pendingNodes.RemoveAt(i);
+            }
+        }
+
+        private bool IsPendingNodeName(string candidate)
+        {
+            for (var i = 0; i < _pendingNodes.Count; i++)
+            {
+                if (string.Equals(_pendingNodes[i].name, candidate, StringComparison.Ordinal))
+                    return true;
+            }
+            return false;
         }
 
         protected override bool TryReleasePublisher()
@@ -84,8 +125,14 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             _message?.Dispose();
             _message = null;
             if (_node != null)
-                RemoveNode(_ros2Unity, _node);
-            _node = null;
+            {
+                var node = _node;
+                _node = null;
+                RemoveNode(_ros2Unity, node);
+                PruneReleasedPendingNodes();
+                if (node.clock != null && !_pendingNodes.Contains(node))
+                    _pendingNodes.Add(node);
+            }
             return true;
         }
 
@@ -98,8 +145,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
             try
             {
                 var ownerThreadId = Environment.CurrentManagedThreadId;
+                var removedFromComponent = false;
                 if (ros2Unity != null)
-                    ros2Unity.TryRemoveNode(node);
+                    removedFromComponent = ros2Unity.TryRemoveNode(node);
                 else
                     node.TryDispose();
 
@@ -112,6 +160,13 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
                     // Unity continues on the main thread. No other thread can release the node.
                     if (Environment.CurrentManagedThreadId != ownerThreadId)
                         return;
+
+                    if (ros2Unity != null && !removedFromComponent)
+                    {
+                        removedFromComponent = ros2Unity.TryRemoveNode(node);
+                        if (node.clock == null || !removedFromComponent)
+                            continue;
+                    }
 
                     node.TryDispose();
                 }

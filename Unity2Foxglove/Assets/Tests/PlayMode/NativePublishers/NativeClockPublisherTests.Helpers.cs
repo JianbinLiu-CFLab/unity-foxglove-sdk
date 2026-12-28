@@ -71,6 +71,24 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
         private IEnumerator WaitForMessages(int count)
             => WaitUntil(() => _received.Count >= count, "/clock did not deliver " + count + " messages.");
 
+        private IEnumerator WaitForFreshMessages(int count, ulong afterNs)
+        {
+            var latest = afterNs;
+            var freshCount = 0;
+            return WaitUntil(() =>
+            {
+                foreach (var value in Drain())
+                {
+                    if (value > latest)
+                    {
+                        latest = value;
+                        freshCount++;
+                    }
+                }
+                return freshCount >= count;
+            }, "/clock did not deliver " + count + " fresh messages after " + afterNs + ".");
+        }
+
         /// <summary>Earlier messages can still wait in the listener queue, so wait until nothing arrives any more.</summary>
         private IEnumerator WaitUntilClockStops()
         {
