@@ -66,51 +66,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void ValidationCaseDefaultsIsMigratedToFalseAndPreservesExplicitFlag()
-        {
-            var regular = new PhaseValidationCase(
-                "--regular",
-                "Regular check",
-                ValidationCategory.CiSafe,
-                ValidationEvidence.Behavior,
-                () => { },
-                includeInDefault: true);
-            var migrated = new PhaseValidationCase(
-                "--migrated",
-                "Migrated check",
-                ValidationCategory.CiSafe,
-                ValidationEvidence.Structural,
-                () => { },
-                includeInDefault: false,
-                isMigrated: true);
-
-            Assert.False(regular.IsMigrated);
-            Assert.True(migrated.IsMigrated);
-        }
-
-        [Fact]
-        public void ValidationOutcomeSummarySeparatesMigratedFromPassedAndCountsMigratedFailures()
-        {
-            var cases = new[]
-            {
-                new PhaseValidationCase("--a", "Active pass", ValidationCategory.CiSafe, ValidationEvidence.Behavior, () => { }, true),
-                new PhaseValidationCase("--b", "Active fail", ValidationCategory.CiSafe, ValidationEvidence.Behavior, () => { }, true),
-                new PhaseValidationCase("--c", "Migrated pass", ValidationCategory.CiSafe, ValidationEvidence.Structural, () => { }, false, isMigrated: true),
-                new PhaseValidationCase("--d", "Migrated fail", ValidationCategory.CiSafe, ValidationEvidence.Structural, () => { }, false, isMigrated: true),
-            };
-
-            var (passed, migrated, failed) = PhaseValidationCase.SummarizeOutcomes(
-                cases,
-                new[] { "Active fail", "Migrated fail" },
-                c => c.Name);
-
-            Assert.Equal(1, passed);
-            Assert.Equal(1, migrated);
-            Assert.Equal(2, failed);
-            Assert.Equal(cases.Length, passed + migrated + failed);
-        }
-
-        [Fact]
         public void RegistryEntriesRequireExplicitEvidenceClassification()
             => new UnitPublisherTimelineEvidenceAndClosureContractsTests().RegistryEvidenceAndSourceGeneratorDecompositionContractsHold();
 

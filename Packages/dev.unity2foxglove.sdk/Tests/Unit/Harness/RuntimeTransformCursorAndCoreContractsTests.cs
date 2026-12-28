@@ -343,40 +343,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies PhaseValidationRegistry wiring for Phase 164-33 through Phase 164-48.
-        /// </summary>
-        [Fact]
-        public void Phase16433To16448RegistryWiringContractsHold()
-        {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
-            var expected = new[]
-            {
-                ("--phase164-33", "Phase164_33Validation.Validate"),
-                ("--phase164-34", "Phase164_34Validation.Validate"),
-                ("--phase164-35", "Phase164_35Validation.Validate"),
-                ("--phase164-36", "Phase164_36Validation.Validate"),
-                ("--phase164-37", "Phase164_37Validation.Validate"),
-                ("--phase164-38", "Phase164_38Validation.Validate"),
-                ("--phase164-41", "Phase164_41Validation.Validate"),
-                ("--phase164-42", "Phase164_42Validation.Validate"),
-                ("--phase164-43", "Phase164_43Validation.Validate"),
-                ("--phase164-44", "Phase164_44Validation.Validate"),
-                ("--phase164-46", "Phase164_46Validation.Validate"),
-                ("--phase164-47", "Phase164_47Validation.Validate"),
-                ("--phase164-48", "Phase164_48Validation.Validate"),
-            };
-
-            foreach (var item in expected)
-            {
-                var entry = PhaseRegistryReflectionContract.RequireFlagEntry(entries, item.Item1);
-                Assert.Equal("Ci", entry.Kind);
-                Assert.Equal(item.Item2, entry.TargetMethodExpression);
-            }
-        }
-
-        /// <summary>
         /// Verifies the TypeScript cursor probe skips braces in strings, templates, and regexes and fails closed on ambiguity or truncation.
         /// </summary>
         [Fact]

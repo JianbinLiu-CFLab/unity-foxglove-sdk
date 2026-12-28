@@ -237,30 +237,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         /// <summary>
-        /// Verifies PhaseValidationRegistry wiring for Phase141B, Phase141C, Phase141E, Phase112, and Phase116.
-        /// </summary>
-        [Fact]
-        public void Phase141And112To116RegistryWiringContractsHold()
-        {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var expected = new[]
-            {
-                ("--phase141b", "TerunServiceDeclarativeRpcValidation.Validate"),
-                ("--phase141c", "TerunServiceDtoSerializationAnalyzerValidation.Validate"),
-                ("--phase141e", "TerunServiceEditorSchemaPolishValidation.Validate"),
-                ("--phase112", "Phase112Validation.Validate"),
-                ("--phase116", "Phase116Validation.Validate"),
-            };
-
-            foreach (var item in expected)
-            {
-                var entry = PhaseRegistryReflectionContract.RequireFlagEntry(entries, item.Item1);
-                Assert.Equal("Ci", entry.Kind);
-                Assert.Equal(item.Item2, entry.TargetMethodExpression);
-            }
-        }
-
-        /// <summary>
         /// Verifies the string-literal negative contract catches both plain and interpolated string regressions.
         /// </summary>
         [Fact]

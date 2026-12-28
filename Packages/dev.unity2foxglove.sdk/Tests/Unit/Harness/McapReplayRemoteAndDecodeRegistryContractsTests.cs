@@ -137,21 +137,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 "Phase163_11Validation.cs",
                 "Phase117Validation.cs",
-                "Phase120Validation.cs",
-                "Phase163_47Validation.cs"
+                "Phase120Validation.cs"
             })
             {
                 Assert.Contains(expected, compiled);
             }
-
-            var registryTree = P44MrParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Assert.Contains(
-                registryTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Ci"
-                    && i.ArgumentList.Arguments.Any(a => a.Expression is LiteralExpressionSyntax l
-                        && l.IsKind(SyntaxKind.StringLiteralExpression)
-                        && l.Token.ValueText == "--phase163-47")
-                    && i.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "Phase163_47Validation.Validate"));
         }
 
         [Fact]

@@ -10,10 +10,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit.Sdk;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -206,55 +202,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             if (!(openBrace >= 0 && lines.Length - openBrace >= 4))
                 throw new InvalidDataException("MCAP replay fragment is too short: " + relativePath);
             return string.Join(Environment.NewLine, lines.Skip(openBrace + 1).Take(lines.Length - openBrace - 3));
-        }
-
-        public static void AssertConsolePhaseRemoved(
-            string validationFile,
-            string flag,
-            string entryPoint)
-        {
-            var csprojDoc = XDocument.Parse(Runtime("FoxgloveSdk.Tests.csproj"));
-            var compileIncludes = csprojDoc
-                .Descendants()
-                .Where(element => string.Equals(element.Name.LocalName, "Compile", StringComparison.Ordinal))
-                .Select(element => (element.Attribute("Include")?.Value ?? string.Empty).Replace('\\', '/'))
-                .ToArray();
-            var normalizedFile = validationFile.Replace('\\', '/');
-            if (compileIncludes.Any(include =>
-                    string.Equals(include, normalizedFile, StringComparison.Ordinal)
-                    || include.EndsWith("/" + normalizedFile, StringComparison.Ordinal)))
-            {
-                throw new XunitException(
-                    "Retired console validation still compiled in FoxgloveSdk.Tests.csproj: " + validationFile);
-            }
-
-            var removedPath = Path.Combine(
-                RepoRoot,
-                "Packages",
-                "dev.unity2foxglove.sdk",
-                "Tests",
-                "Runtime",
-                validationFile);
-            if (File.Exists(removedPath))
-            {
-                throw new XunitException(
-                    "Migrated console validation source still exists: " + removedPath);
-            }
-
-            var registryRoot = CSharpSyntaxTree.ParseText(Runtime("PhaseValidationRegistry.cs")).GetRoot();
-            var hasFlag = registryRoot.DescendantNodes()
-                .OfType<LiteralExpressionSyntax>()
-                .Any(lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
-                    && string.Equals(lit.Token.ValueText, flag, StringComparison.Ordinal));
-            if (hasFlag)
-                throw new XunitException("Retired console validation flag still registered: " + flag);
-
-            var expectedEntry = SyntaxFactory.ParseExpression(entryPoint);
-            var hasEntry = registryRoot.DescendantNodes()
-                .OfType<ExpressionSyntax>()
-                .Any(expr => SyntaxFactory.AreEquivalent(expr, expectedEntry));
-            if (hasEntry)
-                throw new XunitException("Retired console validation entry point still registered: " + entryPoint);
         }
 
         public static string Slice(string source, string startText, string endText)

@@ -92,7 +92,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/ComponentMessagePack/ComponentPublisherSerializationBoundaryTests.cs", 1 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunTypeShapeTests/PublishAndSubscribeMessagePackShapeCapabilitiesAreIndependent.cs", 2 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/Ros2ForUnityPackageContractTests.cs", 3 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeHarnessTests/RuntimeHelpersAreInternal.cs", 4 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/Ros2BridgeSchemaOptimizationContractsTests.cs", 2 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/TestSources.Files.cs", 1 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Ros2ForUnity/TerunRos2NativeQosMapperTests/MapperContainsNoDistroOrRmwSpecificBranch.cs", 6 },

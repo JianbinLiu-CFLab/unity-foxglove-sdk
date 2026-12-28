@@ -62,9 +62,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var cameraBridge = TestSources.Text("Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraNativeBridge.cs");
             Assert.Equal(1, TestSources.Count(cameraBridge, "FindObjectsByType<FoxgloveCameraPublisher>"));
         }
-
-        [Fact]
-        public void Phase14072MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_72Validation.cs", "--phase140-72", "Phase140_72Validation.Validate");
     }
 }

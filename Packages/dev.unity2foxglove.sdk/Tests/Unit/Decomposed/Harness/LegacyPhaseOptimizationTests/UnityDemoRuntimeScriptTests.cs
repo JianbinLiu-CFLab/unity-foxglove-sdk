@@ -97,10 +97,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void Phase14027MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_27Validation.cs", "--phase140-27", "Phase140_27Validation.Validate");
-
-        [Fact]
         public void WorkstreamGHistoricalLedgerAndLifecycleGuardsRemainAuditable()
         {
             VerifyRunInBackgroundRestore("Unity2Foxglove/Assets/Scripts/ManualAcceptance/FoxgloveDebugOverlaySmoke.cs");

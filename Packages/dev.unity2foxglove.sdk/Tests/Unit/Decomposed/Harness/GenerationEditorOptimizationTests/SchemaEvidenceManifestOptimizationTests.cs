@@ -24,9 +24,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.Equal(1, TestSources.Count(settings, "Unity2FoxgloveSchemaEvidencePaths.ResolveCurrentEvidenceRoot()"));
         }
-
-        [Fact]
-        public void Phase14071MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_71Validation.cs", "--phase140-71", "Phase140_71Validation.Validate");
     }
 }

@@ -571,6 +571,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             AssertAstMatchesCompiledRegistry(allEntries, new[] { "UNITY2FOXGLOVE_R2FU_VALIDATION" });
         }
 
+        [Fact]
+        public void RuntimeValidationRegistryOnlyShrinks()
+        {
+            const int remaining = 284;
+            var actual = PhaseRegistryReflectionContract.LoadAllKnownEntries().Count;
+
+            Assert.True(actual == remaining,
+                $"The runtime validation registry has {actual} entries, expected {remaining}. "
+                + "Write new checks as xUnit tests, and lower this number when an entry is retired.");
+        }
+
         private static void AssertAstMatchesCompiledRegistry(
             IReadOnlyList<PhaseRegistryEntry> astEntries,
             string[] preprocessorSymbols)

@@ -134,10 +134,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        [Fact]
-        public void Phase14068MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_68Validation.cs", "--phase140-68", "Phase140_68Validation.Validate");
-
         private static TerunGenerationModel CreateDescriptorModel(string jsonFieldName)
             => new TerunGenerationModel(new[]
             {

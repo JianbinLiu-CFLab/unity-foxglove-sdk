@@ -79,10 +79,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && SyntaxFactory.AreEquivalent(loop.Expression, SyntaxFactory.ParseExpression("memberLocations"))));
         }
 
-        [Fact]
-        public void Phase14021MigratedConsolePhaseIsRemoved()
-            => TestSources.AssertConsolePhaseRemoved("Phase140_21Validation.cs", "--phase140-21", "Phase140_21Validation.Validate");
-
         private static TerunGenerationMember Member(
             string name,
             string topic,

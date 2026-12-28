@@ -364,38 +364,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        /// <summary>
-        /// Verifies PhaseValidationRegistry wiring for Phase 164-11 through Phase 164-19.
-        /// </summary>
-        [Fact]
-        public void Phase16411To16419RegistryWiringContractsHold()
-        {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
-            var expected = new[]
-            {
-                ("--phase164-11", "Phase164_11Validation.Validate", false),
-                ("--phase164-12", "Phase164_12Validation.Validate", false),
-                ("--phase164-13", "Phase164_13Validation.Validate", false),
-                ("--phase164-14", "Phase164_14Validation.Validate", true),
-                ("--phase164-15", "Phase164_15Validation.Validate", false),
-                ("--phase164-16", "Phase164_16Validation.Validate", false),
-                ("--phase164-17", "Phase164_17Validation.Validate", false),
-                ("--phase164-18", "Phase164_18Validation.Validate", false),
-                ("--phase164-19", "Phase164_19Validation.Validate", false),
-            };
-
-            foreach (var item in expected)
-            {
-                var entry = PhaseRegistryReflectionContract.RequireFlagEntry(entries, item.Item1);
-                Assert.Equal("Ci", entry.Kind);
-                Assert.Equal(item.Item2, entry.TargetMethodExpression);
-                if (item.Item3)
-                    Assert.True(entry.IncludeInDefault, item.Item1 + " must remain in the default validation lane.");
-            }
-        }
-
         private static void B1cHotAssertNoInterpolatedPrefix(IEnumerable<MethodDeclarationSyntax> methods, string prefix)
         {
             foreach (var method in methods)

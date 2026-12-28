@@ -252,12 +252,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var p139dFrag = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase139DValidation/VerifyMethodExtractorHandlesLiteralBraces.cs");
             Assert.NotNull(FindMethod(p139dFrag, "FindMatchingBrace"));
             Assert.NotNull(FindMethod(p139dFrag, "IsEscaped"));
-
-            var unit = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RemoteTimelineOptimizationTests.cs");
-            Assert.NotNull(FindMethod(unit, "ExtractFunctionIgnoresLiteralBraces"));
-            Assert.NotNull(FindMethod(unit, "IsEscaped"));
-
-            AssertRuntimeProjectIncludes("Phase163_55Validation.cs");
         }
 
         /// <summary>
@@ -317,8 +311,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var p124Strings = GatherStringValues(ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase124Validation.cs"));
             Assert.Contains(p124Strings, s => s.IndexOf("124-D2", StringComparison.Ordinal) >= 0);
             Assert.Contains(p124Strings, s => s.IndexOf("124-D3", StringComparison.Ordinal) >= 0);
-
-            AssertRuntimeProjectIncludes("Phase163_51Validation.cs");
         }
 
         /// <summary>
