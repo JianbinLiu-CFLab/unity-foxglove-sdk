@@ -84,6 +84,16 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
+        public void CachedRos1ServiceEncodingPreservesWireBytes()
+        {
+            var response = BinaryEncoding.EncodeServerServiceCallResponse(1, 2, "ros1", new byte[] { 3 });
+
+            Assert.Equal(4u, BinaryEncoding.ReadU32LE(response, 9));
+            Assert.Equal(Encoding.UTF8.GetBytes("ros1"), response.AsSpan(13, 4).ToArray());
+            Assert.Equal(3, response[17]);
+        }
+
+        [Fact]
         public void DataTimestampNanosecondOverflowLeavesThePreviousStateIntact()
         {
             var timestamp = new DataTimestamp { Sec = ulong.MaxValue, Nsec = 0 };

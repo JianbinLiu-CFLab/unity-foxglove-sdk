@@ -9,8 +9,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
-
 namespace Unity.FoxgloveSDK.UnitTests
 {
     [Trait("Phase", "140-35")]

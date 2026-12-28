@@ -929,7 +929,14 @@
     "Unity.FoxgloveSDK.UnitTests.ServiceAndCapabilityTests.ProtocolDtoTypesRemainAvailable",
     "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.AcceptanceAndDemoRvizConfigsEnforceFrameRatesQueuesAndTfQos",
     "Unity.FoxgloveSDK.UnitTests.Harness.RvizAcceptanceKitStructuralContractTests.RvizParserRejectsWrongNestingAndDuplicateKeys",
-    "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.NativePluginMetaCheckRejectsInvalidWin64Metadata"
+    "Unity.FoxgloveSDK.UnitTests.Harness.InstalledR2fuReleaseTests.NativePluginMetaCheckRejectsInvalidWin64Metadata",
+    "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.DisconnectedClientDropsAreRetainedInAggregateStats",
+    "Unity.FoxgloveSDK.UnitTests.Transport.WebSocketSecurityAndTlsTests.WssHandshakeUpgradesDeliversServerInfoRejectsDisallowedOriginAndRestarts",
+    "Unity.FoxgloveSDK.UnitTests.Transport.WebSocketSecurityAndTlsTests.WrongSharedTokenIsRejectedBeforeUpgradeWithoutEchoingToken",
+    "Unity.FoxgloveSDK.UnitTests.Transport.WebSocketFrameAndQueueEdgeTests.FrameCodecRejectsInvalidClientFramesAndOversizedHeaderBeforeMask",
+    "Unity.FoxgloveSDK.UnitTests.SessionProtocolHardeningTests.ServicePendingCallsAreBoundedPerClient",
+    "Unity.FoxgloveSDK.UnitTests.SessionProtocolHardeningTests.SessionChannelDemandTracksSubscribersAndRecorderLifecycle",
+    "Unity.FoxgloveSDK.UnitTests.BinaryEncodingStrictnessTests.CachedRos1ServiceEncodingPreservesWireBytes"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",

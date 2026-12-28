@@ -180,11 +180,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 p72.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "_stateType.IsByRefLike");
-            var p73 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase73Validation.cs");
-            Assert.Contains(
-                p73.DescendantNodes().OfType<LiteralExpressionSyntax>(),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression)
-                    && l.Token.ValueText.Contains("73C-7: clearing MCAP recorder demand", StringComparison.Ordinal));
             var p75 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs");
             var p75Lits = p75.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))

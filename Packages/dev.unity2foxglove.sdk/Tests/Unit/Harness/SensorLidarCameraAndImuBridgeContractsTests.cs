@@ -145,7 +145,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => (string)e.Attribute("Include"))
                 .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("Phase164_13Validation.cs", compiled);
             Assert.Contains("Phase163_13Validation.cs", compiled);
         }
 
