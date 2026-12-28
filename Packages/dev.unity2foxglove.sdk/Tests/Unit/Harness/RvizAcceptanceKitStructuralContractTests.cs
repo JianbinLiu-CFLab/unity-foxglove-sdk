@@ -13,6 +13,7 @@ using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -580,6 +581,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
+        [Fact]
+        public void RvizParserRejectsWrongNestingAndDuplicateKeys()
+        {
+            Assert.Equal(30, ParseRvizConfigLines(new[] { "Visualization Manager:", "  Global Options:", "    Fixed Frame: map", "    Frame Rate: 30", "  Displays: []", "Window Geometry:", "  Frame Rate: 10" }).FrameRate);
+            Assert.Null(ParseRvizConfigLines(new[] { "Visualization Manager:", "  Displays: []", "Global Options:", "  Frame Rate: 10" }).FrameRate);
+            Assert.Throws<FormatException>(() => ParseRvizConfigLines(new[] { "Visualization Manager:", "  Global Options:", "    Frame Rate: 30", "    Frame Rate: 10" }));
+            Assert.Throws<FormatException>(() => ParseRvizConfigLines(new[] { "Visualization Manager:", "  Displays:", "    - Name: PointCloud2 /points", "      Topic:", "        Depth: 10", "        Depth: 2" }));
+        }
+
         private sealed class RvizDisplayEntry
         {
             public string Class { get; set; }
@@ -591,7 +601,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             public string TopicDurability { get; set; }
             public string TopicHistory { get; set; }
             public string TopicReliability { get; set; }
-            public List<string> Lines { get; } = new List<string>();
         }
 
         private sealed class RvizConfig
@@ -611,81 +620,64 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static RvizConfig ParseRvizConfigLines(IEnumerable<string> lines)
         {
+            var allLines = lines.ToList();
+            var root = StructuredYamlContract.ParseYamlMappingLines(allLines);
+            AssertNoDuplicateYamlKeys(root);
             var config = new RvizConfig();
-            var inDisplays = false;
-            var inTopic = false;
-            RvizDisplayEntry current = null;
-            foreach (var rawLine in lines)
+            config.AllLines.AddRange(allLines);
+            var manager = root.GetMapping("Visualization Manager");
+            if (manager == null)
+                return config;
+
+            var global = manager.GetMapping("Global Options");
+            if (global != null)
             {
-                config.AllLines.Add(rawLine);
-                var trimmed = rawLine.Trim();
-                if (trimmed.StartsWith("Fixed Frame:", StringComparison.Ordinal))
-                    config.FixedFrame = trimmed.Substring("Fixed Frame:".Length).Trim();
-                else if (trimmed.StartsWith("Frame Rate:", StringComparison.Ordinal)
-                    && int.TryParse(trimmed.Substring("Frame Rate:".Length).Trim(), out var frameRate))
+                config.FixedFrame = global.GetScalar("Fixed Frame");
+                if (int.TryParse(global.GetScalar("Frame Rate"), out var frameRate))
                     config.FrameRate = frameRate;
+            }
 
-                if (rawLine.StartsWith("  Displays:", StringComparison.Ordinal))
+            var displays = manager.GetSequence("Displays");
+            if (displays == null)
+                return config;
+
+            foreach (var item in displays.Items.OfType<StructuredYamlMapping>())
+            {
+                var topic = item.GetMapping("Topic");
+                config.Displays.Add(new RvizDisplayEntry
                 {
-                    inDisplays = true;
-                    continue;
-                }
-
-                if (inDisplays && rawLine.Length >= 3 && rawLine[0] == ' ' && rawLine[1] == ' ' && !char.IsWhiteSpace(rawLine[2]))
-                {
-                    inDisplays = false;
-                    inTopic = false;
-                    current = null;
-                    continue;
-                }
-
-                if (!inDisplays)
-                    continue;
-
-                if (rawLine.StartsWith("    - ", StringComparison.Ordinal))
-                {
-                    current = new RvizDisplayEntry();
-                    config.Displays.Add(current);
-                    inTopic = false;
-                }
-
-                if (current == null)
-                    continue;
-
-                current.Lines.Add(rawLine);
-                var entryLine = rawLine.StartsWith("    - ", StringComparison.Ordinal) ? rawLine.Substring(6).Trim() : trimmed;
-                if (inTopic && !rawLine.StartsWith("        ", StringComparison.Ordinal))
-                    inTopic = false;
-
-                if (inTopic)
-                {
-                    if (entryLine.StartsWith("Depth:", StringComparison.Ordinal)
-                        && int.TryParse(entryLine.Substring("Depth:".Length).Trim(), out var depth))
-                        current.TopicDepth = depth;
-                    else if (entryLine.StartsWith("Durability Policy:", StringComparison.Ordinal))
-                        current.TopicDurability = entryLine.Substring("Durability Policy:".Length).Trim();
-                    else if (entryLine.StartsWith("History Policy:", StringComparison.Ordinal))
-                        current.TopicHistory = entryLine.Substring("History Policy:".Length).Trim();
-                    else if (entryLine.StartsWith("Reliability Policy:", StringComparison.Ordinal))
-                        current.TopicReliability = entryLine.Substring("Reliability Policy:".Length).Trim();
-                    else if (entryLine.StartsWith("Value:", StringComparison.Ordinal))
-                        current.TopicValue = entryLine.Substring("Value:".Length).Trim();
-                }
-                else if (entryLine.StartsWith("Class:", StringComparison.Ordinal))
-                    current.Class = entryLine.Substring("Class:".Length).Trim();
-                else if (entryLine.StartsWith("Name:", StringComparison.Ordinal))
-                    current.Name = entryLine.Substring("Name:".Length).Trim();
-                else if (entryLine.StartsWith("Enabled:", StringComparison.Ordinal)
-                    && bool.TryParse(entryLine.Substring("Enabled:".Length).Trim(), out var enabled))
-                    current.Enabled = enabled;
-                else if (entryLine.StartsWith("Queue Size:", StringComparison.Ordinal)
-                    && int.TryParse(entryLine.Substring("Queue Size:".Length).Trim(), out var queueSize))
-                    current.QueueSize = queueSize;
-                else if (entryLine == "Topic:")
-                    inTopic = true;
+                    Class = item.GetScalar("Class"),
+                    Name = item.GetScalar("Name"),
+                    Enabled = bool.TryParse(item.GetScalar("Enabled"), out var enabled) ? enabled : (bool?)null,
+                    QueueSize = int.TryParse(item.GetScalar("Queue Size"), out var queueSize) ? queueSize : (int?)null,
+                    TopicValue = topic?.GetScalar("Value"),
+                    TopicDepth = int.TryParse(topic?.GetScalar("Depth"), out var depth) ? depth : (int?)null,
+                    TopicDurability = topic?.GetScalar("Durability Policy"),
+                    TopicHistory = topic?.GetScalar("History Policy"),
+                    TopicReliability = topic?.GetScalar("Reliability Policy"),
+                });
             }
 
             return config;
+        }
+
+        private static void AssertNoDuplicateYamlKeys(StructuredYamlNode node)
+        {
+            if (node is StructuredYamlMapping map)
+            {
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var entry in map.Entries)
+                {
+                    if (!seen.Add(entry.Key))
+                        throw new FormatException("Duplicate YAML mapping key: " + entry.Key);
+                    AssertNoDuplicateYamlKeys(entry.Value);
+                }
+            }
+            else if (node is StructuredYamlSequence seq)
+            {
+                foreach (var item in seq.Items)
+                    AssertNoDuplicateYamlKeys(item);
+            }
         }
 
         private static void AssertRvizForbids(RvizConfig rviz, params string[] tokens)
