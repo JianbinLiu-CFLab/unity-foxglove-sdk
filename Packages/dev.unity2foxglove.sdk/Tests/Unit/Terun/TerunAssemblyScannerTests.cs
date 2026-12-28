@@ -208,10 +208,9 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                 var resultType = scannerType.GetNestedType("TerunScanResult", BindingFlags.NonPublic);
                 Assert.NotNull(resultType);
                 var constructor = resultType.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                    .Single(candidate => candidate.GetParameters().Length == 4);
+                    .Single(candidate => candidate.GetParameters().Length == 3);
                 var incomplete = constructor.Invoke(new object[]
                 {
-                    new Dictionary<(string Ns, string ClassName), List<TerunCodeGenerator.MemberData>>(),
                     new List<TerunManifestMember>(),
                     new List<TerunReflectionGenerationMember>(),
                     false

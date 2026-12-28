@@ -84,8 +84,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var generateMethods = genRoots
                 .SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>())
                 .Where(m => string.Equals(m.Identifier.ValueText, "GenerateSourceFiles", StringComparison.Ordinal)
-                            && m.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                                .Any(v => string.Equals(v.Identifier.ValueText, "byClass", StringComparison.Ordinal)))
+                            && m.ParameterList.Parameters.Count == 2)
                 .ToArray();
             Assert.NotEmpty(generateMethods);
             RoslynNegativeContractAssert.AssertNoInvocation(generateMethods, "ScanTerunMembers");

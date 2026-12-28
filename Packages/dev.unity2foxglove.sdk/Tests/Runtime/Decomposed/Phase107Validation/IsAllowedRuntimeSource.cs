@@ -362,6 +362,12 @@ namespace Unity.FoxgloveSDK.Tests
                     RepoRoot(),
                     path.Replace('/', Path.DirectorySeparatorChar));
             var relative = Path.GetRelativePath(RepoRoot(), absolute).Replace('\\', '/');
+            if (relative.Equals(
+                    OptionalPackage
+                    + "/Editor/SourceGenerators/analyzers/"
+                    + "Unity2Foxglove.Ros2ForUnity.Analyzers.asmref",
+                    StringComparison.Ordinal))
+                return (string)LoadJsonObject(relative)["reference"] == "Unity2Foxglove.Ros2ForUnity";
             return relative.Equals(
                 OptionalPackage
                 + "/Editor/SourceGenerators/analyzers/dotnet/cs/"
