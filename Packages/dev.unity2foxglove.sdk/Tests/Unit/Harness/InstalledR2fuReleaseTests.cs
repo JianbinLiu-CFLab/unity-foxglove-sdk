@@ -1,10 +1,14 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Xml.Linq;
+using Newtonsoft.Json.Linq;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -19,6 +23,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var packageName = $"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64";
             var package = $"Packages/{packageName}/";
+            using var pkgJson = JsonDocument.Parse(TestSources.Text(package + "package.json"));
+            Assert.Equal(packageName, pkgJson.RootElement.GetProperty("name").GetString());
+            Assert.Equal($"r2fu-{distro}-win64", pkgJson.RootElement.GetProperty("unity2foxgloveRuntimeId").GetString());
+
+            Assert.True(File.Exists(RepoPath($"Packages/dev.unity2foxglove.ros2forunity/Compliance/r2fu-{distro}-win64-runtime-inventory.json")));
+            if (distro == "lyrical")
+                Assert.True(File.Exists(RepoPath("Packages/dev.unity2foxglove.ros2forunity/Compliance/r2fu-lyrical-win64-runtime-notices.md")));
+
             using var adoption = JsonDocument.Parse(TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Compliance/ros2-for-unity-adoption-manifest.json"));
             var record = adoption.RootElement.GetProperty("supportedRuntimePackages").EnumerateArray()
@@ -60,6 +72,141 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Equal(files.Length, (int)plugins.Attribute("runtime_file_count"));
                 Assert.All(files, file => Assert.False(Path.IsPathRooted(file)));
             }
+
+            var nativePluginRoot = RepoPath(sources + "Plugins/Windows/x86_64");
+            var zenohPresent = File.Exists(Path.Combine(nativePluginRoot, "rmw_zenoh_cpp.dll"));
+            Assert.Equal(distro == "lyrical", zenohPresent);
+
+            var xmlWithAbsoluteWindowsPaths = Directory.GetFiles(RepoPath(package), "*.xml", SearchOption.AllDirectories)
+                .Where(path => File.ReadAllText(path).Contains("D:\\", StringComparison.Ordinal))
+                .ToArray();
+            Assert.Empty(xmlWithAbsoluteWindowsPaths);
+
+            var dllMetas = Directory.GetFiles(nativePluginRoot, "*.dll.meta", SearchOption.TopDirectoryOnly);
+            Assert.True(dllMetas.Length > 900, $"{distro} expected > 900 native DLL metas, found {dllMetas.Length}.");
+            Assert.Empty(dllMetas.Where(path => !NativePluginSupportsWin64(File.ReadAllLines(path))).Select(Path.GetFileName));
+
+            if (distro == "humble")
+            {
+                foreach (var script in new[]
+                {
+                    "inspect_r2fu_runtime_artifact.py",
+                    "build_r2fu_runtime_package.py",
+                    "sync_r2fu_artifact_to_unity2foxglove.py",
+                    "validate_r2fu_runtime_package.py",
+                    "validate_ros2forunity_package.py",
+                    "phase160_r2fu_humble_windows_build.py",
+                })
+                {
+                    Assert.True(File.Exists(RepoPath("Scripts/ros2forunity/windows/humble/" + script)), script);
+                }
+            }
+
+            if (distro == "lyrical")
+            {
+                foreach (var relative in new[]
+                {
+                    sources + "Plugins/Windows/x86_64/share/rmw_zenoh_cpp/config/DEFAULT_RMW_ZENOH_SESSION_CONFIG.json5",
+                    sources + "StreamingAssets/Ros2ForUnity/share/rmw_zenoh_cpp/config/DEFAULT_RMW_ZENOH_SESSION_CONFIG.json5",
+                })
+                {
+                    Assert.True(ZenohSessionDefaultsMatch(TestSources.Text(relative)), relative);
+                }
+            }
         }
+
+        [Fact]
+        public void NativePluginMetaCheckRejectsInvalidWin64Metadata()
+        {
+            var valid = new[]
+            {
+                "fileFormatVersion: 2",
+                "PluginImporter:",
+                "  platformData:",
+                "  - first:",
+                "      Editor: Editor",
+                "    second:",
+                "      enabled: 1",
+                "      settings:",
+                "        CPU: x86_64",
+                "        OS: Windows",
+                "  - first:",
+                "      Standalone: Win64",
+                "    second:",
+                "      enabled: 1",
+                "      settings:",
+                "        CPU: x86_64",
+            };
+            Assert.True(NativePluginSupportsWin64(valid));
+            Assert.False(NativePluginSupportsWin64(new[] { "TextScriptImporter:" }.Concat(valid).ToArray()));
+            Assert.False(NativePluginSupportsWin64(valid.Select(l => l == "      enabled: 1" ? "      enabled: 0" : l).ToArray()));
+            Assert.False(NativePluginSupportsWin64(valid.Select(l => l.Replace("x86_64", "ARM64", StringComparison.Ordinal)).ToArray()));
+            Assert.False(NativePluginSupportsWin64(valid.Take(10).ToArray()));
+            Assert.Throws<FormatException>(() => NativePluginSupportsWin64(valid.Concat(new[] { "fileFormatVersion: 2" }).ToArray()));
+        }
+
+        private static bool NativePluginSupportsWin64(string[] lines)
+        {
+            var root = StructuredYamlContract.ParseYamlMappingLines(lines);
+            AssertNoDuplicateKeys(root);
+            if (root.TryGetNode("TextScriptImporter", out _))
+                return false;
+
+            var platforms = root.GetMapping("PluginImporter")?.GetSequence("platformData");
+            if (platforms == null)
+                return false;
+
+            var editor = false;
+            var standalone = false;
+            foreach (var item in platforms.Items.OfType<StructuredYamlMapping>())
+            {
+                var first = item.GetMapping("first");
+                var second = item.GetMapping("second");
+                var settings = second?.GetMapping("settings");
+                if (first == null || second == null || settings == null
+                    || second.GetScalar("enabled") != "1"
+                    || settings.GetScalar("CPU") != "x86_64")
+                    continue;
+
+                editor |= first.GetScalar("Editor") == "Editor" && settings.GetScalar("OS") == "Windows";
+                standalone |= first.GetScalar("Standalone") == "Win64";
+            }
+
+            return editor && standalone;
+        }
+
+        private static void AssertNoDuplicateKeys(StructuredYamlNode node)
+        {
+            if (node is StructuredYamlMapping map)
+            {
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var entry in map.Entries)
+                {
+                    if (!seen.Add(entry.Key))
+                        throw new FormatException("Duplicate YAML mapping key: " + entry.Key);
+                    AssertNoDuplicateKeys(entry.Value);
+                }
+            }
+            else if (node is StructuredYamlSequence seq)
+            {
+                foreach (var item in seq.Items)
+                    AssertNoDuplicateKeys(item);
+            }
+        }
+
+        private static bool ZenohSessionDefaultsMatch(string text)
+        {
+            var config = JObject.Parse(text, new JsonLoadSettings
+            {
+                DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error,
+            });
+            return JToken.DeepEquals(config.SelectToken("listen.exit_on_failure"), new JValue(false))
+                && JToken.DeepEquals(config.SelectToken("transport.link.rx.max_message_size"), new JValue(134217728))
+                && JToken.DeepEquals(config.SelectToken("adminspace.enabled"), new JValue(false))
+                && JToken.DeepEquals(config.SelectToken("adminspace.permissions.read"), new JValue(false));
+        }
+
+        private static string RepoPath(string relativePath)
+            => Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
     }
 }

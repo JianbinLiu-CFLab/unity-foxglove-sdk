@@ -481,15 +481,47 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void VerifyUnityManifestLocalReference()
         {
+            const string prefix = "dev.unity2foxglove.ros2forunity.runtime.";
+            string activeRuntimePackage;
             using (var doc = ReadJson("Unity2Foxglove/Packages/manifest.json"))
             {
                 var deps = doc.RootElement.GetProperty("dependencies");
                 var matches = deps.EnumerateObject()
-                    .Where(p => p.Name.StartsWith("dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal))
+                    .Where(p => p.Name.StartsWith(prefix, StringComparison.Ordinal))
                     .ToList();
                 Assert.Single(matches);
-                Assert.Equal("file:../../Packages/" + matches[0].Name, matches[0].Value.GetString());
+                activeRuntimePackage = matches[0].Name;
+                Assert.Equal("file:../../Packages/" + activeRuntimePackage, matches[0].Value.GetString());
             }
+
+            using (var lockDoc = ReadJson("Unity2Foxglove/Packages/packages-lock.json"))
+            {
+                var deps = lockDoc.RootElement.GetProperty("dependencies");
+                var lockMatches = deps.EnumerateObject()
+                    .Where(p => p.Name.StartsWith(prefix, StringComparison.Ordinal))
+                    .ToList();
+                Assert.Single(lockMatches);
+                Assert.Equal(activeRuntimePackage, lockMatches[0].Name);
+                Assert.Equal("file:../../Packages/" + activeRuntimePackage, lockMatches[0].Value.GetProperty("version").GetString());
+                Assert.Equal("local", lockMatches[0].Value.GetProperty("source").GetString());
+            }
+
+            using (var runtimeDoc = ReadJson("Packages/" + activeRuntimePackage + "/RuntimeSupport/runtime-manifest.json"))
+            {
+                var expectedId = "r2fu-" + activeRuntimePackage.Substring(prefix.Length).Replace('.', '-');
+                Assert.Equal(expectedId, runtimeDoc.RootElement.GetProperty("runtimeId").GetString());
+            }
+
+            using (var settingsDoc = ReadJson("Unity2Foxglove/ProjectSettings/Unity2FoxgloveRos2ForUnitySettings.json"))
+            {
+                Assert.Equal(activeRuntimePackage, settingsDoc.RootElement.GetProperty("activeRuntimePackage").GetString());
+            }
+
+            var embeddedRoot = RepoPath("Unity2Foxglove/Packages");
+            var embeddedCandidates = Directory.Exists(embeddedRoot)
+                ? Directory.GetDirectories(embeddedRoot, prefix + "*", SearchOption.TopDirectoryOnly)
+                : Array.Empty<string>();
+            Assert.Empty(embeddedCandidates);
         }
 
         private static void AssertProjectCompiles(string fileName)
