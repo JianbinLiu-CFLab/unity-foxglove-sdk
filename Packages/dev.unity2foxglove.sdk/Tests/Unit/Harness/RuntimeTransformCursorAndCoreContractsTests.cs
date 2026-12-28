@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -163,10 +164,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && string.Equals(innerMa.Name.Identifier.ValueText, "Trim", StringComparison.Ordinal));
 
             var tsReport = B1dTcRunTypeScriptProbe(useStdin: false);
-            Assert.Contains("\"no_inline_headers\": true", tsReport, StringComparison.Ordinal);
-            Assert.Contains("\"no_start_spread\": true", tsReport, StringComparison.Ordinal);
-            Assert.Contains("\"no_end_spread\": true", tsReport, StringComparison.Ordinal);
-            Assert.Contains("\"no_render_interval\": true", tsReport, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(tsReport, "no_inline_headers", true);
+            B1dTcAssertJsonFlag(tsReport, "no_start_spread", true);
+            B1dTcAssertJsonFlag(tsReport, "no_end_spread", true);
+            B1dTcAssertJsonFlag(tsReport, "no_render_interval", true);
 
             var pyReport = B1dRunPythonReport(
                 "import ast, json, pathlib, sys\n"
@@ -374,7 +375,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  return decoy;\n"
                 + "}\n" + validTail;
             var braceInStringReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: braceInStringRegression);
-            Assert.Contains("\"no_inline_headers\": false", braceInStringReport, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(braceInStringReport, "no_inline_headers", false);
 
             var braceInTemplateAndRegexRegression =
                 "export async function sendCursor(token: string): Promise<SendStatus> {\n"
@@ -384,7 +385,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  return headers;\n"
                 + "}\n" + validTail;
             var tplReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: braceInTemplateAndRegexRegression);
-            Assert.Contains("\"no_inline_headers\": false", tplReport, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(tplReport, "no_inline_headers", false);
 
             var validPostfixDivision =
                 "export async function sendCursor(token: string): Promise<SendStatus> {\n"
@@ -395,8 +396,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  return average + decremented + asserted > 0 ? NO_TOKEN_HEADERS : NO_TOKEN_HEADERS;\n"
                 + "}\n" + validTail;
             var validPostfixReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: validPostfixDivision);
-            Assert.Contains("\"no_inline_headers\": true", validPostfixReport, StringComparison.Ordinal);
-            Assert.Contains("\"no_render_interval\": true", validPostfixReport, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(validPostfixReport, "no_inline_headers", true);
+            B1dTcAssertJsonFlag(validPostfixReport, "no_render_interval", true);
 
             var postfixIncrementBypassRegression =
                 "export async function sendCursor(): Promise<void> {}\n"
@@ -407,7 +408,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  done();\n"
                 + "};\n";
             var postfixIncReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixIncrementBypassRegression);
-            Assert.Contains("\"no_render_interval\": false", postfixIncReport, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(postfixIncReport, "no_render_interval", false);
 
             var postfixDecrementBypassRegression =
                 "export async function sendCursor(): Promise<void> {}\n"
@@ -418,7 +419,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  done();\n"
                 + "};\n";
             var postfixDecReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixDecrementBypassRegression);
-            Assert.Contains("\"no_render_interval\": false", postfixDecReport, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(postfixDecReport, "no_render_interval", false);
 
             var postfixNonNullBypassRegression =
                 "export async function sendCursor(): Promise<void> {}\n"
@@ -428,7 +429,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  done();\n"
                 + "};\n";
             var postfixNonNullReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: postfixNonNullBypassRegression);
-            Assert.Contains("\"no_render_interval\": false", postfixNonNullReport, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(postfixNonNullReport, "no_render_interval", false);
 
             var prefixBangRegexRegression =
                 "export async function sendCursor(): Promise<void> {}\n"
@@ -438,7 +439,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "  done();\n"
                 + "};\n";
             var prefixBangReport = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: prefixBangRegexRegression);
-            Assert.Contains("\"no_render_interval\": false", prefixBangReport, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(prefixBangReport, "no_render_interval", false);
 
             var genericAssertionDivisionClean =
                 "export async function sendCursor(): Promise<void> {}\n"
@@ -477,31 +478,34 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "};\n";
 
             var nestedSpreadFallback = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: nestedSpreadRegression);
-            Assert.Contains("\"no_start_spread\": false", nestedSpreadFallback, StringComparison.Ordinal);
-            Assert.Contains("\"no_end_spread\": false", nestedSpreadFallback, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(nestedSpreadFallback, "no_start_spread", false);
+            B1dTcAssertJsonFlag(nestedSpreadFallback, "no_end_spread", false);
             var scaledIntervalFallback = B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: scaledRenderIntervalRegression);
-            Assert.Contains("\"no_render_interval\": false", scaledIntervalFallback, StringComparison.Ordinal);
+            B1dTcAssertJsonFlag(scaledIntervalFallback, "no_render_interval", false);
 
             Assert.Throws<InvalidOperationException>(() =>
                 B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: genericAssertionRegression));
             Assert.Throws<InvalidOperationException>(() =>
                 B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: objectLiteralDivisionRegression));
 
+            B1dTcAssertJsonFlag("{\"no_render_interval\":true}", "no_render_interval", true);
+            B1dTcAssertJsonFlag("{\"no_render_interval\": false}", "no_render_interval", false);
+
             if (RuntimeSchemaSessionAndTransportContractsTests.B1dTcTryLocateTypeScriptRuntime(out _, out _))
             {
                 var tsAstClean = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: genericAssertionDivisionClean);
-                Assert.Contains("\"no_render_interval\": true", tsAstClean, StringComparison.Ordinal);
+                B1dTcAssertJsonFlag(tsAstClean, "no_render_interval", true);
                 var tsAstGeneric = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: genericAssertionRegression);
-                Assert.Contains("\"no_render_interval\": false", tsAstGeneric, StringComparison.Ordinal);
+                B1dTcAssertJsonFlag(tsAstGeneric, "no_render_interval", false);
                 var tsAstObjDiv = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: objectLiteralDivisionRegression);
-                Assert.Contains("\"no_render_interval\": false", tsAstObjDiv, StringComparison.Ordinal);
+                B1dTcAssertJsonFlag(tsAstObjDiv, "no_render_interval", false);
                 var tsAstNestedSpread = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: nestedSpreadRegression);
-                Assert.Contains("\"no_start_spread\": false", tsAstNestedSpread, StringComparison.Ordinal);
-                Assert.Contains("\"no_end_spread\": false", tsAstNestedSpread, StringComparison.Ordinal);
+                B1dTcAssertJsonFlag(tsAstNestedSpread, "no_start_spread", false);
+                B1dTcAssertJsonFlag(tsAstNestedSpread, "no_end_spread", false);
                 var tsAstScaledInterval = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: scaledRenderIntervalRegression);
-                Assert.Contains("\"no_render_interval\": false", tsAstScaledInterval, StringComparison.Ordinal);
+                B1dTcAssertJsonFlag(tsAstScaledInterval, "no_render_interval", false);
                 var tsAstBrace = B1dTcRunTypeScriptProbe(useStdin: true, stdinText: braceInTemplateAndRegexRegression);
-                Assert.Contains("\"no_inline_headers\": false", tsAstBrace, StringComparison.Ordinal);
+                B1dTcAssertJsonFlag(tsAstBrace, "no_inline_headers", false);
                 Assert.Throws<InvalidOperationException>(() =>
                     B1dTcRunTypeScriptProbe(useStdin: true, stdinText:
                         "export async function sendCursor(): Promise<void> {}\n"
@@ -521,6 +525,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "export async function sendCursor(): Promise<void> {\n  const x = 1;\n";
             Assert.Throws<InvalidOperationException>(() =>
                 B1dRunPythonReport(B1dTcBuildTypeScriptProbeScript(useStdin: true), stdinText: unterminatedBlock));
+        }
+
+        private static void B1dTcAssertJsonFlag(string jsonReport, string propertyName, bool expected)
+        {
+            using var document = JsonDocument.Parse(jsonReport);
+            Assert.True(
+                document.RootElement.TryGetProperty(propertyName, out var value),
+                $"Expected JSON property '{propertyName}' in report: {jsonReport}");
+            Assert.Equal(expected, value.GetBoolean());
         }
 
         private static string B1dTcRunTypeScriptProbe(bool useStdin, string stdinText = null)
