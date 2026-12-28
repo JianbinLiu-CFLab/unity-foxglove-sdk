@@ -59,6 +59,33 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             Assert.Equal(2f, PlaybackClock.NormalizeSpeed(2f));
         }
 
+        /// <summary>A range whose end lies before its start shrinks to the start, also for later seeks.</summary>
+        [Fact]
+        public void ReversedRangeShrinksToItsStart()
+        {
+            var clock = new PlaybackClock();
+            clock.EnableRange(100, 50);
+            clock.Apply(0, 1f, true, 75);
+
+            Assert.Equal(100UL, clock.StartNs);
+            Assert.Equal(100UL, clock.EndNs);
+            Assert.Equal(100UL, clock.ToState(true, "range").CurrentTimeNs);
+        }
+
+        /// <summary>An unknown command with an invalid speed changes neither the speed nor the status.</summary>
+        [Fact]
+        public void UnknownCommandKeepsSpeedAndStatus()
+        {
+            var clock = new PlaybackClock();
+            clock.EnableRange(0, 100);
+            clock.Apply(0, 2f, false, 0);
+            clock.Apply(2, float.NaN, false, 0);
+
+            var state = clock.ToState(false, "unknown");
+            Assert.Equal(2f, state.Speed);
+            Assert.Equal(0, state.Status);
+        }
+
         /// <summary>The runtime coordinator accepts a zero-speed pause without an invalid-speed warning.</summary>
         [Fact]
         public void CoordinatorAcceptsZeroSpeedPauseWithoutWarning()

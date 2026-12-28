@@ -3,10 +3,4 @@
 # A new failure must be fixed, not added here. When an entry passes, the ratchet fails until it is removed.
 # One-for-one replacements require a head comment: # reviewed replacement: --old -> --new
 
---phase137g    # Phase 137G
---phase146a    # Phase 146A: validation for the project-level R2FU active runtime selector
---phase163-4   # Phase 163-4: phase163-4 review regression checks for registries, assets, parameters, and s
 --phase163-19  # Phase 163-19: validation for ROS2 CDR writer and generator review fixes
---phase163-36  # Phase 163-36: phase163-36 Unity demo scene and project-settings review closure
---phase140-6   # Phase 140-6: validates Phase 140-6 transport, clock, and backpressure review fixes
---phase140-10  # Phase 140-10: validates Phase 140-10 MCAP replay engine review fixes

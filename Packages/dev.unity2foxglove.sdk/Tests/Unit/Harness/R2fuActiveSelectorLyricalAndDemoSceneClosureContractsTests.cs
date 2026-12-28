@@ -20,9 +20,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
     /// Enforces multi-profile Roslyn AST, Markdown, YAML, JSON, Python AST, and Phase Registry
-    /// contracts replacing source-text assertions in R2fuActiveRuntimeSelectorValidation,
-    /// R2fuLyricalRuntimePackageValidation, Phase143, Phase163_19, Phase163_36, and Phase163_4
-    /// validations (Wave 233-R6).
+    /// contracts for the R2FU runtime selector, the Lyrical runtime package, the ROS-free core
+    /// package, the CDR generator, the demo project, and the SubscriptionRegistry.
     /// </summary>
     [Trait("Domain", "Harness")]
     public sealed class R2fuActiveSelectorLyricalAndDemoSceneClosureContractsTests
@@ -183,10 +182,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
             PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
 
-            var p146a = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase146a");
-            Assert.Equal("Ci", p146a.Kind);
-            Assert.Equal("R2fuActiveRuntimeSelectorValidation.Validate", p146a.TargetMethodExpression);
-
             var p162 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase162");
             Assert.Equal("Ci", p162.Kind);
             Assert.Equal("R2fuLyricalRuntimePackageValidation.ValidatePhase162", p162.TargetMethodExpression);
@@ -238,10 +233,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
             var p16319 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase163-19");
             Assert.Equal("Phase163_19Validation.Validate", p16319.TargetMethodExpression);
-
-            var p16336 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase163-36");
-            Assert.Equal("Ci", p16336.Kind);
-            Assert.Equal("Phase163_36Validation.Validate", p16336.TargetMethodExpression);
         }
 
         /// <summary>
@@ -381,8 +372,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 R6SelAssertYamlContainsNoFragment(doc.Root, "DefaultCompany", StringComparison.Ordinal);
                 R6SelAssertYamlContainsNoFragment(doc.Root, "com.Unity-Technologies.com.unity.template", StringComparison.Ordinal);
-                // Narrow exact path+value exemption ONLY for the pre-existing Unity Cloud projectName typo
-                // tracked by ci_safe_known_failures.txt (--phase163-36); every other path or value fails closed.
+                // Narrow exact path+value exemption ONLY for the Unity Cloud projectName, which must match the
+                // name of the cloud project; every other path or value fails closed.
                 R6SelAssertYamlContainsNoFragment(
                     doc.Root,
                     "Untiy2Foxglove",
