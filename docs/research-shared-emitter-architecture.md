@@ -4,7 +4,7 @@ Updated: 2026-07-28
 
 ## Abstract
 
-Terun turns annotated Unity fields and properties into static telemetry bindings. A binding can publish from Unity, subscribe into Unity, or do both. The same resolved generation model feeds two hosts: a Roslyn source generator for normal Editor compilation and a build-time writer that emits physical `_Terun.g.cs` files for IL2CPP Player builds.
+Terun turns annotated Unity fields and properties into static telemetry bindings. A binding can publish from Unity, subscribe into Unity, or do both. The same resolved generation model feeds two hosts: a Roslyn source generator that adds the partial types to every Editor and Player compilation, and a build-time scanner that writes the manifest, descriptor, and schema info.
 
 The architecture is deliberately bidirectional but asymmetric at the transport boundary. One subscribed member has exactly one resolved input source for a session, while a published member may fan out to Foxglove WebSocket, MCAP recording, and supported ROS2 routes. Generated input code stages owned values off the Unity main thread and applies them on the main thread. Generated output code reads the member directly and dispatches through the configured sinks. Neither path discovers or accesses Terun members through CLR reflection at runtime.
 
@@ -113,7 +113,7 @@ flowchart TB
   Resolve["Canonical generation model<br/>flow · policy · rate · schema · transport metadata"]
   Emitter["Shared FoxgloveSourceEmitter"]
   Roslyn["Roslyn host<br/>in-memory source"]
-  Physical["Build host<br/>physical _Terun.g.cs"]
+  Physical["Build host<br/>manifest and schema info"]
   Generated["Generated partial type<br/>direct member access"]
   Output["Publish scheduler and dispatch"]
   Inputs["WebSocket or ROS2 input dispatch"]
@@ -130,7 +130,7 @@ flowchart TB
 
   Source --> Resolve --> Emitter
   Emitter --> Roslyn --> Generated
-  Emitter --> Physical --> Generated
+  Resolve --> Physical
   Generated --> Output --> Fanout
   Fanout --> FoxWs --> Foxglove
   Fanout --> Mcap --> McapReaders
@@ -202,7 +202,7 @@ Splitting the emitter this way is not a second architecture layer. It keeps inpu
 
 ### 3.3 Dual Hosts
 
-The Roslyn host injects generated source into normal compilation for fast authoring feedback. The physical-file host runs before Player compilation and writes source below the project-generated Terun directory so IL2CPP sees ordinary C# input.
+The Roslyn host injects generated source into Editor and Player compilation, in every assembly that references the runtime assembly. The build host scans the loaded assemblies before Player compilation and writes the manifest, descriptor, and schema info. It writes no partial types.
 
 Both hosts must agree on:
 
@@ -269,7 +269,7 @@ The precise claim is narrow:
 
 > Generated Terun member binding uses direct static access for both publish and subscribe paths; it does not require CLR reflection in the per-message runtime path.
 
-Unity scene discovery may still find active components that implement generated interfaces. Editor tooling and the physical-file host may still inspect assemblies while generating source. Replay decoding may use a separate cached property adapter for dynamic recorded schemas. None of those paths changes the generated Terun member-binding claim.
+Unity scene discovery may still find active components that implement generated interfaces. Editor tooling and the build host may still inspect assemblies while generating evidence. Replay decoding may use a separate cached property adapter for dynamic recorded schemas. None of those paths changes the generated Terun member-binding claim.
 
 Generated source also carries link-preservation evidence for the user `MonoBehaviour` types that IL2CPP must retain. Preservation is a build artifact, not a runtime attribute scanner.
 
@@ -299,7 +299,7 @@ No single test proves the architecture. The useful evidence chain is layered:
 | Runtime unit tests | Publish scheduling, input admission, latest-wins staging, main-thread apply, cleanup, and echo suppression. |
 | Optional ROS2 tests | Static built-in/custom mapping, QoS, provider ownership, and native lifecycle boundaries. |
 | Editor Play Mode tests | Generated bindings work with Unity lifecycle and session freezes. |
-| IL2CPP Player smoke | Physical generated source survives stripping and transfers concrete values. |
+| IL2CPP Player smoke | Generated source survives stripping and transfers concrete values. |
 | MCAP/schema checks | Recorded identity is auditable and replay mismatch behavior is deterministic. |
 
 Generated-code tests must cover both directions. A source file that compiles but stages a borrowed native graph, mutates a field on a callback thread, or emits an inbound echo is not semantically correct.
@@ -313,7 +313,7 @@ Generated-code tests must cover both directions. A source file that compiles but
 | Shared semantic descriptors | `Editor/Shared/TerunDescriptor/` |
 | Shared emitter | `Editor/Shared/FoxgloveSourceEmitter/` |
 | Roslyn host | `Editor/SourceGenerators/` |
-| Physical Player-build host | `Editor/Terun/` |
+| Player-build evidence host | `Editor/Terun/` |
 | Output bus and sink fanout | `Runtime/Components/Terun/TerunTopicBus.cs`, `TerunTopicSinkRouter.cs`, `FoxgloveLogHub.cs` |
 | Input admission and routing | `Runtime/Components/Terun/FoxgloveInputHub.cs`, `TerunInputRouter.cs`, `TerunInputSource.cs` |
 | Schema and replay guard | `Runtime/Components/Terun/TerunSchemaInfoRegistry.cs`, `TerunSchemaMcapMetadata.cs` |
@@ -338,7 +338,7 @@ the claim must remain conditional.
 | Transport framing | The current `Runtime/Transport/` C# source surface avoids direct `UnityEngine` references. | It is still compiled inside `Unity.FoxgloveSDK.asmdef` and consumes SDK schema/utilities. |
 | Low-level MCAP IO | `McapWriter` and `McapReader` are primarily stream/format code and do not require a viewer. | The wider MCAP tree includes Unity lifecycle registration and replay/component integration. |
 | Replay primitives | `ExternalReplayCursorController`, `ReplayPoseOwnershipArbiter`, and replay message/batch contexts use bounded scalar/state models. | Unity scene discovery, decoding, adapters, and mutation remain separate Unity-specific layers. |
-| Canonical descriptors and emitter modules | Roslyn and physical-file hosts already share one resolved model and modular C# emitter. | The emitted syntax, lifecycle, accessible-member model, and several type paths are C#/Unity specific. |
+| Canonical descriptors and emitter modules | Roslyn and build hosts already share one resolved model and modular C# emitter. | The emitted syntax, lifecycle, accessible-member model, and several type paths are C#/Unity specific. |
 
 Core SDK runtime code currently spans several Unity assembly definitions,
 including the core SDK, Sensors, Proto, and generated ROS2 message assemblies.
@@ -495,7 +495,7 @@ Useful next measurements include:
 5. versioned language-neutral contract vectors exercised by two independent implementations;
 6. a second backend mapping, such as a separately maintained Rerun/RRD path, without viewer-specific branches leaking into the canonical model;
 7. bounded raw-message/latest-at/range query fixtures with provenance, cancellation, and authorization evidence;
-8. archived generation descriptors, physical source, manifest hashes, and version-specific release evidence.
+8. archived generation descriptors, manifest hashes, and version-specific release evidence.
 
 ## 13. Conclusion
 
