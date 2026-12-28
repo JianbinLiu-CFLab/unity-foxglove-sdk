@@ -64,7 +64,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Native
 
                 try
                 {
-                    _publisher.Publish(Ros2ForUnityCameraMessageBuilder.BuildCompressedImage(frame));
+                    using var message = Ros2ForUnityCameraMessageBuilder.BuildCompressedImage(frame);
+                    _publisher.Publish(message);
                     WarnedPublishFailure = false;
                 }
                 catch (Exception ex)
