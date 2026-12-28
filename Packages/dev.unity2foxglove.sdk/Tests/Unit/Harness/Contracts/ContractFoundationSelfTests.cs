@@ -574,7 +574,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         [Fact]
         public void RuntimeValidationRegistryOnlyShrinks()
         {
-            const int remaining = 216;
+            const int remaining = 204;
             var actual = PhaseRegistryReflectionContract.LoadAllKnownEntries().Count;
 
             Assert.True(actual == remaining,

@@ -85,7 +85,6 @@
     <Compile Include="SkeletonValidation.cs" />
     <Compile Include="Phase13Validation.cs" />
     <Compile Include="Phase16Validation.cs" />
-    <Compile Include="Phase17Validation.cs" />
     <Compile Include="Phase31Validation.cs" />
     <Compile Include="Terun/SourceGeneratorOutputChecks.cs" />
     <Compile Include="Mcap/RecordingAndIntegrityChecks.cs" />
@@ -103,11 +102,9 @@
     <Compile Include="Phase55Validation.cs" />
     <Compile Include="Phase56Validation.cs" />
     <Compile Include="Phase57Validation.cs" />
-    <Compile Include="Phase67Validation.cs" />
     <Compile Include="Phase68Validation.cs" />
     <Compile Include="Phase69Validation.cs" />
     <Compile Include="Phase70Validation.cs" />
-    <Compile Include="Phase71Validation.cs" />
     <Compile Include="Phase72Validation.cs" />
     <Compile Include="Phase73Validation.cs" />
     <Compile Include="Phase74Validation.cs" />
@@ -141,11 +138,9 @@
     <Compile Include="Phase137BValidation.cs" />
     <Compile Include="Phase137CValidation.cs" />
     <Compile Include="Phase137DValidation.cs" />
-    <Compile Include="Phase137EValidation.cs" />
 	    <Compile Include="Phase137FValidation.cs" />
     <Compile Include="Phase138C2Validation.cs" />
     <Compile Include="ProtocolEdgeHardeningValidation.cs" />
-    <Compile Include="SystemInfoPublisherValidation.cs" />
     <Compile Include="Phase149BValidation.cs" />
     <Compile Include="Phase153Validation.cs" />
     <Compile Include="Phase154Validation.cs" />
@@ -169,7 +164,6 @@
     <Compile Include="TerunMessagePackDuplexToolingValidation.cs" />
     <Compile Include="TerunMessagePackArtifactAcceptanceValidation.cs" />
     <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
-    <Compile Include="Phase163_2Validation.cs" />
     <Compile Include="Phase163_3Validation.cs" />
     <Compile Include="Phase163_5Validation.cs" />
     <Compile Include="Phase163_6Validation.cs" />
@@ -178,7 +172,6 @@
     <Compile Include="Phase163_11Validation.cs" />
     <Compile Include="Phase163_12Validation.cs" />
     <Compile Include="Phase163_13Validation.cs" />
-    <Compile Include="Phase163_14Validation.cs" />
     <Compile Include="Phase163_15Validation.cs" />
     <Compile Include="Phase163_16Validation.cs" />
     <Compile Include="Phase163_17Validation.cs" />
@@ -187,8 +180,6 @@
     <Compile Include="Phase163_22Validation.cs" />
     <Compile Include="Phase163_23Validation.cs" />
     <Compile Include="Phase163_24Validation.cs" />
-    <Compile Include="Phase163_25Validation.cs" />
-    <Compile Include="Phase163_26Validation.cs" />
     <Compile Include="Phase163_35Validation.cs" />
     <Compile Include="Phase163_38Validation.cs" />
     <Compile Include="Phase163_46Validation.cs" />
@@ -210,7 +201,6 @@
     <Compile Include="Phase164_28Validation.cs" />
     <Compile Include="Phase164_34Validation.cs" />
     <Compile Include="Phase164_35Validation.cs" />
-    <Compile Include="Phase164_36Validation.cs" />
     <Compile Include="Phase164_38Validation.cs" />
     <Compile Include="Phase164_43Validation.cs" />
     <Compile Include="Phase164_46Validation.cs" />
@@ -253,7 +243,6 @@
     <Compile Include="Phase140_16Validation.cs" />
     <Compile Include="Phase140_17Validation.cs" />
     <Compile Include="Phase140GValidation.cs" />
-    <Compile Include="Phase140HValidation.cs" />
     <Compile Include="Phase140H2Validation.cs" />
     <Compile Include="Phase140JValidation.cs" />
     <Compile Include="TerunConditionalPublishGateValidation.cs" />
@@ -302,7 +291,6 @@
     <Compile Include="Phase134_19Validation.cs" />
     <Compile Include="Phase134_20Validation.cs" />
     <Compile Include="Phase134_21Validation.cs" />
-    <Compile Include="Phase134_24Validation.cs" />
     <Compile Include="Phase134_25Validation.cs" />
     <Compile Include="Phase134_30Validation.cs" />
     <Compile Include="Phase134_31Validation.cs" />

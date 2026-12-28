@@ -250,10 +250,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(editorDocs, d =>
                 d.Fields.TryGetValue("m_EnterPlayModeOptionsEnabled", out var en) && en == "1"
                 && d.Fields.TryGetValue("m_EnterPlayModeOptions", out var opt) && opt == "0");
-
-            var phase17 = P48CamParseSingle("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase17Validation.cs");
-            Assert.Contains(phase17.DescendantNodes().OfType<LiteralExpressionSyntax>(),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "Unity2Foxglove/ProjectSettings");
         }
 
         private static readonly string[][] P48CamUnitySymbolProfiles =
