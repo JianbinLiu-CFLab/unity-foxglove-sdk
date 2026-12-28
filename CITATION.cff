@@ -8,8 +8,8 @@ authors:
   - family-names: "Liu"
     given-names: "Jianbin"
 license: "Apache-2.0"
-repository-code: "https://github.com/Brotarbeiter/unity-foxglove-sdk"
-url: "https://github.com/Brotarbeiter/unity-foxglove-sdk"
+repository-code: "https://github.com/Brotarbeiter/csharp-terun-sdk"
+url: "https://github.com/Brotarbeiter/csharp-terun-sdk"
 doi: "10.5281/zenodo.20112833"
 abstract: >-
   Unity2Foxglove is a Unity-native real-time telemetry and MCAP

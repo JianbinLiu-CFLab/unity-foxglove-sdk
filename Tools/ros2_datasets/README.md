@@ -26,7 +26,7 @@ it with Python.
 
 The program contains Python and all packages. Releases that are older than the
 program do not have it; [run the window with Python](#run-it-with-python) instead.
-The newer [releases](https://github.com/Brotarbeiter/unity-foxglove-sdk/releases)
+The newer [releases](https://github.com/Brotarbeiter/csharp-terun-sdk/releases)
 have an archive for each system:
 
 | System | Archive |

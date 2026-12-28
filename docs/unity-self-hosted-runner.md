@@ -60,14 +60,14 @@ explicit error when the runner is missing or too old.
 
    ```powershell
    cd "$env:SystemDrive\actions-runner"
-   .\config.cmd --url https://github.com/Brotarbeiter/unity-foxglove-sdk --token <registration token> --name <machine name> --labels unity2foxglove-phase186-live --work _work --unattended
+   .\config.cmd --url https://github.com/Brotarbeiter/csharp-terun-sdk --token <registration token> --name <machine name> --labels unity2foxglove-phase186-live --work _work --unattended
    ```
 
    `self-hosted`, `Windows` and `X64` are added automatically. Run the runner as the user who owns the Unity license;
    running it as a Windows service has not been validated for Unity licensing.
 
 3. Make sure the repository variable `UNITY_SELF_HOSTED_RUNNER` is `enabled`. It is set once per repository, not per
-   machine: `gh variable set UNITY_SELF_HOSTED_RUNNER --repo Brotarbeiter/unity-foxglove-sdk --body enabled`.
+   machine: `gh variable set UNITY_SELF_HOSTED_RUNNER --repo Brotarbeiter/csharp-terun-sdk --body enabled`.
 
 ## Start the runner at logon
 
