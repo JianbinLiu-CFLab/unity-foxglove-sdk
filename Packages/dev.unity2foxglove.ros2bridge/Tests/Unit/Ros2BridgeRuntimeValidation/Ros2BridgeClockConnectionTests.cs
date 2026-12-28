@@ -6,10 +6,7 @@
 
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Net;
-using System.Net.Sockets;
 using System.Threading;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
@@ -18,7 +15,7 @@ using Xunit;
 
 namespace Unity2Foxglove.Ros2Bridge.Tests
 {
-    public sealed class Ros2BridgeClockConnectionTests : IDisposable
+    public sealed partial class Ros2BridgeClockConnectionTests : IDisposable
     {
         private const string Main = "Publish,Subscribe";
         private const string Own = "Publish,Clock";
@@ -264,6 +261,55 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
         }
 
         [Fact]
+        public void ATransientHandshakeDropAfterTheMainConnectionReconnectedDoesNotDisableTheOwnConnection()
+        {
+            StartMain();
+            PublishClockUntil(() => HasClockOn(Own));
+            ReconnectMain();
+            PublishMoreClock(3);
+
+            _sidecar.DropNextClockHellos = 2;
+            _sidecar.CloseClockConnection();
+            PublishClockUntil(() => _sidecar.DroppedClockHellos == 2);
+            PublishMoreClock(3);
+
+            Assert.Equal(Ros2BridgeClockConnectionState.Ready, _clock.State);
+            AssertClockConnections(Own);
+            Assert.Empty(_warnings);
+        }
+
+        [Fact]
+        public void ABusyClockSessionIsForgottenIfAnOlderSidecarReplacesTheSidecar()
+        {
+            _sidecar.BusyClockHellos = 1000;
+            StartMain();
+            PublishClockUntil(() => _clock.State == Ros2BridgeClockConnectionState.Busy);
+
+            ReplaceSidecar(knowsClock: false);
+            PublishClockUntil(() => HasClockOn(Main));
+
+            Assert.Equal(Ros2BridgeClockConnectionState.Unsupported, _clock.State);
+            AssertClockConnections(Main);
+            Assert.Contains("Build the sidecar again", Assert.Single(_warnings), StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void ClockUsesTheMainConnectionIfItsOwnBreaksAfterABusyStart()
+        {
+            _sidecar.BusyClockHellos = 2;
+            StartMain();
+            PublishClockUntil(() => HasClockOn(Own));
+
+            _clock.MaximumWaitMs = 100;
+            _sidecar.HelloAnswer.Reset();
+            _sidecar.CloseClockConnection();
+            PublishClockUntil(() => HasClockOn(Main));
+
+            Assert.Equal(Ros2BridgeClockConnectionState.Retrying, _clock.State);
+            AssertClockConnections(Own, Main);
+        }
+
+        [Fact]
         public void AConnectionIsNotConnectedWhileItIsEstablishedAgain()
         {
             StartMain();
@@ -382,9 +428,16 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
         private void ReplaceSidecar(bool knowsClock)
         {
-            var lastConnected = _main.GetStatsSnapshot().LastConnectedUnixMs;
             _sidecar.KnowsClock = knowsClock;
-            _sidecar.CloseConnections();
+            ReconnectMain(_sidecar.CloseConnections);
+        }
+
+        private void ReconnectMain() => ReconnectMain(_sidecar.CloseMainConnection);
+
+        private void ReconnectMain(Action close)
+        {
+            var lastConnected = _main.GetStatsSnapshot().LastConnectedUnixMs;
+            close();
             WaitFor(() => _main.GetStatsSnapshot().LastConnectedUnixMs != lastConnected, "The main connection did not come back.");
         }
 
@@ -408,6 +461,12 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
                     return condition();
                 },
                 "/clock did not arrive as expected.");
+
+        private void PublishMoreClock(int count)
+        {
+            var before = _sidecar.Received("/clock").Length;
+            PublishClockUntil(() => _sidecar.Received("/clock").Length >= before + count);
+        }
 
         private bool HasClockOn(string capabilities)
             => _sidecar.Received("/clock").Any(item => item.Capabilities == capabilities);
@@ -433,185 +492,5 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
 
         private static void WaitFor(Func<bool> condition, string message)
             => Assert.True(SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(10)), message);
-
-        /// <summary>Accepts several connections like the sidecar, and records what each one publishes.</summary>
-        private sealed class Sidecar : IDisposable
-        {
-            private readonly object _gate = new object();
-            private readonly TcpListener _listener = new TcpListener(IPAddress.Loopback, 0);
-            private readonly List<TcpClient> _clients = new List<TcpClient>();
-            private volatile TcpClient _clockClient;
-            private readonly List<(string Capabilities, string Topic, ulong Sequence)> _received =
-                new List<(string Capabilities, string Topic, ulong Sequence)>();
-
-            internal volatile bool KnowsClock = true;
-            internal volatile bool RefusesMain;
-            internal volatile bool RefusesPublishers;
-            internal volatile bool RejectsClockProtocol;
-            internal volatile int BusyClockHellos;
-            internal volatile int DropNextClockHellos;
-            internal volatile int DroppedClockHellos;
-            internal volatile int RefusedHellos;
-            internal readonly ManualResetEventSlim CloudResult = new ManualResetEventSlim(true);
-            internal readonly ManualResetEventSlim HelloAnswer = new ManualResetEventSlim(true);
-
-            internal Sidecar()
-            {
-                _listener.Start();
-                Start(() => Accept());
-            }
-
-            internal int Port => ((IPEndPoint)_listener.LocalEndpoint).Port;
-
-            internal (string Capabilities, string Topic, ulong Sequence)[] Received(string topic)
-            {
-                lock (_gate)
-                    return _received.Where(item => item.Topic == topic).ToArray();
-            }
-
-            internal void CloseClockConnection() => _clockClient.Dispose();
-
-            internal void CloseConnections()
-            {
-                lock (_gate)
-                {
-                    _clients.ForEach(client => client.Dispose());
-                    _clients.Clear();
-                }
-            }
-
-            public void Dispose()
-            {
-                _listener.Stop();
-                CloseConnections();
-            }
-
-            private static void Start(Action body)
-                => new Thread(() =>
-                {
-                    try
-                    {
-                        body();
-                    }
-                    catch (Exception exception) when (
-                        exception is IOException || exception is SocketException || exception is ObjectDisposedException
-                        || exception is InvalidOperationException)
-                    {
-                        // The connection or the listener was closed.
-                    }
-                }) { IsBackground = true }.Start();
-
-            private void Accept()
-            {
-                while (true)
-                {
-                    var client = _listener.AcceptTcpClient();
-                    lock (_gate)
-                        _clients.Add(client);
-                    Start(() =>
-                    {
-                        using (client)
-                            Serve(client);
-                    });
-                }
-            }
-
-            private void Serve(TcpClient client)
-            {
-                var stream = client.GetStream();
-                var hello = Read(stream);
-                var isClock = hello.Capabilities.Contains(U2R2Capability.Clock);
-                if (isClock)
-                    _clockClient = client;
-                HelloAnswer.Wait();
-                if (!isClock && RefusesMain)
-                    return;
-                if (isClock && !KnowsClock)
-                {
-                    RefusedHellos++;
-                    return;
-                }
-                if (isClock && DropNextClockHellos > 0)
-                {
-                    DropNextClockHellos--;
-                    DroppedClockHellos++;
-                    return;
-                }
-                if (isClock && BusyClockHellos > 0)
-                {
-                    BusyClockHellos--;
-                    Write(stream, Error("busy", "busy", hello));
-                    return;
-                }
-                if (isClock && RejectsClockProtocol)
-                {
-                    Write(stream, Error("fault", "unsupported_protocol", hello));
-                    return;
-                }
-
-                Write(stream, Response("hello_ack", hello, new JProperty("capabilities",
-                    new JArray(hello.Capabilities.Select(item => item.ToString().ToLowerInvariant())))));
-                while (true)
-                {
-                    var request = Read(stream);
-                    switch (request.Operation)
-                    {
-                        case U2R2Operation.PreparePublisher:
-                            var ready = Response("publisher_ready", request);
-                            if (RefusesPublishers)
-                            {
-                                ready["errorCode"] = "publisher_unavailable";
-                                ready["message"] = "The topic is not allowed.";
-                                ready["status"] = "error";
-                                ready["terminal"] = false;
-                            }
-                            Write(stream, ready);
-                            break;
-                        case U2R2Operation.HealthPing:
-                            Write(stream, Response("health_pong", request));
-                            break;
-                        case U2R2Operation.Publish:
-                            lock (_gate)
-                                _received.Add((string.Join(",", hello.Capabilities), request.Topic, request.Sequence));
-                            if (request.Topic == "/cloud")
-                                CloudResult.Wait();
-                            Write(stream, Response("publish_result", request,
-                                new JProperty("messageId", request.MessageId)));
-                            break;
-                        default:
-                            throw new InvalidOperationException("Unexpected request " + request.Operation);
-                    }
-                }
-            }
-
-            private static JObject Error(string operation, string errorCode, U2R2Message hello)
-                => new JObject
-                {
-                    ["errorCode"] = errorCode,
-                    ["message"] = "The test sidecar rejects the connection.",
-                    ["op"] = operation,
-                    ["protocolVersion"] = 2,
-                    ["requestId"] = hello.RequestId,
-                    ["status"] = "error",
-                    ["terminal"] = true,
-                };
-
-            private static JObject Response(string operation, U2R2Message request, params object[] fields)
-                => new JObject(fields)
-                {
-                    ["connectionGeneration"] = 1,
-                    ["op"] = operation,
-                    ["protocolVersion"] = 2,
-                    ["requestId"] = request.RequestId,
-                    ["sessionId"] = "test-session",
-                    ["status"] = "ok",
-                };
-
-            private static U2R2Message Read(Stream stream)
-                => Ros2BridgeConnectionTests.Parse(Ros2BridgeConnectionTests.ReadWireFrame(stream));
-
-            private static void Write(Stream stream, JObject header)
-                => Ros2BridgeConnectionTests.WriteFrame(stream, header);
-        }
     }
 }

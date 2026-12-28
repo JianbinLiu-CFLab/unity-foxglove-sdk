@@ -94,6 +94,11 @@ namespace Unity2Foxglove.Ros2Bridge
                     ObserveHelloAnswer(frame, limits);
                     _hasAnswer = true;
                 }
+                else
+                {
+                    // The main connection may have reconnected while this one stayed open.
+                    MarkCurrentSessionSupported();
+                }
                 return frame;
             }
             catch (Exception exception) when (!_hasAnswer)
