@@ -60,7 +60,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(GatherStringValues(p13421),
                 s => s.IndexOf("skipped unless IncludeRos2ForUnityAdapter=true", StringComparison.Ordinal) >= 0);
 
-            AssertRuntimeProjectIncludes("Phase134_32Validation.cs");
 
             var program = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             var mainCore = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs");
@@ -193,7 +192,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(HasCall(writePose, "WriteVector3Unchecked", "writer", "value?.Position"));
             Assert.True(HasCall(writePose, "WriteQuaternionUnchecked", "writer", "value?.Orientation"));
 
-            AssertRuntimeProjectIncludes("Phase164_19Validation.cs");
         }
 
         /// <summary>

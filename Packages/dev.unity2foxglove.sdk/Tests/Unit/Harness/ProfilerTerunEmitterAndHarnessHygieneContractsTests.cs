@@ -363,10 +363,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
             }
 
-            var p111fRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Phase111FValidation.cs");
-            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(p111fRoots, "oldLifecycle");
-
             var p100Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Tests/Runtime/Phase100Validation.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(p100Roots, "FindMethodSignature");

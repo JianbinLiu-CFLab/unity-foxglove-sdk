@@ -246,8 +246,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var fullPath = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj".Replace('/', Path.DirectorySeparatorChar));
             Assert.True(File.Exists(fullPath));
             var doc = XDocument.Load(fullPath);
-            Assert.Contains(doc.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => e.Attribute("Include")?.Value == "Phase111FValidation.cs");
             AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
         }
 

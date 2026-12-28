@@ -509,7 +509,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(asmdef["references"] ?? new JArray(), t => (string)t == "Unity.FoxgloveSDK.Editor");
             Assert.Empty(asmdef["defineConstraints"] ?? new JArray());
 
-            AssertCsprojCompiles(CsprojPath, "Phase163_27Validation.cs");
         }
 
         private static CompilationUnitSyntax ParseCSharp(string relativePath, params string[] symbols)

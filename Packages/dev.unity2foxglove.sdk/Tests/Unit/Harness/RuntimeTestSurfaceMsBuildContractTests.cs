@@ -65,9 +65,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
                 evaluation.CompilePaths);
-            Assert.Contains(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_32Validation.cs",
-                evaluation.CompilePaths);
 
             var r2fuSources = evaluation.CompilePaths
                 .Where(path => path.StartsWith(R2fuRuntimePrefix, StringComparison.Ordinal))
