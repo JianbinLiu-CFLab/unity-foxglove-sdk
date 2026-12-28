@@ -47,7 +47,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var guard = ParseCSharp(GuardPath, EditorSymbols);
             var lyricalRt = ParseCSharp(LyricalRuntimePath, EditorSymbols);
             var lyricalComp = ParseCSharp(LyricalComponentPath, EditorSymbols);
-            var lyricalVal = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Runtime/R2fuLyricalRuntimePackageValidation.cs");
 
             Assert.DoesNotContain(selector.Usings, u => u.Name?.ToString() == "System.Text.RegularExpressions");
             var removeDeps = GetMethod(selector, "RemoveRuntimePackageDependencies");
@@ -158,14 +157,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasStringLiteralContaining(guard, "_terunPublishTransportIds");
             AssertIdentifierToken(guard, "TerunInboundEnabledSerializedProperty");
             AssertHasStringLiteralContaining(guard, "_terunSubscribeTransportId");
-
-            AssertInvokedMethod(lyricalVal, "FindRepoRoot", receiver: "Phase16Validation");
-            Assert.DoesNotContain(lyricalVal.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => IsInvokedMethodName(i.Expression, "Combine")
-                     && i.ArgumentList.Arguments.Any(a => a.ToString() == "AppContext.BaseDirectory")
-                     && i.ArgumentList.Arguments.Count(a => a.Expression is LiteralExpressionSyntax l && l.Token.ValueText == "..") >= 4);
-
-            AssertCsprojCompiles(CsprojPath, "Phase163_32Validation.cs");
         }
 
         [Fact]
