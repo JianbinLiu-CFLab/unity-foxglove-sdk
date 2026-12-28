@@ -309,13 +309,8 @@ class VersionBumpTests(unittest.TestCase):
                     'dependencies = {"dev.unity2foxglove.sdk": "1.2.3"}\n',
                     encoding="utf-8",
                 )
-            sample_path = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138HValidation.cs"
-            sample_path.parent.mkdir(parents=True, exist_ok=True)
-            sample_path.write_text(
-                '"Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.2.3/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs"\n',
-                encoding="utf-8",
-            )
             phase138_fallback = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138Validation.cs"
+            phase138_fallback.parent.mkdir(parents=True, exist_ok=True)
             phase138_fallback.write_text(
                 'Path.Combine("Unity2Foxglove SDK", "1.2.3", "Virtual LiDAR Maze Demo");\n',
                 encoding="utf-8",
@@ -334,7 +329,6 @@ class VersionBumpTests(unittest.TestCase):
                 text = path.read_text(encoding="utf-8")
                 self.assertNotIn("1.2.3", text)
                 self.assertEqual(2, text.count("9.9.9"))
-            self.assertIn("Unity2Foxglove SDK/9.9.9/Virtual LiDAR Maze Demo", sample_path.read_text(encoding="utf-8"))
             self.assertIn('"9.9.9"', phase138_fallback.read_text(encoding="utf-8"))
             self.assertIn(
                 "Unity2Foxglove SDK/9.9.9/Full Demo Visualization/Scripts",

@@ -85,6 +85,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             var byTopic = loader.CreateIterator(new McapDataLoaderQuery { Topics = new List<string> { "/dl/a" } }).ToList();
             Assert.Equal(new ulong[] { 10, 30, 50 }, byTopic.Select(m => m.LogTime));
             Assert.All(byTopic, m => Assert.Equal("/dl/a", m.Topic));
+            Assert.All(byTopic, m => Assert.Equal((ushort)1, m.SchemaId));
 
             var byChannel = loader.CreateIterator(new McapDataLoaderQuery { ChannelIds = new List<ushort> { 2 } }).ToList();
             Assert.Equal(new ulong[] { 20, 40, 60 }, byChannel.Select(m => m.LogTime));

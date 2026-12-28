@@ -313,6 +313,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 }
                 using (var reader = McapIndexedReader.OpenRead(statlessPath, McapSequentialReadLimits.UnlimitedForTests))
                 {
+                    Assert.Equal((ushort)1, reader.Summary.Statistics.SchemaCount);
+                    Assert.Equal(1U, reader.Summary.Statistics.ChannelCount);
                     Assert.Equal(1UL, reader.Summary.Statistics.MessageCount);
                     Assert.Equal(1UL, reader.Summary.Statistics.MetadataCount);
                     Assert.Equal(1UL, reader.Summary.Statistics.AttachmentCount);
