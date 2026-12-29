@@ -195,6 +195,36 @@ class PackageContentPolicyTests:
         self.assertIn("TOKEN:", check.detail)
         self.assertNotIn("Clean.cs", check.detail)
 
+    def test_source_utf8_hygiene_flags_invalid_utf8_bytes_and_os_error(self) -> None:
+        """Invalid UTF-8 byte sequences and unreadable source files must fail closed."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pkg = root / "Packages" / "Demo"
+            pkg.mkdir(parents=True)
+            (pkg / "BadUtf8.cs").write_bytes(b"// invalid: \xff\n")
+            self.validator.ROOT = root
+            results = []
+            self.validator.check_source_utf8_hygiene(results)
+
+            locked = pkg / "Locked.cs"
+            locked.write_text("class Locked {}\n", encoding="utf-8")
+            os_results = []
+            with mock.patch.object(Path, "read_bytes", side_effect=PermissionError("denied")):
+                self.validator.check_source_utf8_hygiene(os_results)
+
+        utf8_check = results[-1]
+        self.assertEqual("tracked source files omit UTF-8 BOM and mojibake tokens", utf8_check.name)
+        self.assertFalse(utf8_check.ok)
+        self.assertIn("TOKEN:", utf8_check.detail)
+        self.assertIn("BadUtf8.cs", utf8_check.detail)
+
+        os_check = os_results[-1]
+        self.assertEqual("tracked source files omit UTF-8 BOM and mojibake tokens", os_check.name)
+        self.assertFalse(os_check.ok)
+        self.assertIn("READ_ERROR:", os_check.detail)
+        self.assertIn("Locked.cs", os_check.detail)
+        self.assertIn("PermissionError", os_check.detail)
+
     def test_committed_manager_secrets_check_fails_closed_on_decode_error(self) -> None:
         """Unreadable or non-UTF8 serialized assets must fail closed rather than silently pass."""
         with tempfile.TemporaryDirectory() as temp:
