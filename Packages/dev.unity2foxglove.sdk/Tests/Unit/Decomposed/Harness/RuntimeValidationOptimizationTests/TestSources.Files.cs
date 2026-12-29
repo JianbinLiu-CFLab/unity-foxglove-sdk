@@ -23,6 +23,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public static string Runtime(string fileName)
             => Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/" + fileName);
 
+        public static string TestHelper(string fileName)
+            => Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/" + fileName);
+
         public static string Text(string relativePath)
         {
             var normalized = relativePath.Replace('\\', '/');

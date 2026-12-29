@@ -191,7 +191,6 @@ def main() -> int:
     cmd = [
         "dotnet",
         "run",
-        "--no-restore",
         "--project",
         str(PROJECT),
         "--",

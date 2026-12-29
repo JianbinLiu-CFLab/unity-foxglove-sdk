@@ -63,7 +63,6 @@ def run_dotnet(*runtime_args: str) -> int:
     cmd = [
         "dotnet",
         "run",
-        "--no-restore",
         "--project",
         str(PROJECT),
         "--",
