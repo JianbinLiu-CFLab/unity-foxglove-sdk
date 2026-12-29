@@ -198,6 +198,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var layoutClass = layoutRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .First(c => c.Identifier.ValueText == "FoxgloveManagerInspectorLayout");
             Assert.Contains(layoutClass.Modifiers, m => m.IsKind(SyntaxKind.InternalKeyword));
+
+            var editorDir = Path.Combine(RepoRoot, CoreRoot.Replace('/', Path.DirectorySeparatorChar), "Editor", "Manager");
+            var editorFiles = Directory.GetFiles(editorDir, "FoxgloveManagerEditor*.cs")
+                .OrderBy(p => p, StringComparer.Ordinal)
+                .ToArray();
+            Assert.NotEmpty(editorFiles);
+            var editorFieldLiterals = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var file in editorFiles)
+            {
+                var relPath = Path.GetRelativePath(RepoRoot, file).Replace('\\', '/');
+                editorFieldLiterals.UnionWith(CollectStringLiterals(ParseTree(relPath)));
+            }
+            var requiredInspectorFields = new[]
+            {
+                "_serverName", "_transportMode", "_host", "_port", "_startOnEnable", "_runInBackground",
+                "_defaultTerunPublishEncoding", "_defaultTerunSubscriptionEncoding", "_defaultPublisherEncoding",
+                "_allowPublisherOverride", "_outputCoordinateMode", "_inputCoordinateMode", "_assetRoots",
+                "_enablePlaybackControl", "_playbackStartOffsetSeconds", "_playbackDurationSeconds",
+                "_enableRecording", "_recordingPrefix", "_recordingDirectory", "_recordingChunkSizeKB",
+                "_recordingCompression", "_enableReplay", "_replayFilePath", "_replayAutoPlay",
+                "_disableLivePublishers", "_allowHostedFoxgloveWeb", "_allowedBrowserOrigins",
+                "_certificatePfxPath", "_certificatePassword", "_rootCaDistributorEnabled",
+                "_rootCaDistributorHost", "_rootCaDistributorPort", "_rootCaFilePath", "_sharedToken",
+            };
+            foreach (var field in requiredInspectorFields)
+                Assert.Contains(field, editorFieldLiterals);
             Assert.Contains(layoutClass.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
             var layoutMethods = layoutClass.Members.OfType<MethodDeclarationSyntax>()
                 .Select(m => m.Identifier.ValueText).ToHashSet(StringComparer.Ordinal);

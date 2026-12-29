@@ -313,11 +313,12 @@ def check_committed_manager_secrets(results: list[CheckResult]) -> None:
         for path in search_root.rglob("*"):
             if not path.is_file() or path.suffix.lower() not in _SERIALIZED_UNITY_ASSET_EXTENSIONS:
                 continue
-            checked_any = True
             try:
                 text = _read_text_with_bom_detection(path)
-            except (OSError, UnicodeDecodeError):
+            except (OSError, UnicodeDecodeError) as exc:
+                offenders.append(f"{rel(path)} (unreadable: {exc.__class__.__name__})")
                 continue
+            checked_any = True
             for line in text.splitlines():
                 trimmed = line.strip()
                 for field in _COMMITTED_SECRET_FIELDS:
