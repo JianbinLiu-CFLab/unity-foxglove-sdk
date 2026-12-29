@@ -317,8 +317,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void VirtualLidarAndImuSafetyGuardContractsHold()
         {
-            AssertRuntimeProjectIncludes("Phase163_18Validation.cs");
-
             var lidar = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs");
             var lidarStrings = GatherStringValues(lidar);
             Assert.Contains(lidarStrings, s => s.IndexOf("Physics layers included in LiDAR raycasts", StringComparison.Ordinal) >= 0

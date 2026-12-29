@@ -323,8 +323,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var triviaText = string.Join(" ", rateGuard.GetLeadingTrivia().Select(t => t.ToString()));
             Assert.Contains("backward clock", triviaText, StringComparison.OrdinalIgnoreCase);
             Assert.Contains("replay seek", triviaText, StringComparison.OrdinalIgnoreCase);
-
-            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase140_16Validation.cs");
         }
 
         [Fact]

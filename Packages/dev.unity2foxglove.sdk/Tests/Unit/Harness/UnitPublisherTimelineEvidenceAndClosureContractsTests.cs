@@ -69,10 +69,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     method.DescendantNodes().OfType<CatchClauseSyntax>().Any(clause => clause.Declaration == null),
                     "DracoPointCloudEncoderSidecar.WaitForTask must not use a bare catch block that discards fault details.");
             }
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var entry16317 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase163-17");
-            Assert.Equal("Phase163_17Validation.Validate", entry16317.TargetMethodExpression);
         }
 
         /// <summary>

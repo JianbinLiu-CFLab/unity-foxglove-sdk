@@ -314,8 +314,6 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
     def update_imported_sample_paths(self, old_version: str) -> None:
         """Update maintained Unity sample references to the released version path."""
         paths = (
-            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138Validation.cs",
-            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
             self.root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
             self.root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
             self.root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamFClosureTests.cs",

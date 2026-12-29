@@ -266,6 +266,113 @@ namespace Unity.FoxgloveSDK.UnitTests
             buffer[offset + 3] = (byte)(value >> 24);
         }
 
+        /// <summary>MCAP reader rejects non-zero summary_start before data, decompress checks output cap, and streaming enforces attachment/metadata caps.</summary>
+        [Fact]
+        public void McapSummaryStartAndStreamingAttachmentMetadataLimitsHold()
+        {
+            Assert.Throws<InvalidDataException>(() => McapCompression.Decompress("", new byte[] { 1, 2 }, 2, 1));
+            Assert.Equal(2, McapCompression.Decompress("", new byte[] { 1, 2 }, 2).Length);
+
+            using (var badSummary = CreateMcapWithPatchedSummaryStart(1UL))
+            {
+                var ex = Assert.Throws<InvalidDataException>(() => new McapReader(badSummary).ReadSummary());
+                Assert.Contains("summary_start", ex.Message, StringComparison.OrdinalIgnoreCase);
+            }
+
+            using (var attCount = CreateStreamingMcap(attachmentCount: 2, attachmentBytes: 4, metadataCount: 0, metadataValueBytes: 0))
+            {
+                var limits = McapSequentialReadLimits.UnlimitedForTests;
+                limits.MaxAttachmentRecords = 1;
+                Assert.Throws<InvalidOperationException>(() => { using var r = new McapStreamingReader(attCount, true, limits); r.Read(); });
+            }
+            using (var attBytes = CreateStreamingMcap(attachmentCount: 1, attachmentBytes: 8, metadataCount: 0, metadataValueBytes: 0))
+            {
+                var limits = McapSequentialReadLimits.UnlimitedForTests;
+                limits.MaxAttachmentBytes = 4L;
+                Assert.Throws<InvalidOperationException>(() => { using var r = new McapStreamingReader(attBytes, true, limits); r.Read(); });
+            }
+            using (var metaBytes = CreateStreamingMcap(attachmentCount: 0, attachmentBytes: 0, metadataCount: 1, metadataValueBytes: 16))
+            {
+                var limits = McapSequentialReadLimits.UnlimitedForTests;
+                limits.MaxMetadataBytes = 4L;
+                Assert.Throws<InvalidOperationException>(() => { using var r = new McapStreamingReader(metaBytes, true, limits); r.Read(); });
+            }
+            using (var metaCount = CreateStreamingMcap(attachmentCount: 0, attachmentBytes: 0, metadataCount: 2, metadataValueBytes: 4))
+            {
+                var limits = McapSequentialReadLimits.UnlimitedForTests;
+                limits.MaxMetadataRecords = 1;
+                Assert.Throws<InvalidOperationException>(() => { using var r = new McapStreamingReader(metaCount, true, limits); r.Read(); });
+            }
+            using (var chunkAtt = CreateStreamingMcap(attachmentCount: 1, attachmentBytes: 8, metadataCount: 0, metadataValueBytes: 0, insideChunk: true))
+            {
+                var limits = McapSequentialReadLimits.UnlimitedForTests;
+                limits.MaxAttachmentBytes = 4L;
+                var ex = Assert.Throws<InvalidDataException>(() => { using var r = new McapStreamingReader(chunkAtt, true, limits); r.Read(); });
+                Assert.Contains("must not appear inside a Chunk", ex.Message, StringComparison.OrdinalIgnoreCase);
+            }
+            using (var chunkMeta = CreateStreamingMcap(attachmentCount: 0, attachmentBytes: 0, metadataCount: 1, metadataValueBytes: 16, insideChunk: true))
+            {
+                var limits = McapSequentialReadLimits.UnlimitedForTests;
+                limits.MaxMetadataBytes = 4L;
+                Assert.Throws<InvalidOperationException>(() => { using var r = new McapStreamingReader(chunkMeta, true, limits); r.Read(); });
+            }
+        }
+
+        private static MemoryStream CreateMcapWithPatchedSummaryStart(ulong summaryStart)
+        {
+            var stream = new MemoryStream();
+            using (var writer = new McapWriter(stream, leaveOpen: true))
+            {
+                writer.WriteMagic();
+                writer.WriteHeader("", "summary-start-check");
+                writer.WriteDataEnd();
+                var validSummaryStart = (ulong)writer.Position;
+                writer.WriteSchema(1, "check.Schema", "jsonschema", Encoding.UTF8.GetBytes("{}"));
+                writer.WriteFooter(validSummaryStart, 0, 0);
+                writer.WriteMagic();
+            }
+            var bytes = stream.ToArray();
+            var footerOffset = bytes.Length - McapWriter.MagicLength - McapWriter.RecordHeaderLength - McapWriter.FooterContentLength;
+            for (var i = 0; i < 8; i++)
+                bytes[footerOffset + 1 + sizeof(ulong) + i] = (byte)(summaryStart >> (8 * i));
+            return new MemoryStream(bytes);
+        }
+
+        private static MemoryStream CreateStreamingMcap(int attachmentCount, int attachmentBytes, int metadataCount, int metadataValueBytes, bool insideChunk = false)
+        {
+            var stream = new MemoryStream();
+            using (var writer = new McapWriter(stream, leaveOpen: true))
+            {
+                writer.WriteMagic();
+                writer.WriteHeader("", "streaming-limits");
+                if (insideChunk)
+                {
+                    using var inner = new MemoryStream();
+                    using (var iw = new McapWriter(inner, leaveOpen: true))
+                        WriteLimitRecords(iw, attachmentCount, attachmentBytes, metadataCount, metadataValueBytes);
+                    var records = inner.ToArray();
+                    writer.WriteChunk(0, 0, (ulong)records.Length, 0, "", (ulong)records.Length, records);
+                }
+                else
+                {
+                    WriteLimitRecords(writer, attachmentCount, attachmentBytes, metadataCount, metadataValueBytes);
+                }
+                writer.WriteDataEnd();
+                writer.WriteFooter(0, 0, 0);
+                writer.WriteMagic();
+            }
+            stream.Position = 0;
+            return stream;
+        }
+
+        private static void WriteLimitRecords(McapWriter writer, int attachmentCount, int attachmentBytes, int metadataCount, int metadataValueBytes)
+        {
+            for (var i = 0; i < attachmentCount; i++)
+                writer.WriteAttachment((ulong)i, (ulong)i, "a" + i + ".bin", "application/octet-stream", new byte[attachmentBytes]);
+            for (var i = 0; i < metadataCount; i++)
+                writer.WriteMetadata("m" + i, new Dictionary<string, string> { ["value"] = new string('x', metadataValueBytes) });
+        }
+
         private sealed class NonSeekableMemoryStream : MemoryStream
         {
             public override bool CanSeek => false;

@@ -302,9 +302,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var entry138i = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138i");
-            Assert.Equal("Ci", entry138i.Kind);
-            Assert.Equal("Phase138IValidation.Validate", entry138i.TargetMethodExpression);
             var entry138s = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138s");
             Assert.Equal("Ci", entry138s.Kind);
             Assert.Equal("Phase138SValidation.Validate", entry138s.TargetMethodExpression);
@@ -313,9 +310,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("Ci", entry138t.Kind);
             Assert.Equal("Phase138TValidation.Validate", entry138t.TargetMethodExpression);
             Assert.False(entry138t.IncludeInDefault);
-            var entry138u = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138u");
-            Assert.Equal("Ci", entry138u.Kind);
-            Assert.Equal("Phase138UValidation.Validate", entry138u.TargetMethodExpression);
         }
 
         /// <summary>

@@ -486,18 +486,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var infoEditorText = string.Concat(CollectInterpolatedAndStringText(infoEditorRoot));
             Assert.Contains("could not resolve ObjectField type", infoEditorText, StringComparison.Ordinal);
             Assert.Contains("UnityEngine.Object fallback", infoEditorText, StringComparison.Ordinal);
-
-            var csprojPath = Path.Combine(RepoRoot, CoreRoot, "Tests", "Runtime", "FoxgloveSdk.Tests.csproj");
-            var doc = XDocument.Load(csprojPath);
-            var compiles = doc.Descendants().Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .Where(v => !string.IsNullOrEmpty(v))
-                .ToHashSet(StringComparer.Ordinal);
-            foreach (var expected in new[]
-            {
-                "Phase140_17Validation.cs",
-            })
-                Assert.Contains(expected, compiles);
         }
 
         private static string RepoRoot

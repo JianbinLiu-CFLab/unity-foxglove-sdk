@@ -1081,7 +1081,16 @@
     "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.CameraFrameBudgetDropOldestJpegAndMonotonicOrderContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAttributionTests.CameraFrameBudgetPolicyEnforcesHardCapsInBothPipelineModes",
     "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.PointCloudQoSStrideBudgetUniformAndVoxelSamplingHold",
-    "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoInputBudgetLaserScanBuildersAndOutputModeFailClosedHold"
+    "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoInputBudgetLaserScanBuildersAndOutputModeFailClosedHold",
+    "Unity.FoxgloveSDK.UnitTests.LidarProfileAndPatternTests.Os132DefaultsJsonErrorsRayGeneratorAndFrameBuildersHold",
+    "Unity.FoxgloveSDK.UnitTests.LidarProfileAndPatternTests.LidarModelRegistrySpinningEquivalenceModesRosetteAndMetadataFormatsHold",
+    "Unity.FoxgloveSDK.UnitTests.LidarProfileAndPatternTests.LidarTimingExtrinsicsScanClockAndDiagnosticsContractsHold",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.G03ImuBuilderTests.ImuSerializerRoundTripsCovarianceAndRejectsInvalidLengthsOrNonFiniteValues",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudMotionCompensationTimestampTests.MotionCompensationOptionsPoseHistoryMovingWallAndTopicRoutingHold",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoNullAndMetadataOnlyRejectionsLaserScanCopyAndQoSAbsoluteTimeHold",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.FfmpegPresetValidationAndPacketizerOversizedAccessUnitLimitsHold",
+    "Unity.FoxgloveSDK.UnitTests.McapLengthPrefixBoundsTests.McapSummaryStartAndStreamingAttachmentMetadataLimitsHold",
+    "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionHardeningAndRoutingTests.SubscriptionRegistryDedupesAndRemovesChannelCleanly"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",

@@ -181,9 +181,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
             PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
-            PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138");
-            PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138b");
         }
 
         /// <summary>

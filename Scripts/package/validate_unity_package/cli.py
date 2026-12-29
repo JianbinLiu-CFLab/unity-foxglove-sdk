@@ -44,6 +44,7 @@ def main() -> int:
     check_sample_boundaries(results)
     check_sample_hygiene_and_layout(results)
     check_committed_manager_secrets(results)
+    check_source_utf8_hygiene(results)
     check_forbidden_public_content(results, samples_files, docs_files)
     check_forbidden_sample_artifacts(results, samples_entries)
     check_package_build_artifacts(results, package_entries)

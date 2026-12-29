@@ -106,26 +106,14 @@
     <Compile Include="TerunCustomRos2InterfaceValidation.cs"
              Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
-    <Compile Include="Phase163_17Validation.cs" />
-    <Compile Include="Phase163_18Validation.cs" />
     <Compile Include="Phase163_20Validation.cs" />
-    <Compile Include="Phase163_54Validation.cs" />
     <Compile Include="Phase164_28Validation.cs" />
     <Compile Include="TestRepoRootLocator.cs" />
-    <Compile Include="Phase138Validation.cs" />
-    <Compile Include="Phase138BValidation.cs" />
-    <Compile Include="Phase138IValidation.cs" />
     <!-- 138L: validate standard sensor_msgs PointCloud2 SLAM pipeline boundaries. -->
     <Compile Include="Phase138LValidation.cs" />
     <!-- 138M: validate cart-mounted camera time sync and standard ROS camera schemas. -->
     <Compile Include="Phase138MValidation.cs" />
     <Compile Include="Phase138TValidation.cs" />
-    <Compile Include="Phase138UValidation.cs" />
-    <Compile Include="Phase140_15Validation.cs" />
-    <Compile Include="Phase140_16Validation.cs" />
-    <Compile Include="Phase140_17Validation.cs" />
-    <Compile Include="Phase140GValidation.cs" />
-    <Compile Include="Phase138PValidation.cs" />
     <!-- 138S: validate VirtualImu native DDS output contracts. -->
     <Compile Include="Phase138SValidation.cs" />
     <Compile Include="Phase107Validation.cs" />
