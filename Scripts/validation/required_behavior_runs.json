@@ -1116,20 +1116,20 @@
     "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.FfmpegPresetValidationAndPacketizerOversizedAccessUnitLimitsHold",
     "Unity.FoxgloveSDK.UnitTests.McapLengthPrefixBoundsTests.McapSummaryStartAndStreamingAttachmentMetadataLimitsHold",
     "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionHardeningAndRoutingTests.SubscriptionRegistryDedupesAndRemovesChannelCleanly",
-    "Unity.FoxgloveSDK.UnitTests.Architecture.UnityDemoSamplesAssetsTests.MazeDemoBootstrapAndSceneBuilderUseTheSameSensorFieldOverrides",
     "Unity.FoxgloveSDK.UnitTests.BinaryEncodingStrictnessTests.ServerServiceCallResponseFrameLengthRejectsIntegerOverflow",
     "Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack.PublisherCatalogParityTests.ConcretePublisherCatalogDisablesMessagePackWhenRuntimeDoesNotSupportIt",
     "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityPackageContractTests.ComplianceHashesAreLowercase",
     "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityPackageContractTests.LyricalNoticesHashMatchesManifest",
     "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BridgeSchemaOptimizationTests.Phase184AcceptanceSourceManifestPreservesSceneGuidOwnership",
-    "Unity.FoxgloveSDK.UnitTests.Harness.Phase173109ReviewTests.InterfacePackageTestsLocateTheRepositoryWithoutLocalBootstrapFiles",
     "Unity.FoxgloveSDK.UnitTests.McapAttachmentAndSummaryCrcTests.AmendmentWriterAllowsConcurrentReadersAndDisposeSwallowsCloseFailures",
     "Unity.FoxgloveSDK.UnitTests.Phase186.RosFreeCoreProductionBoundaryTests.MaintainedTerunGuidesUseProviderContracts",
     "Unity.FoxgloveSDK.UnitTests.Phase186.RosFreeCoreProductionBoundaryTests.SdkReadmeRoutesRosTransportsToCompanionPackages",
     "Unity.FoxgloveSDK.UnitTests.Phase186.RosFreeCoreProductionBoundaryTests.BridgeSampleUsesProviderSerialization",
     "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAttributionTests.FrameStallDiagnosticsIncludeLastCameraSnapshotWithSentinels",
     "Unity.FoxgloveSDK.Tests.Unit.Terun.Phase190ConformanceVectorTests.AotGeneratedSourceVector",
-    "Unity.FoxgloveSDK.Tests.Unit.Terun.Phase190ConformanceVectorTests.EvidenceToolingVector"
+    "Unity.FoxgloveSDK.Tests.Unit.Terun.Phase190ConformanceVectorTests.EvidenceToolingVector",
+    "Unity.FoxgloveSDK.UnitTests.Harness.FoxgloveRuntimeSourceCompositionTests.Ros2BridgeRuntimeCompositionRejectsConditionalRootPartial",
+    "Unity.FoxgloveSDK.UnitTests.Harness.FoxgloveRuntimeSourceCompositionTests.Ros2BridgeRuntimeCompositionRejectsConjunctiveConditionalRootPartial"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
