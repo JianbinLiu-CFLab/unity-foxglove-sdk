@@ -48,7 +48,8 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools
 
             // Clear previously generated demo roots, including any live
             // Phase138MazeDemoBootstrap so the baked scene is not rebuilt at Play.
-            var sceneRoots = SceneManager.GetActiveScene().GetRootGameObjects();
+            var activeScene = SceneManager.GetActiveScene();
+            var sceneRoots = activeScene.GetRootGameObjects();
             foreach (var rootName in new[]
                 { "FoxgloveManager", "Maze", "Vehicle", "DemoCamera", "MazeBuilder", "DemoBootstrap" })
             {
@@ -61,7 +62,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools
             foreach (var stale in Object.FindObjectsByType<Phase138MazeDemoBootstrap>(
                          FindObjectsSortMode.None))
             {
-                if (stale != null)
+                if (stale != null && stale.gameObject.scene == activeScene)
                     Object.DestroyImmediate(stale.gameObject);
             }
 

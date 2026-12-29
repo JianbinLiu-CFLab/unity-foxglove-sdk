@@ -13,6 +13,7 @@ using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Sensors.Lidar;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Serialization;
@@ -148,7 +149,8 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             => VerifyMazeDemoScene(() => Type.GetType(
                     "Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools.Phase138MazeDemoSceneBuilder, Assembly-CSharp-Editor",
                     throwOnError: true)
-                .GetMethod("BuildScene").Invoke(null, null));
+                .GetMethod("BuildScene").Invoke(null, null),
+                clearsStaleBootstrap: true);
 
         [Test]
         public void MazeDemoBootstrapBuildsTheWholeScene()
@@ -158,16 +160,44 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
                     throwOnError: true)),
                 "Start"));
 
-        private void VerifyMazeDemoScene(Action build)
+        private void VerifyMazeDemoScene(Action build, bool clearsStaleBootstrap = false)
         {
-            var scene = SceneManager.GetActiveScene();
-            var existing = scene.GetRootGameObjects();
+            var previousScene = SceneManager.GetActiveScene();
+            var previousRoots = previousScene.IsValid() && previousScene.isLoaded
+                ? previousScene.GetRootGameObjects()
+                : Array.Empty<GameObject>();
+            var otherScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            var testScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            var bootstrapType = Type.GetType(
+                "Unity.FoxgloveSDK.Samples.LidarMaze.Phase138MazeDemoBootstrap, Assembly-CSharp",
+                throwOnError: true);
 
             try
             {
+                Assert.That(SceneManager.SetActiveScene(otherScene), Is.True);
+                var otherSceneBootstrap = new GameObject("OtherSceneBootstrap");
+                otherSceneBootstrap.AddComponent(bootstrapType);
+
+                Assert.That(SceneManager.SetActiveScene(testScene), Is.True);
+                GameObject activeSceneBootstrap = null;
+                if (clearsStaleBootstrap)
+                {
+                    activeSceneBootstrap = new GameObject("StaleBootstrapHolder");
+                    activeSceneBootstrap.AddComponent(bootstrapType);
+                }
+
                 build();
 
-                var built = scene.GetRootGameObjects().Except(existing).ToArray();
+                Assert.That(otherSceneBootstrap != null, Is.True,
+                    "Maze Demo build destroyed a bootstrap in another loaded scene.");
+                Assert.That(otherSceneBootstrap.scene, Is.EqualTo(otherScene));
+                if (clearsStaleBootstrap)
+                    Assert.That(activeSceneBootstrap == null, Is.True,
+                        "BuildScene did not remove a stale bootstrap from the active scene.");
+                if (previousScene.IsValid() && previousScene.isLoaded)
+                    Assert.That(previousScene.GetRootGameObjects(), Is.EqualTo(previousRoots));
+
+                var built = testScene.GetRootGameObjects();
                 var manager = built.SelectMany(root => root.GetComponentsInChildren<FoxgloveManager>(true)).Single();
                 var lidar = built.SelectMany(root => root.GetComponentsInChildren<VirtualLidar>(true)).Single();
                 Assert.That(GetField<FoxgloveManager>(lidar, "_manager"), Is.SameAs(manager));
@@ -178,7 +208,12 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             }
             finally
             {
-                _createdObjects.AddRange(scene.GetRootGameObjects().Except(existing));
+                if (previousScene.IsValid() && previousScene.isLoaded)
+                    SceneManager.SetActiveScene(previousScene);
+                if (testScene.IsValid() && testScene.isLoaded && SceneManager.sceneCount > 1)
+                    EditorSceneManager.CloseScene(testScene, removeScene: true);
+                if (otherScene.IsValid() && otherScene.isLoaded && SceneManager.sceneCount > 1)
+                    EditorSceneManager.CloseScene(otherScene, removeScene: true);
             }
         }
 
