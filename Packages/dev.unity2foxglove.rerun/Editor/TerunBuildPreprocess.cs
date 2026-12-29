@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Editor
-// Purpose: Keeps scripts with [Terun] in IL2CPP Player builds.
+// Purpose: Keeps scripts with [Terun] and the libraries of the package in Player builds.
 
 using System;
 using System.Collections.Generic;
@@ -14,15 +14,16 @@ using Terun;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.Compilation;
+using UnityEditor.UnityLinker;
 using UnityEngine;
 using Assembly = System.Reflection.Assembly;
 
 namespace Unity.RerunSDK.Editor
 {
     /// <summary>
-    /// Writes the list of scripts with [Terun] that IL2CPP must keep.
+    /// Writes the list of scripts with [Terun] that IL2CPP must keep, and hands link.xml of the package to the linker.
     /// </summary>
-    public sealed class TerunBuildPreprocess : IPreprocessBuildWithReport
+    public sealed class TerunBuildPreprocess : IPreprocessBuildWithReport, IUnityLinkerProcessor
     {
         public int callbackOrder => -90;
         /// <summary>
@@ -62,6 +63,15 @@ namespace Unity.RerunSDK.Editor
                     "Details:\n" +
                     $"  - Reason: {ex.GetType().Name}: {ex.Message}\n");
             }
+        }
+
+        /// <summary>
+        /// Gives the linker the link.xml of the package. Unity itself reads only the ones in Assets.
+        /// </summary>
+        public string GenerateAdditionalLinkXmlFile(BuildReport report, UnityLinkerBuildPipelineData data)
+        {
+            var package = UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(TerunBuildPreprocess).Assembly);
+            return Path.Combine(package.resolvedPath, "Runtime", "link.xml");
         }
 
         /// <summary>
