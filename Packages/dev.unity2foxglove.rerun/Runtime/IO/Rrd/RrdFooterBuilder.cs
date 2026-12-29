@@ -79,7 +79,7 @@ namespace Unity.RerunSDK.IO.Rrd
                 {
                     EncoderVersion = EncoderVersion.V0,
                     Compression = Compression.None,
-                    Payload = ByteString.CopyFrom(dataPayload),
+                    Payload = UnsafeByteOperations.UnsafeWrap(dataPayload),
                     UncompressedSize = (ulong)dataPayload.Length,
                 },
             };
@@ -109,7 +109,7 @@ namespace Unity.RerunSDK.IO.Rrd
                 System.Array.Empty<KeyValuePair<string, string>>());
         }
 
-        private static byte[] SerializeManifestRecordBatch(
+        private static ReadOnlyMemory<byte> SerializeManifestRecordBatch(
             Store store,
             ArrowSchema sorbetSchema)
         {
@@ -119,19 +119,19 @@ namespace Unity.RerunSDK.IO.Rrd
             var columns = new List<ManifestColumn>
             {
                 new("chunk_id", new FixedSizeBinaryType(16), false,
-                    CreateFixedSizeBinaryArray(16, chunks.Select(c => RerunTuidGenerator.ToBytes(c.ChunkId)))),
+                    CreateChunkIdArray(chunks)),
                 new("chunk_is_static", BooleanType.Default, false,
-                    CreateBooleanArray(chunks.Select(c => c.Layout.IsStatic))),
+                    CreateBooleanArray(chunks, c => c.Layout.IsStatic)),
                 new("chunk_num_rows", new UInt64Type(), false,
-                    CreateUInt64Array(chunks.Select(c => c.RowCount))),
+                    CreateUInt64Array(chunks, c => c.RowCount)),
                 new("chunk_byte_offset", new UInt64Type(), false,
-                    CreateUInt64Array(chunks.Select(c => c.PayloadSpan.Offset))),
+                    CreateUInt64Array(chunks, c => c.PayloadSpan.Offset)),
                 new("chunk_byte_size", new UInt64Type(), false,
-                    CreateUInt64Array(chunks.Select(c => c.PayloadSpan.Length))),
+                    CreateUInt64Array(chunks, c => c.PayloadSpan.Length)),
                 new("chunk_byte_size_uncompressed", new UInt64Type(), false,
-                    CreateUInt64Array(chunks.Select(c => c.UncompressedSize))),
+                    CreateUInt64Array(chunks, c => c.UncompressedSize)),
                 new("chunk_entity_path", StringType.Default, false,
-                    CreateStringArray(chunks.Select(c => c.EntityPath))),
+                    CreateEntityPathArray(chunks)),
             };
 
             var allComponents = CollectComponents(sorbetSchema);
@@ -146,7 +146,7 @@ namespace Unity.RerunSDK.IO.Rrd
                     var has = layouts.Select(layout => layout.IsStatic && layout.Has(component)).ToArray();
                     columns.Add(new ManifestColumn(
                         CreateComponentField(name, BooleanType.Default, false, component, "rerun:static"),
-                        CreateBooleanArray(chunks.Select(c => has[c.Layout.Number]))));
+                        CreateBooleanArray(chunks, c => has[c.Layout.Number])));
                 }
             }
 
@@ -155,10 +155,10 @@ namespace Unity.RerunSDK.IO.Rrd
                 var places = layouts.Select(layout => layout.PlaceOf(timeline.Name)).ToArray();
                 columns.Add(new ManifestColumn(
                     CreateTimelineField(TimelineColumnName(timeline.Name, "start"), timeline.DataType, true, timeline.Name, null),
-                    CreateNullableInt64Array(chunks.Select(c => c.FirstAt(places[c.Layout.Number])))));
+                    CreateNullableInt64Array(chunks, c => c.FirstAt(places[c.Layout.Number]))));
                 columns.Add(new ManifestColumn(
                     CreateTimelineField(TimelineColumnName(timeline.Name, "end"), timeline.DataType, true, timeline.Name, null),
-                    CreateNullableInt64Array(chunks.Select(c => c.LastAt(places[c.Layout.Number])))));
+                    CreateNullableInt64Array(chunks, c => c.LastAt(places[c.Layout.Number]))));
 
                 foreach (var component in allComponents.Values.OrderBy(c => ComponentColumnName(c, timeline.Name, "start"), StringComparer.Ordinal))
                 {
@@ -168,13 +168,13 @@ namespace Unity.RerunSDK.IO.Rrd
 
                     columns.Add(new ManifestColumn(
                         CreateTimelineField(ComponentColumnName(component, timeline.Name, "start"), timeline.DataType, true, timeline.Name, component),
-                        CreateNullableInt64Array(chunks.Select(c => c.FirstAt(withComponent[c.Layout.Number])))));
+                        CreateNullableInt64Array(chunks, c => c.FirstAt(withComponent[c.Layout.Number]))));
                     columns.Add(new ManifestColumn(
                         CreateTimelineField(ComponentColumnName(component, timeline.Name, "end"), timeline.DataType, true, timeline.Name, component),
-                        CreateNullableInt64Array(chunks.Select(c => c.LastAt(withComponent[c.Layout.Number])))));
+                        CreateNullableInt64Array(chunks, c => c.LastAt(withComponent[c.Layout.Number]))));
                     columns.Add(new ManifestColumn(
                         CreateTimelineField(ComponentColumnName(component, timeline.Name, "num_rows"), new UInt64Type(), false, timeline.Name, component),
-                        CreateUInt64Array(chunks.Select(c => withComponent[c.Layout.Number] < 0 ? 0 : c.RowCount))));
+                        CreateUInt64Array(chunks, c => withComponent[c.Layout.Number] < 0 ? 0 : c.RowCount)));
                 }
             }
 
@@ -299,17 +299,19 @@ namespace Unity.RerunSDK.IO.Rrd
         {
             var emptyArrays = schema.FieldsList.Select(f => CreateEmptyArray(f.DataType)).ToList();
             var emptyBatch = new RecordBatch(schema, emptyArrays, 0);
-            return SerializeRecordBatchIpc(schema, emptyBatch);
+            return SerializeRecordBatchIpc(schema, emptyBatch).ToArray();
         }
 
-        private static byte[] SerializeRecordBatchIpc(ArrowSchema schema, RecordBatch batch)
+        private static ReadOnlyMemory<byte> SerializeRecordBatchIpc(ArrowSchema schema, RecordBatch batch)
         {
-            using var ms = new MemoryStream();
+            // The buffers of a long recording are large, so the stream gets room for them at once.
+            var bufferBytes = batch.Arrays.Sum(array => array.Data.Buffers.Sum(buffer => (long)buffer.Length));
+            using var ms = new MemoryStream(checked((int)bufferBytes + 1024 * schema.FieldsList.Count));
             using (var writer = new ArrowStreamWriter(ms, schema, leaveOpen: true))
             {
                 writer.WriteRecordBatch(batch);
             }
-            return ms.ToArray();
+            return ms.GetBuffer().AsMemory(0, (int)ms.Length);
         }
 
         /// <summary>

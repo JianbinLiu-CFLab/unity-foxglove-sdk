@@ -109,6 +109,44 @@ public class RrdFooterTests
     }
 
     [Fact]
+    public void StoppingALongRecordingCopiesItsIndexOnlyAFewTimes()
+    {
+        var encoder = new ManagedRerunEncoder(RerunRecordingCompression.None, RerunPayloadTargets.Rrd);
+        var file = new MemoryStream(32 * 1024 * 1024);
+        var backend = new RrdRerunBackend(new RrdWriter(file));
+        backend.Initialize(new RerunRuntime("app", backend));
+        var message = encoder.EncodeTransform3DMessage("rec", "app", "world/arm", 1, 2, 3, 0, 0, 0, 1, FrameTime(1));
+        for (var chunk = 0; chunk < 20000; chunk++) backend.Write(message);
+
+        var sizeWithoutIndex = file.Length;
+        var allocated = GC.GetAllocatedBytesForCurrentThread();
+        backend.Shutdown();
+        allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
+
+        Assert.InRange(allocated / (double)(file.Length - sizeWithoutIndex), 0, 3);
+    }
+
+    [Theory]
+    [InlineData("", 0x02CC5D05u)]
+    [InlineData("a", 0x550D7456u)]
+    [InlineData("abc", 0x32D153FFu)]
+    [InlineData("Nobody inspects the spammish repetition", 0xE2293B2Fu)]
+    public void ChecksumIsTheSameForEverySplit(string text, uint expected)
+    {
+        var bytes = System.Text.Encoding.ASCII.GetBytes(text);
+        Assert.Equal(expected, XxHash32.Compute(bytes, 0));
+        for (var first = 0; first <= bytes.Length; first++)
+            for (var second = first; second <= bytes.Length; second++)
+            {
+                var hash = new XxHash32.Running(0);
+                hash.Append(bytes, 0, first);
+                hash.Append(bytes, first, second - first);
+                hash.Append(bytes, second, bytes.Length - second);
+                Assert.Equal(expected, hash.Result);
+            }
+    }
+
+    [Fact]
     public void ChunksWithOtherColumnsOrTimelinesKeepTheirOwnValues()
     {
         using var index = IndexOf(RecordingOf((encoder, write) =>

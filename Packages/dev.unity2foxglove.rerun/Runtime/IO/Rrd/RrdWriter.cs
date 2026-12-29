@@ -88,16 +88,22 @@ namespace Unity.RerunSDK.IO.Rrd
             if (_finished)
                 throw new InvalidOperationException("Cannot write to an RRD stream after it has been finalized.");
 
+            var span = WriteMessageHeader(kind, payload.Length);
+            _stream.Write(payload, 0, payload.Length);
+            return span;
+        }
+
+        private RrdPayloadSpan WriteMessageHeader(ulong kind, int payloadLength)
+        {
             var header = new byte[RrdConstants.MessageHeaderSize];
             BitConverter.GetBytes(kind).CopyTo(header, 0);
-            BitConverter.GetBytes((ulong)payload.Length).CopyTo(header, 8);
+            BitConverter.GetBytes((ulong)payloadLength).CopyTo(header, 8);
 
             var payloadOffset = _numWritten + header.Length;
             _stream.Write(header, 0, header.Length);
-            _stream.Write(payload, 0, payload.Length);
-            _numWritten += header.Length + payload.Length;
+            _numWritten += header.Length + payloadLength;
 
-            return new RrdPayloadSpan((ulong)payloadOffset, (ulong)payload.Length);
+            return new RrdPayloadSpan((ulong)payloadOffset, (ulong)payloadLength);
         }
         /// <summary>
         /// Flushes buffered output without changing ownership or finalization state.
@@ -120,9 +126,11 @@ namespace Unity.RerunSDK.IO.Rrd
             if (_finished)
                 return;
 
-            var payload = footer.ToByteArray();
-            var footerSpan = WriteMessage(RrdConstants.MsgKindEnd, payload);
-            WriteStreamFooter(footerSpan, XxHash32.Compute(payload, RrdConstants.StreamFooterCrcSeed));
+            // The index of a long recording is large, so it goes to the file without another copy in memory.
+            var footerSpan = WriteMessageHeader(RrdConstants.MsgKindEnd, footer.CalculateSize());
+            var checksum = new ChecksumStream(_stream, RrdConstants.StreamFooterCrcSeed);
+            footer.WriteTo(checksum);
+            WriteStreamFooter(footerSpan, checksum.Checksum);
             _finished = true;
             _stream.Flush();
         }
@@ -153,6 +161,38 @@ namespace Unity.RerunSDK.IO.Rrd
         {
             if (!_finished) FinishNoFooter();
             _stream?.Dispose();
+        }
+
+        /// <summary>Passes everything on to another stream and computes its checksum.</summary>
+        private sealed class ChecksumStream : Stream
+        {
+            private readonly Stream _target;
+            private readonly XxHash32.Running _hash;
+
+            internal ChecksumStream(Stream target, uint seed)
+            {
+                _target = target;
+                _hash = new XxHash32.Running(seed);
+            }
+
+            internal uint Checksum => _hash.Result;
+
+            public override bool CanRead => false;
+            public override bool CanSeek => false;
+            public override bool CanWrite => true;
+            public override long Length => throw new NotSupportedException();
+            public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+            public override void Write(byte[] buffer, int offset, int count)
+            {
+                _hash.Append(buffer, offset, count);
+                _target.Write(buffer, offset, count);
+            }
+
+            public override void Flush() => _target.Flush();
+            public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+            public override void SetLength(long value) => throw new NotSupportedException();
         }
     }
 }
