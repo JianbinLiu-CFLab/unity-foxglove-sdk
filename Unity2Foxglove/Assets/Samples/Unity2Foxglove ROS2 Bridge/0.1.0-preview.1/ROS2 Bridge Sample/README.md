@@ -25,13 +25,13 @@ ros2 pkg prefix unity2foxglove_ros2_bridge
 ros2 interface show foxglove_msgs/msg/Log
 ```
 
-Start the sidecar explicitly on its Phase186 loopback-only endpoint:
+Start the sidecar explicitly on its loopback-only endpoint:
 
 ```bash
 ros2 launch unity2foxglove_ros2_bridge unity2foxglove_bridge.launch.py host:=127.0.0.1 port:=8767 payload_format:=cdr-with-encapsulation
 ```
 
-The Phase186 sidecar accepts IPv4 loopback peers only. It is not a remote-host
+The ROS2 Bridge sidecar accepts IPv4 loopback peers only. It is not a remote-host
 gateway and does not provide TLS.
 
 ## Run the Sample
