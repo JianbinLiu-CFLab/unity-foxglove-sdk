@@ -11,6 +11,7 @@ using System.Linq;
 using System.Reflection;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json;
 using Terun;
 using Unity.FoxgloveSDK.Components;
@@ -232,16 +233,30 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var compiled = CompileRuntimeConditionFixture(generatedSource, assemblyName);
             var sourceType = compiled.GetType("CondTest.Fixture");
+            var sourceIface = compiled.GetType("Unity.FoxgloveSDK.Components.IFoxgloveLogSource");
             var iface = compiled.GetType("Unity.FoxgloveSDK.Components.IFoxgloveLogConditionSource");
+            var topicInfoType = compiled.GetType("Unity.FoxgloveSDK.Components.FoxgloveLogTopicInfo");
             Assert.NotNull(sourceType);
+            Assert.NotNull(sourceIface);
             Assert.NotNull(iface);
+            Assert.NotNull(topicInfoType);
             var instance = Activator.CreateInstance(sourceType);
             var telField = sourceType.GetField("telemetryEnabled");
             var healthField = sourceType.GetField("healthPublishingEnabled");
             var canPublish = iface.GetMethod("FoxgloveLog_CanPublish");
-            var posIndex = generatedSource.IndexOf("case 0:", StringComparison.Ordinal) >= 0
-                && SwitchCaseContains(generatedSource, 0, "telemetryEnabled") ? 0 : 1;
-            var healthIndex = posIndex == 0 ? 1 : 0;
+            var topicCount = (int)sourceIface.GetProperty("FoxgloveLog_TopicCount").GetValue(instance);
+            var getTopic = sourceIface.GetMethod("FoxgloveLog_GetTopic");
+            var topicProp = topicInfoType.GetProperty("Topic");
+            var topicIndices = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (var i = 0; i < topicCount; i++)
+            {
+                var info = getTopic.Invoke(instance, new object[] { i });
+                topicIndices[(string)topicProp.GetValue(info)] = i;
+            }
+            Assert.Equal(2, topicIndices.Count);
+            Assert.True(topicIndices.TryGetValue("/debug/conditional_position", out var posIndex));
+            Assert.True(topicIndices.TryGetValue("/debug/conditional_health", out var healthIndex));
+            Assert.NotEqual(posIndex, healthIndex);
 
             using (var transport = new CaptureTransport())
             using (var session = new FoxgloveSession("cond", transport, schemaRegistry: new DefaultSchemaRegistry()))
@@ -322,18 +337,41 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
         private static Assembly CompileRuntimeConditionFixture(string generatedSource, string assemblyName)
         {
-            const string methodMarker = "bool IFoxgloveLogConditionSource.FoxgloveLog_CanPublish(int topicIndex)";
-            var start = generatedSource.IndexOf(methodMarker, StringComparison.Ordinal);
-            var bodyStart = generatedSource.IndexOf('{', start);
-            var depth = 0; var end = -1;
-            for (var i = bodyStart; i < generatedSource.Length; i++)
-            {
-                if (generatedSource[i] == '{') depth++;
-                else if (generatedSource[i] == '}' && --depth == 0) { end = i + 1; break; }
-            }
-            var method = generatedSource.Substring(start, end - start);
-            var stub = "namespace Unity.FoxgloveSDK.Components { public interface IFoxgloveLogConditionSource { bool FoxgloveLog_CanPublish(int topicIndex); } }";
-            var impl = "using Unity.FoxgloveSDK.Components; namespace CondTest { public sealed class Fixture : IFoxgloveLogConditionSource { public bool telemetryEnabled = true; public bool healthPublishingEnabled = true; " + method + " } }";
+            var root = CSharpSyntaxTree.ParseText(generatedSource).GetRoot();
+            var topicCountProp = root.DescendantNodes()
+                .OfType<PropertyDeclarationSyntax>()
+                .Single(p => p.Identifier.ValueText == "FoxgloveLog_TopicCount")
+                .ToFullString();
+            var getTopicMethod = root.DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "FoxgloveLog_GetTopic")
+                .ToFullString();
+            var canPublishMethod = root.DescendantNodes()
+                .OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "FoxgloveLog_CanPublish")
+                .ToFullString();
+
+            const string stub =
+                "namespace Terun { "
+                + "public enum TerunPolicy { FixedRate = 1, Change = 2, Trigger = 4 } "
+                + "public enum TerunFlow { Publish = 1, Subscribe = 2, PublishAndSubscribe = 3 } "
+                + "public enum TerunEncoding { Protobuf = 1, JSON = 2, MessagePack = 3 } "
+                + "public enum TerunDeliveryReliability { ProviderDefault = 0, Reliable = 1, BestEffort = 2, SystemDefault = 3 } "
+                + "public enum TerunDeliveryDurability { ProviderDefault = 0, Volatile = 1, TransientLocal = 2, SystemDefault = 3 } "
+                + "public enum TerunDeliveryHistory { ProviderDefault = 0, KeepLast = 1, KeepAll = 2, SystemDefault = 3 } "
+                + "public readonly struct TerunDeliveryPolicy { public TerunDeliveryPolicy(TerunDeliveryReliability r, TerunDeliveryDurability d, TerunDeliveryHistory h, int depth) { } } "
+                + "} "
+                + "namespace Unity.FoxgloveSDK.Components { "
+                + "using Terun; "
+                + "public readonly struct FoxgloveLogTopicInfo { "
+                + "public string Topic { get; } "
+                + "public FoxgloveLogTopicInfo(string topic, float hz, TerunPolicy policy, float tolerance, TerunFlow flow, string[] publishTransportIds = null, string subscribeTransportId = null, TerunEncoding declaredEncoding = 0, bool hasExplicitEncoding = false, TerunDeliveryPolicy deliveryPolicy = default, bool hasExplicitDeliveryPolicy = false, bool hasExplicitHz = false) => Topic = topic; "
+                + "} "
+                + "public interface IFoxgloveLogSource { int FoxgloveLog_TopicCount { get; } FoxgloveLogTopicInfo FoxgloveLog_GetTopic(int index); } "
+                + "public interface IFoxgloveLogConditionSource { bool FoxgloveLog_CanPublish(int topicIndex); } "
+                + "}";
+            var impl = "using Terun; using Unity.FoxgloveSDK.Components; namespace CondTest { public sealed class Fixture : IFoxgloveLogSource, IFoxgloveLogConditionSource { public bool telemetryEnabled = true; public bool healthPublishingEnabled = true; "
+                + topicCountProp + "\n" + getTopicMethod + "\n" + canPublishMethod + " } }";
             var compilation = CSharpCompilation.Create(assemblyName, new[] { CSharpSyntaxTree.ParseText(stub), CSharpSyntaxTree.ParseText(impl) }, References().Where(r => !Path.GetFileName(r.Display).Equals("FoxgloveSdk.UnitTests.dll", StringComparison.OrdinalIgnoreCase)), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             using (var ms = new MemoryStream())
             {
