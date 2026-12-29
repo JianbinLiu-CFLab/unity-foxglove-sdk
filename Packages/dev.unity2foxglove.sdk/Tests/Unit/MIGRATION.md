@@ -13,7 +13,7 @@ records the coverage that still lives in the runtime runner. The
 
 To search the runtime entries by keyword, run
 `dotnet run --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --list-validations`.
-Every entry name describes what it checks. Run one entry with its flag, for example `-- --phase138i`.
+Every entry name describes what it checks. Run one entry with its flag, for example `-- --phase134-16`.
 Run one xUnit test with
 `dotnet test Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj --filter "FullyQualifiedName~<TestName>"`.
 

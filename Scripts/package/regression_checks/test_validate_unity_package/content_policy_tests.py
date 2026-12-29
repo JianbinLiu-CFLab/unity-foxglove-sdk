@@ -174,5 +174,26 @@ class PackageContentPolicyTests:
         self.assertIn("_replayCursorBridgeToken", check.detail)
         self.assertNotIn("Clean.unity", check.detail)
 
+    def test_source_utf8_hygiene_flags_bom_and_mojibake(self) -> None:
+        """Source UTF-8 hygiene check must reject UTF-8 BOM and mojibake tokens."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            pkg = root / "Packages" / "Demo"
+            pkg.mkdir(parents=True)
+            (pkg / "Clean.cs").write_bytes(b"class Clean {}\n")
+            (pkg / "Bom.cs").write_bytes(b"\xef\xbb\xbfclass Bom {}\n")
+            (pkg / "Bad.md").write_text("bad \ufffd token\n", encoding="utf-8")
+
+            self.validator.ROOT = root
+            results = []
+            self.validator.check_source_utf8_hygiene(results)
+
+        check = results[-1]
+        self.assertEqual("tracked source files omit UTF-8 BOM and mojibake tokens", check.name)
+        self.assertFalse(check.ok)
+        self.assertIn("BOM:", check.detail)
+        self.assertIn("TOKEN:", check.detail)
+        self.assertNotIn("Clean.cs", check.detail)
+
 
 __all__ = ["PackageContentPolicyTests"]

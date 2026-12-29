@@ -309,7 +309,7 @@ class VersionBumpTests(unittest.TestCase):
                     'dependencies = {"dev.unity2foxglove.sdk": "1.2.3"}\n',
                     encoding="utf-8",
                 )
-            phase138_fallback = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138Validation.cs"
+            phase138_fallback = root / "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs"
             phase138_fallback.parent.mkdir(parents=True, exist_ok=True)
             phase138_fallback.write_text(
                 'Path.Combine("Unity2Foxglove SDK", "1.2.3", "Virtual LiDAR Maze Demo");\n',

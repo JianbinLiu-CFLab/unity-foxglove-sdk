@@ -246,5 +246,66 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 Assert.Empty(offenders);
             }
         }
+
+        /// <summary>Draco null/metadata-only rejections, LaserScan list ownership, QoS absolute-time preservation, and packed stride compaction hold.</summary>
+        [Fact]
+        public void DracoNullAndMetadataOnlyRejectionsLaserScanCopyAndQoSAbsoluteTimeHold()
+        {
+            Assert.False(DracoPointCloudNativeEncoder.TryEncode(null, out var nullPayload, out var nullErr));
+            Assert.Null(nullPayload);
+            Assert.False(string.IsNullOrWhiteSpace(nullErr));
+
+            var metadataOnly = new PointCloudFrame { FrameId = "os_lidar", ValidCount = 123 };
+            Assert.Equal(123, metadataOnly.GetPointCount());
+            Assert.False(DracoPointCloudNativeEncoder.TryEncode(metadataOnly, out _, out var metaErr));
+            Assert.Contains("requires managed Points", metaErr, StringComparison.Ordinal);
+            Assert.Contains("TryEncodeVirtualLidarPoints", metaErr, StringComparison.Ordinal);
+
+            var ranges = new System.Collections.Generic.List<double> { 1.0, 2.0 };
+            var intensities = new System.Collections.Generic.List<double> { 0.1, 0.2 };
+            var scan = LaserScanMessageBuilder.CreateJson(1UL, "laser", 0.0, 1.0, ranges, intensities);
+            ranges[0] = 99.0;
+            intensities[1] = 88.0;
+            Assert.Equal(1.0, scan.Ranges[0]);
+            Assert.Equal(0.2, scan.Intensities[1]);
+
+            var absFrame = new PointCloudFrame { UnixNs = 123UL, FrameId = "os_lidar", EmitAbsoluteTimeNs = true };
+            absFrame.Points.Add(new PointCloudPoint(0f, 0f, 0f) { TimeOffsetSeconds = 0.00f });
+            absFrame.Points.Add(new PointCloudPoint(1f, 0f, 0f) { TimeOffsetSeconds = 0.01f });
+            absFrame.Points.Add(new PointCloudPoint(2f, 0f, 0f) { TimeOffsetSeconds = 0.02f });
+            var reduced = new PointCloudQoSReducer().PrepareFrameForQoS(
+                absFrame, 456UL, "fallback", maxPoints: 2, maxPackedBytes: 0, PointCloudSamplingMode.FirstPoints, 0f, false, out var layout);
+            Assert.NotNull(reduced);
+            Assert.True(reduced.EmitAbsoluteTimeNs);
+            Assert.True(layout.HasAbsoluteTime && layout.Fields.Any(f => f.Name == "t"));
+
+            var nativePts = new[]
+            {
+                new VirtualLidarPointData { X = 1f, Y = 2f, Z = 3f, Intensity = 0.5f, Reflectivity = 0.25f, Ring = 7, TimeOffsetSeconds = 0.05f, IsValid = 1 },
+                new VirtualLidarPointData { X = 9f, Y = 9f, Z = 9f, IsValid = 0, TimeOffsetSeconds = 9f },
+                new VirtualLidarPointData { X = 4f, Y = 5f, Z = 6f, Intensity = 0.75f, Reflectivity = 0.5f, Ring = 8, TimeOffsetSeconds = 0.075f, IsValid = 1 }
+            };
+            var packed = PackedPointCloudDataBuilder.BuildVirtualLidarFullStride(nativePts, emitAbsoluteTimeNs: true);
+            Assert.Equal(60, packed.Data.Length);
+            Assert.Equal(0.05f, BitConverter.ToSingle(packed.Data, 22));
+            Assert.Equal((uint)Math.Round((double)0.05f * 1_000_000_000d, MidpointRounding.AwayFromZero), BitConverter.ToUInt32(packed.Data, 26));
+            Assert.Equal(0.075f, BitConverter.ToSingle(packed.Data, 52));
+            Assert.Equal((uint)Math.Round((double)0.075f * 1_000_000_000d, MidpointRounding.AwayFromZero), BitConverter.ToUInt32(packed.Data, 56));
+
+            var managed = new PointCloudFrame { EmitAbsoluteTimeNs = true };
+            managed.Points.Add(new PointCloudPoint(1f, 2f, 3f) { Intensity = 0.5f, Reflectivity = 0.25f, Ring = 7, TimeOffsetSeconds = 0.05f });
+            managed.Points.Add(new PointCloudPoint(4f, 5f, 6f) { Intensity = 0.75f, Reflectivity = 0.5f, Ring = 8, TimeOffsetSeconds = 0.075f });
+            var managedPacked = PointCloudPackedDataBuilder.Build(managed);
+            Assert.Equal(BitConverter.ToUInt32(managedPacked.Data, 26), BitConverter.ToUInt32(packed.Data, 26));
+            Assert.Equal(BitConverter.ToUInt32(managedPacked.Data, 56), BitConverter.ToUInt32(packed.Data, 56));
+
+            var toNs = typeof(PointCloudPackedDataBuilder).GetMethod("TimeOffsetSecondsToNanoseconds", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(toNs);
+            Assert.Equal(1u, (uint)toNs.Invoke(null, new object[] { 0.0000000006f }));
+            Assert.Equal((uint)Math.Round(1.2345678f * 1_000_000_000d, MidpointRounding.AwayFromZero), (uint)toNs.Invoke(null, new object[] { 1.2345678f }));
+            Assert.Equal((uint)Math.Round(4.294967f * 1_000_000_000d, MidpointRounding.AwayFromZero), (uint)toNs.Invoke(null, new object[] { 4.294967f }));
+            Assert.Equal(uint.MaxValue, (uint)toNs.Invoke(null, new object[] { 10.0f }));
+            Assert.Equal(0u, (uint)toNs.Invoke(null, new object[] { float.NaN }));
+        }
     }
 }

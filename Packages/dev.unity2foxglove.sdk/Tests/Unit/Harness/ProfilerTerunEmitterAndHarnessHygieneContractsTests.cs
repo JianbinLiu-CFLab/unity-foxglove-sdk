@@ -336,10 +336,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 CoreRoot + "/Tests/Runtime/Phase138MValidation.cs");
             R5PfeAssertNoHardcodedTestAssemblyTypeGetType(p138mRoots);
 
-            var p138iRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Phase138IValidation.cs");
-            R5PfeAssertNoTokenOrLiteral(p138iRoots, @"m_Layer:\s*2\s+m_Name:\s*Vehicle", StringComparison.Ordinal);
-
             var cursorRoots = R5PfeParseWithPartials(CoreRoot + "/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             var readBodyMethods = cursorRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "ReadBody"))

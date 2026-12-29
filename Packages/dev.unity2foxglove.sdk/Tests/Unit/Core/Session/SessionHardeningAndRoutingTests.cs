@@ -26,6 +26,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
     {
         private static readonly byte[] OkPayload = Encoding.UTF8.GetBytes("{\"ok\":true}");
 
+        /// <summary>SubscriptionRegistry deduplicates repeated subscriptions and removes channels cleanly from its reverse index.</summary>
+        [Fact]
+        public void SubscriptionRegistryDedupesAndRemovesChannelCleanly()
+        {
+            var registry = new SubscriptionRegistry();
+            Assert.True(registry.TryAddSubscriptions(1, new[] { (10U, 42U), (10U, 42U) }, out _, out _));
+            var subscribers = registry.GetSubscribersForChannel(42);
+            Assert.Single(subscribers);
+            Assert.Equal(1U, subscribers[0].clientId);
+            Assert.Equal(10U, subscribers[0].subscriptionId);
+
+            var removed = registry.RemoveChannel(42);
+            Assert.Single(removed);
+            Assert.False(registry.HasSubscribersForChannel(42));
+            Assert.Equal(0, registry.ClientCount);
+        }
+
         [Fact]
         public void ClientAdvertiseBatchBudgetAndSchemaSizeRejectAtomically()
         {

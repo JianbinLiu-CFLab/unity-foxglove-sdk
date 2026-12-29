@@ -57,29 +57,15 @@ namespace Unity.FoxgloveSDK.Tests
                 Ros2BridgeBidirectionalValidation.Validate,
                 includeInDefault: true,
                 evidence: ValidationEvidence.Structural | ValidationEvidence.Conformance),
-            Ci("--phase163-17", "Phase 163-17: validation for point-cloud, LaserScan, and geometry payload fixes", Phase163_17Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase163-18", "Phase 163-18: validation for virtual LiDAR, IMU, and sensor simulation fixes", Phase163_18Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase163-20", "Phase 163-20: validation for ROS2 Bridge and R2FU boundary review fixes", Phase163_20Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase163-54", "Phase 163-54: review follow-up guard for Phase 138 sensor validations", Phase163_54Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Structural),
             Ci("--phase164-28", "Phase 164-28: source constraints on R2FU executor, frame name and snapshot caches", Phase164_28Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Structural),
-            Local("--phase138", "Phase 138: Virtual LiDAR Digital Twin validation", Phase138Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Local("--phase138b", "Phase 138B: multi-vendor LiDAR middleware validation", Phase138BValidation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase138i", "Phase 138I: validation for full-fidelity OS-2-128 10Hz point-cloud throughput", Phase138IValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             // 138L: standard sensor_msgs PointCloud2 SLAM pipeline.
             Ci("--phase138l", "Phase 138L: validation for SLAM PointCloud2 native pipeline boundaries", Phase138LValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             // 138M: cart-mounted camera time sync and standard ROS camera schemas.
             Ci("--phase138m", "Phase 138M: validation for cart-mounted camera time sync and ROS camera schemas", Phase138MValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase138p", "Phase 138P: code-review remediation regression coverage", Phase138PValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             Ci("--phase138t", "Phase 138T: validation for camera raw sensor_msgs/Image native DDS output", Phase138TValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase138u", "Phase 138U: validation for LiDAR PointCloud2 visualization deskew contracts", Phase138UValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             Ci("--phase138s", "Phase 138S: IMU native DDS output contract checks", Phase138SValidation.Validate, includeInDefault: false,
                 evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
-            Ci("--phase140-15", "Phase 140-15: regression coverage for video encoding sidecar review fixes", Phase140_15Validation.Validate,
-                evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
-            Ci("--phase140-16", "Phase 140-16: regression coverage for point-cloud, LaserScan, and Draco review fixes", Phase140_16Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase140-17", "Phase 140-17: regression coverage for virtual LiDAR and IMU sensor lifecycle fixes", Phase140_17Validation.Validate, includeInDefault: false,
-                evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
-            Ci("--phase140g", "Phase 140G: IMU covariance and serializer allocation validation", Phase140GValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
         });
         static PhaseValidationRegistry()
         {

@@ -451,8 +451,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var include in new[]
             {
                 "PhaseValidationRegistry.cs",
-                "ValidationEvidence.cs",
-                "Phase138BValidation.cs"
+                "ValidationEvidence.cs"
             })
             {
                 AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", include);

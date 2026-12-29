@@ -533,6 +533,28 @@ print('OK')
             Assert.True(vgaJpeg.Length > 1024);
         }
 
+        /// <summary>FFmpeg preset validation rejects unknown presets and Annex B packetizers drop oversized pending access units.</summary>
+        [Fact]
+        public void FfmpegPresetValidationAndPacketizerOversizedAccessUnitLimitsHold()
+        {
+            Assert.False(new FfmpegH264EncoderOptions { Preset = "ultrafast -vf scale=1:1" }.Validate(out var h264Err));
+            Assert.Contains("preset", h264Err, StringComparison.Ordinal);
+            Assert.False(new FfmpegH265EncoderOptions { Preset = "veryfast -vf scale=1:1" }.Validate(out var h265Err));
+            Assert.Contains("preset", h265Err, StringComparison.Ordinal);
+            Assert.True(new FfmpegH264EncoderOptions { Preset = "slower" }.Validate(out _));
+            Assert.True(new FfmpegH265EncoderOptions { Preset = "medium" }.Validate(out _));
+
+            var p264 = new H264AnnexBAccessUnitPacketizer(16);
+            p264.Append(ConcatBytes(H264Nal(9, 0xf0), H264Nal(1, Enumerable.Repeat((byte)0x55, 64).ToArray())));
+            Assert.True(p264.DroppedAccessUnits > 0);
+            Assert.Contains("exceeds", p264.LastError, StringComparison.OrdinalIgnoreCase);
+
+            var p265 = new H265AnnexBAccessUnitPacketizer(16);
+            p265.Append(ConcatBytes(H265Nal(35, 0x50), H265Nal(1, Enumerable.Repeat((byte)0x66, 64).ToArray())));
+            Assert.True(p265.DroppedAccessUnits > 0);
+            Assert.Contains("exceeds", p265.LastError, StringComparison.OrdinalIgnoreCase);
+        }
+
         private static byte[] H264Nal(byte type, params byte[] payload)
         {
             var nal = new byte[5 + payload.Length];
