@@ -355,6 +355,7 @@ def check_source_utf8_hygiene(results: list[CheckResult]) -> None:
     )
     bom_files: list[str] = []
     polluted: list[str] = []
+    unreadable: list[str] = []
     for search_root in (ROOT / "Packages", ROOT / "Scripts", ROOT / "Unity2Foxglove" / "Assets" / "Samples"):
         if not search_root.is_dir():
             continue
@@ -363,20 +364,23 @@ def check_source_utf8_hygiene(results: list[CheckResult]) -> None:
                 continue
             try:
                 raw = path.read_bytes()
-            except OSError:
+            except OSError as exc:
+                unreadable.append(f"READ_ERROR:{rel(path)} ({exc.__class__.__name__})")
                 continue
             if raw.startswith(b"\xef\xbb\xbf"):
                 bom_files.append(rel(path))
-            text = raw.decode("utf-8", errors="ignore")
+            text = raw.decode("utf-8", errors="replace")
             if any(token in text for token in forbidden):
                 polluted.append(rel(path))
-    offenders = [f"BOM:{p}" for p in bom_files[:MAX_REPORTED_OFFENDERS]] + [
-        f"TOKEN:{p}" for p in polluted[:MAX_REPORTED_OFFENDERS]
-    ]
+    offenders = (
+        [f"BOM:{p}" for p in bom_files[:MAX_REPORTED_OFFENDERS]]
+        + [f"TOKEN:{p}" for p in polluted[:MAX_REPORTED_OFFENDERS]]
+        + unreadable[:MAX_REPORTED_OFFENDERS]
+    )
     add(
         results,
         "tracked source files omit UTF-8 BOM and mojibake tokens",
-        not bom_files and not polluted,
+        not bom_files and not polluted and not unreadable,
         "; ".join(offenders[:MAX_REPORTED_OFFENDERS]) if offenders else "no BOM or mojibake tokens found",
     )
 
