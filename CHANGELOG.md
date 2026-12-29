@@ -58,6 +58,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   ROS 2 callback blocks the executor and a publisher, such as `/clock`, is removed. The
   removal is retried every frame, and each retry waited up to 250 ms. All retries during
   one blocked executor spin now share that wait.
+- Recording to an `.rrd` file with the Rerun package no longer keeps about 3 KB in memory
+  for every chunk that it writes. Long recordings used more and more memory, and stopping
+  them could take longer than the limit of 3 seconds. The files stay the same.
 - `[Terun]` and `[TerunService]` now work in your own asmdefs, in the Editor and in
   Player builds. The asmdef only needs a reference to `Unity.FoxgloveSDK`, and to
   `Unity2Foxglove.Ros2Bridge` or `Unity2Foxglove.Ros2ForUnity` if you use them.
