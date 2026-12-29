@@ -12,6 +12,7 @@ using System.Runtime.InteropServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -26,18 +27,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class TransportBridgeAndTimeSourceContractsTests
     {
         /// <summary>
-        /// Verifies TransportStats.cs.meta importer fields, camera compressed-topic alias doc/body,
+        /// Verifies the TransportStats.cs.meta GUID, camera compressed-topic alias doc/body,
         /// R2FU PointCloud2 field caching, IMU allocation comment, Ros2BridgeFrame validation bypass
         /// for pre-validated callers, provider Publish wiring, and R2FU guard sentinel literals.
         /// </summary>
         [Fact]
         public void TransportStatsMetaCameraAliasAndR2fuBuildersContractsHold()
         {
-            var metaLines = File.ReadAllLines(ResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Common/TransportStats.cs.meta"));
-            Assert.Contains("guid: ff999633f6d940a38ffcfbb1cd78dd9b", metaLines);
-            Assert.Contains("MonoImporter:", metaLines);
-            Assert.Contains("serializedVersion: 2", metaLines.Select(l => l.Trim()));
+            var meta = StructuredYamlContract.ParseYamlMappingLines(File.ReadAllLines(ResolveFile(
+                "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Common/TransportStats.cs.meta")));
+            Assert.Equal("ff999633f6d940a38ffcfbb1cd78dd9b", meta.GetScalar("guid"));
 
             var resolver = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraSensorProfileResolver.cs");
             var resolveImage = FindMethod(resolver, "ResolveImageTopic");

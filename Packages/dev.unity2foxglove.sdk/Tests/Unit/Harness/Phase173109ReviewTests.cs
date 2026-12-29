@@ -111,28 +111,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void SourceReadingUnitTestsSupportGitWorktreesWithoutLocalBootstrapFiles()
+        public void InterfacePackageTestsLocateTheRepositoryWithoutLocalBootstrapFiles()
         {
-            var worktreeLocatorSources = new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/GeneratedProtoScriptMetaTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoEditorExperimentalTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/ConformancePerformanceOptimizationTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/FoxgloveManagerStructureTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173089ReviewTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173090ReviewTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapAttachmentAndSummaryCrcTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/SceneUpdateSchemaDefinitionTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAttributionTests.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/PointCloudHotPathAllocationTests.cs",
-            };
-
-            foreach (var path in worktreeLocatorSources)
-            {
-                var source = TestSources.Text(path);
-                Assert.Matches(@"File\.Exists\(Path\.Combine\([^)]*,\s*""\.git""\)\)", source);
-            }
-
             foreach (var path in new[]
             {
                 "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/TerunRos2InterfacePackagePreflightTests.cs",

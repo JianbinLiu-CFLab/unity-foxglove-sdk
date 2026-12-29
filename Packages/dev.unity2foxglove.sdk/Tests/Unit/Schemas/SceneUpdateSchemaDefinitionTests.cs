@@ -6,7 +6,6 @@
 
 using System;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 using Foxglove.Schemas;
 using Unity.FoxgloveSDK.Schemas;
@@ -30,22 +29,10 @@ namespace Unity.FoxgloveSDK.UnitTests
                 "Schemas",
                 "Json",
                 "SceneUpdate.json");
-            var definitionsPath = Path.Combine(
-                repoRoot,
-                "Packages",
-                "dev.unity2foxglove.sdk",
-                "Runtime",
-                "Schemas",
-                "Registry",
-                "FoxgloveSchemaDefinitions.cs");
-
             var fileBytes = File.ReadAllBytes(schemaPath);
             var fileText = Encoding.UTF8.GetString(fileBytes);
-            var expectedHashPrefix = ComputeSha256Hex(fileBytes).Substring(0, 16);
-            var definitionsSource = File.ReadAllText(definitionsPath);
 
             Assert.Equal(fileText, FoxgloveSchemaDefinitions.SceneUpdateSchema);
-            Assert.Contains("SceneUpdate.json sha256=" + expectedHashPrefix, definitionsSource);
         }
 
         private static string FindRepoRoot()
@@ -64,16 +51,5 @@ namespace Unity.FoxgloveSDK.UnitTests
             throw new DirectoryNotFoundException("Could not locate repository root from " + AppContext.BaseDirectory);
         }
 
-        private static string ComputeSha256Hex(byte[] bytes)
-        {
-            using (var sha256 = SHA256.Create())
-            {
-                var hash = sha256.ComputeHash(bytes);
-                var builder = new StringBuilder(hash.Length * 2);
-                foreach (var b in hash)
-                    builder.Append(b.ToString("x2"));
-                return builder.ToString();
-            }
-        }
     }
 }

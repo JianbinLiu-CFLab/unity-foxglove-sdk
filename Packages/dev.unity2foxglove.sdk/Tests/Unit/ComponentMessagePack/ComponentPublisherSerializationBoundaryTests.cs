@@ -1,5 +1,4 @@
 using System;
-using System.Text.RegularExpressions;
 using System.Text.Json;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.Components.Publishing.Session;
@@ -57,11 +56,12 @@ namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
         [InlineData("FoxgloveCompressedVideoCameraPublisher")]
         public void ConcretePublisherCatalogDisablesMessagePackWhenRuntimeDoesNotSupportIt(string publisherType)
         {
-            var catalog = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Shared/SchemaManifest/FoxgloveSdkPublisherCatalog.cs");
-            var pattern = $"Concrete\\(\\s*\\\"[^\\\"]*{publisherType}\\\"(?:(?!\\bConcrete\\().)*?messagePackSupportMode:\\s*\\\"unsupported\\\"";
+            var entry = Assert.Single(
+                FoxgloveSdkPublisherCatalog.Entries,
+                item => item.PublisherTypeFullName == "Unity.FoxgloveSDK.Components." + publisherType);
 
-            Assert.Matches(new Regex(pattern, RegexOptions.Singleline), catalog);
+            Assert.Equal("unsupported", entry.MessagePackSupportMode);
+            Assert.False(entry.SupportsMsgPack);
         }
     }
 }
