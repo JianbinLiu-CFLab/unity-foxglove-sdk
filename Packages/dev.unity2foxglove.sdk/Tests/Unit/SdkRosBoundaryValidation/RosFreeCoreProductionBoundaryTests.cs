@@ -198,6 +198,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
             Assert.Equal(provider.Key, controller.GetMapping("_provider").GetScalar("fileID"));
             Assert.False(controller.TryGetNode("_manager", out _));
         }
-
     }
 }

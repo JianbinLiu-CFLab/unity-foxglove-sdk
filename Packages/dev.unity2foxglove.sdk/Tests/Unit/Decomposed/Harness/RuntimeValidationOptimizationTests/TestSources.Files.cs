@@ -269,6 +269,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 source += Environment.NewLine + File.ReadAllText(section);
             return source;
         }
-
     }
 }

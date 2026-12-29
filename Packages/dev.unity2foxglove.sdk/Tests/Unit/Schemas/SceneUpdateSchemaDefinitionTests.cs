@@ -50,6 +50,5 @@ namespace Unity.FoxgloveSDK.UnitTests
 
             throw new DirectoryNotFoundException("Could not locate repository root from " + AppContext.BaseDirectory);
         }
-
     }
 }

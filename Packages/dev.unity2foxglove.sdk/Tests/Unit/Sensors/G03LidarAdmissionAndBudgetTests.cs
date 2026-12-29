@@ -91,6 +91,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         {
             Assert.Equal(expected, LidarPendingScanCompletionPolicy.IsReady(scheduled, completed, batchCount));
         }
-
     }
 }
