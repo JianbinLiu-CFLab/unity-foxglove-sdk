@@ -48,10 +48,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly IReadOnlyDictionary<string, int> LegacyAllowlist =
             new Dictionary<string, int>(StringComparer.Ordinal)
             {
+                // The test runs the manifest writer and checks the file that it wrote.
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/SchemaEvidenceManifestWriterContractTests.cs", 6 },
+                // CI does not report skipped conformance variants, so a runner that skips too many would stay green.
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.cs", 2 },
+                // The native OpenH264 helper needs MSVC and the OpenH264 SDK, and no CI lane compiles it.
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherProcessAndAdapterSampleStructuralContractTests.cs", 1 },
+                // The test runs the package writer and checks the files that it wrote.
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/TerunRos2InterfacePackageWriterTests.cs", 1 },
+                // The Phase162 setup helper needs Play Mode with the Lyrical Zenoh runtime, and no CI lane has it.
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests.cs", 3 },
             };
 
