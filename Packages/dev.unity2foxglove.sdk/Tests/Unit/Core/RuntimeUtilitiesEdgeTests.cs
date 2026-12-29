@@ -279,6 +279,46 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.Equal(1L, unlimitedOverflow.RejectedBytes);
         }
 
+        /// <summary>BoundedEventQueue.DrainTo delivers FIFO items, empties the queue, and prevents stale replay after caller exceptions.</summary>
+        [Fact]
+        public void BoundedEventQueueDrainToIsFifoAndExceptionSafe()
+        {
+            var queue = new Unity.FoxgloveSDK.Core.BoundedEventQueue<int>(maxFrames: 10, maxBytes: 0, measureBytes: _ => 0);
+            for (var i = 0; i < 5; i++)
+                Assert.True(queue.TryEnqueue(i, out _));
+            var drained = new List<int>();
+            queue.DrainTo(drained);
+            Assert.Equal(new[] { 0, 1, 2, 3, 4 }, drained);
+            Assert.Equal(0, queue.Count);
+
+            var retryQueue = new Unity.FoxgloveSDK.Core.BoundedEventQueue<int>(maxFrames: 10, maxBytes: 0, measureBytes: _ => 0);
+            for (var i = 0; i < 3; i++)
+                Assert.True(retryQueue.TryEnqueue(i, out _));
+            var scratch = new List<int>();
+            retryQueue.DrainTo(scratch);
+            try
+            {
+                Assert.Throws<InvalidOperationException>(() =>
+                {
+                    foreach (var item in scratch)
+                    {
+                        if (item == 1)
+                            throw new InvalidOperationException("simulated callback failure");
+                    }
+                });
+            }
+            finally
+            {
+                scratch.Clear();
+            }
+
+            for (var i = 10; i < 13; i++)
+                Assert.True(retryQueue.TryEnqueue(i, out _));
+            var nextBatch = new List<int>();
+            retryQueue.DrainTo(nextBatch);
+            Assert.Equal(new[] { 10, 11, 12 }, nextBatch);
+        }
+
         private sealed class MutableQueuePayload
         {
             public int Size { get; set; }

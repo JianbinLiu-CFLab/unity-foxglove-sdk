@@ -70,11 +70,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(mcapEditorRoots, "_enableReplayCursorBridge");
             R2RcbAssertNoTokenOrLiteral(mcapEditorRoots, "_enableReplayCursorBridge", StringComparison.Ordinal);
 
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p139d = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase139d");
-            Assert.Equal("Ci", p139d.Kind);
-            Assert.Equal("Phase139DValidation.Validate", p139d.TargetMethodExpression);
-
             var cursorReqRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/Core/Replay/ReplayCursorRequest.cs");
             foreach (var root in cursorReqRoots)

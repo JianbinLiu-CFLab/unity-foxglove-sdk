@@ -121,6 +121,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.Contains("/debug/back\\\\slash", emitted, StringComparison.Ordinal);
         }
 
+        /// <summary>FoxgloveSourceEmitter preserves its public API surface and emits expected topic count and JSON dispatch.</summary>
+        [Fact]
+        public void SourceEmitterPreservesPublicEntryPointsAndBasicOutput()
+        {
+            var members = new[]
+            {
+                new FoxgloveSourceEmitter.TopicMember("_val", "System.Single", "/test", 10f, "")
+            };
+            var output = FoxgloveSourceEmitter.EmitClass("Test", "NoInline", members);
+            Assert.Contains("FoxgloveLog_TopicCount => 1", output, StringComparison.Ordinal);
+            Assert.Contains("mgr.PublishJson", output, StringComparison.Ordinal);
+
+            Assert.NotNull(typeof(FoxgloveSourceEmitter).GetMethod("ChangeExpr"));
+            Assert.NotNull(typeof(FoxgloveSourceEmitter).GetMethod("ValueExpr"));
+            Assert.NotNull(typeof(FoxgloveSourceEmitter).GetMethod("EmitClass", new[] { typeof(TerunGenerationType) }));
+        }
+
         /// <summary>Repeated protobuf registration keeps independent registries populated, null MessageData encodes empty frames, and LaserScan rejects non-finite angles.</summary>
         [Fact]
         public void ProtobufRegistrationNullMessageDataAndLaserScanAngleGuardsHold()

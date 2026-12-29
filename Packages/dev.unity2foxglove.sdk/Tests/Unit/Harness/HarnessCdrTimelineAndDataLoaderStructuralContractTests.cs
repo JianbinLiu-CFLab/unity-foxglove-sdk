@@ -225,26 +225,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count == 2
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "filePrefix"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "StringComparison.Ordinal");
-
-            var p139b = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139BValidation.cs");
-            Assert.True(HasCall(p139b, "TempMcapHelper.Cleanup", "\"phase139b\""));
-
-            var p139d = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase139DValidation.cs");
-            Assert.Contains(p139d.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "PreflightStatus");
-            var p139dStrings = GatherStringValues(p139d);
-            Assert.Contains(p139dStrings, s => s.IndexOf("139D-4I2", StringComparison.Ordinal) >= 0);
-            Assert.Contains(p139dStrings, s => s.IndexOf("139D-4L2", StringComparison.Ordinal) >= 0);
-            Assert.Contains(p139d.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.EqualsExpression)
-                    && b.Left.ToString() == "status"
-                    && b.Right.ToString() == "HttpStatusCode.Accepted");
-            Assert.Contains(p139d.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "VerifyMethodExtractorHandlesLiteralBraces");
-
-            var p139dFrag = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase139DValidation/VerifyMethodExtractorHandlesLiteralBraces.cs");
-            Assert.NotNull(FindMethod(p139dFrag, "FindMatchingBrace"));
-            Assert.NotNull(FindMethod(p139dFrag, "IsEscaped"));
         }
 
         /// <summary>

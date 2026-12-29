@@ -170,6 +170,23 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.True(FixedRatePublishScheduler.ShouldPublish(0.01d, 20f, ref resetState, true));
         }
 
+        /// <summary>Stale FixedRatePublishState suppresses publishing after time resets until the state is cleared.</summary>
+        [Fact]
+        public void FixedRatePublishSchedulerRequiresResetAfterTimeReset()
+        {
+            var staleState = new FixedRatePublishState
+            {
+                HasSchedule = true,
+                LastRateHz = 10f,
+                NextDueSec = 100.1d
+            };
+
+            Assert.False(FixedRatePublishScheduler.ShouldPublish(0d, 10f, ref staleState, nonPositivePublishesEveryFrame: true));
+
+            staleState = default;
+            Assert.True(FixedRatePublishScheduler.ShouldPublish(0d, 10f, ref staleState, nonPositivePublishesEveryFrame: true));
+        }
+
         /// <summary>Parameter store applies per-type defaults, rejects mismatched client writes, removes unregistered entries, and warns on bad registrations.</summary>
         [Fact]
         public void ParameterStoreDefaultsRejectsMismatchedClientWritesAndUnregisters()

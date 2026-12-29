@@ -310,6 +310,115 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             AssertInvocationOrderInMethod(pcUpdate, new[] { "ShouldPreparePublishPayload" }, new[] { "Take" }, "FoxglovePointCloudPublisher.Update preflight before _pendingFrameSlot.Take().");
         }
 
+        /// <summary>
+        /// Ensures Data Transport Inspector gates optional Provider creation behind capability/ID demand
+        /// and disables implicit companion creation during multi-object editing (migrated from 180F-1/180F-2).
+        /// </summary>
+        [Fact]
+        public void DataTransportInspectorGatesProviderCreationAndMultiObjectEditing()
+        {
+            var repoRoot = LocateInspectorAstRepoRoot();
+            var editorMain = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs");
+            var publishData = ParseCSharpFile(repoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
+
+            var editorClass = editorMain.DescendantNodes()
+                .OfType<ClassDeclarationSyntax>()
+                .First(c => string.Equals(c.Identifier.ValueText, "FoxgloveManagerEditor", StringComparison.Ordinal));
+            Assert.Contains(
+                editorClass.AttributeLists.SelectMany(l => l.Attributes),
+                attr => attr.Name.ToString().EndsWith("CanEditMultipleObjects", StringComparison.Ordinal));
+
+            var extensions = FindSingleMethod(publishData, "DrawTerunTransportProviderExtensions");
+            var shouldEnsure = FindSingleMethod(publishData, "ShouldEnsureProvider");
+
+            var loop = Assert.Single(
+                extensions.DescendantNodes().OfType<ForEachStatementSyntax>(),
+                l => l.Identifier.ValueText == "drawer"
+                     && l.Expression.ToFullString().Contains("TerunTransportProviderDrawerRegistry.Capture", StringComparison.Ordinal));
+
+            var ensureCall = Assert.Single(
+                loop.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => InvocationTerminalName(inv) == "EnsureProvider");
+            var drawCall = Assert.Single(
+                loop.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => InvocationTerminalName(inv) == "Draw");
+            Assert.Empty(drawCall.Ancestors().TakeWhile(n => n != loop).OfType<IfStatementSyntax>());
+
+            var ensureGuard = ensureCall.Ancestors().TakeWhile(n => n != loop).OfType<IfStatementSyntax>().FirstOrDefault();
+            Assert.NotNull(ensureGuard);
+            var guardExpr = ensureGuard.Condition;
+            while (guardExpr is ParenthesizedExpressionSyntax paren)
+                guardExpr = paren.Expression;
+            var guardInvocation = Assert.IsType<InvocationExpressionSyntax>(guardExpr);
+            Assert.Equal("ShouldEnsureProvider", InvocationTerminalName(guardInvocation));
+            Assert.Equal(
+                new[] { "drawer", "publishTransportIds", "subscribeTransportId" },
+                guardInvocation.ArgumentList.Arguments
+                    .Select(a => a.Expression)
+                    .OfType<IdentifierNameSyntax>()
+                    .Select(id => id.Identifier.ValueText)
+                    .ToArray());
+
+            var multiObjectGate = shouldEnsure.DescendantNodes()
+                .OfType<IfStatementSyntax>()
+                .Any(s => s.Condition.ToFullString().Contains("serializedObject.isEditingMultipleObjects", StringComparison.Ordinal)
+                          && s.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>()
+                              .Any(r => r.Expression is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.FalseLiteralExpression)));
+            Assert.True(multiObjectGate);
+            Assert.True(shouldEnsure.DescendantNodes()
+                .OfType<MemberAccessExpressionSyntax>()
+                .Count(ma => string.Equals(ma.Name.Identifier.ValueText, "hasMultipleDifferentValues", StringComparison.Ordinal)) >= 2);
+
+            var selectionReturn = Assert.Single(
+                shouldEnsure.DescendantNodes().OfType<ReturnStatementSyntax>(),
+                r => r.Expression != null && r.Expression.DescendantNodesAndSelf().OfType<BinaryExpressionSyntax>().Any(b => b.IsKind(SyntaxKind.LogicalOrExpression)));
+            var helperContext = ExpandLocalInitializers(shouldEnsure, selectionReturn.Expression);
+            foreach (var required in new[]
+            {
+                "drawer.TransportId",
+                "TerunTransportCapabilities.Publish",
+                "TerunTransportCapabilities.Subscribe",
+                "publishTransportIds",
+                "subscribeTransportId",
+                "publishTransportIds != null",
+                "subscribeTransportId != null",
+            })
+            {
+                Assert.Contains(required, helperContext, StringComparison.Ordinal);
+            }
+
+            var topLevel = FindSingleMethod(editorMain, "OnInspectorGUI");
+            var topMultiObject = topLevel.DescendantNodes()
+                .OfType<IfStatementSyntax>()
+                .FirstOrDefault(s => s.Condition.ToFullString().Contains("serializedObject.isEditingMultipleObjects", StringComparison.Ordinal));
+            Assert.NotNull(topMultiObject);
+            Assert.Contains("Multi-object editing", topMultiObject.Statement.ToFullString(), StringComparison.Ordinal);
+            Assert.Contains(topMultiObject.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => InvocationTerminalName(i) == "DrawDefaultInspector");
+            Assert.DoesNotContain(topMultiObject.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => InvocationTerminalName(i) == "DrawSection");
+        }
+
+        private static string ExpandLocalInitializers(MethodDeclarationSyntax method, ExpressionSyntax expression)
+        {
+            var decls = method.DescendantNodes()
+                .OfType<VariableDeclaratorSyntax>()
+                .Where(v => v.Initializer != null)
+                .GroupBy(v => v.Identifier.ValueText, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.First().Initializer.Value, StringComparer.Ordinal);
+            var visited = new HashSet<string>(StringComparer.Ordinal);
+            var queue = new Queue<string>(expression.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().Select(id => id.Identifier.ValueText));
+            var sb = new System.Text.StringBuilder(expression.ToFullString());
+            while (queue.Count > 0)
+            {
+                var name = queue.Dequeue();
+                if (!visited.Add(name) || !decls.TryGetValue(name, out var init))
+                    continue;
+                sb.Append('\n').Append(init.ToFullString());
+                foreach (var id in init.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
+                    queue.Enqueue(id.Identifier.ValueText);
+            }
+            return sb.ToString();
+        }
+
         private static void AssertInvocationOrderInMethod(
             MethodDeclarationSyntax method,
             string[] beforeNames,
