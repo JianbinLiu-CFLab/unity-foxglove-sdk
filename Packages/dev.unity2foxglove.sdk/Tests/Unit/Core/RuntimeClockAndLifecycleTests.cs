@@ -124,6 +124,74 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.True(transport.SubscriberCount == 0, "Disposed session remains unbound after simulated events");
         }
 
+        /// <summary>A failed transport Start rolls back active session state and event subscriptions so a later Start succeeds.</summary>
+        [Fact]
+        public void RuntimeStartRollsBackOnTransportFailureAndCanRetry()
+        {
+            var transport = new ThrowingStartTransport();
+            using var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry());
+
+            Assert.Throws<InvalidOperationException>(() => runtime.Start("rollback", "127.0.0.1", 0));
+            Assert.Null(runtime.Session);
+            Assert.False(runtime.IsRunning);
+            Assert.Equal(0, transport.HandlerBalance);
+
+            transport.ThrowOnStart = false;
+            runtime.Start("rollback-retry", "127.0.0.1", 0);
+            Assert.NotNull(runtime.Session);
+            Assert.True(runtime.IsRunning);
+        }
+
+        private sealed class ThrowingStartTransport : IFoxgloveTransport
+        {
+            private int _handlerBalance;
+            public bool ThrowOnStart = true;
+            public int HandlerBalance => _handlerBalance;
+            public bool IsRunning { get; private set; }
+            private event Action<uint> ClientConnected;
+            private event Action<uint> ClientDisconnected;
+            private event Action<uint, string> TextReceived;
+            private event Action<uint, byte[]> BinaryReceived;
+
+            public event Action<uint> OnClientConnected
+            {
+                add { _handlerBalance++; ClientConnected += value; }
+                remove { _handlerBalance--; ClientConnected -= value; }
+            }
+
+            public event Action<uint> OnClientDisconnected
+            {
+                add { _handlerBalance++; ClientDisconnected += value; }
+                remove { _handlerBalance--; ClientDisconnected -= value; }
+            }
+
+            public event Action<uint, string> OnTextReceived
+            {
+                add { _handlerBalance++; TextReceived += value; }
+                remove { _handlerBalance--; TextReceived -= value; }
+            }
+
+            public event Action<uint, byte[]> OnBinaryReceived
+            {
+                add { _handlerBalance++; BinaryReceived += value; }
+                remove { _handlerBalance--; BinaryReceived -= value; }
+            }
+
+            public void Start(string host, int port)
+            {
+                if (ThrowOnStart)
+                    throw new InvalidOperationException("transport start failure");
+                IsRunning = true;
+            }
+
+            public void Stop() => IsRunning = false;
+            public void BroadcastText(string json) { }
+            public void BroadcastBinary(byte[] data) { }
+            public void SendText(uint clientId, string json) { }
+            public void SendBinary(uint clientId, byte[] data) { }
+            public void Dispose() => Stop();
+        }
+
         /// <summary>
         /// Fake transport for lifecycle tests; records dispose count
         /// and exposes event simulators for connect/disconnect/text.

@@ -311,18 +311,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                           a.Expression.ToString().IndexOf("LZ4 decompressed size mismatch", StringComparison.Ordinal) >= 0
                           || a.Expression.ToString().IndexOf("Zstd decompressed size mismatch", StringComparison.Ordinal) >= 0));
 
-            var phase50Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Phase50Validation.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                phase50Roots,
-                "Contains",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && string.Equals(ma.Expression.ToString(), "source", StringComparison.Ordinal)
-                       && inv.ArgumentList.Arguments.Any(a =>
-                           a.Expression is LiteralExpressionSyntax lit
-                           && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                           && string.Equals(lit.Token.ValueText, "len > int.MaxValue", StringComparison.Ordinal)));
-
             var phase75Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Tests/Runtime/Phase75Validation.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
@@ -347,18 +335,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         r => r.Expression != null
                              && string.Equals(r.Expression.ToString(), "string.Empty", StringComparison.Ordinal));
                 }
-            }
-
-            var p100Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Phase100Validation.cs");
-            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(p100Roots, "FindMethodSignature");
-            RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(p100Roots, "MethodSignatureRegexes");
-            foreach (var root in p100Roots)
-            {
-                Assert.DoesNotContain(
-                    root.DescendantNodes().OfType<IfStatementSyntax>(),
-                    ifs => SyntaxFactory.AreEquivalent(ifs.Condition, SyntaxFactory.ParseExpression("source[i] == '{'"))
-                           && ifs.Statement.ToString().IndexOf("depth++", StringComparison.Ordinal) >= 0);
             }
 
             var p127Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(

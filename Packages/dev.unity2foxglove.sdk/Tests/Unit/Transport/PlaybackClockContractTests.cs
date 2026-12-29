@@ -161,6 +161,69 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             Assert.Equal("abc", Encoding.UTF8.GetString(frame, 19, 3));
         }
 
+        /// <summary>NowNs and ToState stay pure reads while Tick advances by elapsed wall time, clamps at range end, and caps large jumps.</summary>
+        [Fact]
+        public void PlaybackClockPureReadsClampingAndWallJumpCapHold()
+        {
+            var clock = new PlaybackClock();
+            clock.EnableRange(0UL, 10_000_000_000UL);
+            clock.Play();
+            var lastTickField = typeof(PlaybackClock).GetField(
+                "_lastTickWallTime",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var currentTimeField = typeof(PlaybackClock).GetField(
+                "_currentTimeNs",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.NotNull(lastTickField);
+            Assert.NotNull(currentTimeField);
+
+            lastTickField.SetValue(clock, DateTime.UtcNow - TimeSpan.FromSeconds(1));
+            var beforeNow = (ulong)currentTimeField.GetValue(clock);
+            Assert.Equal(beforeNow, clock.NowNs);
+            Assert.Equal(beforeNow, (ulong)currentTimeField.GetValue(clock));
+
+            var pureState = clock.ToState(false, "pure");
+            Assert.Equal(beforeNow, pureState.CurrentTimeNs);
+            Assert.Equal(beforeNow, (ulong)currentTimeField.GetValue(clock));
+
+            var jumpClock = new PlaybackClock();
+            jumpClock.EnableRange(0UL, 10_000_000_000UL);
+            var t0 = new DateTime(2026, 5, 17, 12, 0, 0, DateTimeKind.Utc);
+            jumpClock.Tick(t0);
+            jumpClock.Play();
+            jumpClock.Tick(t0.AddMinutes(10));
+            Assert.InRange(jumpClock.NowNs, 1UL, 9_999_999_999UL);
+
+            var clampClock = new PlaybackClock();
+            clampClock.EnableRange(1_000UL, 1_000_001_000UL);
+            clampClock.Tick(t0);
+            clampClock.Apply(0, 2f, false, 0);
+            clampClock.Tick(t0.AddMilliseconds(1));
+            Assert.Equal(2_001_000UL, clampClock.NowNs);
+
+            clampClock.Tick(t0.AddSeconds(5));
+            var ended = clampClock.ToState(false, "end");
+            Assert.Equal(1_000_001_000UL, clampClock.NowNs);
+            Assert.Equal(3, ended.Status);
+        }
+
+        /// <summary>Oversized client service-call and playback-control lengths return false without throwing.</summary>
+        [Fact]
+        public void OversizedServiceAndPlaybackLengthsReturnFalseWithoutThrowing()
+        {
+            var serviceFrame = new byte[13];
+            serviceFrame[0] = ClientOpcode.ServiceCallRequest;
+            BinaryEncoding.WriteU32LE(serviceFrame, 9, 0xFFFFFFF8U);
+            Assert.False(BinaryEncoding.TryDecodeClientServiceCallRequest(
+                serviceFrame, out _, out _, out _, out _));
+
+            var playbackFrame = new byte[19];
+            playbackFrame[0] = ClientOpcode.PlaybackControlRequest;
+            BinaryEncoding.WriteU32LE(playbackFrame, 15, 0xFFFFFFF8U);
+            Assert.False(BinaryEncoding.TryDecodePlaybackControlRequest(
+                playbackFrame, out _, out _, out _, out _, out _));
+        }
+
         private sealed class PlaybackTestWallClock : IFoxgloveClock
         {
             public ulong NowNs => 123;

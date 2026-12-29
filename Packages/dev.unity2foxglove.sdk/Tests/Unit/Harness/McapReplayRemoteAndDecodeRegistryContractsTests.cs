@@ -101,13 +101,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 amend.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString().EndsWith(".WriteDataEnd", StringComparison.Ordinal));
-
-            var phase50 = P44MrParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs");
-            Assert.Contains(
-                phase50.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "BuildChunkRecordHeader"
-                    && i.ArgumentList.Arguments.Count >= 1
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "McapWriter.OpcodeSchema");
         }
 
         [Fact]

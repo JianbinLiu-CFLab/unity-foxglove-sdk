@@ -373,6 +373,42 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.Equal(new[] { "srv-1" }, snapshot.AdvertisedServices[0].ProviderIds);
         }
 
+        /// <summary>Service call terminal state is immutable, Unregister clears handlers, and duplicate pending call ids are rejected.</summary>
+        [Fact]
+        public void ServiceCallTerminalStateUnregisterAndDuplicatePendingIdGuardHold()
+        {
+            var call = new FoxgloveServiceCall();
+            call.Complete("json", new byte[] { 1 });
+            call.Fail("late failure");
+            call.Complete("json", new byte[] { 2 });
+
+            Assert.True(call.IsCompleted);
+            Assert.Null(call.FailureMessage);
+            Assert.Equal(new byte[] { 1 }, call.ResponsePayload);
+
+            var registry = new FoxgloveServiceRegistry();
+            var id = registry.Register(
+                new ServiceDescriptor { Name = "/demo", Type = "demo" },
+                _ => JToken.Parse("{}"));
+            Assert.NotNull(registry.GetHandler(id));
+            Assert.True(registry.Unregister(id));
+            Assert.Null(registry.GetHandler(id));
+
+            var firstPayload = Encoding.UTF8.GetBytes("{\"first\":true}");
+            var secondPayload = Encoding.UTF8.GetBytes("{\"second\":true}");
+            Assert.True(registry.TryEnqueue(1, 10, 7, "json", firstPayload, out var first, out var firstError));
+            Assert.NotNull(first);
+            Assert.Null(firstError);
+            Assert.False(registry.TryEnqueue(2, 10, 7, "json", secondPayload, out var duplicate, out var duplicateError));
+            Assert.Null(duplicate);
+            Assert.Contains("Duplicate", duplicateError, StringComparison.OrdinalIgnoreCase);
+
+            registry.CompleteResponse(7, 10, "json", Encoding.UTF8.GetBytes("{}"));
+            var drained = Assert.Single(registry.DrainCompleted());
+            Assert.Equal(1U, drained.ServiceId);
+            Assert.Contains("first", Encoding.UTF8.GetString(drained.Payload), StringComparison.Ordinal);
+        }
+
         private static byte[] BuildMaskedWebSocketFrame(byte firstByte, byte[] payload)
         {
             using var ms = new MemoryStream();

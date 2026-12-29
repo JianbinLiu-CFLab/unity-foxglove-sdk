@@ -103,10 +103,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("npm ci", panelRunLines);
             Assert.Contains("npm run typecheck", panelRunLines);
             Assert.Contains("npm test", panelRunLines);
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            Assert.Equal("Phase100Validation.Validate",
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase100").TargetMethodExpression);
         }
 
         /// <summary>

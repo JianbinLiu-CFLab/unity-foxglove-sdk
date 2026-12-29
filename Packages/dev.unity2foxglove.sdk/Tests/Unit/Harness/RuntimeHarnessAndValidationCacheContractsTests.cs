@@ -142,7 +142,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var fPath in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase70Validation.cs",
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase74Validation.cs"
             })
             {
@@ -156,10 +155,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && o.ArgumentList.Arguments[0].Expression.ToString() == "\"[FAIL] \" + name");
             }
 
-            var p72 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase72Validation.cs");
-            Assert.Contains(
-                p72.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "_stateType.IsByRefLike");
             var p75 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs");
             var p75Lits = p75.DescendantNodes().OfType<LiteralExpressionSyntax>()
                 .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))

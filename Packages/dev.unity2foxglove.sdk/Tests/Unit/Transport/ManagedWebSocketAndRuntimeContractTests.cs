@@ -144,6 +144,83 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
             }
         }
 
+        /// <summary>ManagedWsBackend rejects overlong request/header lines and excessive headers while accepting valid handshakes.</summary>
+        [Fact]
+        public void ManagedWebSocketEnforcesHandshakeLineAndHeaderBounds()
+        {
+            Assert.DoesNotContain(
+                "101 Switching Protocols",
+                ExchangeCustomHandshake(BuildBoundedHandshake(requestTargetLength: 9_000)),
+                StringComparison.Ordinal);
+            Assert.DoesNotContain(
+                "101 Switching Protocols",
+                ExchangeCustomHandshake(BuildBoundedHandshake(extraHeader: "X-Long: " + new string('a', 9_000))),
+                StringComparison.Ordinal);
+            Assert.DoesNotContain(
+                "101 Switching Protocols",
+                ExchangeCustomHandshake(BuildBoundedHandshake(extraHeaderCount: 101)),
+                StringComparison.Ordinal);
+
+            var accepted = ExchangeCustomHandshake(BuildBoundedHandshake());
+            Assert.Contains("101 Switching Protocols", accepted, StringComparison.Ordinal);
+            Assert.Contains("Sec-WebSocket-Protocol: foxglove.sdk.v1", accepted, StringComparison.Ordinal);
+        }
+
+        private static string BuildBoundedHandshake(
+            int requestTargetLength = 1,
+            string extraHeader = null,
+            int extraHeaderCount = 0)
+        {
+            var target = "/" + new string('x', Math.Max(0, requestTargetLength - 1));
+            var sb = new StringBuilder();
+            sb.Append("GET ").Append(target).Append(" HTTP/1.1\r\n");
+            sb.Append("Host: 127.0.0.1\r\n");
+            sb.Append("Connection: Upgrade\r\n");
+            sb.Append("Upgrade: websocket\r\n");
+            sb.Append("Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n");
+            sb.Append("Sec-WebSocket-Version: 13\r\n");
+            sb.Append("Sec-WebSocket-Protocol: foxglove.sdk.v1\r\n");
+            if (extraHeader != null)
+                sb.Append(extraHeader).Append("\r\n");
+            for (var i = 0; i < extraHeaderCount; i++)
+                sb.Append("X-Test-").Append(i).Append(": value\r\n");
+            sb.Append("\r\n");
+            return sb.ToString();
+        }
+
+        private static string ExchangeCustomHandshake(string request)
+        {
+            var port = ReserveLoopbackPort();
+            using var backend = new ManagedWsBackend();
+            backend.Start("127.0.0.1", port);
+            try
+            {
+                using var client = new TcpClient { SendTimeout = 2000, ReceiveTimeout = 2000 };
+                client.Connect("127.0.0.1", port);
+                var stream = client.GetStream();
+                var bytes = Encoding.ASCII.GetBytes(request);
+                stream.Write(bytes, 0, bytes.Length);
+                var buffer = new byte[4096];
+                try
+                {
+                    var read = stream.Read(buffer, 0, buffer.Length);
+                    return Encoding.ASCII.GetString(buffer, 0, read);
+                }
+                catch (IOException)
+                {
+                    return string.Empty;
+                }
+                catch (SocketException)
+                {
+                    return string.Empty;
+                }
+            }
+            finally
+            {
+                backend.Stop();
+            }
+        }
+
         private static int ReserveLoopbackPort()
         {
             var listener = new TcpListener(IPAddress.Loopback, 0);

@@ -84,11 +84,7 @@
     <Compile Include="Phase16Validation.cs" />
     <Compile Include="FoxgloveProtoSampleFactory.cs" />
     <Compile Include="Schemas/AllSchemasMcapGenerator.cs" />
-    <Compile Include="Phase50Validation.cs" />
-    <Compile Include="Phase51Validation.cs" />
     <Compile Include="ExternalMcapIndexedReaderSmoke.cs" />
-    <Compile Include="Phase70Validation.cs" />
-    <Compile Include="Phase72Validation.cs" />
     <Compile Include="Phase74Validation.cs" />
     <Compile Include="Phase75Validation.cs" />
     <Compile Include="Phase76Validation.cs" />
@@ -113,7 +109,6 @@
     <Compile Include="Phase97Validation.cs" />
     <Compile Include="Phase98Validation.cs" />
     <Compile Include="Phase99Validation.cs" />
-    <Compile Include="Phase100Validation.cs" />
     <Compile Include="Phase137CValidation.cs" />
 	    <Compile Include="Phase137FValidation.cs" />
     <Compile Include="TerunCatalogProjectionFixture.cs" />
@@ -155,8 +150,6 @@
     <Compile Include="Phase107Validation.cs" />
     <Compile Include="Phase108Validation.cs" />
     <Compile Include="Phase132Validation.cs" />
-    <Compile Include="Phase134_1Validation.cs" />
-    <Compile Include="Phase134_4Validation.cs" />
     <Compile Include="Phase134_14Validation.cs" />
     <Compile Include="Phase134_16Validation.cs" />
     <Compile Include="Phase134_19Validation.cs" />

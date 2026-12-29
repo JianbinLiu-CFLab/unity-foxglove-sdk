@@ -14,6 +14,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Protocol;
+using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
@@ -296,6 +297,268 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             }));
             Assert.Equal("removeStatus", (string)remove["op"]);
             Assert.IsType<JArray>(remove["statusIds"]);
+        }
+
+        /// <summary>ClearSession removes client channels, stale graph entries, and pending service calls while retaining service definitions.</summary>
+        [Fact]
+        public void ClearSessionRemovesClientChannelsGraphAndPendingServiceCallsOnly()
+        {
+            var transport = new RecordingSessionTransport();
+            var services = new FoxgloveServiceRegistry();
+            var serviceId = services.Register(
+                new ServiceDescriptor { Name = "/session/keep", Type = "session.Keep" },
+                _ => JToken.Parse("{}"));
+            services.Enqueue(serviceId, 99, 7, "json", Encoding.UTF8.GetBytes("{}"));
+
+            using var session = new FoxgloveSession(
+                "clear-session",
+                transport,
+                new FixedTestClock(123),
+                new DefaultSchemaRegistry(),
+                null,
+                new FoxgloveParameterStore(),
+                services);
+
+            transport.Text(7, JsonConvert.SerializeObject(new Advertise
+            {
+                Channels = new List<AdvertiseChannel>
+                {
+                    new AdvertiseChannel { Id = 42, Topic = "/client/topic", Encoding = "json" }
+                }
+            }));
+            session.ClearSession();
+
+            var delivered = false;
+            session.OnClientMessage += (_, _, _, _) => delivered = true;
+            transport.Binary(7, BuildClientMessageFrame(42, "stale"));
+            Assert.False(delivered);
+
+            transport.Text(7, "{\"op\":\"subscribeConnectionGraph\"}");
+            var graphJson = transport.TextsFor(7).LastOrDefault();
+            Assert.NotNull(graphJson);
+            Assert.DoesNotContain("/client/topic", graphJson, StringComparison.Ordinal);
+
+            Assert.NotNull(services.GetById(serviceId));
+            Assert.Empty(services.GetPendingCalls());
+        }
+
+        /// <summary>Dispose detaches OnClientMessage subscribers so post-dispose frames never invoke them.</summary>
+        [Fact]
+        public void DisposeDetachesClientMessageSubscribers()
+        {
+            var transport = new RecordingSessionTransport();
+            var session = new FoxgloveSession("dispose-detach", transport, new FixedTestClock(0), new DefaultSchemaRegistry());
+            var invoked = false;
+            session.OnClientMessage += (_, _, _, _) => invoked = true;
+
+            session.Dispose();
+
+            var field = typeof(FoxgloveSession).GetField(
+                "OnClientMessage",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.NotNull(field);
+            Assert.Null(field.GetValue(session));
+            transport.Binary(1, BuildClientMessageFrame(1, "after-dispose"));
+            Assert.False(invoked);
+        }
+
+        /// <summary>DrainServiceCalls fails registered services lacking handlers and sends service responses over reliable control priority.</summary>
+        [Fact]
+        public void ServiceDrainFailsRegisteredServiceWithoutHandlerAndUsesControlPriority()
+        {
+            var noHandlerTransport = new PrioritizedSessionTransport();
+            var noHandlerServices = new FoxgloveServiceRegistry();
+            var noHandlerId = noHandlerServices.Register(
+                new ServiceDescriptor { Name = "/session/no_handler", Type = "session.NoHandler" });
+            using (var session = new FoxgloveSession(
+                "no-handler",
+                noHandlerTransport,
+                new FixedTestClock(10),
+                new DefaultSchemaRegistry(),
+                null,
+                new FoxgloveParameterStore(),
+                noHandlerServices))
+            {
+                noHandlerTransport.Binary(3, BuildServiceCallFrame(noHandlerId, 777, "{}"));
+                Assert.Single(noHandlerServices.GetPendingCalls());
+
+                session.DrainServiceCalls();
+
+                var failure = noHandlerTransport.SentText
+                    .Select(t => JObject.Parse(t.Text))
+                    .FirstOrDefault(j => j["op"]?.ToString() == "serviceCallFailure");
+                Assert.NotNull(failure);
+                Assert.Contains("No handler", failure["message"]?.ToString(), StringComparison.OrdinalIgnoreCase);
+                Assert.Empty(noHandlerServices.GetPendingCalls());
+            }
+
+            var priorityTransport = new PrioritizedSessionTransport();
+            var priorityServices = new FoxgloveServiceRegistry();
+            var handledId = priorityServices.Register(
+                new ServiceDescriptor { Name = "/session/ok", Type = "session.Ok" },
+                _ => JToken.Parse("{\"ok\":true}"));
+            using (var session = new FoxgloveSession(
+                "service-priority",
+                priorityTransport,
+                new FixedTestClock(10),
+                new DefaultSchemaRegistry(),
+                null,
+                new FoxgloveParameterStore(),
+                priorityServices))
+            {
+                priorityTransport.Binary(3, BuildServiceCallFrame(handledId, 123, "{}"));
+                session.DrainServiceCalls();
+                Assert.Single(priorityTransport.ControlBinary);
+                Assert.Empty(priorityTransport.DataBinary);
+            }
+        }
+
+        /// <summary>Parameter subscribe-all survives named updates and broadcasts reach client id 0.</summary>
+        [Fact]
+        public void ParameterSubscriptionSemanticsAndClientZeroBroadcastHold()
+        {
+            var subs = new ParameterSubscriptionRegistry();
+            subs.Subscribe(10, null);
+            subs.Subscribe(10, new[] { "/only" });
+            Assert.True(subs.IsSubscribed(10, "/other"));
+
+            subs.Unsubscribe(10, new[] { "/only" });
+            Assert.True(subs.IsSubscribed(10, "/other"));
+
+            subs.Unsubscribe(10, null);
+            Assert.False(subs.IsSubscribed(10, "/other"));
+
+            var transport = new PrioritizedSessionTransport();
+            var parameters = new FoxgloveParameterStore();
+            parameters.Register("/zero-client", JToken.FromObject(1), "number", true);
+            using var session = new FoxgloveSession(
+                "client-zero",
+                transport,
+                new FixedTestClock(1),
+                new DefaultSchemaRegistry(),
+                null,
+                parameters,
+                new FoxgloveServiceRegistry());
+
+            transport.Text(0, JsonConvert.SerializeObject(new SubscribeParameterUpdates
+            {
+                ParameterNames = new List<string> { "/zero-client" }
+            }));
+            session.BroadcastParameterValues(new[] { "/zero-client" });
+
+            Assert.Contains(
+                transport.SentText,
+                t => t.ClientId == 0 && t.Text.Contains("zero-client", StringComparison.Ordinal));
+        }
+
+        /// <summary>Live and replay publishes both route through the prioritized data binary queue.</summary>
+        [Fact]
+        public void LiveAndReplayPublishUsePrioritizedDataQueue()
+        {
+            var transport = new PrioritizedSessionTransport();
+            using var session = new FoxgloveSession("priority", transport, new FixedTestClock(1), new DefaultSchemaRegistry());
+            session.RegisterChannel(new AdvertiseChannel { Id = 1, Topic = "/session/priority", Encoding = "json" });
+            transport.Connect(7);
+            transport.Text(7, "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":11,\"channelId\":1}]}");
+
+            session.Publish(1, new byte[] { 1 }, 2);
+            Assert.Single(transport.DataBinary);
+            Assert.Empty(transport.ControlBinary);
+
+            session.PublishReplay(1, new byte[] { 2 }, 3);
+            Assert.Equal(2, transport.DataBinary.Count);
+            Assert.Empty(transport.ControlBinary);
+        }
+
+        /// <summary>Subscribe and unsubscribe catch connection-graph broadcast failures without aborting session dispatch.</summary>
+        [Fact]
+        public void SubscribeAndUnsubscribeCatchConnectionGraphBroadcastFailures()
+        {
+            var transport = new ThrowingGraphSendTransport();
+            using var session = new FoxgloveSession("graph-throw", transport, new FixedTestClock(1), new DefaultSchemaRegistry());
+            session.RegisterChannel(new AdvertiseChannel { Id = 1, Topic = "/session/topic", Encoding = "json" });
+
+            transport.Text(7, "{\"op\":\"subscribeConnectionGraph\"}");
+            transport.ThrowOnSendText = true;
+
+            transport.Text(7, "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":11,\"channelId\":1}]}");
+            Assert.True(transport.SendTextThrowCount > 0);
+            var throwsAfterSubscribe = transport.SendTextThrowCount;
+
+            transport.Text(7, "{\"op\":\"unsubscribe\",\"subscriptionIds\":[11]}");
+            Assert.True(transport.SendTextThrowCount > throwsAfterSubscribe);
+        }
+
+        private static byte[] BuildServiceCallFrame(uint serviceId, uint callId, string json)
+        {
+            var enc = Encoding.UTF8.GetBytes("json");
+            var payload = Encoding.UTF8.GetBytes(json);
+            var frame = new byte[13 + enc.Length + payload.Length];
+            frame[0] = ClientOpcode.ServiceCallRequest;
+            BinaryEncoding.WriteU32LE(frame, 1, serviceId);
+            BinaryEncoding.WriteU32LE(frame, 5, callId);
+            BinaryEncoding.WriteU32LE(frame, 9, (uint)enc.Length);
+            Buffer.BlockCopy(enc, 0, frame, 13, enc.Length);
+            Buffer.BlockCopy(payload, 0, frame, 13 + enc.Length, payload.Length);
+            return frame;
+        }
+
+        private sealed class FixedTestClock : IFoxgloveClock
+        {
+            public FixedTestClock(ulong nowNs) => NowNs = nowNs;
+            public ulong NowNs { get; }
+        }
+
+        private sealed class PrioritizedSessionTransport : IFoxgloveTransport, IPrioritizedFoxgloveTransport
+        {
+            public readonly List<(uint ClientId, string Text)> SentText = new();
+            public readonly List<(uint ClientId, byte[] Data)> ControlBinary = new();
+            public readonly List<(uint ClientId, byte[] Data)> DataBinary = new();
+            public bool IsRunning { get; private set; }
+            public event Action<uint> OnClientConnected;
+            public event Action<uint> OnClientDisconnected;
+            public event Action<uint, string> OnTextReceived;
+            public event Action<uint, byte[]> OnBinaryReceived;
+
+            public void Start(string host, int port) => IsRunning = true;
+            public void Stop() => IsRunning = false;
+            public void BroadcastText(string json) => SentText.Add((uint.MaxValue, json));
+            public void BroadcastBinary(byte[] data) { }
+            public void BroadcastDataBinary(byte[] data) { }
+            public void SendText(uint clientId, string json) => SentText.Add((clientId, json));
+            public void SendBinary(uint clientId, byte[] data) => ControlBinary.Add((clientId, data));
+            public void SendDataBinary(uint clientId, byte[] data) => DataBinary.Add((clientId, data));
+            public void Dispose() => Stop();
+            public void Connect(uint clientId) => OnClientConnected?.Invoke(clientId);
+            public void Text(uint clientId, string json) => OnTextReceived?.Invoke(clientId, json);
+            public void Binary(uint clientId, byte[] data) => OnBinaryReceived?.Invoke(clientId, data);
+        }
+
+        private sealed class ThrowingGraphSendTransport : IFoxgloveTransport
+        {
+            public bool ThrowOnSendText;
+            public int SendTextThrowCount;
+            public bool IsRunning { get; private set; }
+            public event Action<uint> OnClientConnected;
+            public event Action<uint> OnClientDisconnected;
+            public event Action<uint, string> OnTextReceived;
+            public event Action<uint, byte[]> OnBinaryReceived;
+
+            public void Start(string host, int port) => IsRunning = true;
+            public void Stop() => IsRunning = false;
+            public void BroadcastText(string json) { }
+            public void BroadcastBinary(byte[] data) { }
+            public void SendText(uint clientId, string json)
+            {
+                if (!ThrowOnSendText)
+                    return;
+
+                SendTextThrowCount++;
+                throw new InvalidOperationException("connection graph send failure");
+            }
+            public void SendBinary(uint clientId, byte[] data) { }
+            public void Dispose() => Stop();
+            public void Text(uint clientId, string json) => OnTextReceived?.Invoke(clientId, json);
         }
 
         private static byte[] BuildClientMessageFrame(uint channelId, string payload)

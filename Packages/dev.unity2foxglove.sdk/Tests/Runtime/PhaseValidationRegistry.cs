@@ -25,10 +25,6 @@ namespace Unity.FoxgloveSDK.Tests
             // Phase 15 had no standalone validation file in the historical
             // sequence; package/repository hygiene coverage continues in Phase 16.
             Ci("--phase16", "Phase 16: validates package metadata (package.json, LICENSE), .gitignore build artifact coverage, CI workflows, and asmdef consistency", Phase16Validation.Validate, evidence: ValidationEvidence.Structural),
-            Ci("--phase50", "Phase 50: regression coverage for critical stability/security fixes", Phase50Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase51", "Phase 51: regression coverage for maintainability, lifecycle,", Phase51Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase70", "Phase 70: validation for FoxgloveManager Inspector workflow UX", Phase70Validation.Validate, evidence: ValidationEvidence.Structural),
-            Ci("--phase72", "Phase 72: validation for stable fixed-rate live publish cadence", Phase72Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase74", "Phase 74: validation for H.264 foxglove.CompressedVideo publishing", Phase74Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase75", "Phase 75: validation for unified camera output mode UX and", Phase75Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase76", "Phase 76: validation for H.265/HEVC foxglove.CompressedVideo mode", Phase76Validation.Validate, evidence: ValidationEvidence.Behavior),
@@ -50,12 +46,9 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase97", "Phase 97: validation for ROS2 Bridge health diagnostics", Phase97Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase98", "Phase 98: validation for ROS2 Bridge sample and launch kit evidence", Phase98Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase99", "Phase 99: validation for ROS2 release evidence gate reporting", Phase99Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase100", "Phase 100: runtime hardening closure validation", Phase100Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase107", "Phase 107: ROS2 For Unity optional package distribution gate validation", Phase107Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase108", "Phase 108: ROS2 For Unity facade boundary validation", Phase108Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase132", "Phase 132: ROS2 standard message expansion validation", Phase132Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Structural),
-            Ci("--phase134-1", "Phase 134-1: validates Phase 134-1 runtime facade and lifecycle hardening", Phase134_1Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase134-4", "Phase 134-4: validates Phase 134-4 publisher topic guardrails", Phase134_4Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-14", "Phase 134-14: regression coverage for native Draco point-cloud input bounds", Phase134_14Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-16", "Phase 134-16: regression coverage for ROS2 bridge frame payload ownership", Phase134_16Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-19", "Phase 134-19: validation for OpenH264 installer artifact hash pinning", Phase134_19Validation.Validate, evidence: ValidationEvidence.Behavior),

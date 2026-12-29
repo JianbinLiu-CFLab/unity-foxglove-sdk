@@ -152,5 +152,73 @@ class PackageContentPolicyTests:
         self.assertIn("le_notes.txt", abs_check.detail)
         self.assertIn("be_notes.txt", abs_check.detail)
 
+    def test_committed_manager_secrets_check_flags_plaintext_values(self) -> None:
+        """Serialized Unity assets must reject non-empty committed manager secret fields."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            assets = root / "Packages" / "Demo"
+            assets.mkdir(parents=True)
+            clean_scene = assets / "Clean.unity"
+            clean_scene.write_text("  _sharedToken:\n  _certificatePassword: \"\"\n", encoding="utf-8")
+            secret_prefab = assets / "Secret.prefab"
+            secret_prefab.write_text("  _replayCursorBridgeToken: leaked-token\n", encoding="utf-8")
+
+            self.validator.ROOT = root
+            results = []
+            self.validator.check_committed_manager_secrets(results)
+
+        check = results[-1]
+        self.assertEqual("serialized Unity assets omit committed manager secrets", check.name)
+        self.assertFalse(check.ok)
+        self.assertIn("Secret.prefab", check.detail)
+        self.assertIn("_replayCursorBridgeToken", check.detail)
+        self.assertNotIn("Clean.unity", check.detail)
+
+    def test_committed_manager_secrets_check_fails_closed_on_decode_error(self) -> None:
+        """Unreadable or non-UTF8 serialized assets must fail closed rather than silently pass."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            assets = root / "Packages" / "Demo"
+            assets.mkdir(parents=True)
+            corrupt_utf8 = assets / "CorruptUtf8.prefab"
+            corrupt_utf8.write_bytes(b"\x80\xff  _sharedToken: leaked-token\n")
+            corrupt_utf16 = assets / "CorruptUtf16.prefab"
+            corrupt_utf16.write_bytes(b"\xff\xfe\x00\xd8  _sharedToken: leaked-token\n")
+
+            self.validator.ROOT = root
+            results = []
+            self.validator.check_committed_manager_secrets(results)
+
+        check = results[-1]
+        self.assertEqual("serialized Unity assets omit committed manager secrets", check.name)
+        self.assertFalse(check.ok)
+        self.assertIn("CorruptUtf8.prefab", check.detail)
+        self.assertIn("CorruptUtf16.prefab", check.detail)
+        self.assertIn("UnicodeDecodeError", check.detail)
+
+    def test_committed_manager_secrets_check_fails_closed_on_os_error(self) -> None:
+        """Permission or OS read errors on serialized assets must fail closed."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            assets = root / "Packages" / "Demo"
+            assets.mkdir(parents=True)
+            locked_prefab = assets / "Locked.prefab"
+            locked_prefab.write_text("  _sharedToken:\n", encoding="utf-8")
+
+            self.validator.ROOT = root
+            results = []
+            with mock.patch.object(
+                Path,
+                "read_bytes",
+                side_effect=PermissionError("denied"),
+            ):
+                self.validator.check_committed_manager_secrets(results)
+
+        check = results[-1]
+        self.assertEqual("serialized Unity assets omit committed manager secrets", check.name)
+        self.assertFalse(check.ok)
+        self.assertIn("Locked.prefab", check.detail)
+        self.assertIn("PermissionError", check.detail)
+
 
 __all__ = ["PackageContentPolicyTests"]

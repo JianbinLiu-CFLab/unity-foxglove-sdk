@@ -226,6 +226,64 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.Equal(42, (int)envelope.Values["value"]);
         }
 
+        /// <summary>BoundedEventQueue enforces frame and byte caps, captures enqueue-time sizes, resets drop stats on clear, and disables byte caps when zero.</summary>
+        [Fact]
+        public void BoundedEventQueueEnforcesFrameByteSnapshotAndUnlimitedByteBudgets()
+        {
+            var queue = new Unity.FoxgloveSDK.Core.BoundedEventQueue<byte[]>(
+                maxFrames: 3, maxBytes: 10, measureBytes: payload => payload?.Length ?? 0);
+            Assert.True(queue.TryEnqueue(new byte[3], out _));
+            Assert.True(queue.TryEnqueue(new byte[3], out _));
+            Assert.True(queue.TryEnqueue(new byte[3], out _));
+            Assert.Equal(3, queue.Count);
+            Assert.Equal(9L, queue.QueuedBytes);
+
+            Assert.False(queue.TryEnqueue(new byte[1], out var frameOverflow));
+            Assert.Equal(3, frameOverflow.QueuedFrames);
+            Assert.Equal(9L, frameOverflow.QueuedBytes);
+            Assert.Equal(1L, frameOverflow.RejectedBytes);
+
+            Assert.True(queue.TryDequeue(out var first));
+            Assert.Equal(3, first.Length);
+            Assert.Equal(2, queue.Count);
+            Assert.Equal(6L, queue.QueuedBytes);
+
+            Assert.False(queue.TryEnqueue(new byte[5], out var byteOverflow));
+            Assert.Equal(2, byteOverflow.QueuedFrames);
+            Assert.Equal(6L, byteOverflow.QueuedBytes);
+            Assert.Equal(5L, byteOverflow.RejectedBytes);
+
+            Assert.True(queue.TryEnqueue(new byte[4], out _));
+            queue.Clear();
+            Assert.Equal(0, queue.Count);
+            Assert.Equal(0L, queue.QueuedBytes);
+            Assert.Equal(0L, queue.DroppedCount);
+            Assert.Equal(0L, queue.DroppedBytes);
+
+            var mutableFirst = new MutableQueuePayload { Size = 4 };
+            var mutableSecond = new MutableQueuePayload { Size = 4 };
+            var snapshotQueue = new Unity.FoxgloveSDK.Core.BoundedEventQueue<MutableQueuePayload>(
+                maxFrames: 3, maxBytes: 10, measureBytes: payload => payload.Size);
+            Assert.True(snapshotQueue.TryEnqueue(mutableFirst, out _));
+            Assert.True(snapshotQueue.TryEnqueue(mutableSecond, out _));
+            mutableFirst.Size = 100;
+            Assert.True(snapshotQueue.TryDequeue(out _));
+            Assert.Equal(4L, snapshotQueue.QueuedBytes);
+
+            var unlimitedBytesQueue = new Unity.FoxgloveSDK.Core.BoundedEventQueue<byte[]>(
+                maxFrames: 2, maxBytes: 0, measureBytes: payload => payload?.Length ?? 0);
+            Assert.True(unlimitedBytesQueue.TryEnqueue(new byte[1024], out _));
+            Assert.True(unlimitedBytesQueue.TryEnqueue(new byte[2048], out _));
+            Assert.False(unlimitedBytesQueue.TryEnqueue(new byte[1], out var unlimitedOverflow));
+            Assert.Equal(2, unlimitedOverflow.QueuedFrames);
+            Assert.Equal(1L, unlimitedOverflow.RejectedBytes);
+        }
+
+        private sealed class MutableQueuePayload
+        {
+            public int Size { get; set; }
+        }
+
         private sealed class EncodeRequest : IBackgroundEncodeRequest
         {
             public int Generation { get; set; }
