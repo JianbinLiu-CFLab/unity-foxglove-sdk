@@ -56,7 +56,6 @@ class VersionBumpContractTests(unittest.TestCase):
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunMessagePackArtifactAcceptanceValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138HValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138Validation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",

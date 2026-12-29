@@ -37,19 +37,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
             PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
 
-            var p120 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase120");
-            Assert.Equal("Phase120Validation.Validate", p120.TargetMethodExpression);
-            var p120Official = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase120-official");
-            Assert.Equal("Phase120Validation.ValidateOfficial", p120Official.TargetMethodExpression);
-
-            var p120b = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase120b");
-            Assert.Equal("Phase120BValidation.Validate", p120b.TargetMethodExpression);
-
-            var p121 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase121");
-            Assert.Equal("Phase121Validation.Validate", p121.TargetMethodExpression);
-            var p121Conf = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase121-conformance");
-            Assert.Equal("Phase121Validation.ValidateConformance", p121Conf.TargetMethodExpression);
-
             var dataLoaderRoots = R6McrParseWithPartials(
                 CoreRoot + "/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
             var getBackfillMethods = dataLoaderRoots

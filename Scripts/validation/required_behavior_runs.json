@@ -1003,7 +1003,17 @@
     "Unity.FoxgloveSDK.UnitTests.Replay.ReplayHardeningAndCursorStateTests.ReplayEventsIsolateListenerExceptionsAndLogWarnings",
     "Unity.FoxgloveSDK.UnitTests.Replay.ReplayHardeningAndCursorStateTests.ReplayTraceBudgetAndPoseArbiterSnapshotAndContentionBoundHold",
     "Unity.FoxgloveSDK.UnitTests.Replay.ReplayHardeningAndCursorStateTests.SchemaRegistryConcurrencyAndContractPolicyClampingHold",
-    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayHardeningAndCursorStateTests.ReplayConflictDiagnosticsAndCursorStateSerializationHold"
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayHardeningAndCursorStateTests.ReplayConflictDiagnosticsAndCursorStateSerializationHold",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderAndHardeningTests.IndexedReaderSummaryQueriesOwnershipAndCorruptChunkIsolationHold",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderAndHardeningTests.SequentialLimitsBackfillEarlyStopCrcHardFailAndSegmentBoundsHold",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.McapIndexedReaderAndHardeningTests.RemoteDataSourceCapsStreamLifetimeRangeIdsAndLazyDecodedSinglePassHold",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAndReaderReviewTests.ReaderParsingDecompressionOwnershipLazyFallbackAndSinglePassRetryHold",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAndReaderReviewTests.WriterFlushFailureRecoveryDisposeRetryHeaderFailureAndSegmentCompressionHold",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.McapWriterAndReaderReviewTests.ReaderLimitsStreamingDedupOffsetBoundsNonSeekableGuidanceAndCompressionHold",
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayAndLidarReviewTests.BoundedEventQueueClearAndCoordinateModeMismatchScanHold",
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayAndLidarReviewTests.RecordingDisableCursorJsonEscapingAndSchemaSidecarCleanupHold",
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayAndLidarReviewTests.ReplayDelegateCachingReentrantDrainOrchestratorAndInitDeferralHold",
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayAndLidarReviewTests.LidarExtrinsicBaselineMathAndOptInAbsoluteTimeFieldHold"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",

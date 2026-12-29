@@ -91,7 +91,7 @@
     <Compile Include="Phase53Validation.cs" />
     <Compile Include="Phase56Validation.cs" />
     <Compile Include="Phase57Validation.cs" />
-    <Compile Include="Phase68Validation.cs" />
+    <Compile Include="ExternalMcapIndexedReaderSmoke.cs" />
     <Compile Include="Phase70Validation.cs" />
     <Compile Include="Phase72Validation.cs" />
     <Compile Include="Phase74Validation.cs" />
@@ -136,9 +136,6 @@
     <Compile Include="TerunMessagePackDuplexToolingValidation.cs" />
     <Compile Include="TerunMessagePackArtifactAcceptanceValidation.cs" />
     <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
-    <Compile Include="Phase163_8Validation.cs" />
-    <Compile Include="Phase163_10Validation.cs" />
-    <Compile Include="Phase163_11Validation.cs" />
     <Compile Include="Phase163_12Validation.cs" />
     <Compile Include="Phase163_13Validation.cs" />
     <Compile Include="Phase163_17Validation.cs" />
@@ -148,7 +145,6 @@
     <Compile Include="Phase163_23Validation.cs" />
     <Compile Include="Phase163_54Validation.cs" />
     <Compile Include="Phase164_6Validation.cs" />
-    <Compile Include="Phase164_11Validation.cs" />
     <Compile Include="Phase164_14Validation.cs" />
     <Compile Include="Phase164_23Validation.cs" />
     <Compile Include="Phase164_28Validation.cs" />
@@ -157,7 +153,6 @@
     <Compile Include="MessagePackRawChannelEncodingValidation.cs" />
     <Compile Include="Phase138Validation.cs" />
     <Compile Include="Phase138BValidation.cs" />
-    <Compile Include="Phase138HValidation.cs" />
     <Compile Include="Phase138IValidation.cs" />
     <Compile Include="Phase138JValidation.cs" />
     <!-- 138K: validate camera video encoder dimension hardening and video diagnostics. -->
@@ -171,11 +166,7 @@
     <Compile Include="Phase139BValidation.cs" />
     <Compile Include="Phase139DValidation.cs" />
     <Compile Include="Phase140_1Validation.cs" />
-    <Compile Include="Phase140_3Validation.cs" />
     <Compile Include="Phase140_4Validation.cs" />
-    <Compile Include="Phase140_8Validation.cs" />
-    <Compile Include="Phase140_9Validation.cs" />
-    <Compile Include="Phase140_11Validation.cs" />
     <Compile Include="Phase140_12Validation.cs" />
     <Compile Include="Phase140_13Validation.cs" />
     <Compile Include="Phase140_15Validation.cs" />
@@ -200,9 +191,6 @@
     <Compile Include="Phase115CValidation.cs" />
     <Compile Include="Phase115EValidation.cs" />
     <Compile Include="Phase115FValidation.cs" />
-    <Compile Include="Phase120Validation.cs" />
-    <Compile Include="Phase120BValidation.cs" />
-    <Compile Include="Phase121Validation.cs" />
     <Compile Include="Phase125Validation.cs" />
     <Compile Include="Phase132Validation.cs" />
     <Compile Include="Phase134_1Validation.cs" />
