@@ -364,6 +364,50 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
         }
 
         [Fact]
+        public void ScanObservesEverySourceWhenTheBindingCapacityIsExhausted()
+        {
+            var hub = new TerunRos2CustomPublisherHub();
+            var capacity = (int)typeof(TerunRos2CustomPublisherHub)
+                .GetField("MaximumBindings", BindingFlags.Static | BindingFlags.NonPublic)
+                .GetRawConstantValue();
+            var bindings = GetPrivateField<List<ITerunRos2CustomPublisherHostedBinding>>(hub, "_bindings");
+            for (var index = 0; index < capacity; index++)
+                bindings.Add(new FakeHostedBinding("bound-" + index, new List<string>(), throws: false));
+            var topic = new TerunTopicContract(
+                "/phase181/status-union",
+                "phase181.Status",
+                "json",
+                "phase181.Status",
+                "capacity",
+                TerunTopicVisibility.Exported,
+                TerunTopicWriterPolicy.SingleWriter);
+            var sources = new[] { "capacity-first", "capacity-second" }
+                .Select(origin => new LifecyclePublisherSource(CreateStatusUnionContract(), topic, origin)
+                {
+                    isActiveAndEnabled = true
+                })
+                .ToArray();
+
+            try
+            {
+                foreach (var source in sources)
+                    UnityEngine.Object.RegisterForTests(source);
+
+                InvokeScanAndReconcile(hub, new TerunTopicBus());
+
+                Assert.Equal(
+                    sources.Select(source => source.GetInstanceID() + "|" + source.Contract.Id)
+                        .OrderBy(value => value, StringComparer.Ordinal),
+                    GetPrivateField<HashSet<string>>(hub, "_nativeDemand")
+                        .OrderBy(value => value, StringComparer.Ordinal));
+            }
+            finally
+            {
+                UnityEngine.Object.ResetForTests();
+            }
+        }
+
+        [Fact]
         public void StopAllBindingsContinuesAfterOneBindingThrows()
         {
             var stopOrder = new List<string>();
