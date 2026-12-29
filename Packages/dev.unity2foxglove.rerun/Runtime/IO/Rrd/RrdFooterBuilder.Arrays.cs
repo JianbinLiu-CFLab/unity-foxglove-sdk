@@ -7,8 +7,9 @@
 #nullable enable
 
 using System;
+using System.Buffers.Binary;
 using System.Collections.Generic;
-using System.Linq;
+using System.Runtime.InteropServices;
 using Apache.Arrow;
 using Apache.Arrow.Arrays;
 using Apache.Arrow.Types;
@@ -17,58 +18,68 @@ namespace Unity.RerunSDK.IO.Rrd
 {
     internal sealed partial class RrdFooterBuilder
     {
-        private static FixedSizeBinaryArray CreateFixedSizeBinaryArray(int width, IEnumerable<byte[]> values)
+        private static FixedSizeBinaryArray CreateChunkIdArray(IReadOnlyList<ChunkEntry> chunks)
         {
-            var rows = values.ToList();
-            var data = new byte[rows.Count * width];
-            for (var i = 0; i < rows.Count; i++)
-                Buffer.BlockCopy(rows[i], 0, data, i * width, width);
-
-            return new FixedSizeBinaryArray(new ArrayData(
-                new FixedSizeBinaryType(width),
-                rows.Count,
-                0,
-                0,
-                new[] { ValidityForRows(rows.Count), new ArrowBuffer(new ReadOnlyMemory<byte>(data)) },
-                null));
-        }
-
-        private static BooleanArray CreateBooleanArray(IEnumerable<bool> values)
-        {
-            var b = new BooleanArray.Builder();
-            foreach (var value in values)
-                b.Append(value);
-            return b.Build(default);
-        }
-
-        private static UInt64Array CreateUInt64Array(IEnumerable<ulong> values)
-        {
-            var b = new UInt64Array.Builder();
-            foreach (var value in values)
-                b.Append(value);
-            return b.Build(default);
-        }
-
-        private static Int64Array CreateNullableInt64Array(IEnumerable<long?> values)
-        {
-            var b = new Int64Array.Builder();
-            foreach (var value in values)
+            var data = new byte[chunks.Count * 16];
+            for (var i = 0; i < chunks.Count; i++)
             {
-                if (value.HasValue)
-                    b.Append(value.Value);
-                else
-                    b.AppendNull();
+                BinaryPrimitives.WriteUInt64BigEndian(data.AsSpan(i * 16), chunks[i].ChunkId.TimeNs);
+                BinaryPrimitives.WriteUInt64BigEndian(data.AsSpan(i * 16 + 8), chunks[i].ChunkId.Inc);
             }
-            return b.Build(default);
+            return new FixedSizeBinaryArray(new ArrayData(
+                new FixedSizeBinaryType(16), chunks.Count, 0, 0,
+                new[] { ValidityForRows(chunks.Count), new ArrowBuffer(data) }, null));
         }
 
-        private static StringArray CreateStringArray(IEnumerable<string> values)
+        private static BooleanArray CreateBooleanArray(IReadOnlyList<ChunkEntry> chunks, Func<ChunkEntry, bool> valueOf)
         {
-            var b = new StringArray.Builder();
-            foreach (var value in values)
-                b.Append(value ?? "", System.Text.Encoding.UTF8);
-            return b.Build(default);
+            var bits = BufferFor((chunks.Count + 7) / 8);
+            for (var i = 0; i < chunks.Count; i++)
+                if (valueOf(chunks[i])) bits[i / 8] |= (byte)(1 << (i % 8));
+            return new BooleanArray(new ArrowBuffer(bits), ArrowBuffer.Empty, chunks.Count, 0, 0);
         }
+
+        private static UInt64Array CreateUInt64Array(IReadOnlyList<ChunkEntry> chunks, Func<ChunkEntry, ulong> valueOf)
+        {
+            var data = BufferFor(chunks.Count * 8);
+            var values = MemoryMarshal.Cast<byte, ulong>(data.AsSpan());
+            for (var i = 0; i < chunks.Count; i++)
+                values[i] = valueOf(chunks[i]);
+            return new UInt64Array(new ArrowBuffer(data), ArrowBuffer.Empty, chunks.Count, 0, 0);
+        }
+
+        private static Int64Array CreateNullableInt64Array(IReadOnlyList<ChunkEntry> chunks, Func<ChunkEntry, long?> valueOf)
+        {
+            var data = BufferFor(chunks.Count * 8);
+            var values = MemoryMarshal.Cast<byte, long>(data.AsSpan());
+            var validity = BufferFor((chunks.Count + 7) / 8);
+            var nulls = 0;
+            for (var i = 0; i < chunks.Count; i++)
+            {
+                var value = valueOf(chunks[i]);
+                values[i] = value.GetValueOrDefault();
+                if (value.HasValue) validity[i / 8] |= (byte)(1 << (i % 8));
+                else nulls++;
+            }
+            return new Int64Array(new ArrowBuffer(data), nulls > 0 ? new ArrowBuffer(validity) : ArrowBuffer.Empty,
+                chunks.Count, nulls, 0);
+        }
+
+        private static StringArray CreateEntityPathArray(IReadOnlyList<ChunkEntry> chunks)
+        {
+            var utf8 = System.Text.Encoding.UTF8;
+            var offsetData = BufferFor((chunks.Count + 1) * 4);
+            var offsets = MemoryMarshal.Cast<byte, int>(offsetData.AsSpan());
+            for (var i = 0; i < chunks.Count; i++)
+                offsets[i + 1] = checked(offsets[i] + utf8.GetByteCount(chunks[i].EntityPath));
+            var text = BufferFor(offsets[chunks.Count]);
+            for (var i = 0; i < chunks.Count; i++)
+                utf8.GetBytes(chunks[i].EntityPath, text.AsSpan(offsets[i]));
+            return new StringArray(chunks.Count, new ArrowBuffer(offsetData), new ArrowBuffer(text), ArrowBuffer.Empty);
+        }
+
+        /// <summary>The size of a buffer is a multiple of 64 bytes, like in the buffers of the Arrow library.</summary>
+        private static byte[] BufferFor(int bytes) => new byte[checked(bytes + 63) / 64 * 64];
 
         private static IArrowArray CreateEmptyArray(IArrowType type)
         {
