@@ -49,8 +49,6 @@ namespace Unity.FoxgloveSDK.Tests
         {
             foreach (var relativePath in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138JValidation.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138KValidation.cs",
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138LValidation.cs",
                 "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138MValidation.cs",
             })

@@ -139,29 +139,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/Decomposed/ManagedWsBackend/ManagedWsBackend.LifecycleAndMessaging.cs");
             var wsTrivia = string.Concat(wsBackend.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.Contains("local file origins are accepted", wsTrivia, StringComparison.Ordinal);
-
-            foreach (var fPath in new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase74Validation.cs"
-            })
-            {
-                var tree = P43VhParse(fPath);
-                Assert.Contains(
-                    tree.DescendantNodes().OfType<ThrowStatementSyntax>(),
-                    t => t.Expression is ObjectCreationExpressionSyntax o
-                        && o.Type.ToString() == "Exception"
-                        && o.ArgumentList != null
-                        && o.ArgumentList.Arguments.Count == 1
-                        && o.ArgumentList.Arguments[0].Expression.ToString() == "\"[FAIL] \" + name");
-            }
-
-            var p75 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase75Validation.cs");
-            var p75Lits = p75.DescendantNodes().OfType<LiteralExpressionSyntax>()
-                .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
-                .Select(l => l.Token.ValueText)
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("FoxgloveCameraPublisher.cs", p75Lits);
-            Assert.Contains("FoxgloveCameraPublisher.Video.cs", p75Lits);
         }
 
         [Fact]

@@ -311,32 +311,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                           a.Expression.ToString().IndexOf("LZ4 decompressed size mismatch", StringComparison.Ordinal) >= 0
                           || a.Expression.ToString().IndexOf("Zstd decompressed size mismatch", StringComparison.Ordinal) >= 0));
 
-            var phase75Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Phase75Validation.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                phase75Roots,
-                "GetFiles",
-                inv => inv.ArgumentList.Arguments.Any(a =>
-                    a.Expression is LiteralExpressionSyntax lit
-                    && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                    && string.Equals(lit.Token.ValueText, "FoxgloveCameraPublisher*.cs", StringComparison.Ordinal)));
-
-            foreach (var pPath in new[]
-            {
-                CoreRoot + "/Tests/Runtime/Phase83Validation.cs",
-                CoreRoot + "/Tests/Runtime/Phase84Validation.cs",
-            })
-            {
-                var pRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(pPath);
-                foreach (var root in pRoots)
-                {
-                    Assert.DoesNotContain(
-                        root.DescendantNodes().OfType<ReturnStatementSyntax>(),
-                        r => r.Expression != null
-                             && string.Equals(r.Expression.ToString(), "string.Empty", StringComparison.Ordinal));
-                }
-            }
-
             var p127Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
             R5PfeAssertNoTokenOrLiteral(p127Roots, "ros2forunity.runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal);

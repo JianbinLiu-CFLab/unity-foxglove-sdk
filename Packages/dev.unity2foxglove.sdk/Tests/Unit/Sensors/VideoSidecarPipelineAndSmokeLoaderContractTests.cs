@@ -10,11 +10,15 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using Foxglove.Schemas;
 using Foxglove.Schemas.Video;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.UnitTests.Harness;
+using Unity.FoxgloveSDK.Util;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
@@ -294,6 +298,310 @@ print('OK')
             if (lastResult.HasValue)
                 return lastResult.Value;
             throw new InvalidOperationException("Could not launch python/python3 for smoke loader probe.", lastError);
+        }
+
+        /// <summary>CompressedVideo protobuf builder and H.264/H.265 Annex B packetizers/options preserve expected frames and commands.</summary>
+        [Fact]
+        public void CompressedVideoBuilderPacketizersAndFfmpegOptionsHold()
+        {
+            Assert.True(FoxgloveProtoSchemaCatalog.TryGet("foxglove.CompressedVideo", out var entry));
+            Assert.Equal(typeof(Foxglove.CompressedVideo), entry.ClrType);
+            Assert.Equal("h264", CameraCompressedVideoBuilder.H264Format);
+            Assert.Equal("h265", CameraCompressedVideoBuilder.H265Format);
+
+            var sample264 = new byte[] { 0, 0, 0, 1, 9, 0xf0, 0, 0, 0, 1, 0x65, 0x88 };
+            var sample265 = new byte[] { 0, 0, 0, 1, 70, 1, 80, 0, 0, 0, 1, 38, 1, 1 };
+            foreach (var (format, sample) in new[] { ("h264", sample264), ("h265", sample265) })
+            {
+                var parsed = Foxglove.CompressedVideo.Parser.ParseFrom(
+                    CameraCompressedVideoBuilder.Serialize(1_778_800_001_234_567_890UL, "cam", sample, format));
+                Assert.Equal(1_778_800_001L, parsed.Timestamp.Seconds);
+                Assert.Equal(234_567_890, parsed.Timestamp.Nanos);
+                Assert.Equal("cam", parsed.FrameId);
+                Assert.Equal(format, parsed.Format);
+                Assert.Equal(sample, parsed.Data.ToByteArray());
+            }
+
+            Assert.True(H264AnnexBAccessUnitPacketizer.HasAnnexBStartCode(new byte[] { 0, 0, 1, 9, 0xf0 }));
+            Assert.True(H264AnnexBAccessUnitPacketizer.HasAnnexBStartCode(new byte[] { 0, 0, 0, 1, 9, 0xf0 }));
+            var h264Key = new H264AnnexBAccessUnitPacketizer();
+            h264Key.Append(ConcatBytes(H264Nal(9, 0xf0), H264Nal(7, 0x42, 0x00, 0x1e), H264Nal(8, 0xce, 0x06, 0xe2), H264Nal(5, 0x88, 0x84)));
+            Assert.False(h264Key.TryDequeueAccessUnit(out _));
+            h264Key.Append(H264Nal(9, 0xf0));
+            Assert.True(h264Key.TryDequeueAccessUnit(out var key264));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsIdrNal(key264));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsSpsNal(key264));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsPpsNal(key264));
+            Assert.True(H264AnnexBAccessUnitPacketizer.LooksLikeDecodableH264AccessUnit(key264));
+
+            var h264Delta = new H264AnnexBAccessUnitPacketizer();
+            h264Delta.Append(ConcatBytes(H264Nal(9, 0xf0), H264Nal(1, 0x9a), H264Nal(9, 0xf0)));
+            Assert.True(h264Delta.TryDequeueAccessUnit(out var delta264));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsVclNal(delta264));
+            Assert.False(H264AnnexBAccessUnitPacketizer.ContainsIdrNal(delta264));
+
+            var h264Bad = new H264AnnexBAccessUnitPacketizer();
+            h264Bad.Append(new byte[] { 1, 2, 3, 4, 5, 6 });
+            Assert.False(h264Bad.Flush(out _));
+
+            var h264Split = new H264AnnexBAccessUnitPacketizer();
+            h264Split.Append(new byte[] { 0, 0 });
+            h264Split.Append(ConcatBytes(new byte[] { 0, 1, 9, 0xf0 }, H264Nal(1, 0x80), new byte[] { 0 }));
+            h264Split.Append(new byte[] { 0, 0, 1, 9, 0xf0 });
+            Assert.True(h264Split.TryDequeueAccessUnit(out var h264SplitUnit));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsVclNal(h264SplitUnit));
+
+            Assert.True(H265AnnexBAccessUnitPacketizer.HasAnnexBStartCode(new byte[] { 0, 0, 1, 70, 1, 80 }));
+            Assert.True(H265AnnexBAccessUnitPacketizer.HasAnnexBStartCode(new byte[] { 0, 0, 0, 1, 70, 1, 80 }));
+            var h265Key = new H265AnnexBAccessUnitPacketizer();
+            h265Key.Append(ConcatBytes(H265Nal(35, 0x50), H265Nal(32, 0x01, 0x02), H265Nal(33, 0x03, 0x04), H265Nal(34, 0x05, 0x06), H265Nal(19, 0x88, 0x84)));
+            Assert.False(h265Key.TryDequeueAccessUnit(out _));
+            h265Key.Append(H265Nal(35, 0x50));
+            Assert.True(h265Key.TryDequeueAccessUnit(out var key265));
+            Assert.True(H265AnnexBAccessUnitPacketizer.ContainsIrapNal(key265));
+            Assert.True(H265AnnexBAccessUnitPacketizer.ContainsVpsNal(key265));
+            Assert.True(H265AnnexBAccessUnitPacketizer.ContainsSpsNal(key265));
+            Assert.True(H265AnnexBAccessUnitPacketizer.ContainsPpsNal(key265));
+            Assert.True(H265AnnexBAccessUnitPacketizer.LooksLikeDecodableH265AccessUnit(key265));
+
+            var h265Delta = new H265AnnexBAccessUnitPacketizer();
+            h265Delta.Append(ConcatBytes(H265Nal(35, 0x50), H265Nal(1, 0x9a), H265Nal(35, 0x50)));
+            Assert.True(h265Delta.TryDequeueAccessUnit(out var delta265));
+            Assert.True(H265AnnexBAccessUnitPacketizer.ContainsVclNal(delta265));
+            Assert.False(H265AnnexBAccessUnitPacketizer.ContainsIrapNal(delta265));
+
+            var h265Bad = new H265AnnexBAccessUnitPacketizer();
+            h265Bad.Append(new byte[] { 1, 2, 3, 4, 5, 6 });
+            Assert.False(h265Bad.Flush(out _));
+
+            var h265Split = new H265AnnexBAccessUnitPacketizer();
+            h265Split.Append(new byte[] { 0, 0 });
+            h265Split.Append(ConcatBytes(new byte[] { 0, 1, 70, 1, 80 }, H265Nal(1, 0x80), new byte[] { 0 }));
+            h265Split.Append(new byte[] { 0, 0, 1, 70, 1, 80 });
+            Assert.True(h265Split.TryDequeueAccessUnit(out var h265SplitUnit));
+            Assert.True(H265AnnexBAccessUnitPacketizer.ContainsVclNal(h265SplitUnit));
+
+            var psi264 = new FfmpegH264EncoderOptions { Width = 320, Height = 240, FrameRate = 24, BitrateKbps = 1200, KeyframeInterval = 24 }.CreateStartInfo();
+            Assert.False(psi264.UseShellExecute);
+            Assert.True(psi264.RedirectStandardInput && psi264.RedirectStandardOutput && psi264.RedirectStandardError);
+            foreach (var tok in new[] { "-f rawvideo", "-pix_fmt rgb24", "-s 320x240", "-r 24", "-c:v libx264", "-tune zerolatency", "-vf vflip", "-bf 0", "-g 24", "-b:v 1200k", "aud=1", "repeat-headers=1", "bframes=0", "-f mpegts", "pipe:1" })
+                Assert.Contains(tok, psi264.Arguments, StringComparison.Ordinal);
+
+            var psi265 = new FfmpegH265EncoderOptions { Width = 320, Height = 240, FrameRate = 24, BitrateKbps = 1200, KeyframeInterval = 24 }.CreateStartInfo();
+            Assert.False(psi265.UseShellExecute);
+            Assert.True(psi265.RedirectStandardInput && psi265.RedirectStandardOutput && psi265.RedirectStandardError);
+            foreach (var tok in new[] { "-f rawvideo", "-pix_fmt rgb24", "-s 320x240", "-r 24", "-vf vflip", "-c:v libx265", "-pix_fmt yuv420p", "-tune zerolatency", "-bf 0", "-g 24", "-b:v 1200k", "aud=1", "repeat-headers=1", "bframes=0", "-f mpegts", "pipe:1" })
+                Assert.Contains(tok, psi265.Arguments, StringComparison.Ordinal);
+        }
+
+        /// <summary>Camera output mode enum values, profiles, and FFmpeg executable resolution stay stable and fail closed.</summary>
+        [Fact]
+        public void CameraOutputModeProfilesAndFfmpegResolverContractsHold()
+        {
+            Assert.Equal(0, (int)CameraOutputMode.Jpeg);
+            Assert.Equal(1, (int)CameraOutputMode.H264Ffmpeg);
+            Assert.Equal(2, (int)CameraOutputMode.H265Ffmpeg);
+
+            var jpeg = CameraVideoOutputProfile.ForMode(CameraOutputMode.Jpeg);
+            Assert.Equal("/unity/camera", jpeg.DefaultTopic);
+            Assert.Equal("foxglove.CompressedImage", jpeg.SchemaName);
+            Assert.True(jpeg.SupportsJson && jpeg.SupportsProtobuf);
+
+            var h264 = CameraVideoOutputProfile.ForMode(CameraOutputMode.H264Ffmpeg);
+            Assert.Equal("/unity/camera", h264.DefaultTopic);
+            Assert.Equal("foxglove.CompressedVideo", h264.SchemaName);
+            Assert.Equal("h264", h264.VideoFormat);
+            Assert.True(!h264.SupportsJson && h264.SupportsProtobuf);
+
+            var h265 = CameraVideoOutputProfile.ForMode(CameraOutputMode.H265Ffmpeg);
+            Assert.Equal("/unity/camera", h265.DefaultTopic);
+            Assert.Equal("foxglove.CompressedVideo", h265.SchemaName);
+            Assert.Equal("h265", h265.VideoFormat);
+            Assert.Contains("HEVC", h265.DisplayName, StringComparison.Ordinal);
+            Assert.True(!h265.SupportsJson && h265.SupportsProtobuf);
+
+            var tempDir = Path.Combine(Path.GetTempPath(), "u2f-ffmpeg-res-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                var exeName = Path.DirectorySeparatorChar == '\\' ? "ffmpeg.exe" : "ffmpeg";
+                var missing = Path.Combine(tempDir, "missing", exeName);
+                Assert.Equal(FfmpegExecutableStatus.Missing, FfmpegExecutableCheck.Check(missing, 250).Status);
+
+                var exePath = Path.Combine(tempDir, exeName);
+                File.WriteAllText(exePath, string.Empty);
+                Assert.Equal(Path.GetFullPath(exePath), FfmpegExecutableResolver.ResolveExecutablePath(tempDir));
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+        }
+
+        /// <summary>OpenH264 options reject compressed bz2 DLLs, hash verifier pins SHA-256, helper sources stay identical, and process runner drains stderr and enforces timeouts.</summary>
+        [Fact]
+        public void OpenH264OptionsHashVerifierAndEditorProcessRunnerContractsHold()
+        {
+            var tempDir = Path.Combine(Path.GetTempPath(), "u2f-openh264-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                var helper = Path.Combine(tempDir, "openh264_probe_encoder.exe");
+                var compressed = Path.Combine(tempDir, "openh264-2.6.0-win64.dll.bz2");
+                File.WriteAllBytes(helper, new byte[] { 0 });
+                File.WriteAllBytes(compressed, new byte[] { 0 });
+                var options = new OpenH264EncoderOptions
+                {
+                    HelperExecutablePath = helper,
+                    OpenH264DllPath = compressed,
+                    Width = 16,
+                    Height = 16,
+                    FrameRate = 1,
+                    BitrateKbps = 64,
+                    KeyframeInterval = 1
+                };
+                Assert.False(options.Validate(out var optionErr));
+                Assert.Contains(".bz2", optionErr, StringComparison.Ordinal);
+
+                var bin = Path.Combine(tempDir, "artifact.bin");
+                File.WriteAllBytes(bin, new byte[] { 0x01, 0x02, 0x03 });
+                var sha = OpenH264ArtifactHashVerifier.ComputeSha256(bin);
+                Assert.Equal(64, sha.Length);
+                Assert.True(OpenH264ArtifactHashVerifier.TryVerifySha256(bin, sha, "test", out var okActual, out var okErr));
+                Assert.Equal(sha, okActual);
+                Assert.True(string.IsNullOrEmpty(okErr));
+                Assert.False(OpenH264ArtifactHashVerifier.TryVerifySha256(bin, new string('0', 64), "test", out var badActual, out var badErr));
+                Assert.Equal(sha, badActual);
+                Assert.Contains("SHA256 mismatch", badErr, StringComparison.Ordinal);
+                Assert.Contains("Expected", badErr, StringComparison.Ordinal);
+                Assert.Contains("actual", badErr, StringComparison.Ordinal);
+            }
+            finally
+            {
+                if (Directory.Exists(tempDir))
+                    Directory.Delete(tempDir, recursive: true);
+            }
+
+            using (var pkgDoc = System.Text.Json.JsonDocument.Parse(
+                File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/package.json"))))
+            {
+                AssertJsonHasNoToken(pkgDoc.RootElement, "openh264");
+            }
+
+            var pkgHelper = File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_probe_encoder.cpp"));
+            var scriptHelper = File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Scripts/native/openh264_probe/openh264_probe_encoder.cpp"));
+            Assert.Equal(pkgHelper, scriptHelper);
+
+            foreach (var root in new[] { Path.Combine(TestSources.RepoRoot, "Packages"), Path.Combine(TestSources.RepoRoot, "Unity2Foxglove", "Assets") })
+            {
+                if (!Directory.Exists(root)) continue;
+                var offenders = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+                    .Where(p => Path.GetFileName(p).IndexOf("openh264", StringComparison.OrdinalIgnoreCase) >= 0)
+                    .Where(p => new[] { ".dll", ".exe", ".lib", ".a", ".so", ".dylib" }.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase))
+                    .ToArray();
+                Assert.Empty(offenders);
+            }
+
+            var isWin = Path.DirectorySeparatorChar == '\\';
+            var payload = new string('x', 4096);
+            var floodPsi = isWin
+                ? new ProcessStartInfo("cmd.exe", $"/c for /L %i in (1,1,32) do @echo stderr-line-{payload} 1>&2")
+                : new ProcessStartInfo("/bin/sh", $"-c \"i=0; while [ $i -lt 32 ]; do echo stderr-line-{payload} >&2; i=$((i+1)); done\"");
+            var flood = FoxgloveEditorProcessRunner.Run(floodPsi, 10000);
+            Assert.False(flood.TimedOut);
+            Assert.Equal(0, flood.ExitCode);
+            Assert.True(flood.Stderr.Length > 100000);
+
+            var slowPsi = isWin
+                ? new ProcessStartInfo("cmd.exe", "/c ping -n 6 127.0.0.1 > nul")
+                : new ProcessStartInfo("/bin/sh", "-c \"sleep 5\"");
+            var slow = FoxgloveEditorProcessRunner.Run(slowPsi, 250);
+            Assert.True(slow.TimedOut);
+            Assert.Equal(-1, slow.ExitCode);
+        }
+
+        /// <summary>Camera frame budget, drop-oldest queue, monotonic order policy, and managed JPEG markers stay valid.</summary>
+        [Fact]
+        public void CameraFrameBudgetDropOldestJpegAndMonotonicOrderContractsHold()
+        {
+            var queue = new DropOldestBoundedQueue<int>(capacity: 2);
+            Assert.False(queue.Enqueue(1));
+            Assert.False(queue.Enqueue(2));
+            Assert.True(queue.Enqueue(3));
+            Assert.Equal(2, queue.Count);
+            Assert.True(queue.TryDequeue(out var first) && first == 2);
+            Assert.True(queue.TryDequeue(out var second) && second == 3);
+
+            Assert.False(CameraJpegPublishOrderPolicy.ShouldPublish(100, 100));
+            Assert.False(CameraJpegPublishOrderPolicy.ShouldPublish(99, 100));
+            Assert.True(CameraJpegPublishOrderPolicy.ShouldPublish(101, 100));
+
+            var rgb = new byte[] { 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 255, 255 };
+            var jpeg = ManagedJpegEncoder.EncodeRgb24(rgb, width: 2, height: 2, quality: 70, flipVertical: false);
+            Assert.True(jpeg.Length > 32);
+            Assert.Equal((byte)0xff, jpeg[0]);
+            Assert.Equal((byte)0xd8, jpeg[1]);
+            Assert.Equal((byte)0xff, jpeg[^2]);
+            Assert.Equal((byte)0xd9, jpeg[^1]);
+            Assert.Contains((byte)0xc0, jpeg);
+            Assert.Contains((byte)0xda, jpeg);
+
+            var vga = new byte[640 * 480 * 3];
+            var vgaJpeg = ManagedJpegEncoder.EncodeRgb24(vga, 640, 480, quality: 70, flipVertical: false);
+            Assert.True(vgaJpeg.Length > 1024);
+        }
+
+        private static void AssertJsonHasNoToken(System.Text.Json.JsonElement element, string token)
+        {
+            switch (element.ValueKind)
+            {
+                case System.Text.Json.JsonValueKind.Object:
+                    foreach (var prop in element.EnumerateObject())
+                    {
+                        Assert.DoesNotContain(token, prop.Name, StringComparison.OrdinalIgnoreCase);
+                        AssertJsonHasNoToken(prop.Value, token);
+                    }
+                    break;
+                case System.Text.Json.JsonValueKind.Array:
+                    foreach (var item in element.EnumerateArray())
+                        AssertJsonHasNoToken(item, token);
+                    break;
+                case System.Text.Json.JsonValueKind.String:
+                    Assert.DoesNotContain(token, element.GetString() ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+                    break;
+            }
+        }
+
+        private static byte[] H264Nal(byte type, params byte[] payload)
+        {
+            var nal = new byte[5 + payload.Length];
+            nal[3] = 1;
+            nal[4] = type;
+            Buffer.BlockCopy(payload, 0, nal, 5, payload.Length);
+            return nal;
+        }
+
+        private static byte[] H265Nal(byte type, params byte[] payload)
+        {
+            var nal = new byte[6 + payload.Length];
+            nal[3] = 1;
+            nal[4] = unchecked((byte)(type << 1));
+            nal[5] = 1;
+            Buffer.BlockCopy(payload, 0, nal, 6, payload.Length);
+            return nal;
+        }
+
+        private static byte[] ConcatBytes(params byte[][] chunks)
+        {
+            var result = new byte[chunks.Sum(c => c.Length)];
+            var offset = 0;
+            foreach (var c in chunks)
+            {
+                Buffer.BlockCopy(c, 0, result, offset, c.Length);
+                offset += c.Length;
+            }
+            return result;
         }
     }
 }

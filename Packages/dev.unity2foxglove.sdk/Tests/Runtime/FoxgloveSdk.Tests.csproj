@@ -85,19 +85,10 @@
     <Compile Include="FoxgloveProtoSampleFactory.cs" />
     <Compile Include="Schemas/AllSchemasMcapGenerator.cs" />
     <Compile Include="ExternalMcapIndexedReaderSmoke.cs" />
-    <Compile Include="Phase74Validation.cs" />
-    <Compile Include="Phase75Validation.cs" />
-    <Compile Include="Phase76Validation.cs" />
-    <Compile Include="OpenH264ValidationHelpers.cs" />
     <Compile Include="PhaseValidationReflectionHelpers.cs" />
     <Compile Include="PhaseValidationSourceHelpers.cs" />
     <Compile Include="Ros2ForUnitySubscriptionHubSourceComposer.cs" />
-    <Compile Include="Phase81Validation.cs" />
     <Compile Include="Phase82Validation.cs" />
-    <Compile Include="Phase83Validation.cs" />
-    <Compile Include="Phase84Validation.cs" />
-    <Compile Include="Phase87Validation.cs" />
-    <Compile Include="Phase89Validation.cs" />
     <Compile Include="Phase90Validation.cs" />
     <Compile Include="Ros2CdrTestReader.cs" />
     <Compile Include="Phase91Validation.cs" />
@@ -124,9 +115,6 @@
     <Compile Include="Phase138Validation.cs" />
     <Compile Include="Phase138BValidation.cs" />
     <Compile Include="Phase138IValidation.cs" />
-    <Compile Include="Phase138JValidation.cs" />
-    <!-- 138K: validate camera video encoder dimension hardening and video diagnostics. -->
-    <Compile Include="Phase138KValidation.cs" />
     <!-- 138L: validate standard sensor_msgs PointCloud2 SLAM pipeline boundaries. -->
     <Compile Include="Phase138LValidation.cs" />
     <!-- 138M: validate cart-mounted camera time sync and standard ROS camera schemas. -->
@@ -143,10 +131,7 @@
     <Compile Include="Phase107Validation.cs" />
     <Compile Include="Phase108Validation.cs" />
     <Compile Include="Phase132Validation.cs" />
-    <Compile Include="Phase134_14Validation.cs" />
     <Compile Include="Phase134_16Validation.cs" />
-    <Compile Include="Phase134_19Validation.cs" />
-    <Compile Include="Phase134_20Validation.cs" />
     <Compile Include="Phase134_21Validation.cs" />
     <Compile Include="Phase134_30Validation.cs" />
     <Compile Include="../../../dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2Route.cs" Link="Ros2ForUnityRuntime/Native/Terun/TerunRos2Route.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
