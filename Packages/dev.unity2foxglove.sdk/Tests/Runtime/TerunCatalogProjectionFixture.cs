@@ -79,5 +79,44 @@ namespace Unity.FoxgloveSDK.Tests
                     includeDescriptor: false)["contracts"] as JArray;
             }
         }
+
+        internal static bool CatalogProjectsWebSocketWithNativeOnlyBinding()
+        {
+            const string declaringType = "Demo.CatalogComponent";
+            const string memberName = "_value";
+            const string topic = "/phase219/catalog-projection";
+            const string logicalSchema = "Demo.CatalogInput";
+            var fields = new[]
+            {
+                new TerunSchemaFieldInfo("value", memberName, "field", "int32", nullable: false, array: false)
+            };
+            var contract = new TerunSchemaContractInfo(
+                declaringType, topic, schemaName: logicalSchema, encoding: "protobuf",
+                contractHash: "contract", bindingHash: "binding", policyHash: "policy",
+                mode: "FixedRate", hz: 10f, tolerance: 0f, fields: fields, flow: "Subscribe",
+                protobufDescriptorSet: new byte[] { 1 }, logicalSchemaName: logicalSchema,
+                subscribeTransportId: FoxgloveWebSocketTransport.Id);
+            var bindings = new[]
+            {
+                new TerunSchemaSubscriptionBindingInfo(
+                    declaringType, memberName, topic, "Subscribe", null, FoxgloveWebSocketTransport.Id,
+                    "inherit", "inherit", "inherit", 0, supportsWebSocket: true),
+                new TerunSchemaSubscriptionBindingInfo(
+                    declaringType, "_nativeValue", topic, "Subscribe", null, "unity2foxglove.r2fu",
+                    "inherit", "inherit", "inherit", 0, supportsWebSocket: false)
+            };
+            var manifest = new TerunSchemaManifestInfo(
+                manifestVersion: 5, packageName: "Unity2Foxglove", generatorName: "Terun",
+                generatorMajorVersion: 5, globalManifestHash: "global", terunManifestHash: "terun",
+                types: new[] { new TerunSchemaTypeInfo(declaringType, new[] { contract }) },
+                subscriptionManifestHash: "subscriptions", subscriptionBindings: bindings);
+            var response = TerunSubscriptionCatalog.BuildResponse(
+                manifest, subscriptionsEnabled: true, TerunEncoding.Protobuf, TerunEncoding.Protobuf,
+                subscriptionRateLimitHz: 60, requestedTopic: topic, includeDescriptor: true);
+            var contracts = (JArray)response["contracts"];
+            return contracts.Count == 1
+                   && contracts[0].Value<string>("encoding") == "protobuf"
+                   && contracts[0].Value<bool>("subscribeAvailable");
+        }
     }
 }

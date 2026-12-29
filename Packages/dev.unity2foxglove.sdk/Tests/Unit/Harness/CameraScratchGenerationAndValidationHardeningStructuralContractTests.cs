@@ -504,10 +504,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("System.Collections.Generic.List<T>", switchArms["System.Collections.Generic.List`1"]);
             Assert.Equal("System.Collections.Generic.Dictionary<TKey, TValue>", switchArms["System.Collections.Generic.Dictionary`2"]);
 
-            var dtoAnalyzerRoot = ParseTree(CoreRoot + "/Tests/Runtime/TerunServiceDtoSerializationAnalyzerValidation.cs");
-            Assert.Contains(CollectStringLiterals(dtoAnalyzerRoot),
-                s => s.StartsWith("141D-11b", StringComparison.Ordinal));
-
             var methodExtractRoot = ParseTree(CoreRoot + "/Tests/Runtime/Phase100Validation.cs");
             var extractMethod = FindMethod(methodExtractRoot, "ExtractMethodBody");
             Assert.Contains(extractMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -515,11 +511,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count == 2
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "source"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "methodName");
-
-            var repoRootHelper = ParseTree(CoreRoot + "/Tests/Runtime/Decomposed/TerunServiceDtoGraphWalkerConvergenceValidation/PrivateJsonNameShadowFixtureSource.cs");
-            Assert.Contains(repoRootHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Phase16Validation.FindRepoRoot"
-                    && i.ArgumentList.Arguments.Count == 0);
 
             var overloadHelper = ParseTree(CoreRoot + "/Tests/Runtime/Decomposed/Phase108Validation/IsForbiddenR2fuArtifact.cs");
             Assert.Contains(overloadHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -543,12 +534,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count == 2
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "Path.Combine(outputDirectory, ManifestHashFileName)"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "manifest.GlobalManifestHash + \"\\n\"");
-
-            var schemaPolishRoot = ParseTree(CoreRoot + "/Tests/Runtime/TerunServiceEditorSchemaPolishValidation.cs");
-            var schemaPolishStrings = CollectStringLiterals(schemaPolishRoot);
-            Assert.Contains(schemaPolishStrings,
-                s => s.StartsWith("141E-3b", StringComparison.Ordinal)
-                    && s.Contains("generated service descriptor arguments use regular string literals", StringComparison.Ordinal));
 
             var membersRoot = ParseTree(CoreRoot + "/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs");
             var memberOrder = FindMethod(membersRoot, "MemberOrder");

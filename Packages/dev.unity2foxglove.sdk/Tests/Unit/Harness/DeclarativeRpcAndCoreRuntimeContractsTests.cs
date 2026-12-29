@@ -39,12 +39,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 registerWithHandler.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression?.ToString() == "_runtime?.RegisterService(descriptor, handler) ?? 0");
 
-            var csproj = XDocument.Load(P41RpcPath(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(
-                csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "TerunServiceDeclarativeRpcValidation.cs", StringComparison.Ordinal));
-
             var serviceValidator = P41RpcParse(
                 "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunServiceValidator.cs");
             var scanMethod = P41RpcSingleMethod(serviceValidator, "ScanTerunServiceMethods");

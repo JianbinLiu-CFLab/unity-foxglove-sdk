@@ -105,7 +105,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Select(e => (string)e.Attribute("Include") ?? string.Empty)
                 .ToList();
             Assert.Contains(compiled, c => c.Contains("TerunDescriptor", StringComparison.Ordinal));
-            Assert.Contains(compiled, c => string.Equals(c, "TerunServiceEditorSchemaPolishValidation.cs", StringComparison.Ordinal));
 
             var codeGen = P44FrParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(

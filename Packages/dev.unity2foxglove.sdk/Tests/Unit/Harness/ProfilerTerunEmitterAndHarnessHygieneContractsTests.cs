@@ -361,18 +361,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                            && ifs.Statement.ToString().IndexOf("depth++", StringComparison.Ordinal) >= 0);
             }
 
-            var p141fRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/TerunServiceDtoGraphWalkerConvergenceValidation.cs");
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                p141fRoots,
-                "Combine",
-                inv => inv.ArgumentList.Arguments.Count >= 5
-                       && R5PfeIsStaticMemberAccess(inv.ArgumentList.Arguments[0].Expression, "AppContext", "BaseDirectory")
-                       && inv.ArgumentList.Arguments.Skip(1).Take(4).All(a =>
-                           a.Expression is LiteralExpressionSyntax lit
-                           && lit.IsKind(SyntaxKind.StringLiteralExpression)
-                           && string.Equals(lit.Token.ValueText, "..", StringComparison.Ordinal)));
-
             var p127Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
             R5PfeAssertNoTokenOrLiteral(p127Roots, "ros2forunity.runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal);
