@@ -15,10 +15,13 @@ using System.Linq;
 using Apache.Arrow;
 using Apache.Arrow.Ipc;
 using Xunit;
+using static RrdSampleFiles;
 using RerunLogMsg = Rerun.LogMsg.V1Alpha1;
 /// <summary>
 /// Regression tests for Phase9 RRD Footer Tests.
+/// They do not run together with other tests, because one of them measures the memory of the whole process.
 /// </summary>
+[Collection(nameof(RerunBusyThreadPoolTests))]
 public class RrdFooterTests
 {
     private const int StreamHeaderSize = 12;
@@ -78,11 +81,7 @@ public class RrdFooterTests
         backend.Write(encoder.EncodeRows(rows.ToList()));
         backend.Shutdown();
 
-        var place = ReadStreamFooter(file.ToArray());
-        var manifest = RerunLogMsg.RrdFooter.Parser.ParseFrom(
-            file.ToArray(), (int)place.Start, (int)place.Length).Manifests.Single();
-        using var reader = new ArrowStreamReader(new MemoryStream(manifest.Data.Payload.ToByteArray()));
-        using var index = reader.ReadNextRecordBatch();
+        using var index = IndexOf(file.ToArray());
         Assert.Equal(1, index.Length);
         Assert.Equal(3ul, ((UInt64Array)index.Column("chunk_num_rows")).GetValue(0));
         foreach (var column in new[] { "frame", "frame:Scalars:scalars" })
@@ -90,6 +89,68 @@ public class RrdFooterTests
             Assert.Equal(3, ((Int64Array)index.Column(column + ":start")).GetValue(0));
             Assert.Equal(7, ((Int64Array)index.Column(column + ":end")).GetValue(0));
         }
+    }
+
+    [Fact]
+    public void ALongRecordingKeepsLittleMemoryPerChunk()
+    {
+        const int chunks = 5000;
+        var encoder = new ManagedRerunEncoder(RerunRecordingCompression.None, RerunPayloadTargets.Rrd);
+        var backend = new RrdRerunBackend(new RrdWriter(Stream.Null));
+        backend.Initialize(new RerunRuntime("app", backend));
+        void Write(int frame) => backend.Write(encoder.EncodeTransform3DMessage(
+            "rec", "app", $"world/arm_{frame % 20}", 1, 2, 3, 0, 0, 0, 1, FrameTime(frame)));
+        for (var frame = 0; frame < 20; frame++) Write(frame);
+        var before = GC.GetTotalMemory(forceFullCollection: true);
+        for (var frame = 0; frame < chunks; frame++) Write(frame);
+
+        Assert.InRange((GC.GetTotalMemory(forceFullCollection: true) - before) / chunks, long.MinValue, 400);
+        GC.KeepAlive(backend);
+    }
+
+    [Fact]
+    public void ChunksWithOtherColumnsOrTimelinesKeepTheirOwnValues()
+    {
+        using var index = IndexOf(RecordingOf((encoder, write) =>
+        {
+            write(encoder.EncodeScalarMessage("rec", "app", "a", 1, FrameTime(1)));
+            write(encoder.EncodeTextLogMessage("rec", "app", "b", "text", "INFO", SampleTimes));
+            write(encoder.EncodeScalarMessage("rec", "app", "c", 2, SampleTimes));
+            write(encoder.EncodeScalarMessage("rec", "app", "d", 3, System.Array.Empty<RerunTimelineEntry>()));
+            write(encoder.EncodeScalarMessage("rec", "app", "a", 4, FrameTime(9)));
+        }));
+
+        long?[] Times(string column) => Enumerable.Range(0, index.Length)
+            .Select(row => index.Column(column) switch
+            {
+                Int64Array numbers => numbers.GetValue(row),
+                TimestampArray times => times.GetValue(row),
+                DurationArray durations => durations.GetValue(row),
+                var other => throw new InvalidDataException(other.GetType().Name),
+            }).ToArray();
+        ulong?[] Counts(string column) => Enumerable.Range(0, index.Length)
+            .Select(row => ((UInt64Array)index.Column(column)).GetValue(row)).ToArray();
+        bool?[] Flags(string column) => Enumerable.Range(0, index.Length)
+            .Select(row => ((BooleanArray)index.Column(column)).GetValue(row)).ToArray();
+
+        Assert.Equal(new[] { "a", "b", "c", "d", "a" }, Enumerable.Range(0, index.Length)
+            .Select(row => ((StringArray)index.Column("chunk_entity_path")).GetString(row)));
+        Assert.Equal(new bool?[] { false, false, false, true, false }, Flags("chunk_is_static"));
+        Assert.Equal(new bool?[] { false, false, false, true, false }, Flags("Scalars:scalars:has_static_data"));
+        Assert.Equal(new long?[] { 1, 7, 7, null, 9 }, Times("frame:start"));
+        Assert.Equal(new long?[] { null, -5, -5, null, null }, Times("elapsed:end"));
+        Assert.Equal(new long?[] { 1, null, 7, null, 9 }, Times("frame:Scalars:scalars:start"));
+        Assert.Equal(new long?[] { null, null, -5, null, null }, Times("elapsed:Scalars:scalars:end"));
+        Assert.Equal(new ulong?[] { 1, 0, 1, 0, 1 }, Counts("frame:Scalars:scalars:num_rows"));
+        Assert.Equal(new ulong?[] { 0, 1, 0, 0, 0 }, Counts("frame:TextLog:text:num_rows"));
+    }
+
+    private static RecordBatch IndexOf(byte[] file)
+    {
+        var place = ReadStreamFooter(file);
+        var manifest = RerunLogMsg.RrdFooter.Parser.ParseFrom(file, (int)place.Start, (int)place.Length).Manifests.Single();
+        using var reader = new ArrowStreamReader(new MemoryStream(manifest.Data.Payload.ToByteArray()));
+        return reader.ReadNextRecordBatch();
     }
 
     private static byte[] WriteScalarRrd(bool callFlushBeforeShutdown)
