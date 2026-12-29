@@ -131,7 +131,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             var transport = new ThrowingStartTransport();
             using var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry());
 
-            Assert.Throws<InvalidOperationException>(() => runtime.Start("rollback", "127.0.0.1", 0));
+            var ex = Assert.Throws<InvalidOperationException>(() => runtime.Start("rollback", "127.0.0.1", 0));
+            Assert.Equal("transport start failure", ex.Message);
+            Assert.True(transport.WasStarted);
             Assert.Null(runtime.Session);
             Assert.False(runtime.IsRunning);
             Assert.Equal(0, transport.HandlerBalance);
@@ -142,10 +144,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.True(runtime.IsRunning);
         }
 
+        /// <summary>Repeated FoxgloveRuntime.Dispose calls dispose the underlying transport exactly once.</summary>
+        [Fact]
+        public void RuntimeDisposeIsIdempotentAcrossRepeatedCalls()
+        {
+            var transport = new LifecycleFakeTransport();
+            var runtime = new FoxgloveRuntime(transport, new SystemClock(), new DefaultSchemaRegistry());
+
+            runtime.Dispose();
+            runtime.Dispose();
+
+            Assert.Equal(1, transport.DisposeCalled);
+        }
+
         private sealed class ThrowingStartTransport : IFoxgloveTransport
         {
             private int _handlerBalance;
             public bool ThrowOnStart = true;
+            public bool WasStarted { get; private set; }
             public int HandlerBalance => _handlerBalance;
             public bool IsRunning { get; private set; }
             private event Action<uint> ClientConnected;
@@ -179,6 +195,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
 
             public void Start(string host, int port)
             {
+                WasStarted = true;
                 if (ThrowOnStart)
                     throw new InvalidOperationException("transport start failure");
                 IsRunning = true;

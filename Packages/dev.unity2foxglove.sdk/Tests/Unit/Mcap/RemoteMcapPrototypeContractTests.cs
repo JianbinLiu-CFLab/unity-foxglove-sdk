@@ -4,7 +4,13 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Text;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
@@ -175,6 +181,228 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 Assert.Equal(2, loader.Initialize().Channels.Count);
                 Assert.Equal(4, loader.CreateIterator(new McapDataLoaderQuery()).Count());
             });
+        }
+
+        /// <summary>Official manifest serializer emits streamed source metadata, ISO timestamps, topics, and base64 schemas.</summary>
+        [Fact]
+        public void OfficialManifestSerializerEmitsStreamedSourceSchema()
+        {
+            var manifest = new RemoteMcapManifest { Name = "Streamed Fixture" };
+            var source = new RemoteMcapSource
+            {
+                Id = "unity2foxglove-v1-fixture",
+                DataUrl = "/v1/data?recordingId=fixture&startTime=2026-06-05T12%3A00%3A00Z&endTime=2026-06-05T12%3A00%3A01Z",
+                HasTimeRange = true,
+                StartTimeNs = 1780660800000000000UL,
+                EndTimeNs = 1780660801000000000UL
+            };
+            source.Topics.Add(new RemoteMcapTopic { ChannelId = 7, Name = "/tf", MessageEncoding = "protobuf", SchemaId = 1 });
+            source.Schemas.Add(new RemoteMcapSchema { Id = 1, Name = "foxglove.FrameTransform", Encoding = "protobuf", DataBase64 = "AQIDBA==", DataLength = 4 });
+            manifest.Sources.Add(source);
+
+            var json = RemoteMcapOfficialManifestSerializer.Serialize(manifest);
+            using var reader = new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None };
+            var parsed = JObject.Load(reader);
+            Assert.Equal("Streamed Fixture", (string)parsed["name"]);
+            var src = (JObject)Assert.Single((JArray)parsed["sources"]);
+            Assert.Equal(source.DataUrl, (string)src["url"]);
+            Assert.Equal("unity2foxglove-v1-fixture", (string)src["id"]);
+            Assert.Equal("2026-06-05T12:00:00Z", (string)src["startTime"]);
+            Assert.Equal("2026-06-05T12:00:01Z", (string)src["endTime"]);
+            Assert.Null(src["supportsRangeRequests"]);
+
+            var topic = (JObject)Assert.Single((JArray)src["topics"]);
+            Assert.Equal("/tf", (string)topic["name"]);
+            Assert.Equal("protobuf", (string)topic["messageEncoding"]);
+            Assert.Equal(1, (int)topic["schemaId"]);
+
+            var schema = (JObject)Assert.Single((JArray)src["schemas"]);
+            Assert.Equal(1, (int)schema["id"]);
+            Assert.Equal("foxglove.FrameTransform", (string)schema["name"]);
+            Assert.Equal("protobuf", (string)schema["encoding"]);
+            Assert.Equal("AQIDBA==", (string)schema["data"]);
+        }
+
+        /// <summary>RemoteMcapHttpServer serves stamped manifests, direct range/CORS routes, bearer auth, and nanosecond slices, then stops listening on Dispose.</summary>
+        [Fact]
+        public void HttpServerServesManifestDirectFileRangeCorsBearerAuthAndNanosecondBounds()
+        {
+            var mcapPath = CreateTimestampedMcapFixture(1780660800000000000UL, 1780660801000000000UL, 1780660802000000000UL);
+            var nsPath = CreateTimestampedMcapFixture(10UL, 20UL, 40UL);
+            try
+            {
+                string baseUrl;
+                using (var server = StartHttpServerWithRetry(new RemoteMcapHttpOptions
+                {
+                    Host = "127.0.0.1",
+                    McapPath = mcapPath,
+                    SourceId = "remote-http",
+                    ManifestName = "Remote HTTP Fixture"
+                }))
+                using (var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) })
+                {
+                    baseUrl = server.BaseUrl;
+                    var manifestResp = client.GetAsync(baseUrl + "/v1/manifest").GetAwaiter().GetResult();
+                    Assert.Equal(HttpStatusCode.OK, manifestResp.StatusCode);
+                    Assert.Equal("application/json", manifestResp.Content.Headers.ContentType?.MediaType);
+                    var manifestJson = ParseNoDateJson(manifestResp.Content.ReadAsStringAsync().GetAwaiter().GetResult());
+                    var recordingId = ExtractRecordingId(manifestJson);
+                    Assert.StartsWith("remote-http@", recordingId, StringComparison.Ordinal);
+
+                    Assert.Equal(HttpStatusCode.NotFound,
+                        client.GetAsync(baseUrl + "/v1/data?recordingId=remote-http&startTime=2026-06-05T12:00:01Z&endTime=2026-06-05T12:00:01Z").GetAwaiter().GetResult().StatusCode);
+
+                    Assert.Equal(HttpStatusCode.OK,
+                        client.SendAsync(new HttpRequestMessage(HttpMethod.Head, baseUrl + "/v1/files/remote-http.mcap")).GetAwaiter().GetResult().StatusCode);
+
+                    var rangeReq = new HttpRequestMessage(HttpMethod.Get, baseUrl + "/v1/files/remote-http.mcap");
+                    rangeReq.Headers.Range = new RangeHeaderValue(0, 7);
+                    var rangeResp = client.SendAsync(rangeReq).GetAwaiter().GetResult();
+                    Assert.Equal(HttpStatusCode.PartialContent, rangeResp.StatusCode);
+                    Assert.Equal(new byte[] { 0x89, (byte)'M', (byte)'C', (byte)'A', (byte)'P', (byte)'0', 0x0D, 0x0A },
+                        rangeResp.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult());
+
+                    var preflight = new HttpRequestMessage(HttpMethod.Options, baseUrl + "/v1/files/remote-http.mcap");
+                    preflight.Headers.TryAddWithoutValidation("Origin", "https://app.foxglove.dev");
+                    preflight.Headers.TryAddWithoutValidation("Access-Control-Request-Method", "GET");
+                    preflight.Headers.TryAddWithoutValidation("Access-Control-Request-Headers", "range, content-type, accept");
+                    preflight.Headers.TryAddWithoutValidation("Access-Control-Request-Private-Network", "true");
+                    var preflightResp = client.SendAsync(preflight).GetAwaiter().GetResult();
+                    Assert.Equal(HttpStatusCode.NoContent, preflightResp.StatusCode);
+                    var allowHeaders = string.Join(",", preflightResp.Headers.GetValues("Access-Control-Allow-Headers"));
+                    Assert.Contains("Range", allowHeaders, StringComparison.OrdinalIgnoreCase);
+                    Assert.Contains("Content-Type", allowHeaders, StringComparison.OrdinalIgnoreCase);
+                    Assert.Contains("Accept", allowHeaders, StringComparison.OrdinalIgnoreCase);
+                    Assert.Equal("true", string.Join(",", preflightResp.Headers.GetValues("Access-Control-Allow-Private-Network")), ignoreCase: true);
+
+                    var dataResp = client.GetAsync(baseUrl + "/v1/data?recordingId=" + Uri.EscapeDataString(recordingId) + "&startTime=2026-06-05T12:00:01Z&endTime=2026-06-05T12:00:01Z").GetAwaiter().GetResult();
+                    Assert.Equal(HttpStatusCode.OK, dataResp.StatusCode);
+                    Assert.Equal("application/octet-stream", dataResp.Content.Headers.ContentType?.MediaType);
+                    AssertSingleRangeMessage(dataResp.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult(), 1780660801000000000UL);
+
+                    Assert.Equal(HttpStatusCode.BadRequest,
+                        client.GetAsync(baseUrl + "/v1/data?recordingId=" + Uri.EscapeDataString(recordingId) + "&startTime=2026-06-05T12:00:02Z&endTime=2026-06-05T12:00:01Z").GetAwaiter().GetResult().StatusCode);
+                    Assert.Equal(HttpStatusCode.NotFound, client.GetAsync(baseUrl + "/not-found").GetAwaiter().GetResult().StatusCode);
+                    Assert.Equal(HttpStatusCode.MethodNotAllowed, client.PostAsync(baseUrl + "/v1/manifest", new StringContent(string.Empty)).GetAwaiter().GetResult().StatusCode);
+                    Assert.True(server.IsRunning);
+                }
+
+                Assert.False(RemoteMcapHttpServer.IsListening(baseUrl));
+
+                using (var authServer = StartHttpServerWithRetry(new RemoteMcapHttpOptions
+                {
+                    Host = "127.0.0.1",
+                    McapPath = mcapPath,
+                    SourceId = "remote-auth",
+                    ManifestName = "Remote Auth Fixture",
+                    RequiredBearerToken = "remote-secret"
+                }))
+                using (var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) })
+                {
+                    Assert.Equal(HttpStatusCode.Unauthorized, client.GetAsync(authServer.BaseUrl + "/v1/manifest").GetAwaiter().GetResult().StatusCode);
+                    var badData = new HttpRequestMessage(HttpMethod.Get, authServer.BaseUrl + "/v1/data?recordingId=remote-auth");
+                    badData.Headers.TryAddWithoutValidation("Authorization", "Bearer wrong");
+                    Assert.Equal(HttpStatusCode.Unauthorized, client.SendAsync(badData).GetAwaiter().GetResult().StatusCode);
+                    Assert.Equal(HttpStatusCode.Unauthorized, client.SendAsync(new HttpRequestMessage(HttpMethod.Head, authServer.BaseUrl + "/v1/files/remote-auth.mcap")).GetAwaiter().GetResult().StatusCode);
+                    var badFile = new HttpRequestMessage(HttpMethod.Get, authServer.BaseUrl + "/v1/files/remote-auth.mcap");
+                    badFile.Headers.TryAddWithoutValidation("Authorization", "Bearer wrong");
+                    Assert.Equal(HttpStatusCode.Unauthorized, client.SendAsync(badFile).GetAwaiter().GetResult().StatusCode);
+
+                    var goodManifest = new HttpRequestMessage(HttpMethod.Get, authServer.BaseUrl + "/v1/manifest");
+                    goodManifest.Headers.TryAddWithoutValidation("Authorization", "Bearer remote-secret");
+                    var goodManifestResp = client.SendAsync(goodManifest).GetAwaiter().GetResult();
+                    Assert.Equal(HttpStatusCode.OK, goodManifestResp.StatusCode);
+                    var authRecId = ExtractRecordingId(ParseNoDateJson(goodManifestResp.Content.ReadAsStringAsync().GetAwaiter().GetResult()));
+
+                    var goodData = new HttpRequestMessage(HttpMethod.Get, authServer.BaseUrl + "/v1/data?recordingId=" + Uri.EscapeDataString(authRecId) + "&startTime=2026-06-05T12:00:01Z&endTime=2026-06-05T12:00:01Z");
+                    goodData.Headers.TryAddWithoutValidation("Authorization", "Bearer remote-secret");
+                    var goodDataResp = client.SendAsync(goodData).GetAwaiter().GetResult();
+                    Assert.Equal(HttpStatusCode.OK, goodDataResp.StatusCode);
+                    Assert.Equal("application/octet-stream", goodDataResp.Content.Headers.ContentType?.MediaType);
+
+                    var goodFile = new HttpRequestMessage(HttpMethod.Head, authServer.BaseUrl + "/v1/files/remote-auth.mcap");
+                    goodFile.Headers.TryAddWithoutValidation("Authorization", "Bearer remote-secret");
+                    Assert.Equal(HttpStatusCode.OK, client.SendAsync(goodFile).GetAwaiter().GetResult().StatusCode);
+                }
+
+                using (var nsServer = StartHttpServerWithRetry(new RemoteMcapHttpOptions
+                {
+                    Host = "127.0.0.1",
+                    McapPath = nsPath,
+                    SourceId = "remote-ns",
+                    ManifestName = "Remote Ns Fixture"
+                }))
+                using (var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) })
+                {
+                    var nsRecId = ExtractRecordingId(ParseNoDateJson(client.GetStringAsync(nsServer.BaseUrl + "/v1/manifest").GetAwaiter().GetResult()));
+                    var nsResp = client.GetAsync(nsServer.BaseUrl + "/v1/data?recordingId=" + Uri.EscapeDataString(nsRecId) + "&startTime=1970-01-01T00:00:00.00000002Z&endTime=1970-01-01T00:00:00.00000002Z").GetAwaiter().GetResult();
+                    Assert.Equal(HttpStatusCode.OK, nsResp.StatusCode);
+                    AssertSingleRangeMessage(nsResp.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult(), 20UL);
+                }
+            }
+            finally
+            {
+                if (File.Exists(mcapPath)) File.Delete(mcapPath);
+                if (File.Exists(nsPath)) File.Delete(nsPath);
+            }
+        }
+
+        private static string CreateTimestampedMcapFixture(ulong t0, ulong t1, ulong t2)
+        {
+            var path = Path.Combine(Path.GetTempPath(), "remote-http-" + Guid.NewGuid().ToString("N") + ".mcap");
+            using var fs = new FileStream(path, FileMode.Create, FileAccess.Write);
+            using var recorder = new McapRecorder(fs);
+            recorder.AddChannel(1, "/remote/http", "json", "remote.Http", "jsonschema", "{\"type\":\"object\"}");
+            recorder.WriteMessage(1, t0, Encoding.UTF8.GetBytes("{\"index\":0}"));
+            recorder.WriteMessage(1, t1, Encoding.UTF8.GetBytes("{\"index\":1}"));
+            recorder.WriteMessage(1, t2, Encoding.UTF8.GetBytes("{\"index\":2}"));
+            recorder.Close();
+            return path;
+        }
+
+        private static RemoteMcapHttpServer StartHttpServerWithRetry(RemoteMcapHttpOptions options)
+        {
+            Exception lastError = null;
+            for (var attempt = 1; attempt <= 5; attempt++)
+            {
+                var listener = new TcpListener(IPAddress.Loopback, 0);
+                listener.Start();
+                options.Port = ((IPEndPoint)listener.LocalEndpoint).Port;
+                listener.Stop();
+                try { return RemoteMcapHttpServer.Start(options); }
+                catch (Exception ex) when (ex is SocketException s && s.SocketErrorCode == SocketError.AddressAlreadyInUse
+                    || ex is HttpListenerException h && (h.ErrorCode == 183 || h.ErrorCode == 10_048))
+                { lastError = ex; }
+            }
+            throw new InvalidOperationException("Could not bind loopback HTTP server.", lastError);
+        }
+
+        private static JObject ParseNoDateJson(string json)
+        {
+            using var reader = new JsonTextReader(new StringReader(json)) { DateParseHandling = DateParseHandling.None };
+            return JObject.Load(reader);
+        }
+
+        private static string ExtractRecordingId(JObject manifest)
+        {
+            var url = (string)manifest["sources"][0]["url"];
+            foreach (var part in url.Substring(url.IndexOf('?') + 1).Split('&'))
+            {
+                if (part.StartsWith("recordingId=", StringComparison.Ordinal))
+                    return Uri.UnescapeDataString(part.Substring("recordingId=".Length));
+            }
+            throw new InvalidOperationException("Manifest URL missing recordingId: " + url);
+        }
+
+        private static void AssertSingleRangeMessage(byte[] dataBytes, ulong expectedLogTime)
+        {
+            using var stream = new MemoryStream(dataBytes);
+            using var loader = new McapDataLoader(stream, leaveOpen: true);
+            var init = loader.Initialize();
+            Assert.Single(init.Schemas);
+            Assert.Single(init.Channels);
+            var msg = Assert.Single(loader.CreateIterator(new McapDataLoaderQuery { MaxMessages = 0 }));
+            Assert.Equal(expectedLogTime, msg.LogTime);
         }
 
         private static RemoteMcapRequest RequestRemoteRead(string sourceId = SourceId)

@@ -55,16 +55,10 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase134-20", "Phase 134-20: validation for safe native editor process execution", Phase134_20Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-21", "Phase 134-21: validation for ROS2 For Unity adapter facade behavior", Phase134_21Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-30", "Phase 134-30: regression coverage for R2FU smoke/build script path hygiene", Phase134_30Validation.Validate, evidence: ValidationEvidence.Structural),
-            Ci("--phase137c", "Phase 137C: editor codegen refactoring guard", Phase137CValidation.Validate,
-                evidence: ValidationEvidence.Structural),
-            Ci("--phase137f", "Phase 137F: runtime orchestration decoupling guard", Phase137FValidation.Validate,
-                evidence: ValidationEvidence.Structural),
 #if UNITY2FOXGLOVE_R2FU_VALIDATION
             Ci("--phase179", "Terun R2FU subscription Provider boundary", TerunRos2NativeSubscriptionValidation.Validate, includeInDefault: true,
                 evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
 #endif
-            Ci("--phase180", "Data Transport Inspector information architecture", DataTransportInspectorValidation.Validate, includeInDefault: true,
-                evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
 #if UNITY2FOXGLOVE_R2FU_VALIDATION
             Ci("--phase181", "Terun custom R2FU interface interop release gate", TerunCustomRos2InterfaceValidation.Validate, includeInDefault: true,
                 evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
@@ -94,10 +88,6 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase138u", "Phase 138U: validation for LiDAR PointCloud2 visualization deskew contracts", Phase138UValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             Ci("--phase138s", "Phase 138S: IMU native DDS output contract checks", Phase138SValidation.Validate, includeInDefault: false,
                 evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
-            Ci("--phase139b", "Phase 139B: validation for the official Remote Data Loader HTTP backend contract", Phase139BValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase139d", "Phase 139D: validation for the Unity cursor bridge feasibility surface", Phase139DValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase140-1", "Phase 140-1: validates Phase 140-1 runtime facade and lifecycle review fixes", Phase140_1Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase140-4", "Phase 140-4: validates Phase 140-4 publisher base lifecycle review fixes", Phase140_4Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             Ci("--phase140-15", "Phase 140-15: regression coverage for video encoding sidecar review fixes", Phase140_15Validation.Validate,
                 evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
             Ci("--phase140-16", "Phase 140-16: regression coverage for point-cloud, LaserScan, and Draco review fixes", Phase140_16Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),

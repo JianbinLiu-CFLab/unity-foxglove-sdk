@@ -1065,7 +1065,16 @@
     "Unity.FoxgloveSDK.UnitTests.Terun.TerunTriggerAndEncodingTests.SourceEmitterEscapesQuotesAndBackslashesInTopicAndSchemaLiterals",
     "Unity.FoxgloveSDK.UnitTests.Mcap.McapChunkRecordLengthTests.OversizedInnerChunkRecordLengthThrowsDuringReplayTick",
     "Unity.FoxgloveSDK.UnitTests.Mcap.McapChunkRecordLengthTests.McapWriterMagicMutationCannotCorruptWrittenHeader",
-    "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.StopDrainsQueuedAccessUnitsBeforeAndAfterSidecarDispose"
+    "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.StopDrainsQueuedAccessUnitsBeforeAndAfterSidecarDispose",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunTriggerAndEncodingTests.SourceEmitterPreservesPublicEntryPointsAndBasicOutput",
+    "Unity.FoxgloveSDK.UnitTests.Core.RuntimeClockAndLifecycleTests.RuntimeDisposeIsIdempotentAcrossRepeatedCalls",
+    "Unity.FoxgloveSDK.UnitTests.Core.RuntimeUtilitiesEdgeTests.BoundedEventQueueDrainToIsFifoAndExceptionSafe",
+    "Unity.FoxgloveSDK.UnitTests.Core.ParameterGraphAndCadenceBehaviorTests.FixedRatePublishSchedulerRequiresResetAfterTimeReset",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.OfficialManifestSerializerEmitsStreamedSourceSchema",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.HttpServerServesManifestDirectFileRangeCorsBearerAuthAndNanosecondBounds",
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.CursorRequestControllerAndEndpointDefaultContractsHold",
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.CursorEndpointEnforcesLoopbackCorsPreflightAndBearerTokenAuth",
+    "Unity.FoxgloveSDK.UnitTests.Architecture.ManagerInspectorStructureAstContractTests.DataTransportInspectorGatesProviderCreationAndMultiObjectEditing"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",

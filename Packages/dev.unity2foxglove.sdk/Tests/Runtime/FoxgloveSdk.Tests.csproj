@@ -109,12 +109,9 @@
     <Compile Include="Phase97Validation.cs" />
     <Compile Include="Phase98Validation.cs" />
     <Compile Include="Phase99Validation.cs" />
-    <Compile Include="Phase137CValidation.cs" />
-	    <Compile Include="Phase137FValidation.cs" />
     <Compile Include="TerunCatalogProjectionFixture.cs" />
     <Compile Include="TerunRos2NativeSubscriptionValidation.cs"
              Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="DataTransportInspectorValidation.cs" />
     <Compile Include="TerunCustomRos2InterfaceValidation.cs"
              Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
@@ -136,10 +133,6 @@
     <Compile Include="Phase138MValidation.cs" />
     <Compile Include="Phase138TValidation.cs" />
     <Compile Include="Phase138UValidation.cs" />
-    <Compile Include="Phase139BValidation.cs" />
-    <Compile Include="Phase139DValidation.cs" />
-    <Compile Include="Phase140_1Validation.cs" />
-    <Compile Include="Phase140_4Validation.cs" />
     <Compile Include="Phase140_15Validation.cs" />
     <Compile Include="Phase140_16Validation.cs" />
     <Compile Include="Phase140_17Validation.cs" />

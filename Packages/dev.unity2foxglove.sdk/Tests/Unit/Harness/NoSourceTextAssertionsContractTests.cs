@@ -57,7 +57,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs", 2 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs", 1 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_16Validation.cs", 36 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase137CValidation.cs", 5 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138BValidation.cs", 4 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138LValidation.cs", 2 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138Validation.cs", 13 },
