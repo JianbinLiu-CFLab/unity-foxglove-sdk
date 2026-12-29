@@ -29,15 +29,19 @@ namespace Unity.RerunSDK.IO.Rrd
     /// <summary>
     /// Provides RRD Footer Builder support for Unity2Rerun.
     /// </summary>
-    internal sealed class RrdFooterBuilder
+    internal sealed partial class RrdFooterBuilder
     {
-        private readonly List<ManifestChunkEntry> _chunks = new();
+        private readonly Dictionary<string, Store> _stores = new(StringComparer.Ordinal);
         /// <summary>
-        /// Handles the AddChunk workflow for this component.
+        /// Remembers one chunk of the file. All chunks stay in memory until the footer is written, so only what differs
+        /// between them is kept for each.
         /// </summary>
         public void AddChunk(RrdManifestChunkInfo info, RrdPayloadSpan payloadSpan)
         {
-            _chunks.Add(new ManifestChunkEntry(info, payloadSpan));
+            var key = info.RecordingId + "\n" + info.ApplicationId;
+            if (!_stores.TryGetValue(key, out var store))
+                _stores.Add(key, store = new Store(info.RecordingId, info.ApplicationId));
+            store.Add(info, payloadSpan);
         }
         /// <summary>
         /// Builds the  result from the current inputs.
@@ -45,18 +49,17 @@ namespace Unity.RerunSDK.IO.Rrd
         public RrdFooter Build()
         {
             var footer = new RrdFooter();
-            foreach (var group in _chunks.GroupBy(c => c.StoreKey).OrderBy(g => g.Key))
-                footer.Manifests.Add(BuildManifest(group.ToList()));
+            foreach (var store in _stores.OrderBy(s => s.Key))
+                footer.Manifests.Add(BuildManifest(store.Value));
             return footer;
         }
 
-        private static RrdManifest BuildManifest(IReadOnlyList<ManifestChunkEntry> chunks)
+        private static RrdManifest BuildManifest(Store store)
         {
-            var first = chunks[0].Info;
-            var sorbetSchema = BuildSorbetSchema(chunks.Select(c => c.Info.SorbetSchema));
+            var sorbetSchema = BuildSorbetSchema(store.Layouts.Select(layout => layout.Schema));
             var sorbetSchemaBytes = SerializeSchemaIpc(sorbetSchema);
             var sortedSorbetSchemaBytes = SerializeSchemaIpc(SortSchemaFields(sorbetSchema));
-            var dataPayload = SerializeManifestRecordBatch(chunks, sorbetSchema);
+            var dataPayload = SerializeManifestRecordBatch(store, sorbetSchema);
 
             using var sha = SHA256.Create();
             return new RrdManifest
@@ -64,8 +67,8 @@ namespace Unity.RerunSDK.IO.Rrd
                 StoreId = new StoreId
                 {
                     Kind = StoreKind.Recording,
-                    RecordingId = first.RecordingId,
-                    ApplicationId = new global::Rerun.Common.V1Alpha1.ApplicationId { Id = first.ApplicationId },
+                    RecordingId = store.RecordingId,
+                    ApplicationId = new global::Rerun.Common.V1Alpha1.ApplicationId { Id = store.ApplicationId },
                 },
                 SorbetSchema = new ProtoSchema
                 {
@@ -76,7 +79,7 @@ namespace Unity.RerunSDK.IO.Rrd
                 {
                     EncoderVersion = EncoderVersion.V0,
                     Compression = Compression.None,
-                    Payload = ByteString.CopyFrom(dataPayload),
+                    Payload = UnsafeByteOperations.UnsafeWrap(dataPayload),
                     UncompressedSize = (ulong)dataPayload.Length,
                 },
             };
@@ -106,72 +109,72 @@ namespace Unity.RerunSDK.IO.Rrd
                 System.Array.Empty<KeyValuePair<string, string>>());
         }
 
-        private static byte[] SerializeManifestRecordBatch(
-            IReadOnlyList<ManifestChunkEntry> chunks,
+        private static ReadOnlyMemory<byte> SerializeManifestRecordBatch(
+            Store store,
             ArrowSchema sorbetSchema)
         {
+            var chunks = store.Chunks;
+            var layouts = store.Layouts;
             var rowCount = chunks.Count;
             var columns = new List<ManifestColumn>
             {
                 new("chunk_id", new FixedSizeBinaryType(16), false,
-                    CreateFixedSizeBinaryArray(16, chunks.Select(c => RerunTuidGenerator.ToBytes(c.Info.ChunkId)))),
+                    CreateChunkIdArray(chunks)),
                 new("chunk_is_static", BooleanType.Default, false,
-                    CreateBooleanArray(chunks.Select(c => c.Info.IsStatic))),
+                    CreateBooleanArray(chunks, c => c.Layout.IsStatic)),
                 new("chunk_num_rows", new UInt64Type(), false,
-                    CreateUInt64Array(chunks.Select(c => c.Info.RowCount))),
+                    CreateUInt64Array(chunks, c => c.RowCount)),
                 new("chunk_byte_offset", new UInt64Type(), false,
-                    CreateUInt64Array(chunks.Select(c => c.PayloadSpan.Offset))),
+                    CreateUInt64Array(chunks, c => c.PayloadSpan.Offset)),
                 new("chunk_byte_size", new UInt64Type(), false,
-                    CreateUInt64Array(chunks.Select(c => c.PayloadSpan.Length))),
+                    CreateUInt64Array(chunks, c => c.PayloadSpan.Length)),
                 new("chunk_byte_size_uncompressed", new UInt64Type(), false,
-                    CreateUInt64Array(chunks.Select(c => c.Info.UncompressedSize))),
+                    CreateUInt64Array(chunks, c => c.UncompressedSize)),
                 new("chunk_entity_path", StringType.Default, false,
-                    CreateStringArray(chunks.Select(c => c.Info.EntityPath))),
+                    CreateEntityPathArray(chunks)),
             };
 
             var allComponents = CollectComponents(sorbetSchema);
-            var allTimelines = CollectTimelines(sorbetSchema, chunks);
-            var anyStaticChunks = chunks.Any(c => c.Info.IsStatic);
+            var allTimelines = CollectTimelines(layouts);
+            var anyStaticChunks = layouts.Any(layout => layout.IsStatic);
 
             if (anyStaticChunks)
             {
                 foreach (var component in allComponents.Values.OrderBy(c => ComponentColumnName(c, null, "has_static_data"), StringComparer.Ordinal))
                 {
                     var name = ComponentColumnName(component, null, "has_static_data");
+                    var has = layouts.Select(layout => layout.IsStatic && layout.Has(component)).ToArray();
                     columns.Add(new ManifestColumn(
                         CreateComponentField(name, BooleanType.Default, false, component, "rerun:static"),
-                        CreateBooleanArray(chunks.Select(c =>
-                            c.Info.IsStatic && c.Info.Components.Any(component.Matches)))));
+                        CreateBooleanArray(chunks, c => has[c.Layout.Number])));
                 }
             }
 
             foreach (var timeline in allTimelines.Values.OrderBy(t => t.Name, StringComparer.Ordinal))
             {
+                var places = layouts.Select(layout => layout.PlaceOf(timeline.Name)).ToArray();
                 columns.Add(new ManifestColumn(
                     CreateTimelineField(TimelineColumnName(timeline.Name, "start"), timeline.DataType, true, timeline.Name, null),
-                    CreateNullableInt64Array(chunks.Select(c => TimelineValueOrNull(c.Info, timeline.Name)))));
+                    CreateNullableInt64Array(chunks, c => c.FirstAt(places[c.Layout.Number]))));
                 columns.Add(new ManifestColumn(
                     CreateTimelineField(TimelineColumnName(timeline.Name, "end"), timeline.DataType, true, timeline.Name, null),
-                    CreateNullableInt64Array(chunks.Select(c => TimelineValueOrNull(c.Info, timeline.Name, last: true)))));
+                    CreateNullableInt64Array(chunks, c => c.LastAt(places[c.Layout.Number]))));
 
                 foreach (var component in allComponents.Values.OrderBy(c => ComponentColumnName(c, timeline.Name, "start"), StringComparer.Ordinal))
                 {
-                    var relevant = chunks.Any(c =>
-                        !c.Info.IsStatic &&
-                        HasTimeline(c.Info, timeline.Name) &&
-                        c.Info.Components.Any(component.Matches));
-                    if (!relevant)
+                    var withComponent = layouts.Select(layout => layout.Has(component) ? places[layout.Number] : -1).ToArray();
+                    if (withComponent.All(place => place < 0))
                         continue;
 
                     columns.Add(new ManifestColumn(
                         CreateTimelineField(ComponentColumnName(component, timeline.Name, "start"), timeline.DataType, true, timeline.Name, component),
-                        CreateNullableInt64Array(chunks.Select(c => ComponentTimelineValueOrNull(c.Info, component, timeline.Name)))));
+                        CreateNullableInt64Array(chunks, c => c.FirstAt(withComponent[c.Layout.Number]))));
                     columns.Add(new ManifestColumn(
                         CreateTimelineField(ComponentColumnName(component, timeline.Name, "end"), timeline.DataType, true, timeline.Name, component),
-                        CreateNullableInt64Array(chunks.Select(c => ComponentTimelineValueOrNull(c.Info, component, timeline.Name, last: true)))));
+                        CreateNullableInt64Array(chunks, c => c.LastAt(withComponent[c.Layout.Number]))));
                     columns.Add(new ManifestColumn(
                         CreateTimelineField(ComponentColumnName(component, timeline.Name, "num_rows"), new UInt64Type(), false, timeline.Name, component),
-                        CreateUInt64Array(chunks.Select(c => ComponentNumRows(c.Info, component, timeline.Name)))));
+                        CreateUInt64Array(chunks, c => withComponent[c.Layout.Number] < 0 ? 0 : c.RowCount)));
                 }
             }
 
@@ -206,82 +209,20 @@ namespace Unity.RerunSDK.IO.Rrd
             return result;
         }
 
-        private static Dictionary<string, RrdManifestTimelineInfo> CollectTimelines(
-            ArrowSchema schema,
-            IReadOnlyList<ManifestChunkEntry> chunks)
+        /// <summary>A timeline has the type that it had in the first chunk, like its column in the schema.</summary>
+        private static Dictionary<string, RrdManifestTimelineInfo> CollectTimelines(IReadOnlyList<ChunkLayout> layouts)
         {
             var result = new Dictionary<string, RrdManifestTimelineInfo>(StringComparer.Ordinal);
-            foreach (var chunk in chunks)
+            foreach (var layout in layouts)
             {
-                foreach (var timeline in chunk.Info.Timelines)
-                    result[timeline.Name] = timeline;
-            }
-
-            foreach (var field in schema.FieldsList)
-            {
-                var metadata = field.Metadata;
-                if (metadata == null ||
-                    !metadata.TryGetValue("rerun:kind", out var kind) ||
-                    kind != "index")
-                    continue;
-
-                var name = metadata.TryGetValue("rerun:index_name", out var indexName)
-                    ? indexName
-                    : field.Name;
-                if (result.TryGetValue(name, out var existing))
+                foreach (var timeline in layout.Timelines)
                 {
-                    result[name] = new RrdManifestTimelineInfo(
-                        name, existing.First, existing.Last, existing.Kind, field.DataType);
+                    if (!result.ContainsKey(timeline.Name))
+                        result.Add(timeline.Name, timeline);
                 }
             }
 
             return result;
-        }
-
-        private static long? TimelineValueOrNull(RrdManifestChunkInfo info, string timelineName, bool last = false)
-        {
-            if (info.IsStatic)
-                return null;
-            foreach (var timeline in info.Timelines)
-            {
-                if (timeline.Name == timelineName)
-                    return last ? timeline.Last : timeline.First;
-            }
-            return null;
-        }
-
-        private static long? ComponentTimelineValueOrNull(
-            RrdManifestChunkInfo info,
-            ComponentKey component,
-            string timelineName,
-            bool last = false)
-        {
-            return !info.IsStatic &&
-                   HasTimeline(info, timelineName) &&
-                   info.Components.Any(component.Matches)
-                ? TimelineValueOrNull(info, timelineName, last)
-                : null;
-        }
-
-        private static ulong ComponentNumRows(
-            RrdManifestChunkInfo info,
-            ComponentKey component,
-            string timelineName)
-        {
-            if (info.IsStatic || !HasTimeline(info, timelineName))
-                return 0;
-
-            foreach (var candidate in info.Components)
-            {
-                if (component.Matches(candidate))
-                    return candidate.NumRows;
-            }
-            return 0;
-        }
-
-        private static bool HasTimeline(RrdManifestChunkInfo info, string timelineName)
-        {
-            return info.Timelines.Any(t => t.Name == timelineName);
         }
 
         private static string TimelineColumnName(string timelineName, string suffix)
@@ -358,138 +299,21 @@ namespace Unity.RerunSDK.IO.Rrd
         {
             var emptyArrays = schema.FieldsList.Select(f => CreateEmptyArray(f.DataType)).ToList();
             var emptyBatch = new RecordBatch(schema, emptyArrays, 0);
-            return SerializeRecordBatchIpc(schema, emptyBatch);
+            return SerializeRecordBatchIpc(schema, emptyBatch).ToArray();
         }
 
-        private static byte[] SerializeRecordBatchIpc(ArrowSchema schema, RecordBatch batch)
+        private static ReadOnlyMemory<byte> SerializeRecordBatchIpc(ArrowSchema schema, RecordBatch batch)
         {
-            using var ms = new MemoryStream();
+            // The buffers of a long recording are large, so the stream gets room for them at once.
+            var bufferBytes = batch.Arrays.Sum(array => array.Data.Buffers.Sum(buffer => (long)buffer.Length));
+            using var ms = new MemoryStream(checked((int)bufferBytes + 1024 * schema.FieldsList.Count));
             using (var writer = new ArrowStreamWriter(ms, schema, leaveOpen: true))
             {
                 writer.WriteRecordBatch(batch);
             }
-            return ms.ToArray();
+            return ms.GetBuffer().AsMemory(0, (int)ms.Length);
         }
 
-        private static FixedSizeBinaryArray CreateFixedSizeBinaryArray(int width, IEnumerable<byte[]> values)
-        {
-            var rows = values.ToList();
-            var data = new byte[rows.Count * width];
-            for (var i = 0; i < rows.Count; i++)
-                Buffer.BlockCopy(rows[i], 0, data, i * width, width);
-
-            return new FixedSizeBinaryArray(new ArrayData(
-                new FixedSizeBinaryType(width),
-                rows.Count,
-                0,
-                0,
-                new[] { ValidityForRows(rows.Count), new ArrowBuffer(new ReadOnlyMemory<byte>(data)) },
-                null));
-        }
-
-        private static BooleanArray CreateBooleanArray(IEnumerable<bool> values)
-        {
-            var b = new BooleanArray.Builder();
-            foreach (var value in values)
-                b.Append(value);
-            return b.Build(default);
-        }
-
-        private static UInt64Array CreateUInt64Array(IEnumerable<ulong> values)
-        {
-            var b = new UInt64Array.Builder();
-            foreach (var value in values)
-                b.Append(value);
-            return b.Build(default);
-        }
-
-        private static Int64Array CreateNullableInt64Array(IEnumerable<long?> values)
-        {
-            var b = new Int64Array.Builder();
-            foreach (var value in values)
-            {
-                if (value.HasValue)
-                    b.Append(value.Value);
-                else
-                    b.AppendNull();
-            }
-            return b.Build(default);
-        }
-
-        private static StringArray CreateStringArray(IEnumerable<string> values)
-        {
-            var b = new StringArray.Builder();
-            foreach (var value in values)
-                b.Append(value ?? "", System.Text.Encoding.UTF8);
-            return b.Build(default);
-        }
-
-        private static IArrowArray CreateEmptyArray(IArrowType type)
-        {
-            var emptyBuffer = new ArrowBuffer(new ReadOnlyMemory<byte>(System.Array.Empty<byte>()));
-
-            if (type is StringType)
-            {
-                return ArrowArrayFactory.BuildArray(new ArrayData(
-                    type,
-                    0,
-                    0,
-                    0,
-                    new[] { ValidityForRows(0), CreateOffsetsBuffer(0), emptyBuffer },
-                    null));
-            }
-
-            if (type is ListType listType)
-            {
-                var child = CreateEmptyArray(listType.ValueDataType);
-                return ArrowArrayFactory.BuildArray(new ArrayData(
-                    type,
-                    0,
-                    0,
-                    0,
-                    new[] { ValidityForRows(0), CreateOffsetsBuffer(0) },
-                    new[] { child.Data }));
-            }
-
-            if (type is FixedSizeListType fixedSizeListType)
-            {
-                var child = CreateEmptyArray(fixedSizeListType.ValueDataType);
-                return ArrowArrayFactory.BuildArray(new ArrayData(
-                    type,
-                    0,
-                    0,
-                    0,
-                    new[] { ValidityForRows(0) },
-                    new[] { child.Data }));
-            }
-
-            return ArrowArrayFactory.BuildArray(new ArrayData(
-                type,
-                0,
-                0,
-                0,
-                new[] { ValidityForRows(0), emptyBuffer },
-                null));
-        }
-
-        private static ArrowBuffer CreateOffsetsBuffer(params int[] offsets)
-        {
-            var bytes = new byte[offsets.Length * 4];
-            for (var i = 0; i < offsets.Length; i++)
-                BitConverter.GetBytes(offsets[i]).CopyTo(bytes, i * 4);
-            return new ArrowBuffer(new ReadOnlyMemory<byte>(bytes));
-        }
-
-        private static ArrowBuffer ValidityForRows(int rowCount)
-        {
-            var byteCount = (rowCount + 7) / 8;
-            var bytes = new byte[byteCount];
-            for (var i = 0; i < byteCount; i++)
-                bytes[i] = 0xFF;
-            if (rowCount % 8 != 0)
-                bytes[byteCount - 1] &= (byte)((1 << (rowCount % 8)) - 1);
-            return new ArrowBuffer(new ReadOnlyMemory<byte>(bytes));
-        }
         /// <summary>
         /// Carries Manifest Column data across Unity2Rerun runtime boundaries.
         /// </summary>
@@ -507,21 +331,6 @@ namespace Unity.RerunSDK.IO.Rrd
             {
                 Field = field;
                 Array = array;
-            }
-        }
-        /// <summary>
-        /// Carries Manifest Chunk Entry data across Unity2Rerun runtime boundaries.
-        /// </summary>
-        private readonly struct ManifestChunkEntry
-        {
-            public RrdManifestChunkInfo Info { get; }
-            public RrdPayloadSpan PayloadSpan { get; }
-            public string StoreKey => Info.RecordingId + "\n" + Info.ApplicationId;
-
-            public ManifestChunkEntry(RrdManifestChunkInfo info, RrdPayloadSpan payloadSpan)
-            {
-                Info = info;
-                PayloadSpan = payloadSpan;
             }
         }
         /// <summary>
