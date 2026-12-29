@@ -118,15 +118,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Phase190ConformanceVectorTests.AotGeneratedSourceVector",
         };
 
-        private static readonly CSharpParseOptions ParseOptions = new CSharpParseOptions(
-            LanguageVersion.Latest,
-            preprocessorSymbols: new[]
-            {
-                "UNITY_EDITOR",
-                "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
-                "UNITY_EDITOR_WIN",
-                "MANAGER_PRODUCTION_BOUNDARY",
-            });
+        private static readonly CSharpParseOptions[] CompileProfiles =
+        {
+            // default
+            new CSharpParseOptions(LanguageVersion.Latest),
+            // native
+            new CSharpParseOptions(
+                LanguageVersion.Latest,
+                preprocessorSymbols: new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN" }),
+            // manager-production-boundary
+            new CSharpParseOptions(
+                LanguageVersion.Latest,
+                preprocessorSymbols: new[] { "MANAGER_PRODUCTION_BOUNDARY" }),
+        };
 
         /// <summary>Verifies R1: tracked unit test files live in allowed domain directories and legacy counts only shrink.</summary>
         [Fact]
@@ -302,6 +306,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     new KeyValuePair<string, string>("InlineCallerTests.cs", inlineDoc),
                 },
                 new HashSet<string>(StringComparer.Ordinal) { "InlineCallerTests.CallsTarget" }));
+
+            const string defaultBranchDoc =
+                "using Xunit; namespace Demo { #if !MANAGER_PRODUCTION_BOUNDARY\n public class DefaultBranchTests { [Fact] public void CallsTarget() => new TargetTests().ChecksThing(); } #endif\n }";
+            const string boundaryBranchDoc =
+                "using Xunit; namespace Demo { #if MANAGER_PRODUCTION_BOUNDARY\n public class BoundaryBranchTests { [Fact] public void CallsTarget() => new TargetTests().ChecksThing(); } #endif\n }";
+            const string nonNativeBranchDoc =
+                "using Xunit; namespace Demo { #if !UNITY2FOXGLOVE_ROS2_FOR_UNITY\n public class NonNativeBranchTests { [Fact] public void CallsTarget() => new TargetTests().ChecksThing(); } #endif\n }";
+
+            var branchViolations = EvaluateForwarding(
+                new[]
+                {
+                    new KeyValuePair<string, string>("TargetTests.cs", targetDoc),
+                    new KeyValuePair<string, string>("DefaultBranchTests.cs", defaultBranchDoc),
+                    new KeyValuePair<string, string>("BoundaryBranchTests.cs", boundaryBranchDoc),
+                    new KeyValuePair<string, string>("NonNativeBranchTests.cs", nonNativeBranchDoc),
+                },
+                new HashSet<string>(StringComparer.Ordinal));
+            Assert.Single(branchViolations, message => message.Contains("DefaultBranchTests.CallsTarget", StringComparison.Ordinal));
+            Assert.Single(branchViolations, message => message.Contains("BoundaryBranchTests.CallsTarget", StringComparison.Ordinal));
+            Assert.Single(branchViolations, message => message.Contains("NonNativeBranchTests.CallsTarget", StringComparison.Ordinal));
         }
 
         /// <summary>Verifies R4 ignores XML comments mentioning xunit and requires dotnet test rather than restore only.</summary>
@@ -381,7 +405,57 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 new[] { new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject) },
                 restoreOnlyWorkflow);
             Assert.Contains(missing, message => message.Contains("Tests/Alpha/Alpha.csproj", StringComparison.Ordinal) && message.Contains("dotnet test", StringComparison.Ordinal));
+
+            var echoedWorkflow = SingleStepWorkflow("linux-xunit", string.Empty, string.Empty, "echo dotnet test Tests/Alpha/Alpha.csproj");
+            Assert.Contains(
+                EvaluateWorkflowCoverage(
+                    new[] { new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject) },
+                    echoedWorkflow),
+                message => message.Contains("Tests/Alpha/Alpha.csproj", StringComparison.Ordinal));
+
+            var disabledStepWorkflow = SingleStepWorkflow("linux-xunit", string.Empty, "false", "dotnet test Tests/Alpha/Alpha.csproj");
+            Assert.Contains(
+                EvaluateWorkflowCoverage(
+                    new[] { new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject) },
+                    disabledStepWorkflow),
+                message => message.Contains("Tests/Alpha/Alpha.csproj", StringComparison.Ordinal));
+
+            var disabledExprStepWorkflow = SingleStepWorkflow("linux-xunit", string.Empty, "${{ false }}", "dotnet test Tests/Alpha/Alpha.csproj");
+            Assert.Contains(
+                EvaluateWorkflowCoverage(
+                    new[] { new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject) },
+                    disabledExprStepWorkflow),
+                message => message.Contains("Tests/Alpha/Alpha.csproj", StringComparison.Ordinal));
+
+            var disabledJobWorkflow = SingleStepWorkflow("linux-xunit", "false", string.Empty, "dotnet test Tests/Alpha/Alpha.csproj");
+            Assert.Contains(
+                EvaluateWorkflowCoverage(
+                    new[] { new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject) },
+                    disabledJobWorkflow),
+                message => message.Contains("Tests/Alpha/Alpha.csproj", StringComparison.Ordinal));
         }
+
+        private static GitHubWorkflowModel SingleStepWorkflow(string jobId, string jobIf, string stepIf, string run)
+            => new GitHubWorkflowModel(
+                "dotnet tests",
+                new StructuredYamlMapping(Array.Empty<KeyValuePair<string, StructuredYamlNode>>()),
+                new Dictionary<string, GitHubWorkflowJob>(StringComparer.Ordinal)
+                {
+                    {
+                        jobId,
+                        new GitHubWorkflowJob(
+                            jobId,
+                            jobId,
+                            Array.Empty<string>(),
+                            Array.Empty<string>(),
+                            jobIf,
+                            new[]
+                            {
+                                new GitHubWorkflowStep(string.Empty, "Step", string.Empty, run, stepIf, null, null),
+                            },
+                            null)
+                    },
+                });
 
         internal static IReadOnlyList<string> EvaluatePlacement(
             IEnumerable<string> trackedPaths,
@@ -470,54 +544,66 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             ISet<string> allowlist)
         {
             var testMethodsByClass = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-            var parsedMethods = new List<(string Path, string ClassName, string MethodName, MethodDeclarationSyntax Syntax)>();
+            var parsedByProfile = new List<List<(string Path, string ClassName, string MethodName, MethodDeclarationSyntax Syntax)>>(CompileProfiles.Length);
 
-            foreach (var document in documents)
+            foreach (var profile in CompileProfiles)
             {
-                var tree = CSharpSyntaxTree.ParseText(document.Value, ParseOptions, path: document.Key);
-                var root = tree.GetRoot();
-                foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
+                var parsedMethods = new List<(string Path, string ClassName, string MethodName, MethodDeclarationSyntax Syntax)>();
+                foreach (var document in documents)
                 {
-                    if (!HasTestAttribute(method))
-                        continue;
-
-                    var owningClass = method.Ancestors().OfType<ClassDeclarationSyntax>().FirstOrDefault();
-                    if (owningClass == null)
-                        continue;
-
-                    var className = owningClass.Identifier.ValueText;
-                    var methodName = method.Identifier.ValueText;
-                    if (!testMethodsByClass.TryGetValue(className, out var methods))
+                    var tree = CSharpSyntaxTree.ParseText(document.Value, profile, path: document.Key);
+                    var root = tree.GetRoot();
+                    foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
                     {
-                        methods = new HashSet<string>(StringComparer.Ordinal);
-                        testMethodsByClass[className] = methods;
-                    }
+                        if (!HasTestAttribute(method))
+                            continue;
 
-                    methods.Add(methodName);
-                    parsedMethods.Add((document.Key, className, methodName, method));
+                        var owningClass = method.Ancestors().OfType<ClassDeclarationSyntax>().FirstOrDefault();
+                        if (owningClass == null)
+                            continue;
+
+                        var className = owningClass.Identifier.ValueText;
+                        var methodName = method.Identifier.ValueText;
+                        if (!testMethodsByClass.TryGetValue(className, out var methods))
+                        {
+                            methods = new HashSet<string>(StringComparer.Ordinal);
+                            testMethodsByClass[className] = methods;
+                        }
+
+                        methods.Add(methodName);
+                        parsedMethods.Add((document.Key, className, methodName, method));
+                    }
                 }
+
+                parsedByProfile.Add(parsedMethods);
             }
 
+            var seenViolations = new HashSet<string>(StringComparer.Ordinal);
             var violations = new List<string>();
             var allowlistHits = new HashSet<string>(StringComparer.Ordinal);
 
-            foreach (var entry in parsedMethods)
+            foreach (var parsedMethods in parsedByProfile)
             {
-                var targets = FindForwardedTestCalls(entry.ClassName, entry.Syntax, testMethodsByClass);
-                if (targets.Count == 0)
-                    continue;
-
-                var callerKey = entry.ClassName + "." + entry.MethodName;
-                if (allowlist.Contains(callerKey))
+                foreach (var entry in parsedMethods)
                 {
-                    allowlistHits.Add(callerKey);
-                    continue;
-                }
+                    var targets = FindForwardedTestCalls(entry.ClassName, entry.Syntax, testMethodsByClass);
+                    if (targets.Count == 0)
+                        continue;
 
-                violations.Add(
-                    $"R3 test forwarding violation in {entry.Path}: {callerKey} calls {string.Join(", ", targets)}. "
-                    + "Keep assertions directly in the owning test or move shared setup to a non-test helper under TestHelpers/. "
-                    + GuideHint);
+                    var callerKey = entry.ClassName + "." + entry.MethodName;
+                    if (allowlist.Contains(callerKey))
+                    {
+                        allowlistHits.Add(callerKey);
+                        continue;
+                    }
+
+                    var message =
+                        $"R3 test forwarding violation in {entry.Path}: {callerKey} calls {string.Join(", ", targets)}. "
+                        + "Keep assertions directly in the owning test or move shared setup to a non-test helper under TestHelpers/. "
+                        + GuideHint;
+                    if (seenViolations.Add(message))
+                        violations.Add(message);
+                }
             }
 
             foreach (var stale in allowlist.Except(allowlistHits, StringComparer.Ordinal).OrderBy(item => item, StringComparer.Ordinal))
@@ -537,9 +623,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dotnetTestCommands = new List<string>();
             foreach (var job in workflow.Jobs.Values)
             {
+                if (IsExplicitlyDisabled(job.IfCondition))
+                    continue;
+
                 foreach (var step in job.Steps)
                 {
-                    if (string.IsNullOrWhiteSpace(step.Run))
+                    if (IsExplicitlyDisabled(step.IfCondition) || string.IsNullOrWhiteSpace(step.Run))
                         continue;
 
                     foreach (var rawLine in step.Run.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
@@ -547,7 +636,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         var trimmed = rawLine.Trim();
                         if (trimmed.Length == 0 || trimmed.StartsWith("#", StringComparison.Ordinal))
                             continue;
-                        if (ContainsDotnetTestCommand(trimmed))
+                        if (StartsWithDotnetTestCommand(trimmed))
                             dotnetTestCommands.Add(trimmed.Replace('\\', '/'));
                     }
                 }
@@ -713,30 +802,41 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     StringComparison.OrdinalIgnoreCase));
         }
 
-        private static bool ContainsDotnetTestCommand(string line)
+        private static bool IsExplicitlyDisabled(string ifCondition)
         {
-            var index = line.IndexOf("dotnet", StringComparison.Ordinal);
-            while (index >= 0)
-            {
-                var beforeOk = index == 0 || char.IsWhiteSpace(line[index - 1]) || line[index - 1] == ';';
-                var cursor = index + "dotnet".Length;
-                if (beforeOk && cursor < line.Length && char.IsWhiteSpace(line[cursor]))
-                {
-                    while (cursor < line.Length && char.IsWhiteSpace(line[cursor]))
-                        cursor++;
-                    if (line.Length - cursor >= 4
-                        && string.Compare(line, cursor, "test", 0, 4, StringComparison.Ordinal) == 0)
-                    {
-                        var after = cursor + 4;
-                        if (after == line.Length || char.IsWhiteSpace(line[after]))
-                            return true;
-                    }
-                }
+            if (string.IsNullOrWhiteSpace(ifCondition))
+                return false;
 
-                index = line.IndexOf("dotnet", index + 1, StringComparison.Ordinal);
+            var trimmed = ifCondition.Trim();
+            if (string.Equals(trimmed, "false", StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            if (trimmed.StartsWith("${{", StringComparison.Ordinal) && trimmed.EndsWith("}}", StringComparison.Ordinal))
+            {
+                var inner = trimmed.Substring(3, trimmed.Length - 5).Trim();
+                return string.Equals(inner, "false", StringComparison.OrdinalIgnoreCase);
             }
 
             return false;
+        }
+
+        private static bool StartsWithDotnetTestCommand(string line)
+        {
+            if (!line.StartsWith("dotnet", StringComparison.Ordinal))
+                return false;
+
+            var cursor = "dotnet".Length;
+            if (cursor >= line.Length || !char.IsWhiteSpace(line[cursor]))
+                return false;
+
+            while (cursor < line.Length && char.IsWhiteSpace(line[cursor]))
+                cursor++;
+
+            if (line.Length - cursor < 4 || string.Compare(line, cursor, "test", 0, 4, StringComparison.Ordinal) != 0)
+                return false;
+
+            var after = cursor + 4;
+            return after == line.Length || char.IsWhiteSpace(line[after]);
         }
 
         private static bool CommandReferencesProject(string command, string projectPath)
