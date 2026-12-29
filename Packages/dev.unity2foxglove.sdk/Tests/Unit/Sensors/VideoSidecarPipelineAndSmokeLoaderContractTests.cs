@@ -695,9 +695,12 @@ print('OK')
                && error.IndexOf("Could not create the Windows Media Foundation H.264 encoder MFT.", StringComparison.OrdinalIgnoreCase) >= 0
                && error.IndexOf("HRESULT=0x80040154", StringComparison.OrdinalIgnoreCase) >= 0;
 
+        private static string s_mediaFoundationProbeFailure;
+
         [WindowsMediaFoundationSmokeFact]
         public void MediaFoundationNativeSmokeProducesLowLatencyAccessUnits()
         {
+            Assert.Null(s_mediaFoundationProbeFailure);
             var options = CreateNativeSmokeOptions();
             var pendingBefore = CameraVideoSidecarRetirementRegistry.PendingCountForTests;
             try
@@ -774,9 +777,19 @@ print('OK')
                     Skip = "Opt-in via TERUN_RUN_MF_SMOKE=1 (invoked by run_ci.py --only mediafoundation-native-smoke).";
                     return;
                 }
-                using var sidecar = new MediaFoundationH264EncoderSidecar();
-                if (!sidecar.Start(CreateNativeSmokeOptions()) && IsMissingMediaFoundationEncoderError(sidecar.LastError))
-                    Skip = "NATIVE_SMOKE_SKIPPED: " + sidecar.LastError;
+                s_mediaFoundationProbeFailure = null;
+                var pendingBefore = CameraVideoSidecarRetirementRegistry.PendingCountForTests;
+                string missingError = null;
+                using (var sidecar = new MediaFoundationH264EncoderSidecar())
+                {
+                    if (!sidecar.Start(CreateNativeSmokeOptions()) && IsMissingMediaFoundationEncoderError(sidecar.LastError))
+                        missingError = sidecar.LastError;
+                }
+                var pendingAfter = CameraVideoSidecarRetirementRegistry.PendingCountForTests;
+                if (pendingAfter != pendingBefore)
+                    s_mediaFoundationProbeFailure = $"Media Foundation probe leaked pending retirement entries: before={pendingBefore}, after={pendingAfter}";
+                else if (missingError != null)
+                    Skip = "NATIVE_SMOKE_SKIPPED: " + missingError;
             }
         }
 
