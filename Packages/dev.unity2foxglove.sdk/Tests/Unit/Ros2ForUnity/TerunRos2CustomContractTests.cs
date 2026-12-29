@@ -6,9 +6,9 @@
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY
 using System;
-using System.IO;
 using Terun;
 using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Schemas.Camera;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using Xunit;
 
@@ -28,10 +28,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 
             Assert.Equal(int.MaxValue, time.Seconds);
             Assert.Equal(999_999_999U, time.Nanoseconds);
-            var builder = File.ReadAllText(Path.Combine(
-                FindRepositoryRoot(),
-                "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs"));
-            Assert.Contains("Ros2ForUnityRosTime.ToBuiltinTime", builder, StringComparison.Ordinal);
+        }
+
+        [GeneratedImuFact]
+        public void CameraMessagesClampFirstUnrepresentableSecond()
+        {
+            var unixNs = ((ulong)int.MaxValue + 1UL) * 1_000_000_000UL;
+
+            using var message = Ros2ForUnityCameraMessageBuilder.BuildCompressedImage(
+                new SensorCompressedImageFrame(unixNs, "camera", new byte[] { 1, 2, 3 }, "jpeg"));
+
+            Assert.Equal("camera", message.Header.Frame_id);
+            Assert.Equal(int.MaxValue, message.Header.Stamp.Sec);
+            Assert.Equal(999_999_999U, message.Header.Stamp.Nanosec);
         }
 
         [Fact]
@@ -322,20 +331,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 endpoint,
                 "remote-peer",
                 generatedSourceOrigin));
-        }
-
-        private static string FindRepositoryRoot()
-        {
-            var directory = new DirectoryInfo(AppContext.BaseDirectory);
-            while (directory != null)
-            {
-                if (File.Exists(Path.Combine(
-                        directory.FullName,
-                        "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs")))
-                    return directory.FullName;
-                directory = directory.Parent;
-            }
-            throw new DirectoryNotFoundException("Repository root was not found.");
         }
 
         private static TerunTopicContract TopicContract(

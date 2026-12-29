@@ -61,24 +61,36 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
             TerunTopicAdmissionRegistry.Remove(scope, topic);
         }
 
-        [Fact]
-        public void MapperContainsNoDistroOrRmwSpecificBranch()
+        [Theory]
+        [InlineData("humble", "rmw_fastrtps_cpp")]
+        [InlineData("jazzy", "rmw_cyclonedds_cpp")]
+        [InlineData("jazzy", "rmw_zenoh_cpp")]
+        [InlineData("lyrical", "rmw_zenoh_cpp")]
+        public void MappingIsTheSameForEveryDistroAndMiddleware(string distro, string rmw)
         {
-            var source = File.ReadAllText(Path.Combine(
-                FindRepositoryRoot(),
-                "Packages",
-                "dev.unity2foxglove.ros2forunity",
-                "Runtime",
-                "Native",
-                "Terun",
-                "Ros2ForUnityNativeQosMapper.cs"));
-
-            Assert.DoesNotContain("FastDDS", source, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("FastRTPS", source, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("Zenoh", source, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("Humble", source, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("Jazzy", source, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("Lyrical", source, StringComparison.OrdinalIgnoreCase);
+            var previousDistro = Environment.GetEnvironmentVariable("ROS_DISTRO");
+            var previousRmw = Environment.GetEnvironmentVariable("RMW_IMPLEMENTATION");
+            Environment.SetEnvironmentVariable("ROS_DISTRO", distro);
+            Environment.SetEnvironmentVariable("RMW_IMPLEMENTATION", rmw);
+            try
+            {
+                AssertMaps(
+                    new TerunResolvedQos(
+                        TerunQosProfile.Default,
+                        TerunQosReliability.BestEffort,
+                        TerunQosDurability.TransientLocal,
+                        TerunQosHistory.KeepLast,
+                        37),
+                    ROS2.HistoryPolicy.QOS_POLICY_HISTORY_KEEP_LAST,
+                    37,
+                    ROS2.ReliabilityPolicy.QOS_POLICY_RELIABILITY_BEST_EFFORT,
+                    ROS2.DurabilityPolicy.QOS_POLICY_DURABILITY_TRANSIENT_LOCAL);
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("ROS_DISTRO", previousDistro);
+                Environment.SetEnvironmentVariable("RMW_IMPLEMENTATION", previousRmw);
+            }
         }
 
         private static TerunResolvedQos ResolvedProfile(TerunQosProfile profile)
