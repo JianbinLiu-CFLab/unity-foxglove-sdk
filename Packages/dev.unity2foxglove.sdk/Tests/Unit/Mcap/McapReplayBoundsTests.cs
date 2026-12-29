@@ -358,6 +358,38 @@ namespace FoxgloveSdk.UnitTests.Mcap
         }
 
         [Fact]
+        public void SeekClearsDeferredFutureMessagesInSameChunkBeforeNextTick()
+        {
+            var path = CreateMcap(pathName: "w6-s4-seek-clears-deferred", chunkSizeBytes: 4096,
+                writeMessages: recorder =>
+                {
+                    recorder.WriteMessage(1, 10, new byte[] { 1 });
+                    recorder.WriteMessage(1, 50, new byte[] { 2 });
+                });
+            try
+            {
+                using var engine = new McapReplayEngine { MaxMessagesPerTick = 0 };
+                engine.Load(path);
+                engine.Play();
+
+                // Tick(20) emits t=10 and queues future t=50 from the same chunk into _deferredQueue.
+                var first = engine.Tick(20).Select(m => m.LogTime).ToArray();
+                Assert.Equal(new ulong[] { 10 }, first);
+                Assert.Equal(1, engine.DeferredQueue.PendingCount);
+
+                // Seeking to 30 reloads the chunk; _deferredQueue must be cleared so t=50 is emitted once.
+                engine.Seek(30);
+                var afterSeek = engine.Tick(100).Select(m => m.LogTime).ToArray();
+                Assert.Equal(new ulong[] { 50 }, afterSeek);
+                Assert.Equal(0, engine.DeferredQueue.PendingCount);
+            }
+            finally
+            {
+                TryDelete(path);
+            }
+        }
+
+        [Fact]
         public void TickSkipsStaleRecordsEarlierThanLastEmitTime()
         {
             const int staleCount = 64;

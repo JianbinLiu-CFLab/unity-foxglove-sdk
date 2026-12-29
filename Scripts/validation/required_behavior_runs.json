@@ -71,6 +71,7 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.PhaseValidationSourceHelpersBehaviorTests.SplitPythonSourceReaderRejectsMissingDeclaredSection",
     "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.SensorFrameNameCacheInvalidatesAndCoreOkAndSnapshotContractsHold",
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.ScanBudgetBoundaryFollowsTheOldestRetainedCandidates",
+    "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.SeekClearsDeferredFutureMessagesInSameChunkBeforeNextTick",
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.SeekClearsPendingOverflowBeforeNextTick",
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.StaleDeferredRetryReleasesItsChunkOwner",
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.TickSkipsStaleRecordsEarlierThanLastEmitTime",

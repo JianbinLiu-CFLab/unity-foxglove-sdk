@@ -165,21 +165,21 @@ namespace Unity.FoxgloveSDK.IO
             set => _maxMessagesPerTick = value < 0 ? 0 : value;
         }
 
-        /// <summary>Maximum decompressed chunk-owner bytes retained by deferred future replay messages.</summary>
+        /// <summary>Maximum decompressed chunk-owner bytes retained by deferred future replay messages. A non-positive value restores the default bound.</summary>
         public long MaxDeferredOwnerBytes
         {
             get => _maxDeferredOwnerBytes;
             set => _maxDeferredOwnerBytes = value > 0 ? value : DefaultMaxDeferredOwnerBytes;
         }
 
-        /// <summary>Maximum compressed-history spool bytes retained for bounded queries.</summary>
+        /// <summary>Maximum compressed-history spool bytes retained for bounded queries. A non-positive value restores the default bound.</summary>
         public long MaxHistorySpoolBytes
         {
             get => _maxHistorySpoolBytes;
             set => _maxHistorySpoolBytes = value > 0 ? value : DefaultMaxHistorySpoolBytes;
         }
 
-        /// <summary>Maximum number of future replay messages retained as deferred views.</summary>
+        /// <summary>Maximum number of future replay messages retained as deferred views. A non-positive value restores the default bound.</summary>
         public int MaxDeferredMessages
         {
             get => _maxDeferredMessages;
