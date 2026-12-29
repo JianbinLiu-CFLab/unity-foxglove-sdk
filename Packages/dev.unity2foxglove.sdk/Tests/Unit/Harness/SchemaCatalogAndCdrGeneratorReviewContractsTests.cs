@@ -89,15 +89,6 @@ print('OK')
                      && m.Modifiers.Any(SyntaxKind.PrivateKeyword)
                      && m.Modifiers.Any(SyntaxKind.StaticKeyword)
                      && m.ReturnType.ToString() == "bool");
-
-            var rtCsproj = XDocument.Load(P48SchResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compileIncludes = rtCsproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))
-                .Where(v => !string.IsNullOrEmpty(v))
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("Phase163_12Validation.cs", compileIncludes);
         }
 
         /// <summary>

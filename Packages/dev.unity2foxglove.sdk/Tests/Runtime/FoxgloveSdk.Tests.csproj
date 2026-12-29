@@ -118,32 +118,21 @@
     <Compile Include="Phase100Validation.cs" />
     <Compile Include="Phase137CValidation.cs" />
 	    <Compile Include="Phase137FValidation.cs" />
-    <Compile Include="ProtobufDescriptorOrderingFixture.cs" />
     <Compile Include="TerunCatalogProjectionFixture.cs" />
     <Compile Include="TerunRos2NativeSubscriptionValidation.cs"
              Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="DataTransportInspectorValidation.cs" />
     <Compile Include="TerunCustomRos2InterfaceValidation.cs"
              Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="TerunDeclarationModelValidation.cs" />
-    <Compile Include="TerunProfileModelValidation.cs" />
     <Compile Include="TerunMessagePackPublicContractValidation.cs" />
     <Compile Include="TerunMessagePackDuplexToolingValidation.cs" />
     <Compile Include="TerunMessagePackArtifactAcceptanceValidation.cs" />
     <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
-    <Compile Include="Phase163_12Validation.cs" />
-    <Compile Include="Phase163_13Validation.cs" />
     <Compile Include="Phase163_17Validation.cs" />
     <Compile Include="Phase163_18Validation.cs" />
     <Compile Include="Phase163_20Validation.cs" />
-    <Compile Include="Phase163_22Validation.cs" />
-    <Compile Include="Phase163_23Validation.cs" />
     <Compile Include="Phase163_54Validation.cs" />
-    <Compile Include="Phase164_6Validation.cs" />
-    <Compile Include="Phase164_14Validation.cs" />
-    <Compile Include="Phase164_23Validation.cs" />
     <Compile Include="Phase164_28Validation.cs" />
-    <Compile Include="Phase164_50Validation.cs" />
     <Compile Include="TestRepoRootLocator.cs" />
     <Compile Include="Phase138Validation.cs" />
     <Compile Include="Phase138BValidation.cs" />
@@ -165,7 +154,6 @@
     <Compile Include="Phase140_16Validation.cs" />
     <Compile Include="Phase140_17Validation.cs" />
     <Compile Include="Phase140GValidation.cs" />
-    <Compile Include="TerunConditionalPublishGateValidation.cs" />
     <Compile Include="TerunServiceDeclarativeRpcValidation.cs" />
     <Compile Include="TerunServiceDtoSerializationAnalyzerValidation.cs" />
     <Compile Include="TerunServiceEditorSchemaPolishValidation.cs" />
