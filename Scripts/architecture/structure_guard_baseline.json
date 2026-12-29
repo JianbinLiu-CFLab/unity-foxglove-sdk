@@ -13,7 +13,7 @@
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Editor|FoxgloveManagerEditor": 2740,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Editor|TerunCodeGenerator": 2012,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Tests.Unit.Terun|TerunDeclarationModelTests": 4765,
-    "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Tests|PhaseValidationSourceHelpers": 2373,
+    "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Tests|PhaseValidationSourceHelpers": 2370,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.UnitTests.Terun|TerunTypeShapeTests": 2358,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.UnitTests.Ros2ForUnity|TerunRos2NativeSubscriptionAdapterTests": 2480
   },

@@ -324,62 +324,79 @@ namespace FoxgloveSdk.UnitTests.Mcap
         }
 
         [Fact]
+        public void SeekClearsPendingOverflowBeforeNextTick()
+        {
+            var path = CreateMcap(pathName: "w6-s4-seek-clears-pending", chunkSizeBytes: 4096,
+                writeMessages: recorder =>
+                {
+                    recorder.WriteMessage(1, 30, new byte[] { 2 });
+                    recorder.WriteMessage(1, 10, new byte[] { 1 });
+                    recorder.WriteMessage(1, 40, new byte[] { 3 });
+                });
+            try
+            {
+                using var engine = new McapReplayEngine { MaxMessagesPerTick = 1 };
+                engine.Load(path);
+                engine.Play();
+
+                // Tick(100) reads out-of-order [30, 10], emits [10], and overflows [30] into _pending.
+                var first = engine.Tick(100).Select(m => m.LogTime).ToArray();
+                Assert.Equal(new ulong[] { 10 }, first);
+                Assert.True(PendingCount(engine) > 0);
+
+                // Seeking to 25 must drop pending t=30 so the next tick does not emit it twice.
+                engine.MaxMessagesPerTick = 0;
+                engine.Seek(25);
+                Assert.Equal(0, PendingCount(engine));
+                var afterSeek = engine.Tick(100).Select(m => m.LogTime).ToArray();
+                Assert.Equal(new ulong[] { 30, 40 }, afterSeek);
+            }
+            finally
+            {
+                TryDelete(path);
+            }
+        }
+
+        [Fact]
+        public void TickSkipsStaleRecordsEarlierThanLastEmitTime()
+        {
+            var path = CreateMcap(pathName: "w6-s4-skip-before-emit-after", chunkSizeBytes: 4096,
+                writeMessages: recorder =>
+                {
+                    recorder.WriteMessage(1, 50, new byte[] { 1 });
+                    recorder.WriteMessage(1, 10, new byte[] { 2 });
+                    recorder.WriteMessage(1, 60, new byte[] { 3 });
+                });
+            try
+            {
+                using var engine = new McapReplayEngine { MaxMessagesPerTick = 0 };
+                engine.Load(path);
+                engine.Seek(40);
+                engine.Play();
+
+                var emitted = engine.Tick(100).Select(m => m.LogTime).ToArray();
+                Assert.Equal(new ulong[] { 50, 60 }, emitted);
+            }
+            finally
+            {
+                TryDelete(path);
+            }
+        }
+
+        [Fact]
         public void StaleDeferredRetryReleasesItsChunkOwner()
         {
             using var engine = new McapReplayEngine();
-            var retryType = typeof(McapReplayEngine).GetNestedType(
-                "DeferredReplayRetry",
-                BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic);
-            Assert.NotNull(retryType);
-            var retry = Activator.CreateInstance(retryType, nonPublic: true);
-            retryType.GetField("ChunkIndex", BindingFlags.Instance | BindingFlags.NonPublic)
-                .SetValue(retry, 7);
-            retryType.GetField("RecordOffset", BindingFlags.Instance | BindingFlags.NonPublic)
-                .SetValue(retry, 11);
-            retryType.GetField("LogTime", BindingFlags.Instance | BindingFlags.NonPublic)
-                .SetValue(retry, 10UL);
+            var queue = engine.DeferredQueue;
+            Assert.True(queue.TryQueueRetry(chunkIndex: 7, recordOffset: 11, channelId: 1, sequence: 0, logTime: 10UL, publishTime: 10UL));
+            queue.SetRetryOwnerCacheEntry(7, new byte[] { 1 });
+            Assert.Equal(1, queue.RetryCount);
+            Assert.Equal(1, queue.RetryOwnerCount);
 
-            var retriesField = typeof(McapReplayEngine).GetField(
-                "_deferredRetries",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            var byKeyField = typeof(McapReplayEngine).GetField(
-                "_deferredRetryByKey",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            var ownersField = typeof(McapReplayEngine).GetField(
-                "_deferredRetryOwners",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            var referencesField = typeof(McapReplayEngine).GetField(
-                "_deferredRetryOwnerReferences",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.NotNull(retriesField);
-            Assert.NotNull(byKeyField);
-            Assert.NotNull(ownersField);
-            Assert.NotNull(referencesField);
+            engine.FlushDeferredRetries(clampedNow: 100UL, emitAfter: 100UL, new List<McapMessage>());
 
-            var retries = (System.Collections.IList)retriesField.GetValue(engine);
-            var byKey = (System.Collections.IDictionary)byKeyField.GetValue(engine);
-            var owners = (System.Collections.IDictionary)ownersField.GetValue(engine);
-            var references = (System.Collections.IDictionary)referencesField.GetValue(engine);
-            const ulong key = ((ulong)7 << 32) | 11UL;
-            retries.Add(retry);
-            byKey.Add(key, retry);
-            owners.Add(7, new byte[] { 1 });
-            references.Add(7, 1);
-
-            var flush = typeof(McapReplayEngine).GetMethod(
-                "FlushDeferredRetries",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.NotNull(flush);
-            flush.Invoke(engine, new object[]
-            {
-                100UL,
-                100UL,
-                new List<McapMessage>()
-            });
-
-            Assert.Empty(byKey);
-            Assert.Empty(owners);
-            Assert.Empty(references);
+            Assert.Equal(0, queue.RetryCount);
+            Assert.Equal(0, queue.RetryOwnerCount);
         }
 
         [Fact]
@@ -409,13 +426,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
                     tickTask.Wait(TimeSpan.FromSeconds(10)),
                     "Deferred retry admission exceeded the bounded review window.");
                 Assert.Single(tickTask.GetAwaiter().GetResult());
-
-                var retriesField = typeof(McapReplayEngine).GetField(
-                    "_deferredRetries",
-                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-                Assert.NotNull(retriesField);
-                var retries = (System.Collections.ICollection)retriesField.GetValue(engine);
-                Assert.Equal(futureMessageCount - 1, retries.Count);
+                Assert.Equal(futureMessageCount - 1, engine.DeferredQueue.RetryCount);
             }
             finally
             {
@@ -465,32 +476,10 @@ namespace FoxgloveSdk.UnitTests.Mcap
         }
 
         private static (long ownerBytes, int messageCount) DeferredStats(McapReplayEngine engine)
-        {
-            var ownerBytesField = typeof(McapReplayEngine).GetField(
-                "_deferredOwnerBytes",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            var deferredField = typeof(McapReplayEngine).GetField(
-                "_deferredPending",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            var headField = typeof(McapReplayEngine).GetField(
-                "_deferredPendingHead",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.NotNull(ownerBytesField);
-            Assert.NotNull(deferredField);
-            Assert.NotNull(headField);
-            var entries = (System.Collections.ICollection)deferredField.GetValue(engine);
-            var head = (int)headField.GetValue(engine);
-            return ((long)ownerBytesField.GetValue(engine), entries.Count - head);
-        }
+            => (engine.DeferredQueue.OwnerBytes, engine.DeferredQueue.PendingCount);
 
         private static int DeferredRetryOwnerCount(McapReplayEngine engine)
-        {
-            var ownersField = typeof(McapReplayEngine).GetField(
-                "_deferredRetryOwners",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.NotNull(ownersField);
-            return ((System.Collections.IDictionary)ownersField.GetValue(engine)).Count;
-        }
+            => engine.DeferredQueue.RetryOwnerCount;
 
         private static void TryDelete(string path)
         {

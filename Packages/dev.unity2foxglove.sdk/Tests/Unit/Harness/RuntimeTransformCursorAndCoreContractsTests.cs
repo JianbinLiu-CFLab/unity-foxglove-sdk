@@ -714,7 +714,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var repoRoot = RoslynNegativeContractAssert.LocateRepositoryRoot();
             var files = new List<string> { relativePath };
             var fullPath = RoslynNegativeContractAssert.ResolveRepositoryFile(relativePath);
-            var decomposedDir = Path.Combine(Path.GetDirectoryName(fullPath), "Decomposed", Path.GetFileNameWithoutExtension(fullPath));
+            var dir = Path.GetDirectoryName(fullPath);
+            var stem = Path.GetFileNameWithoutExtension(fullPath);
+            foreach (var sibling in Directory.GetFiles(dir, stem + ".*.cs", SearchOption.TopDirectoryOnly)
+                         .OrderBy(p => p, StringComparer.Ordinal))
+            {
+                files.Add(Path.GetRelativePath(repoRoot, sibling).Replace('\\', '/'));
+            }
+            var decomposedDir = Path.Combine(dir, "Decomposed", stem);
             if (Directory.Exists(decomposedDir))
             {
                 foreach (var child in Directory.GetFiles(decomposedDir, "*.cs", SearchOption.AllDirectories)
