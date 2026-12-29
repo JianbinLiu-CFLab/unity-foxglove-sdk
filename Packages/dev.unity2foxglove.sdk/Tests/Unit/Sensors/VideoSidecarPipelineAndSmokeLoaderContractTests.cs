@@ -609,5 +609,152 @@ print('OK')
             }
             return result;
         }
+
+        [Fact]
+        public void MediaFoundationModeNormalizerOptionsAndGuidTableHold()
+        {
+            Assert.Equal(3, (int)CameraOutputMode.H264OpenH264);
+            Assert.Equal(4, (int)CameraOutputMode.H264MediaFoundationExperimental);
+            var profile = CameraVideoOutputProfile.ForMode(CameraOutputMode.H264MediaFoundationExperimental);
+            Assert.Equal("/unity/camera", profile.DefaultTopic);
+            Assert.Equal("foxglove.CompressedVideo", profile.SchemaName);
+            Assert.Equal("h264", profile.VideoFormat);
+            Assert.Contains("Windows Native", profile.DisplayName, StringComparison.Ordinal);
+            Assert.Contains("Experimental", profile.DisplayName, StringComparison.Ordinal);
+            Assert.False(profile.SupportsJson);
+            Assert.True(profile.SupportsProtobuf);
+
+            var annexBKey = ConcatBytes(H264Nal(7, 0x67, 0x64), H264Nal(8, 0x68, 0xee), H264Nal(5, 0x65, 0x88));
+            var normalizer = new H264AccessUnitNormalizer();
+            Assert.True(normalizer.TryNormalizeSample(annexBKey, out var annexBOut));
+            Assert.Equal(annexBKey, annexBOut);
+
+            var avccKey = AvccSample(new byte[] { 7, 0x11 }, new byte[] { 8, 0x22 }, new byte[] { 5, 0x33 });
+            Assert.True(normalizer.TryNormalizeSample(avccKey, out var avccOut));
+            Assert.True(H264AnnexBAccessUnitPacketizer.HasAnnexBStartCode(avccOut));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsSpsNal(avccOut));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsPpsNal(avccOut));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsIdrNal(avccOut));
+
+            var cached = new H264AccessUnitNormalizer();
+            cached.CacheParameterSets(AvccSample(new byte[] { 7, 0x44 }, new byte[] { 8, 0x55 }));
+            Assert.False(cached.TryNormalizeSample(AvccSample(new byte[] { 6, 0x06 }), out _));
+            Assert.True(cached.TryNormalizeSample(AvccSample(new byte[] { 5, 0x66 }), out var cachedOut));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsSpsNal(cachedOut));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsPpsNal(cachedOut));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsIdrNal(cachedOut));
+
+            var delta = new H264AccessUnitNormalizer();
+            Assert.True(delta.TryNormalizeSample(AvccSample(new byte[] { 1, 0x77 }), out var deltaOut));
+            Assert.True(H264AnnexBAccessUnitPacketizer.ContainsVclNal(deltaOut));
+            Assert.False(H264AnnexBAccessUnitPacketizer.ContainsIdrNal(deltaOut));
+
+            var options = new MediaFoundationH264EncoderOptions { Width = 640, Height = 480, FrameRate = 30, BitrateKbps = 4000, KeyframeInterval = 30, MaxInputQueue = 1, MaxOutputQueue = 4 };
+            Assert.Equal(640 * 480 * 3, options.Rgb24FrameByteCount);
+            Assert.Equal(640 * 480 * 3 / 2, options.Nv12FrameByteCount);
+            Assert.True(options.Validate(out _));
+            var odd = new MediaFoundationH264EncoderOptions { Width = 641, Height = 480 };
+            Assert.False(odd.Validate(out var oddError));
+            Assert.Contains("even", oddError, StringComparison.Ordinal);
+            Assert.True(new MediaFoundationH264EncoderOptions { Width = 1920, Height = 1080 }.HasManagedConversionCostWarning);
+            Assert.True(typeof(ICameraVideoEncoderSidecar).IsAssignableFrom(typeof(MediaFoundationH264EncoderSidecar)));
+
+            var guidTable = typeof(MediaFoundationH264EncoderSidecar).GetNestedType("MfGuids", System.Reflection.BindingFlags.NonPublic);
+            Assert.NotNull(guidTable);
+            var guidFields = guidTable.GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Where(f => f.FieldType == typeof(Guid)).ToArray();
+            Assert.True(guidFields.Length >= 10);
+            Assert.All(guidFields, f => Assert.NotEqual(Guid.Empty, (Guid)f.GetValue(null)));
+            Assert.Equal(new Guid("AD76A80B-2D5C-4E0B-B375-64E520137036"), (Guid)guidTable.GetField("MF_MT_MPEG2_PROFILE").GetValue(null));
+            Assert.Equal(new Guid("3C036DE7-3AD0-4C9E-9216-EE6D6AC21CB3"), (Guid)guidTable.GetField("MF_MT_MPEG_SEQUENCE_HEADER").GetValue(null));
+            Assert.Equal(new Guid("9C27891A-ED7A-40E1-88E8-B22727A024EE"), (Guid)guidTable.GetField("CODECAPI_AVLowLatencyMode").GetValue(null));
+            Assert.Equal(new Guid("95F31B26-95A4-41AA-9303-246A7FC6EEF1"), (Guid)guidTable.GetField("CODECAPI_AVEncMPVGOPSize").GetValue(null));
+            Assert.Equal(new Guid("8D390AAC-DC5C-4200-B57F-814D04BABAB2"), (Guid)guidTable.GetField("CODECAPI_AVEncMPVDefaultBPictureCount").GetValue(null));
+        }
+
+        [WindowsMediaFoundationSmokeFact]
+        public void MediaFoundationNativeSmokeProducesLowLatencyAccessUnits()
+        {
+            var options = new MediaFoundationH264EncoderOptions { Width = 640, Height = 480, FrameRate = 30, BitrateKbps = 4000, KeyframeInterval = 30, MaxOutputQueue = 64 };
+            var pendingBefore = CameraVideoSidecarRetirementRegistry.PendingCountForTests;
+            using (var sidecar = new MediaFoundationH264EncoderSidecar())
+            {
+                if (!sidecar.Start(options))
+                {
+                    if (sidecar.LastError != null
+                        && sidecar.LastError.IndexOf("Could not create the Windows Media Foundation H.264 encoder MFT.", StringComparison.OrdinalIgnoreCase) >= 0
+                        && sidecar.LastError.IndexOf("HRESULT=0x80040154", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        return;
+                    }
+                    Assert.Fail("Native H.264 start failed: " + sidecar.LastError);
+                }
+
+                var frame = new byte[options.Rgb24FrameByteCount];
+                for (var i = 0; i < frame.Length; i += 3) { frame[i] = 32; frame[i + 1] = 128; frame[i + 2] = 32; }
+                var accessUnits = 0;
+                var firstOutputAfterInput = -1;
+                for (var i = 0; i < 60; i++)
+                {
+                    var deadline = Stopwatch.GetTimestamp() + (long)(200 * (double)Stopwatch.Frequency / 1000.0);
+                    var submitted = false;
+                    while (!submitted && Stopwatch.GetTimestamp() < deadline)
+                    {
+                        if (sidecar.InputQueueDepth < sidecar.MaxInputQueue)
+                            submitted = sidecar.TrySubmitFrame(frame, (ulong)(i + 1));
+                        if (!submitted)
+                            System.Threading.Thread.Sleep(1);
+                    }
+                    Assert.True(submitted, "Native H.264 frame submit failed: " + sidecar.LastError);
+                    while (sidecar.TryDequeueAccessUnit(out _))
+                    {
+                        if (firstOutputAfterInput < 0) firstOutputAfterInput = i + 1;
+                        accessUnits++;
+                    }
+                }
+                var finalDeadline = Stopwatch.GetTimestamp() + (long)(2000 * (double)Stopwatch.Frequency / 1000.0);
+                while (Stopwatch.GetTimestamp() < finalDeadline && accessUnits < 60)
+                {
+                    while (sidecar.TryDequeueAccessUnit(out _))
+                    {
+                        if (firstOutputAfterInput < 0) firstOutputAfterInput = 60;
+                        accessUnits++;
+                    }
+                    System.Threading.Thread.Sleep(1);
+                }
+                Assert.True(accessUnits >= 57, $"Expected >=57 access units, got {accessUnits}");
+                Assert.InRange(firstOutputAfterInput, 1, 3);
+                Assert.Equal(0L, sidecar.DroppedInputFrames);
+            }
+            Assert.Equal(pendingBefore, CameraVideoSidecarRetirementRegistry.PendingCountForTests);
+        }
+
+        private sealed class WindowsMediaFoundationSmokeFactAttribute : FactAttribute
+        {
+            public WindowsMediaFoundationSmokeFactAttribute()
+            {
+                if (!System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows))
+                    Skip = "Windows Media Foundation native smoke requires Windows.";
+                else if (!string.Equals(Environment.GetEnvironmentVariable("TERUN_RUN_MF_SMOKE"), "1", StringComparison.Ordinal))
+                    Skip = "Opt-in via TERUN_RUN_MF_SMOKE=1 (invoked by run_ci.py --only mediafoundation-native-smoke).";
+            }
+        }
+
+        private static byte[] AvccSample(params byte[][] nals)
+        {
+            var result = new byte[nals.Sum(n => 4 + n.Length)];
+            var offset = 0;
+            foreach (var nal in nals)
+            {
+                var len = nal.Length;
+                result[offset] = (byte)((len >> 24) & 0xff);
+                result[offset + 1] = (byte)((len >> 16) & 0xff);
+                result[offset + 2] = (byte)((len >> 8) & 0xff);
+                result[offset + 3] = (byte)(len & 0xff);
+                offset += 4;
+                Buffer.BlockCopy(nal, 0, result, offset, len);
+                offset += len;
+            }
+            return result;
+        }
     }
 }

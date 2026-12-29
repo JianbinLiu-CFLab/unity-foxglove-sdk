@@ -682,5 +682,59 @@ namespace Unity.FoxgloveSDK.UnitTests.Core.Session
             public void Text(uint clientId, string json) => OnTextReceived?.Invoke(clientId, json);
             public void Binary(uint clientId, byte[] data) => OnBinaryReceived?.Invoke(clientId, data);
         }
+
+        [Fact]
+        public void FoxgloveRuntimeRegistriesMessageDataAndServerInfoContractsHold()
+        {
+            using var defaultRuntime = new FoxgloveRuntime();
+            var transport = new ManagedWsBackend();
+            var schemas = new DefaultSchemaRegistry();
+            using var customRuntime = new FoxgloveRuntime(transport, new SystemClock(), schemas);
+            Assert.NotNull(defaultRuntime);
+            Assert.NotNull(customRuntime);
+
+            schemas.Replace(new SchemaEntry { Name = "foxglove.FrameTransform", Encoding = "jsonschema", Content = "{}" });
+            Assert.True(schemas.TryGetSchema("foxglove.FrameTransform", out _));
+
+            var channels = new ChannelRegistry();
+            channels.Register(new AdvertiseChannel { Id = 1, Topic = "/test/pose", Encoding = "json", SchemaName = "foxglove.PoseInFrame" });
+            Assert.Equal(1, channels.Count);
+
+            var subs = new SubscriptionRegistry();
+            subs.AddSubscription(clientId: 1, subscriptionId: 100, channelId: 1);
+            subs.AddSubscription(clientId: 2, subscriptionId: 200, channelId: 1);
+            Assert.Equal(2, subs.GetSubscribersForChannel(1).Count());
+
+            var payload = Encoding.UTF8.GetBytes("{\"test\":true}");
+            var frame = BinaryEncoding.EncodeServerMessageData(100, 0x1122334455667788UL, payload);
+            Assert.Equal(1 + 4 + 8 + payload.Length, frame.Length);
+            Assert.Equal(ServerOpcode.MessageData, frame[0]);
+            Assert.True(BinaryEncoding.TryDecodeServerMessageData(frame, out var subId, out var time, out var decoded));
+            Assert.Equal(100u, subId);
+            Assert.Equal(0x1122334455667788UL, time);
+            Assert.Equal(payload.Length, decoded.Length);
+
+            var clientPayload = Encoding.UTF8.GetBytes("client-data");
+            var clientFrame = new byte[1 + 4 + clientPayload.Length];
+            clientFrame[0] = ClientOpcode.MessageData;
+            BinaryEncoding.WriteU32LE(clientFrame, 1, 42);
+            Buffer.BlockCopy(clientPayload, 0, clientFrame, 5, clientPayload.Length);
+            Assert.True(BinaryEncoding.TryDecodeClientMessageData(clientFrame, out var channelId, out var decodedClient));
+            Assert.Equal(42u, channelId);
+            Assert.Equal(clientPayload.Length, decodedClient.Length);
+
+            var info = new ServerInfo
+            {
+                Name = "Test",
+                Capabilities = new List<Capability> { Capability.Time, Capability.ClientPublish },
+                SupportedEncodings = new List<string> { "json" }
+            };
+            var json = JsonConvert.SerializeObject(info);
+            Assert.Contains("\"op\":\"serverInfo\"", json, StringComparison.Ordinal);
+            Assert.Contains("\"time\"", json, StringComparison.Ordinal);
+            Assert.Contains("\"clientPublish\"", json, StringComparison.Ordinal);
+            Assert.Equal("Test", JsonConvert.DeserializeObject<ServerInfo>(json)?.Name);
+            Assert.NotNull(typeof(IFoxgloveTransport).GetMethod("SendText"));
+        }
     }
 }

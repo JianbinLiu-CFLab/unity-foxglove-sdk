@@ -31,36 +31,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 sampleAssets.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "RepoRoot.Value");
 
-            var p16 = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs");
-            var pkgOut = P43VhSingleMethod(p16, "ValidatePackageBuildOutputsAbsent");
-            var leakedIf = pkgOut.DescendantNodes().OfType<IfStatementSyntax>()
-                .Single(s => s.Condition.ToString() == "leakedDirectories.Length > 0");
-            Assert.Contains(
-                leakedIf.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Array.Sort"
-                    && i.ArgumentList.Arguments.Count == 2
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "leakedDirectories"
-                    && i.ArgumentList.Arguments[1].Expression.ToString() == "StringComparer.Ordinal");
-
-            var pyDocs = P43VhSingleMethod(p16, "ValidatePythonDocstrings");
-            Assert.Contains(
-                pyDocs.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Directory.EnumerateFiles"
-                    && i.ArgumentList.Arguments.Count == 3
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "scriptsDir"
-                    && i.ArgumentList.Arguments[1].Expression.ToString() == "\"*.py\""
-                    && i.ArgumentList.Arguments[2].Expression.ToString() == "SearchOption.AllDirectories");
-
-            var p16Wf = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase16Validation/IsPythonDocstringLine.cs");
-            var wfRefs = P43VhSingleMethod(p16Wf, "ValidateWorkflowScriptReferences");
-            var slashIf = wfRefs.DescendantNodes().OfType<IfStatementSyntax>()
-                .Single(s => s.Condition.ToString() == "text.Contains('\\\\')");
-            Assert.Contains(
-                slashIf.Statement.DescendantNodesAndSelf().OfType<AssignmentExpressionSyntax>(),
-                a => a.Left.ToString() == "text"
-                    && a.Right.ToString() == "text.Replace('\\\\', '/')");
-
             var mainCore = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs");
             var mainMethod = P43VhSingleMethod(mainCore, "MainCore");
             Assert.Contains(

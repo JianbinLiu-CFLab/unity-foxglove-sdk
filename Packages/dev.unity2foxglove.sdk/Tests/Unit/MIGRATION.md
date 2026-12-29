@@ -13,7 +13,7 @@ records the coverage that still lives in the runtime runner. The
 
 To search the runtime entries by keyword, run
 `dotnet run --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --list-validations`.
-Every entry name describes what it checks. Run one entry with its flag, for example `-- --phase82`.
+Every entry name describes what it checks. All legacy registry entries are retired in Plan 243 W4f; remaining manual CLI tools are scheduled for W5.
 Run one xUnit test with
 `dotnet test Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj --filter "FullyQualifiedName~<TestName>"`.
 

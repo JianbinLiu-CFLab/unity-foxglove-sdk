@@ -155,16 +155,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
             }
 
-            var skeletonRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/SkeletonValidation.cs");
-            foreach (var root in skeletonRoots)
-            {
-                Assert.DoesNotContain(root.DescendantNodes().OfType<FieldDeclarationSyntax>(), f =>
-                    f.Modifiers.Any(m => m.IsKind(SyntaxKind.StaticKeyword))
-                    && string.Equals(f.Declaration.Type.ToString(), "int", StringComparison.Ordinal)
-                    && f.Declaration.Variables.Any(v => string.Equals(v.Identifier.ValueText, "_passCount", StringComparison.Ordinal)));
-            }
-
             var triggerSmokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Unity2Foxglove/Assets/Scripts/Terun/TerunTriggerTelemetrySmoke.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(

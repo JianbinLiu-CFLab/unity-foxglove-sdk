@@ -49,14 +49,6 @@ REPOSITORY_BOUNDARY_WORKFLOW_PATH = (
     ROOT / ".github" / "workflows" / "repository-boundary-check.yml"
 )
 UNITY_COMPILE_WORKFLOW_PATH = ROOT / ".github" / "workflows" / "unity-compile.yml"
-PHASE16_VALIDATION_PATH = (
-    ROOT
-    / "Packages"
-    / "dev.unity2foxglove.sdk"
-    / "Tests"
-    / "Runtime"
-    / "Phase16Validation.cs"
-)
 
 
 def read_runtime_validation_source(path: Path) -> str:
@@ -544,4 +536,4 @@ def run_preinstalled_dotnet_gate(
             check=False,
         )
 
-__all__ = ['BUMP_VERSION_PATH', 'DOCS_WORKFLOW_PATH', 'DOTNET_WORKFLOW_PATH', 'LOCAL_ENTRYPOINT_VALIDATOR_PATH', 'MCAP_CONFORMANCE_PATH', 'PACKAGE_WORKFLOW_PATH', 'PHASE16_VALIDATION_PATH', 'PHASE186_WINDOWS_LIVE_WORKFLOW_PATH', 'Path', 'REPOSITORY_BOUNDARY_WORKFLOW_PATH', 'ROOT', 'RUN_CI_PATH', 'UNITY_BATCH_COMPILE_PATH', 'UNITY_COMPILE_WORKFLOW_PATH', 'UNITY_IL2CPP_PATH', 'WORKFLOW_PATHS', 'active_workflow_line_index', 'annotations', 'ast', 'contextlib', 'ctypes', 'dotnet_gate_covers_consumer', 'importlib', 'inspect', 'io', 'is_self_hosted_runs_on', 'json', 'load_module', 'module_registry', 'mock', 'normalize_workflow_expression', 'os', 'parse_workflow_jobs', 're', 'read_python_validation_source', 'read_runtime_validation_source', 'read_split_source', 'run_preinstalled_dotnet_gate', 'shutil', 'signal', 'subprocess', 'sys', 'tempfile', 'textwrap', 'threading', 'time', 'types', 'unittest', 'write_fake_dotnet_shim']
+__all__ = ['BUMP_VERSION_PATH', 'DOCS_WORKFLOW_PATH', 'DOTNET_WORKFLOW_PATH', 'LOCAL_ENTRYPOINT_VALIDATOR_PATH', 'MCAP_CONFORMANCE_PATH', 'PACKAGE_WORKFLOW_PATH', 'PHASE186_WINDOWS_LIVE_WORKFLOW_PATH', 'Path', 'REPOSITORY_BOUNDARY_WORKFLOW_PATH', 'ROOT', 'RUN_CI_PATH', 'UNITY_BATCH_COMPILE_PATH', 'UNITY_COMPILE_WORKFLOW_PATH', 'UNITY_IL2CPP_PATH', 'WORKFLOW_PATHS', 'active_workflow_line_index', 'annotations', 'ast', 'contextlib', 'ctypes', 'dotnet_gate_covers_consumer', 'importlib', 'inspect', 'io', 'is_self_hosted_runs_on', 'json', 'load_module', 'module_registry', 'mock', 'normalize_workflow_expression', 'os', 'parse_workflow_jobs', 're', 'read_python_validation_source', 'read_runtime_validation_source', 'read_split_source', 'run_preinstalled_dotnet_gate', 'shutil', 'signal', 'subprocess', 'sys', 'tempfile', 'textwrap', 'threading', 'time', 'types', 'unittest', 'write_fake_dotnet_shim']

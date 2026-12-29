@@ -182,50 +182,6 @@ class VersionBumpTests(unittest.TestCase):
         self.assertEqual(2, context.exception.code)
         self.assertIn("valid YYYY-MM-DD", stderr.getvalue())
 
-    def test_update_phase16_assertions_syncs_release_metadata(self) -> None:
-        """Runtime release metadata assertions should move with each release."""
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            path = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(
-                'Assert(adapterPackageJson.Contains("\\"dev.unity2foxglove.sdk\\": \\"1.2.3\\""));\n'
-                'Assert(citation.Contains("version: \\"1.2.3\\"")\n'
-                '       && citation.Contains("date-released: \\"2026-01-02\\""));\n',
-                encoding="utf-8",
-            )
-
-            bump = self.bump_module.VersionBump(root, "9.9.9", "2026-06-08", False)
-            bump.update_phase16_assertions()
-
-            text = path.read_text(encoding="utf-8")
-            self.assertIn('\\"dev.unity2foxglove.sdk\\": \\"9.9.9\\"', text)
-            self.assertIn('version: \\"9.9.9\\"', text)
-            self.assertIn('date-released: \\"2026-06-08\\"', text)
-            self.assertNotIn("1.2.3", text)
-            self.assertNotIn("2026-01-02", text)
-
-    def test_update_phase16_assertions_uses_decomposed_contract(self) -> None:
-        """Runtime release metadata may live in the decomposed Phase16 section."""
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            path = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase16Validation/IsPythonDocstringLine.cs"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(
-                r'Assert(adapterPackageJson.Contains("\"dev.unity2foxglove.sdk\": \"1.2.3\""));' + "\n"
-                r'Assert(citation.Contains("version: \"1.2.3\"")' + "\n"
-                r'       && citation.Contains("date-released: \"2026-01-02\""));' + "\n",
-                encoding="utf-8",
-            )
-
-            bump = self.bump_module.VersionBump(root, "9.9.9", "2026-06-08", False)
-            bump.update_phase16_assertions()
-
-            text = path.read_text(encoding="utf-8")
-            self.assertIn(r'\"dev.unity2foxglove.sdk\": \"9.9.9\"', text)
-            self.assertIn(r'version: \"9.9.9\"', text)
-            self.assertIn(r'date-released: \"2026-06-08\"', text)
-
     def test_update_core_sdk_dependency_assertions_syncs_validators(self) -> None:
         """Script validators should assert the released SDK version."""
         with tempfile.TemporaryDirectory() as temp:

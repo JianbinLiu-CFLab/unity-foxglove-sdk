@@ -44,6 +44,8 @@
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.DeferredRetryDoesNotReplayDueRecordsAfterBlockedFuture",
     "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.PointCloud2BuilderSkipsInvalidRaysInFullStridePacking",
     "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunSubscriptionCatalogTests.TerunEncodingProviderAxesAndCatalogProjectionWithNativeBindingHold",
+    "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionHardeningAndRoutingTests.FoxgloveRuntimeRegistriesMessageDataAndServerInfoContractsHold",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.MediaFoundationModeNormalizerOptionsAndGuidTableHold",
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.ScanBudgetBoundaryFollowsTheOldestRetainedCandidates",
     "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.BufferedAndTimeCutRequestsHonorTheConfiguredLimit",
     "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ConcurrentManifestReadsShareInitialNativeStampHash",

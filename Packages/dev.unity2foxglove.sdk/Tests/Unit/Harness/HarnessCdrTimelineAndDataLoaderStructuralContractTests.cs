@@ -75,21 +75,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(reader.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "TerunPolicy.Change");
 
-            var skeleton = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/SkeletonValidation.cs");
-            var skeletonClass = skeleton.DescendantNodes().OfType<ClassDeclarationSyntax>()
-                .First(c => c.Identifier.ValueText == "SkeletonValidation");
-            Assert.Contains(skeletonClass.Modifiers, m => m.IsKind(SyntaxKind.InternalKeyword));
-            Assert.Contains(skeletonClass.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            Assert.DoesNotContain(skeletonClass.Members.OfType<FieldDeclarationSyntax>()
-                .SelectMany(f => f.Declaration.Variables),
-                v => v.Identifier.ValueText == "_passCount" || v.Identifier.ValueText == "passCount");
-            var skeletonValidate = FindMethod(skeletonClass, "Validate");
-            Assert.Contains(skeletonValidate.DescendantNodes().OfType<LocalDeclarationStatementSyntax>()
-                .SelectMany(l => l.Declaration.Variables),
-                v => v.Identifier.ValueText == "passCount"
-                    && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "0");
-
             var protoFactory = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveProtoSampleFactory.cs");
             Assert.Contains(GatherCommentTrivia(protoFactory),
                 c => c.IndexOf("Map payloads are optional", StringComparison.Ordinal) >= 0);

@@ -74,19 +74,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SkeletonChunkReaderAndTelemetryConditionalContractsHold()
         {
-            var skeletonRoot = ReviewBridgeParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/SkeletonValidation.cs");
-            var validate = ReviewBridgeFindMethod(skeletonRoot, "Validate");
-            Assert.True(validate.DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Any(l =>
-                l.Declaration.Variables.Any(v =>
-                    v.Identifier.ValueText == "passCount"
-                    && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "0")));
-            Assert.True(skeletonRoot.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
-                m.ParameterList.Parameters.Any(p =>
-                    p.Identifier.ValueText == "passCount"
-                    && p.Type?.ToString() == "int"
-                    && p.Modifiers.Any(mod => mod.IsKind(SyntaxKind.RefKeyword)))));
-
             var chunkRoot = ReviewBridgeParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Reader/McapChunkReader.cs");
             var enumerateRaw = ReviewBridgeFindMethod(chunkRoot, "EnumerateRawRecords");
             foreach (var caller in new[] { "EnumerateMessages", "EnumeratePrivateRecords" })
