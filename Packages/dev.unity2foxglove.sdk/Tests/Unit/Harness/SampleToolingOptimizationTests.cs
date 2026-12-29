@@ -17,13 +17,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class CoreSdkSampleOptimizationTests
     {
-        [Fact]
-        public void FullDemoAndPointCloudSamplesKeepHotPathCaches()
-            => new UnitSampleToolingAndExtensionNegativeContractsTests().CSharpSampleAndProbeHotPathContractsHold();
-
-        [Fact]
-        public void Ros2BridgeProviderSampleStatusFormatsOnlyChange()
-            => new UnitSampleToolingAndExtensionNegativeContractsTests().CSharpSampleAndProbeHotPathContractsHold();
     }
 
     [Trait("Phase", "140-75")]
@@ -113,10 +106,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class OpenH264ProbeOptimizationTests
     {
         [Fact]
-        public void ProbePublisherReusesReadbackBuffersAndCachesLayout()
-            => new UnitSampleToolingAndExtensionNegativeContractsTests().CSharpSampleAndProbeHotPathContractsHold();
-
-        [Fact]
         public void SidecarKeepsDefensiveCopyOwnershipBoundary()
         {
             var sidecar = TestSources.Text("Unity2Foxglove/Assets/Experimental/OpenH264/OpenH264ProbeSidecar.cs");
@@ -136,21 +125,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var build = TestSources.Text("Scripts/ros2forunity/windows/jazzy/build_r2fu_runtime_package.py");
             var metas = TestSources.Slice(build, "def write_generated_metas", "def package_json");
             Assert.Equal(1, TestSources.Count(metas, "package.rglob(\"*\")"));
-            new UnitSampleToolingAndExtensionNegativeContractsTests().PythonToolingAstAndRootReadmeContractsHold();
         }
-
-        [Fact]
-        public void RootReadmeListsAllOptionalRuntimePackages()
-            => new UnitSampleToolingAndExtensionNegativeContractsTests().PythonToolingAstAndRootReadmeContractsHold();
     }
 
     [Trait("Phase", "140-79")]
     [Trait("Domain", "Harness")]
     public sealed class CoreSmokeScriptOptimizationTests
     {
-        [Fact]
-        public void CoreSmokeScriptsAvoidHotPathCopies()
-            => new UnitSampleToolingAndExtensionNegativeContractsTests().PythonToolingAstAndRootReadmeContractsHold();
     }
 
     [Trait("Phase", "140-80")]
@@ -163,8 +144,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             VerifyProbe("Scripts/smoke/websocket/topic_rate_probe.py", removePayloadLengthSlice: true);
             VerifyProbe("Scripts/smoke/websocket/pointcloud_qos_probe.py", removePayloadLengthSlice: false);
             VerifyProbe("Scripts/smoke/websocket/compressed_pointcloud_draco_probe.py", removePayloadLengthSlice: false);
-            new UnitSampleToolingAndExtensionNegativeContractsTests().NativeCppAndTypeScriptExtensionContractsHold();
-            new UnitSampleToolingAndExtensionNegativeContractsTests().PythonToolingAstAndRootReadmeContractsHold();
         }
 
         private static void VerifyProbe(string relativePath, bool removePayloadLengthSlice)
@@ -199,8 +178,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(openh264, packageOpenh264);
             AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader(openh264);
             AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader(packageOpenh264);
-            new UnitSampleToolingAndExtensionNegativeContractsTests().PythonToolingAstAndRootReadmeContractsHold();
-            new UnitSampleToolingAndExtensionNegativeContractsTests().NativeCppAndTypeScriptExtensionContractsHold();
         }
 
         private static void AssertWindowsMinMaxMacrosAreDisabledBeforeWindowsHeader(string source)
@@ -219,9 +196,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Domain", "Harness")]
     public sealed class FoxgloveExtensionOptimizationTests
     {
-        [Fact]
-        public void CursorBridgeKeepsDomAndFormattingOffRenderHotPath()
-            => new UnitSampleToolingAndExtensionNegativeContractsTests().NativeCppAndTypeScriptExtensionContractsHold();
     }
 }
 

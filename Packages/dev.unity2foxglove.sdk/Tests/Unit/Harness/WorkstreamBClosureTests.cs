@@ -21,7 +21,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs");
 
             Assert.NotEmpty(transaction);
-            new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
         }
 
         [Fact]
@@ -286,7 +285,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.NotEmpty(manager);
             Assert.NotEmpty(coordinator);
-            new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
         }
 
         [Fact]
@@ -308,7 +306,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var batch = TestSources.Text(
                 "Packages/dev.unity2foxglove.ros2forunity/Editor/Phase181Ros2RuntimeBatchSelection.cs");
 
-            new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
             Assert.NotEmpty(installer);
             Assert.NotEmpty(camera);
             Assert.NotEmpty(batch);

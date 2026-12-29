@@ -17,14 +17,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class CameraDiagnosticsAttributionTests
     {
         [Fact]
-        public void CameraSlowStageDiagnosticsAreGatedAndBounded()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
-
-        [Fact]
-        public void VideoDiagnosticsUseNoStacktraceLogging()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
-
-        [Fact]
         public void FrameStallDiagnosticsIncludeLastCameraSnapshotWithSentinels()
         {
             CameraTimingDiagnostics.Reset();
@@ -60,7 +52,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 CameraTimingDiagnostics.Reset();
             }
 
-            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
         private static void AssertNoFrame(CameraTimingSnapshot snapshot)
@@ -82,10 +73,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 },
                 value => Assert.Equal(-1, value));
         }
-
-        [Fact]
-        public void CameraHealthSkipsAreLoggedSeparatelyFromHardBudgetSkips()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
 
         [Fact]
         public void CameraInspectorExposesSlowStageThresholdUnderDiagnostics()
@@ -149,7 +136,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
             Assert.NotEmpty(diagnostics);
             Assert.NotEmpty(editor);
-            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
         [Fact]

@@ -588,13 +588,6 @@ namespace Unity.FoxgloveSDK.Tests.Manager
         }
 
         [Fact]
-        public void BoundaryClientEventFixtureMatchesProductionShape()
-        {
-            new UnitSourceCompositionAndBoundaryContractsTests()
-                .TerunCatalogManagerBoundaryGatewayAndPublisherReplayContractsHold();
-        }
-
-        [Fact]
         public void PublicReplayEventsContinueAfterThrowingSubscriber()
         {
             Debug.Reset();

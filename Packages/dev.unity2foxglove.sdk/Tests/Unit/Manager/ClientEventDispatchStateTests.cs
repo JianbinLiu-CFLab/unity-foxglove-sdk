@@ -116,9 +116,5 @@ namespace Unity.FoxgloveSDK.Tests.Manager
             Assert.True(ClientEventGenerationGate.IsCurrent(7UL, 7UL));
             Assert.False(ClientEventGenerationGate.IsCurrent(6UL, 7UL));
         }
-
-        [Fact]
-        public void ManagerDrainUsesStampedEpochAndAvoidsPerEventLivenessClosures()
-            => new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
     }
 }

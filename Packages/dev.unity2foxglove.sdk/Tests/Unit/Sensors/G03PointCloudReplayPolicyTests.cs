@@ -16,10 +16,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class G03PointCloudReplayPolicyTests
     {
         [Fact]
-        public void UpdateUsesManagerSuppressionPolicyBeforeDrainingOrPublishing()
-            => new UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
-
-        [Fact]
         public void DracoVirtualLidarAdmissionUsesManagerSuppressionPolicy()
         {
             var source = TestSources.Text(

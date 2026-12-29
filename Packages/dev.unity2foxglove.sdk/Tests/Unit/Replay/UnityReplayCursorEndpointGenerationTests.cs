@@ -378,10 +378,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
             Assert.Equal(0, endpoint.RetiringGenerationCount);
         }
 
-        [Fact]
-        public void WorkerLoopAndHandlersUseOnlyTheirCapturedGeneration()
-            => new UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
-
         private sealed class RecordingLogger : IFoxgloveLogger
         {
             internal readonly List<string> Warnings = new List<string>();

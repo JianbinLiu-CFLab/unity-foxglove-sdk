@@ -9,10 +9,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class Phase173106ReviewTests
     {
         [Fact]
-        public void SharedSensorClockGuardsDoubleToUlongOverflow()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
-
-        [Fact]
         public void ChangeHelperTreatsNegativeEpsilonAsZero()
         {
             Assert.False(TerunChangeHelper.FloatChanged(1f, 1f, -0.001f));

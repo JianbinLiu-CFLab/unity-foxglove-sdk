@@ -14,20 +14,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class Phase173108ReviewTests
     {
         [Fact]
-        public void SourceGeneratorRoslynCommentMatchesPinnedIntent()
-        {
-            new HarnessToolingEditorAndLongUptimeContractsTests()
-                .BridgeScriptConformanceRunnersAndPackageToolingContractsHold();
-        }
-
-        [Fact]
-        public void CsharpConformanceRunnersFailOnStderr()
-        {
-            new HarnessToolingEditorAndLongUptimeContractsTests()
-                .BridgeScriptConformanceRunnersAndPackageToolingContractsHold();
-        }
-
-        [Fact]
         public void ManagerConfigValidatorRejectsUnsupportedBindHostsBeforeStartup()
         {
             Assert.True(ManagerConfigValidator.IsSupportedBindHost("localhost"));

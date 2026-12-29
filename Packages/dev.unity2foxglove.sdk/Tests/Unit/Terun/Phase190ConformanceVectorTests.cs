@@ -77,7 +77,9 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             inbound.RouterRejectsWrongEncodingBeforeItConsumesTheTopicRateQuota();
             inbound.RouterConsumesOneQuotaAndAppliesOnlyMatchingSharedTopicRegistrations();
             inbound.RouterUnregisterStopsAssignment();
-            inbound.InputHubSafelyRebindsSessionPolicyAndAppliesTheCurrentSnapshotImmediately();
+            var terunContracts = new Unity.FoxgloveSDK.UnitTests.Harness.UnitTerunAndCodegenContractsTests();
+            terunContracts.InputHubSessionRebindContractHolds();
+            terunContracts.InputHubDispatchAuthorizationContractHolds();
             inbound.InputHubRefreshesSessionPolicyBeforeFirstMessageDispatch();
             var providers = new Unity.FoxgloveSDK.Tests.TerunTransportProviderTests();
             new Unity.FoxgloveSDK.Tests.TerunTransportCaptureTests()
@@ -98,8 +100,8 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         public void LifecycleVector()
         {
             new FoxgloveManagerTeardownTests().DisableTeardownRunsEveryMandatoryStepInOrderAndRethrowsFirstFatal();
+            new Unity.FoxgloveSDK.UnitTests.Harness.UnitTerunAndCodegenContractsTests().RuntimeStopCleanupContractHolds();
             var runtime = new Unity.FoxgloveSDK.UnitTests.Harness.RuntimeStateReviewTests();
-            runtime.RuntimeStopDetachesRecordingExactlyOnceBeforeSessionDispose();
             runtime.RuntimeStartFailureDisposesPartiallyStartedSessionBeforeRethrowing();
             runtime.RuntimeDisposePreservesCleanupAndReleasesTransportAfterStopFailure();
         }

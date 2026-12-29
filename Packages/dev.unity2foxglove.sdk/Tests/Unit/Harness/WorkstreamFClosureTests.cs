@@ -279,7 +279,6 @@ namespace Unity.FoxgloveSDK.Components
                 TestSources.Text("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/ROS2 For Unity External Adapter/Phase110Ros2ForUnityStringSmoke.cs")
             };
 
-            new UnitPublisherTimelineEvidenceAndClosureContractsTests().CursorBridgeRenderAndWorkstreamClosureContractsHold();
             foreach (var directCleanup in directCleanupSources)
             {
                 Assert.Contains("if (_directRos2Unity == null)", directCleanup, StringComparison.Ordinal);

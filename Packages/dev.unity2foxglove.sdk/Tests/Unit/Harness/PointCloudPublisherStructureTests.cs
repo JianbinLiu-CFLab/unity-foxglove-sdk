@@ -49,10 +49,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             UnitPublisherTimelineEvidenceAndClosureContractsTests.EnforcePointCloudDiagnosticsPartialBoundary();
         }
 
-        [Fact]
-        public void PointCloudSchemaNameComesFromNeutralOutputProfile()
-            => new UnitPublisherTimelineEvidenceAndClosureContractsTests().PointCloudPublisherAndPhase16317ContractsHold();
-
         private static string Text(string relativePath)
             => File.ReadAllText(PathOf(relativePath));
 

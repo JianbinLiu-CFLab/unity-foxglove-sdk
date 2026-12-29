@@ -171,14 +171,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(long.MaxValue, queue.DroppedCount);
         }
 
-        [Fact]
-        public void VirtualImuUsesLocalRateOverrideAndBoundedTickPlanning()
-            => new UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
-
-        [Fact]
-        public void VirtualImuUsesFailureIsolatedNativeFrameDispatch()
-            => new UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
-
         private static ImuSample Sample(ulong timestampNs)
             => new ImuSample(
                 timestampNs,

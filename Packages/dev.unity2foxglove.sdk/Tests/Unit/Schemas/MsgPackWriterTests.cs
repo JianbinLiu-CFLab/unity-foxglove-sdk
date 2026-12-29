@@ -119,10 +119,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public void WriterUsesPooledUtf8StringEncodingPath()
-            => new UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
-
-        [Fact]
         public void WriterRejectsLoneHighSurrogateBeforeRetainingHeaderOrPayload()
         {
             AssertInvalidStringDoesNotRetainBytes("\ud800");

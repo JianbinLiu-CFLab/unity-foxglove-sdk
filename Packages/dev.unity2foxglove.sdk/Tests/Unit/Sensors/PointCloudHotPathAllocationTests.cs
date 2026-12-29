@@ -53,16 +53,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var source = Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunProtobufWire.cs");
 
             Assert.Equal(4, CountOccurrences(source, "TryReadCompositeFields(payload"));
-            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
         }
 
         [Fact]
         public void PointCloud2BuilderWritesPackedBytesWithoutStreamWriters()
             => Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests.EnforcePointCloud2OwnedArrayContract();
-
-        [Fact]
-        public void PackedPointCloudWorkerPoolsDeskewScratchAndFinalFrameData()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
 
         [Fact]
         public void PackedPointCloudEventDispatchContinuesAfterASubscriberThrows()
@@ -173,18 +168,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 request.RecycleSourceSnapshot();
             }
         }
-
-        [Fact]
-        public void PointCloud2DeskewRateGateUsesSeparateDiagnosticCounter()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
-
-        [Fact]
-        public void NativeDracoRateGateUsesSeparateDiagnosticCounter()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
-
-        [Fact]
-        public void SpikeDracoSidecarIsObsoleteAndNotUsedByProductionPublishers()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ImuOpenH264AndPointCloudHotPathContractsHold();
 
         [Fact]
         public void NativeDracoRateGateThrottlesTenHzInputAndResetsOnBackwardClockJump()

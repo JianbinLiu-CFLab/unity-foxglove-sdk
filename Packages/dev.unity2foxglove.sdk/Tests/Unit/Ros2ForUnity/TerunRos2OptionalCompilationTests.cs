@@ -28,10 +28,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             "Packages/dev.unity2foxglove.sdk/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs";
 
         [Fact]
-        public void NativeLaneIsFocusedDefinedAndNonVacuous()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
-
-        [Fact]
         public void CompileOnlyR2fuStubsMatchAllPackagedSourceSignatures()
         {
             var expected = RelevantSignatures(Text(StubPath));
@@ -299,10 +295,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             }
             return false;
         }
-
-        [Fact]
-        public void ZenohRouterConfigurationIsAnOptionalR2fuSessionSetting()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
 
     }
 }

@@ -35,12 +35,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
         public void ReplayObjectAdapterDelegatesProtobufParsingToCoreHelper()
         {
             Assert.NotEmpty(TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs"));
-            new UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
         }
-
-        [Fact]
-        public void ReplayProtobufParserReusesInvokeArguments()
-            => new UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
 
         [Fact]
         public void ReplayProtobufParserCachesUnsupportedTypeFailures()

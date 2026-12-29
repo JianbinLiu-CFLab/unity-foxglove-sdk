@@ -16,18 +16,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             => Assert.Throws<ArgumentNullException>(() => new TerunServiceAttribute(null));
 
         [Fact]
-        public void R2fuProviderKeepsManagerOwnershipInstanceLocal()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
-
-        [Fact]
-        public void RemoteGatewayManifestDoesNotCommitLocalCargoTargetPath()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
-
-        [Fact]
-        public void CameraImageAndSampleContractsStayAllocationHonest()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
-
-        [Fact]
         public void ReplayTickBudgetTreatsNegativeValuesAsUnlimited()
         {
             var engine = new McapReplayEngine { MaxMessagesPerTick = -1 };

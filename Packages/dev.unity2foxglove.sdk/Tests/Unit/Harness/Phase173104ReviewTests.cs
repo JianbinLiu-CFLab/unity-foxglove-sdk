@@ -11,10 +11,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class Phase173104ReviewTests
     {
         [Fact]
-        public void CameraReadbackTimingKeepsSlotIndexBounded()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
-
-        [Fact]
         public void CameraDtosRejectAmbiguousDimensionsAndExposeBoolEndianness()
         {
             var k = new double[9];
@@ -29,9 +25,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var frame = new SensorRawImageFrame(0UL, "camera", 1, 1, new byte[3], "rgb8", true);
             Assert.Equal((byte)1, frame.IsBigendian);
         }
-
-        [Fact]
-        public void DocumentationAndPythonLoaderAvoidStaleContracts()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
     }
 }

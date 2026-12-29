@@ -40,17 +40,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 typeof(McapDataLoaderProblem).GetProperties().Where(property => property.DeclaringType == typeof(McapDataLoaderProblem)),
                 property => Assert.Null(property.SetMethod));
         }
-
-        [Fact]
-        public void Ros2CameraNodeCleanupLogsFailures()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
-
-        [Fact]
-        public void ChineseSecureWssDocsListTokenLeakSurfaces()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
-
-        [Fact]
-        public void ReplayObjectAdapterSourceShapeTestsUseSharedSourceHelper()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
     }
 }

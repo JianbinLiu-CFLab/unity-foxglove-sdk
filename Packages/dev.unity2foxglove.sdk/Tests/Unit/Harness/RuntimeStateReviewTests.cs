@@ -144,15 +144,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void InvalidTopicWarningKeyIsSharedAcrossPublishEntryPoints()
-            => new UnitPublisherTimelineEvidenceAndClosureContractsTests().PublisherBaseAndSpecializedPublisherContractsHold();
-
-        [Fact]
-        public void RuntimeStopDetachesRecordingExactlyOnceBeforeSessionDispose()
-            => new UnitTerunAndCodegenContractsTests()
-                .RuntimeStopCleanupContractHolds();
-
-        [Fact]
         public void RuntimeStopDetachesSessionHandlersWhenTransportStopThrowsAndRestartDoesNotDuplicate()
         {
             var transport = new ThrowingStopTransport();
