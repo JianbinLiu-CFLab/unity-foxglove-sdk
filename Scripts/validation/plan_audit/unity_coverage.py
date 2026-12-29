@@ -24,6 +24,9 @@ LYRICAL_PACKAGE_PREFIXES = (
 EXPECTED_CASES = {
     "W2": frozenset(
         {
+            "CameraCapturesForTheOtherOutputWithoutWebSocket",
+            "CameraFrameIsReadBackAndEncodedOnceForBothOutputs",
+            "CameraWithoutASelectedOutputStaysIdle",
             "GraphicsAcceptance_CameraInfoUsesImageSourceCamera",
             "GraphicsAcceptance_ResizeDuringReadbackProducesNoErrors",
             "GraphicsAcceptance_ResizeFramesKeepDimensionsAndPayloadsConsistent",

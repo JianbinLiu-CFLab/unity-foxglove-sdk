@@ -235,6 +235,7 @@ public class ROS2UnityComponent : MonoBehaviour
                 throw;
             }
             node.spinGate = executor.SpinGate;
+            node.spinExecutor = executor;
             nodes.Add(node);
             ros2csNodes.Add(node.NativeNode);
             collectionVersion++;

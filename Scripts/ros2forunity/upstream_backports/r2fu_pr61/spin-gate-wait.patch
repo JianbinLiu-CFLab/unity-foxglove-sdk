@@ -1,0 +1,146 @@
+diff --git a/src/Ros2ForUnity/Scripts/ROS2ExecutorLifecycle.cs b/src/Ros2ForUnity/Scripts/ROS2ExecutorLifecycle.cs
+index 335f5613..ad4e64b6 100644
+--- a/src/Ros2ForUnity/Scripts/ROS2ExecutorLifecycle.cs
++++ b/src/Ros2ForUnity/Scripts/ROS2ExecutorLifecycle.cs
+@@ -8,6 +8,7 @@
+ 
+ using System;
+ using System.Collections.Generic;
++using System.Diagnostics;
+ using System.Threading;
+ 
+ namespace ROS2
+@@ -33,6 +34,7 @@ internal sealed class ROS2ExecutorLifecycle : IDisposable
+     private static readonly TimeSpan ExecutorJoinTimeout = TimeSpan.FromSeconds(2);
+     private readonly object lifecycleMutex = new object();
+     private readonly object spinGate = new object();
++    private readonly object spinWaitLock = new object();
+     private readonly Func<ROS2ExecutorSnapshot> captureSnapshot;
+     private readonly Action snapshotFinished;
+     private readonly Action stopped;
+@@ -40,6 +42,9 @@ internal sealed class ROS2ExecutorLifecycle : IDisposable
+     private readonly int lifecycleOwnerThreadId;
+     private readonly int interval;
+     private readonly double spinTimeout;
++    private long spinGeneration;
++    private long waitGeneration = -1;
++    private long waitDeadlineTicks;
+     private Thread executorThread;
+     private volatile bool quitting;
+     private bool running;
+@@ -64,6 +69,34 @@ internal sealed class ROS2ExecutorLifecycle : IDisposable
+ 
+     internal object SpinGate => spinGate;
+ 
++    /// <summary>
++    /// Returns the remaining shared wait budget for the current executor spin, initializing a new deadline on the
++    /// first wait of that spin. Reading the sequence number under <see cref="spinWaitLock"/> prevents stale reads
++    /// across spin transitions, and concurrent callers share one deadline instead of each waiting the full timeout.
++    /// </summary>
++    internal TimeSpan GetRemainingSpinGateWait(TimeSpan timeout)
++    {
++        lock (spinWaitLock)
++        {
++            long generation = Interlocked.Read(ref spinGeneration);
++            long now = Stopwatch.GetTimestamp();
++            if (generation > waitGeneration)
++            {
++                waitGeneration = generation;
++                waitDeadlineTicks = now + (long)(timeout.TotalSeconds * Stopwatch.Frequency);
++                return timeout;
++            }
++
++            long remainingTicks = waitDeadlineTicks - now;
++            if (remainingTicks <= 0)
++            {
++                return TimeSpan.Zero;
++            }
++
++            return TimeSpan.FromSeconds((double)remainingTicks / Stopwatch.Frequency);
++        }
++    }
++
+     internal bool IsExecutorThread =>
+         ReferenceEquals(Volatile.Read(ref executorThread), Thread.CurrentThread);
+ 
+@@ -240,6 +273,8 @@ internal sealed class ROS2ExecutorLifecycle : IDisposable
+ 
+             try
+             {
++                // Advance before waiting on spinGate so callers blocked on a previous spin timeout see the new spin.
++                Interlocked.Increment(ref spinGeneration);
+                 lock (spinGate)
+                 {
+                     Ros2cs.SpinOnce(snapshot.Nodes, spinTimeout);
+diff --git a/src/Ros2ForUnity/Scripts/ROS2Node.cs b/src/Ros2ForUnity/Scripts/ROS2Node.cs
+index 09416f31..d5dfdb42 100644
+--- a/src/Ros2ForUnity/Scripts/ROS2Node.cs
++++ b/src/Ros2ForUnity/Scripts/ROS2Node.cs
+@@ -49,6 +49,8 @@ public class ROS2Node : IDisposable
+     private readonly object mutex = new object();
+     /// <summary>Spin gate of the executor that spins this node; the executor sets it before publishing the node.</summary>
+     internal object spinGate;
++    /// <summary>Executor lifecycle that tracks spin-gate timeouts shared by nodes on <see cref="spinGate"/>.</summary>
++    internal ROS2ExecutorLifecycle spinExecutor;
+     private static readonly TimeSpan SpinGateTimeout = TimeSpan.FromMilliseconds(250);
+     private readonly int ownerThreadId;
+     private readonly ROS2ForUnity.ContextGeneration contextGeneration;
+@@ -130,16 +132,30 @@ public class ROS2Node : IDisposable
+ 
+     /// <summary>
+     /// Runs an entity or node removal outside the owning executor's SpinOnce, because rcl_wait may still use its handles.
+-    /// Returns false without touching the entity when the executor keeps the gate longer than SpinGateTimeout, so a
+-    /// callback that does not return cannot block the caller, and the caller keeps ownership for a retry.
++    /// Calls during the same executor spin share one SpinGateTimeout deadline; once that deadline expires, later
++    /// attempts during the same spin return false immediately without touching the entity, and the caller keeps
++    /// ownership for a retry.
+     /// </summary>
+     private bool WithSpinGate(Func<bool> action)
+     {
+         if (spinGate == null)
+             return action();
+ 
+-        if (!Monitor.TryEnter(spinGate, SpinGateTimeout))
+-            return false;
++        if (!Monitor.TryEnter(spinGate, 0))
++        {
++            ROS2ExecutorLifecycle executor = spinExecutor;
++            if (executor == null)
++            {
++                if (!Monitor.TryEnter(spinGate, SpinGateTimeout))
++                    return false;
++            }
++            else
++            {
++                TimeSpan remaining = executor.GetRemainingSpinGateWait(SpinGateTimeout);
++                if (remaining <= TimeSpan.Zero || !Monitor.TryEnter(spinGate, remaining))
++                    return false;
++            }
++        }
+ 
+         try
+         {
+diff --git a/src/Ros2ForUnity/Scripts/ROS2UnityComponent.cs b/src/Ros2ForUnity/Scripts/ROS2UnityComponent.cs
+index 1e26d95f..3f6c685e 100644
+--- a/src/Ros2ForUnity/Scripts/ROS2UnityComponent.cs
++++ b/src/Ros2ForUnity/Scripts/ROS2UnityComponent.cs
+@@ -235,6 +235,7 @@ public class ROS2UnityComponent : MonoBehaviour
+                 throw;
+             }
+             node.spinGate = executor.SpinGate;
++            node.spinExecutor = executor;
+             nodes.Add(node);
+             ros2csNodes.Add(node.NativeNode);
+             collectionVersion++;
+diff --git a/src/Ros2ForUnity/Scripts/ROS2UnityCore.cs b/src/Ros2ForUnity/Scripts/ROS2UnityCore.cs
+index d348e9fd..02f75ba9 100644
+--- a/src/Ros2ForUnity/Scripts/ROS2UnityCore.cs
++++ b/src/Ros2ForUnity/Scripts/ROS2UnityCore.cs
+@@ -213,6 +213,7 @@ namespace ROS2
+                     throw;
+                 }
+                 node.spinGate = executor.SpinGate;
++                node.spinExecutor = executor;
+                 nodes.Add(node);
+                 ros2csNodes.Add(node.NativeNode);
+                 collectionVersion++;

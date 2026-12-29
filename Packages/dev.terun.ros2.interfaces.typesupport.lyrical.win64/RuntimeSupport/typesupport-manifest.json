@@ -2,7 +2,7 @@
   "architecture": "x86_64",
   "baseRuntime": {
     "packageId": "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
-    "runtimeManifestSha256": "6afe05ccbbad3818639d95382a0c53672c4e1e5cbc64f4928416c9780ab8991e",
+    "runtimeManifestSha256": "6b74fc6d5f826287c3d3a321a94f43bd151e1d5b9c8af9153b1923328cea884d",
     "runtimeManifestVersion": 1
   },
   "distro": "lyrical",
