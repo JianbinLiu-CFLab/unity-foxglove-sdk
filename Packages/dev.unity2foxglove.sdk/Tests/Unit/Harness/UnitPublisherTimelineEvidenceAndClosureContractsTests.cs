@@ -239,10 +239,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(phase16.HasEvidence("Structural"), "--phase16 must carry ValidationEvidence.Structural.");
             Assert.False(phase16.HasEvidence("Behavior"), "--phase16 must not carry ValidationEvidence.Behavior.");
 
-            var phase16423 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase164-23");
-            Assert.True(phase16423.HasEvidence("Structural"), "--phase164-23 must carry ValidationEvidence.Structural.");
-            Assert.False(phase16423.HasEvidence("Behavior"), "--phase164-23 must not carry ValidationEvidence.Behavior.");
-
             var generatorMainRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
             var forbiddenClasses = new[] { "ServiceMethodData", "MemberData", "Diags" };

@@ -315,11 +315,6 @@ class VersionBumpTests(unittest.TestCase):
                 'Path.Combine("Unity2Foxglove SDK", "1.2.3", "Virtual LiDAR Maze Demo");\n',
                 encoding="utf-8",
             )
-            phase185_evidence = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunMessagePackArtifactAcceptanceValidation.cs"
-            phase185_evidence.write_text(
-                '"build/phase185/imported-full-demo/Assets/Samples/Unity2Foxglove SDK/1.2.3/Full Demo Visualization/Scripts"\n',
-                encoding="utf-8",
-            )
 
             bump = self.bump_module.VersionBump(root, "9.9.9", "2026-06-08", False)
             bump.update_package_matrix_assertions("1.2.3")
@@ -330,10 +325,6 @@ class VersionBumpTests(unittest.TestCase):
                 self.assertNotIn("1.2.3", text)
                 self.assertEqual(2, text.count("9.9.9"))
             self.assertIn('"9.9.9"', phase138_fallback.read_text(encoding="utf-8"))
-            self.assertIn(
-                "Unity2Foxglove SDK/9.9.9/Full Demo Visualization/Scripts",
-                phase185_evidence.read_text(encoding="utf-8"),
-            )
 
     def test_update_packages_lock_syncs_only_ros2_sdk_dependency_pins(self) -> None:
         """The release helper should update only the two local SDK lockfile pins."""

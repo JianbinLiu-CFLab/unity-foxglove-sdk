@@ -549,11 +549,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Assert.True(allEntries.Count >= defaultEntries.Count);
             PhaseRegistryReflectionContract.AssertNoDuplicateFlags(allEntries);
 
-            var phase189 = PhaseRegistryReflectionContract.RequireFlagEntry(allEntries, "--phase189");
-            Assert.Equal("Ci", phase189.Kind);
-            Assert.Equal("CiSafe", phase189.Category);
-            Assert.True(phase189.IncludeInDefault);
-            Assert.True(phase189.HasEvidence("Behavior"));
+            var phase100 = PhaseRegistryReflectionContract.RequireFlagEntry(allEntries, "--phase100");
+            Assert.Equal("Ci", phase100.Kind);
+            Assert.Equal("CiSafe", phase100.Category);
+            Assert.True(phase100.IncludeInDefault);
+            Assert.True(phase100.HasEvidence("Behavior"));
 
             var phase138 = PhaseRegistryReflectionContract.RequireFlagEntry(allEntries, "--phase138");
             Assert.Equal("Local", phase138.Kind);
@@ -575,7 +575,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         [Fact]
         public void RuntimeValidationRegistryOnlyShrinks()
         {
-            const int remaining = 101;
+            const int remaining = 68;
             var actual = PhaseRegistryReflectionContract.LoadAllKnownEntries().Count;
 
             Assert.True(actual == remaining,

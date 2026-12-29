@@ -31,6 +31,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             Assert.Equal(catalogNames.Length, catalogNames.Distinct(StringComparer.Ordinal).Count());
             Assert.Equal(catalogNames.Length, Ros2CdrSerializerRegistry.SerializerCount);
             Assert.Equal(catalogNames.Length, Ros2CdrDeserializerRegistry.DeserializerCount);
+            Assert.True(FoxgloveRos2MsgSchemaCatalog.TryGet("sensor_msgs/msg/PointCloud2", out _));
             Assert.Equal(
                 catalogNames.OrderBy(name => name, StringComparer.Ordinal),
                 serializers.Select(entry => entry.SchemaName).OrderBy(name => name, StringComparer.Ordinal));
@@ -245,6 +246,16 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             Assert.Equal(McapDecodedPayloadKind.Failed, fallbackFailed.Payload.Kind);
             Assert.Contains(fallbackFailed.Problems, p => p.Code == "McapDecodeFailed");
             Assert.Contains(fallbackFailed.Problems, p => p.Code == "McapDecodeDiagnosticFallbackFailed");
+        }
+
+        /// <summary>ROS2 schema catalogs reject null registries with explicit registry parameter errors.</summary>
+        [Fact]
+        public void Ros2SchemaCatalogsRejectNullRegistry()
+        {
+            var foxgloveEx = Assert.Throws<ArgumentNullException>(() => FoxgloveRos2MsgSchemaCatalog.RegisterSchemas(null));
+            Assert.Equal("registry", foxgloveEx.ParamName);
+            var standardEx = Assert.Throws<ArgumentNullException>(() => Ros2StandardMsgSchemaCatalog.RegisterSchemas(null));
+            Assert.Equal("registry", standardEx.ParamName);
         }
 
         private static bool Throws<T>(Action action)

@@ -94,7 +94,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyRuntimeDiagnosticsSurface()
         {
             // Negative Hub/Inspector/Catalog AST guards migrated to TerunRos2NativeSubAndCiContractsTests.
-            Check(Phase176Validation.CatalogProjectsUnambiguousWebSocketProvider(),
+            Check(TerunCatalogProjectionFixture.CatalogProjectsUnambiguousWebSocketProvider(),
                 "core subscription catalog projects unambiguous WebSocket provider");
         }
     }

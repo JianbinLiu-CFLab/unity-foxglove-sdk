@@ -53,7 +53,6 @@ class VersionBumpContractTests(unittest.TestCase):
             "Packages/dev.unity2foxglove.ros2bridge/package.json",
             "Packages/dev.unity2foxglove.ros2forunity/package.json",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase16Validation/IsPythonDocstringLine.cs",
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunMessagePackArtifactAcceptanceValidation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase138IValidation.cs",

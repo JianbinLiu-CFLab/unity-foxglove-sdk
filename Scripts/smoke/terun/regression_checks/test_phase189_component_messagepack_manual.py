@@ -15,7 +15,7 @@ CONTROLLER = ROOT / "Unity2Foxglove" / "Assets" / "Scripts" / "ManualAcceptance"
 BUILDER = ROOT / "Unity2Foxglove" / "Assets" / "Editor" / "ManualAcceptance" / "Phase189ComponentMessagePackAcceptanceBuilder.cs"
 BATCH = ROOT / "Unity2Foxglove" / "Assets" / "Editor" / "ManualAcceptance" / "Phase189ComponentMessagePackBatchProbe.cs"
 INSPECTOR = ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "ComponentMessagePackMcapInspector.cs"
-VALIDATION = ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "ComponentMessagePackAcceptanceValidation.cs"
+VALIDATION = ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Unit" / "Terun" / "TerunMessagePackAcceptanceTests.cs"
 
 class Phase189ManualAcceptanceTests(unittest.TestCase):
     """Validate the maintained Phase189 manual acceptance assets and protocol."""

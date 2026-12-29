@@ -90,11 +90,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "__terunCapture_3_0.Value.ToString"
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "global::System.Globalization.CultureInfo.InvariantCulture");
-
-            var csproj = XDocument.Load(P44FrPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(
-                csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "Phase163_23Validation.cs", StringComparison.Ordinal));
         }
 
         [Fact]
@@ -110,7 +105,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Select(e => (string)e.Attribute("Include") ?? string.Empty)
                 .ToList();
             Assert.Contains(compiled, c => c.Contains("TerunDescriptor", StringComparison.Ordinal));
-            Assert.Contains(compiled, c => string.Equals(c, "TerunServiceEditorSchemaPolishValidation.cs", StringComparison.Ordinal));
 
             var codeGen = P44FrParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(

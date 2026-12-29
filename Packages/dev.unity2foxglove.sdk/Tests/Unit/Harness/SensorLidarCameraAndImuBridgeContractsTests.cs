@@ -139,13 +139,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunJsonSchemaBuilder.cs");
             var foxJsonTrivia = string.Concat(foxJson.DescendantTrivia().Select(t => t.ToFullString()));
             Assert.Contains("JSON has no NaN/Infinity literal", foxJsonTrivia, StringComparison.Ordinal);
-
-            var csproj = XDocument.Load(P44SlPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compiled = csproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("Phase163_13Validation.cs", compiled);
         }
 
         [Fact]

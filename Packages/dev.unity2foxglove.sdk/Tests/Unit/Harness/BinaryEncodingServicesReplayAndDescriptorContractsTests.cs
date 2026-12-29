@@ -182,11 +182,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 onEnable.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "_publishRateState" && a.Right.ToString() == "default");
-
-            var csproj = XDocument.Load(P43BePath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(
-                csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "Phase164_6Validation.cs", StringComparison.Ordinal));
         }
 
         [Fact]

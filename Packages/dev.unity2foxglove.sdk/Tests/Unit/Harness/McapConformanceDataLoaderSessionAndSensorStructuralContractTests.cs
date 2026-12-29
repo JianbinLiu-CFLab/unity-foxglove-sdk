@@ -254,8 +254,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ProtobufBuildersAndTypedPublisherContractsHold()
         {
-            AssertRuntimeProjectIncludes("Phase140_13Validation.cs");
-
             var schemaReg = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Registry/ProtobufSchemaRegistry.cs");
             Assert.Contains(schemaReg.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "stack"

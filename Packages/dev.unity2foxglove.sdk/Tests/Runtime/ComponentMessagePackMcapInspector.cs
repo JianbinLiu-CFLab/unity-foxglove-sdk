@@ -250,7 +250,7 @@ namespace Unity.FoxgloveSDK.Tests
         {
             if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Inspector output path is required.", nameof(path));
             var full = Path.GetFullPath(path);
-            var root = Path.GetFullPath(Directory.GetCurrentDirectory());
+            var root = Path.GetFullPath(TestRepoRootLocator.FindRepoRoot() ?? Directory.GetCurrentDirectory());
             if (!full.StartsWith(Path.Combine(root, "build") + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Phase189 inspector output must remain below the repository build directory.");
             Directory.CreateDirectory(Path.GetDirectoryName(full) ?? root);

@@ -261,7 +261,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void WriteArtifact(string path, JObject artifact)
         {
             var fullPath = Path.GetFullPath(path);
-            var root = Path.GetFullPath(TerunMessagePackPublicContractValidation.Root());
+            var root = Path.GetFullPath(TestRepoRootLocator.FindRepoRoot());
             var buildRoot = Path.Combine(root, "build") + Path.DirectorySeparatorChar;
             if (!fullPath.StartsWith(buildRoot, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Phase185 inspector output must remain below the repository build directory.");
