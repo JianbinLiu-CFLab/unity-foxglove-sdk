@@ -46,6 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             return buffer;
         }
 
+#if !UNITY2FOXGLOVE_ROS2_FOR_UNITY
         private static MediaFoundationH264EncoderOptions CreateNativeSmokeOptions()
             => new MediaFoundationH264EncoderOptions { Width = 640, Height = 480, FrameRate = 30, BitrateKbps = 4000, KeyframeInterval = 30, MaxOutputQueue = 64 };
 
@@ -147,5 +148,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                     Skip = "NATIVE_SMOKE_SKIPPED: " + missingError;
             }
         }
+#endif
     }
 }
