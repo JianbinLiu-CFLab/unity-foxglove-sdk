@@ -144,7 +144,7 @@ senders.
 From the Unity2Foxglove repository root:
 
 ```bash
-dotnet run --no-restore --project Tools/terun_dev_cli/TerunDevCli.csproj -- bridge-send 127.0.0.1 8767
+dotnet run --project Tools/terun_dev_cli/TerunDevCli.csproj -- bridge-send 127.0.0.1 8767
 ```
 
 Expected sender output:

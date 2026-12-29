@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         /// <summary>
         /// Verifies R2FU active runtime selector, Lyrical Zenoh README/runtime/lifecycle,
-        /// Phase143 ROS-free package manifest, and PhaseValidationRegistry contracts.
+        /// Phase143 ROS-free package manifest, and legacy runtime validation contracts.
         /// </summary>
         [Fact]
         public void ActiveRuntimeSelectorAndLyricalZenohClosureContractsHold()

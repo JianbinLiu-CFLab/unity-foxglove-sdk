@@ -340,7 +340,7 @@ print('OK')
             [Fact]
             public void FoxgloveRuntimeCompositionFailsClosedAndPreservesTrailingGateOrder()
             {
-                var helperMethod = CSharpSyntaxTree.ParseText(TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/PhaseValidationSourceHelpers.cs"))
+                var helperMethod = CSharpSyntaxTree.ParseText(TestSources.TestHelper("PhaseValidationSourceHelpers.cs"))
                     .GetRoot()
                     .DescendantNodes()
                     .OfType<MethodDeclarationSyntax>()
@@ -551,7 +551,7 @@ print('OK')
             [Fact]
             public void SharedRos2ForUnitySubscriptionHubHelperReadsMonolithicFacade()
             {
-                var helperRoot = CSharpSyntaxTree.ParseText(TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Ros2ForUnitySubscriptionHubSourceComposer.cs")).GetRoot();
+                var helperRoot = CSharpSyntaxTree.ParseText(TestSources.TestHelper("Ros2ForUnitySubscriptionHubSourceComposer.cs")).GetRoot();
                 Assert.True(helperRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                     .Any(v => v.Identifier.ValueText == "SourceFileNames"));
                 Assert.True(helperRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
@@ -565,7 +565,7 @@ print('OK')
             [Fact]
             public void Ros2CustomCdrEmitterCompositionIgnoresTrailingBlankLines()
             {
-                var helperRoot = CSharpSyntaxTree.ParseText(TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/PhaseValidationSourceHelpers.cs")).GetRoot();
+                var helperRoot = CSharpSyntaxTree.ParseText(TestSources.TestHelper("PhaseValidationSourceHelpers.cs")).GetRoot();
                 var method = helperRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
                     .Single(m => m.Identifier.ValueText == "FindRos2CustomCdrEmitterBodyEnd");
 

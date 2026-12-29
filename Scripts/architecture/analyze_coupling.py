@@ -311,7 +311,7 @@ def depends_on_private_workspace(text: str) -> bool:
 
 
 def find_registry_default_test_files(repo_root: Path) -> set[str]:
-    """Return an empty set because the legacy PhaseValidationRegistry runner is retired."""
+    """Return an empty set because the legacy runtime validation runner is retired."""
     return set()
 
 

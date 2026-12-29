@@ -280,7 +280,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         /// <summary>
         /// Verifies permanent optional ROS2 adapter/native compilation gates in local run_ci.py,
-        /// GitHub Actions dotnet-tests.yml, and FoxgloveSdk.Tests.csproj.
+        /// GitHub Actions dotnet-tests.yml, and retired runtime test project contracts.
         /// </summary>
         [Fact]
         public void Phase179PermanentOptionalCiAndProjectContractsHold()

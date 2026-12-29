@@ -19,7 +19,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
-    /// Structured workflow, Python AST, MSBuild XML, PhaseValidationRegistry, and Roslyn AST
+    /// Structured workflow, Python AST, MSBuild XML, legacy validation registry, and Roslyn AST
     /// contracts replacing raw source-text assertions in <c>TerunWireHardeningValidation</c>,
     /// <c>TerunServiceDtoGraphWalkerConvergenceValidation</c>, and <c>Phase100</c> through <c>Phase118</c>.
     /// </summary>
@@ -52,7 +52,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         /// <summary>
         /// Verifies local and GitHub Actions CI wiring for the Terun publish panel plus
-        /// PhaseValidationRegistry registration contracts for Phase 141F and Phases 100-118.
+        /// legacy runtime validation registration contracts for Phase 141F and Phases 100-118.
         /// </summary>
         [Fact]
         public void TerunWireHardeningAndRegistryContractsHold()

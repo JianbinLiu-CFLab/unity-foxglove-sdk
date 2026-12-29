@@ -117,6 +117,11 @@ def main() -> int:
         if results["mediafoundation-native-smoke-restore"]:
             previous_mf_smoke = os.environ.get("TERUN_RUN_MF_SMOKE")
             os.environ["TERUN_RUN_MF_SMOKE"] = "1"
+            mf_results_dir = CI_ROOT / "test-results" / "mediafoundation-native-smoke"
+            mf_trx_name = "mediafoundation-native-smoke.trx"
+            mf_trx_path = mf_results_dir / mf_trx_name
+            if mf_trx_path.exists():
+                mf_trx_path.unlink()
             try:
                 smoke_ok, smoke_skipped = run_mediafoundation_native_smoke(
                     [
@@ -124,14 +129,19 @@ def main() -> int:
                         UNIT_TESTS_PROJ,
                         *UNIT_TEST_PROPS,
                         "--filter", "FullyQualifiedName~MediaFoundationNativeSmokeProducesLowLatencyAccessUnits",
+                        "--logger", f"trx;LogFileName={mf_trx_name}",
+                        "--results-directory", str(mf_results_dir),
                     ],
                     [
                         "dotnet", "test",
                         UNIT_TESTS_PROJ,
                         *UNIT_TEST_PROPS,
                         "--filter", "FullyQualifiedName~MediaFoundationNativeSmokeProducesLowLatencyAccessUnits",
+                        "--logger", f"trx;LogFileName={mf_trx_name}",
+                        "--results-directory", str(mf_results_dir),
                     ],
                     "Media Foundation native smoke (TERUN_RUN_MF_SMOKE=1 xUnit)",
+                    trx_path=mf_trx_path,
                 )
             finally:
                 if previous_mf_smoke is None:

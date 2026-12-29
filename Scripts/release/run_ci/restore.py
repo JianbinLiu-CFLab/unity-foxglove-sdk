@@ -1,8 +1,35 @@
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
+
 from .foundation import *
 from .process import *
 from .jobs import *
+
+_MEDIAFOUNDATION_SMOKE_TEST_NAME = "MediaFoundationNativeSmokeProducesLowLatencyAccessUnits"
+
+
+def _classify_mediafoundation_trx(trx_path: Path) -> tuple[bool, bool, str]:
+    """Classify the Media Foundation native smoke TRX result as (passed, skipped, detail)."""
+    if not trx_path.is_file():
+        return False, False, f"missing TRX report: {trx_path}"
+    try:
+        root = ET.parse(trx_path).getroot()
+    except (OSError, ET.ParseError) as exc:
+        return False, False, f"unreadable TRX report {trx_path}: {exc}"
+    outcomes = [
+        elem.attrib.get("outcome", "")
+        for elem in root.iter()
+        if elem.tag.rsplit("}", 1)[-1] == "UnitTestResult"
+        and _MEDIAFOUNDATION_SMOKE_TEST_NAME in elem.attrib.get("testName", "")
+    ]
+    if not outcomes:
+        return False, False, f"no TRX result matched {_MEDIAFOUNDATION_SMOKE_TEST_NAME}"
+    if all(outcome == "NotExecuted" for outcome in outcomes):
+        return True, True, "skipped in TRX"
+    if all(outcome == "Passed" for outcome in outcomes):
+        return True, False, "passed in TRX"
+    return False, False, f"unexpected TRX outcomes: {outcomes}"
 
 def restore_with_ignoring_failed_sources(
     project: str,
@@ -67,6 +94,8 @@ def run_mediafoundation_native_smoke(
     project_cmd: list[str],
     fallback_cmd: list[str],
     label: str,
+    *,
+    trx_path: Path | None = None,
 ) -> tuple[bool, bool]:
     """Run the native smoke and return (passed, environment_skipped)."""
     def finish(result: CapturedCommandResult) -> tuple[bool, bool]:
@@ -81,6 +110,17 @@ def run_mediafoundation_native_smoke(
             else:
                 print(red(f"{FAIL} {label} (exit {result.returncode}) ({result.elapsed_seconds:.1f}s)"))
             return False, False
+
+        if trx_path is not None:
+            passed, skipped, detail = _classify_mediafoundation_trx(trx_path)
+            if not passed:
+                print(red(f"{FAIL} {label}: {detail} ({result.elapsed_seconds:.1f}s)"))
+                return False, False
+            if skipped:
+                print(f"{SKIP} {label}: {detail} ({result.elapsed_seconds:.1f}s)")
+                return True, True
+            print(green(f"{PASS} {label} ({result.elapsed_seconds:.1f}s)"))
+            return True, False
 
         output = f"{result.stdout}\n{result.stderr}"
         if "NATIVE_SMOKE_SKIPPED:" in output:

@@ -179,7 +179,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         /// <summary>
         /// Verifies registry removal of Phase 140-83, explicit evidence classification on every
-        /// PhaseValidationRegistry entry, and SourceGenerator core file decomposition boundaries.
+        /// legacy validation registration entry, and SourceGenerator core file decomposition boundaries.
         /// </summary>
         [Fact]
         public void RegistryEvidenceAndSourceGeneratorDecompositionContractsHold()
