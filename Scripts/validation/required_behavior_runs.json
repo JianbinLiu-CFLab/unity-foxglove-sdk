@@ -71,6 +71,8 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.PhaseValidationSourceHelpersBehaviorTests.SplitPythonSourceReaderRejectsMissingDeclaredSection",
     "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.SensorFrameNameCacheInvalidatesAndCoreOkAndSnapshotContractsHold",
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.ScanBudgetBoundaryFollowsTheOldestRetainedCandidates",
+    "FoxgloveSdk.UnitTests.Mcap.McapReplayPerformanceMetricsTests.SnapshotClearsChannelCacheBetweenConsecutiveCalls",
+    "FoxgloveSdk.UnitTests.Mcap.McapReplayPerformanceMetricsTests.SnapshotReportsStructuralCountersAndOwnedCopyCount",
     "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.BufferedAndTimeCutRequestsHonorTheConfiguredLimit",
     "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ConcurrentManifestReadsShareInitialNativeStampHash",
     "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.DataRequestsReuseOneSourceStampPerRequest",
