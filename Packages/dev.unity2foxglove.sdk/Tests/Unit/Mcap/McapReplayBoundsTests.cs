@@ -360,22 +360,39 @@ namespace FoxgloveSdk.UnitTests.Mcap
         [Fact]
         public void TickSkipsStaleRecordsEarlierThanLastEmitTime()
         {
-            var path = CreateMcap(pathName: "w6-s4-skip-before-emit-after", chunkSizeBytes: 4096,
+            const int staleCount = 64;
+            const int stalePayloadBytes = 32 * 1024;
+            var stalePayload = new byte[stalePayloadBytes];
+            var path = CreateMcap(pathName: "w6-s4-skip-before-emit-after", chunkSizeBytes: 4 * 1024 * 1024,
                 writeMessages: recorder =>
                 {
-                    recorder.WriteMessage(1, 50, new byte[] { 1 });
-                    recorder.WriteMessage(1, 10, new byte[] { 2 });
+                    recorder.WriteMessage(1, 45, new byte[] { 1 });
+                    recorder.WriteMessage(1, 46, new byte[] { 2 });
+                    for (var i = 0; i < staleCount; i++)
+                        recorder.WriteMessage(1, 10, stalePayload);
                     recorder.WriteMessage(1, 60, new byte[] { 3 });
                 });
             try
             {
-                using var engine = new McapReplayEngine { MaxMessagesPerTick = 0 };
+                using var engine = new McapReplayEngine { MaxMessagesPerTick = 1 };
                 engine.Load(path);
                 engine.Seek(40);
                 engine.Play();
 
-                var emitted = engine.Tick(100).Select(m => m.LogTime).ToArray();
-                Assert.Equal(new ulong[] { 50, 60 }, emitted);
+                // Warm-up loads the single chunk once, emits t=45, and rewinds before t=46.
+                var warmup = engine.Tick(46).Select(m => m.LogTime).ToArray();
+                Assert.Equal(new ulong[] { 45 }, warmup);
+
+                engine.MaxMessagesPerTick = 0;
+                var resultBuffer = new List<McapMessage>(4);
+                var allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
+                engine.Tick(100, resultBuffer);
+                var allocatedBytes = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+
+                Assert.Equal(new ulong[] { 46, 60 }, resultBuffer.Select(m => m.LogTime).ToArray());
+                Assert.True(
+                    allocatedBytes < stalePayloadBytes * 4L,
+                    $"Expected stale records to be skipped before payload allocation, but allocated {allocatedBytes} bytes for {staleCount} x {stalePayloadBytes}-byte stale records.");
             }
             finally
             {
@@ -388,15 +405,28 @@ namespace FoxgloveSdk.UnitTests.Mcap
         {
             using var engine = new McapReplayEngine();
             var queue = engine.DeferredQueue;
-            Assert.True(queue.TryQueueRetry(chunkIndex: 7, recordOffset: 11, channelId: 1, sequence: 0, logTime: 10UL, publishTime: 10UL));
-            queue.SetRetryOwnerCacheEntry(7, new byte[] { 1 });
-            Assert.Equal(1, queue.RetryCount);
-            Assert.Equal(1, queue.RetryOwnerCount);
+            var output = new List<McapMessage>();
 
-            engine.FlushDeferredRetries(clampedNow: 100UL, emitAfter: 100UL, new List<McapMessage>());
+            // Run two full admission/flush rounds on the same chunkIndex so leaked
+            // reference counts in _deferredRetryOwnerReferences fail the second round.
+            for (var round = 0; round < 2; round++)
+            {
+                Assert.True(queue.TryQueueRetry(
+                    chunkIndex: 7,
+                    recordOffset: 11 + round * 11,
+                    channelId: 1,
+                    sequence: (uint)round,
+                    logTime: 10UL + (ulong)round,
+                    publishTime: 10UL + (ulong)round));
+                queue.SetRetryOwnerCacheEntry(7, new byte[] { (byte)(round + 1) });
+                Assert.Equal(1, queue.RetryCount);
+                Assert.Equal(1, queue.RetryOwnerCount);
 
-            Assert.Equal(0, queue.RetryCount);
-            Assert.Equal(0, queue.RetryOwnerCount);
+                engine.FlushDeferredRetries(clampedNow: 100UL, emitAfter: 100UL, output);
+
+                Assert.Equal(0, queue.RetryCount);
+                Assert.Equal(0, queue.RetryOwnerCount);
+            }
         }
 
         [Fact]
