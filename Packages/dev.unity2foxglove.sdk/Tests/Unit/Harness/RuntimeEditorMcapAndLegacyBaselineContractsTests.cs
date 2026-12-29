@@ -117,7 +117,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase163ReleaseLedgerRvizQosAndCursorBridgeContractsHold()
         {
             var goldenRoot = RoslynNegativeContractAssert.ParseRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.cs");
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.g.cs.txt");
             RoslynNegativeContractAssert.AssertNoInvocation(new[] { goldenRoot }, "__AppendTerunJsonString",
                 call => call.ArgumentList.Arguments.Count >= 2
                         && call.ArgumentList.Arguments[1].Expression.ToString()
