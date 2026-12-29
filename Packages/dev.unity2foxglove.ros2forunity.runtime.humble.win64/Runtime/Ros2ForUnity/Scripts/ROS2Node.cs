@@ -49,6 +49,8 @@ public class ROS2Node : IDisposable
     private readonly object mutex = new object();
     /// <summary>Spin gate of the executor that spins this node; the executor sets it before publishing the node.</summary>
     internal object spinGate;
+    /// <summary>Executor lifecycle that tracks spin-gate timeouts shared by nodes on <see cref="spinGate"/>.</summary>
+    internal ROS2ExecutorLifecycle spinExecutor;
     private static readonly TimeSpan SpinGateTimeout = TimeSpan.FromMilliseconds(250);
     private readonly int ownerThreadId;
     private readonly ROS2ForUnity.ContextGeneration contextGeneration;
@@ -130,16 +132,30 @@ public class ROS2Node : IDisposable
 
     /// <summary>
     /// Runs an entity or node removal outside the owning executor's SpinOnce, because rcl_wait may still use its handles.
-    /// Returns false without touching the entity when the executor keeps the gate longer than SpinGateTimeout, so a
-    /// callback that does not return cannot block the caller, and the caller keeps ownership for a retry.
+    /// Calls during the same executor spin share one SpinGateTimeout deadline; once that deadline expires, later
+    /// attempts during the same spin return false immediately without touching the entity, and the caller keeps
+    /// ownership for a retry.
     /// </summary>
     private bool WithSpinGate(Func<bool> action)
     {
         if (spinGate == null)
             return action();
 
-        if (!Monitor.TryEnter(spinGate, SpinGateTimeout))
-            return false;
+        if (!Monitor.TryEnter(spinGate, 0))
+        {
+            ROS2ExecutorLifecycle executor = spinExecutor;
+            if (executor == null)
+            {
+                if (!Monitor.TryEnter(spinGate, SpinGateTimeout))
+                    return false;
+            }
+            else
+            {
+                TimeSpan remaining = executor.GetRemainingSpinGateWait(SpinGateTimeout);
+                if (remaining <= TimeSpan.Zero || !Monitor.TryEnter(spinGate, remaining))
+                    return false;
+            }
+        }
 
         try
         {

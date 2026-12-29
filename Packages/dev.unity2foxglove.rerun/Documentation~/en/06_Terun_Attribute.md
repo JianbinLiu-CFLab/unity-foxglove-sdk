@@ -43,15 +43,15 @@ public partial class PlayerDebug : MonoBehaviour
 
 - The class is `partial` and inherits `MonoBehaviour`, directly or through another class. It is not generic and not inside another class.
 - The field or property is not `static`. A property needs a `get`. `[field: Terun("…")]` on an auto-property records the property.
-- The script does not belong to an assembly definition (`.asmdef`). Player builds generate their code in `Assembly-CSharp`, and they stop with an explanation if a script belongs to another assembly. Scripts for the Editor and for tests are ignored.
+- If the script belongs to an assembly definition (`.asmdef`), that assembly references `Unity.RerunSDK`.
 - A `RerunManager` in the scene is recording. It finds active scripts with `[Terun]` once per second.
 - If a class and its base class both use `[Terun]`, only the values of the derived class are recorded.
 - A [replay](13_Replay.md) does not know which object a `[Terun]` path belongs to. It finds the object if the path is its place in the hierarchy, like `world/Player`. Otherwise choose it in **Replay Targets**.
 
 ## How It Works
 
-- In the Editor, a source generator completes your class while Unity compiles it.
-- Before a Player build, the package writes the same code to `Assets/Scripts/Generated/Terun`, and `Assets/Terun_link.xml` so that IL2CPP keeps your classes.
+- A source generator completes your class while Unity compiles it, for the Editor and for Player builds.
+- Before a Player build, the package writes `Assets/Terun_link.xml` so that IL2CPP keeps your classes.
 
 The generated members start with `Terun_`. Do not call them yourself.
 
