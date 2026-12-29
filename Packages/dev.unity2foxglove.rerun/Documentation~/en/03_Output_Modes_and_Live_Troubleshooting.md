@@ -93,4 +93,4 @@ rerun rrd stats path/to/file.rrd
 
 **Cause:** `YetAnotherHttpHandler` is a project-level Git dependency, not bundled in the SDK.
 
-**Fix:** Install `YetAnotherHttpHandler` in the consuming project's `Packages/manifest.json`. See Prerequisites.
+**Fix:** Install `YetAnotherHttpHandler` in the consuming project's `Packages/manifest.json`, then build the Player again. See Prerequisites.

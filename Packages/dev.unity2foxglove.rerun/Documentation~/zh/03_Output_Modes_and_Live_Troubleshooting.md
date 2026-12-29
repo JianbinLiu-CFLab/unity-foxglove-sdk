@@ -87,4 +87,4 @@ rerun rrd stats path/to/file.rrd
 
 **原因：** `YetAnotherHttpHandler` 是项目级 Git 依赖，不随 SDK 捆绑。
 
-**修复：** 在消费项目的 `Packages/manifest.json` 中安装 `YetAnotherHttpHandler`。见前置条件。
+**修复：** 在消费项目的 `Packages/manifest.json` 中安装 `YetAnotherHttpHandler`，然后重新构建 Player。见前置条件。
