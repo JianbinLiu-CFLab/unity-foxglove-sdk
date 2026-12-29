@@ -207,7 +207,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             const string localVarDoc =
                 "using Xunit; namespace Demo { public class LocalCallerTests { [Fact] public void CallsTarget() { var target = new TargetTests(); target.ChecksThing(); } } }";
             const string customFactDoc =
-                "using Xunit; namespace Demo { public class CustomFactTests { [LinuxOnlyFact] public void CallsTarget() => new TargetTests().ChecksThing(); } }";
+                "using Xunit; namespace Demo { public class CustomFactTests { [" + "LinuxOnlyFact] public void CallsTarget() => new TargetTests().ChecksThing(); } }";
 
             Assert.Empty(TestPlacementRules.EvaluateForwarding(
                 new[]
