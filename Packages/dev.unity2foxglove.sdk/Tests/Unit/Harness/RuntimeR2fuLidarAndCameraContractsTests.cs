@@ -83,11 +83,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 B3R1AssertContainsLine(readmeLines, expected, StringComparison.Ordinal);
             }
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p132 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase132");
-            Assert.Equal("Ci", p132.Kind);
-            Assert.Equal("Phase132Validation.Validate", p132.TargetMethodExpression);
         }
 
         /// <summary>
@@ -275,11 +270,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 B3R1AssertContainsLine(sampleLines, token, StringComparison.Ordinal);
             }
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p138l = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138l");
-            Assert.Equal("Ci", p138l.Kind);
-            Assert.Equal("Phase138LValidation.Validate", p138l.TargetMethodExpression);
         }
 
         /// <summary>

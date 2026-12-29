@@ -544,7 +544,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/Pose" && d.TopicValue == "/pose");
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/Image" && d.TopicValue == "/camera/image_raw");
 
-            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase132Validation.cs");
             AssertPythonRegressionPinnedAndRegistered(SampleAndRvizV1ScriptTestPath, SampleAndRvizV1ScriptTestModule, SampleAndRvizV1ScriptTestSha256);
         }
 

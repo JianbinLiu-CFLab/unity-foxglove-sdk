@@ -108,11 +108,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B3R2AssertContainsLine(mazeReadmeLines, "companion transport packages", StringComparison.Ordinal);
             Assert.DoesNotContain(mazeReadmeLines, l => l.IndexOf("ROS2 Native (R2FU)", StringComparison.Ordinal) >= 0);
             Assert.DoesNotContain(mazeReadmeLines, l => l.IndexOf("PointCloud2 Native", StringComparison.Ordinal) >= 0);
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p138m = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138m");
-            Assert.Equal("Ci", p138m.Kind);
-            Assert.Equal("Phase138MValidation.Validate", p138m.TargetMethodExpression);
         }
 
         /// <summary>

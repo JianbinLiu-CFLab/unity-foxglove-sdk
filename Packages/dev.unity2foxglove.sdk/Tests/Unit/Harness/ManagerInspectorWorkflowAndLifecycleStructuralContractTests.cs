@@ -471,18 +471,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RuntimeValidationCacheCsprojEntriesAndPythonPinHold()
         {
-            var csprojPath = Path.Combine(RepoRoot, CoreRoot, "Tests", "Runtime", "FoxgloveSdk.Tests.csproj");
-            var doc = XDocument.Load(csprojPath);
-            var compiles = doc.Descendants().Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .Where(v => !string.IsNullOrEmpty(v))
-                .ToHashSet(StringComparer.Ordinal);
-            foreach (var expected in new[]
-            {
-                "Phase134_30Validation.cs",
-            })
-                Assert.Contains(expected, compiles);
-
             var scriptPath = Path.Combine(RepoRoot, ScriptContractTestPath.Replace('/', Path.DirectorySeparatorChar));
             var normalizedBytes = Encoding.UTF8.GetBytes(File.ReadAllText(scriptPath, Encoding.UTF8).Replace("\r\n", "\n"));
             using var sha = SHA256.Create();

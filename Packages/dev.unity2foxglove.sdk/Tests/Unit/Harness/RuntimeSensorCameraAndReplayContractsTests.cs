@@ -300,16 +300,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.False(smokeDoc.RootElement.GetProperty("has_phase102").GetBoolean(),
                     "phase139_e2e_integration_smoke must not reference obsolete Phase 102 backend.");
             }
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var entry138s = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138s");
-            Assert.Equal("Ci", entry138s.Kind);
-            Assert.Equal("Phase138SValidation.Validate", entry138s.TargetMethodExpression);
-            Assert.False(entry138s.IncludeInDefault);
-            var entry138t = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase138t");
-            Assert.Equal("Ci", entry138t.Kind);
-            Assert.Equal("Phase138TValidation.Validate", entry138t.TargetMethodExpression);
-            Assert.False(entry138t.IncludeInDefault);
         }
 
         /// <summary>

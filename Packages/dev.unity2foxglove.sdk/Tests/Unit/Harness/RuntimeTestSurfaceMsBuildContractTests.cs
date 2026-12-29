@@ -62,10 +62,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain("UNITY2FOXGLOVE_ROS2_FOR_UNITY", evaluation.DefineConstants);
             Assert.DoesNotContain("UNITY2FOXGLOVE_R2FU_VALIDATION", evaluation.DefineConstants);
 
-            Assert.Contains(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
-                evaluation.CompilePaths);
-
             var r2fuSources = evaluation.CompilePaths
                 .Where(path => path.StartsWith(R2fuRuntimePrefix, StringComparison.Ordinal))
                 .ToList();

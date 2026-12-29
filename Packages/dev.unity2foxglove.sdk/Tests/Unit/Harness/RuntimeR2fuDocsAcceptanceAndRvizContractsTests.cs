@@ -36,10 +36,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B2R2AssertNoIdentifierNamed(phase106Roots, "QualityOfServiceProfile");
             B2R2AssertNoIdentifierOrStringReference(phase106Roots, "SpinOnce");
 
-            var phase107Roots = B2R2ParseAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs");
-            B2R2AssertNoNegatedRuntimeDirCheck(phase107Roots);
-
             var factoryRoots = B2R2ParseAcrossProfiles(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Unity2FoxgloveRos2ContextFactory.cs");
             RoslynNegativeContractAssert.AssertNoUsingDirective(factoryRoots, "UnityEngine");

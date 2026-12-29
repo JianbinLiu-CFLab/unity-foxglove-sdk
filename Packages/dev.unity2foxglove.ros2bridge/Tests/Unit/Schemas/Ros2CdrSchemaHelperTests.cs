@@ -528,6 +528,128 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             Assert.Throws<FormatException>(() => Ros2BridgeU2R2HealthCodec.ParseHealthPong(Ros2BridgeU2R2HealthCodec.WriteHealthPongForTests("wrong"), "req-1"));
         }
 
+        /// <summary>Frame payload defensive copies, health cancellation, runtime Connect validation, newline rejection, and oversize errors hold.</summary>
+        [Fact]
+        public void Ros2BridgeFrameOwnershipCancellationConnectAndErrorContractsHold()
+        {
+            var originalPayload = new byte[] { 0, 1, 0, 0, 10, 20, 30, 40 };
+            var frame = new Ros2BridgeFrame("/unity2foxglove/test", "foxglove_msgs/msg/Log", Ros2BridgeFrame.CdrEncoding, 123UL, 7UL, originalPayload);
+#pragma warning disable CS0618
+            var first = frame.Payload;
+            var second = frame.Payload;
+            Assert.NotSame(first, second);
+            first[4] = 99;
+            first[5] = 98;
+            Assert.Equal(10, second[4]);
+            Assert.Equal(originalPayload, frame.Payload);
+#pragma warning restore CS0618
+
+            var wire = Ros2BridgeFrameWriter.Write(frame);
+            var headerLen = checked((int)BitConverter.ToUInt32(wire, 8));
+            var payloadLen = checked((int)BitConverter.ToUInt32(wire, 12));
+            Assert.Equal(originalPayload, wire.AsSpan(16 + headerLen, payloadLen).ToArray());
+
+            using var cts = new CancellationTokenSource();
+            cts.Cancel();
+            var runner = new Ros2BridgeHealthRunner(new StubCommandRunner(true), new StubProbe(true), () => DateTimeOffset.FromUnixTimeMilliseconds(1));
+            Assert.Throws<OperationCanceledException>(() => runner.Run(new Ros2BridgeHealthOptions(liveMode: false, cancellationToken: cts.Token)));
+
+            using var runtime = new Ros2BridgeRuntime("127.0.0.1", 8767, 4, 100, 100, () => new FakeBridgeSink());
+            Assert.Throws<InvalidOperationException>(() => runtime.Connect("127.0.0.1", 9999, 100));
+            Assert.Throws<ArgumentOutOfRangeException>(() => runtime.Connect("127.0.0.1", 8767, 0));
+
+            Assert.Throws<ArgumentException>(() => new Ros2BridgeFrame("/bad\ntopic", "foxglove_msgs/msg/Log", Ros2BridgeFrame.CdrEncoding, 1UL, 1UL, originalPayload));
+            Assert.False(Ros2BridgeTopicProfile.TryNormalizeRos2BridgeNamespace("/ns\nfoo", out _, out _));
+
+            var oversize = new Ros2BridgeFrame("/unity2foxglove/test", "foxglove_msgs/msg/Log", Ros2BridgeFrame.CdrEncoding, 1UL, 1UL, new byte[Ros2BridgeFrameWriter.MaxPayloadBytes + 1]);
+            var oversizeEx = Assert.Throws<ArgumentException>(() => Ros2BridgeFrameWriter.Measure(oversize));
+            Assert.Contains($"{Ros2BridgeFrameWriter.MaxPayloadBytes + 1} bytes", oversizeEx.Message, StringComparison.Ordinal);
+            Assert.DoesNotContain("Phase 94 maximum", oversizeEx.Message, StringComparison.Ordinal);
+        }
+
+        /// <summary>Standard sensor_msgs PointCloud2, CompressedImage, and CameraInfo schemas resolve and register without changing the 43-entry Foxglove snapshot.</summary>
+        [Fact]
+        public void StandardSensorPointCloud2CompressedImageAndCameraInfoSchemasRegister()
+        {
+            Assert.Equal("foxglove_msgs/msg/PointCloud", Ros2CdrPointCloudBuilder.SchemaName);
+            Assert.Equal(Ros2CdrPointCloudBuilder.SchemaName, Ros2PublisherSchemaNames.PointCloud);
+            Assert.Equal("sensor_msgs/msg/PointCloud2", Ros2CdrSensorPointCloud2Builder.SchemaName);
+            Assert.Equal("sensor_msgs/msg/CompressedImage", Ros2PublisherSchemaNames.SensorCompressedImage);
+            Assert.Equal("sensor_msgs/msg/CameraInfo", Ros2PublisherSchemaNames.SensorCameraInfo);
+
+            Assert.Equal(43, FoxgloveRos2MsgSchemaCatalog.SourceFileCount);
+            Assert.Equal(43, FoxgloveRos2MsgSchemaCatalog.Entries.Count);
+
+            Assert.True(FoxgloveRos2MsgSchemaCatalog.TryGet(Ros2PublisherSchemaNames.SensorPointCloud2, out var pc2Entry));
+            Assert.Contains("sensor_msgs/PointField", pc2Entry.Content, StringComparison.Ordinal);
+            Assert.Contains("MSG: sensor_msgs/PointField", pc2Entry.Content, StringComparison.Ordinal);
+
+            Assert.True(FoxgloveRos2MsgSchemaCatalog.TryGet(Ros2PublisherSchemaNames.SensorCompressedImage, out var imgEntry));
+            Assert.Contains("std_msgs/Header header", imgEntry.Content, StringComparison.Ordinal);
+            Assert.Contains("uint8[] data", imgEntry.Content, StringComparison.Ordinal);
+
+            Assert.True(FoxgloveRos2MsgSchemaCatalog.TryGet(Ros2PublisherSchemaNames.SensorCameraInfo, out var infoEntry));
+            Assert.Contains("sensor_msgs/RegionOfInterest roi", infoEntry.Content, StringComparison.Ordinal);
+            Assert.Contains("float64[9] k", infoEntry.Content, StringComparison.Ordinal);
+            Assert.Contains("float64[12] p", infoEntry.Content, StringComparison.Ordinal);
+
+            var registry = new DefaultSchemaRegistry();
+            Ros2MsgSchemasSetup.RegisterSchemas(registry);
+            Assert.True(registry.TryGetSchema(Ros2PublisherSchemaNames.SensorPointCloud2, "ros2msg", out var pc2Reg));
+            Assert.Contains("std_msgs/Header", pc2Reg.Content, StringComparison.Ordinal);
+            Assert.True(registry.TryGetSchema(Ros2PublisherSchemaNames.SensorCompressedImage, "ros2msg", out _));
+            Assert.True(registry.TryGetSchema(Ros2PublisherSchemaNames.SensorCameraInfo, "ros2msg", out _));
+        }
+
+        /// <summary>Full 30-byte SLAM PointCloud2 CDR preserves all eight PointField names, offsets, ROS datatypes, stride, data bytes, and is_dense.</summary>
+        [Fact]
+        public void SensorPointCloud2CdrPreservesFullEightFieldSlamLayout()
+        {
+            var frame = new PointCloudFrame
+            {
+                UnixNs = 1_700_000_123_456_789_012UL,
+                FrameId = "os_lidar",
+                EmitAbsoluteTimeNs = true
+            };
+            frame.Points.Add(new PointCloudPoint(1f, 2f, 3f) { Intensity = 0.5f, Reflectivity = 0.25f, Ring = 7, TimeOffsetSeconds = 0.001f });
+            frame.Points.Add(new PointCloudPoint(4f, 5f, 6f) { Intensity = 0.75f, Reflectivity = 0.5f, Ring = 8, TimeOffsetSeconds = 0.002f });
+
+            var packed = PointCloudPackedDataBuilder.Build(frame);
+            Assert.Equal(30U, packed.PointStride);
+            Assert.Equal(60, packed.Data.Length);
+
+            var payload = Ros2CdrSensorPointCloud2Builder.Serialize(frame);
+            var reader = new Ros2CdrReader(payload);
+            Assert.Equal(1700000123, reader.ReadInt32());
+            Assert.Equal(456789012U, reader.ReadUInt32());
+            Assert.Equal("os_lidar", reader.ReadString());
+            Assert.Equal(1U, reader.ReadUInt32());
+            Assert.Equal(2U, reader.ReadUInt32());
+
+            var fieldCount = checked((int)reader.ReadUInt32());
+            var fields = Enumerable.Range(0, fieldCount)
+                .Select(_ => (Name: reader.ReadString(), Offset: reader.ReadUInt32(), Datatype: reader.ReadUInt8(), Count: reader.ReadUInt32()))
+                .ToArray();
+            var expected = new (string Name, uint Offset, byte Datatype, uint Count)[]
+            {
+                ("x", 0U, 7, 1U),
+                ("y", 4U, 7, 1U),
+                ("z", 8U, 7, 1U),
+                ("intensity", 12U, 7, 1U),
+                ("reflectivity", 16U, 7, 1U),
+                ("ring", 20U, 4, 1U),
+                ("time_offset", 22U, 7, 1U),
+                ("t", 26U, 6, 1U),
+            };
+            Assert.Equal(expected, fields);
+            Assert.False(reader.ReadBool());
+            Assert.Equal(30U, reader.ReadUInt32());
+            Assert.Equal(60U, reader.ReadUInt32());
+            Assert.Equal(packed.Data, reader.ReadByteArray());
+            Assert.True(reader.ReadBool());
+            Assert.Equal(0, reader.RemainingBytes);
+        }
+
         private static byte[] ReadExact(Stream stream, int count)
         {
             var buf = new byte[count];

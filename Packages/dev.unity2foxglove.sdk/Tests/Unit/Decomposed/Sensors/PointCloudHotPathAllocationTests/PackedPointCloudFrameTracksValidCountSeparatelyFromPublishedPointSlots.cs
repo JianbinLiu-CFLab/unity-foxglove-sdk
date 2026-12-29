@@ -39,6 +39,36 @@ public sealed partial class PointCloudHotPathAllocationTests
             Assert.Equal(90U, frame.RowStep);
             Assert.Equal(2, frame.ValidCount);
             Assert.False(frame.IsDense);
+
+            Assert.Throws<ArgumentException>(() => new PackedPointCloudFrame(
+                1UL,
+                "bad",
+                height: 1U,
+                width: 2U,
+                fields: fields,
+                pointStep: 30U,
+                data: new byte[1],
+                isDense: true));
+        }
+
+        [Fact]
+        public void PointCloud2BuilderSkipsInvalidRaysInFullStridePacking()
+        {
+            var points = new[]
+            {
+                new VirtualLidarPointData { X = 1f, Y = 2f, Z = 3f, Intensity = 0.5f, Reflectivity = 0.25f, Ring = 7, TimeOffsetSeconds = 0.001f, IsValid = 1 },
+                new VirtualLidarPointData { X = 100f, Y = 200f, Z = 300f, Intensity = 9f, Reflectivity = 9f, Ring = 99, TimeOffsetSeconds = 9f, IsValid = 0 },
+                new VirtualLidarPointData { X = 4f, Y = 5f, Z = 6f, Intensity = 0.75f, Reflectivity = 0.5f, Ring = 8, TimeOffsetSeconds = 0.002f, IsValid = 1 }
+            };
+
+            var packed = PackedPointCloudDataBuilder.BuildVirtualLidarFullStride(points, emitAbsoluteTimeNs: true);
+
+            Assert.Equal(30U, packed.PointStride);
+            Assert.Equal(60, packed.Data.Length);
+            Assert.Equal(8, packed.Fields.Count);
+            using var reader = new BinaryReader(new MemoryStream(packed.Data));
+            AssertPoint(reader, 1f, 2f, 3f, 0.5f, 0.25f, 7, 0.001f, 1_000_000U);
+            AssertPoint(reader, 4f, 5f, 6f, 0.75f, 0.5f, 8, 0.002f, 2_000_000U);
         }
 
         [Fact]

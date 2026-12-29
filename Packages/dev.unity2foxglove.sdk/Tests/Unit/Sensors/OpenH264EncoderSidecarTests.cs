@@ -323,6 +323,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
             Assert.NotSame(source, data);
             Assert.Equal(1, data[0]);
+
+            var flipped = CameraRawImageFrameBuilder.BuildRgb8(
+                2UL,
+                "frame",
+                2,
+                2,
+                new byte[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 },
+                flipVertical: true);
+            var flippedData = (byte[])flipped.GetType().GetProperty("Data").GetValue(flipped);
+            Assert.Equal(new byte[] { 6, 7, 8, 9, 10, 11 }, flippedData[..6]);
         }
         [Fact]
         public void OpenH264TimestampTestSeamAvoidsPrivateFieldReflection()

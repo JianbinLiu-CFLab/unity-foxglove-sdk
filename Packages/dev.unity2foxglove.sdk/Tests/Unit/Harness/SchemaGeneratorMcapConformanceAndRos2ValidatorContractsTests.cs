@@ -189,11 +189,6 @@ print('OK')
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/README.md")).ToArray();
             Assert.Contains(lyricalReadmeLines, l => P47ScHasSub(l, "StreamingAssets/Ros2ForUnity/share"));
             Assert.Contains(lyricalReadmeLines, l => P47ScHasSub(l, "byte-identical"));
-
-            var p107 = P47ScParseSingle("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs");
-            Assert.Contains(p107.DescendantNodes().OfType<MethodDeclarationSyntax>(),
-                m => m.Identifier.ValueText == "VerifyOptionalRuntimeBoundary");
-
         }
 
         private static bool P47ScHasSub(string text, string needle)

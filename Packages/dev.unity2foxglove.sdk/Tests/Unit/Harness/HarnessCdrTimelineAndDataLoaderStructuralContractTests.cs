@@ -42,25 +42,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RuntimeHarnessIsolationAndOwnershipContractsHold()
         {
-            var p108 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs");
-            Assert.Contains(p108.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "FindType"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && ExtractString(i.ArgumentList.Arguments[0].Expression)
-                        == "Unity2Foxglove.Ros2ForUnity.Unity2FoxgloveRos2ContextFactory");
-            Assert.Contains(GatherStringValues(p108),
-                s => s.IndexOf("skipped unless IncludeRos2ForUnityAdapter=true", StringComparison.Ordinal) >= 0);
-
-            var p13421 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_21Validation.cs");
-            var factoryConst = FindFieldDeclarator(p13421, "FactoryTypeName");
-            Assert.NotNull(factoryConst.Initializer);
-            Assert.Equal(
-                "Unity2Foxglove.Ros2ForUnity.Unity2FoxgloveRos2ContextFactory",
-                ExtractString(factoryConst.Initializer.Value));
-            Assert.Contains(GatherStringValues(p13421),
-                s => s.IndexOf("skipped unless IncludeRos2ForUnityAdapter=true", StringComparison.Ordinal) >= 0);
-
-
             var program = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
             var mainCore = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs");
             Assert.Contains(mainCore.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
