@@ -310,13 +310,17 @@ print('OK')
             Assert.Equal("h265", CameraCompressedVideoBuilder.H265Format);
 
             var sample264 = new byte[] { 0, 0, 0, 1, 9, 0xf0, 0, 0, 0, 1, 0x65, 0x88 };
-            var parsed264 = Foxglove.CompressedVideo.Parser.ParseFrom(
-                CameraCompressedVideoBuilder.Serialize(1_778_800_001_234_567_890UL, "cam", sample264, "h264"));
-            Assert.Equal(1_778_800_001L, parsed264.Timestamp.Seconds);
-            Assert.Equal(234_567_890, parsed264.Timestamp.Nanos);
-            Assert.Equal("cam", parsed264.FrameId);
-            Assert.Equal("h264", parsed264.Format);
-            Assert.Equal(sample264, parsed264.Data.ToByteArray());
+            var sample265 = new byte[] { 0, 0, 0, 1, 70, 1, 80, 0, 0, 0, 1, 38, 1, 1 };
+            foreach (var (format, sample) in new[] { ("h264", sample264), ("h265", sample265) })
+            {
+                var parsed = Foxglove.CompressedVideo.Parser.ParseFrom(
+                    CameraCompressedVideoBuilder.Serialize(1_778_800_001_234_567_890UL, "cam", sample, format));
+                Assert.Equal(1_778_800_001L, parsed.Timestamp.Seconds);
+                Assert.Equal(234_567_890, parsed.Timestamp.Nanos);
+                Assert.Equal("cam", parsed.FrameId);
+                Assert.Equal(format, parsed.Format);
+                Assert.Equal(sample, parsed.Data.ToByteArray());
+            }
 
             Assert.True(H264AnnexBAccessUnitPacketizer.HasAnnexBStartCode(new byte[] { 0, 0, 1, 9, 0xf0 }));
             Assert.True(H264AnnexBAccessUnitPacketizer.HasAnnexBStartCode(new byte[] { 0, 0, 0, 1, 9, 0xf0 }));
@@ -360,6 +364,16 @@ print('OK')
             Assert.True(H265AnnexBAccessUnitPacketizer.ContainsPpsNal(key265));
             Assert.True(H265AnnexBAccessUnitPacketizer.LooksLikeDecodableH265AccessUnit(key265));
 
+            var h265Delta = new H265AnnexBAccessUnitPacketizer();
+            h265Delta.Append(ConcatBytes(H265Nal(35, 0x50), H265Nal(1, 0x9a), H265Nal(35, 0x50)));
+            Assert.True(h265Delta.TryDequeueAccessUnit(out var delta265));
+            Assert.True(H265AnnexBAccessUnitPacketizer.ContainsVclNal(delta265));
+            Assert.False(H265AnnexBAccessUnitPacketizer.ContainsIrapNal(delta265));
+
+            var h265Bad = new H265AnnexBAccessUnitPacketizer();
+            h265Bad.Append(new byte[] { 1, 2, 3, 4, 5, 6 });
+            Assert.False(h265Bad.Flush(out _));
+
             var h265Split = new H265AnnexBAccessUnitPacketizer();
             h265Split.Append(new byte[] { 0, 0 });
             h265Split.Append(ConcatBytes(new byte[] { 0, 1, 70, 1, 80 }, H265Nal(1, 0x80), new byte[] { 0 }));
@@ -374,6 +388,8 @@ print('OK')
                 Assert.Contains(tok, psi264.Arguments, StringComparison.Ordinal);
 
             var psi265 = new FfmpegH265EncoderOptions { Width = 320, Height = 240, FrameRate = 24, BitrateKbps = 1200, KeyframeInterval = 24 }.CreateStartInfo();
+            Assert.False(psi265.UseShellExecute);
+            Assert.True(psi265.RedirectStandardInput && psi265.RedirectStandardOutput && psi265.RedirectStandardError);
             foreach (var tok in new[] { "-f rawvideo", "-pix_fmt rgb24", "-s 320x240", "-r 24", "-vf vflip", "-c:v libx265", "-pix_fmt yuv420p", "-tune zerolatency", "-bf 0", "-g 24", "-b:v 1200k", "aud=1", "repeat-headers=1", "bframes=0", "-f mpegts", "pipe:1" })
                 Assert.Contains(tok, psi265.Arguments, StringComparison.Ordinal);
         }

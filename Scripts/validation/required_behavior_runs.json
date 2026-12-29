@@ -1077,6 +1077,7 @@
     "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.CameraOutputModeProfilesAndFfmpegResolverContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.OpenH264OptionsHashVerifierAndEditorProcessRunnerContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.CameraFrameBudgetDropOldestJpegAndMonotonicOrderContractsHold",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAttributionTests.CameraFrameBudgetPolicyEnforcesHardCapsInBothPipelineModes",
     "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.PointCloudQoSStrideBudgetUniformAndVoxelSamplingHold",
     "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoInputBudgetLaserScanBuildersAndOutputModeFailClosedHold"
   ],
