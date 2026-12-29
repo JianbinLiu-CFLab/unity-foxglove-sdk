@@ -1,6 +1,7 @@
 #if UNITY_EDITOR_WIN
 using System.Collections;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2ForUnity.Native;
@@ -184,6 +185,38 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
             finally
             {
                 Object.Destroy(host);
+            }
+
+            yield return null;
+        }
+
+        [UnityTest]
+        [Category("NativeBridgeDelivery")]
+        [Category("NativeOutputPolicySelection")]
+        public IEnumerator DisabledProviderIsMissingFromTheManagerSession()
+        {
+            var managerObject = new GameObject("NativeDisabledProviderManager");
+            try
+            {
+                managerObject.SetActive(false);
+                var manager = managerObject.AddComponent<FoxgloveManager>();
+                ConfigureManagerStartup(manager);
+                manager.ConfigureTerunTransports(
+                    new[] { "unity2foxglove.r2fu" }, subscriptionsEnabled: false, subscribeTransportId: null);
+                managerObject.AddComponent<TerunRos2TransportProvider>().enabled = false;
+                LogAssert.Expect(LogType.Warning, new Regex(
+                    "Transport session capture failed closed for 'unity2foxglove\\.r2fu'"));
+
+                managerObject.SetActive(true);
+                yield return null;
+
+                Assert.That(manager.ActiveTerunTransportSession, Is.Null);
+                Assert.That(manager.LastTerunTransportSessionCaptureError.Value.Code,
+                    Is.EqualTo(TerunTransportSessionCaptureFailure.Missing));
+            }
+            finally
+            {
+                Object.Destroy(managerObject);
             }
 
             yield return null;

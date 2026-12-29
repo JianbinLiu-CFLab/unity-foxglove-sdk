@@ -229,6 +229,91 @@ namespace Unity2Foxglove.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        [Category("LidarAcceptance")]
+        public IEnumerator LidarAcceptance_ColumnLargerThanTheBudgetSpansSeveralBatches()
+        {
+            const int budget = 256;
+            const int rings = 600;
+            const int columns = 16;
+            var target = CreateEnclosingTarget();
+            var lidar = CreateLidar(
+                "lidar-budget", "budget-frame", target.layer,
+                pixelsPerColumn: rings, columnsPerFrame: columns, activate: false);
+            var previousSimulationMode = Physics.simulationMode;
+            try
+            {
+                Physics.simulationMode = SimulationMode.Script;
+                SetField(lidar, "_customScanRateHz", 10f);
+                lidar.gameObject.SetActive(true);
+                var largestBatch = 0;
+                for (var tick = 0; tick < 240 && (lidar.LastFrame == null || lidar.LastFrame.Points.Count == 0); tick++)
+                {
+                    Physics.Simulate(0.02f);
+                    yield return new WaitForFixedUpdate();
+                    largestBatch = Math.Max(largestBatch, PendingBatchCount(lidar));
+                }
+
+                Assert.That(lidar.LastFrame, Is.Not.Null);
+                Assert.That(largestBatch, Is.EqualTo(budget));
+                var seen = new HashSet<ushort>();
+                foreach (var point in lidar.LastFrame.Points)
+                    seen.Add(point.Ring);
+                Assert.That(seen.Count, Is.EqualTo(rings));
+                Assert.That(lidar.LastFrame.Points.Count, Is.EqualTo(rings * columns));
+            }
+            finally
+            {
+                Physics.simulationMode = previousSimulationMode;
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(lidar.gameObject);
+            }
+        }
+
+        [UnityTest]
+        [Category("LidarAcceptance")]
+        public IEnumerator LidarAcceptance_DamagedNumericFieldsAreNormalizedBeforeScanning(
+            [Values(float.NaN, float.PositiveInfinity, -5f)] float damaged)
+        {
+            var target = CreateTarget(new Vector3(0f, 0f, 5f));
+            var lidar = CreateLidar("lidar-damaged", "damaged-frame", target.layer, activate: false);
+            var previousSimulationMode = Physics.simulationMode;
+            try
+            {
+                Physics.simulationMode = SimulationMode.Script;
+                SetField(lidar, "_maxRangeMeters", damaged);
+                SetField(lidar, "_scanRateHzOverride", damaged);
+                SetField(lidar, "_maxRaycastCommandsPerFixedUpdate", 1);
+                lidar.gameObject.SetActive(true);
+                for (var tick = 0; tick < 5; tick++)
+                {
+                    Physics.Simulate(0.02f);
+                    yield return new WaitForFixedUpdate();
+                }
+
+                Assert.That(GetField<float>(lidar, "_maxRangeMeters"), Is.Zero);
+                Assert.That(GetField<float>(lidar, "_scanRateHzOverride"), Is.Zero);
+                Assert.That(GetField<int>(lidar, "_maxRaycastCommandsPerFixedUpdate"), Is.EqualTo(256));
+            }
+            finally
+            {
+                Physics.simulationMode = previousSimulationMode;
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(lidar.gameObject);
+            }
+        }
+
+        private static int PendingBatchCount(VirtualLidar lidar)
+        {
+            var scheduler = GetField<object>(lidar, "_scanScheduler");
+            return scheduler == null
+                ? 0
+                : (int)scheduler.GetType().GetField("_pendingBatchCount", PrivateInstance).GetValue(scheduler);
+        }
+
+        private static T GetField<T>(VirtualLidar lidar, string name)
+            => (T)typeof(VirtualLidar).GetField(name, PrivateInstance).GetValue(lidar);
+
         private static GameObject CreateTarget(Vector3 position)
         {
             var target = GameObject.CreatePrimitive(PrimitiveType.Cube);

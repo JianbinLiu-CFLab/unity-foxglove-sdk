@@ -12,7 +12,10 @@ using System.Reflection;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas;
+using Unity.FoxgloveSDK.Sensors.Lidar;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using Object = UnityEngine.Object;
 
 namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
@@ -138,6 +141,89 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
 
             VerifyMazeDemoConfigureReplayAdapter(bootstrapType, "BootstrapHost");
             VerifyMazeDemoConfigureReplayAdapter(builderType, "SceneBuilderHost");
+        }
+
+        [Test]
+        public void MazeDemoSceneBuilderBuildsTheWholeScene()
+            => VerifyMazeDemoScene(() => Type.GetType(
+                    "Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools.Phase138MazeDemoSceneBuilder, Assembly-CSharp-Editor",
+                    throwOnError: true)
+                .GetMethod("BuildScene").Invoke(null, null));
+
+        [Test]
+        public void MazeDemoBootstrapBuildsTheWholeScene()
+            => VerifyMazeDemoScene(() => InvokeNonPublic(
+                CreateObject("DemoBootstrap", active: false).AddComponent(Type.GetType(
+                    "Unity.FoxgloveSDK.Samples.LidarMaze.Phase138MazeDemoBootstrap, Assembly-CSharp",
+                    throwOnError: true)),
+                "Start"));
+
+        private void VerifyMazeDemoScene(Action build)
+        {
+            var scene = SceneManager.GetActiveScene();
+            var existing = scene.GetRootGameObjects();
+
+            try
+            {
+                build();
+
+                var built = scene.GetRootGameObjects().Except(existing).ToArray();
+                var manager = built.SelectMany(root => root.GetComponentsInChildren<FoxgloveManager>(true)).Single();
+                var lidar = built.SelectMany(root => root.GetComponentsInChildren<VirtualLidar>(true)).Single();
+                Assert.That(GetField<FoxgloveManager>(lidar, "_manager"), Is.SameAs(manager));
+                Assert.That(
+                    GetField<FoxglovePointCloudPublisher>(lidar, "_pointCloudPublisher"),
+                    Is.SameAs(built.SelectMany(
+                        root => root.GetComponentsInChildren<FoxglovePointCloudPublisher>(true)).Single()));
+            }
+            finally
+            {
+                _createdObjects.AddRange(scene.GetRootGameObjects().Except(existing));
+            }
+        }
+
+        [TestCase("_publishPointCloud2NativeTfAnchor", "_publishPackedPointCloudTfAnchor")]
+        [TestCase("_pointCloud2NativeTfParentFrame", "_packedPointCloudTfParentFrame")]
+        [TestCase("_pointCloud2NativeTfChildFrame", "_packedPointCloudTfChildFrame")]
+        [TestCase("_pointCloud2NativeTfTranslation", "_packedPointCloudTfTranslation")]
+        [TestCase("_pointCloud2NativeTfRotationEuler", "_packedPointCloudTfRotationEuler")]
+        [TestCase("_deskewedPointCloud2NativeTopic", "_deskewedPackedPointCloudTopic")]
+        [TestCase("_deskewedPointCloud2NativeMaxPublishRateHz", "_deskewedPackedPointCloudMaxPublishRateHz")]
+        public void RenamedPointCloudFieldKeepsItsFormerSerializedName(string former, string current)
+        {
+            var field = typeof(FoxglovePointCloudPublisher).GetField(current, NonPublicInstance);
+
+            Assert.That(field, Is.Not.Null, "Missing field: " + current);
+            Assert.That(field.IsDefined(typeof(SerializeField), false), Is.True);
+            Assert.That(
+                field.GetCustomAttributes<FormerlySerializedAsAttribute>().Select(alias => alias.oldName),
+                Is.EqualTo(new[] { former }));
+        }
+
+        [Test]
+        public void CameraTimingSnapshotsAreClearedWhenTheSubsystemsRestart()
+        {
+            var diagnostics = typeof(FoxgloveManager).Assembly.GetTypes()
+                .Single(type => type.Name == "CameraTimingDiagnostics");
+            var restart = diagnostics.GetMethods(NonPublicStatic).Single(method =>
+                method.GetCustomAttribute<RuntimeInitializeOnLoadMethodAttribute>()?.loadType
+                == RuntimeInitializeLoadType.SubsystemRegistration);
+            var constructor = diagnostics.Assembly.GetTypes()
+                .Single(type => type.Name == "CameraTimingSnapshot").GetConstructors().Single();
+            var snapshot = constructor.Invoke(constructor.GetParameters()
+                .Select(parameter => parameter.ParameterType == typeof(bool)
+                    ? true
+                    : Convert.ChangeType(1, parameter.ParameterType))
+                .ToArray());
+            var last = diagnostics.GetProperty("LastSnapshotOrDefault");
+            bool HasFrame() => (bool)snapshot.GetType().GetProperty("HasFrame").GetValue(last.GetValue(null));
+
+            diagnostics.GetMethod("Publish").Invoke(null, new[] { int.MaxValue, snapshot });
+            Assert.That(HasFrame(), Is.True);
+
+            restart.Invoke(null, null);
+
+            Assert.That(HasFrame(), Is.False);
         }
 
         private void VerifyMazeDemoConfigureReplayAdapter(Type targetType, string hostName)
