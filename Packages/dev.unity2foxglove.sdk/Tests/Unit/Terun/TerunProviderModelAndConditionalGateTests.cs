@@ -372,7 +372,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 + "}";
             var impl = "using Terun; using Unity.FoxgloveSDK.Components; namespace CondTest { public sealed class Fixture : IFoxgloveLogSource, IFoxgloveLogConditionSource { public bool telemetryEnabled = true; public bool healthPublishingEnabled = true; "
                 + topicCountProp + "\n" + getTopicMethod + "\n" + canPublishMethod + " } }";
-            var compilation = CSharpCompilation.Create(assemblyName, new[] { CSharpSyntaxTree.ParseText(stub), CSharpSyntaxTree.ParseText(impl) }, References().Where(r => !Path.GetFileName(r.Display).Equals("FoxgloveSdk.UnitTests.dll", StringComparison.OrdinalIgnoreCase)), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            var hostAssembly = Path.GetFullPath(typeof(TerunAttribute).Assembly.Location);
+            var compilation = CSharpCompilation.Create(
+                assemblyName,
+                new[] { CSharpSyntaxTree.ParseText(stub), CSharpSyntaxTree.ParseText(impl) },
+                References().Where(r => !string.Equals(Path.GetFullPath(r.Display), hostAssembly, StringComparison.OrdinalIgnoreCase)),
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             using (var ms = new MemoryStream())
             {
                 var emit = compilation.Emit(ms);
