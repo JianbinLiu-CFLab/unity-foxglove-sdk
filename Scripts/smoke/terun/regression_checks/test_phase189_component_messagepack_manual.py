@@ -14,14 +14,13 @@ SCENE = ROOT / "Unity2Foxglove" / "Assets" / "Scenes" / "ManualAcceptance" / "Ph
 CONTROLLER = ROOT / "Unity2Foxglove" / "Assets" / "Scripts" / "ManualAcceptance" / "Phase189ComponentMessagePackAcceptance.cs"
 BUILDER = ROOT / "Unity2Foxglove" / "Assets" / "Editor" / "ManualAcceptance" / "Phase189ComponentMessagePackAcceptanceBuilder.cs"
 BATCH = ROOT / "Unity2Foxglove" / "Assets" / "Editor" / "ManualAcceptance" / "Phase189ComponentMessagePackBatchProbe.cs"
-INSPECTOR = ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "ComponentMessagePackMcapInspector.cs"
 VALIDATION = ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Unit" / "Terun" / "TerunMessagePackAcceptanceTests.cs"
 
 class Phase189ManualAcceptanceTests(unittest.TestCase):
     """Validate the maintained Phase189 manual acceptance assets and protocol."""
     def test_maintained_acceptance_assets_are_present(self):
-        """Require the maintained scene, controller, builder, probe, and inspector assets."""
-        for path in (SCENE, CONTROLLER, BUILDER, BATCH, INSPECTOR, VALIDATION):
+        """Require the maintained scene, controller, builder, probe, and validation assets."""
+        for path in (SCENE, CONTROLLER, BUILDER, BATCH, VALIDATION):
             self.assertTrue(path.is_file(), path)
             self.assertTrue(path.with_suffix(path.suffix + ".meta").is_file(), path)
 
@@ -78,12 +77,6 @@ class Phase189ManualAcceptanceTests(unittest.TestCase):
             "/phase189/component/pointcloud",
         })
         self.assertEqual(report.get("recordingClose", {}).get("path"), final.get("recordingPath"))
-
-    def test_inspector_declares_identity_and_binary_guards(self):
-        """Require strict run identity, close, and binary-member inspector guards."""
-        source = INSPECTOR.read_text(encoding="utf-8")
-        for token in ("expectedRun", "expectedHead", "expectedGeneration", "messageEncoding", "SchemaId", "payload", "stale", "/phase189/component/jpeg", "/phase189/component/pointcloud", "binaryMember", "recordingClose", "EDIT_MODE"):
-            self.assertIn(token, source)
 
     def test_controller_requires_probe_and_inspector_evidence_before_complete(self):
         """Prevent the UI from declaring PASS without the two independent evidence gates."""

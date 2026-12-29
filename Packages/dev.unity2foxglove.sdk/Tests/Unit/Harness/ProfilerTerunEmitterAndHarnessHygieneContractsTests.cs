@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var goldenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs");
+                CoreRoot + "/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.cs");
             R5PfeAssertNoTokenOrLiteral(goldenRoots, "topic=/debug/value\nencoding=json\nschema=", StringComparison.Ordinal);
 
             var emitterRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(

@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string CursorEndpointPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs";
         private const string RegistryPath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs";
         private const string ReflectionHelpersPath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationReflectionHelpers.cs";
-        private const string SourceHelpersPath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationSourceHelpers.cs";
+        private const string SourceHelpersPath = "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/PhaseValidationSourceHelpers.cs";
         private const string SubscriptionRegistryPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs";
         private const string ClientPublishHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs";
         private const string GraphHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionGraphHandler.cs";

@@ -274,7 +274,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var selector = ParseCSharp(SelectorPath, EditorSymbols);
             var inspector = ParseCSharp(InspectorPath, EditorSymbols);
             var guard = ParseCSharp(GuardPath, EditorSymbols);
-            var helper = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseRos2ForUnityValidationHelpers.cs");
+            var helper = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/PhaseRos2ForUnityValidationHelpers.cs");
             var frame = ParseCSharp("Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Ros2BridgeFrame.cs");
 
             var connectCall = tcp.DescendantNodes().OfType<InvocationExpressionSyntax>()

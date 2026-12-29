@@ -148,7 +148,7 @@ any manual tool kept in the runner.
 | `--phase34` | `Mcap/McapAttachmentAndSummaryCrcTests` | |
 | `--phase37` | `Mcap/McapDirectMessageRecordsTests` | |
 | `--phase41` | `Terun/TerunChangePolicyTests` | |
-| `--phase44` | `Schemas/OfficialProtobufSchemaCoverageTests` | `--phase44-all-schemas-mcap` tool in [`Runtime/Schemas/AllSchemasMcapGenerator.cs`](../Runtime/Schemas/AllSchemasMcapGenerator.cs) |
+| `--phase44` | `Schemas/OfficialProtobufSchemaCoverageTests` | `all-schemas-mcap` in [`Tools/terun_dev_cli/TerunDevCli.csproj`](../../../../Tools/terun_dev_cli/TerunDevCli.csproj) |
 | `--phase48` | `Sensors/CameraCompressedImageBuilderTests` | |
 | `--phase49` | `Sensors/SensorMessageBuilderTests` | |
 | `--phase65` | `Core/Session/FoxgloveSessionWireTests` | |
@@ -200,7 +200,7 @@ any manual tool kept in the runner.
 | `--phase134-2`, `--phase134-6`, `--phase144`, `--phase163-6`, `--phase138c2`, `--phase140-2`, `--phase140-7` | `Core/Session/SessionHardeningAndRoutingTests`, `Core/RuntimeUtilitiesEdgeTests`, `Transport/WebSocketFrameAndQueueEdgeTests`, `Transport/WebSocketSecurityAndTlsTests`, `Protocol/BinaryEncodingStrictnessTests` | Retired in Plan 243 W4a-2 |
 | `--phase13`, `--phase32`, `--phase55`, `--phase114`, `--phase115d`, `--phase115g`, `--phase137b`, `--phase137d` | `Replay/ReplayPipelineAndArbitrationTests`, `Mcap/McapProtobufAndMetadataTests` | Retired in Plan 243 W4b-1 |
 
-`--phase68` was retired to `Tests/Unit/Mcap/McapIndexedReaderAndHardeningTests.cs` in Plan 243 W4b-3; the manual `--phase68-indexed-reader-smoke` CLI remains in [`ExternalMcapIndexedReaderSmoke.cs`](../Runtime/ExternalMcapIndexedReaderSmoke.cs) until W5-1.
+`--phase68` was retired to `Tests/Unit/Mcap/McapIndexedReaderAndHardeningTests.cs` in Plan 243 W4b-3; the manual `indexed-reader-smoke` CLI moved to [`Tools/terun_dev_cli/Commands/ExternalMcapIndexedReaderSmoke.cs`](../../../../Tools/terun_dev_cli/Commands/ExternalMcapIndexedReaderSmoke.cs) in W5-1.
 
 Checks that were not carried over:
 - 134-11D-1 and 134-15H-4 asserted comment text. `DefaultRegistryClonesRawContentOnRegister` and the 134-15H-1..3 writer checks cover the behavior.

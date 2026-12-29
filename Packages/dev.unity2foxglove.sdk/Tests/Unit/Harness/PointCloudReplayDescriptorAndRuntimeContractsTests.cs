@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void DescriptorSmokeNamingAndRuntimeSelectionContractsHold()
         {
-            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunGenerationDescriptorJsonReader.cs");
+            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs");
             Assert.Contains(reader.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.AsExpression)
                     && SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("typeToken as JObject")));
@@ -137,10 +137,10 @@ print('OK')
             Assert.True(exitCode == 0 && stdout.Trim().EndsWith("OK", StringComparison.Ordinal),
                 $"MCAP inspect Python AST probe failed (exit={exitCode}): stdout={stdout} stderr={stderr}");
 
-            var repoReaders = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
+            var repoReaders = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
             FindMethod(repoReaders, "FindRequiredRepoRoot");
 
-            var locator = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TestRepoRootLocator.cs");
+            var locator = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TestRepoRootLocator.cs");
             Assert.Contains(GatherStringLiterals(locator), s => s == "Unity2Foxglove");
             Assert.Contains(locator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Path.Combine"
@@ -149,9 +149,7 @@ print('OK')
                     && i.ArgumentList.Arguments[2].Expression.ToString() == "\"dev.unity2foxglove.sdk\""
                     && i.ArgumentList.Arguments[3].Expression.ToString() == "\"package.json\"");
 
-            var csproj = XDocument.Load(ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => (string)e.Attribute("Include") == "TestRepoRootLocator.cs");
+            Assert.True(File.Exists(ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TestRepoRootLocator.cs")));
 
             var selection = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs", "UNITY_EDITOR");
             Assert.Contains(selection.DescendantNodes().OfType<BinaryExpressionSyntax>(),

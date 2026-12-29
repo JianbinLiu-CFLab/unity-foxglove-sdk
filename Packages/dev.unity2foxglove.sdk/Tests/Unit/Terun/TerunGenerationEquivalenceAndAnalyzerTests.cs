@@ -27,8 +27,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
     [Trait("Domain", "Terun")]
     public sealed class TerunGenerationEquivalenceAndAnalyzerTests
     {
-        private const string FixtureRelativePath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture.cs";
-        private const string GoldenRelativePath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs";
+        private const string FixtureRelativePath = "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture.cs";
+        private const string GoldenRelativePath = "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.cs";
         private const string AnalyzerDllRelativePath = "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/analyzers/dotnet/cs/FoxgloveLogSourceGenerator.dll";
         private static readonly Lazy<MetadataReference[]> CachedReferences = new Lazy<MetadataReference[]>(CreateReferences);
 

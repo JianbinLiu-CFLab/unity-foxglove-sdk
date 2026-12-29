@@ -123,7 +123,7 @@ class SmokeAndGovernanceContractsTests(unittest.TestCase):
                 mock.patch.object(ros2_cdr, "run_bounded", return_value=fake_failure),
                 redirect_stderr(err_buf),
             ):
-                rc = ros2_cdr.run_dotnet("--phase93-ros2-full-mcap", str(Path(tmp) / "p93.mcap"))
+                rc = ros2_cdr.run_dotnet("ros2-full-mcap", str(Path(tmp) / "p93.mcap"))
             self.assertEqual(rc, 7)
             self.assertIn("CAPTURED_STDOUT_TOKEN", err_buf.getvalue())
             self.assertIn("CAPTURED_STDERR_TOKEN", err_buf.getvalue())

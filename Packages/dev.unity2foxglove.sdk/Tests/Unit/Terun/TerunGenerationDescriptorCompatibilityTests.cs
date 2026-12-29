@@ -344,15 +344,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void UnitProjectCompilesTheSingleRuntimeDescriptorReader()
         {
-            var project = File.ReadAllText(Path.Combine(
+            Assert.True(File.Exists(Path.Combine(
                 FindRepoRoot(),
                 "Packages",
                 "dev.unity2foxglove.sdk",
                 "Tests",
                 "Unit",
-                "FoxgloveSdk.UnitTests.csproj"));
-
-            Assert.Contains("../Runtime/TerunGenerationDescriptorJsonReader.cs", project.Replace('\\', '/'), StringComparison.Ordinal);
+                "TestHelpers",
+                "TerunGenerationDescriptorJsonReader.cs")));
             Assert.NotNull(typeof(TerunGenerationModel).Assembly.GetType(
                 "Unity.FoxgloveSDK.Tests.TerunGenerationDescriptorJsonReader"));
         }

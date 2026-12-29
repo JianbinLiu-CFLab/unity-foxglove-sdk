@@ -91,24 +91,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public async Task Phase91GenerationFailuresWriteFailLineToStderr()
-        {
-            var tempDir = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "phase140_35_" + Guid.NewGuid().ToString("N")));
-            try
-            {
-                var result = await RunHarnessAsync(new[] { "--phase91-ros2-cdr-mcap", tempDir.FullName }, timeoutMilliseconds: 20_000);
-
-                Assert.NotEqual(0, result.ExitCode);
-                Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("[FAIL]"), RegexOptions.CultureInvariant), result.StandardError);
-                Assert.False(Regex.IsMatch(result.StandardOutput, Regex.Escape("[FAIL]"), RegexOptions.CultureInvariant), result.StandardOutput);
-            }
-            finally
-            {
-                tempDir.Delete(recursive: true);
-            }
-        }
-
-        [Fact]
         public async Task DemoFlagsRequireServe()
         {
             foreach (var flag in new[] { "--demo", "--demo3d" })
@@ -128,41 +110,10 @@ namespace Unity.FoxgloveSDK.UnitTests
             Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("cannot be used together"), RegexOptions.CultureInvariant), result.StandardError);
         }
 
-        [Fact]
-        public async Task ListValidationsIncludesLegacyManualToolFlags()
-        {
-            var result = await RunHarnessAsync(new[] { "--list-validations" }, timeoutMilliseconds: 20_000);
-
-            Assert.Equal(0, result.ExitCode);
-            foreach (var flag in new[]
-            {
-                "--phase97-health",
-                "--phase98-sample-send-all",
-                "--phase98-live",
-                "--phase99-live",
-                "--phase94-bridge-send",
-                "--phase91-ros2-cdr-mcap",
-                "--phase92-ros2-product-mcap",
-                "--phase93-ros2-full-mcap",
-                "--phase93-inspect-mcap",
-                "--phase68-indexed-reader-smoke",
-                "--phase44-all-schemas-mcap",
-                "--phase139b-remote-data-loader-server",
-            })
-            {
-                Assert.True(Regex.IsMatch(result.StandardOutput, Regex.Escape(flag), RegexOptions.CultureInvariant), flag);
-            }
-        }
-
-        private static async Task VerifyFoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethodsAsync()
+        private static Task VerifyFoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethodsAsync()
         {
             var repoRoot = FindRepoRoot();
-            var project = Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Tests", "Runtime", "FoxgloveSdk.Tests.csproj");
-            await EnsureHarnessBuiltAsync(repoRoot, project);
-            var assembly = Assembly.LoadFrom(Path.Combine(
-                repoRoot, "build", "Tests", "default", "Debug", "net10.0", "FoxgloveSdk.Tests.dll"));
-            var helper = assembly.GetType("Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers", throwOnError: true);
-            var source = (string)helper.GetMethod("ReadFoxgloveSessionSources").Invoke(null, null);
+            var source = Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadFoxgloveSessionSources();
             var syntax = CSharpSyntaxTree.ParseText(source);
 
             Assert.False(syntax.GetDiagnostics().Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
@@ -183,6 +134,7 @@ namespace Unity.FoxgloveSDK.UnitTests
                 actual.OrderBy(method => method, StringComparer.Ordinal));
             Assert.True(session.Members.OfType<MethodDeclarationSyntax>()
                 .Any(method => method.Identifier.ValueText == "OnClientBinary"));
+            return Task.CompletedTask;
         }
     }
 }

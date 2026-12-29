@@ -71,36 +71,17 @@
     <Compile Include="../../Runtime/Utilities/*.cs" />
     <Compile Include="../../Editor/Terun/TerunReflectionTypeShapeBuilder.cs" Link="Editor/Terun/TerunReflectionTypeShapeBuilder.cs" />
     <Compile Include="Program.cs" />
-    <Compile Include="Fixtures/FakeTransport.cs" />
-    <Compile Include="Fixtures/TerunGenerationModelFixture.cs" />
     <Compile Include="ValidationCategory.cs" />
     <Compile Include="ValidationEvidence.cs" />
     <Compile Include="PhaseValidationCase.cs" />
     <Compile Include="PhaseValidationRegistry.cs" />
-    <Compile Include="ComponentMessagePackMcapInspector.cs" />
-    <Compile Include="PhaseRos2ForUnityValidationHelpers.cs" />
-    <Compile Include="TerunGenerationDescriptorJsonReader.cs" />
-    <Compile Include="FoxgloveProtoSampleFactory.cs" />
-    <Compile Include="Schemas/AllSchemasMcapGenerator.cs" />
-    <Compile Include="ExternalMcapIndexedReaderSmoke.cs" />
     <Compile Include="PhaseValidationReflectionHelpers.cs" />
-    <Compile Include="PhaseValidationSourceHelpers.cs" />
-    <Compile Include="Ros2ForUnitySubscriptionHubSourceComposer.cs" />
-    <Compile Include="Ros2CdrTestReader.cs" />
-    <Compile Include="Phase91Validation.cs" />
-    <Compile Include="Phase92Validation.cs" />
-    <Compile Include="Phase93Validation.cs" />
-    <Compile Include="Phase94Validation.cs" />
-    <Compile Include="Phase97Validation.cs" />
-    <Compile Include="Phase98Validation.cs" />
-    <Compile Include="Phase99Validation.cs" />
-    <Compile Include="TestRepoRootLocator.cs" />
+    <Compile Include="../Unit/TestHelpers/TempMcapHelper.cs" Link="TestHelpers/TempMcapHelper.cs" />
+    <Compile Include="../Unit/TestHelpers/Fixtures/TerunGenerationModelFixture.cs" Link="Fixtures/TerunGenerationModelFixture.cs" />
     <Compile Include="../../../dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2Route.cs" Link="Ros2ForUnityRuntime/Native/Terun/TerunRos2Route.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
     <Compile Include="../AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Link="AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="../NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs" Link="NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="../NativeCompileStubs/TerunCustomRos2InterfaceCompileStubs.cs" Link="NativeCompileStubs/TerunCustomRos2InterfaceCompileStubs.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="McapRecordReader.cs" />
-    <Compile Include="TempMcapHelper.cs" />
     <Compile Include="../../Editor/Shared/FoxgloveSourceEmitter/**/*.cs" LinkBase="Shared/FoxgloveSourceEmitter" />
     <Compile Include="../../Editor/Shared/TypedMessagePack/**/*.cs" LinkBase="Shared/TypedMessagePack" />
     <Compile Include="../../Editor/Shared/TerunServiceSourceEmitter/**/*.cs" LinkBase="Shared/TerunServiceSourceEmitter" />

@@ -1,7 +1,7 @@
 {
   "files": {
     "Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/FoxgloveRos2MsgSchemaCatalog.cs": 1490,
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs": 1561
+    "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.cs": 1561
   },
   "partial_types": {
     "Packages/dev.unity2foxglove.ros2bridge|Unity2Foxglove.Ros2Bridge.Editor|TerunBridgeSourceEmitter": 2079,
@@ -26,20 +26,6 @@
     "Packages/dev.unity2foxglove.sdk/Tests/Performance/Phase188ReplayPerformanceProtocol.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Performance/Phase188ReplayPerformanceResult.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Performance/Regression/Phase188ReplayPerformanceProtocolTests.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase91Validation",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase92Validation",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase93Validation",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase94Validation",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase98Validation",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase99Validation",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase99Validation/VerifyPhase98BoundaryAlignment.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase91Validation.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase92Validation.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase93Validation.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase94Validation.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase97Validation.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase99Validation.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests/RepositoryScenesExceptProtectedPhase179HaveNoRemovedRosFields.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Phase190ConformanceVectorTests.cs",

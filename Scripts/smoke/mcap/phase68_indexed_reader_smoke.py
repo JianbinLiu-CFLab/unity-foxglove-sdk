@@ -42,7 +42,7 @@ MAX_SUBPROCESS_OUTPUT_BYTES = 1 << 20
 EMPTY_FILE_SIZE_BYTES = 0
 
 REPO_ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
-PROJECT = REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "FoxgloveSdk.Tests.csproj"
+PROJECT = REPO_ROOT / "Tools" / "terun_dev_cli" / "TerunDevCli.csproj"
 DEFAULT_RECORDING_DIR = REPO_ROOT / "Unity2Foxglove" / "Recordings"
 DEFAULT_TOPICS = ("/tf", "/scene")
 
@@ -195,15 +195,15 @@ def main() -> int:
         "--project",
         str(PROJECT),
         "--",
-        "--phase68-indexed-reader-smoke",
+        "indexed-reader-smoke",
         str(mcap_path),
-        "--phase68-max-messages",
+        "--max-messages",
         str(args.max_messages),
-        "--phase68-min-messages",
+        "--min-messages",
         str(args.min_messages),
     ]
     for topic in topics:
-        cmd.extend(["--phase68-topic", topic])
+        cmd.extend(["--topic", topic])
 
     print(f"[phase68] MCAP: {mcap_path}", flush=True)
     print(f"[phase68] size: {size} bytes", flush=True)

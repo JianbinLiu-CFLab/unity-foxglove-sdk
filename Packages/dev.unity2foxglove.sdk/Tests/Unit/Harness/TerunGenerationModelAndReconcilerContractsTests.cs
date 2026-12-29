@@ -46,14 +46,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[2].Expression.ToString() == "left.EmissionTypeName"
                     && inv.ArgumentList.Arguments[3].Expression.ToString() == "right.EmissionTypeName");
 
-            var csproj = XDocument.Load(P41GenPath(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(
-                csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "TerunGenerationDescriptorJsonReader.cs", StringComparison.Ordinal));
+            Assert.True(File.Exists(P41GenPath(
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs")));
 
             var fixtureRoot = P41GenParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture.cs",
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture.cs",
                 "TERUN_FIXTURE_EXTRA");
             var fixtureClass = fixtureRoot.DescendantNodes().OfType<ClassDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "TerunGenerationModelFixture");

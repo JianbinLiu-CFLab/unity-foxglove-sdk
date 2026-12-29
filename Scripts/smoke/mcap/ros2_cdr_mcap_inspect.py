@@ -33,7 +33,7 @@ SUBPROCESS_TIMEOUT_SECONDS = 300
 MAX_SUBPROCESS_OUTPUT_BYTES = 1 << 20
 
 REPO_ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
-PROJECT = REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "FoxgloveSdk.Tests.csproj"
+PROJECT = REPO_ROOT / "Tools" / "terun_dev_cli" / "TerunDevCli.csproj"
 DEFAULT_OUTPUT = REPO_ROOT / "build" / "test_mcap" / "phase93_ros2_full_schema.mcap"
 
 
@@ -113,7 +113,7 @@ def main() -> int:
     if args.mcap is None:
         mcap_path.parent.mkdir(parents=True, exist_ok=True)
         previous_stat = mcap_path.stat() if mcap_path.is_file() else None
-        rc = run_dotnet("--phase93-ros2-full-mcap", str(mcap_path))
+        rc = run_dotnet("ros2-full-mcap", str(mcap_path))
         if rc != EXIT_SUCCESS:
             print(f"[phase93] dotnet generation exited with code {rc}", file=sys.stderr)
             return rc
@@ -132,7 +132,7 @@ def main() -> int:
         print(f"[phase93] ROS 2 CDR full-schema MCAP is empty: {mcap_path}", file=sys.stderr)
         return EXIT_FAILURE
 
-    rc = run_dotnet("--phase93-inspect-mcap", str(mcap_path))
+    rc = run_dotnet("inspect-ros2-mcap", str(mcap_path))
     if rc != EXIT_SUCCESS:
         print(f"[phase93] dotnet inspect exited with code {rc}", file=sys.stderr)
         return rc

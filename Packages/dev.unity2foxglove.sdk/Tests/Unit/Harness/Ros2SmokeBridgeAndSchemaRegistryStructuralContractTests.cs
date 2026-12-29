@@ -204,27 +204,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.NotNull(progressProp.AccessorList);
             Assert.Single(progressProp.AccessorList.Accessors);
             Assert.True(progressProp.AccessorList.Accessors[0].IsKind(SyntaxKind.GetAccessorDeclaration));
-
-            var mainCore = ParseSyntax(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs",
-                Array.Empty<string>());
-            Assert.Contains(mainCore.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "argSet.Contains"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && ExtractStringLiteral(i.ArgumentList.Arguments[0].Expression) == "--phase97-health");
-
-            var collectOptions = ParseSyntax(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/CollectOptionValues.cs",
-                Array.Empty<string>());
-            var optLiterals = CollectStringLiterals(collectOptions);
-            Assert.Contains("--json", optLiterals);
-            Assert.Contains("--phase97-live", optLiterals);
-            Assert.Contains("UNITY2FOXGLOVE_PHASE97_LIVE", optLiterals);
-            Assert.Contains("--ros2", optLiterals);
-            Assert.Contains("--host", optLiterals);
-            Assert.Contains("--port", optLiterals);
-
-            AssertCsprojCompileInclude("Phase97Validation.cs");
         }
 
         /// <summary>
