@@ -193,6 +193,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 Assert.Equal("previous", File.ReadAllText(sentinel));
 
                 WriteEvidence(currentRoot, includeAggregateHash: true, includeDescriptor: false);
+                var strictOptionalMissing = SchemaEvidenceSidecarWriter.StageSidecar(mcapPath, currentRoot, SchemaIdentityMode.Strict, requireComplete: true);
+                Assert.True(strictOptionalMissing.Success && strictOptionalMissing.Complete);
+                Assert.Contains(strictOptionalMissing.Warnings, w => w.Contains("Optional schema evidence file missing", StringComparison.Ordinal));
+                Assert.True(File.Exists(sentinel));
+                if (!string.IsNullOrEmpty(strictOptionalMissing.TemporaryDirectory) && Directory.Exists(strictOptionalMissing.TemporaryDirectory))
+                    Directory.Delete(strictOptionalMissing.TemporaryDirectory, recursive: true);
+
                 var staged = SchemaEvidenceSidecarWriter.StageSidecar(mcapPath, currentRoot, SchemaIdentityMode.Warn, requireComplete: false);
                 Assert.True(staged.Success && staged.Complete);
                 Assert.Contains(staged.Warnings, w => w.Contains("Optional schema evidence file missing", StringComparison.Ordinal));
