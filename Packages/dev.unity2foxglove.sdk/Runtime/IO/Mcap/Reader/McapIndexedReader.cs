@@ -7,7 +7,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Threading;
 
 namespace Unity.FoxgloveSDK.IO
@@ -25,10 +24,7 @@ namespace Unity.FoxgloveSDK.IO
         private readonly McapSequentialReadLimits _sequentialReadLimits;
         private readonly object _chunkIndexCacheGate = new object();
         private List<McapChunkIndex> _chunkIndexesByDescendingEndTime;
-        private Dictionary<string, McapReader.McapMetadataRecordIndex> _metadataFallbackCache;
-        private bool _metadataFallbackScanComplete;
-        private bool _metadataIndexValidationComputed;
-        private bool _metadataIndexIsComplete;
+        private McapMetadataLookup _metadataLookup;
         private int _disposed;
 
         /// <summary>
@@ -81,6 +77,7 @@ namespace Unity.FoxgloveSDK.IO
                 validateCrcs: summaryOptions.ValidateCrcs,
                 chunkUncompressedSizeLimit: summaryOptions.ChunkUncompressedSizeLimit,
                 summarySizeLimit: summaryOptions.SummarySizeLimit);
+            _metadataLookup = new McapMetadataLookup(_reader, _summary);
         }
 
         /// <summary>
@@ -564,83 +561,14 @@ namespace Unity.FoxgloveSDK.IO
         public McapMetadata FindMetadata(string name)
         {
             ThrowIfDisposed();
-            return string.IsNullOrEmpty(name)
-                ? null
-                : FindMetadata(candidate => string.Equals(candidate, name, StringComparison.Ordinal), _ => true);
+            return _metadataLookup.FindMetadata(name);
         }
 
         /// <summary>Reads the first metadata record whose name and content match, with or without a metadata index.</summary>
         internal McapMetadata FindMetadata(Func<string, bool> nameMatches, Func<McapMetadata, bool> contentMatches)
         {
             ThrowIfDisposed();
-            var hasWrongIndex = false;
-            foreach (var index in _summary.MetadataIndexes ?? Enumerable.Empty<McapMetadataIndex>())
-            {
-                if (index == null || !nameMatches(index.Name))
-                    continue;
-
-                var metadata = _reader.ReadMetadataAt(index.Offset);
-                if (metadata == null || !nameMatches(metadata.Name))
-                    hasWrongIndex = true;
-                else if (contentMatches(metadata))
-                    return metadata;
-            }
-
-            if (!hasWrongIndex && HasCompleteMetadataIndex())
-                return null;
-
-            if (!_metadataFallbackScanComplete)
-            {
-                _metadataFallbackCache = _reader.BuildMetadataIndexInDataSection(_summary.DataSectionEndOffset);
-                _metadataFallbackScanComplete = true;
-            }
-
-            return _metadataFallbackCache.Where(fallback => nameMatches(fallback.Key))
-                .Select(fallback => _reader.ReadMetadataAt(fallback.Value.Offset))
-                .FirstOrDefault(metadata => metadata != null && contentMatches(metadata));
-        }
-
-        private bool HasCompleteMetadataIndex()
-        {
-            if (_metadataIndexValidationComputed)
-                return _metadataIndexIsComplete;
-
-            var metadataCount = _summary.Statistics?.MetadataCount;
-            var indexes = _summary.MetadataIndexes;
-            if (!metadataCount.HasValue
-                || (ulong)(indexes?.Count ?? 0) != metadataCount.Value)
-                return CacheMetadataIndexValidation(false);
-            if (indexes == null || indexes.Count == 0)
-                return CacheMetadataIndexValidation(true);
-
-            var offsets = new HashSet<ulong>();
-            try
-            {
-                for (var i = 0; i < indexes.Count; i++)
-                {
-                    var index = indexes[i];
-                    if (index == null
-                        || !offsets.Add(index.Offset))
-                        return CacheMetadataIndexValidation(false);
-                    var metadata = _reader.ReadMetadataAt(index.Offset);
-                    if (metadata == null
-                        || !string.Equals(metadata.Name, index.Name, StringComparison.Ordinal))
-                        return CacheMetadataIndexValidation(false);
-                }
-            }
-            catch (Exception)
-            {
-                return CacheMetadataIndexValidation(false);
-            }
-
-            return CacheMetadataIndexValidation(true);
-        }
-
-        private bool CacheMetadataIndexValidation(bool isComplete)
-        {
-            _metadataIndexIsComplete = isComplete;
-            _metadataIndexValidationComputed = true;
-            return isComplete;
+            return _metadataLookup.FindMetadata(nameMatches, contentMatches);
         }
 
         /// <summary>
@@ -653,10 +581,7 @@ namespace Unity.FoxgloveSDK.IO
 
             _reader.Dispose();
             _chunkIndexesByDescendingEndTime = null;
-            _metadataFallbackCache = null;
-            _metadataFallbackScanComplete = false;
-            _metadataIndexValidationComputed = false;
-            _metadataIndexIsComplete = false;
+            _metadataLookup = null;
             if (_ownsStream)
                 _stream.Dispose();
         }

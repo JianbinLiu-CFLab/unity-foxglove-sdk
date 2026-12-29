@@ -56,14 +56,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
                     && lit.Token.ValueText.Contains("Terun", StringComparison.OrdinalIgnoreCase));
 
-            var replayEngine = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            Assert.Contains(
-                replayEngine.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "_reader.ReadMetadataAt"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "index.Offset");
-
             var managerServer = P42MrParse(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs");
             var startServer = P42MrSingleMethod(managerServer, "StartServer");

@@ -74,6 +74,7 @@ namespace Unity.FoxgloveSDK.IO
             {
                 _reader = new McapReader(_stream);
                 _summary = _reader.ReadSummary();
+                _metadataLookup = new McapMetadataLookup(_reader, _summary);
                 var chunkIndexes = _summary?.ChunkIndexes;
                 SortChunkIndexes(chunkIndexes);
                 var chunkCount = chunkIndexes?.Count ?? 0;
