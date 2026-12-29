@@ -127,7 +127,7 @@ namespace Unity.FoxgloveSDK.Tests
             {
                 var startInfo = new ProcessStartInfo(fileName, arguments)
                 {
-                    WorkingDirectory = Phase16Validation.FindRepoRoot() ?? Environment.CurrentDirectory,
+                    WorkingDirectory = TestRepoRootLocator.FindRepoRoot() ?? Environment.CurrentDirectory,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
                     UseShellExecute = false,

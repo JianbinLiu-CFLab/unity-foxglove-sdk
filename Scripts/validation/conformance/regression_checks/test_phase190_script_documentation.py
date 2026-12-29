@@ -1,4 +1,4 @@
-"""Keep Phase190 entrypoints compatible with the repository's Phase16 gate."""
+"""Keep all Scripts Python definitions documented, replacing the Phase16 docstring check."""
 from __future__ import annotations
 
 import ast
@@ -7,11 +7,11 @@ from pathlib import Path
 
 
 class Phase190ScriptDocumentationTests(unittest.TestCase):
-    """Exercise the exact missing-documentation failure without a full CI run."""
+    """Verify every Python function and class under Scripts/ carries a docstring."""
 
-    def test_all_phase190_definitions_have_docstrings(self) -> None:
-        """Every script function and class documents its concrete responsibility."""
-        root = Path(__file__).resolve().parents[1]
+    def test_all_scripts_definitions_have_docstrings(self) -> None:
+        """Every script function and class under Scripts/ documents its responsibility."""
+        root = Path(__file__).resolve().parents[3]
         missing = []
         for path in sorted(root.rglob("*.py")):
             tree = ast.parse(path.read_text(encoding="utf-8"))

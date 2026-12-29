@@ -175,47 +175,6 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
                 f"update optional package SDK dependency to {self.version}",
             )
 
-    def update_phase16_assertions(self) -> None:
-        """Update release metadata assertions used by the runtime package validator."""
-        adapter_pattern = r'(\\\"dev\.unity2foxglove\.sdk\\\": \\\")([0-9]+\.[0-9]+\.[0-9]+)(\\\")'
-        phase16_paths = (
-            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs",
-            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase16Validation/IsPythonDocstringLine.cs",
-        )
-        matches = []
-        for path in phase16_paths:
-            if not path.is_file():
-                continue
-            text = self.read(path)
-            if re.search(adapter_pattern, text) and re.search(r'(version: \\")([0-9]+\.[0-9]+\.[0-9]+)(\\")', text):
-                matches.append((path, text))
-        if len(matches) != SINGLE_REPLACEMENT:
-            raise ValueError("Expected one Phase16 release assertion file, found " + str(len(matches)) + ".")
-
-        path, text = matches[0]
-        text = self.sub_exactly_once(
-            path,
-            text,
-            adapter_pattern,
-            rf"\g<1>{self.version}\g<3>",
-            "Phase16 ROS2 adapter dependency assertion",
-        )
-        text = self.sub_exactly_once(
-            path,
-            text,
-            r'(version: \\")([0-9]+\.[0-9]+\.[0-9]+)(\\")',
-            rf"\g<1>{self.version}\g<3>",
-            "Phase16 CITATION version assertion",
-        )
-        text = self.sub_exactly_once(
-            path,
-            text,
-            r'(date-released: \\")([0-9]{4}-[0-9]{2}-[0-9]{2})(\\")',
-            rf"\g<1>{self.release_date}\g<3>",
-            "Phase16 CITATION release date assertion",
-        )
-        self.write_if_changed(path, text, f"update Phase16 release assertions to {self.version}")
-
     def update_core_sdk_dependency_assertions(self) -> None:
         """Update validation anchors that assert the adapter's SDK dependency."""
         literal_assertion_paths = [
@@ -393,7 +352,6 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
         old_version = self.package_version(package_json_text, package_json)
         self.replace_version_property(old_version, package_json_text, package_json)
         self.update_adapter_dependency()
-        self.update_phase16_assertions()
         self.update_core_sdk_dependency_assertions()
         self.update_package_matrix_assertions(old_version)
         self.update_packages_lock()

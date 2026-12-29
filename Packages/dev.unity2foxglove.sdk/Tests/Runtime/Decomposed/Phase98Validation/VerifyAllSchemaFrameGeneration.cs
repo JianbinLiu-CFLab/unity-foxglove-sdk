@@ -282,7 +282,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string RepoPath(string relativePath)
         {
-            var root = Phase16Validation.FindRepoRoot();
+            var root = TestRepoRootLocator.FindRepoRoot();
             if (root == null)
                 throw new InvalidOperationException("Could not find repository root.");
 

@@ -181,12 +181,6 @@ class _RunCiTestsPart1:
             r"git ls-files -- [^\n]*'Developer\.meta'",
             "the remote boundary command does not inspect root Developer.meta",
         )
-        phase16 = read_runtime_validation_source(PHASE16_VALIDATION_PATH)
-        self.assertIn(
-            '"Developer.meta"',
-            phase16,
-            "the default Phase16 boundary check does not inspect root Developer.meta",
-        )
 
     def test_workflow_checkouts_never_persist_repository_credentials(self) -> None:
         """Read-only CI jobs must remove checkout credentials from every workspace."""

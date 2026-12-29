@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static void VerifyBoundary()
         {
-            var runtimeRoot = Path.Combine(Phase16Validation.FindRepoRoot(), "Packages", "dev.unity2foxglove.sdk", "Runtime");
+            var runtimeRoot = Path.Combine(TestRepoRootLocator.FindRepoRoot(), "Packages", "dev.unity2foxglove.sdk", "Runtime");
             var componentsRoot = Path.Combine(runtimeRoot, "Components");
             var publishersRoot = Path.Combine(runtimeRoot, "Schemas", "Proto", "Publishers");
             Check(Directory.Exists(componentsRoot), "91G-0: Runtime Components source root exists");
@@ -268,7 +268,7 @@ namespace Unity.FoxgloveSDK.Tests
 
         private static string ReadRepoText(string relativePath)
         {
-            var root = Phase16Validation.FindRepoRoot();
+            var root = TestRepoRootLocator.FindRepoRoot();
             if (root == null)
                 throw new InvalidOperationException("Could not find repository root.");
 

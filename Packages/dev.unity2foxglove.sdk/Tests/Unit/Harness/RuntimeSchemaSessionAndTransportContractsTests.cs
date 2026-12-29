@@ -36,7 +36,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string McapDataLoaderPath = "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs";
         private const string R2fuSelectionPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelection.cs";
         private const string Phase127SmokePath = "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs";
-        private const string Phase16Path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs";
         private const string WsSendQueuePath = "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsSendQueue.cs";
         private const string WsConnectionPath = "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsConnection.cs";
         private const string BinaryEncodingPath = "Packages/dev.unity2foxglove.sdk/Runtime/Protocol/BinaryEncoding.cs";
@@ -217,16 +216,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 call => call.Expression is MemberAccessExpressionSyntax ma
                         && ma.Expression is TypeOfExpressionSyntax toe
                         && string.Equals(toe.Type.ToString(), "ROS2UnityComponent", StringComparison.Ordinal));
-
-            var p16Roots = B1dSsParseAcrossProfiles(Phase16Path);
-            RoslynNegativeContractAssert.AssertNoInvocation(p16Roots, "EnumerateDirectories",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "Directory", StringComparison.Ordinal)
-                        && call.ArgumentList.Arguments.Count == 3
-                        && string.Equals(call.ArgumentList.Arguments[0].Expression.ToString(), "packagesDir", StringComparison.Ordinal)
-                        && call.ArgumentList.Arguments[1].Expression is LiteralExpressionSyntax lit
-                        && string.Equals(lit.Token.ValueText, "*", StringComparison.Ordinal)
-                        && string.Equals(call.ArgumentList.Arguments[2].Expression.ToString(), "SearchOption.AllDirectories", StringComparison.Ordinal));
         }
 
         /// <summary>

@@ -61,54 +61,6 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
-        public async Task MultipleValidationFlagsFailInsteadOfRunningFirstMatch()
-        {
-            var result = await RunHarnessAsync(new[] { "--phase16", "--phase82" }, timeoutMilliseconds: 20_000);
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("Multiple validation flags"), RegexOptions.CultureInvariant), result.StandardError);
-            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("--phase16"), RegexOptions.CultureInvariant), result.StandardError);
-            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("--phase82"), RegexOptions.CultureInvariant), result.StandardError);
-        }
-
-        [Fact]
-        public async Task RegisteredValidationRejectsUnknownTokenBeforeDelegate()
-        {
-            var result = await RunHarnessAsync(new[] { "--phase82", "--phase-typo" }, timeoutMilliseconds: 20_000);
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("Unexpected validation argument"), RegexOptions.CultureInvariant), result.StandardError);
-            Assert.False(Regex.IsMatch(result.StandardOutput, "checks passed", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), result.StandardOutput);
-        }
-
-        [Fact]
-        public async Task RegisteredValidationRejectsDuplicateSelector()
-        {
-            var result = await RunHarnessAsync(new[] { "--phase82", "--phase82" }, timeoutMilliseconds: 20_000);
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.True(Regex.IsMatch(result.StandardError, "exactly once", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), result.StandardError);
-        }
-
-        [Fact]
-        public async Task ListValidationsRejectsConflictingArguments()
-        {
-            var result = await RunHarnessAsync(new[] { "--list-validations", "--phase82" }, timeoutMilliseconds: 20_000);
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.True(Regex.IsMatch(result.StandardError, "cannot be combined", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), result.StandardError);
-        }
-
-        [Fact]
-        public async Task ServeRejectsConflictingValidationSelector()
-        {
-            var result = await RunHarnessAsync(new[] { "--serve", "--phase82" }, timeoutMilliseconds: 20_000);
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.True(Regex.IsMatch(result.StandardError, "cannot be combined", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), result.StandardError);
-        }
-
-        [Fact]
         public async Task ServeRejectsMissingPortValue()
         {
             var result = await RunHarnessAsync(new[] { "--serve", "--port" }, timeoutMilliseconds: 20_000);

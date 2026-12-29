@@ -19,16 +19,7 @@ namespace Unity.FoxgloveSDK.Tests
         /// <summary>
         /// All validation definitions, including CI-safe and local evidence suites.
         /// </summary>
-        public static IReadOnlyList<PhaseValidationCase> All { get; } = Array.AsReadOnly(new[]
-        {
-            DefaultOnly("Skeleton", SkeletonValidation.Validate, evidence: ValidationEvidence.Behavior),
-            // Phase 15 had no standalone validation file in the historical
-            // sequence; package/repository hygiene coverage continues in Phase 16.
-            Ci("--phase16", "Phase 16: validates package metadata (package.json, LICENSE), .gitignore build artifact coverage, CI workflows, and asmdef consistency", Phase16Validation.Validate, evidence: ValidationEvidence.Structural),
-            Ci("--phase82", "Phase 82: validation for the experimental Windows native H.264 camera backend", Phase82Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Manual("--phase82-native-smoke", "Phase 82 native smoke", Phase82Validation.RunNativeSmoke,
-                evidence: ValidationEvidence.ManualEvidence),
-        });
+        public static IReadOnlyList<PhaseValidationCase> All { get; } = Array.Empty<PhaseValidationCase>();
         static PhaseValidationRegistry()
         {
             var flagIndex = new Dictionary<string, PhaseValidationCase>(StringComparer.Ordinal);

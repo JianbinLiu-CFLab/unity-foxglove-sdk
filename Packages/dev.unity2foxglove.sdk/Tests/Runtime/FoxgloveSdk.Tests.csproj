@@ -80,15 +80,12 @@
     <Compile Include="ComponentMessagePackMcapInspector.cs" />
     <Compile Include="PhaseRos2ForUnityValidationHelpers.cs" />
     <Compile Include="TerunGenerationDescriptorJsonReader.cs" />
-    <Compile Include="SkeletonValidation.cs" />
-    <Compile Include="Phase16Validation.cs" />
     <Compile Include="FoxgloveProtoSampleFactory.cs" />
     <Compile Include="Schemas/AllSchemasMcapGenerator.cs" />
     <Compile Include="ExternalMcapIndexedReaderSmoke.cs" />
     <Compile Include="PhaseValidationReflectionHelpers.cs" />
     <Compile Include="PhaseValidationSourceHelpers.cs" />
     <Compile Include="Ros2ForUnitySubscriptionHubSourceComposer.cs" />
-    <Compile Include="Phase82Validation.cs" />
     <Compile Include="Ros2CdrTestReader.cs" />
     <Compile Include="Phase91Validation.cs" />
     <Compile Include="Phase92Validation.cs" />

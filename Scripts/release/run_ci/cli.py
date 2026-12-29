@@ -109,27 +109,45 @@ def main() -> int:
     # --- independent dotnet validation lanes ---
     if args.only == "mediafoundation-native-smoke":
         results["mediafoundation-native-smoke-restore"] = restore_with_ignoring_failed_sources(
-            RUNTIME_TESTS_PROJ,
-            "Restore runtime test project for Media Foundation native smoke",
-            RUNTIME_TEST_PROPS,
+            UNIT_TESTS_PROJ,
+            "Restore unit test project for Media Foundation native smoke",
+            UNIT_TEST_PROPS,
             fatal=False,
         )
         if results["mediafoundation-native-smoke-restore"]:
-            smoke_ok, smoke_skipped = run_mediafoundation_native_smoke(
-                [
-                    "dotnet", "run", "--no-restore",
-                    "--project", RUNTIME_TESTS_PROJ,
-                    *RUNTIME_TEST_PROPS,
-                    "--", "--phase82-native-smoke",
-                ],
-                [
-                    "dotnet", "run",
-                    "--project", RUNTIME_TESTS_PROJ,
-                    *RUNTIME_TEST_PROPS,
-                    "--", "--phase82-native-smoke",
-                ],
-                "Media Foundation native smoke (--phase82-native-smoke)",
-            )
+            previous_mf_smoke = os.environ.get("TERUN_RUN_MF_SMOKE")
+            os.environ["TERUN_RUN_MF_SMOKE"] = "1"
+            mf_results_dir = CI_ROOT / "test-results" / "mediafoundation-native-smoke"
+            mf_trx_name = "mediafoundation-native-smoke.trx"
+            mf_trx_path = mf_results_dir / mf_trx_name
+            if mf_trx_path.exists():
+                mf_trx_path.unlink()
+            try:
+                smoke_ok, smoke_skipped = run_mediafoundation_native_smoke(
+                    [
+                        "dotnet", "test", "--no-restore",
+                        UNIT_TESTS_PROJ,
+                        *UNIT_TEST_PROPS,
+                        "--filter", "FullyQualifiedName~MediaFoundationNativeSmokeProducesLowLatencyAccessUnits",
+                        "--logger", f"trx;LogFileName={mf_trx_name}",
+                        "--results-directory", str(mf_results_dir),
+                    ],
+                    [
+                        "dotnet", "test",
+                        UNIT_TESTS_PROJ,
+                        *UNIT_TEST_PROPS,
+                        "--filter", "FullyQualifiedName~MediaFoundationNativeSmokeProducesLowLatencyAccessUnits",
+                        "--logger", f"trx;LogFileName={mf_trx_name}",
+                        "--results-directory", str(mf_results_dir),
+                    ],
+                    "Media Foundation native smoke (TERUN_RUN_MF_SMOKE=1 xUnit)",
+                    trx_path=mf_trx_path,
+                )
+            finally:
+                if previous_mf_smoke is None:
+                    os.environ.pop("TERUN_RUN_MF_SMOKE", None)
+                else:
+                    os.environ["TERUN_RUN_MF_SMOKE"] = previous_mf_smoke
             if smoke_skipped:
                 skipped_lanes = (*skipped_lanes, "mediafoundation-native-smoke")
             else:

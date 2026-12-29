@@ -549,12 +549,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Assert.True(allEntries.Count >= defaultEntries.Count);
             PhaseRegistryReflectionContract.AssertNoDuplicateFlags(allEntries);
 
-            var sampleCi = PhaseRegistryReflectionContract.RequireFlagEntry(allEntries, "--phase82");
-            Assert.Equal("Ci", sampleCi.Kind);
-            Assert.Equal("CiSafe", sampleCi.Category);
-            Assert.True(sampleCi.IncludeInDefault);
-            Assert.True(sampleCi.HasEvidence("Behavior"));
-
             AssertAstMatchesCompiledRegistry(defaultEntries, Array.Empty<string>());
             AssertAstMatchesCompiledRegistry(allEntries, new[] { "UNITY2FOXGLOVE_R2FU_VALIDATION" });
         }
@@ -562,7 +556,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         [Fact]
         public void RuntimeValidationRegistryOnlyShrinks()
         {
-            const int remaining = 4;
+            const int remaining = 0;
             var actual = PhaseRegistryReflectionContract.LoadAllKnownEntries().Count;
 
             Assert.True(actual == remaining,
