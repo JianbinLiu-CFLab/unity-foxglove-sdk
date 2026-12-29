@@ -247,6 +247,74 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(disposed);
         }
 
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void SensorFrameNameCacheInvalidatesAndCoreOkAndSnapshotContractsHold(string distro)
+        {
+            var sensor = WrapperTree("Sensor", distro);
+            var frameName = WrapperMethod(sensor, "frameName");
+            var host = SyntaxFactory.ParseCompilationUnit(@"
+                using System;
+                public class SensorBase { public virtual string frameName() => """"; }
+                public class SensorFrameProbe : SensorBase
+                {
+                    public string ownerAgentName;
+                    public string frameID;
+                    private string cachedOwnerAgentName;
+                    private string cachedFrameID;
+                    private string cachedFrameName;
+                    public static string[] Exercise()
+                    {
+                        var p = new SensorFrameProbe { ownerAgentName = ""robotA"", frameID = ""lidar"" };
+                        var first = p.frameName();
+                        p.ownerAgentName = ""robotB"";
+                        var second = p.frameName();
+                        p.frameID = ""imu"";
+                        var third = p.frameName();
+                        p.ownerAgentName = """";
+                        var fourth = p.frameName();
+                        return new[] { first, second, third, fourth };
+                    }
+                }");
+            var probeType = host.DescendantNodes().OfType<ClassDeclarationSyntax>().Single(c => c.Identifier.ValueText == "SensorFrameProbe");
+            var program = host.ReplaceNode(probeType, probeType.AddMembers(frameName));
+            var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
+                .Split(Path.PathSeparator)
+                .Where(path => !Path.GetFileName(path).StartsWith("Foxglove", StringComparison.OrdinalIgnoreCase)
+                    && !Path.GetFileName(path).StartsWith("Unity", StringComparison.OrdinalIgnoreCase))
+                .Select(path => MetadataReference.CreateFromFile(path));
+            var compilation = CSharpCompilation.Create("RosSensorFrameProbe_" + distro + "_" + Guid.NewGuid().ToString("N"),
+                new[] { program.SyntaxTree }, references, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            using var buffer = new MemoryStream();
+            var emitted = compilation.Emit(buffer);
+            Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
+            var exercise = Assembly.Load(buffer.ToArray()).GetType("SensorFrameProbe", true)
+                .GetMethod("Exercise").CreateDelegate<Func<string[]>>();
+            Assert.Equal(new[] { "robotA/lidar", "robotB/lidar", "robotB/imu", "imu" }, exercise());
+
+            var core = WrapperTree("ROS2UnityCore", distro);
+            var ok = WrapperMethod(core, "Ok");
+            Assert.Contains(ok.DescendantNodes().OfType<IfStatementSyntax>(), b => WrapperMatches(b.Condition, "cachedOk"));
+            Assert.Contains(ok.DescendantNodes().OfType<AssignmentExpressionSyntax>(), a => WrapperMatches(a, "cachedOk = ros2forUnity.Ok()"));
+            Assert.Contains(WrapperMethod(core, "CaptureSnapshot").DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                a => WrapperMatches(a, "cachedOk = canRun"));
+
+            foreach (var owner in new[] { "ROS2UnityComponent", "ROS2UnityCore" })
+            {
+                var capture = WrapperMethod(WrapperTree(owner, distro), "CaptureSnapshot");
+                Assert.Contains(capture.DescendantNodes().OfType<BinaryExpressionSyntax>(),
+                    b => SyntaxFactory.AreEquivalent(b, SyntaxFactory.ParseExpression("snapshotVersion != collectionVersion")));
+                Assert.Contains(capture.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                    c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("executableActions.ToArray()")));
+                Assert.Contains(capture.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
+                    c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("new List<INode>(ros2csNodes)")));
+                Assert.Contains(capture.DescendantNodes().OfType<ReturnStatementSyntax>(),
+                    r => WrapperMatches(r.Expression, "cachedSnapshot"));
+            }
+        }
+
         private const string SensorQosProbeHost = @"
             using System;
             public enum QosPresetProfile { DEFAULT, SENSOR_DATA }
