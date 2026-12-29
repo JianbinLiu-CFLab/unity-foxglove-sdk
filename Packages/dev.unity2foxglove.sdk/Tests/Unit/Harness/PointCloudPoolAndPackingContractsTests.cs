@@ -35,6 +35,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         .Any(inv => inv.Expression.ToString() == "ArrayPool<float>.Shared.Return")));
             }
 
+            var tryEncodeCalls = tryEncode.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
+            var validateCalls = tryEncodeCalls
+                .Where(inv => (inv.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "ValidateInputBudget"
+                    || inv.Expression is MemberAccessExpressionSyntax ma && ma.Name.Identifier.ValueText == "ValidateInputBudget")
+                    && inv.ArgumentList.Arguments.Count > 0)
+                .Select(inv => inv.SpanStart)
+                .ToArray();
+            var scratchCalls = tryEncodeCalls
+                .Where(inv => inv.Expression.ToString() == "ArrayPool<float>.Shared.Rent"
+                    || (inv.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "FillXyzArray")
+                    || (inv.Expression is MemberAccessExpressionSyntax ma && ma.Name.Identifier.ValueText == "FillXyzArray"))
+                .Select(inv => inv.SpanStart)
+                .ToArray();
+            Assert.NotEmpty(validateCalls);
+            Assert.NotEmpty(scratchCalls);
+            Assert.True(scratchCalls.Min() > validateCalls.Max(),
+                "DracoPointCloudNativeEncoder.TryEncode must validate input budget before allocating or filling XYZ scratch.");
+            Assert.True(dracoRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Any(ma => ma.ToString() == "PointCloudPackedDataBuilder.MaxPackedDataBytes"));
+
             Assert.True(tryEncode.DescendantNodes().OfType<BinaryExpressionSyntax>()
                 .Any(b => b.IsKind(SyntaxKind.MultiplyExpression)
                     && b.Left.ToString() == "pointCount"

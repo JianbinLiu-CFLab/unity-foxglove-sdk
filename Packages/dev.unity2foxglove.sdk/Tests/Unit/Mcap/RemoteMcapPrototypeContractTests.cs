@@ -217,7 +217,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             Assert.Equal(1, (int)topic["schemaId"]);
 
             var schema = (JObject)Assert.Single((JArray)src["schemas"]);
+            Assert.Equal(1, (int)schema["id"]);
             Assert.Equal("foxglove.FrameTransform", (string)schema["name"]);
+            Assert.Equal("protobuf", (string)schema["encoding"]);
             Assert.Equal("AQIDBA==", (string)schema["data"]);
         }
 
@@ -269,6 +271,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                     Assert.Equal(HttpStatusCode.NoContent, preflightResp.StatusCode);
                     var allowHeaders = string.Join(",", preflightResp.Headers.GetValues("Access-Control-Allow-Headers"));
                     Assert.Contains("Range", allowHeaders, StringComparison.OrdinalIgnoreCase);
+                    Assert.Contains("Content-Type", allowHeaders, StringComparison.OrdinalIgnoreCase);
+                    Assert.Contains("Accept", allowHeaders, StringComparison.OrdinalIgnoreCase);
                     Assert.Equal("true", string.Join(",", preflightResp.Headers.GetValues("Access-Control-Allow-Private-Network")), ignoreCase: true);
 
                     var dataResp = client.GetAsync(baseUrl + "/v1/data?recordingId=" + Uri.EscapeDataString(recordingId) + "&startTime=2026-06-05T12:00:01Z&endTime=2026-06-05T12:00:01Z").GetAwaiter().GetResult();
@@ -300,6 +304,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                     badData.Headers.TryAddWithoutValidation("Authorization", "Bearer wrong");
                     Assert.Equal(HttpStatusCode.Unauthorized, client.SendAsync(badData).GetAwaiter().GetResult().StatusCode);
                     Assert.Equal(HttpStatusCode.Unauthorized, client.SendAsync(new HttpRequestMessage(HttpMethod.Head, authServer.BaseUrl + "/v1/files/remote-auth.mcap")).GetAwaiter().GetResult().StatusCode);
+                    var badFile = new HttpRequestMessage(HttpMethod.Get, authServer.BaseUrl + "/v1/files/remote-auth.mcap");
+                    badFile.Headers.TryAddWithoutValidation("Authorization", "Bearer wrong");
+                    Assert.Equal(HttpStatusCode.Unauthorized, client.SendAsync(badFile).GetAwaiter().GetResult().StatusCode);
 
                     var goodManifest = new HttpRequestMessage(HttpMethod.Get, authServer.BaseUrl + "/v1/manifest");
                     goodManifest.Headers.TryAddWithoutValidation("Authorization", "Bearer remote-secret");
@@ -309,7 +316,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
 
                     var goodData = new HttpRequestMessage(HttpMethod.Get, authServer.BaseUrl + "/v1/data?recordingId=" + Uri.EscapeDataString(authRecId) + "&startTime=2026-06-05T12:00:01Z&endTime=2026-06-05T12:00:01Z");
                     goodData.Headers.TryAddWithoutValidation("Authorization", "Bearer remote-secret");
-                    Assert.Equal(HttpStatusCode.OK, client.SendAsync(goodData).GetAwaiter().GetResult().StatusCode);
+                    var goodDataResp = client.SendAsync(goodData).GetAwaiter().GetResult();
+                    Assert.Equal(HttpStatusCode.OK, goodDataResp.StatusCode);
+                    Assert.Equal("application/octet-stream", goodDataResp.Content.Headers.ContentType?.MediaType);
 
                     var goodFile = new HttpRequestMessage(HttpMethod.Head, authServer.BaseUrl + "/v1/files/remote-auth.mcap");
                     goodFile.Headers.TryAddWithoutValidation("Authorization", "Bearer remote-secret");
