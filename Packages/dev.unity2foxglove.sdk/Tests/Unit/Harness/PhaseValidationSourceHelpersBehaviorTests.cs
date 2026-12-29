@@ -88,11 +88,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var (root, facade) = CreateSplitPythonFixture(initSource);
             try
             {
-                var source = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade);
+                var sections = PhaseValidationSourceHelpers.ReadSplitPythonSourcePath(facade)
+                    .Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
                 foreach (var marker in expected)
-                    Assert.Contains(marker, source, StringComparison.Ordinal);
+                    Assert.Contains(marker, sections);
                 foreach (var marker in excluded)
-                    Assert.DoesNotContain(marker, source, StringComparison.Ordinal);
+                    Assert.DoesNotContain(marker, sections);
             }
             finally
             {
