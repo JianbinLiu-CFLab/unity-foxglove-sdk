@@ -24,15 +24,15 @@ The sample is a CLI smoke kit, not a new RViz2 productization gate. It does not 
 
 1. In Package Manager, import the `ROS2 Standard Message Expansion` sample.
 2. Add `UNITY2FOXGLOVE_ROS2_FOR_UNITY` if the runtime package did not add it automatically.
-3. Add `Phase132StandardMessagesSmoke` to a scene object.
+3. Add `Ros2StandardMessagesSample` to a scene object.
 4. Keep the auto-added source components or add these explicitly:
 
 ```text
-Phase132StandardCameraSource
-Phase132StandardImuSource
-Phase132StandardOdometrySource
-Phase132StandardPoseSource
-Phase132StandardNavSatFixSource
+Ros2StandardCameraSampleSource
+Ros2StandardImuSampleSource
+Ros2StandardOdometrySampleSource
+Ros2StandardPoseSampleSource
+Ros2StandardNavSatFixSampleSource
 ```
 
 5. Enter Play Mode and wait for the component status to report ready and publish counts to increase.
@@ -40,7 +40,7 @@ Phase132StandardNavSatFixSource
 
 ## Source Ownership
 
-Each message family has an explicit source component. The sample does not infer IMU, Odometry, or NavSatFix from arbitrary Unity transforms. `Phase132StandardNavSatFixSource` publishes explicit synthetic constant WGS84 coordinates for smoke testing; it is not real geolocation and does not convert Unity world coordinates to latitude/longitude.
+Each message family has an explicit source component. The sample does not infer IMU, Odometry, or NavSatFix from arbitrary Unity transforms. `Ros2StandardNavSatFixSampleSource` publishes explicit synthetic constant WGS84 coordinates for smoke testing; it is not real geolocation and does not convert Unity world coordinates to latitude/longitude.
 
 The raw image source generates a tiny deterministic `rgb8` image so echo output remains bounded:
 
@@ -57,7 +57,7 @@ This sample uses R2FU default QoS. It does not claim ROS2 `sensor_data` QoS prof
 
 This sample does not publish `/tf`. Optional RViz2 checks must either set Fixed Frame to the message frame under inspection or run alongside an external TF tree. RViz2 can report "No transform" for frames such as `camera_optical_frame`, `odom`, `base_link`, and `gps_link` when no TF owner is present.
 
-The included `rviz2_phase132_standard_messages.rviz` is a lightweight visual helper, not the pass/fail gate. It opens Grid, PoseStamped `/pose`, and Image `/camera/image_raw` displays with reliable QoS so the helper can bring up RViz2 consistently before the CLI echo checks.
+The included `rviz2_standard_messages.rviz` is a lightweight visual helper, not the pass/fail gate. It opens Grid, PoseStamped `/pose`, and Image `/camera/image_raw` displays with reliable QoS so the helper can bring up RViz2 consistently before the CLI echo checks.
 
 The default topic names are ROS conventions and can collide with Nav2, real drivers, or other samples:
 

@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B2R2AssertNoIdentifierNamed(manualAdapterRoots, "QualityOfServiceProfile");
 
             var phase128SampleRoots = B2R2ParseAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Phase128Rviz2TfLaserScanSmoke.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs");
             B2R2AssertNoIdentifierNamed(phase128SampleRoots, "QualityOfServiceProfile");
             B2R2AssertNoExactStringLiteral(phase128SampleRoots, "/clock");
         }
@@ -163,7 +163,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 l.StartsWith("ros2 topic", StringComparison.Ordinal));
 
             var p128Evidence = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/phase128_rviz2_evidence_template.md");
+                "Scripts/smoke/ros2/evidence_templates/rviz2_tf_laserscan_evidence_template.md");
             var p128EvidenceLines = B2R2AllDocLines(p128Evidence);
             foreach (var field in new[]
             {
@@ -222,7 +222,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(pc2Readme.HasInlineCodeToken("Publish Shared Base Tf"));
 
             var p131Evidence = MarkdownContractDocument.LoadRepositoryFile(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization v1/phase131_standard_visualization_evidence_template.md");
+                "Scripts/smoke/ros2/evidence_templates/rviz2_standard_visualization_evidence_template.md");
             var p131EvidenceLines = B2R2AllDocLines(p131Evidence);
             Assert.DoesNotContain(p131EvidenceLines, l =>
                 l.IndexOf("SKIPPED LIVE", StringComparison.Ordinal) >= 0);

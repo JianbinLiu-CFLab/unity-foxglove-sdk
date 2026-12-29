@@ -15,7 +15,7 @@ It is intentionally narrow. It does not add PointCloud2, MarkerArray, Camera/Ima
 
 1. In Package Manager, import the `RViz2 Standard Visualization Acceptance` sample.
 2. Add `UNITY2FOXGLOVE_ROS2_FOR_UNITY` if the runtime package did not add it automatically.
-3. Add `Phase128Rviz2TfLaserScanSmoke` to a scene object.
+3. Add `Rviz2TfLaserScanSample` to a scene object.
 4. Enter Play Mode and wait for the component status to report ready and publish counts to increase.
 5. Record the runtime root, runtime root package flag, and whether `Assets/Ros2ForUnity` exists in the evidence template.
 
@@ -47,13 +47,13 @@ Leave `ROS_AUTOMATIC_DISCOVERY_RANGE` unset for the canonical same-machine accep
 If your ROS2 root or sample path differs from the default, override them explicitly:
 
 ```text
-python Scripts\smoke\ros2\phase128_rviz2_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization Acceptance\rviz2_phase128_tf_laserscan.rviz"
+python Scripts\smoke\ros2\phase128_rviz2_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
 ```
 
 To launch only RViz2 after Unity is already publishing, use the Python launcher:
 
 ```text
-python Scripts\smoke\ros2\launch_phase128_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization Acceptance\rviz2_phase128_tf_laserscan.rviz"
+python Scripts\smoke\ros2\launch_phase128_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
 ```
 
 The launcher uses direct `rviz2.exe`, adds the required RViz2/Ogre/gz_math DLL directories, and passes the config path safely even when the workspace path contains spaces.

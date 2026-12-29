@@ -15,9 +15,9 @@ using ROS2;
 
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/Standard Messages Smoke")]
-public sealed class Phase132StandardMessagesSmoke : MonoBehaviour
+public sealed class Ros2StandardMessagesSample : MonoBehaviour
 {
-    private const string LogPrefix = "[Phase132StandardMessagesSmoke]";
+    private const string LogPrefix = "[Ros2StandardMessagesSample]";
     private const string NodeName = "unity2foxglove_phase132_standard_messages";
     private const float DefaultPublishIntervalSeconds = 0.5f;
 
@@ -35,11 +35,11 @@ public sealed class Phase132StandardMessagesSmoke : MonoBehaviour
     [SerializeField] private bool _publishOdometry = true;
     [SerializeField] private bool _publishPose = true;
     [SerializeField] private bool _publishNavSatFix = true;
-    [SerializeField] private Phase132StandardCameraSource _cameraSource;
-    [SerializeField] private Phase132StandardImuSource _imuSource;
-    [SerializeField] private Phase132StandardOdometrySource _odometrySource;
-    [SerializeField] private Phase132StandardPoseSource _poseSource;
-    [SerializeField] private Phase132StandardNavSatFixSource _navSatFixSource;
+    [SerializeField] private Ros2StandardCameraSampleSource _cameraSource;
+    [SerializeField] private Ros2StandardImuSampleSource _imuSource;
+    [SerializeField] private Ros2StandardOdometrySampleSource _odometrySource;
+    [SerializeField] private Ros2StandardPoseSampleSource _poseSource;
+    [SerializeField] private Ros2StandardNavSatFixSampleSource _navSatFixSource;
 
     [Header("Publish")]
     [SerializeField, Min(0.2f)] private float _publishIntervalSeconds = DefaultPublishIntervalSeconds;
@@ -179,15 +179,15 @@ public sealed class Phase132StandardMessagesSmoke : MonoBehaviour
     private void EnsureSources()
     {
         if (_publishCamera && _cameraSource == null)
-            _cameraSource = GetOrAddSource<Phase132StandardCameraSource>();
+            _cameraSource = GetOrAddSource<Ros2StandardCameraSampleSource>();
         if (_publishImu && _imuSource == null)
-            _imuSource = GetOrAddSource<Phase132StandardImuSource>();
+            _imuSource = GetOrAddSource<Ros2StandardImuSampleSource>();
         if (_publishOdometry && _odometrySource == null)
-            _odometrySource = GetOrAddSource<Phase132StandardOdometrySource>();
+            _odometrySource = GetOrAddSource<Ros2StandardOdometrySampleSource>();
         if (_publishPose && _poseSource == null)
-            _poseSource = GetOrAddSource<Phase132StandardPoseSource>();
+            _poseSource = GetOrAddSource<Ros2StandardPoseSampleSource>();
         if (_publishNavSatFix && _navSatFixSource == null)
-            _navSatFixSource = GetOrAddSource<Phase132StandardNavSatFixSource>();
+            _navSatFixSource = GetOrAddSource<Ros2StandardNavSatFixSampleSource>();
 
         _enabledSourceCount = CountEnabledSources();
     }

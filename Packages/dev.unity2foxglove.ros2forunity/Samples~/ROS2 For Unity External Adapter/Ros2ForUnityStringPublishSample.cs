@@ -15,7 +15,7 @@ using ROS2;
 
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/String Smoke")]
-public sealed class Phase110Ros2ForUnityStringSmoke : MonoBehaviour
+public sealed class Ros2ForUnityStringPublishSample : MonoBehaviour
 {
     // Acceptance samples keep Unity active while ROS2 CLI windows have focus.
     private const string OutTopic = "/unity2foxglove/ros2forunity/string/out";
@@ -43,7 +43,7 @@ public sealed class Phase110Ros2ForUnityStringSmoke : MonoBehaviour
     private bool _warnedMissingDefine;
     private bool _adapterCleanupPending;
     private bool _loggedFirstPublish;
-    private Phase110Ros2ForUnityContext _context;
+    private Ros2ForUnityExternalContext _context;
     private IUnity2FoxgloveRos2Node _node;
 
     public int PublishedCount => _publishedCount;
@@ -88,7 +88,7 @@ public sealed class Phase110Ros2ForUnityStringSmoke : MonoBehaviour
         }
         else
         {
-            _context = Phase110Ros2ForUnityContextFactory.Create(gameObject);
+            _context = Ros2ForUnityExternalContextFactory.Create(gameObject);
             _statusMessage = _context.StatusMessage;
         }
 #else
@@ -114,7 +114,7 @@ public sealed class Phase110Ros2ForUnityStringSmoke : MonoBehaviour
         }
 
         if (_context == null)
-            _context = Phase110Ros2ForUnityContextFactory.Create(gameObject);
+            _context = Ros2ForUnityExternalContextFactory.Create(gameObject);
 
         _context.DrainPendingCallbacks();
         if (!_context.TryEnsureReady())

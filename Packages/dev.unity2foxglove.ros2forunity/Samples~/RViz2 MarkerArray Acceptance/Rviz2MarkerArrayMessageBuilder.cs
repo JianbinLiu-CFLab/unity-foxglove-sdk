@@ -8,7 +8,7 @@ using System;
 using System.Text;
 using UnityEngine;
 
-public static class Phase130MarkerArrayMessageBuilder
+public static class Rviz2MarkerArrayMessageBuilder
 {
     public const string DefaultFrameId = "map";
     public const string DefaultNamespace = "unity2foxglove";

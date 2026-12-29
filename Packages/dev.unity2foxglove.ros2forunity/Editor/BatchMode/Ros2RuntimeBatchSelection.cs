@@ -20,24 +20,24 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
     /// for its Package Manager resolve; it never infers a runtime from the host
     /// environment or initializes ROS2.
     /// </summary>
-    public static class Phase181Ros2RuntimeBatchSelection
+    public static class Ros2RuntimeBatchSelection
     {
-        private const string DistroArgument = "-phase181Ros2Distro";
-        private const string CommunicationModeArgument = "-phase181Ros2CommunicationMode";
+        private const string DistroArgument = "-u2fRos2Distro";
+        private const string CommunicationModeArgument = "-u2fRos2CommunicationMode";
         private const string PendingGenerationKey =
-            "Unity2Foxglove.Phase181Ros2RuntimeBatchSelection.Generation";
+            "Unity2Foxglove.Ros2RuntimeBatchSelection.Generation";
         private const string PendingRuntimePackageKey =
-            "Unity2Foxglove.Phase181Ros2RuntimeBatchSelection.RuntimePackage";
+            "Unity2Foxglove.Ros2RuntimeBatchSelection.RuntimePackage";
         private const string PendingAddOnPackageKey =
-            "Unity2Foxglove.Phase181Ros2RuntimeBatchSelection.AddOnPackage";
+            "Unity2Foxglove.Ros2RuntimeBatchSelection.AddOnPackage";
         private const string PendingCommunicationModeKey =
-            "Unity2Foxglove.Phase181Ros2RuntimeBatchSelection.CommunicationMode";
+            "Unity2Foxglove.Ros2RuntimeBatchSelection.CommunicationMode";
         private const string PendingOriginalManifestKey =
-            "Unity2Foxglove.Phase181Ros2RuntimeBatchSelection.OriginalManifest";
+            "Unity2Foxglove.Ros2RuntimeBatchSelection.OriginalManifest";
         private const string PendingDeadlineUtcTicksKey =
-            "Unity2Foxglove.Phase181Ros2RuntimeBatchSelection.DeadlineUtcTicks";
+            "Unity2Foxglove.Ros2RuntimeBatchSelection.DeadlineUtcTicks";
         private const string PendingStatusKey =
-            "Unity2Foxglove.Phase181Ros2RuntimeBatchSelection.Status";
+            "Unity2Foxglove.Ros2RuntimeBatchSelection.Status";
 
         private static bool _resolveRequested;
         private static bool _receivedRegisteredPackages;
@@ -95,8 +95,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         }
 
         /// <summary>
-        /// Batch entry point. Invoke with <c>-phase181Ros2Distro</c> set to
-        /// humble, jazzy, or lyrical and <c>-phase181Ros2CommunicationMode</c>
+        /// Batch entry point. Invoke with <c>-u2fRos2Distro</c> set to
+        /// humble, jazzy, or lyrical and <c>-u2fRos2CommunicationMode</c>
         /// set to fastdds or zenoh. The command owns the selection transaction
         /// and communication-mode binding, then exits after Package Manager
         /// resolution completes.
@@ -104,7 +104,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         public static void SelectFromCommandLine()
         {
             if (!Application.isBatchMode)
-                throw new InvalidOperationException("Phase181Ros2RuntimeBatchSelection requires Unity Batch Mode.");
+                throw new InvalidOperationException("Ros2RuntimeBatchSelection requires Unity Batch Mode.");
 
             var distro = RequireDistroArgument();
             var communicationMode = RequireCommunicationModeArgument();
@@ -453,7 +453,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             var arguments = Environment.GetCommandLineArgs();
             var index = Array.IndexOf(arguments, DistroArgument);
             if (index < 0 || index + 1 >= arguments.Length)
-                throw new InvalidOperationException("Phase181 Batch runtime selection requires -phase181Ros2Distro.");
+                throw new InvalidOperationException("Ros2RuntimeBatchSelection requires -u2fRos2Distro.");
 
             var distro = arguments[index + 1];
             if (!string.Equals(distro, "humble", StringComparison.Ordinal)
@@ -473,7 +473,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             if (index < 0 || index + 1 >= arguments.Length)
             {
                 throw new InvalidOperationException(
-                    "Phase181Ros2RuntimeBatchSelection requires -phase181Ros2CommunicationMode.");
+                    "Ros2RuntimeBatchSelection requires -u2fRos2CommunicationMode.");
             }
 
             var mode = arguments[index + 1];

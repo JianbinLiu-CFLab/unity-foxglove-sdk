@@ -9,7 +9,7 @@ using UnityEngine;
 
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/Standard Camera Source")]
-public sealed class Phase132StandardCameraSource : MonoBehaviour
+public sealed class Ros2StandardCameraSampleSource : MonoBehaviour
 {
     [Header("Camera")]
     [SerializeField] private string _frameId = "camera_optical_frame";

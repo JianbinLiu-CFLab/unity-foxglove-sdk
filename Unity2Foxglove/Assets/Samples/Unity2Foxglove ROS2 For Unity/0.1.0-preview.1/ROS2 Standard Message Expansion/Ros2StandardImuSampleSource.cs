@@ -9,7 +9,7 @@ using UnityEngine;
 
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/Standard IMU Source")]
-public sealed class Phase132StandardImuSource : MonoBehaviour
+public sealed class Ros2StandardImuSampleSource : MonoBehaviour
 {
     [Header("IMU")]
     [SerializeField] private string _frameId = "base_link";

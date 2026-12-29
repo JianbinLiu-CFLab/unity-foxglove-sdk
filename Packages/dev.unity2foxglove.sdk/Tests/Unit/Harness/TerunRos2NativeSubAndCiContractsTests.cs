@@ -199,7 +199,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                        && inv.ArgumentList.Arguments[0].Expression.ToString().StartsWith("inbound", StringComparison.Ordinal));
 
             var sampleRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe/Phase179TerunRos2NativeSubscribe.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe/TerunRos2NativeSubscribeSample.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(sampleRoots, "TerunEndpoint");
             R1P179AssertNoTokenOrLiteral(sampleRoots, "TerunEndpoint", StringComparison.Ordinal);
 

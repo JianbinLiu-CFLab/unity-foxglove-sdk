@@ -11,7 +11,7 @@ using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
 
 /// <summary>Builds ROS2 PointCloud2 messages from Unity2Foxglove packed layouts.</summary>
-public static class Phase138CPointCloud2MessageBuilder
+public static class VirtualLidarPointCloud2MessageBuilder
 {
     private const byte PointFieldInt8 = 1;
     private const byte PointFieldUint8 = 2;

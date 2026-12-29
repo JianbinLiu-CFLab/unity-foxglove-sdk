@@ -158,10 +158,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var demoScriptPath in new[]
                      {
-                         "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
-                         "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
-                         importedDemoRoot + "/Editor/Phase138MazeDemoSceneBuilder.cs",
-                         importedDemoRoot + "/Phase138MazeDemoBootstrap.cs",
+                         "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
+                         "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
+                         importedDemoRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
+                         importedDemoRoot + "/VirtualLidarMazeDemoBootstrap.cs",
                      })
             {
                 var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(demoScriptPath);

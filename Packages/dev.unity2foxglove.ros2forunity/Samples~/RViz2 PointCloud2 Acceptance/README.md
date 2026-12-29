@@ -21,7 +21,7 @@ The sample is generic and not vendor-specific. It does not add organized clouds,
 
 1. In Package Manager, import the `RViz2 PointCloud2 Acceptance` sample.
 2. Add `UNITY2FOXGLOVE_ROS2_FOR_UNITY` if the runtime package did not add it automatically.
-3. Add `Phase129Rviz2PointCloud2Smoke` to a scene object.
+3. Add `Rviz2PointCloud2Sample` to a scene object.
 4. Enter Play Mode and wait for the component status to report ready and publish counts to increase.
 5. Record runtime root, runtime root package flag, asset runtime flag, point count, point step, and row step in the evidence template.
 
@@ -47,7 +47,7 @@ python Scripts\smoke\ros2\phase129_pointcloud2_acceptance.py
 If your ROS2 root or sample path differs from the default, override them explicitly:
 
 ```text
-python Scripts\smoke\ros2\phase129_pointcloud2_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 PointCloud2 Acceptance\rviz2_phase129_pointcloud2.rviz"
+python Scripts\smoke\ros2\phase129_pointcloud2_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
 ```
 
 The helper uses:
@@ -62,7 +62,7 @@ Leave `ROS_AUTOMATIC_DISCOVERY_RANGE` unset for the canonical same-machine accep
 By default, the helper launches direct `rviz2.exe`, adds the required RViz2/Ogre/gz_math DLL directories, and passes the config path safely even when the workspace path contains spaces. RViz2 can still open slowly on Windows during cold starts, Defender scanning, or concurrent ROS2/colcon builds, and the helper prints timestamped launch diagnostics. To launch only RViz2 after Unity is already publishing, use:
 
 ```text
-python Scripts\smoke\ros2\launch_phase129_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 PointCloud2 Acceptance\rviz2_phase129_pointcloud2.rviz"
+python Scripts\smoke\ros2\launch_phase129_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
 ```
 
 ## Secondary Manual Commands

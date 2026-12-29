@@ -216,7 +216,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var bridgeRoots = B3R1ParseRequiredSourceSet(
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityPackedPointCloudBridge.cs",
                 B3R1PackedPointCloudBridgeSiblings);
-            B3R1AssertNoSymbolOrLiteralContaining(bridgeRoots, "Phase138VirtualLidarPointCloud2Smoke", StringComparison.Ordinal);
+            B3R1AssertNoSymbolOrLiteralContaining(bridgeRoots, "VirtualLidarPointCloud2Sample", StringComparison.Ordinal);
 
             var publisherRoots = B3R1ParseRequiredSourceSet(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs",

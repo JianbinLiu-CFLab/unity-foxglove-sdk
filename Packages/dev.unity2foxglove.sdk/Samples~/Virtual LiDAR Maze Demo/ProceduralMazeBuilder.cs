@@ -14,7 +14,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze
     /// method so it can run at runtime (Start) or be pre-baked from an editor
     /// tool. The maze is centred on the world origin.
     /// </summary>
-    public class Phase138MazeBuilder : MonoBehaviour
+    public class ProceduralMazeBuilder : MonoBehaviour
     {
         [SerializeField] private int _cellsX = 8;
         [SerializeField] private int _cellsZ = 8;

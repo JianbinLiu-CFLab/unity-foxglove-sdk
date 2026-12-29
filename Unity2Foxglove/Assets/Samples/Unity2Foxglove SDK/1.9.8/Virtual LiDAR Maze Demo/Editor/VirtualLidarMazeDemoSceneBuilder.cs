@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools
     /// through the static maze. Use WASD to drive; raise Decay time to accumulate
     /// the point cloud.
     /// </summary>
-    public static class Phase138MazeDemoSceneBuilder
+    public static class VirtualLidarMazeDemoSceneBuilder
     {
         private const int CellsX = 8;
         private const int CellsZ = 8;
@@ -47,7 +47,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools
             }
 
             // Clear previously generated demo roots, including any live
-            // Phase138MazeDemoBootstrap so the baked scene is not rebuilt at Play.
+            // VirtualLidarMazeDemoBootstrap so the baked scene is not rebuilt at Play.
             var activeScene = SceneManager.GetActiveScene();
             var sceneRoots = activeScene.GetRootGameObjects();
             foreach (var rootName in new[]
@@ -59,7 +59,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools
                         Object.DestroyImmediate(existing);
                 }
             }
-            foreach (var stale in Object.FindObjectsByType<Phase138MazeDemoBootstrap>(
+            foreach (var stale in Object.FindObjectsByType<VirtualLidarMazeDemoBootstrap>(
                          FindObjectsSortMode.None))
             {
                 if (stale != null && stale.gameObject.scene == activeScene)
@@ -73,12 +73,12 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools
             CoordinateModeAuthority.Apply<CoordinateMode>((field, value) => SetField(manager, field, value), CoordinateMode.RightHand);
 
             // 2. Maze centred on origin.
-            var maze = Phase138MazeBuilder.Build(CellsX, CellsZ, CellSize, 1.5f, 0.2f, 42);
+            var maze = ProceduralMazeBuilder.Build(CellsX, CellsZ, CellSize, 1.5f, 0.2f, 42);
             Undo.RegisterCreatedObjectUndo(maze, "Build Maze Demo");
 
             // 3. Vehicle (base_link) at the start cell with a roof LiDAR mount.
-            var start = Phase138MazeBuilder.CellCenter(0, 0, CellsX, CellsZ, CellSize);
-            var vehicleGo = Phase138LidarVehicleController.BuildVehicle(start, out var lidarImuUnit, out var lidarMount);
+            var start = ProceduralMazeBuilder.CellCenter(0, 0, CellsX, CellsZ, CellSize);
+            var vehicleGo = LidarMazeVehicleController.BuildVehicle(start, out var lidarImuUnit, out var lidarMount);
             Undo.RegisterCreatedObjectUndo(vehicleGo, "Build Maze Demo");
 
             var sensorUnit = lidarImuUnit.gameObject.AddComponent<SensorUnitProfile>();
@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools
 
             var rb = vehicleGo.AddComponent<Rigidbody>();
             rb.useGravity = false;
-            var controller = vehicleGo.AddComponent<Phase138LidarVehicleController>();
+            var controller = vehicleGo.AddComponent<LidarMazeVehicleController>();
             SetField(controller, "_useAutoWander", false); // WASD control
 
             var basePub = vehicleGo.AddComponent<FoxgloveTransformPublisher>();

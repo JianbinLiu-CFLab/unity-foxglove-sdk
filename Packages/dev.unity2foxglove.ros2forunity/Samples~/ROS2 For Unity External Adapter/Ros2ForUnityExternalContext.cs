@@ -13,7 +13,7 @@ using UnityEngine;
 using ROS2;
 #endif
 
-public sealed class Phase110Ros2ForUnityContext : IUnity2FoxgloveRos2Context
+public sealed class Ros2ForUnityExternalContext : IUnity2FoxgloveRos2Context
 {
     // Acceptance samples keep Unity active while ROS2 CLI windows have focus.
     private const string UnavailableMessage =
@@ -30,7 +30,7 @@ public sealed class Phase110Ros2ForUnityContext : IUnity2FoxgloveRos2Context
     private bool _initializationFailed;
 #endif
 
-    public Phase110Ros2ForUnityContext(GameObject host)
+    public Ros2ForUnityExternalContext(GameObject host)
     {
         _host = host;
     }

@@ -15,9 +15,9 @@ using ROS2;
 
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/RViz2 TF LaserScan Smoke")]
-public sealed class Phase128Rviz2TfLaserScanSmoke : MonoBehaviour
+public sealed class Rviz2TfLaserScanSample : MonoBehaviour
 {
-    private const string LogPrefix = "[Phase128Rviz2TfLaserScanSmoke]";
+    private const string LogPrefix = "[Rviz2TfLaserScanSample]";
     private const string NodeName = "unity2foxglove_phase128_rviz2";
     private const string TfTopic = "/tf";
     private const string ScanTopic = "/scan";

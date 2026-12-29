@@ -177,7 +177,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 73a8308d87524887a9ac4774642256e0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Phase110Ros2ForUnityStringSmoke
+  m_EditorClassIdentifier: Assembly-CSharp::Ros2ForUnityStringPublishSample
   _publishIntervalSeconds: 1
   _useDirectRuntime: 1
   _nodeName: unity2foxglove_phase110

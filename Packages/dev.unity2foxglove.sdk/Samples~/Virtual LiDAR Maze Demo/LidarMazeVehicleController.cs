@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze
     /// input or deterministic auto-wander, on both the new Input System and the
     /// legacy Input Manager.
     /// </summary>
-    public class Phase138LidarVehicleController : MonoBehaviour
+    public class LidarMazeVehicleController : MonoBehaviour
     {
         private const int IgnoreRaycastLayer = 2;
 

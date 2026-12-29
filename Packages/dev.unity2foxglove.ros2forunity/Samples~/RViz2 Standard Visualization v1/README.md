@@ -36,8 +36,8 @@ It does not add CameraInfo, raw Image, CompressedImage, IMU, Odometry, PoseStamp
 
 1. Import the three publisher samples listed above.
 2. Add `UNITY2FOXGLOVE_ROS2_FOR_UNITY` if the runtime package did not add it automatically.
-3. Add `Phase128Rviz2TfLaserScanSmoke`, `Phase129Rviz2PointCloud2Smoke`, and `Phase130Rviz2MarkerArraySmoke` to scene objects.
-4. Configure a single owner for each TF edge. In particular, avoid conflicting `map -> base_link` publishers. Preferred setup: let `Phase128Rviz2TfLaserScanSmoke` own `map -> base_link -> laser`, and turn off `Publish Shared Base Tf` on `Phase129Rviz2PointCloud2Smoke` so it only publishes `base_link -> point_cloud_sensor`.
+3. Add `Rviz2TfLaserScanSample`, `Rviz2PointCloud2Sample`, and `Rviz2MarkerArraySample` to scene objects.
+4. Configure a single owner for each TF edge. In particular, avoid conflicting `map -> base_link` publishers. Preferred setup: let `Rviz2TfLaserScanSample` own `map -> base_link -> laser`, and turn off `Publish Shared Base Tf` on `Rviz2PointCloud2Sample` so it only publishes `base_link -> point_cloud_sensor`.
 5. Enter Play Mode and wait for all publish counts to increase.
 6. Record runtime root, runtime package flag, topic observations, RViz2 screenshots, and final verdict in the evidence template.
 
@@ -52,7 +52,7 @@ python Scripts\smoke\ros2\phase131_standard_visualization_acceptance.py
 If your ROS2 root or sample path differs from the default, override them explicitly:
 
 ```text
-python Scripts\smoke\ros2\phase131_standard_visualization_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization v1\rviz2_phase131_standard_visualization.rviz"
+python Scripts\smoke\ros2\phase131_standard_visualization_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization v1\rviz2_standard_visualization.rviz"
 ```
 
 The helper uses:

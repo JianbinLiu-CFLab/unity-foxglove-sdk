@@ -22,7 +22,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 /// </summary>
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/Terun Native Subscribe")]
-public sealed partial class Phase179TerunRos2NativeSubscribe : MonoBehaviour
+public sealed partial class TerunRos2NativeSubscribeSample : MonoBehaviour
 {
     public const string StringTopic = "/terun/phase179/string";
     public const string TwistTopic = "/terun/phase179/twist";

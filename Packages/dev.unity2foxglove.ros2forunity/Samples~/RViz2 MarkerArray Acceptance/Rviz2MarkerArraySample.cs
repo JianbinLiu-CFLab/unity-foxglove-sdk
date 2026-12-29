@@ -15,9 +15,9 @@ using ROS2;
 
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/RViz2 MarkerArray Smoke")]
-public sealed class Phase130Rviz2MarkerArraySmoke : MonoBehaviour
+public sealed class Rviz2MarkerArraySample : MonoBehaviour
 {
-    private const string LogPrefix = "[Phase130Rviz2MarkerArraySmoke]";
+    private const string LogPrefix = "[Rviz2MarkerArraySample]";
     private const string NodeName = "unity2foxglove_phase130_markerarray";
     private const string TfTopic = "/tf";
     private const string MarkersTopic = "/markers";
@@ -81,7 +81,7 @@ public sealed class Phase130Rviz2MarkerArraySmoke : MonoBehaviour
         _publishedTfCount = 0;
         _publishedMarkerArrayCount = 0;
         _activeMarkerCount = 0;
-        _lastMarkerId = Phase130MarkerArrayMessageBuilder.CreateDeterministicId(MarkerStableName);
+        _lastMarkerId = Rviz2MarkerArrayMessageBuilder.CreateDeterministicId(MarkerStableName);
         _lastAction = string.Empty;
         _lastError = string.Empty;
         _statusMessage = "Starting Phase130 RViz2 MarkerArray smoke.";
@@ -306,7 +306,7 @@ public sealed class Phase130Rviz2MarkerArraySmoke : MonoBehaviour
         if (!_firstPublishLogged)
         {
             _firstPublishLogged = true;
-            Debug.Log(LogPrefix + " first publish: frame=map tf=" + TfTopic + " topic=" + MarkersTopic + " ns=" + Phase130MarkerArrayMessageBuilder.DefaultNamespace);
+            Debug.Log(LogPrefix + " first publish: frame=map tf=" + TfTopic + " topic=" + MarkersTopic + " ns=" + Rviz2MarkerArrayMessageBuilder.DefaultNamespace);
         }
     }
 
@@ -348,14 +348,14 @@ public sealed class Phase130Rviz2MarkerArraySmoke : MonoBehaviour
         {
             _activeMarkerCount = 0;
             _lastAction = "DELETE";
-            return Phase130MarkerArrayMessageBuilder.BuildDelete(MarkerStableName, sec, nanosec);
+            return Rviz2MarkerArrayMessageBuilder.BuildDelete(MarkerStableName, sec, nanosec);
         }
 
         if (cycle == DeleteAllFrame)
         {
             _activeMarkerCount = 0;
             _lastAction = "DELETEALL";
-            return Phase130MarkerArrayMessageBuilder.BuildDeleteAll(sec, nanosec);
+            return Rviz2MarkerArrayMessageBuilder.BuildDeleteAll(sec, nanosec);
         }
 
         var phase = Time.unscaledTime;
@@ -368,7 +368,7 @@ public sealed class Phase130Rviz2MarkerArraySmoke : MonoBehaviour
 
         _activeMarkerCount = 1;
         _lastAction = "ADD";
-        return Phase130MarkerArrayMessageBuilder.BuildAddOrModify(
+        return Rviz2MarkerArrayMessageBuilder.BuildAddOrModify(
             MarkerStableName,
             new Vector3(x, y, z),
             new Vector3(size, size, size),

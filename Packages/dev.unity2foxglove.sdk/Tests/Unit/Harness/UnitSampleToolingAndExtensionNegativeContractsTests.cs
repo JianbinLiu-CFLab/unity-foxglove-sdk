@@ -128,7 +128,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(creation.Type.ToString(), "UTF8Encoding", StringComparison.Ordinal));
 
             var lidarRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138LidarVehicleController.cs");
+                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/LidarMazeVehicleController.cs");
             var autoWander = lidarRoots
                 .SelectMany(root => RoslynNegativeContractAssert.FindMethodsByName(root, "ComputeAutoWander"))
                 .ToArray();

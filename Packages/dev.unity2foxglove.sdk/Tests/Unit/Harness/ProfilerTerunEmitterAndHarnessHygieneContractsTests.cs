@@ -308,7 +308,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             R5PfeAssertNoTokenOrLiteral(p127Roots, "ros2forunity.runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal);
 
             var p132CamRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Samples~/ROS2 Standard Message Expansion/Phase132StandardCameraSource.cs");
+                R2fuRoot + "/Samples~/ROS2 Standard Message Expansion/Ros2StandardCameraSampleSource.cs");
             foreach (var root in p132CamRoots)
             {
                 Assert.DoesNotContain(

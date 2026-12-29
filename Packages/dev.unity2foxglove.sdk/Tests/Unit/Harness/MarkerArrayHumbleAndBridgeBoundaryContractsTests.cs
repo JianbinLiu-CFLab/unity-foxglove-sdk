@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase130MarkerArrayScriptDocsAndRegistryContractsHold()
         {
             var smokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                OptionalPackage + "/Samples~/RViz2 MarkerArray Acceptance/Phase130Rviz2MarkerArraySmoke.cs");
+                OptionalPackage + "/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs");
             foreach (var root in smokeRoots)
             {
                 Assert.DoesNotContain(
@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(sampleLines, l => l.StartsWith("ros2 topic", StringComparison.Ordinal));
 
             var evidenceDoc = MarkdownContractDocument.LoadRepositoryFile(
-                OptionalPackage + "/Samples~/RViz2 MarkerArray Acceptance/phase130_markerarray_evidence_template.md");
+                "Scripts/smoke/ros2/evidence_templates/rviz2_markerarray_evidence_template.md");
             var evidenceLines = R1P130AllDocLines(evidenceDoc);
             foreach (var tokenIgnoreCase in new[]
             {

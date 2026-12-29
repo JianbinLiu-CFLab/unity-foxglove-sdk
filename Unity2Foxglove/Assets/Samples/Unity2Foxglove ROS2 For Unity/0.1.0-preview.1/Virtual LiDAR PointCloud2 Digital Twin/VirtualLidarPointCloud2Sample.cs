@@ -17,9 +17,9 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/Virtual LiDAR PointCloud2 Native")]
-public sealed class Phase138VirtualLidarPointCloud2Smoke : MonoBehaviour
+public sealed class VirtualLidarPointCloud2Sample : MonoBehaviour
 {
-    private const string LogPrefix = "[Phase138VirtualLidarPointCloud2Smoke]";
+    private const string LogPrefix = "[VirtualLidarPointCloud2Sample]";
     private const string EvidenceRole = "diagnostic-mirror";
     private const float ResolveRetrySeconds = 1f;
     private const int MaxNodeCreateAttempts = 8;
@@ -220,7 +220,7 @@ public sealed class Phase138VirtualLidarPointCloud2Smoke : MonoBehaviour
             var childFrame = string.IsNullOrWhiteSpace(frame.FrameId) ? _fallbackFrameId : frame.FrameId;
             var sec = (int)(frame.UnixNs / 1_000_000_000UL);
             var nsec = (uint)(frame.UnixNs % 1_000_000_000UL);
-            using var message = Phase138CPointCloud2MessageBuilder.Build(frame, _copyDataBeforePublish);
+            using var message = VirtualLidarPointCloud2MessageBuilder.Build(frame, _copyDataBeforePublish);
             var publishStart = Stopwatch.GetTimestamp();
             _publisher.Publish(message);
             _lastPublishCallMs = (Stopwatch.GetTimestamp() - publishStart) * 1000d / Stopwatch.Frequency;

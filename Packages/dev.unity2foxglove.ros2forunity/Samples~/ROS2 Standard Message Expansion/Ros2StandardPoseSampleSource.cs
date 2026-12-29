@@ -8,7 +8,7 @@ using UnityEngine;
 
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/Standard Pose Source")]
-public sealed class Phase132StandardPoseSource : MonoBehaviour
+public sealed class Ros2StandardPoseSampleSource : MonoBehaviour
 {
     [Header("Pose")]
     [SerializeField] private string _frameId = "map";

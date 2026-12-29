@@ -12,35 +12,30 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
     """Validate package samples are source-only and name their acceptance boundaries."""
     required = [
         ADAPTER_SAMPLE / "README.md",
-        ADAPTER_SAMPLE / "Phase110Ros2ForUnityContextFactory.cs",
-        ADAPTER_SAMPLE / "Phase110Ros2ForUnityContext.cs",
-        ADAPTER_SAMPLE / "Phase110Ros2ForUnityStringSmoke.cs",
+        ADAPTER_SAMPLE / "Ros2ForUnityExternalContextFactory.cs",
+        ADAPTER_SAMPLE / "Ros2ForUnityExternalContext.cs",
+        ADAPTER_SAMPLE / "Ros2ForUnityStringPublishSample.cs",
         RVIZ_SAMPLE / "README.md",
-        RVIZ_SAMPLE / "Phase128Rviz2TfLaserScanSmoke.cs",
-        RVIZ_SAMPLE / "rviz2_phase128_tf_laserscan.rviz",
-        RVIZ_SAMPLE / "phase128_rviz2_evidence_template.md",
+        RVIZ_SAMPLE / "Rviz2TfLaserScanSample.cs",
+        RVIZ_SAMPLE / "rviz2_tf_laserscan.rviz",
         RVIZ_POINTCLOUD2_SAMPLE / "README.md",
-        RVIZ_POINTCLOUD2_SAMPLE / "Phase129Rviz2PointCloud2Smoke.cs",
-        RVIZ_POINTCLOUD2_SAMPLE / "Phase129PointCloud2MessageBuilder.cs",
-        RVIZ_POINTCLOUD2_SAMPLE / "rviz2_phase129_pointcloud2.rviz",
-        RVIZ_POINTCLOUD2_SAMPLE / "phase129_pointcloud2_evidence_template.md",
+        RVIZ_POINTCLOUD2_SAMPLE / "Rviz2PointCloud2Sample.cs",
+        RVIZ_POINTCLOUD2_SAMPLE / "Rviz2PointCloud2MessageBuilder.cs",
+        RVIZ_POINTCLOUD2_SAMPLE / "rviz2_pointcloud2.rviz",
         RVIZ_MARKERARRAY_SAMPLE / "README.md",
-        RVIZ_MARKERARRAY_SAMPLE / "Phase130Rviz2MarkerArraySmoke.cs",
-        RVIZ_MARKERARRAY_SAMPLE / "Phase130MarkerArrayMessageBuilder.cs",
-        RVIZ_MARKERARRAY_SAMPLE / "rviz2_phase130_markerarray.rviz",
-        RVIZ_MARKERARRAY_SAMPLE / "phase130_markerarray_evidence_template.md",
+        RVIZ_MARKERARRAY_SAMPLE / "Rviz2MarkerArraySample.cs",
+        RVIZ_MARKERARRAY_SAMPLE / "Rviz2MarkerArrayMessageBuilder.cs",
+        RVIZ_MARKERARRAY_SAMPLE / "rviz2_markerarray.rviz",
         RVIZ_V1_SAMPLE / "README.md",
-        RVIZ_V1_SAMPLE / "rviz2_phase131_standard_visualization.rviz",
-        RVIZ_V1_SAMPLE / "phase131_standard_visualization_evidence_template.md",
+        RVIZ_V1_SAMPLE / "rviz2_standard_visualization.rviz",
         STANDARD_MESSAGES_SAMPLE / "README.md",
-        STANDARD_MESSAGES_SAMPLE / "Phase132StandardMessagesSmoke.cs",
-        STANDARD_MESSAGES_SAMPLE / "Phase132StandardCameraSource.cs",
-        STANDARD_MESSAGES_SAMPLE / "Phase132StandardImuSource.cs",
-        STANDARD_MESSAGES_SAMPLE / "Phase132StandardOdometrySource.cs",
-        STANDARD_MESSAGES_SAMPLE / "Phase132StandardPoseSource.cs",
-        STANDARD_MESSAGES_SAMPLE / "Phase132StandardNavSatFixSource.cs",
-        STANDARD_MESSAGES_SAMPLE / "rviz2_phase132_standard_messages.rviz",
-        STANDARD_MESSAGES_SAMPLE / "phase132_standard_messages_evidence_template.md",
+        STANDARD_MESSAGES_SAMPLE / "Ros2StandardMessagesSample.cs",
+        STANDARD_MESSAGES_SAMPLE / "Ros2StandardCameraSampleSource.cs",
+        STANDARD_MESSAGES_SAMPLE / "Ros2StandardImuSampleSource.cs",
+        STANDARD_MESSAGES_SAMPLE / "Ros2StandardOdometrySampleSource.cs",
+        STANDARD_MESSAGES_SAMPLE / "Ros2StandardPoseSampleSource.cs",
+        STANDARD_MESSAGES_SAMPLE / "Ros2StandardNavSatFixSampleSource.cs",
+        STANDARD_MESSAGES_SAMPLE / "rviz2_standard_messages.rviz",
     ]
     for path in required:
         add(results, f"sample file: {path.name}", path.exists(), rel(path))
@@ -83,13 +78,13 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
     )
     rviz_readme = (RVIZ_SAMPLE / "README.md").read_text(encoding="utf-8", errors="replace") if (RVIZ_SAMPLE / "README.md").exists() else ""
     rviz_script = (
-        (RVIZ_SAMPLE / "Phase128Rviz2TfLaserScanSmoke.cs").read_text(encoding="utf-8", errors="replace")
-        if (RVIZ_SAMPLE / "Phase128Rviz2TfLaserScanSmoke.cs").exists()
+        (RVIZ_SAMPLE / "Rviz2TfLaserScanSample.cs").read_text(encoding="utf-8", errors="replace")
+        if (RVIZ_SAMPLE / "Rviz2TfLaserScanSample.cs").exists()
         else ""
     )
     rviz_config = (
-        (RVIZ_SAMPLE / "rviz2_phase128_tf_laserscan.rviz").read_text(encoding="utf-8", errors="replace")
-        if (RVIZ_SAMPLE / "rviz2_phase128_tf_laserscan.rviz").exists()
+        (RVIZ_SAMPLE / "rviz2_tf_laserscan.rviz").read_text(encoding="utf-8", errors="replace")
+        if (RVIZ_SAMPLE / "rviz2_tf_laserscan.rviz").exists()
         else ""
     )
     add(
@@ -107,7 +102,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         "UNITY2FOXGLOVE_ROS2_FOR_UNITY" in rviz_script
         and "CreatePublisher<tf2_msgs.msg.TFMessage>" in rviz_script
         and "CreatePublisher<sensor_msgs.msg.LaserScan>" in rviz_script,
-        rel(RVIZ_SAMPLE / "Phase128Rviz2TfLaserScanSmoke.cs"),
+        rel(RVIZ_SAMPLE / "Rviz2TfLaserScanSample.cs"),
     )
     add(
         results,
@@ -116,7 +111,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and "/tf" in rviz_config
         and "/scan" in rviz_config
         and "rviz_default_plugins/LaserScan" in rviz_config,
-        rel(RVIZ_SAMPLE / "rviz2_phase128_tf_laserscan.rviz"),
+        rel(RVIZ_SAMPLE / "rviz2_tf_laserscan.rviz"),
     )
 
     pointcloud_readme = (
@@ -125,18 +120,18 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         else ""
     )
     pointcloud_smoke = (
-        (RVIZ_POINTCLOUD2_SAMPLE / "Phase129Rviz2PointCloud2Smoke.cs").read_text(encoding="utf-8", errors="replace")
-        if (RVIZ_POINTCLOUD2_SAMPLE / "Phase129Rviz2PointCloud2Smoke.cs").exists()
+        (RVIZ_POINTCLOUD2_SAMPLE / "Rviz2PointCloud2Sample.cs").read_text(encoding="utf-8", errors="replace")
+        if (RVIZ_POINTCLOUD2_SAMPLE / "Rviz2PointCloud2Sample.cs").exists()
         else ""
     )
     pointcloud_builder = (
-        (RVIZ_POINTCLOUD2_SAMPLE / "Phase129PointCloud2MessageBuilder.cs").read_text(encoding="utf-8", errors="replace")
-        if (RVIZ_POINTCLOUD2_SAMPLE / "Phase129PointCloud2MessageBuilder.cs").exists()
+        (RVIZ_POINTCLOUD2_SAMPLE / "Rviz2PointCloud2MessageBuilder.cs").read_text(encoding="utf-8", errors="replace")
+        if (RVIZ_POINTCLOUD2_SAMPLE / "Rviz2PointCloud2MessageBuilder.cs").exists()
         else ""
     )
     pointcloud_config = (
-        (RVIZ_POINTCLOUD2_SAMPLE / "rviz2_phase129_pointcloud2.rviz").read_text(encoding="utf-8", errors="replace")
-        if (RVIZ_POINTCLOUD2_SAMPLE / "rviz2_phase129_pointcloud2.rviz").exists()
+        (RVIZ_POINTCLOUD2_SAMPLE / "rviz2_pointcloud2.rviz").read_text(encoding="utf-8", errors="replace")
+        if (RVIZ_POINTCLOUD2_SAMPLE / "rviz2_pointcloud2.rviz").exists()
         else ""
     )
     add(
@@ -155,7 +150,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         "UNITY2FOXGLOVE_ROS2_FOR_UNITY" in pointcloud_smoke
         and "CreatePublisher<tf2_msgs.msg.TFMessage>" in pointcloud_smoke
         and "CreatePublisher<sensor_msgs.msg.PointCloud2>" in pointcloud_smoke,
-        rel(RVIZ_POINTCLOUD2_SAMPLE / "Phase129Rviz2PointCloud2Smoke.cs"),
+        rel(RVIZ_POINTCLOUD2_SAMPLE / "Rviz2PointCloud2Sample.cs"),
     )
     add(
         results,
@@ -163,7 +158,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         "PointCloudPackedDataBuilder.Build(frame)" in pointcloud_builder
         and "PointFieldFloat32 = 7" in pointcloud_builder
         and "(byte)field.Type" not in pointcloud_builder,
-        rel(RVIZ_POINTCLOUD2_SAMPLE / "Phase129PointCloud2MessageBuilder.cs"),
+        rel(RVIZ_POINTCLOUD2_SAMPLE / "Rviz2PointCloud2MessageBuilder.cs"),
     )
     add(
         results,
@@ -172,7 +167,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and "/tf" in pointcloud_config
         and "/points" in pointcloud_config
         and "rviz_default_plugins/PointCloud2" in pointcloud_config,
-        rel(RVIZ_POINTCLOUD2_SAMPLE / "rviz2_phase129_pointcloud2.rviz"),
+        rel(RVIZ_POINTCLOUD2_SAMPLE / "rviz2_pointcloud2.rviz"),
     )
 
     markerarray_readme = (
@@ -181,18 +176,18 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         else ""
     )
     markerarray_smoke = (
-        (RVIZ_MARKERARRAY_SAMPLE / "Phase130Rviz2MarkerArraySmoke.cs").read_text(encoding="utf-8", errors="replace")
-        if (RVIZ_MARKERARRAY_SAMPLE / "Phase130Rviz2MarkerArraySmoke.cs").exists()
+        (RVIZ_MARKERARRAY_SAMPLE / "Rviz2MarkerArraySample.cs").read_text(encoding="utf-8", errors="replace")
+        if (RVIZ_MARKERARRAY_SAMPLE / "Rviz2MarkerArraySample.cs").exists()
         else ""
     )
     markerarray_builder = (
-        (RVIZ_MARKERARRAY_SAMPLE / "Phase130MarkerArrayMessageBuilder.cs").read_text(encoding="utf-8", errors="replace")
-        if (RVIZ_MARKERARRAY_SAMPLE / "Phase130MarkerArrayMessageBuilder.cs").exists()
+        (RVIZ_MARKERARRAY_SAMPLE / "Rviz2MarkerArrayMessageBuilder.cs").read_text(encoding="utf-8", errors="replace")
+        if (RVIZ_MARKERARRAY_SAMPLE / "Rviz2MarkerArrayMessageBuilder.cs").exists()
         else ""
     )
     markerarray_config = (
-        (RVIZ_MARKERARRAY_SAMPLE / "rviz2_phase130_markerarray.rviz").read_text(encoding="utf-8", errors="replace")
-        if (RVIZ_MARKERARRAY_SAMPLE / "rviz2_phase130_markerarray.rviz").exists()
+        (RVIZ_MARKERARRAY_SAMPLE / "rviz2_markerarray.rviz").read_text(encoding="utf-8", errors="replace")
+        if (RVIZ_MARKERARRAY_SAMPLE / "rviz2_markerarray.rviz").exists()
         else ""
     )
     add(
@@ -214,7 +209,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and "CreatePublisher<tf2_msgs.msg.TFMessage>" in markerarray_smoke
         and "FrameMarkerOrigin = \"phase130_marker_origin\"" in markerarray_smoke
         and "CreatePublisher<sensor_msgs.msg" not in markerarray_smoke,
-        rel(RVIZ_MARKERARRAY_SAMPLE / "Phase130Rviz2MarkerArraySmoke.cs"),
+        rel(RVIZ_MARKERARRAY_SAMPLE / "Rviz2MarkerArraySample.cs"),
     )
     add(
         results,
@@ -224,7 +219,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and "Marker.DELETE" in markerarray_builder
         and "Marker.DELETEALL" in markerarray_builder
         and "Lifetime" in markerarray_builder,
-        rel(RVIZ_MARKERARRAY_SAMPLE / "Phase130MarkerArrayMessageBuilder.cs"),
+        rel(RVIZ_MARKERARRAY_SAMPLE / "Rviz2MarkerArrayMessageBuilder.cs"),
     )
     add(
         results,
@@ -234,7 +229,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and "rviz_default_plugins/MarkerArray" in markerarray_config
         and "rviz_default_plugins/TF" not in markerarray_config
         and "rviz_default_plugins/PointCloud2" not in markerarray_config,
-        rel(RVIZ_MARKERARRAY_SAMPLE / "rviz2_phase130_markerarray.rviz"),
+        rel(RVIZ_MARKERARRAY_SAMPLE / "rviz2_markerarray.rviz"),
     )
 
     v1_readme = (
@@ -243,8 +238,8 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         else ""
     )
     v1_config = (
-        (RVIZ_V1_SAMPLE / "rviz2_phase131_standard_visualization.rviz").read_text(encoding="utf-8", errors="replace")
-        if (RVIZ_V1_SAMPLE / "rviz2_phase131_standard_visualization.rviz").exists()
+        (RVIZ_V1_SAMPLE / "rviz2_standard_visualization.rviz").read_text(encoding="utf-8", errors="replace")
+        if (RVIZ_V1_SAMPLE / "rviz2_standard_visualization.rviz").exists()
         else ""
     )
     add(
@@ -276,7 +271,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and "rviz_default_plugins/LaserScan" in v1_config
         and "rviz_default_plugins/PointCloud2" in v1_config
         and "rviz_default_plugins/MarkerArray" in v1_config,
-        rel(RVIZ_V1_SAMPLE / "rviz2_phase131_standard_visualization.rviz"),
+        rel(RVIZ_V1_SAMPLE / "rviz2_standard_visualization.rviz"),
     )
 
     standard_readme = (
@@ -285,18 +280,18 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         else ""
     )
     standard_smoke = (
-        (STANDARD_MESSAGES_SAMPLE / "Phase132StandardMessagesSmoke.cs").read_text(encoding="utf-8", errors="replace")
-        if (STANDARD_MESSAGES_SAMPLE / "Phase132StandardMessagesSmoke.cs").exists()
+        (STANDARD_MESSAGES_SAMPLE / "Ros2StandardMessagesSample.cs").read_text(encoding="utf-8", errors="replace")
+        if (STANDARD_MESSAGES_SAMPLE / "Ros2StandardMessagesSample.cs").exists()
         else ""
     )
     standard_sources = "\n".join(
         path.read_text(encoding="utf-8", errors="replace")
         for path in [
-            STANDARD_MESSAGES_SAMPLE / "Phase132StandardCameraSource.cs",
-            STANDARD_MESSAGES_SAMPLE / "Phase132StandardImuSource.cs",
-            STANDARD_MESSAGES_SAMPLE / "Phase132StandardOdometrySource.cs",
-            STANDARD_MESSAGES_SAMPLE / "Phase132StandardPoseSource.cs",
-            STANDARD_MESSAGES_SAMPLE / "Phase132StandardNavSatFixSource.cs",
+            STANDARD_MESSAGES_SAMPLE / "Ros2StandardCameraSampleSource.cs",
+            STANDARD_MESSAGES_SAMPLE / "Ros2StandardImuSampleSource.cs",
+            STANDARD_MESSAGES_SAMPLE / "Ros2StandardOdometrySampleSource.cs",
+            STANDARD_MESSAGES_SAMPLE / "Ros2StandardPoseSampleSource.cs",
+            STANDARD_MESSAGES_SAMPLE / "Ros2StandardNavSatFixSampleSource.cs",
         ]
         if path.exists()
     )
@@ -315,8 +310,8 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
     standard_launcher = (ROOT / "Scripts" / "smoke" / "ros2" / "launch_phase132_rviz2.py")
     standard_launcher_text = standard_launcher.read_text(encoding="utf-8", errors="replace") if standard_launcher.exists() else ""
     standard_rviz_config = (
-        (STANDARD_MESSAGES_SAMPLE / "rviz2_phase132_standard_messages.rviz").read_text(encoding="utf-8", errors="replace")
-        if (STANDARD_MESSAGES_SAMPLE / "rviz2_phase132_standard_messages.rviz").exists()
+        (STANDARD_MESSAGES_SAMPLE / "rviz2_standard_messages.rviz").read_text(encoding="utf-8", errors="replace")
+        if (STANDARD_MESSAGES_SAMPLE / "rviz2_standard_messages.rviz").exists()
         else ""
     )
     add(
@@ -354,7 +349,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and "CreatePublisher<sensor_msgs.msg.NavSatFix>" in standard_smoke
         and "CreatePublisher<tf2_msgs.msg.TFMessage>" not in standard_smoke
         and "CreatePublisher<rosgraph_msgs.msg.Clock>" not in standard_smoke,
-        rel(STANDARD_MESSAGES_SAMPLE / "Phase132StandardMessagesSmoke.cs"),
+        rel(STANDARD_MESSAGES_SAMPLE / "Ros2StandardMessagesSample.cs"),
     )
     add(
         results,
@@ -378,7 +373,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and "[str(pixi_python), str(ros2_script)" not in standard_helper_text
         and "--domain-id" in standard_helper_text
         and "parser.set_defaults(launch_rviz=True)" in standard_helper_text
-        and "rviz2_phase132_standard_messages.rviz" in standard_helper_text
+        and "rviz2_standard_messages.rviz" in standard_helper_text
         and "--no-launch-rviz" in standard_helper_text
         and "validate_camera_info" in standard_helper_text
         and "validate_image" in standard_helper_text
@@ -396,8 +391,8 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and "/pose" in standard_rviz_config
         and "/camera/image_raw" in standard_rviz_config
         and "ros2env.launch_rviz" in standard_launcher_text
-        and "rviz2_phase132_standard_messages.rviz" in standard_launcher_text,
-        rel(STANDARD_MESSAGES_SAMPLE / "rviz2_phase132_standard_messages.rviz"),
+        and "rviz2_standard_messages.rviz" in standard_launcher_text,
+        rel(STANDARD_MESSAGES_SAMPLE / "rviz2_standard_messages.rviz"),
     )
 
 

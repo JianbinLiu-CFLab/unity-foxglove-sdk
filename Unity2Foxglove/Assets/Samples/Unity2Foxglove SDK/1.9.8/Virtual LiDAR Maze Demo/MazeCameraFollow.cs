@@ -10,7 +10,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze
     /// <summary>
     /// Simple top-down or chase camera that follows a target transform.
     /// </summary>
-    public class Phase138MazeCameraFollow : MonoBehaviour
+    public class MazeCameraFollow : MonoBehaviour
     {
         [SerializeField] private Transform _target;
         [SerializeField] private Vector3 _offset = new Vector3(0, 15, 0);

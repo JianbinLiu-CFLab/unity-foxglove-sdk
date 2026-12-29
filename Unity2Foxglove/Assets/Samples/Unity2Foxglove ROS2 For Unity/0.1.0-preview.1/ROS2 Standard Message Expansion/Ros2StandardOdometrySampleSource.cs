@@ -9,7 +9,7 @@ using UnityEngine;
 
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/Standard Odometry Source")]
-public sealed class Phase132StandardOdometrySource : MonoBehaviour
+public sealed class Ros2StandardOdometrySampleSource : MonoBehaviour
 {
     [Header("Odometry")]
     [SerializeField] private string _frameId = "odom";

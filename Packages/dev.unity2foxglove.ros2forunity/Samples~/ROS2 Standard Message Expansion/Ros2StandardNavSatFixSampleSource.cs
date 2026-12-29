@@ -9,7 +9,7 @@ using UnityEngine;
 
 [DisallowMultipleComponent]
 [AddComponentMenu("Foxglove/ROS2 For Unity/Standard NavSatFix Source")]
-public sealed class Phase132StandardNavSatFixSource : MonoBehaviour
+public sealed class Ros2StandardNavSatFixSampleSource : MonoBehaviour
 {
     [Header("Synthetic WGS84 Fix")]
     [SerializeField] private string _frameId = "gps_link";

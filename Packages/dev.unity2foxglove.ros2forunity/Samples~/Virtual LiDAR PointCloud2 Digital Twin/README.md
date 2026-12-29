@@ -25,7 +25,7 @@ component.
 
 ## Optional Diagnostic Setup
 
-Add `Phase138VirtualLidarPointCloud2Smoke` only when you intentionally want a
+Add `VirtualLidarPointCloud2Sample` only when you intentionally want a
 separate diagnostic harness that records publish-call timing and drop counters.
 Do not mount it for normal product acceptance, because the runtime bridge in the
 adapter package already publishes the configured `FoxglovePointCloudPublisher`

@@ -6,10 +6,10 @@
 
 using UnityEngine;
 
-public static class Phase110Ros2ForUnityContextFactory
+public static class Ros2ForUnityExternalContextFactory
 {
-    public static Phase110Ros2ForUnityContext Create(GameObject host)
+    public static Ros2ForUnityExternalContext Create(GameObject host)
     {
-        return new Phase110Ros2ForUnityContext(host);
+        return new Ros2ForUnityExternalContext(host);
     }
 }

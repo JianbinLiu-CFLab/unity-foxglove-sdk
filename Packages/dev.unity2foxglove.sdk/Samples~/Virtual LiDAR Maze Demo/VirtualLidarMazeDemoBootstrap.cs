@@ -13,7 +13,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze
 {
     /// <summary>
     /// Runtime bootstrap for the Virtual LiDAR Maze Demo. Builds the same scene
-    /// the editor tool (Phase138MazeDemoSceneBuilder) bakes, so hitting Play in an
+    /// the editor tool (VirtualLidarMazeDemoSceneBuilder) bakes, so hitting Play in an
     /// empty scene yields a working demo. Prefer the editor tool for an
     /// inspectable, pre-generated scene.
     ///
@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze
     /// In Foxglove set the 3D panel Display frame to "map" to watch the car drive
     /// through the static maze with the point cloud accumulating (Decay time > 0).
     /// </summary>
-    public class Phase138MazeDemoBootstrap : MonoBehaviour
+    public class VirtualLidarMazeDemoBootstrap : MonoBehaviour
     {
         private const string DefaultLidarModel = "OS-1-32";
         private const string DefaultLidarMode = "1024x10";
@@ -38,11 +38,11 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze
             CoordinateModeAuthority.Apply<CoordinateMode>((field, value) => SetPrivateField(manager, field, value), CoordinateMode.RightHand);
 
             // 2. Maze (centred on origin)
-            Phase138MazeBuilder.Build(8, 8, 2f, 1.5f, 0.2f, 42);
+            ProceduralMazeBuilder.Build(8, 8, 2f, 1.5f, 0.2f, 42);
 
             // 3. Vehicle (base_link) at maze start cell, with roof LiDAR mount.
-            var start = Phase138MazeBuilder.CellCenter(0, 0, 8, 8, 2f);
-            var vehicleGo = Phase138LidarVehicleController.BuildVehicle(start, out var lidarImuUnit, out var lidarMount);
+            var start = ProceduralMazeBuilder.CellCenter(0, 0, 8, 8, 2f);
+            var vehicleGo = LidarMazeVehicleController.BuildVehicle(start, out var lidarImuUnit, out var lidarMount);
 
             var sensorUnit = lidarImuUnit.gameObject.AddComponent<SensorUnitProfile>();
             SetPrivateField(sensorUnit, "_manager", manager);
@@ -67,7 +67,7 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze
             var vehicleRb = vehicleGo.AddComponent<Rigidbody>();
             vehicleRb.useGravity = false;
 
-            var controller = vehicleGo.AddComponent<Phase138LidarVehicleController>();
+            var controller = vehicleGo.AddComponent<LidarMazeVehicleController>();
             SetPrivateField(controller, "_useAutoWander", false); // WASD control
 
             var basePublisher = vehicleGo.AddComponent<FoxgloveTransformPublisher>();

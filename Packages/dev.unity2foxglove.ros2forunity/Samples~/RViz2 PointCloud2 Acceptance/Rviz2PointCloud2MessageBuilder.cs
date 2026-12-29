@@ -8,7 +8,7 @@ using System;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
 
-public static class Phase129PointCloud2MessageBuilder
+public static class Rviz2PointCloud2MessageBuilder
 {
     private const byte PointFieldInt8 = 1;
     private const byte PointFieldUint8 = 2;
