@@ -26,7 +26,8 @@
 
 ### IL2CPP stripping / missing method
 
-- The package brings its own `Runtime/link.xml`. You do not need to copy it
+- The package gives its own `Runtime/link.xml` to every build. You do not need to copy it
+- It also keeps `YetAnotherHttpHandler` for live output
 - A `link.xml` in your `Assets` folder is used in addition to it
 
 ### Protobuf / Arrow missing methods

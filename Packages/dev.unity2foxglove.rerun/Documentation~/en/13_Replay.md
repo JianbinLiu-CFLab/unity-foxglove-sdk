@@ -9,7 +9,7 @@
 3. Click **Check File**. It shows the length of the recording and lists poses that have no object in the open scenes.
 4. Turn on **Enable Replay** and enter Play Mode. Nothing is recorded or sent then.
 
-In Play Mode, the box at the top of the Inspector has **Play**, **Pause**, **Stop Replay** and a slider for the time. **Start Replay** opens the file without **Enable Replay**.
+In Play Mode, the box at the top of the Inspector has **Play**, **Pause**, **Stop Replay** and a slider for the time. **Start Replay** opens the file without **Enable Replay**. If a recording is running, click **Stop Recording** first.
 
 ## From a Script
 

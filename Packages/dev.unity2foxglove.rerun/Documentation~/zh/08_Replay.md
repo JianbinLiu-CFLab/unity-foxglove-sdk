@@ -9,7 +9,7 @@
 3. 点击 **Check File**，查看录制时长，以及哪些位姿在当前打开的场景中没有对应的物体。
 4. 勾选 **Enable Replay**，进入 Play 模式。此时不录制，也不发送。
 
-Play 模式下，Inspector 顶部的状态框里有 **Play**、**Pause**、**Stop Replay** 和时间滑块。不勾选 **Enable Replay** 时，也可以用 **Start Replay** 打开文件。
+Play 模式下，Inspector 顶部的状态框里有 **Play**、**Pause**、**Stop Replay** 和时间滑块。不勾选 **Enable Replay** 时，也可以用 **Start Replay** 打开文件；正在录制时，先点击 **Stop Recording**。
 
 脚本接口：`StartReplay()`、`PlayReplay()`、`PauseReplay()`、`StopReplay()`、`SeekReplay(秒)`、`SetReplayTarget(路径, 物体)`，以及 `ReplayFilePath`、`ReplaySpeed`、`ReplayLoop`、`ReplayTime`、`ReplayDuration`、`ReplayState`、`ReplayError`。录制期间或 `RerunManager` 已停用时，`StartReplay()` 返回 `false`。回放速度不受 `Time.timeScale` 影响。
 

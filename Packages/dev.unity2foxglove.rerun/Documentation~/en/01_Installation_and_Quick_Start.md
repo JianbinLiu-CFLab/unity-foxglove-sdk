@@ -6,7 +6,7 @@ You need Unity 6000.0 or later on Windows, and the Rerun Viewer: `pip install re
 
 ## Install the Package
 
-1. Open `Window > Package Manager`.
+1. Open `Window > Package Manager`. In Unity 6000.3 it is `Window > Package Management > Package Manager`.
 2. Click `+` > `Install package from git URL...` and enter:
 
    ```text
@@ -33,7 +33,7 @@ Press Play. A small robot drives around some crates. Stop after about ten second
 
 ### 3. Find the file
 
-Select the object `Rerun`. The top of its Inspector shows the file. Click **Open Folder** to see it in the file manager. Recordings are in the folder `Recordings` of the Unity project, and every file name contains its start time.
+Select the object `Rerun` and click **Open Folder** at the top of its Inspector. During a recording, the name of the file is shown there too. Recordings are in the folder `Recordings` of the Unity project, and every file name contains its start time.
 
 ### 4. Look at it in the Viewer
 
@@ -97,4 +97,4 @@ public class MinimalRecorder : MonoBehaviour
 }
 ```
 
-`RerunManager` starts and stops the recording itself. Untick **Record On Start** to call `StartRecording()` and `StopRecording()` from your script. For fields that change often, [`[Terun]`](06_Terun_Attribute.md) writes this code for you.
+Add the script to an object and drag `Rerun` to its field **Rerun**. `RerunManager` starts and stops the recording itself. Untick **Record On Start** to call `StartRecording()` and `StopRecording()` from your script. For fields that change often, [`[Terun]`](06_Terun_Attribute.md) writes this code for you.

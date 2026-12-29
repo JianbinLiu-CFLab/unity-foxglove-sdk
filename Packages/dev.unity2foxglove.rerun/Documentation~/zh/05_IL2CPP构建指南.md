@@ -26,7 +26,8 @@
 
 ### IL2CPP stripping / missing method
 
-- 包自带 `Runtime/link.xml`，不需要复制
+- 每次构建都会用上包自带的 `Runtime/link.xml`，不需要复制
+- 它也会保留实时输出用的 `YetAnotherHttpHandler`
 - `Assets` 下自己的 `link.xml` 会与它同时生效
 
 ### Protobuf / Arrow 缺少方法
