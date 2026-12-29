@@ -687,61 +687,77 @@ print('OK')
             Assert.Equal(new Guid("8D390AAC-DC5C-4200-B57F-814D04BABAB2"), (Guid)guidTable.GetField("CODECAPI_AVEncMPVDefaultBPictureCount").GetValue(null));
         }
 
+        private static MediaFoundationH264EncoderOptions CreateNativeSmokeOptions()
+            => new MediaFoundationH264EncoderOptions { Width = 640, Height = 480, FrameRate = 30, BitrateKbps = 4000, KeyframeInterval = 30, MaxOutputQueue = 64 };
+
+        private static bool IsMissingMediaFoundationEncoderError(string error)
+            => error != null
+               && error.IndexOf("Could not create the Windows Media Foundation H.264 encoder MFT.", StringComparison.OrdinalIgnoreCase) >= 0
+               && error.IndexOf("HRESULT=0x80040154", StringComparison.OrdinalIgnoreCase) >= 0;
+
         [WindowsMediaFoundationSmokeFact]
         public void MediaFoundationNativeSmokeProducesLowLatencyAccessUnits()
         {
-            var options = new MediaFoundationH264EncoderOptions { Width = 640, Height = 480, FrameRate = 30, BitrateKbps = 4000, KeyframeInterval = 30, MaxOutputQueue = 64 };
+            var options = CreateNativeSmokeOptions();
             var pendingBefore = CameraVideoSidecarRetirementRegistry.PendingCountForTests;
-            using (var sidecar = new MediaFoundationH264EncoderSidecar())
+            try
             {
-                if (!sidecar.Start(options))
+                using (var sidecar = new MediaFoundationH264EncoderSidecar())
                 {
-                    if (sidecar.LastError != null
-                        && sidecar.LastError.IndexOf("Could not create the Windows Media Foundation H.264 encoder MFT.", StringComparison.OrdinalIgnoreCase) >= 0
-                        && sidecar.LastError.IndexOf("HRESULT=0x80040154", StringComparison.OrdinalIgnoreCase) >= 0)
-                    {
-                        return;
-                    }
-                    Assert.Fail("Native H.264 start failed: " + sidecar.LastError);
-                }
+                    if (!sidecar.Start(options))
+                        Assert.Fail("Native H.264 start failed: " + sidecar.LastError);
 
-                var frame = new byte[options.Rgb24FrameByteCount];
-                for (var i = 0; i < frame.Length; i += 3) { frame[i] = 32; frame[i + 1] = 128; frame[i + 2] = 32; }
-                var accessUnits = 0;
-                var firstOutputAfterInput = -1;
-                for (var i = 0; i < 60; i++)
-                {
-                    var deadline = Stopwatch.GetTimestamp() + (long)(200 * (double)Stopwatch.Frequency / 1000.0);
-                    var submitted = false;
-                    while (!submitted && Stopwatch.GetTimestamp() < deadline)
+                    var frame = new byte[options.Rgb24FrameByteCount];
+                    for (var i = 0; i < frame.Length; i += 3) { frame[i] = 32; frame[i + 1] = 128; frame[i + 2] = 32; }
+                    var accessUnits = 0;
+                    var firstOutputAfterInput = -1;
+                    for (var i = 0; i < 60; i++)
                     {
-                        if (sidecar.InputQueueDepth < sidecar.MaxInputQueue)
-                            submitted = sidecar.TrySubmitFrame(frame, (ulong)(i + 1));
-                        if (!submitted)
+                        var deadline = Stopwatch.GetTimestamp() + (long)(200 * (double)Stopwatch.Frequency / 1000.0);
+                        var submitted = false;
+                        while (!submitted && Stopwatch.GetTimestamp() < deadline)
+                        {
+                            if (sidecar.InputQueueDepth < sidecar.MaxInputQueue)
+                                submitted = sidecar.TrySubmitFrame(frame, (ulong)(i + 1));
+                            if (!submitted)
+                                System.Threading.Thread.Sleep(1);
+                        }
+                        Assert.True(submitted, "Native H.264 frame submit failed: " + sidecar.LastError);
+
+                        deadline = Stopwatch.GetTimestamp() + (long)(200 * (double)Stopwatch.Frequency / 1000.0);
+                        while (Stopwatch.GetTimestamp() < deadline)
+                        {
+                            var drained = false;
+                            while (sidecar.TryDequeueAccessUnit(out _))
+                            {
+                                drained = true;
+                                if (firstOutputAfterInput < 0) firstOutputAfterInput = i + 1;
+                                accessUnits++;
+                            }
+                            if (drained || firstOutputAfterInput >= 0)
+                                break;
                             System.Threading.Thread.Sleep(1);
+                        }
                     }
-                    Assert.True(submitted, "Native H.264 frame submit failed: " + sidecar.LastError);
-                    while (sidecar.TryDequeueAccessUnit(out _))
+                    var finalDeadline = Stopwatch.GetTimestamp() + (long)(2000 * (double)Stopwatch.Frequency / 1000.0);
+                    while (Stopwatch.GetTimestamp() < finalDeadline && accessUnits < 60)
                     {
-                        if (firstOutputAfterInput < 0) firstOutputAfterInput = i + 1;
-                        accessUnits++;
+                        while (sidecar.TryDequeueAccessUnit(out _))
+                        {
+                            if (firstOutputAfterInput < 0) firstOutputAfterInput = 60;
+                            accessUnits++;
+                        }
+                        System.Threading.Thread.Sleep(1);
                     }
+                    Assert.True(accessUnits >= 57, $"Expected >=57 access units, got {accessUnits}");
+                    Assert.InRange(firstOutputAfterInput, 1, 3);
+                    Assert.Equal(0L, sidecar.DroppedInputFrames);
                 }
-                var finalDeadline = Stopwatch.GetTimestamp() + (long)(2000 * (double)Stopwatch.Frequency / 1000.0);
-                while (Stopwatch.GetTimestamp() < finalDeadline && accessUnits < 60)
-                {
-                    while (sidecar.TryDequeueAccessUnit(out _))
-                    {
-                        if (firstOutputAfterInput < 0) firstOutputAfterInput = 60;
-                        accessUnits++;
-                    }
-                    System.Threading.Thread.Sleep(1);
-                }
-                Assert.True(accessUnits >= 57, $"Expected >=57 access units, got {accessUnits}");
-                Assert.InRange(firstOutputAfterInput, 1, 3);
-                Assert.Equal(0L, sidecar.DroppedInputFrames);
             }
-            Assert.Equal(pendingBefore, CameraVideoSidecarRetirementRegistry.PendingCountForTests);
+            finally
+            {
+                Assert.Equal(pendingBefore, CameraVideoSidecarRetirementRegistry.PendingCountForTests);
+            }
         }
 
         private sealed class WindowsMediaFoundationSmokeFactAttribute : FactAttribute
@@ -749,9 +765,18 @@ print('OK')
             public WindowsMediaFoundationSmokeFactAttribute()
             {
                 if (!System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Windows))
+                {
                     Skip = "Windows Media Foundation native smoke requires Windows.";
-                else if (!string.Equals(Environment.GetEnvironmentVariable("TERUN_RUN_MF_SMOKE"), "1", StringComparison.Ordinal))
+                    return;
+                }
+                if (!string.Equals(Environment.GetEnvironmentVariable("TERUN_RUN_MF_SMOKE"), "1", StringComparison.Ordinal))
+                {
                     Skip = "Opt-in via TERUN_RUN_MF_SMOKE=1 (invoked by run_ci.py --only mediafoundation-native-smoke).";
+                    return;
+                }
+                using var sidecar = new MediaFoundationH264EncoderSidecar();
+                if (!sidecar.Start(CreateNativeSmokeOptions()) && IsMissingMediaFoundationEncoderError(sidecar.LastError))
+                    Skip = "NATIVE_SMOKE_SKIPPED: " + sidecar.LastError;
             }
         }
 
