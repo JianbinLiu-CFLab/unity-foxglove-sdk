@@ -132,6 +132,8 @@ namespace Unity.FoxgloveSDK.IO
         /// </summary>
         private McapReader _reader;
         private McapMetadataLookup _metadataLookup;
+        private McapHistoryReader _historyReader;
+        private readonly Func<string, bool, bool, bool> _shouldUseChunkRecords;
         /// <summary>
         /// File stream for the loaded .mcap file.
         /// </summary>
@@ -159,12 +161,11 @@ namespace Unity.FoxgloveSDK.IO
         private long _deferredOwnerBytes;
         private readonly List<McapMessage> _defaultTickBuffer = new();
         private readonly List<McapMessage> _scanBoundaryCandidates = new();
+        private static readonly Comparison<McapMessage> MessageComparison = CompareMessages;
         private static readonly IComparer<McapMessage> MessageComparer =
             Comparer<McapMessage>.Create(CompareMessages);
         private readonly Dictionary<ushort, SnapshotCandidate> _snapshotLatestByChannel = new();
         private List<McapChunkIndex> _snapshotChunkIndexesByDescendingEndTime;
-        private readonly McapHistoryChunkOrderCache _historyChunkOrder =
-            new McapHistoryChunkOrderCache();
         private readonly IFoxgloveLogger _logger;
         /// <summary>
         /// Counters from the most recent <see cref="Snapshot"/> call.
@@ -297,6 +298,56 @@ namespace Unity.FoxgloveSDK.IO
         /// Full summary of the loaded MCAP file.
         /// </summary>
         public McapFileSummary Summary => _summary;
+
+        /// <summary>Maximum cumulative payload bytes retained by <see cref="History"/>. Zero disables the limit.</summary>
+        public long MaxHistoryPayloadBytes { get; set; } = McapSequentialReadLimits.DefaultMaxPayloadBytes;
+
+        /// <summary>
+        /// Reads every message in the inclusive range [<paramref name="fromTimeNs"/>,
+        /// <paramref name="toTimeNs"/>] in chronological order without changing the
+        /// active replay cursor. Used to rebuild Foxglove time-series panels after
+        /// a seek while paused.
+        /// </summary>
+        public List<McapMessage> History(ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result)
+            => History(fromTimeNs, toTimeNs, result, maxMessages: 0);
+
+        /// <summary>
+        /// Reads messages in [fromTimeNs, toTimeNs], retaining only the latest
+        /// <paramref name="maxMessages"/> when a positive cap is supplied.
+        /// </summary>
+        public List<McapMessage> History(ulong fromTimeNs, ulong toTimeNs, List<McapMessage> result, int maxMessages)
+            => History(fromTimeNs, toTimeNs, result, maxMessages, null);
+
+        /// <summary>Reads bounded history, optionally retaining only subscribed replay channels.</summary>
+        public List<McapMessage> History(
+            ulong fromTimeNs,
+            ulong toTimeNs,
+            List<McapMessage> result,
+            int maxMessages,
+            ISet<ushort> channelFilter)
+        {
+            if (result == null) throw new ArgumentNullException(nameof(result));
+            ThrowIfDisposed();
+            result.Clear();
+
+            if (!IsLoaded || !CanSeek || _historyReader == null)
+            {
+                LastHistoryMetrics = new HistoryMetrics(0, 0, 0, 0);
+                return result;
+            }
+
+            LastHistoryMetrics = _historyReader.Read(
+                StartTimeNs,
+                EndTimeNs,
+                fromTimeNs,
+                toTimeNs,
+                result,
+                maxMessages,
+                channelFilter,
+                MaxHistoryPayloadBytes,
+                MaxHistorySpoolBytes);
+            return result;
+        }
 
         /// <summary>
         /// Reads the first metadata record with the given name from the loaded

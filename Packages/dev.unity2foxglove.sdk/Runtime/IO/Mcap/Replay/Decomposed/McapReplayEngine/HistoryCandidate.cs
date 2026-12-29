@@ -23,109 +23,6 @@ namespace Unity.FoxgloveSDK.IO
     /// </summary>
     public partial class McapReplayEngine : IDisposable
     {
-        private sealed class HistoryCandidate
-        {
-            internal HistoryCandidate(
-                int chunkNumber,
-                int dataOffset,
-                int dataLength,
-                ushort channelId,
-                uint sequence,
-                ulong logTime,
-                ulong publishTime,
-                ulong sourceOffset,
-                ulong sourceRecordOffset)
-                : this(
-                    chunkNumber,
-                    dataOffset,
-                    dataLength,
-                    channelId,
-                    sequence,
-                    logTime,
-                    publishTime,
-                    sourceOffset,
-                    sourceRecordOffset,
-                    null)
-            {
-            }
-
-            internal HistoryCandidate(
-                int chunkNumber,
-                int dataOffset,
-                int dataLength,
-                ushort channelId,
-                uint sequence,
-                ulong logTime,
-                ulong publishTime,
-                ulong sourceOffset,
-                ulong sourceRecordOffset,
-                byte[] data)
-            {
-                ChunkNumber = chunkNumber;
-                DataOffset = dataOffset;
-                DataLength = dataLength;
-                ChannelId = channelId;
-                Sequence = sequence;
-                LogTime = logTime;
-                PublishTime = publishTime;
-                SourceOffset = sourceOffset;
-                SourceRecordOffset = sourceRecordOffset;
-                Data = data;
-            }
-
-            internal int ChunkNumber { get; }
-            internal int DataOffset { get; }
-            internal int DataLength { get; }
-            internal ushort ChannelId { get; }
-            internal uint Sequence { get; }
-            internal ulong LogTime { get; }
-            internal ulong PublishTime { get; }
-            internal ulong SourceOffset { get; }
-            internal ulong SourceRecordOffset { get; }
-            internal byte[] Data { get; set; }
-        }
-
-        private static bool InsertBoundedHistoryCandidate(List<HistoryCandidate> candidates, HistoryCandidate candidate, int maxMessages)
-        {
-            InsertBoundedHistoryCandidateCore(candidates, candidate, maxMessages, out _);
-            return candidates.Contains(candidate);
-        }
-
-        private static void InsertBoundedHistoryCandidateCore(
-            List<HistoryCandidate> candidates,
-            HistoryCandidate candidate,
-            int maxMessages,
-            out HistoryCandidate evicted)
-        {
-            var insertAt = candidates.Count;
-            while (insertAt > 0
-                   && CompareHistoryCandidates(candidates[insertAt - 1], candidate) > 0)
-                insertAt--;
-            candidates.Insert(insertAt, candidate);
-            evicted = null;
-            if (candidates.Count > maxMessages)
-            {
-                evicted = candidates[0];
-                candidates.RemoveAt(0);
-            }
-        }
-
-        private static int CompareHistoryCandidates(
-            HistoryCandidate left,
-            HistoryCandidate right)
-        {
-            var compare = left.LogTime.CompareTo(right.LogTime);
-            if (compare != 0) return compare;
-            compare = left.ChannelId.CompareTo(right.ChannelId);
-            if (compare != 0) return compare;
-            compare = left.Sequence.CompareTo(right.Sequence);
-            if (compare != 0) return compare;
-            compare = left.PublishTime.CompareTo(right.PublishTime);
-            if (compare != 0) return compare;
-            compare = left.SourceOffset.CompareTo(right.SourceOffset);
-            return compare != 0 ? compare : left.SourceRecordOffset.CompareTo(right.SourceRecordOffset);
-        }
-
         /// <summary>
         /// Starts or resumes replay. If already ended, seeks back to start first.
         /// </summary>
@@ -223,9 +120,9 @@ namespace Unity.FoxgloveSDK.IO
             // scratch buffers without closing the stream.
             _reader = null;
             _metadataLookup = null;
+            _historyReader = null;
             _summary = null;
             _snapshotChunkIndexesByDescendingEndTime = null;
-            _historyChunkOrder.Clear();
             _pending.Clear();
             ClearDeferredPending();
             _hardCapProbe.Reset();
@@ -338,13 +235,5 @@ namespace Unity.FoxgloveSDK.IO
 
         private void AddPending(McapMessage message)
             => _pending.Add(message);
-
-        private static void TrimHistoryToLatestMessages(List<McapMessage> result, int maxMessages)
-        {
-            if (maxMessages <= 0 || result.Count <= maxMessages)
-                return;
-
-            result.RemoveRange(0, result.Count - maxMessages);
-        }
     }
 }
