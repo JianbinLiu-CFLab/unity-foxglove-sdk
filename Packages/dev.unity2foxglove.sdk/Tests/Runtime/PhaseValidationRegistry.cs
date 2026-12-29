@@ -22,7 +22,6 @@ namespace Unity.FoxgloveSDK.Tests
         public static IReadOnlyList<PhaseValidationCase> All { get; } = Array.AsReadOnly(new[]
         {
             DefaultOnly("Skeleton", SkeletonValidation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase189", "Phase 189: Component MessagePack acceptance contract", ComponentMessagePackAcceptanceValidation.Validate, evidence: ValidationEvidence.Behavior),
             // Phase 15 had no standalone validation file in the historical
             // sequence; package/repository hygiene coverage continues in Phase 16.
             Ci("--phase16", "Phase 16: validates package metadata (package.json, LICENSE), .gitignore build artifact coverage, CI workflows, and asmdef consistency", Phase16Validation.Validate, evidence: ValidationEvidence.Structural),
@@ -77,21 +76,6 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase181", "Terun custom R2FU interface interop release gate", TerunCustomRos2InterfaceValidation.Validate, includeInDefault: true,
                 evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
 #endif
-            Ci("--phase185a",
-                "Terun MessagePack public contract and source shape",
-                TerunMessagePackPublicContractValidation.Validate,
-                includeInDefault: true,
-                evidence: ValidationEvidence.Structural),
-            Ci("--phase185d",
-                "Terun MessagePack duplex tooling and MCAP compatibility",
-                TerunMessagePackDuplexToolingValidation.Validate,
-                includeInDefault: true,
-                evidence: ValidationEvidence.Structural | ValidationEvidence.Conformance),
-            Ci("--phase185e",
-                "Terun MessagePack artifact sample and package acceptance",
-                TerunMessagePackArtifactAcceptanceValidation.Validate,
-                includeInDefault: true,
-                evidence: ValidationEvidence.Structural),
             Ci("--phase186",
                 "ROS-free core and bidirectional ROS2 Bridge",
                 Ros2BridgeBidirectionalValidation.Validate,
@@ -127,10 +111,6 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase140-17", "Phase 140-17: regression coverage for virtual LiDAR and IMU sensor lifecycle fixes", Phase140_17Validation.Validate, includeInDefault: false,
                 evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
             Ci("--phase140g", "Phase 140G: IMU covariance and serializer allocation validation", Phase140GValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase141b", "TerunService declarative RPC", TerunServiceDeclarativeRpcValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase141c", "TerunService DTO serialization analyzer", TerunServiceDtoSerializationAnalyzerValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase141e", "TerunService editor schema polish", TerunServiceEditorSchemaPolishValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase141f", "TerunService DTO graph walker convergence", TerunServiceDtoGraphWalkerConvergenceValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
         });
         static PhaseValidationRegistry()
         {

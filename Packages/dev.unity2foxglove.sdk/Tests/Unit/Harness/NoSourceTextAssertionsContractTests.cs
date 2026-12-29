@@ -54,7 +54,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/TerunRos2NativeSubscriptionValidation/VerifyPermanentOptionalCompilationCiGates.cs", 1 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase16Validation/IsPythonDocstringLine.cs", 20 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/PhaseValidationSourceHelpers/SplitReaders.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunMessagePackArtifactAcceptanceValidation.cs", 1 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs", 2 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs", 1 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase134_16Validation.cs", 36 },

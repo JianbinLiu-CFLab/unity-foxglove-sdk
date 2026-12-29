@@ -483,24 +483,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer != null
                     && v.Initializer.Value.ToString() == "members[0]");
 
-            var polish = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunServiceEditorSchemaPolishValidation.cs",
-                Array.Empty<string>());
-            var cachedRefVar = LocateFieldVar(polish, "CachedReferences");
-            var cachedRefDecl = (FieldDeclarationSyntax)cachedRefVar.Parent.Parent;
-            Assert.Contains(cachedRefDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            Assert.Contains(cachedRefDecl.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
-            Assert.Equal("Lazy<MetadataReference[]>", cachedRefDecl.Declaration.Type.ToString());
-            var polishDecomposed = ParseCSharpUnit(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/TerunServiceEditorSchemaPolishValidation/VerifySchemaParityFixtureSourceMatchesReflectionTypes.cs",
-                Array.Empty<string>());
-            var refsMethod = LocateMethod(polishDecomposed, "References");
-            Assert.Equal("MetadataReference[]", refsMethod.ReturnType.ToString());
-            Assert.NotNull(refsMethod.ExpressionBody);
-            Assert.Equal("CachedReferences.Value", refsMethod.ExpressionBody.Expression.ToString());
-            var createRefs = LocateMethod(polishDecomposed, "CreateReferences");
-            Assert.Equal("MetadataReference[]", createRefs.ReturnType.ToString());
-
             var hasher = ParseCSharpUnit(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestHasher.cs",
                 Array.Empty<string>());

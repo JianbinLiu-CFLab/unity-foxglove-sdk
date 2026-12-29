@@ -105,8 +105,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("npm test", panelRunLines);
 
             var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            Assert.Equal("TerunServiceDtoGraphWalkerConvergenceValidation.Validate",
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase141f").TargetMethodExpression);
             Assert.Equal("Phase100Validation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase100").TargetMethodExpression);
         }

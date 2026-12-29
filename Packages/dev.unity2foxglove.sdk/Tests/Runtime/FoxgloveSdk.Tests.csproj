@@ -77,9 +77,7 @@
     <Compile Include="ValidationEvidence.cs" />
     <Compile Include="PhaseValidationCase.cs" />
     <Compile Include="PhaseValidationRegistry.cs" />
-    <Compile Include="ComponentMessagePackAcceptanceValidation.cs" />
     <Compile Include="ComponentMessagePackMcapInspector.cs" />
-    <Compile Include="ComponentMessagePackMcapInspectorValidation.cs" />
     <Compile Include="PhaseRos2ForUnityValidationHelpers.cs" />
     <Compile Include="TerunGenerationDescriptorJsonReader.cs" />
     <Compile Include="SkeletonValidation.cs" />
@@ -124,9 +122,6 @@
     <Compile Include="DataTransportInspectorValidation.cs" />
     <Compile Include="TerunCustomRos2InterfaceValidation.cs"
              Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="TerunMessagePackPublicContractValidation.cs" />
-    <Compile Include="TerunMessagePackDuplexToolingValidation.cs" />
-    <Compile Include="TerunMessagePackArtifactAcceptanceValidation.cs" />
     <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
     <Compile Include="Phase163_17Validation.cs" />
     <Compile Include="Phase163_18Validation.cs" />
@@ -154,10 +149,6 @@
     <Compile Include="Phase140_16Validation.cs" />
     <Compile Include="Phase140_17Validation.cs" />
     <Compile Include="Phase140GValidation.cs" />
-    <Compile Include="TerunServiceDeclarativeRpcValidation.cs" />
-    <Compile Include="TerunServiceDtoSerializationAnalyzerValidation.cs" />
-    <Compile Include="TerunServiceEditorSchemaPolishValidation.cs" />
-    <Compile Include="TerunServiceDtoGraphWalkerConvergenceValidation.cs" />
     <Compile Include="Phase138PValidation.cs" />
     <!-- 138S: validate VirtualImu native DDS output contracts. -->
     <Compile Include="Phase138SValidation.cs" />

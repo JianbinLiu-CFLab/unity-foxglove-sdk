@@ -26,7 +26,6 @@
     "Packages/dev.unity2foxglove.sdk/Tests/Performance/Phase188ReplayPerformanceProtocol.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Performance/Phase188ReplayPerformanceResult.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Performance/Regression/Phase188ReplayPerformanceProtocolTests.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/TerunServiceDtoSerializationAnalyzerValidation/Phase141DPolicyMatrixFixtureSource.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase107Validation",
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase108Validation",
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase132Validation",
