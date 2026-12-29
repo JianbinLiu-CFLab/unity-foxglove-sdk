@@ -483,8 +483,11 @@ print('OK')
                     Directory.Delete(tempDir, recursive: true);
             }
 
-            var pkgJson = File.ReadAllText(Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/package.json"));
-            Assert.DoesNotContain("openh264", pkgJson, StringComparison.OrdinalIgnoreCase);
+            using (var pkgDoc = System.Text.Json.JsonDocument.Parse(
+                File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/package.json"))))
+            {
+                AssertJsonHasNoToken(pkgDoc.RootElement, "openh264");
+            }
 
             var pkgHelper = File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/openh264_probe_encoder.cpp"));
             var scriptHelper = File.ReadAllBytes(Path.Combine(TestSources.RepoRoot, "Scripts/native/openh264_probe/openh264_probe_encoder.cpp"));
@@ -547,6 +550,27 @@ print('OK')
             var vga = new byte[640 * 480 * 3];
             var vgaJpeg = ManagedJpegEncoder.EncodeRgb24(vga, 640, 480, quality: 70, flipVertical: false);
             Assert.True(vgaJpeg.Length > 1024);
+        }
+
+        private static void AssertJsonHasNoToken(System.Text.Json.JsonElement element, string token)
+        {
+            switch (element.ValueKind)
+            {
+                case System.Text.Json.JsonValueKind.Object:
+                    foreach (var prop in element.EnumerateObject())
+                    {
+                        Assert.DoesNotContain(token, prop.Name, StringComparison.OrdinalIgnoreCase);
+                        AssertJsonHasNoToken(prop.Value, token);
+                    }
+                    break;
+                case System.Text.Json.JsonValueKind.Array:
+                    foreach (var item in element.EnumerateArray())
+                        AssertJsonHasNoToken(item, token);
+                    break;
+                case System.Text.Json.JsonValueKind.String:
+                    Assert.DoesNotContain(token, element.GetString() ?? string.Empty, StringComparison.OrdinalIgnoreCase);
+                    break;
+            }
         }
 
         private static byte[] H264Nal(byte type, params byte[] payload)
