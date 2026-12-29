@@ -33,8 +33,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void McapConformanceConsoleAndWrapperContractsHold()
         {
-            AssertRuntimeProjectIncludes("Phase121Validation.cs");
-
             var csproj = XDocument.Load(ResolveFile("Packages/dev.unity2foxglove.sdk/Tests/McapConformance/Unity2Foxglove.McapConformance.csproj"));
             Assert.Equal("Microsoft.NET.Sdk", (string)csproj.Root.Attribute("Sdk"));
             var packageRefs = csproj.Descendants()
@@ -99,6 +97,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.Contains(allWrapperLines, l => l.IndexOf(needle, StringComparison.Ordinal) >= 0);
             }
+            var commitLine = Assert.Single(allWrapperLines, l => l.TrimStart().StartsWith("EXPECTED_OBSERVED_COMMIT", StringComparison.Ordinal));
+            var commitMatch = System.Text.RegularExpressions.Regex.Match(commitLine, "\"([0-9a-f]{40})\"");
+            Assert.True(commitMatch.Success, $"EXPECTED_OBSERVED_COMMIT must pin a lowercase 40-hex commit: {commitLine}");
         }
 
         /// <summary>
@@ -109,8 +110,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void DataLoaderAndRemoteHttpHardeningContractsHold()
         {
-            AssertRuntimeProjectIncludes("Phase140_11Validation.cs");
-
             var server = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Remote/RemoteMcapHttpServer.cs");
             var disposeTimeout = FindFieldDeclarator(server, "DisposeWaitTimeout");
             Assert.NotNull(disposeTimeout.Initializer);

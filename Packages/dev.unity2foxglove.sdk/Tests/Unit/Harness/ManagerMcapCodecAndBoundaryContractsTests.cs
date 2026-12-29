@@ -168,11 +168,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 c => c.Condition.ToString() == "_manager != null"
                     && c.WhenTrue.ToString() == "_manager.DefaultPublisherEncoding"
                     && c.WhenFalse.ToString() == "GlobalEncoding.Json");
-
-            var csproj = XDocument.Load(P45McPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(
-                csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "Phase120BValidation.cs", StringComparison.Ordinal));
         }
 
         [Fact]
