@@ -47,16 +47,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.Equal("334930c7d8c46fb0db26af7a26e808b3b48628b2ada0db499b8b6e637bca707a", baseline.GlobalManifestHash);
             Assert.True(TerunManifestHasher.IsLowercaseSha256Hex(baseline.GlobalManifestHash));
 
-            var rateContract = TerunManifestBuilder.Build(FixtureMembers(hz: 5f)).Sections.Terun.Types[0].Contracts[0];
+            var rateManifest = TerunManifestBuilder.Build(FixtureMembers(hz: 5f));
+            var rateContract = rateManifest.Sections.Terun.Types[0].Contracts[0];
             Assert.NotEqual(baselineContract.PolicyHash, rateContract.PolicyHash);
             Assert.NotEqual(baselineContract.ContractHash, rateContract.ContractHash);
             Assert.Equal(baselineContract.BindingHash, rateContract.BindingHash);
+            Assert.NotEqual(baseline.Sections.Terun.ManifestHash, rateManifest.Sections.Terun.ManifestHash);
 
-            var typeContract = TerunManifestBuilder.Build(FixtureMembers(typeName: "System.Double")).Sections.Terun.Types[0].Contracts[0];
+            var typeManifest = TerunManifestBuilder.Build(FixtureMembers(typeName: "System.Double"));
+            var typeContract = typeManifest.Sections.Terun.Types[0].Contracts[0];
             Assert.NotEqual(baselineContract.ContractHash, typeContract.ContractHash);
+            Assert.NotEqual(baseline.Sections.Terun.ManifestHash, typeManifest.Sections.Terun.ManifestHash);
 
-            var topicContract = TerunManifestBuilder.Build(FixtureMembers(topic: "/phase112/renamed")).Sections.Terun.Types[0].Contracts[0];
+            var topicManifest = TerunManifestBuilder.Build(FixtureMembers(topic: "/phase112/renamed"));
+            var topicContract = topicManifest.Sections.Terun.Types[0].Contracts[0];
             Assert.NotEqual(baselineContract.BindingHash, topicContract.BindingHash);
+            Assert.NotEqual(baseline.Sections.Terun.ManifestHash, topicManifest.Sections.Terun.ManifestHash);
 
             var shuffled = new List<TerunManifestMember>
             {
@@ -185,6 +191,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 TerunSchemaInfoRegistry.RegisterGenerated(conflicting);
                 Assert.True(TerunSchemaInfoRegistry.HasConflict);
                 Assert.Same(first, TerunSchemaInfoRegistry.Current);
+                Assert.Equal(conflicting.GlobalManifestHash, TerunSchemaInfoRegistry.ConflictingHash);
                 Assert.Contains("different manifest hash", TerunSchemaInfoRegistry.ConflictMessage, StringComparison.Ordinal);
             }
             finally { TerunSchemaInfoRegistry.ClearForTests(); }
@@ -303,6 +310,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             var flowPub = new TerunGenerationModel(new[] { new TerunGenerationType("Demo", "Flow", new[] { new TerunGenerationMember("Demo", "Flow", "_cmd", "field", "float", true, false, string.Empty, "/demo/cmd", 1f, string.Empty, (int)TerunPolicy.FixedRate, 0f, "Test", 0, string.Empty, mode: (int)TerunFlow.Publish) }) });
             Assert.False(TerunGenerationDescriptorComparer.Compare(flowPub, flowSub).IsSemanticEqual);
 
+            var typeFloat = new TerunGenerationModel(new[] { new TerunGenerationType("Demo", "Drift", new[] { GenMember("Demo", "Drift", "_value", "/demo/value", "float") }) });
+            var typeDouble = new TerunGenerationModel(new[] { new TerunGenerationType("Demo", "Drift", new[] { GenMember("Demo", "Drift", "_value", "/demo/value", "double") }) });
+            Assert.False(TerunGenerationDescriptorComparer.Compare(typeFloat, typeDouble).IsSemanticEqual);
+
             var versionCmp = TerunGenerationDescriptorComparer.Compare(
                 new TerunGenerationModel(Array.Empty<TerunGenerationType>(), descriptorVersion: 1, generatorVersion: "1.0.0"),
                 new TerunGenerationModel(Array.Empty<TerunGenerationType>(), descriptorVersion: 2, generatorVersion: "1.0.0"));
@@ -333,6 +344,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void ReconcilerCleansStaleOwnedFilesPreservesUserFilesAndReportsReadOnlyAndMetaFailures()
         {
             var directory = CreateTempDirectory("reconcile");
+            var readOnlyDirectory = CreateTempDirectory("reconcile-ro");
+            var lockedDirectory = CreateTempDirectory("reconcile-locked");
             var originalWarningSink = TerunGeneratedSourceReconciler.MetaDeleteWarningSink;
             var originalDeleteAction = TerunGeneratedSourceReconciler.MetaDeleteAction;
             try
@@ -352,22 +365,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 Assert.False(File.Exists(stale + ".meta"));
                 Assert.True(File.Exists(user));
 
-                var readOnly = Path.Combine(directory, "ReadOnly_Terun.g.cs");
+                var readOnly = Path.Combine(readOnlyDirectory, "ReadOnly_Terun.g.cs");
                 File.WriteAllText(readOnly, OwnedSource("ReadOnly"));
                 File.SetAttributes(readOnly, File.GetAttributes(readOnly) | FileAttributes.ReadOnly);
-                var readOnlyError = Assert.Throws<InvalidOperationException>(() => TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(directory, Array.Empty<string>()));
+                var readOnlyError = Assert.Throws<InvalidOperationException>(() => TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(readOnlyDirectory, Array.Empty<string>()));
                 Assert.Contains("ReadOnly_Terun.g.cs", readOnlyError.Message, StringComparison.Ordinal);
-                ClearReadOnlyFiles(directory);
-                File.Delete(readOnly);
 
-                var locked = Path.Combine(directory, "MetaLocked_Terun.g.cs");
+                var locked = Path.Combine(lockedDirectory, "MetaLocked_Terun.g.cs");
                 var lockedMeta = locked + ".meta";
                 string warning = null;
                 File.WriteAllText(locked, OwnedSource("MetaLocked"));
                 File.WriteAllText(lockedMeta, "fileFormatVersion: 2\n");
                 TerunGeneratedSourceReconciler.MetaDeleteAction = _ => throw new IOException("simulated meta delete failure");
                 TerunGeneratedSourceReconciler.MetaDeleteWarningSink = message => warning = message;
-                Assert.Equal(new[] { "MetaLocked_Terun.g.cs" }, TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(directory, Array.Empty<string>()));
+                Assert.Equal(new[] { "MetaLocked_Terun.g.cs" }, TerunGeneratedSourceReconciler.ReconcileGeneratedSourceFiles(lockedDirectory, Array.Empty<string>()));
                 Assert.False(File.Exists(locked));
                 Assert.True(File.Exists(lockedMeta));
                 Assert.NotNull(warning);
@@ -377,8 +388,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             {
                 TerunGeneratedSourceReconciler.MetaDeleteWarningSink = originalWarningSink;
                 TerunGeneratedSourceReconciler.MetaDeleteAction = originalDeleteAction;
-                ClearReadOnlyFiles(directory);
+                ClearReadOnlyFiles(readOnlyDirectory);
                 TryDeleteDirectory(directory);
+                TryDeleteDirectory(readOnlyDirectory);
+                TryDeleteDirectory(lockedDirectory);
             }
         }
 

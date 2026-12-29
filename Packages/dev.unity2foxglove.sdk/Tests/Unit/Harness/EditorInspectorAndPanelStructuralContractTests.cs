@@ -382,12 +382,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertIdentifierToken(manualJson, "LegacyJsonTopic");
             AssertIdentifierToken(manualJson, "OnClientMessageWithEncoding");
 
-            var reg = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Assert.Contains(reg.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => IsInvokedMethodName(i.Expression, "Ci")
-                     && i.ArgumentList.Arguments.Any(a => a.ToString() == "\"--phase176\"")
-                     && i.ArgumentList.Arguments.Any(a => a.ToString().Contains("ValidationEvidence.Structural", StringComparison.Ordinal)));
-
             AssertPythonRegressionPinnedAndRegistered(ProbeTestPath, ProbeTestModule, ProbeTestSha256);
         }
 

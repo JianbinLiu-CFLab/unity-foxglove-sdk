@@ -86,24 +86,24 @@ def main() -> int:
             )
             if results.get("analyzer-build"):
                 results["analyzer-runtime-restore"] = restore_with_ignoring_failed_sources(
-                    RUNTIME_TESTS_PROJ,
-                    "Restore runtime test project for analyzer freshness",
+                    UNIT_TESTS_PROJ,
+                    "Restore SDK unit test project for analyzer freshness",
                     ANALYZER_RUNTIME_TEST_PROPS,
                 )
                 results["analyzer-freshness"] = run_with_restore_fallback(
                     [
-                        "dotnet", "run", "--no-restore",
-                        "--project", RUNTIME_TESTS_PROJ,
+                        "dotnet", "test", "--no-restore",
+                        UNIT_TESTS_PROJ,
                         *ANALYZER_RUNTIME_TEST_PROPS,
-                        "--", "--phase115f",
+                        "--filter", "FullyQualifiedName~TerunGenerationEquivalenceAndAnalyzerTests",
                     ],
                     [
-                        "dotnet", "run",
-                        "--project", RUNTIME_TESTS_PROJ,
+                        "dotnet", "test",
+                        UNIT_TESTS_PROJ,
                         *ANALYZER_RUNTIME_TEST_PROPS,
-                        "--", "--phase115f",
+                        "--filter", "FullyQualifiedName~TerunGenerationEquivalenceAndAnalyzerTests",
                     ],
-                    "Analyzer DLL freshness (--phase115f)",
+                    "Analyzer DLL freshness (TerunGenerationEquivalenceAndAnalyzerTests)",
                 )
 
     # --- independent dotnet validation lanes ---

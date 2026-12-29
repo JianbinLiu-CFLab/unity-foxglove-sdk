@@ -202,7 +202,7 @@ namespace Unity.FoxgloveSDK.Tests
         private static void VerifyTypedGenerationAndNativeCatalogExclusion()
         {
             // Emitter and catalog negative guards migrated to TerunRos2NativeSubAndCiContractsTests.
-            Check(Phase176Validation.CatalogProjectsUnambiguousWebSocketProvider()
+            Check(TerunCatalogProjectionFixture.CatalogProjectsUnambiguousWebSocketProvider()
                   && TerunMessagePackDuplexToolingValidation.CatalogProjectsWebSocketWithNativeOnlyBinding(),
                 "byte router and subscription catalog exclude effective native contracts");
         }
