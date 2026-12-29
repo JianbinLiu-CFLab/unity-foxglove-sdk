@@ -394,7 +394,37 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.NotNull(topMultiObject);
             Assert.Contains("Multi-object editing", topMultiObject.Statement.ToFullString(), StringComparison.Ordinal);
             Assert.Contains(topMultiObject.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => InvocationTerminalName(i) == "DrawDefaultInspector");
-            Assert.DoesNotContain(topMultiObject.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(), i => InvocationTerminalName(i) == "DrawSection");
+            Assert.NotEmpty(topMultiObject.Statement.DescendantNodesAndSelf().OfType<ReturnStatementSyntax>());
+            Assert.DoesNotContain(
+                topMultiObject.Statement.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => InvocationTerminalName(i) == "SyncSerializedManager"
+                    || InvocationTerminalName(i) == "DrawSection"
+                    || InvocationTerminalName(i) == "DrawRecordingReplayWarning");
+
+            var topText = topLevel.ToFullString();
+            var beginChange = topText.IndexOf("EditorGUI.BeginChangeCheck()", StringComparison.Ordinal);
+            var endChange = topText.IndexOf("EditorGUI.EndChangeCheck()", beginChange < 0 ? 0 : beginChange, StringComparison.Ordinal);
+            var applyProps = topText.IndexOf("serializedObject.ApplyModifiedProperties()", endChange < 0 ? 0 : endChange, StringComparison.Ordinal);
+            var discardProps = topText.IndexOf("serializedObject.Update()", endChange < 0 ? 0 : endChange, StringComparison.Ordinal);
+            Assert.True(beginChange >= 0 && endChange > beginChange && applyProps > endChange && discardProps > endChange);
+            Assert.Contains("if (EditorGUI.EndChangeCheck())", topText, StringComparison.Ordinal);
+
+            var compactStatus = FindSingleMethod(editorMain, "DrawCompactStatus");
+            var statusText = compactStatus.ToFullString();
+            var unavailablePos = statusText.IndexOf("unavailable", StringComparison.OrdinalIgnoreCase);
+            var refreshPos = statusText.IndexOf("RefreshWebUrlCache", StringComparison.Ordinal);
+            Assert.Contains("_foxgloveOutputEnabled", statusText, StringComparison.Ordinal);
+            Assert.NotEmpty(compactStatus.DescendantNodes().OfType<ReturnStatementSyntax>());
+            Assert.True(unavailablePos >= 0 && refreshPos > unavailablePos);
+
+            var transportProp = FindSingleMethod(editorMain, "DrawTransportModeProperty");
+            var transportText = transportProp.ToFullString();
+            var disabledPos = transportText.IndexOf("if (!GetBool(\"_foxgloveOutputEnabled\"))", StringComparison.Ordinal);
+            var popupPos = transportText.IndexOf("EditorGUILayout.Popup", StringComparison.Ordinal);
+            var guardedAssignPos = transportText.IndexOf("if (EditorGUI.EndChangeCheck())", StringComparison.Ordinal);
+            Assert.True(disabledPos >= 0 && popupPos > disabledPos && guardedAssignPos > popupPos);
+            Assert.Contains("prop.intValue", transportText, StringComparison.Ordinal);
+            Assert.DoesNotContain("prop.enumValueIndex = selected == 1", transportText, StringComparison.Ordinal);
         }
 
         private static string ExpandLocalInitializers(MethodDeclarationSyntax method, ExpressionSyntax expression)

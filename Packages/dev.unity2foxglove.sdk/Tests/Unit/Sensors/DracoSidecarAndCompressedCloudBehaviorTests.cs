@@ -25,7 +25,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void CompressedPointCloudBuilderTargetsDracoFormatAndCopiesPayload()
         {
-            var frame = new PointCloudFrame { FrameId = "lidar_link" };
+            var frame = new PointCloudFrame
+            {
+                UnixNs = 1_700_000_123_456_789_012UL,
+                FrameId = "lidar_link"
+            };
             frame.Points.Add(new PointCloudPoint(1f, 2f, 3f));
             var payload = new byte[] { 0x44, 0x52, 0x41, 0x43, 0x4F };
 
@@ -33,13 +37,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             payload[0] = 0x00;
 
             Assert.Equal("draco", CompressedPointCloudMessageBuilder.DracoFormat);
+            Assert.Equal(1_700_000_123L, proto.Timestamp.Seconds);
+            Assert.Equal(456_789_012, proto.Timestamp.Nanos);
             Assert.Equal("draco", proto.Format);
             Assert.Equal("lidar_link", proto.FrameId);
+            Assert.NotNull(proto.Pose);
+            Assert.Equal(0.0, proto.Pose.Position.X);
+            Assert.Equal(0.0, proto.Pose.Position.Y);
+            Assert.Equal(0.0, proto.Pose.Position.Z);
+            Assert.Equal(0.0, proto.Pose.Orientation.X);
+            Assert.Equal(0.0, proto.Pose.Orientation.Y);
+            Assert.Equal(0.0, proto.Pose.Orientation.Z);
+            Assert.Equal(1.0, proto.Pose.Orientation.W);
             Assert.Equal(new byte[] { 0x44, 0x52, 0x41, 0x43, 0x4F }, proto.Data.ToByteArray());
 
             var serialized = CompressedPointCloudMessageBuilder.SerializeProtobuf(frame, new byte[] { 0x01, 0x02, 0x03 });
             var parsed = Foxglove.CompressedPointCloud.Parser.ParseFrom(serialized);
+            Assert.Equal(1_700_000_123L, parsed.Timestamp.Seconds);
+            Assert.Equal(456_789_012, parsed.Timestamp.Nanos);
+            Assert.Equal("lidar_link", parsed.FrameId);
             Assert.Equal("draco", parsed.Format);
+            Assert.Equal(0.0, parsed.Pose.Position.X);
+            Assert.Equal(1.0, parsed.Pose.Orientation.W);
             Assert.Equal(new byte[] { 0x01, 0x02, 0x03 }, parsed.Data.ToByteArray());
         }
 
