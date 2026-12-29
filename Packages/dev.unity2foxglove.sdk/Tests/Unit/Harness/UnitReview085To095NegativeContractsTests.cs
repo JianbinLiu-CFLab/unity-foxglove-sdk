@@ -245,7 +245,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var descReaderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunGenerationDescriptorJsonReader.cs");
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs");
             foreach (var root in descReaderRoots)
             {
                 Assert.DoesNotContain(root.DescendantNodes().OfType<CastExpressionSyntax>(), cast =>

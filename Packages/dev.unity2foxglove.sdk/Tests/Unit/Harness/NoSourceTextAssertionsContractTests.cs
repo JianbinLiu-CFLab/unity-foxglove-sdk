@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgePackageBoundaryTests.cs", 4 },
                 { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgeProductSurfaceTests.cs", 33 },
                 { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Decomposed/BridgeProductSurfaceTests/BridgeProductAcceptance.cs", 18 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/PhaseValidationSourceHelpers/SplitReaders.cs", 2 },
+                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/SplitReaders.cs", 2 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/TerunRos2NativeBoundaryTests.cs", 57 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RepositoryBoundaryAndAssetGovernanceContractTests.cs", 3 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/SchemaEvidenceManifestWriterContractTests.cs", 6 },

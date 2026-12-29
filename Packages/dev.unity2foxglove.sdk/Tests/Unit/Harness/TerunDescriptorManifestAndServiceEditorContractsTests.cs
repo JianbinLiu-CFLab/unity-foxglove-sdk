@@ -84,7 +84,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("PublishTerunJsonBytes", pubEmitStrings, StringComparison.Ordinal);
 
             var golden = P44FrParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Fixtures/TerunGenerationModelFixture_Terun.golden.cs");
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.g.cs.txt");
             Assert.Contains(
                 golden.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "__terunCapture_3_0.Value.ToString"

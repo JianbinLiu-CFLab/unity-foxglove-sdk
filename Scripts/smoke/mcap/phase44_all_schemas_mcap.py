@@ -41,7 +41,7 @@ SUBPROCESS_TIMEOUT_SECONDS = 300
 MAX_SUBPROCESS_OUTPUT_BYTES = 1 << 20
 
 REPO_ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
-PROJECT = REPO_ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "FoxgloveSdk.Tests.csproj"
+PROJECT = REPO_ROOT / "Tools" / "terun_dev_cli" / "TerunDevCli.csproj"
 DEFAULT_OUTPUT = REPO_ROOT / "build" / "test_mcap" / "phase44_all_schemas_smoke.mcap"
 
 
@@ -88,11 +88,10 @@ def main() -> int:
     cmd = [
         "dotnet",
         "run",
-        "--no-restore",
         "--project",
         str(PROJECT),
         "--",
-        "--phase44-all-schemas-mcap",
+        "all-schemas-mcap",
         str(output_path),
     ]
 

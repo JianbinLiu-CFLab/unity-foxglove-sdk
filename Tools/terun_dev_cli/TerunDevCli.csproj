@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="K4os.Compression.LZ4.Streams" Version="1.3.8" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.4" />
+    <PackageReference Include="Google.Protobuf" Version="3.29.3" />
+    <PackageReference Include="StbImageWriteSharp" Version="1.16.7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Commands/*.cs" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/AllSchemasMcapGenerator.cs" Link="SharedHelpers/AllSchemasMcapGenerator.cs" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/FoxgloveProtoSampleFactory.cs" Link="SharedHelpers/FoxgloveProtoSampleFactory.cs" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Attributes/*.cs" LinkBase="SdkComponents/Attributes" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/TerunService/FoxgloveGeneratedServiceDescriptor.cs" Link="SdkComponents/TerunService/FoxgloveGeneratedServiceDescriptor.cs" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/TerunService/IFoxgloveServiceSource.cs" Link="SdkComponents/TerunService/IFoxgloveServiceSource.cs" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Terun*.cs"
+             Exclude="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInboundJson.cs;../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunProtobufWire.cs"
+             LinkBase="SdkComponents/Terun" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Decomposed/TerunInputRouter/*.cs" LinkBase="SdkComponents/Terun/Decomposed/TerunInputRouter" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/ITerun*.cs" LinkBase="SdkComponents/Terun" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/Transport/*.cs" LinkBase="SdkComponents/Terun/Transport" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherEncoding.cs" Link="SdkComponents/Publishing/FoxglovePublisherEncoding.cs" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxglovePublisherRate.cs" Link="SdkComponents/Publishing/FoxglovePublisherRate.cs" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/MessagePack/**/*.cs" LinkBase="SdkComponents/Publishing/MessagePack" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/Session/**/*.cs" LinkBase="SdkComponents/Publishing/Session" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Core/**/*.cs" LinkBase="SdkCore" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Protocol/**/*.cs" LinkBase="SdkProtocol" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Transport/**/*.cs" LinkBase="SdkTransport" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/IO/**/*.cs" LinkBase="SdkIO" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Utilities/*.cs" LinkBase="SdkUtilities" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MessageDefinitions/*.cs" LinkBase="SdkSchemas/MessageDefinitions" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Registry/*.cs" LinkBase="SdkSchemas/Registry" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Camera/**/*.cs" LinkBase="SdkSchemas/Camera" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/PointCloud/**/*.cs" LinkBase="SdkSchemas/PointCloud" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Imu/*.cs" LinkBase="SdkSchemas/Imu" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs" Link="SdkSchemas/MsgPack/FoxgloveMsgPackWriter.cs" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MsgPack/FoxgloveMsgPackReader.cs" Link="SdkSchemas/MsgPack/FoxgloveMsgPackReader.cs" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/MsgPack/FoxgloveMsgPackReadLimits.cs" Link="SdkSchemas/MsgPack/FoxgloveMsgPackReadLimits.cs" />
+    <Compile Include="../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/**/*.cs"
+             Exclude="../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/**/*Publisher.cs;../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/**/Channels/**/*.cs;../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/**/FoxgloveCameraPublisher.*.cs;../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/**/FoxglovePointCloudPublisher.*.cs;../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/**/ImuMessageBuilder.cs;../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/**/PointCloudTransformFrameBuilder.cs;../../Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/**/CameraCaptureResources.cs"
+             LinkBase="SdkSchemas/Proto" />
+    <Compile Include="../../Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/**/*.cs" LinkBase="Ros2BridgeRuntime" />
+    <Compile Include="../../Packages/dev.unity2foxglove.ros2bridge/Runtime/Protocol/**/*.cs" LinkBase="Ros2BridgeProtocol" />
+    <Compile Include="../../Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/**/*.cs" LinkBase="Ros2BridgeSchemas" />
+  </ItemGroup>
+</Project>

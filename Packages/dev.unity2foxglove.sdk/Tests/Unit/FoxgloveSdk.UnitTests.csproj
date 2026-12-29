@@ -46,7 +46,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="**/*.cs" Exclude="bin/**/*.cs;obj/**/*.cs;../NativeCompileStubs/**/*.cs" />
+    <Compile Include="**/*.cs" Exclude="bin/**/*.cs;obj/**/*.cs;../NativeCompileStubs/**/*.cs;TestHelpers/Fixtures/**/*.cs" />
     <Compile Remove="Fixtures/CertificateGeneratorUnityStubs.cs"
              Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Remove="Fixtures/CertificateGeneratorUnityStubs.cs;Fixtures/FoxgloveManagerClientEventsCompileStubs.cs;Manager/ClientEventAdmissionStateTests.cs"
@@ -106,21 +106,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Shared test helpers (also compiled by the console runner). -->
-    <Compile Include="../Runtime/McapRecordReader.cs" Link="TestHelpers/McapRecordReader.cs" />
-    <Compile Include="../Runtime/FoxgloveProtoSampleFactory.cs" Link="TestHelpers/FoxgloveProtoSampleFactory.cs" />
-    <Compile Include="../Runtime/Schemas/AllSchemasMcapGenerator.cs" Link="TestHelpers/AllSchemasMcapGenerator.cs" />
+    <!-- Legacy harness types remain in Tests/Runtime until Plan 243 W5-2 deletes the runtime runner. -->
     <Compile Include="../Runtime/ValidationCategory.cs" Link="TestHarness/ValidationCategory.cs" />
     <Compile Include="../Runtime/ValidationEvidence.cs" Link="TestHarness/ValidationEvidence.cs" />
     <Compile Include="../Runtime/PhaseValidationCase.cs" Link="TestHarness/PhaseValidationCase.cs" />
-    <Compile Include="../Runtime/PhaseValidationSourceHelpers.cs" Link="TestHelpers/PhaseValidationSourceHelpers.cs" />
-    <Compile Include="../Runtime/Decomposed/PhaseValidationSourceHelpers/*.cs" LinkBase="TestHelpers/Decomposed/PhaseValidationSourceHelpers" />
-    <Compile Include="../Runtime/PhaseRos2ForUnityValidationHelpers.cs" Link="TestHelpers/PhaseRos2ForUnityValidationHelpers.cs" />
-    <Compile Include="../Runtime/TerunGenerationDescriptorJsonReader.cs" Link="TestHelpers/TerunGenerationDescriptorJsonReader.cs" />
-    <Compile Include="../Runtime/Decomposed/TerunGenerationDescriptorJsonReader/*.cs" Link="TestHelpers/%(Filename)%(Extension)" />
-    <Compile Include="../Runtime/TestRepoRootLocator.cs" Link="TestHelpers/TestRepoRootLocator.cs" />
-    <Compile Include="../Runtime/ComponentMessagePackMcapInspector.cs" Link="TestHelpers/ComponentMessagePackMcapInspector.cs" />
-    <Compile Include="../Runtime/Decomposed/TerunMessagePackDuplexToolingValidation/MessagePackMcapInspector.cs" Link="TestHelpers/MessagePackMcapInspector.cs" />
   </ItemGroup>
 
   <Target Name="ValidatePhase179NativeCompileSurface" BeforeTargets="CoreCompile" DependsOnTargets="_ValidatePhase179NativeCompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />

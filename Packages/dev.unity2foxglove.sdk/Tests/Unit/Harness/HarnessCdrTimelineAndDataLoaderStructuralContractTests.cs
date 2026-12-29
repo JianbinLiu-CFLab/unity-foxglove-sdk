@@ -43,14 +43,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void RuntimeHarnessIsolationAndOwnershipContractsHold()
         {
             var program = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-            var mainCore = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs");
-            Assert.Contains(mainCore.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "phase44McapIdx"
-                    && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "argList.IndexOf(\"--phase44-all-schemas-mcap\")");
-            Assert.Contains(mainCore.DescendantNodes().OfType<IfStatementSyntax>(),
-                s => s.Condition.ToString() == "phase44McapIdx >= 0"
-                    && HasCall(s.Statement, "AllSchemasMcapGenerator.Generate", "argList[phase44McapIdx + 1]"));
 
             var runValidation = FindMethod(program, "RunValidation");
             Assert.Contains(runValidation.DescendantNodes().OfType<InvocationExpressionSyntax>(),
@@ -67,7 +59,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && HasCall(f.Block, "DisposeTimerAndWait", "sceneTimer")
                     && HasCall(f.Block, "runtime.Dispose"));
 
-            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunGenerationDescriptorJsonReader.cs");
+            var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs");
             Assert.Contains(reader.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.NameColon != null
                     && a.NameColon.Name.Identifier.ValueText == "isValueType"
@@ -75,7 +67,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(reader.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "TerunPolicy.Change");
 
-            var protoFactory = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveProtoSampleFactory.cs");
+            var protoFactory = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/FoxgloveProtoSampleFactory.cs");
             Assert.Contains(GatherCommentTrivia(protoFactory),
                 c => c.IndexOf("Map payloads are optional", StringComparison.Ordinal) >= 0);
             Assert.Contains(protoFactory.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -178,7 +170,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "options");
             Assert.True(optionsIf.SpanStart < authCall.SpanStart);
 
-            var helper = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TempMcapHelper.cs");
+            var helper = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TempMcapHelper.cs");
             var cleanup = helper.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => m.Identifier.ValueText == "Cleanup"
                     && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PublicKeyword))

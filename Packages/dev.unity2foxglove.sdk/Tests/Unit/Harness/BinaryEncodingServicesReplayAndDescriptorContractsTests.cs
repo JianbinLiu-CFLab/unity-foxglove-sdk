@@ -230,7 +230,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Single(createSimple.ParameterList.Parameters);
             Assert.Equal("int", createSimple.ParameterList.Parameters[0].Type?.ToString());
 
-            var tempHelper = P43BeParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/TempMcapHelper.cs");
+            var tempHelper = P43BeParse("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TempMcapHelper.cs");
             Assert.Contains(
                 tempHelper.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => P43BeHasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword)

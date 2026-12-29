@@ -144,17 +144,17 @@ senders.
 From the Unity2Foxglove repository root:
 
 ```bash
-dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --phase94-bridge-send 127.0.0.1 8767
+dotnet run --project Tools/terun_dev_cli/TerunDevCli.csproj -- bridge-send 127.0.0.1 8767
 ```
 
 Expected sender output:
 
 ```text
-[phase94] connected 127.0.0.1:8767
-[phase94] sent /unity/tf foxglove_msgs/msg/FrameTransform count=20
-[phase94] sent /unity/laser_scan foxglove_msgs/msg/LaserScan count=20
-[phase94] sent /unity/point_cloud foxglove_msgs/msg/PointCloud count=20
-[phase94] PASS bridge send smoke
+[bridge-send] connected 127.0.0.1:8767
+[bridge-send] sent /unity/tf foxglove_msgs/msg/FrameTransform count=20
+[bridge-send] sent /unity/laser_scan foxglove_msgs/msg/LaserScan count=20
+[bridge-send] sent /unity/point_cloud foxglove_msgs/msg/PointCloud count=20
+[bridge-send] PASS bridge send smoke
 ```
 
 ## Inspect ROS 2

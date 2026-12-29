@@ -173,17 +173,16 @@ def launch_backend(args: argparse.Namespace, root: Path) -> tuple[subprocess.Pop
     out_dir.mkdir(parents=True, exist_ok=True)
     obj_dir.mkdir(parents=True, exist_ok=True)
 
-    project = root / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "FoxgloveSdk.Tests.csproj"
+    project = root / "Tools" / "terun_dev_cli" / "TerunDevCli.csproj"
     command = [
         "dotnet",
         "run",
-        "--no-restore",
         "--project",
         str(project),
         "-p:BaseOutputPath=" + str(out_dir) + os.sep,
         "-p:BaseIntermediateOutputPath=" + str(obj_dir) + os.sep,
         "--",
-        "--phase139b-remote-data-loader-server",
+        "remote-data-loader-server",
         "--mcap",
         str(resolve_mcap_path(args.mcap, root)),
         "--host",

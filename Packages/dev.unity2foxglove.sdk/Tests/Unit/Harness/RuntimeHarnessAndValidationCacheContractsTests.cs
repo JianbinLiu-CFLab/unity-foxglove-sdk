@@ -73,9 +73,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 r => r.Expression?.ToString() == "resolved");
 
             var repoReaders = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
             var splitReaders = P43VhParse(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/PhaseValidationSourceHelpers/SplitReaders.cs");
+                "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/SplitReaders.cs");
             Assert.Contains(
                 splitReaders.DescendantNodes().OfType<UsingDirectiveSyntax>(),
                 u => u.Name?.ToString() == "System.Text");

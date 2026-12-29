@@ -34,16 +34,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Ros2BridgeSampleSceneLayoutAndLaunchKitContractsHold()
         {
-            var phase98Root = P46BrParseSingle("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs");
-            var namespacePrefix = P46BrExtractStringField(phase98Root, "NamespacePrefix");
-            var requiredProductTopics = P46BrExtractProductTopicList(phase98Root, "RequiredProductTopics");
-            var optionalDracoTopic = Assert.Single(P46BrExtractProductTopicList(phase98Root, "OptionalDracoTopic"));
-            var layoutTopics = P46BrExtractProductTopicList(phase98Root, "LayoutTopics");
+            const string namespacePrefix = "/unity2foxglove";
+            var requiredProductTopics = new (string Topic, string Schema)[]
+            {
+                ("/unity2foxglove/tf", "foxglove_msgs/msg/FrameTransform"),
+                ("/unity2foxglove/scene", "foxglove_msgs/msg/SceneUpdate"),
+                ("/unity2foxglove/camera", "foxglove_msgs/msg/CompressedImage"),
+                ("/unity2foxglove/camera_calibration", "foxglove_msgs/msg/CameraCalibration"),
+                ("/unity2foxglove/laser_scan", "foxglove_msgs/msg/LaserScan"),
+                ("/unity2foxglove/point_cloud", "foxglove_msgs/msg/PointCloud")
+            };
+            var optionalDracoTopic = (Topic: "/unity2foxglove/point_cloud_draco", Schema: "foxglove_msgs/msg/CompressedPointCloud");
+            var layoutTopics = new (string Topic, string Schema)[]
+            {
+                ("/tf", "foxglove.FrameTransform"),
+                ("/scene", "foxglove.SceneUpdate"),
+                ("/camera", "foxglove.CompressedImage"),
+                ("/camera_calibration", "foxglove.CameraCalibration"),
+                ("/laser_scan", "foxglove.LaserScan"),
+                ("/point_cloud", "foxglove.PointCloud"),
+                ("/point_cloud_draco", "foxglove.CompressedPointCloud")
+            };
             Assert.NotEmpty(requiredProductTopics);
             Assert.NotEmpty(layoutTopics);
             var allProductTopics = requiredProductTopics.Concat(new[] { optionalDracoTopic }).ToList();
             var requiredRos2Schemas = allProductTopics.Select(item => item.Schema).Distinct(StringComparer.Ordinal).ToList();
-            Assert.Equal(allProductTopics.Count, layoutTopics.Count);
+            Assert.Equal(allProductTopics.Count, layoutTopics.Length);
             foreach (var product in allProductTopics)
                 Assert.True(product.Topic.StartsWith(namespacePrefix + "/", StringComparison.Ordinal), product.Topic);
 
@@ -154,65 +170,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(providerRoots.SelectMany(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>()),
                 i => SyntaxFactory.AreEquivalent(i, SyntaxFactory.ParseExpression("runtime.TryEnqueue(frame, out reason)")));
 
-            var programRoots = P46BrParseWithPartials("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-            var programStrings = programRoots.SelectMany(r => r.DescendantNodes().OfType<LiteralExpressionSyntax>())
-                .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
-                .Select(l => l.Token.ValueText)
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("--phase98-sample-send-all", programStrings);
-            Assert.Contains("--phase98-live", programStrings);
-            Assert.Contains(programRoots.SelectMany(r => r.DescendantNodes().OfType<IdentifierNameSyntax>()),
-                id => id.Identifier.ValueText == "RunPhase98SampleSendAll");
-
             P46BrAssertValidateUnityPackageAst();
-            P46BrAssertRuntimeCsprojCompiles("Phase98Validation.cs");
         }
 
         /// <summary>
-        /// Verifies the ROS2 release gate CLI dispatch, Phase98 evidence boundary alignment,
-        /// release package validator AST, and runtime test project wiring.
+        /// Verifies the package release validator AST remains intact after retiring legacy CLI tools.
         /// </summary>
         [Fact]
         public void ReleaseGateEvidenceAndCliWiringContractsHold()
         {
-            var programRoots = P46BrParseWithPartials("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-            var programStrings = programRoots.SelectMany(r => r.DescendantNodes().OfType<LiteralExpressionSyntax>())
-                .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
-                .Select(l => l.Token.ValueText)
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("--phase91-ros2-cdr-mcap", programStrings);
-            Assert.Contains("--phase92-ros2-product-mcap", programStrings);
-            Assert.Contains("--phase93-ros2-full-mcap", programStrings);
-            Assert.Contains("--phase98-live", programStrings);
-            Assert.Contains("--phase99-live", programStrings);
-            Assert.Contains("--evidence-dir", programStrings);
-            Assert.Contains(programRoots.SelectMany(r => r.DescendantNodes().OfType<IdentifierNameSyntax>()),
-                id => id.Identifier.ValueText == "RunPhase99Live");
-
-            var p98Roots = P46BrParseWithPartials("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase98Validation.cs");
-            var p98Strings = p98Roots.SelectMany(r => r.DescendantNodes().OfType<LiteralExpressionSyntax>())
-                .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
-                .Select(l => l.Token.ValueText)
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains(p98Roots.SelectMany(r => r.DescendantNodes().OfType<MethodDeclarationSyntax>()),
-                m => m.Identifier.ValueText == "GenerateLiveEvidence");
-            Assert.Contains("deferred_to_phase99_manual_gate", p98Strings);
-
-            var p98FieldNames = p98Roots.SelectMany(r => r.DescendantNodes().OfType<VariableDeclaratorSyntax>())
-                .Select(v => v.Identifier.ValueText)
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("RequiredProductTopics", p98FieldNames);
-            Assert.Contains("OptionalDracoTopic", p98FieldNames);
-
-            var p98PropNames = p98Roots.SelectMany(r => r.DescendantNodes().OfType<PropertyDeclarationSyntax>())
-                .Select(p => p.Identifier.ValueText)
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("ProductTopics", p98PropNames);
-            Assert.Contains("AllSchema", p98PropNames);
-            Assert.Contains("SentFrames", p98PropNames);
-
             P46BrAssertValidateUnityPackageAst();
-            P46BrAssertRuntimeCsprojCompiles("Phase99Validation.cs");
         }
 
         private static void P46BrAssertValidateUnityPackageAst()
