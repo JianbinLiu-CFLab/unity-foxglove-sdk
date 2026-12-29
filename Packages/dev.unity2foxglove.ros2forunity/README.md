@@ -174,13 +174,13 @@ runtime.
 
 In the Manager's **Data Transport** section, select **ROS 2 Native (R2FU)** as a Publish destination or Subscribe source. Its provider panel exposes **Custom Terun ROS 2 Interface** for source generation and preflight. Resolve one runtime and the matching distro-specific typesupport add-on before entering Play Mode. A custom endpoint requires the interface source digest to match the selected add-on.
 
-Use the matching `Scripts/smoke/ros2/phase181_*_acceptance.py` no-argument
-helper for a Windows-local Editor bring-up row. It waits for a correlated custom
-String subscription before probing nested DTO, sequence, and null/empty values.
-Its result is not Linux or Player certification. Matching Linux and Player
-rows must be executed with the exact locked source/digest and the same ROS
-distro, RMW, domain, discovery configuration, and (for Lyrical Zenoh) explicit
-topology.
+For a Windows-local Editor bring-up row, use the distro-specific custom ROS2
+interface acceptance helper in the repository `Scripts/smoke/ros2/` tooling. It
+waits for a correlated custom String subscription before probing nested DTO,
+sequence, and null/empty values. Its result is not Linux or Player
+certification. Matching Linux and Player rows must be executed with the exact
+locked source/digest and the same ROS distro, RMW, domain, discovery
+configuration, and (for Lyrical Zenoh) explicit topology.
 
 Custom P&S is deliberately echo-on-apply: same-origin native envelopes drop;
 different or empty remote origins apply and may re-publish through the member's

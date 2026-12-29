@@ -120,11 +120,11 @@ Use the timestamp and folder name to keep the `.mcap` and `.schema` evidence bun
 - `CreateIterator(query)` for raw message iteration filtered by topic, channel ID, and log-time range.
 - `GetBackfill(query)` for the latest raw message per selected channel at or before a requested log time.
 
-Messages remain raw serialized payload bytes. The DataLoader surfaces Terun schema metadata as diagnostics, including missing, malformed, matching, and mismatching metadata, but it does not replace the Phase 114 replay blocker. A confirmed Terun mismatch remains diagnostic-only for local DataLoader reads while strict replay may still block.
+Messages remain raw serialized payload bytes. The DataLoader surfaces Terun schema metadata as diagnostics, including missing, malformed, matching, and mismatching metadata, but it does not replace the strict replay schema blocker. A confirmed Terun mismatch remains diagnostic-only for local DataLoader reads while strict replay may still block.
 
-Phase 118 adds repeatable quick/full performance evidence for DataLoader initialize, raw iteration, topic/time-window filters, and backfill. The performance harness writes generated fixtures under `build/performance/fixtures/` and records DataLoader fixture/query fields in the JSON output under `build/performance/`. Treat those numbers as machine-local release evidence, not cross-machine guarantees.
+The repository performance harness adds repeatable quick/full performance evidence for DataLoader initialize, raw iteration, topic/time-window filters, and backfill. The performance harness writes generated fixtures under `build/performance/fixtures/` and records DataLoader fixture/query fields in the JSON output under `build/performance/`. Treat those numbers as machine-local release evidence, not cross-machine guarantees.
 
-Phase 120 records the current MCAP compatibility verdict as `PASS WITH NOTED LIMITATIONS`: local readers, local DataLoader workflows, selected Unity-authored fixtures, selected official Python-authored fixtures, and the remote data-source boundary are covered by automated evidence, while Foxglove Desktop manual visual confirmation remains a release-review step before promoting a public `PASS` claim.
+The current MCAP compatibility verdict is `PASS WITH NOTED LIMITATIONS`: local readers, local DataLoader workflows, selected Unity-authored fixtures, selected official Python-authored fixtures, and the remote data-source boundary are covered by automated evidence, while Foxglove Desktop manual visual confirmation remains a release-review step before promoting a public `PASS` claim.
 
 This is not the official Foxglove data-loader host ABI. It does not add WASM bindings, remote data loading, HTTP range serving, Remote Access Gateway support, multi-file timeline merge, or decoded typed payload views.
 
@@ -144,13 +144,7 @@ Advanced writer options have two distinct entry points:
 - `McapWriterOptions.Normalize(...)` returns a defensive, interoperable configuration and repairs dependent settings.
 - `McapWriterOptions.ValidateStrict()` rejects values that normalization would repair or discard. Use it before writing when silently changing the requested configuration is unacceptable.
 
-Repository CI also runs a release-blocking differential against the pinned official `foxglove/mcap` implementation:
-
-```text
-python Scripts/mcap/conformance/run_phase121_conformance.py --release-blocking
-```
-
-The command bootstraps the exact pinned upstream commit under `build/mcap-conformance/`, compares valid reader fixtures, indexed reads, and chunked writer bytes, and writes a JSON report. The external checkout is validation tooling only; it is not shipped as an SDK dependency.
+Repository CI also runs a release-blocking differential conformance check against the pinned official `foxglove/mcap` implementation (see `Scripts/README.md`). It compares valid reader fixtures, indexed reads, and chunked writer bytes, and writes a JSON report. The external checkout is validation tooling only; it is not shipped as an SDK dependency.
 
 ## 13. Common Mistakes
 

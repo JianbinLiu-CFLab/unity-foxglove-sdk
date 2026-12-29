@@ -1,6 +1,6 @@
 # Unity2Foxglove ROS 2 Bridge Sidecar
 
-This is the experimental ROS 2 sidecar used by the Phase 94 bridge spike and the Phase 95/96 Unity-side ROS2 Bridge productization path. It listens on loopback TCP, receives `U2R2` bridge frames from Unity2Foxglove, and republishes their CDR payload bytes through `rclcpp::GenericPublisher`.
+This is the standalone ROS 2 sidecar used by the Unity-side ROS2 Bridge Provider. It listens on loopback TCP, receives `U2R2` bridge frames from Unity2Foxglove, and republishes their CDR payload bytes through `rclcpp::GenericPublisher`.
 
 It remains intentionally narrow:
 
@@ -17,8 +17,8 @@ It remains intentionally narrow:
   reliability, durability, history, and depth policies;
 - no automatic ROS 2 install;
 - no Windows-native ROS 2 support;
-- Phase 94 Gate B validates only `/unity/tf`, `/unity/laser_scan`, and `/unity/point_cloud`;
-- Phase 95 adds Unity Inspector controls and background queue status, Phase 96 adds bridge topic namespace/override and QoS metadata, Phase 97 adds a lightweight `U2R2` `health_ping` / `health_pong` check, and Phase 98 adds a guided sample plus launch kit. The sidecar transport and ROS 2 environment are still manual.
+- Gate B validates only `/unity/tf`, `/unity/laser_scan`, and `/unity/point_cloud`;
+- Unity Inspector controls and background queue status, bridge topic namespace/override and QoS metadata, a lightweight `U2R2` `health_ping` / `health_pong` check, and a guided sample plus launch kit are included. The sidecar transport and ROS 2 environment are still manual.
 
 ROS 2 publisher type and QoS are fixed when the sidecar creates a topic
 publisher. Within one client session, a topic is reused only when its exact
@@ -55,7 +55,7 @@ ros2 interface show foxglove_msgs/msg/LaserScan
 ros2 interface show foxglove_msgs/msg/PointCloud
 ```
 
-If `ros-$ROS_DISTRO-foxglove-msgs` is unavailable in your apt setup, add `foxglove_msgs` to a source workspace and build it there. Phase 94 does not include an automatic installer.
+If `ros-$ROS_DISTRO-foxglove-msgs` is unavailable in your apt setup, add `foxglove_msgs` to a source workspace and build it there. This package does not include an automatic installer.
 
 For a generated Terun custom interface, source the same interface
 workspace used by the ROS 2 peer before building and running the sidecar:
@@ -83,7 +83,7 @@ source install/setup.bash
 
 ## Run
 
-Default mode forwards Unity's CDR payload, including the Phase 91/93 CDR encapsulation header, unchanged:
+Default mode forwards Unity's CDR payload, including the four-byte CDR encapsulation header, unchanged:
 
 ```bash
 ros2 run unity2foxglove_ros2_bridge unity2foxglove_ros2_bridge --host 127.0.0.1 --port 8767 --payload-format cdr-with-encapsulation
@@ -122,7 +122,7 @@ Unity2Foxglove can send a zero-payload `U2R2` `health_ping` to confirm that the 
 
 ## Publisher Preparation
 
-Phase184 uses the persistent publish connection for declaration-level
+Terun uses the persistent publish connection for declaration-level
 typesupport readiness. Before serializing or sending a declaration's first
 sample, Unity sends a zero-payload `prepare_publisher` frame containing a
 correlation `requestId`, application `protocolVersion` 1, exact topic,
@@ -173,7 +173,7 @@ Gate B passes when the three topics appear with the expected `foxglove_msgs` typ
 
 ## ROS2 Bridge Sample Launch Kit
 
-The Phase 98 sample uses the `/unity2foxglove` bridge namespace and expects these product topics:
+The ROS2 Bridge sample uses the `/unity2foxglove` bridge namespace and expects these product topics:
 
 ```text
 /unity2foxglove/tf

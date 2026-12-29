@@ -1,4 +1,4 @@
-name: Phase202 package topology Unity harness
+name: Package topology Unity harness
 
 on:
   workflow_dispatch:
@@ -22,12 +22,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: phase202-package-topology
+  group: package-topology-unity
   cancel-in-progress: false
 
 jobs:
   unity:
-    name: Phase202 package resolution and compile
+    name: Package resolution and compile
     runs-on: [self-hosted, Windows, X64, unity2foxglove-phase186-live]
     timeout-minutes: 720
     steps:
@@ -118,7 +118,7 @@ jobs:
           python -B Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro jazzy --require-rmw rmw_fastrtps_cpp
           python -B Scripts/ros2forunity/interfaces/validate_terun_custom_typesupport_addon.py --distro lyrical --require-rmw rmw_fastrtps_cpp
 
-      - name: Run Phase202 package-manager probes
+      - name: Run package-manager probes
         if: github.event.inputs.mode == 'resolution' || github.event.inputs.mode == 'all'
         shell: pwsh
         run: >-
@@ -126,7 +126,7 @@ jobs:
           --mode resolution
           --output build/phase202/unity/resolution
 
-      - name: Run Phase202 profile matrix
+      - name: Run profile matrix
         if: github.event.inputs.mode == 'matrix' || github.event.inputs.mode == 'all'
         shell: pwsh
         run: >-
@@ -180,11 +180,11 @@ jobs:
             Copy-Item -LiteralPath $package -Destination $target -Recurse -Force
           }
 
-      - name: Upload Phase202 Unity evidence
+      - name: Upload package topology Unity evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: phase202-package-topology-${{ github.run_id }}-${{ github.run_attempt }}
+          name: package-topology-unity-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/phase202/unity/generated-packages
             build/phase202/unity/resolution

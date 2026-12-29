@@ -160,7 +160,7 @@ def check_ros2_bridge_package(results: list[CheckResult]) -> None:
         ("Runtime/Unity2Foxglove.Ros2Bridge.asmdef", True),
         ("Editor/Unity2Foxglove.Ros2Bridge.Editor.asmdef", True),
         ("Tests/Unity2Foxglove.Ros2Bridge.Tests.asmdef", True),
-        ("Documentation~/en/PHASE186_BREAKING_UPGRADE.md", False),
+        ("Documentation~/en/ROS2_PACKAGE_SPLIT_MIGRATION.md", False),
         ("Samples~/Ros2BridgeSample/Scenes/Ros2BridgeSample.unity", True),
         ("Samples~/Ros2BridgeSample/Scripts/Unity2Foxglove.Ros2Bridge.Sample.asmdef", True),
         ("Samples~/Ros2BridgeSample/Scripts/Ros2BridgeSampleDuplex.cs", True),

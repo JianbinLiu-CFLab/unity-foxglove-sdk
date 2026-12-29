@@ -1,6 +1,6 @@
-# Phase186 breaking upgrade
+# ROS2 package split migration
 
-Phase186 intentionally removes ROS-specific API and serialized state from
+The ROS-free core package split intentionally removes ROS-specific API and serialized state from
 `dev.unity2foxglove.sdk`. There is no compatibility facade or reader for the
 ROS-specific Manager and Publisher fields listed as removed below. Back up
 external scenes and prefabs, update scripts, install the intended optional
@@ -260,7 +260,7 @@ Unity2FoxgloveRos2MsgRegistrySection
 
 ## Removed Manager serialized fields
 
-These pre-Phase186 fields are not read after upgrade:
+These legacy pre-split fields are not read after upgrade:
 
 ```text
 _ros2NativeEnabled

@@ -389,3 +389,15 @@ Defaults:
 - Recording folder: `Unity2Foxglove/Recordings`
 - Required topics: `/tf`, `/scene`
 - Latest message sample: `5`
+
+## MCAP Differential Conformance
+
+Repository CI runs a release-blocking differential against the pinned official `foxglove/mcap` implementation:
+
+```bash
+python Scripts/mcap/conformance/run_phase121_conformance.py --release-blocking
+```
+
+## Component MessagePack Acceptance
+
+The [Component MessagePack scene](../Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase189ComponentMessagePackAcceptance.unity) exercises scalar, nested, JPEG, and point-cloud publishers. Run the [manual acceptance helper](smoke/websocket/phase189_component_messagepack_manual.py) for the scene and its [WebSocket probe](smoke/websocket/phase189_component_messagepack_probe.py).

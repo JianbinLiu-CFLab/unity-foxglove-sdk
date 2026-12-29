@@ -6,7 +6,7 @@ Both the extracted Bridge package C# codec and this sidecar's C++ codec read
 that fixture independently and reproduce every listed v2 frame byte for byte.
 
 The top-level 19-case v1 negative catalog remains byte-for-byte frozen to its
-Phase186-A capture. Its versioned executable binding is
+initial v1 capture. Its versioned executable binding is
 `v2.legacyV1NegativeExecution`: every catalog ID has a concrete mutation or
 stream action, an expected failure stage, and explicit `csharp`/`cpp`
 consumer roles. The binding lives in the permitted post-capture extension
@@ -14,7 +14,7 @@ object so adding executable evidence does not rewrite the frozen v1 source.
 
 ## Provenance and clean-room status
 
-The Phase186-B protocol implementation is original. Design review used only
+The U2R2 v2 protocol implementation is original. Design review used only
 the architectural ideas listed in [the provenance ledger](PROVENANCE.json);
 no implementation code or comments were copied from the inspected upstream
 project.
@@ -166,7 +166,7 @@ An `ok` response carries no error metadata. An `error` response requires
 response metadata fields. `busy` and `fault` always use `status: "error"`;
 neither operation can be encoded as a successful response.
 
-The Phase186-B authority freezes exactly 27 positive limits:
+The U2R2 v2 authority freezes exactly 27 positive limits:
 
 | Limit | Value |
 | --- | ---: |
