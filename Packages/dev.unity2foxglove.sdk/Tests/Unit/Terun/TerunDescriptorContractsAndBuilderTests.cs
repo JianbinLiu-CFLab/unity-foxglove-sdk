@@ -54,6 +54,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             var registry = ProtobufSchemaRegistryLoader.FromDefault(new DefaultSchemaRegistry());
             var checkedSubsets = 0;
+            var checkedDependencies = 0;
             foreach (var schemaName in registry.SchemaNames)
             {
                 var bytes = registry.GetFileDescriptorSet(schemaName);
@@ -61,9 +62,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     continue;
 
                 Assert.True(IsDependencyFirst(bytes, out var deps, out var failures), $"Ordering failed for {schemaName}: deps={deps}, failures={failures}");
+                checkedDependencies += deps;
                 checkedSubsets++;
             }
             Assert.True(checkedSubsets >= 40);
+            Assert.True(checkedDependencies > 0);
 
             var reversed = new FileDescriptorSet();
             var dependent = new FileDescriptorProto { Name = "test/dependent.proto" };
