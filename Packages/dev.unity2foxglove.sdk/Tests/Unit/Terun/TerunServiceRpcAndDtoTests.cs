@@ -217,7 +217,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             var tree = CSharpSyntaxTree.ParseText(source + " namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System.Attribute {} }", CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp9));
             var compilation = CSharpCompilation.Create("TerunSvcTest", new[] { tree }, CachedReferences.Value, new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             GeneratorDriver driver = CSharpGeneratorDriver.Create(new ISourceGenerator[] { new FoxgloveLogSourceGenerator().AsSourceGenerator() }, parseOptions: CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp9));
-            driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out _);
+            driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out var outputCompilation, out var generatorDiagnostics);
+            var unexpectedErrors = outputCompilation.GetDiagnostics()
+                .Concat(generatorDiagnostics)
+                .Where(d => d.Severity == DiagnosticSeverity.Error && !d.Id.StartsWith("TERUNSERVICE", StringComparison.Ordinal))
+                .ToArray();
+            Assert.True(
+                unexpectedErrors.Length == 0,
+                "Unexpected TerunService fixture compilation or generator errors:" + Environment.NewLine
+                + string.Join(Environment.NewLine, unexpectedErrors.Select(d => d.ToString())));
             return driver.GetRunResult();
         }
 

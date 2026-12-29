@@ -27,45 +27,75 @@ namespace Unity.RerunSDK.Util
         /// </summary>
         public static uint Compute(byte[] data, uint seed)
         {
-            int len = data.Length;
-            uint h32;
-            int pos = 0;
+            var hash = new Running(seed);
+            hash.Append(data, 0, data.Length);
+            return hash.Result;
+        }
 
-            if (len >= 16)
+        /// <summary>Computes the checksum of data that arrives in parts.</summary>
+        internal sealed class Running
+        {
+            private readonly uint _seed;
+            private readonly byte[] _block = new byte[16];
+            private uint _v1, _v2, _v3, _v4;
+            private long _length;
+
+            internal Running(uint seed)
             {
-                uint v1 = seed + Prime1 + Prime2;
-                uint v2 = seed + Prime2;
-                uint v3 = seed;
-                uint v4 = seed - Prime1;
+                _seed = seed;
+                _v1 = seed + Prime1 + Prime2;
+                _v2 = seed + Prime2;
+                _v3 = seed;
+                _v4 = seed - Prime1;
+            }
 
-                while (pos + 16 <= len)
+            internal void Append(byte[] data, int offset, int count)
+            {
+                var end = offset + count;
+                var waiting = (int)(_length % 16);
+                _length += count;
+                if (waiting > 0)
                 {
-                    v1 = Round(v1, ReadU32(data, pos)); pos += 4;
-                    v2 = Round(v2, ReadU32(data, pos)); pos += 4;
-                    v3 = Round(v3, ReadU32(data, pos)); pos += 4;
-                    v4 = Round(v4, ReadU32(data, pos)); pos += 4;
+                    var added = Math.Min(16 - waiting, count);
+                    Buffer.BlockCopy(data, offset, _block, waiting, added);
+                    offset += added;
+                    if (waiting + added < 16) return;
+                    AddBlock(_block, 0);
                 }
-
-                h32 = RotateLeft(v1, 1) + RotateLeft(v2, 7) + RotateLeft(v3, 12) + RotateLeft(v4, 18);
+                for (; end - offset >= 16; offset += 16) AddBlock(data, offset);
+                Buffer.BlockCopy(data, offset, _block, 0, end - offset);
             }
-            else
+
+            private void AddBlock(byte[] data, int pos)
             {
-                h32 = seed + Prime5;
+                _v1 = Round(_v1, ReadU32(data, pos));
+                _v2 = Round(_v2, ReadU32(data, pos + 4));
+                _v3 = Round(_v3, ReadU32(data, pos + 8));
+                _v4 = Round(_v4, ReadU32(data, pos + 12));
             }
 
-            h32 += (uint)len;
+            internal uint Result
+            {
+                get
+                {
+                    var h32 = _length >= 16
+                        ? RotateLeft(_v1, 1) + RotateLeft(_v2, 7) + RotateLeft(_v3, 12) + RotateLeft(_v4, 18)
+                        : _seed + Prime5;
+                    h32 += (uint)_length;
 
-            int remaining = len - pos;
-            while (remaining >= 4) { h32 = RotateLeft(h32 + ReadU32(data, pos) * Prime3, 17) * Prime4; pos += 4; remaining -= 4; }
-            while (remaining > 0) { h32 = RotateLeft(h32 + data[pos++] * Prime5, 11) * Prime1; remaining--; }
+                    var pos = 0;
+                    var remaining = (int)(_length % 16);
+                    while (remaining >= 4) { h32 = RotateLeft(h32 + ReadU32(_block, pos) * Prime3, 17) * Prime4; pos += 4; remaining -= 4; }
+                    while (remaining > 0) { h32 = RotateLeft(h32 + _block[pos++] * Prime5, 11) * Prime1; remaining--; }
 
-            h32 ^= h32 >> 15;
-            h32 *= Prime2;
-            h32 ^= h32 >> 13;
-            h32 *= Prime3;
-            h32 ^= h32 >> 16;
-
-            return h32;
+                    h32 ^= h32 >> 15;
+                    h32 *= Prime2;
+                    h32 ^= h32 >> 13;
+                    h32 *= Prime3;
+                    h32 ^= h32 >> 16;
+                    return h32;
+                }
+            }
         }
 
         private static uint Round(uint acc, uint input)

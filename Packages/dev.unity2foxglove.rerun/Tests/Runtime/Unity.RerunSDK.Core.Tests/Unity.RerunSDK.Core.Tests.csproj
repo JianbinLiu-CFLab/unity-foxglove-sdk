@@ -73,6 +73,8 @@
     <Compile Include="../../../Runtime/IO/Rrd/RrdWriter.cs" Link="IO/RrdWriter.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdPayloadSpan.cs" Link="IO/RrdPayloadSpan.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdFooterBuilder.cs" Link="IO/RrdFooterBuilder.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdFooterBuilder.Arrays.cs" Link="IO/RrdFooterBuilder.Arrays.cs" />
+    <Compile Include="../../../Runtime/IO/Rrd/RrdFooterBuilder.Chunks.cs" Link="IO/RrdFooterBuilder.Chunks.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/RrdRerunBackend.cs" Link="IO/RrdRerunBackend.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdReadOptions.cs" Link="IO/RrdReadOptions.cs" />
     <Compile Include="../../../Runtime/IO/Rrd/Reading/RrdChunk.cs" Link="IO/RrdChunk.cs" />
