@@ -13,6 +13,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Tests;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -198,13 +199,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
             Assert.Equal(expectedSources.OrderBy(name => name, StringComparer.Ordinal), actualSources);
 
-            var scene = File.ReadAllText(Path.Combine(
-                root,
-                "Unity2Foxglove",
-                "Assets",
-                "Scenes",
-                "ManualAcceptance",
-                "Phase184TerunProfileAcceptance.unity"));
             var expectedOwnership = new Dictionary<string, (string Stub, string Component)>(StringComparer.Ordinal)
             {
                 ["983acb559504477ebd0c4d69a7d1edbe"] = ("Phase184FoxgloveProfileRoute.cs", "Unity2Foxglove.ManualAcceptance.Phase184FoxgloveProfileRoute"),
@@ -213,15 +207,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 ["ae2bf84a4ef244ccb4185841a415279b"] = ("Phase184QosContractRoute.cs", "Unity2Foxglove.ManualAcceptance.Phase184QosContractRoute"),
                 ["f08839578006415a9d94a9ce4ef663a9"] = ("Phase184StreamRoute.cs", "Unity2Foxglove.ManualAcceptance.Phase184StreamRoute"),
             };
-            var componentBlocks = Regex.Matches(scene, @"(?ms)^--- !u!114 .*?(?=^--- !u!|\z)");
-            var sceneOwnership = componentBlocks
-                .Select(block =>
-                {
-                    var guid = Regex.Match(block.Value, @"m_Script: \{fileID: 11500000, guid: (?<guid>[0-9a-f]{32}), type: 3\}");
-                    var component = Regex.Match(block.Value, @"^  m_EditorClassIdentifier: [^:]+::(?<component>[^\r\n]+)$", RegexOptions.Multiline);
-                    return (Guid: guid.Success ? guid.Groups["guid"].Value : string.Empty,
-                        Component: component.Success ? component.Groups["component"].Value : string.Empty);
-                })
+            var sceneOwnership = StructuredYamlContract.LoadUnityYamlDocuments(
+                    "Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase184TerunProfileAcceptance.unity")
+                .Where(document => document.ClassId == "114")
+                .Select(document => document.Root.GetMapping("MonoBehaviour"))
+                .Select(component => (
+                    Guid: component.GetMapping("m_Script").GetScalar("guid"),
+                    Component: component.GetScalar("m_EditorClassIdentifier").Split("::").Last()))
                 .Where(entry => expectedOwnership.ContainsKey(entry.Guid))
                 .ToArray();
             Assert.Equal(expectedOwnership.Count, sceneOwnership.Length);
@@ -232,9 +224,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var metaPath = stubPath + ".meta";
                 Assert.True(File.Exists(stubPath), "Phase184 root stub missing: " + expected.Stub);
                 Assert.True(File.Exists(metaPath), "Phase184 root stub meta missing: " + expected.Stub);
-                var metaGuid = Regex.Match(File.ReadAllText(metaPath), @"^guid: (?<guid>[0-9a-f]{32})$", RegexOptions.Multiline);
-                Assert.True(metaGuid.Success, "Phase184 root stub meta GUID missing: " + expected.Stub);
-                Assert.Equal(guid, metaGuid.Groups["guid"].Value);
+                Assert.Equal(guid, StructuredYamlContract.ParseYamlMappingLines(File.ReadAllLines(metaPath)).GetScalar("guid"));
                 var stubType = expected.Component[(expected.Component.LastIndexOf('.') + 1)..];
                 var stub = File.ReadAllText(stubPath);
                 var syntax = CSharpSyntaxTree.ParseText(stub);

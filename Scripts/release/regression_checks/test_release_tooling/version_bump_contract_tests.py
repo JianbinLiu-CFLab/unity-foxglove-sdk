@@ -55,7 +55,6 @@ class VersionBumpContractTests(unittest.TestCase):
             "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/UnityDemoSamplesAssetsTests.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/EditorSchemaAndSampleReviewTests.cs",
             "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/WorkstreamFClosureTests.cs",
-            "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests.cs",
             "Scripts/package/regression_checks/test_validate_phase186_package_matrix/cross_package_boundary_tests.py",
             "Scripts/package/regression_checks/test_validate_phase186_package_matrix/package_manifest_tests.py",
             "Scripts/package/regression_checks/test_validate_unity_package/package_structure_tests.py",

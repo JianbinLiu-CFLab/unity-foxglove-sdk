@@ -4,7 +4,6 @@
 // Purpose: Round4 G03 LiDAR admission, geometry, and fixed-step budget regressions.
 
 using System;
-using System.IO;
 using System.Numerics;
 using Unity.FoxgloveSDK.Sensors.Lidar;
 using Xunit;
@@ -91,21 +90,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             bool expected)
         {
             Assert.Equal(expected, LidarPendingScanCompletionPolicy.IsReady(scheduled, completed, batchCount));
-        }
-
-        [Fact]
-        public void SchedulerSourceKeepsEveryRaycastBatchInsideTheFixedStepBudget()
-        {
-            var root = new DirectoryInfo(AppContext.BaseDirectory);
-            while (root != null && !Directory.Exists(Path.Combine(root.FullName, "Packages")))
-                root = root.Parent;
-            Assert.NotNull(root);
-            var source = File.ReadAllText(Path.Combine(root.FullName,
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs"));
-
-            Assert.Contains("var commandBudget = Math.Max(1, maxRaycastCommandsPerFixedUpdate);", source);
-            Assert.Contains("batchCount < commandBudget", source);
-            Assert.Contains("ref int scanColumnRayCursor", source);
         }
     }
 }

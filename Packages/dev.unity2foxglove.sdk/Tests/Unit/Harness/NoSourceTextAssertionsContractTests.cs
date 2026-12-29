@@ -48,42 +48,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly IReadOnlyDictionary<string, int> LegacyAllowlist =
             new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgePackageBoundaryTests.cs", 4 },
-                { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgeProductSurfaceTests.cs", 33 },
-                { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Decomposed/BridgeProductSurfaceTests/BridgeProductAcceptance.cs", 18 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/SplitReaders.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/TerunRos2NativeBoundaryTests.cs", 57 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/RepositoryBoundaryAndAssetGovernanceContractTests.cs", 3 },
+                // The test runs the manifest writer and checks the file that it wrote.
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Architecture/SchemaEvidenceManifestWriterContractTests.cs", 6 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/ComponentMessagePack/ComponentPublisherSerializationBoundaryTests.cs", 1 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Terun/TerunTypeShapeTests/PublishAndSubscribeMessagePackShapeCapabilitiesAreIndependent.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/LegacyPhaseOptimizationTests/Ros2ForUnityPackageContractTests.cs", 3 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/Ros2BridgeSchemaOptimizationContractsTests.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Harness/RuntimeValidationOptimizationTests/TestSources.Files.cs", 1 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/Ros2ForUnity/TerunRos2NativeQosMapperTests/MapperContainsNoDistroOrRmwSpecificBranch.cs", 6 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Decomposed/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests/RepositoryScenesExceptProtectedPhase179HaveNoRemovedRosFields.cs", 4 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Terun/Phase190ConformanceVectorTests.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/DemoScriptsAndMsgPackChannelStructuralContractTests.cs", 2 },
+                // CI does not report skipped conformance variants, so a runner that skips too many would stay green.
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Phase173109ReviewTests.cs", 1 },
+                // The native OpenH264 helper needs MSVC and the OpenH264 SDK, and no CI lane compiles it.
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherProcessAndAdapterSampleStructuralContractTests.cs", 1 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/PublisherSensorHubAndGovernanceStructuralContractTests.cs", 3 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RemoteGatewayAndLifecycleStructuralContractTests.cs", 3 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/Ros2BoundaryAndSampleGovernanceContractTests.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/SchemaPreprocessPerfAndValidationCacheStructuralContractTests.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/TransportBridgeAndTimeSourceContractsTests.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapAttachmentAndSummaryCrcTests.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapReplayPerformanceMetricsTests.cs", 3 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Protocol/BinaryEncodingStrictnessTests.cs", 2 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/TerunR2fuTransportProviderContractsTests.cs", 11 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/TerunRos2CustomContractTests.cs", 1 },
+                // The test runs the package writer and checks the files that it wrote.
                 { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/TerunRos2InterfacePackageWriterTests.cs", 1 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Ros2ForUnity/TerunRos2NativeQosMapperTests.cs", 3 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Schemas/SceneUpdateSchemaDefinitionTests.cs", 1 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests.cs", 23 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/CameraDiagnosticsAttributionTests.cs", 7 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03LidarAdmissionAndBudgetTests.cs", 3 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/Sensors/G03LidarFiniteAdmissionTests.cs", 3 },
+                // The Phase162 setup helper needs Play Mode with the Lyrical Zenoh runtime, and no CI lane has it.
+                { "Packages/dev.unity2foxglove.sdk/Tests/Unit/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests.cs", 3 },
             };
 
         private readonly ITestOutputHelper _output;

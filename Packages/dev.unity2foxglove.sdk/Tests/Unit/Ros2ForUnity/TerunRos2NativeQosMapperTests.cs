@@ -346,7 +346,7 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
         [InlineData("humble")]
         [InlineData("jazzy")]
         [InlineData("lyrical")]
-        public void PackagedEndpointCreationCopiesTemporaryQosBeforeReturning(string distro)
+        public void PackagedSubscriptionKeepsNoReferenceToTheTemporaryQosProfile(string distro)
         {
             var root = FindRepositoryRoot();
             var runtime = Path.Combine(
@@ -355,17 +355,6 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
                 "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64",
                 "Runtime",
                 "Ros2ForUnity");
-            var source = File.ReadAllText(Path.Combine(runtime, "Scripts", "ROS2Node.cs"));
-            Assert.Contains(
-                "liveNode.CreateSubscription<T>(topicName, callback, qos)",
-                source,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "using (QualityOfServiceProfile defaultQos = new QualityOfServiceProfile(QosPresetProfile.DEFAULT))",
-                source,
-                StringComparison.Ordinal);
-            Assert.Contains("profile is copied during creation", source, StringComparison.Ordinal);
-
             var assembly = Assembly.LoadFile(Path.Combine(runtime, "Plugins", "ros2cs_core.dll"));
             var subscription = assembly.GetType("ROS2.Subscription`1", throwOnError: true);
             Assert.DoesNotContain(

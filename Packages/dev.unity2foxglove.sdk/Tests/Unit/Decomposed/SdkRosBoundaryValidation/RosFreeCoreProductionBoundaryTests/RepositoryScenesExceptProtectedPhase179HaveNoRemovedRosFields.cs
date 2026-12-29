@@ -9,6 +9,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Phase186
@@ -66,70 +70,30 @@ public sealed partial class RosFreeCoreProductionBoundaryTests
                 + string.Join(Environment.NewLine, violations));
         }
 
-        [Fact]
-        public void MaintainedTerunGuidesUseProviderContracts()
+        [Theory]
+        [InlineData("Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md")]
+        [InlineData("Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md")]
+        public void MaintainedTerunGuidesUseProviderContracts(string guide)
         {
-            var paths = new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/07_Terun_Zero_Code_Publishing.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/zh/07_Terun自动发布.md",
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun Custom ROS2 Interface/README.md",
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe/README.md"
-            };
-            foreach (var path in paths)
-            {
-                var source = File.ReadAllText(PathOf(path));
-                Assert.DoesNotContain(
-                    "TerunEndpoint",
-                    source,
-                    StringComparison.Ordinal);
-                Assert.DoesNotContain(
-                    "Source =",
-                    source,
-                    StringComparison.Ordinal);
-                Assert.DoesNotContain(
-                    "Targets =",
-                    source,
-                    StringComparison.Ordinal);
-            }
-        }
+            var settable = typeof(global::Terun.TerunAttribute).GetProperties()
+                .Where(property => property.SetMethod?.IsPublic == true)
+                .Select(property => property.Name)
+                .ToHashSet(StringComparer.Ordinal);
+            var arguments = MarkdownContractDocument.LoadRepositoryFile(guide).CodeBlocks
+                .Where(block => block.Language == "csharp")
+                .SelectMany(block => CSharpSyntaxTree.ParseText(
+                        string.Join("\n", block.Lines),
+                        CSharpParseOptions.Default.WithKind(SourceCodeKind.Script)).GetRoot()
+                    .DescendantNodes()
+                    .OfType<AttributeSyntax>())
+                .Where(attribute => attribute.Name.ToString() == "Terun")
+                .SelectMany(attribute => attribute.ArgumentList.Arguments)
+                .Where(argument => argument.NameEquals != null)
+                .Select(argument => argument.NameEquals.Name.Identifier.ValueText)
+                .ToArray();
 
-        [Fact]
-        public void CoreGuidesDoNotClaimRosTransportOwnership()
-        {
-            var paths = new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Documentation~/README.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/03_Samples_and_Demo_Project.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/08_MCAP_Recording_and_Replay.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/10_Architecture.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/11_Troubleshooting.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/12_Inspector_Reference.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/13_Schema_Coverage.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/14_Typed_Sensor_Publishers.md"
-            };
-            var forbiddenClaims = new[]
-            {
-                "Runtime/Schemas/Ros2Msg",
-                "PublisherEffectiveEncoding.Ros2",
-                "Publisher Encoding` to `ROS2`",
-                "Inspector `ROS2` encoding option",
-                "SDK registers the official Foxglove ROS 2",
-                "with ROS2 Bridge enabled",
-                "(en/16_ROS2_Bridge_Sample.md)"
-            };
-
-            foreach (var path in paths)
-            {
-                var source = File.ReadAllText(PathOf(path));
-                foreach (var forbiddenClaim in forbiddenClaims)
-                {
-                    Assert.DoesNotContain(
-                        forbiddenClaim,
-                        source,
-                        StringComparison.Ordinal);
-                }
-            }
+            Assert.Contains("SubscribeTransportId", arguments);
+            Assert.All(arguments, name => Assert.Contains(name, settable));
         }
 
         private static bool ContainsForbiddenPathSegment(string relative)

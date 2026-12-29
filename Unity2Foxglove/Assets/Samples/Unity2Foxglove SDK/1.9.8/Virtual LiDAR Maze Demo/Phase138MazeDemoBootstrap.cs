@@ -103,12 +103,8 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze
             SetPrivateField(imu, "_rigidbody", vehicleRb);
             SetPrivateField(imu, "_frameId", "os_imu");
             SetPrivateField(imu, "_topic", "/imu/data");
-            SetPrivateField(imu, "_publishOnStart", true);
             SetPrivateField(imu, "_includeOrientation", true);
             SetPrivateField(imu, "_globalPhysicsRateHzOverride", 0);
-            SetPrivateField(imu, "_enableNoise", false);
-            SetPrivateField(imu, "_accelNoiseStdDev", 0f);
-            SetPrivateField(imu, "_gyroNoiseStdDev", 0f);
 
             var sensorPublisher = lidarImuUnit.gameObject.AddComponent<FoxgloveTransformPublisher>();
             SetPrivateField(sensorPublisher, "_manager", manager);

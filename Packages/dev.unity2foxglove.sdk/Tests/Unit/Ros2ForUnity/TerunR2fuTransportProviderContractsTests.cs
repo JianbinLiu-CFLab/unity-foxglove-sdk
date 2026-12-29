@@ -10,13 +10,13 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Tests;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using UnityEngine;
 using Xunit;
@@ -183,65 +183,61 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
                 SearchOption.AllDirectories);
 
             Assert.NotEmpty(asmdefs);
-            Assert.All(
-                asmdefs,
-                path => Assert.False(
-                    Regex.IsMatch(File.ReadAllText(path), "Ros2Bridge", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
-                    path));
+            Assert.All(asmdefs, path =>
+            {
+                using var assembly = StructuredConfigContract.LoadJsonDocument(Path.GetRelativePath(root, path));
+                if (!assembly.RootElement.TryGetProperty("references", out var references))
+                    return;
+                Assert.All(references.EnumerateArray(), reference => Assert.False(
+                    reference.GetString().IndexOf("Ros2Bridge", StringComparison.OrdinalIgnoreCase) >= 0,
+                    path + ": " + reference.GetString()));
+            });
         }
 
         [Fact]
         public void R2fuOwnsAnIndependentControlledAnalyzer()
         {
-            var root = FindRepositoryRoot();
-            var generatorRoot = Path.Combine(
-                root,
-                "Packages",
-                "dev.unity2foxglove.ros2forunity",
-                "Editor",
-                "SourceGenerators");
-            var projectText = File.ReadAllText(Path.Combine(generatorRoot, "TerunR2fuSourceGenerator.csproj"));
-            var projectDoc = XDocument.Parse(projectText);
-            var sharedScanner = File.ReadAllText(Path.Combine(generatorRoot, "src", "Shared", "FoxgloveLogSourceGenerator.cs"));
-            var providerPipeline = File.ReadAllText(Path.Combine(generatorRoot, "src", "TerunR2fuAnalyzerPipeline.cs"));
-            var releaseLedger = File.ReadAllText(Path.Combine(generatorRoot, "AnalyzerReleases.Unshipped.md"));
-            var analyzer = Path.Combine(
-                generatorRoot,
-                "analyzers",
-                "dotnet",
-                "cs",
+            const string generatorRoot = "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/";
+            var project = StructuredConfigContract.LoadXmlDocument(generatorRoot + "TerunR2fuSourceGenerator.csproj");
+            var constants = project.Descendants("DefineConstants").SelectMany(item => item.Value.Split(';')).ToArray();
+            var compiled = StructuredConfigContract.ExtractMsBuildCompileItems(project)
+                .SelectMany(item => item.Include.Split(';')).Select(path => path.Trim().Replace('\\', '/')).ToArray();
+            var analyzer = Path.Combine(FindRepositoryRoot(), generatorRoot, "analyzers", "dotnet", "cs",
                 "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll");
 
-            Assert.True(Regex.IsMatch(projectText, Regex.Escape("TERUN_R2FU_ANALYZER"), RegexOptions.CultureInvariant));
-            Assert.True(Regex.IsMatch(projectText, Regex.Escape("TERUN_PROVIDER_ANALYZER"), RegexOptions.CultureInvariant));
-            Assert.True(projectDoc.Descendants().Any(e =>
-                string.Equals(e.Name.LocalName, "AssemblyName", StringComparison.Ordinal)
-                && string.Equals(e.Value, "Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator", StringComparison.Ordinal)));
-            Assert.False(Regex.IsMatch(projectText, "Ros2Bridge", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
-            Assert.False(Regex.IsMatch(projectText, Regex.Escape("Google.Protobuf"), RegexOptions.CultureInvariant));
-            Assert.False(Regex.IsMatch(projectText, Regex.Escape("src\\Legacy"), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant));
-            Assert.True(Regex.IsMatch(projectText, Regex.Escape("src\\Shared\\FoxgloveLogSourceGenerator.cs"), RegexOptions.CultureInvariant));
-            Assert.True(Regex.IsMatch(projectText, Regex.Escape("src\\TerunR2fuAnalyzerPipeline.cs"), RegexOptions.CultureInvariant));
+            Assert.Equal(
+                Path.GetFileNameWithoutExtension(analyzer),
+                Assert.Single(project.Descendants("AssemblyName")).Value);
+            Assert.Equal(2, constants.Intersect(new[] { "TERUN_R2FU_ANALYZER", "TERUN_PROVIDER_ANALYZER" }).Count());
+            Assert.Equal(2, compiled.Intersect(new[]
+            {
+                "src/Shared/FoxgloveLogSourceGenerator.cs",
+                "src/TerunR2fuAnalyzerPipeline.cs"
+            }).Count());
+            Assert.All(compiled, path => Assert.False(
+                path.IndexOf("Ros2Bridge", StringComparison.OrdinalIgnoreCase) >= 0
+                || path.StartsWith("src/Legacy", StringComparison.OrdinalIgnoreCase),
+                path));
+            Assert.DoesNotContain(
+                StructuredConfigContract.ExtractMsBuildPackageReferences(project),
+                package => package.Key == "Google.Protobuf");
             Assert.True(File.Exists(analyzer), analyzer);
             Assert.True(File.Exists(analyzer + ".meta"), analyzer + ".meta");
-            Assert.True(Regex.IsMatch(sharedScanner, Regex.Escape("#if TERUN_PROVIDER_ANALYZER"), RegexOptions.CultureInvariant));
-            var scannerRoot = CSharpSyntaxTree.ParseText(
-                sharedScanner,
-                new CSharpParseOptions(preprocessorSymbols: new[] { "TERUN_PROVIDER_ANALYZER" })).GetRoot();
-            Assert.True(scannerRoot.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(inv =>
-                SyntaxFactory.AreEquivalent(inv, SyntaxFactory.ParseExpression("TerunProviderAnalyzer.Register(context, members)"))));
-            var pipelineRoot = CSharpSyntaxTree.ParseText(providerPipeline).GetRoot();
-            Assert.True(pipelineRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>().Any(ma =>
-                SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("TerunR2fuAnalyzerEmitter.Emit"))));
-            Assert.True(pipelineRoot.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
-                lit.IsKind(SyntaxKind.StringLiteralExpression)
-                && Regex.IsMatch(lit.Token.ValueText, Regex.Escape("_unity2foxglove_r2fu_typed_ros2_Terun.g.cs"), RegexOptions.CultureInvariant)));
-            Assert.All(
-                Enumerable.Range(1, 16),
-                number => Assert.True(
-                    Regex.IsMatch(releaseLedger, Regex.Escape("FOXR2F" + number.ToString("000")), RegexOptions.CultureInvariant),
-                    "Missing FOXR2F" + number.ToString("000")));
-            Assert.False(Regex.IsMatch(releaseLedger, Regex.Escape("TERUN"), RegexOptions.CultureInvariant));
+
+            var declared = Assembly.LoadFrom(analyzer).GetTypes()
+                .SelectMany(type => type.GetFields(
+                    BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+                .Where(field => field.FieldType == typeof(DiagnosticDescriptor))
+                .Select(field => ((DiagnosticDescriptor)field.GetValue(null)).Id)
+                .Where(id => id.StartsWith("FOXR2F", StringComparison.Ordinal))
+                .Distinct().OrderBy(id => id, StringComparer.Ordinal).ToArray();
+            var released = File.ReadLines(Path.Combine(
+                    FindRepositoryRoot(), generatorRoot, "AnalyzerReleases.Unshipped.md"))
+                .Select(line => line.Split('|')).Where(cells => cells.Length == 4)
+                .Select(cells => cells[0].Trim()).Skip(2)
+                .OrderBy(id => id, StringComparer.Ordinal).ToArray();
+            Assert.NotEmpty(declared);
+            Assert.Equal(declared, released);
         }
 
         [Fact]

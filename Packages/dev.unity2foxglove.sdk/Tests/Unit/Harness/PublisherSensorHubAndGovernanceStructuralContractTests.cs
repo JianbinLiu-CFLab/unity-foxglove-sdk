@@ -21,7 +21,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class PublisherSensorHubAndGovernanceStructuralContractTests
     {
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_gateway_and_governance_script_contracts.py";
-        private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_gateway_and_governance_script_contracts";
         private const string ScriptContractTestSha256 = "0cfbaaa1faf4e5a9f0b8cd112b668b25a63336480f0f833011b87aad754ab4c9";
 
         private static readonly string[] UnityEditorSymbols = { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN" };
@@ -420,10 +419,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase126GovernanceAndRegistryContracts()
         {
-            AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
+            AssertPythonRegressionPinned(ScriptContractTestPath, ScriptContractTestSha256);
         }
 
-        private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)
+        private static void AssertPythonRegressionPinned(string relativePath, string expectedLfSha256)
         {
             var fullPath = Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
             Assert.True(File.Exists(fullPath), "Missing pinned Python regression test: " + relativePath);
@@ -438,19 +437,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             using var sha = SHA256.Create();
             var actual = BitConverter.ToString(sha.ComputeHash(normalized.ToArray())).Replace("-", string.Empty).ToLowerInvariant();
             Assert.Equal(expectedLfSha256, actual);
-
-            var invPath = Path.Combine(TestSources.RepoRoot, "Scripts", "release", "regression_inventory.py");
-            var invText = File.ReadAllText(invPath, Encoding.UTF8);
-            var marker = "\"portable-regression-tooling\": (";
-            var start = invText.IndexOf(marker, StringComparison.Ordinal);
-            Assert.True(start >= 0);
-            var end = invText.IndexOf("),", start, StringComparison.Ordinal);
-            Assert.True(end > start);
-            Assert.Contains("\"" + moduleName + "\"", invText.Substring(start, end - start), StringComparison.Ordinal);
-
-            var regTestPath = Path.Combine(TestSources.RepoRoot, "Scripts", "release", "regression_checks", "test_regression_inventory.py");
-            var regTestText = File.ReadAllText(regTestPath, Encoding.UTF8);
-            Assert.Contains("\"" + moduleName + "\"", regTestText, StringComparison.Ordinal);
         }
 
         private static bool HasInvocation(SyntaxNode root, string target, string singleArg)

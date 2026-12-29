@@ -1,6 +1,9 @@
 using System;
 using System.Collections;
+using System.Net;
+using System.Net.Sockets;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using UnityEngine;
@@ -87,6 +90,42 @@ namespace Unity2Foxglove.Tests.PlayMode
             Assert.That(manager.ConfiguredTerunPublishTransportIds, Is.EqualTo(new[] { next }));
             Assert.That(manager.HasOrdinaryTransportDemand, Is.True,
                 "Ordinary routing must keep the inherited IDs frozen before Provider capture.");
+        }
+
+        [UnityTest]
+        public IEnumerator ServerStartWaitsUntilTheConfiguredTransportIsRegistered()
+        {
+            var manager = CreateStoppedManager();
+            var provider = new OrdinaryDemandFixtureProvider(hasMapper: true);
+            var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            typeof(FoxgloveManager).GetField("_port", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(manager, ((IPEndPoint)listener.LocalEndpoint).Port);
+            listener.Stop();
+            manager.ConfigureTerunTransports(new[] { provider.Id.Value },
+                subscriptionsEnabled: true, subscribeTransportId: "foxglove.websocket");
+            LogAssert.Expect(LogType.Warning, new Regex(
+                "Transport session capture failed closed for '" + Regex.Escape(provider.Id.Value) + "'"));
+
+            _managerObject.SetActive(true);
+            manager.StartServer();
+            yield return null;
+
+            Assert.That(manager.IsRunning, Is.False);
+            Assert.That(manager.ActiveTerunTransportSession, Is.Null);
+            Assert.That(manager.LastTerunTransportSessionCaptureError.Value.Code,
+                Is.EqualTo(TerunTransportSessionCaptureFailure.Missing));
+            Assert.That(manager.LastTerunTransportSessionCaptureError.Value.TransportId, Is.EqualTo(provider.Id));
+            Assert.That(manager.ActiveTerunSubscriptionSessionPolicy.SubscriptionsEnabled, Is.False);
+
+            manager.RegisterTerunTransportProvider(provider);
+            yield return null;
+            yield return null;
+
+            Assert.That(manager.IsRunning, Is.True);
+            Assert.That(manager.LastTerunTransportSessionCaptureError, Is.Null);
+            Assert.That(manager.ActiveTerunTransportSession.PublishTransportIds, Is.EqualTo(new[] { provider.Id }));
+            Assert.That(manager.ActiveTerunSubscriptionSessionPolicy.SubscriptionsEnabled, Is.True);
         }
 
         private FoxgloveManager CreateStoppedManager()

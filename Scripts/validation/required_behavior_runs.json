@@ -23,6 +23,11 @@
     "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopAbandonsLateConnectCleanlyOnStopWithoutFrameFailure",
     "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopRetainsFilteredObjectDisposedShutdownClause",
     "Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeShutdownFaultGuardContractTests.WorkerLoopTopLevelFailureGuardRecordsConnectSendAndOuterLoopFailuresCleanly",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgeAcceptanceFlowTests.AutomaticRunPassesOnceAndItsProgressLineLeavesOutTheRunSecrets",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgeAcceptanceFlowTests.ManualPointerLoadsOnlyTheUnchangedConfigurationOfTheCurrentRun",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgeAcceptanceFlowTests.ManualRunPublishesLocalBAfterExternalAAndEmitsEvidenceBeforeLeavingPlayMode",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgeAcceptanceFlowTests.RunWithForeignGeneratedIdentityFailsClosedAndNamesThatIdentity",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgeAcceptanceFlowTests.TopicAuthorityIsTheCurrentRunPrefix",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.EveryCatalogSchemaHasOneSampleThatRoundTripsThroughCdr",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SixteenBitIntegersAreAlignedAndRoundTrip",
@@ -40,7 +45,18 @@
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.StandardSensorPointCloud2CompressedImageAndCameraInfoSchemasRegister",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.GeneratedStandardLogCdrRoundTripsAndRejectsTrailingBytes",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2FullSchemaWebSocketMcapAndReplayPassThroughHold",
-    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SensorPointCloud2CdrPreservesFullEightFieldSlamLayout"
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SensorPointCloud2CdrPreservesFullEightFieldSlamLayout",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgePackageBoundaryTests.BridgeOwnsIndependentAnalyzer",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgeProductSurfaceTests.SampleDeclaresPublishSubscribeAndFullDuplexContracts",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgeProductSurfaceTests.SampleLocalMutationReportsItsOwnSourceLocation",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgeProductSurfaceTests.SceneSubscribesThroughTheBridgeAndHoldsItsComponent",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgeProductSurfaceTests.InstallationGuideNamesEverySupportedPackageCombination",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.BridgeProductSurfaceTests.UpgradeGuideListsRemovedNamesAndRenamedFields",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.Phase186ManualInteractionTests.ManualStepsAdvanceOnlyThroughExternalAThenBThenPeerEvidence",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.Phase186ManualInteractionTests.LocalBRejectsEveryMissingPrerequisite",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.Phase186ManualInteractionTests.CompleteUsesPostBEvidenceAndIsOneShot",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.Phase186ManualInteractionTests.ExternalInputRequiresExactTokenScopedWireValue",
+    "Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186.Phase186ManualInteractionTests.FanoutFailureEvidenceRequiresReadyThenPostInjectionFailure"
   ],
   "sdk-xunit": [
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.DeferredRetryDoesNotReplayDueRecordsAfterBlockedFuture",
@@ -342,7 +358,6 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.RemoteGatewayAndLifecycleStructuralContractTests.Phase140_1StartupAndProviderContracts",
     "Unity.FoxgloveSDK.UnitTests.Harness.RemoteGatewayAndLifecycleStructuralContractTests.Phase164_2LifecycleHotPathContracts",
     "Unity.FoxgloveSDK.UnitTests.Harness.RemoteGatewayAndLifecycleStructuralContractTests.RemoteGatewayPackageAndBoundaryContracts",
-    "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BoundaryAndSampleGovernanceContractTests.BridgePublicDocsDoNotClaimUnsupportedNativeVisualizationOrAutoLaunch",
     "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BoundaryAndSampleGovernanceContractTests.BridgeSampleScriptsDoNotLaunchExternalTools",
     "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BoundaryAndSampleGovernanceContractTests.CoreSdkNonCSharpAssetsHaveNoHardR2fuDependency",
     "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BoundaryAndSampleGovernanceContractTests.OptionalRos2RuntimeIsolatesUnityAndUpstreamRos2References",
@@ -1105,7 +1120,21 @@
     "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoNullAndMetadataOnlyRejectionsLaserScanCopyAndQoSAbsoluteTimeHold",
     "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.FfmpegPresetValidationAndPacketizerOversizedAccessUnitLimitsHold",
     "Unity.FoxgloveSDK.UnitTests.McapLengthPrefixBoundsTests.McapSummaryStartAndStreamingAttachmentMetadataLimitsHold",
-    "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionHardeningAndRoutingTests.SubscriptionRegistryDedupesAndRemovesChannelCleanly"
+    "Unity.FoxgloveSDK.UnitTests.Core.Session.SessionHardeningAndRoutingTests.SubscriptionRegistryDedupesAndRemovesChannelCleanly",
+    "Unity.FoxgloveSDK.UnitTests.BinaryEncodingStrictnessTests.ServerServiceCallResponseFrameLengthRejectsIntegerOverflow",
+    "Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack.PublisherCatalogParityTests.ConcretePublisherCatalogDisablesMessagePackWhenRuntimeDoesNotSupportIt",
+    "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityPackageContractTests.ComplianceHashesAreLowercase",
+    "Unity.FoxgloveSDK.UnitTests.Harness.Ros2ForUnityPackageContractTests.LyricalNoticesHashMatchesManifest",
+    "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BridgeSchemaOptimizationTests.Phase184AcceptanceSourceManifestPreservesSceneGuidOwnership",
+    "Unity.FoxgloveSDK.UnitTests.McapAttachmentAndSummaryCrcTests.AmendmentWriterAllowsConcurrentReadersAndDisposeSwallowsCloseFailures",
+    "Unity.FoxgloveSDK.UnitTests.Phase186.RosFreeCoreProductionBoundaryTests.MaintainedTerunGuidesUseProviderContracts",
+    "Unity.FoxgloveSDK.UnitTests.Phase186.RosFreeCoreProductionBoundaryTests.SdkReadmeRoutesRosTransportsToCompanionPackages",
+    "Unity.FoxgloveSDK.UnitTests.Phase186.RosFreeCoreProductionBoundaryTests.BridgeSampleUsesProviderSerialization",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.CameraDiagnosticsAttributionTests.FrameStallDiagnosticsIncludeLastCameraSnapshotWithSentinels",
+    "Unity.FoxgloveSDK.Tests.Unit.Terun.Phase190ConformanceVectorTests.AotGeneratedSourceVector",
+    "Unity.FoxgloveSDK.Tests.Unit.Terun.Phase190ConformanceVectorTests.EvidenceToolingVector",
+    "Unity.FoxgloveSDK.UnitTests.Harness.FoxgloveRuntimeSourceCompositionTests.Ros2BridgeRuntimeCompositionRejectsConditionalRootPartial",
+    "Unity.FoxgloveSDK.UnitTests.Harness.FoxgloveRuntimeSourceCompositionTests.Ros2BridgeRuntimeCompositionRejectsConjunctiveConditionalRootPartial"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
@@ -1142,7 +1171,12 @@
     "Unity2Foxglove.Tests.EditMode.Ros2ForUnity.R2fuShutdownReadinessTests.StandaloneRmwUsesItsDefaultAndRetainsExplicitBundledSelections",
     "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.IsolationCompilerRejectsRosImportsTypesAndNamespaceOwnership",
     "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkPlayerAssembliesCompileWithoutOptionalRosAssemblies",
-    "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkRuntimeCompilesWithoutOptionalRosAssemblies"
+    "Unity2Foxglove.Tests.EditMode.SdkOptionalRosIsolationTests.SdkRuntimeCompilesWithoutOptionalRosAssemblies",
+    "Unity2Foxglove.Tests.EditMode.Plan229Contracts.ManagerTransportSecurityEditModeTests.DamagedSerializedTransportIdsSelectNothingAndStayVisibleForRepair",
+    "Unity2Foxglove.Tests.EditMode.Plan229Contracts.SensorPublisherAndMazeDemoEditModeTests.MazeDemoSceneBuilderBuildsTheWholeScene",
+    "Unity2Foxglove.Tests.EditMode.Plan229Contracts.SensorPublisherAndMazeDemoEditModeTests.MazeDemoBootstrapBuildsTheWholeScene",
+    "Unity2Foxglove.Tests.EditMode.Plan229Contracts.SensorPublisherAndMazeDemoEditModeTests.RenamedPointCloudFieldKeepsItsFormerSerializedName",
+    "Unity2Foxglove.Tests.EditMode.Plan229Contracts.SensorPublisherAndMazeDemoEditModeTests.CameraTimingSnapshotsAreClearedWhenTheSubsystemsRestart"
   ],
   "unity-playmode": [
     "Unity2Foxglove.Tests.PlayMode.ManagerOrdinaryBridgePublishTests.ManagerSendsNeutralCameraFrameToTheSelectedBridge",
@@ -1163,7 +1197,12 @@
     "Unity2Foxglove.Tests.PlayMode.ReplaySceneAdapterContractTests.ScenePrimitivesPreserveScaleWhenDimensionsAreMissing",
     "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.NativePublisherDeliveryTests.OptionalProviderDeliversCameraAndTransformFrames",
     "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.RemovingSubscriptionsWhileComponentExecutorSpinsKeepsTheProcessAlive",
-    "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.SelectedTerunAddOnCreatesEndpointsInPlayMode"
+    "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.R2fuExecutorRacePlayModeTests.SelectedTerunAddOnCreatesEndpointsInPlayMode",
+    "Unity2Foxglove.Tests.PlayMode.OrdinaryTransportDemandTests.SceneExplicitMapperDoesNotCreateInheritedOrdinaryDemand",
+    "Unity2Foxglove.Tests.PlayMode.OrdinaryTransportDemandTests.ServerStartWaitsUntilTheConfiguredTransportIsRegistered",
+    "Unity2Foxglove.Tests.PlayMode.Ros2ForUnity.NativeOutputPolicySelectionTests.DisabledProviderIsMissingFromTheManagerSession",
+    "Unity2Foxglove.Tests.PlayMode.VirtualLidarAcceptanceTests.LidarAcceptance_ColumnLargerThanTheBudgetSpansSeveralBatches",
+    "Unity2Foxglove.Tests.PlayMode.VirtualLidarAcceptanceTests.LidarAcceptance_DamagedNumericFieldsAreNormalizedBeforeScanning"
   ],
   "windows-ros2-native": [
     "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheDoesNotRetagTheOldObjectAfterPublicationAndSharingFailure",
@@ -1197,6 +1236,18 @@
     "FoxgloveSdk.UnitTests.Ros2ForUnity.Ros2ForUnityScanIntervalGateTests.NativeBridgeUpdatePrewarmsRos2OnlyFromGuardedPlayMode",
     "FoxgloveSdk.UnitTests.Ros2ForUnity.Ros2ForUnityScanIntervalGateTests.NativeBridgeCallbackGetterUsesReadyRuntimeOnly",
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.UnavailableFacadeSingletonPreservesNamesRejectsPublishAndDisposesIdempotently",
-    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.TerunRos2RouteResolverProjectsDirectionalRoutesAndRejectsContradictions"
+    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.TerunRos2RouteResolverProjectsDirectionalRoutesAndRejectsContradictions",
+    "Unity.FoxgloveSDK.UnitTests.Architecture.TerunRos2NativeBoundaryTests.GeneratedCodeCanImplementAndCallTheSubscriptionSeam",
+    "Unity.FoxgloveSDK.UnitTests.Architecture.TerunRos2NativeBoundaryTests.GeneratedContractDeclaresEveryQosFieldWithItsExplicitFlag",
+    "Unity.FoxgloveSDK.UnitTests.Architecture.TerunRos2NativeBoundaryTests.NativeAssemblyCanReachSharedFatalExceptionPolicy",
+    "Unity.FoxgloveSDK.UnitTests.Architecture.TerunRos2NativeBoundaryTests.CustomTypesupportCatalogIsPublicAndFreeOfRosTypes",
+    "Unity2Foxglove.Tests.Ros2ForUnity.TerunRos2CustomPublisherSessionTrackerTests.ScanObservesEverySourceWhenTheBindingCapacityIsExhausted",
+    "Unity2Foxglove.Tests.Ros2ForUnity.TerunRos2NativeQosMapperTests.MappingIsTheSameForEveryDistroAndMiddleware",
+    "Unity2Foxglove.Tests.Ros2ForUnity.TerunRos2NativeQosMapperTests.PackagedSubscriptionKeepsNoReferenceToTheTemporaryQosProfile",
+    "Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity.TerunR2fuTransportProviderTests.R2fuPackageDoesNotReferenceTheBridgePackage",
+    "Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity.TerunR2fuTransportProviderTests.R2fuOwnsAnIndependentControlledAnalyzer",
+    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.TerunRos2CustomContractTests.CameraMessagesClampFirstUnrepresentableSecond",
+    "Unity2Foxglove.Tests.Ros2ForUnity.TerunRos2CustomPublisherSessionTrackerTests.CapacityRejectedBindingDemandRemainsObservable",
+    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.TerunRos2SubscriptionHostTests.NativeOnlyGeneratedSourceIsDiscoverableWithoutWebSocketInputInterface"
   ]
 }

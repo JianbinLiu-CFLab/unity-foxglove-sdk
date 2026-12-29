@@ -22,7 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class RemoteGatewayAndLifecycleStructuralContractTests
     {
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_gateway_and_governance_script_contracts.py";
-        private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_gateway_and_governance_script_contracts";
         private const string ScriptContractTestSha256 = "0cfbaaa1faf4e5a9f0b8cd112b668b25a63336480f0f833011b87aad754ab4c9";
 
         private static readonly string[] R2fuEditorSymbols = { "UNITY_5_3_OR_NEWER", "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
@@ -52,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains("intentionally not committed", manifest.RootElement.GetProperty("notes").GetString() ?? string.Empty, StringComparison.Ordinal);
             }
 
-            AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
+            AssertPythonRegressionPinned(ScriptContractTestPath, ScriptContractTestSha256);
 
             var mirrorContract = ParseCSharp("Packages/dev.unity2foxglove.sdk/Runtime/Core/Routing/FoxgloveMirrorSink.cs");
             Assert.Contains(mirrorContract.DescendantNodes().OfType<InterfaceDeclarationSyntax>(),
@@ -420,7 +419,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && IsStringLiteral(arg.Expression, entryPoint)));
         }
 
-        private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)
+        private static void AssertPythonRegressionPinned(string relativePath, string expectedLfSha256)
         {
             var fullPath = RepoPath(relativePath);
             Assert.True(File.Exists(fullPath), "Missing pinned Python regression test: " + relativePath);
@@ -435,18 +434,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             using var sha = SHA256.Create();
             var actual = BitConverter.ToString(sha.ComputeHash(normalized.ToArray())).Replace("-", string.Empty).ToLowerInvariant();
             Assert.Equal(expectedLfSha256, actual);
-
-            var invPath = RepoPath("Scripts/release/regression_inventory.py");
-            var invText = File.ReadAllText(invPath, Encoding.UTF8);
-            var marker = "\"portable-regression-tooling\": (";
-            var start = invText.IndexOf(marker, StringComparison.Ordinal);
-            Assert.True(start >= 0);
-            var end = invText.IndexOf("),", start, StringComparison.Ordinal);
-            Assert.True(end > start);
-            Assert.Contains("\"" + moduleName + "\"", invText.Substring(start, end - start), StringComparison.Ordinal);
-
-            var regTestText = File.ReadAllText(RepoPath("Scripts/release/regression_checks/test_regression_inventory.py"), Encoding.UTF8);
-            Assert.Contains("\"" + moduleName + "\"", regTestText, StringComparison.Ordinal);
         }
 
         private static void AssertXmlCompileInclude(string relativePath, string expectedInclude)

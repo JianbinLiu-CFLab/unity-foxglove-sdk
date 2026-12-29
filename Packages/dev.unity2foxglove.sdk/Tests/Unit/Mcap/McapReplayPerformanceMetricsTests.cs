@@ -113,11 +113,6 @@ namespace FoxgloveSdk.UnitTests.Mcap
                 var unbounded = engine.History(1, 200, new List<McapMessage>(), 0, new HashSet<ushort> { 1 });
                 Assert.Equal(200, unbounded.Count);
                 Assert.Equal(1, engine.LastHistoryMetrics.PeakDecompressedChunkCount);
-                var replaySource = File.ReadAllText(
-                    RepoPath("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs"));
-                Assert.DoesNotContain("Dictionary<int, byte[]> payloadChunks", replaySource, StringComparison.Ordinal);
-                Assert.DoesNotContain("payloadChunks = new Dictionary", replaySource, StringComparison.Ordinal);
-                Assert.DoesNotContain("retainedCandidateChunks", replaySource, StringComparison.Ordinal);
             }
             finally
             {

@@ -117,23 +117,6 @@ namespace Demo
         }
 
         [Fact]
-        public void RoslynAndReflectionCustomBuildersRejectStreamDerivedDtos()
-        {
-            var root = FindRepositoryRoot();
-            var source = File.ReadAllText(Path.Combine(
-                root,
-                "Packages",
-                "dev.unity2foxglove.ros2forunity",
-                "Editor",
-                "SourceGenerators",
-                "src",
-                "TerunRoslynRos2CustomDtoShapeBuilder.cs"));
-
-            Assert.Contains("IsDerivedFrom(type, \"System.IO.Stream\")", source, StringComparison.Ordinal);
-            Assert.Contains("IsDerivedFrom(type, \"System.Threading.Tasks.Task\")", source, StringComparison.Ordinal);
-        }
-
-        [Fact]
         public void ReusedNullableObjectShapeKeepsCallSiteNullabilityAcrossBothHostsAndMemberOrders()
         {
             const string source = @"

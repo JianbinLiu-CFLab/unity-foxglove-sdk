@@ -213,42 +213,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var source = File.ReadAllText(facadePath);
             var directory = Path.GetDirectoryName(facadePath);
             Assert.NotNull(directory);
-            var package = Path.Combine(directory, Path.GetFileNameWithoutExtension(facadePath));
-            if (Path.GetExtension(facadePath).Equals(".py", StringComparison.OrdinalIgnoreCase)
-                && Directory.Exists(package)
-                && File.Exists(Path.Combine(package, "__init__.py")))
-            {
-                var sectionNames = Regex.Matches(
-                        File.ReadAllText(Path.Combine(package, "__init__.py")),
-                        @"from\s+\.\s*(?:import\s+)?(?<name>[A-Za-z_][A-Za-z0-9_]*)")
-                    .Cast<Match>()
-                    .Select(match => match.Groups["name"].Value)
-                    .Where(name => !name.Equals("__init__", StringComparison.Ordinal))
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-                    .ToArray();
-                foreach (var name in sectionNames)
-                {
-                    var section = Path.Combine(package, name + ".py");
-                    Assert.True(File.Exists(section), "Source section not found: " + section);
-                    source += Environment.NewLine + File.ReadAllText(section);
-                }
-                var companionPath = Path.Combine(package, "sections");
-                if (Directory.Exists(companionPath))
-                {
-                    foreach (var section in Directory
-                        .GetFiles(companionPath, "*.py", SearchOption.TopDirectoryOnly)
-                        .Where(path => !string.Equals(
-                            Path.GetFileName(path),
-                            "__init__.py",
-                            StringComparison.OrdinalIgnoreCase))
-                        .OrderBy(path => path, StringComparer.OrdinalIgnoreCase))
-                    {
-                        source += Environment.NewLine + File.ReadAllText(section);
-                    }
-                }
-                return source;
-            }
-
             var stem = Path.GetFileNameWithoutExtension(facadePath);
             var directoryInfo = new DirectoryInfo(directory);
             var sectionDirectories = new System.Collections.Generic.List<string>();
@@ -305,6 +269,5 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 source += Environment.NewLine + File.ReadAllText(section);
             return source;
         }
-
     }
 }

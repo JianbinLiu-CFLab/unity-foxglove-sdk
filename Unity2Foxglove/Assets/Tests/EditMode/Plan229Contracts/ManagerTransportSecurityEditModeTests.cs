@@ -71,6 +71,23 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
         }
 
         [Test]
+        public void DamagedSerializedTransportIdsSelectNothingAndStayVisibleForRepair()
+        {
+            const string damaged = "not a provider";
+            SetField(_manager, "_terunPublishTransportIds", new[] { "foxglove.websocket", damaged });
+            SetField(_manager, "_terunSubscribeTransportId", damaged);
+
+            Assert.That(_manager.ConfiguredTerunPublishTransportIds, Is.Empty);
+            Assert.That(_manager.ConfiguredTerunSubscribeTransportId, Is.EqualTo(default(TerunTransportId)));
+
+            using var serialized = new SerializedObject(_manager);
+            var shown = typeof(FoxgloveManagerEditor)
+                .GetMethod("ReadSerializedStringSet", NonPublicStatic)
+                .Invoke(null, new object[] { serialized.FindProperty("_terunPublishTransportIds") });
+            Assert.That(shown, Is.EquivalentTo(new[] { "foxglove.websocket", damaged }));
+        }
+
+        [Test]
         public void ManagerBrowserOriginDefaultsAndSetupAllowedOriginsUseCanonicalHostedWebUrl()
         {
             Assert.That(GetField<bool>(_manager, "_allowHostedFoxgloveWeb"), Is.True);

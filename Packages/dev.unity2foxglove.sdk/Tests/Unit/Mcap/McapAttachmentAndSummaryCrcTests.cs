@@ -7,7 +7,6 @@
 using System;
 using System.IO;
 using System.Text;
-using System.Text.RegularExpressions;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
@@ -25,13 +24,49 @@ namespace Unity.FoxgloveSDK.UnitTests
         [Fact]
         public void AmendmentWriterAllowsConcurrentReadersAndDisposeSwallowsCloseFailures()
         {
-            var source = File.ReadAllText(RepoPath("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Recording/McapAmendmentWriter.cs"))
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
+            var path = Path.Combine(Path.GetTempPath(), "u2f-amend-shared-" + Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read))
+                using (var recorder = new McapRecorder(stream, null, chunkSizeBytes: 4096, compression: "", leaveOpen: true))
+                {
+                    recorder.AddChannel(1, "/amend/shared", "json", "amend.Shared", "jsonschema", "{}");
+                    recorder.WriteMessage(1, 1, new byte[] { 1 });
+                    recorder.Close();
+                }
 
-            Assert.Contains("FileMode.Open, FileAccess.Read, FileShare.Read", source, StringComparison.Ordinal);
-            Assert.Matches(
-                new Regex(@"public void Dispose\(\).*?try\s*\{\s*Close\(\);\s*\}\s*catch\s*\{", RegexOptions.Singleline),
-                source);
+                var original = File.ReadAllBytes(path);
+                var operations = new ThrowingReplaceOperations();
+                var writer = new McapAmendmentWriter(path, enableCrcs: true, operations);
+                using (var reader = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    Assert.Equal(original.Length, reader.Length);
+
+                writer.AddAttachment("pending.txt", "text/plain", new byte[] { 2 }, 1);
+                writer.Dispose();
+
+                Assert.Equal(1, operations.ReplaceCalls);
+                Assert.Equal(original, File.ReadAllBytes(path));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        private sealed class ThrowingReplaceOperations : IMcapAmendmentFileOperations
+        {
+            public int ReplaceCalls { get; private set; }
+
+            public void Replace(string sourcePath, string destinationPath, string backupPath)
+            {
+                ReplaceCalls++;
+                throw new IOException("injected replace failure");
+            }
+
+            public void Move(string sourcePath, string destinationPath)
+                => throw new IOException("unexpected move");
+
+            public bool Exists(string path) => File.Exists(path);
         }
 
         [Fact]
@@ -369,27 +404,5 @@ namespace Unity.FoxgloveSDK.UnitTests
             var error = Assert.Throws<InvalidDataException>(() => reader.ReadSummary());
             Assert.Contains("summary CRC mismatch", error.Message, StringComparison.OrdinalIgnoreCase);
         }
-
-        private static string RepoPath(string relativePath)
-        {
-            var explicitRoot = Environment.GetEnvironmentVariable("UNITY2FOXGLOVE_REPO_ROOT");
-            if (!string.IsNullOrWhiteSpace(explicitRoot))
-                return Path.Combine(Path.GetFullPath(explicitRoot), relativePath.Replace('/', Path.DirectorySeparatorChar));
-
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir != null)
-            {
-                if (File.Exists(Path.Combine(dir.FullName, "Unity2Foxglove.sln"))
-                    || Directory.Exists(Path.Combine(dir.FullName, ".git"))
-                    || File.Exists(Path.Combine(dir.FullName, ".git")))
-                    return Path.Combine(dir.FullName, relativePath.Replace('/', Path.DirectorySeparatorChar));
-
-                dir = dir.Parent;
-            }
-
-            throw new DirectoryNotFoundException("Could not locate repository root.");
-        }
-
-
     }
 }

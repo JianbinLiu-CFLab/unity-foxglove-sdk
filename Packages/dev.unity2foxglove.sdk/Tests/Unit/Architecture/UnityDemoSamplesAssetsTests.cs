@@ -204,12 +204,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 "_rigidbody",
                 "_frameId",
                 "_topic",
-                "_publishOnStart",
                 "_includeOrientation",
-                "_globalPhysicsRateHzOverride",
-                "_enableNoise",
-                "_accelNoiseStdDev",
-                "_gyroNoiseStdDev"
+                "_globalPhysicsRateHzOverride"
             };
 
             foreach (var root in MazeDemoRoots)

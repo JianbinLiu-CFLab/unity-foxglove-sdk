@@ -34,6 +34,9 @@
     <Compile Include="../../Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DataModels.cs" Link="Editor/Terun/Decomposed/TerunBridgeSourceEmitter/DataModels.cs" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Tests/Unit/Harness/TerunAnalyzerTestComposition.cs"
              Link="Harness/TerunAnalyzerTestComposition.cs" />
+    <Compile Include="../../../dev.unity2foxglove.sdk/Tests/Unit/Harness/Contracts/*.cs"
+             Exclude="../../../dev.unity2foxglove.sdk/Tests/Unit/Harness/Contracts/ContractFoundationSelfTests.cs"
+             LinkBase="Harness/Contracts" />
     <Compile Include="../../../dev.unity2foxglove.sdk/Tests/Unit/Fixtures/UnityEngineMathTypes.cs"
              Link="CompileStubs/UnityEngineMathTypes.cs" />
     <Compile Include="../../../../Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase186ManualInteractionState.cs"

@@ -22,7 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class SchemaPreprocessPerfAndValidationCacheStructuralContractTests
     {
         private const string ProbeTestPath = "Scripts/smoke/ros2/regression_checks/test_schema_sample_and_r2fu_builder_contracts.py";
-        private const string ProbeTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_sample_and_r2fu_builder_contracts";
         private const string ProbeTestSha256 = "a91a10ff387d40c21e63c729d76c0956df1436d0e4ada21d9824dcc84b793b77";
 
         [Fact]
@@ -69,15 +68,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var scriptPath = Path.Combine(TestSources.RepoRoot, ProbeTestPath.Replace('/', Path.DirectorySeparatorChar));
             var actualHash = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(scriptPath))).ToLowerInvariant();
             Assert.Equal(ProbeTestSha256, actualHash);
-
-            var invPath = Path.Combine(TestSources.RepoRoot, "Scripts", "release", "regression_inventory.py");
-            var invText = File.ReadAllText(invPath, Encoding.UTF8);
-            var marker = "\"portable-regression-tooling\": (";
-            var start = invText.IndexOf(marker, StringComparison.Ordinal);
-            Assert.True(start >= 0);
-            var end = invText.IndexOf("),", start, StringComparison.Ordinal);
-            Assert.True(end > start);
-            Assert.Contains("\"" + ProbeTestModule + "\"", invText.Substring(start, end - start), StringComparison.Ordinal);
 
         }
 
