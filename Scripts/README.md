@@ -425,3 +425,80 @@ Maintainer-only manual acceptance evidence templates for the optional ROS2 For U
 - [rviz2_standard_visualization_evidence_template.md](smoke/ros2/evidence_templates/rviz2_standard_visualization_evidence_template.md) — RViz2 Standard Visualization v1 consolidated kit
 - [ros2_standard_messages_evidence_template.md](smoke/ros2/evidence_templates/ros2_standard_messages_evidence_template.md) — ROS2 Standard Message Expansion (six standard topics)
 - [virtual_lidar_pointcloud2_evidence_template.md](smoke/ros2/evidence_templates/virtual_lidar_pointcloud2_evidence_template.md) — Virtual LiDAR PointCloud2 Digital Twin
+## ROS2 Sample Acceptance Helpers
+
+Maintainer-only automated acceptance helpers for the optional ROS2 For Unity samples live under `Scripts/smoke/ros2/` and are kept out of distributed UPM `Samples~/` READMEs. On Windows, these helpers invoke `<ros2-root>\.pixi\envs\default\python.exe <ros2-root>\Scripts\ros2-script.py` and launch `<ros2-root>\bin\rviz2.exe` directly with required DLL paths added. Leave `ROS_AUTOMATIC_DISCOVERY_RANGE` unset for same-machine RViz2 acceptance unless deliberately debugging discovery behavior.
+
+### RViz2 Standard Visualization Acceptance (`/tf`, `/scan`)
+
+```text
+python Scripts\smoke\ros2\phase128_rviz2_acceptance.py
+python Scripts\smoke\ros2\phase128_rviz2_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
+python Scripts\smoke\ros2\launch_phase128_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
+```
+
+### RViz2 PointCloud2 Acceptance (`/tf`, `/points`)
+
+```text
+python Scripts\smoke\ros2\phase129_pointcloud2_acceptance.py
+python Scripts\smoke\ros2\phase129_pointcloud2_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
+python Scripts\smoke\ros2\launch_phase129_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
+```
+
+### RViz2 MarkerArray Acceptance (`/tf`, `/markers`)
+
+```text
+python Scripts\smoke\ros2\phase130_markerarray_acceptance.py
+python Scripts\smoke\ros2\phase130_markerarray_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 MarkerArray Acceptance\rviz2_markerarray.rviz"
+python Scripts\smoke\ros2\launch_phase130_rviz2.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 MarkerArray Acceptance\rviz2_markerarray.rviz"
+```
+
+### RViz2 Standard Visualization v1 (`/tf`, `/scan`, `/points`, `/markers`)
+
+The helper launches RViz2 first, prints timestamped RViz2 startup diagnostics, and uses bounded echoes for all four topics as the hard gate. Pass `--no-launch-rviz` for CLI-only checks:
+
+```text
+python Scripts\smoke\ros2\phase131_standard_visualization_acceptance.py
+python Scripts\smoke\ros2\phase131_standard_visualization_acceptance.py --ros2-root ros2-windows\ros2_jazzy --rviz-config "Packages\dev.unity2foxglove.ros2forunity\Samples~\RViz2 Standard Visualization v1\rviz2_standard_visualization.rviz"
+python Scripts\smoke\ros2\launch_phase131_rviz2.py
+```
+
+### ROS2 Standard Message Expansion (six standard topics)
+
+The helper launches RViz2 by default as a visual helper after collecting one message from all six topics. Pass `--no-launch-rviz` for CLI-only diagnostics:
+
+```text
+python Scripts\smoke\ros2\phase132_standard_messages_acceptance.py --ros2-root ros2-windows\ros2_jazzy
+python Scripts\smoke\ros2\launch_phase132_rviz2.py
+```
+
+### Terun ROS2 Native Subscribe Four-Row Acceptance
+
+Immediate Windows-local Lyrical/FastDDS loopback smoke (uses repo-local `ros2-windows/ros2_<distro>`):
+
+```powershell
+python Scripts/smoke/ros2/phase179_lyrical_fastrtps_acceptance.py
+```
+
+Fixed four-row Linux interoperability scripts (`build/phase179/<profile-id>/`; a half-evidence helper exits `2` with `PEER_PUBLISH_COMPLETE_UNITY_PROOF_PENDING` until `--role correlate` emits final `PASS`):
+
+| Profile script | Unity runtime | Linux peer |
+| --- | --- | --- |
+| `Scripts/smoke/ros2/phase179_humble_fastrtps_acceptance.py` | Humble / FastDDS | Humble / `rmw_fastrtps_cpp` |
+| `Scripts/smoke/ros2/phase179_jazzy_fastrtps_acceptance.py` | Jazzy / FastDDS | Jazzy / `rmw_fastrtps_cpp` |
+| `Scripts/smoke/ros2/phase179_lyrical_fastrtps_acceptance.py` | Lyrical / FastDDS | Lyrical / `rmw_fastrtps_cpp` |
+| `Scripts/smoke/ros2/phase179_lyrical_zenoh_acceptance.py` | Lyrical / Zenoh | Lyrical / `rmw_zenoh_cpp` |
+
+Manual three-role sequence (example Humble FastDDS Editor):
+
+```powershell
+$token = "phase179-humble-editor-001"
+python Scripts/smoke/ros2/phase179_humble_fastrtps_acceptance.py --role windows-editor --surface editor --token $token --unity-log "$env:LOCALAPPDATA\Unity\Editor\Editor.log"
+python Scripts/smoke/ros2/phase179_humble_fastrtps_acceptance.py --role correlate --surface editor --linux-summary-json build/phase179/humble-fastrtps/linux-editor.json --windows-summary-json build/phase179/humble-fastrtps/windows-editor.json
+```
+
+```bash
+python3 <repo>/Scripts/smoke/ros2/phase179_humble_fastrtps_acceptance.py --role linux-peer --surface editor --token "$token"
+```
+
+For Lyrical Zenoh, pass `--zenoh-topology-id` plus one router ownership flag (`--zenoh-router <router>`, `--zenoh-router <session.json5>` setting `ZENOH_SESSION_CONFIG_URI`, or `--no-zenoh-router`), and configure Unity's Zenoh environment before its first `Ok()`.

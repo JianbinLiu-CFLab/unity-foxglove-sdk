@@ -293,7 +293,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "_nodes.RemoveAll"
                      && i.ArgumentList.Arguments.Single().ToString().Contains("node.IsDisposed", StringComparison.Ordinal));
             var adapterNode = Assert.Single(context.DescendantNodes().OfType<ClassDeclarationSyntax>(),
-                c => c.Identifier.ValueText == "Phase110Ros2ForUnityNode");
+                c => c.Identifier.ValueText == "ExternalRos2ForUnityNode");
             var adapterCreatePub = GetMethod(adapterNode, "CreatePublisher");
             var adapterCreateSub = GetMethod(adapterNode, "CreateSubscription");
             AssertLocalInitializedByCall(adapterCreatePub, "normalizedTopic", "NormalizeTopic", "topic");

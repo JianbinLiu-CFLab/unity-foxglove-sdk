@@ -20,7 +20,7 @@ public sealed class Ros2ForUnityExternalContext : IUnity2FoxgloveRos2Context
         "ROS2 For Unity sample adapter is unavailable. Install a ROS2 For Unity runtime package or add UNITY2FOXGLOVE_ROS2_FOR_UNITY for an external runtime.";
 
     private readonly GameObject _host;
-    private readonly List<IPhase110DrainableNode> _nodes = new List<IPhase110DrainableNode>();
+    private readonly List<IDrainableRos2Node> _nodes = new List<IDrainableRos2Node>();
     private bool _disposed;
     private string _statusMessage = UnavailableMessage;
 
@@ -136,7 +136,7 @@ public sealed class Ros2ForUnityExternalContext : IUnity2FoxgloveRos2Context
         try
         {
             var ros2Node = _ros2Unity.CreateNode(normalizedName);
-            var node = new Phase110Ros2ForUnityNode(_ros2Unity, ros2Node, normalizedName);
+            var node = new ExternalRos2ForUnityNode(_ros2Unity, ros2Node, normalizedName);
             _nodes.Add(node);
             return node;
         }
@@ -253,7 +253,7 @@ public sealed class Ros2ForUnityExternalContext : IUnity2FoxgloveRos2Context
         }
     }
 
-    private interface IPhase110DrainableNode : IUnity2FoxgloveRos2Node
+    private interface IDrainableRos2Node : IUnity2FoxgloveRos2Node
     {
         bool IsDisposed { get; }
 
@@ -261,16 +261,16 @@ public sealed class Ros2ForUnityExternalContext : IUnity2FoxgloveRos2Context
     }
 
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
-    private sealed class Phase110Ros2ForUnityNode : IPhase110DrainableNode
+    private sealed class ExternalRos2ForUnityNode : IDrainableRos2Node
     {
         private readonly ROS2UnityComponent _ros2Unity;
         private readonly ROS2Node _ros2Node;
-        private readonly List<IPhase110DrainableSubscription> _subscriptions =
-            new List<IPhase110DrainableSubscription>();
-        private readonly List<IPhase110DrainablePublisher> _publishers =
-            new List<IPhase110DrainablePublisher>();
+        private readonly List<IDrainableRos2Subscription> _subscriptions =
+            new List<IDrainableRos2Subscription>();
+        private readonly List<IDrainableRos2Publisher> _publishers =
+            new List<IDrainableRos2Publisher>();
 
-        public Phase110Ros2ForUnityNode(ROS2UnityComponent ros2Unity, ROS2Node ros2Node, string name)
+        public ExternalRos2ForUnityNode(ROS2UnityComponent ros2Unity, ROS2Node ros2Node, string name)
         {
             _ros2Unity = ros2Unity;
             _ros2Node = ros2Node;
@@ -375,18 +375,18 @@ public sealed class Ros2ForUnityExternalContext : IUnity2FoxgloveRos2Context
         }
     }
 
-    private interface IPhase110DrainableSubscription : IDisposable
+    private interface IDrainableRos2Subscription : IDisposable
     {
         bool IsDisposed { get; }
         void Drain();
     }
 
-    private interface IPhase110DrainablePublisher : IDisposable
+    private interface IDrainableRos2Publisher : IDisposable
     {
         bool IsDisposed { get; }
     }
 
-    private sealed class StringPublisher : IUnity2FoxgloveRos2Publisher<std_msgs.msg.String>, IPhase110DrainablePublisher
+    private sealed class StringPublisher : IUnity2FoxgloveRos2Publisher<std_msgs.msg.String>, IDrainableRos2Publisher
     {
         private IPublisher<std_msgs.msg.String> _publisher;
         private readonly ROS2Node _ros2Node;
@@ -443,7 +443,7 @@ public sealed class Ros2ForUnityExternalContext : IUnity2FoxgloveRos2Context
 
     private sealed class StringSubscription :
         IUnity2FoxgloveRos2Subscription,
-        IPhase110DrainableSubscription
+        IDrainableRos2Subscription
     {
         private const int MaxPendingCallbacks = 32;
 

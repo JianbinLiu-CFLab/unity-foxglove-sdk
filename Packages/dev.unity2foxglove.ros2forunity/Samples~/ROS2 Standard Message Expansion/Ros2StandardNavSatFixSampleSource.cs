@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Sample
-// Purpose: Owns explicit synthetic NavSatFix sample data for Phase132.
+// Purpose: Owns explicit synthetic NavSatFix sample data for the ROS2 standard message sample.
 
 using System;
 using UnityEngine;
@@ -22,7 +22,7 @@ public sealed class Ros2StandardNavSatFixSampleSource : MonoBehaviour
     [SerializeField] private int _publishedCount;
     [SerializeField] private string _lastError = string.Empty;
 
-    public string FrameId => Phase132StandardMessagesCommon.CleanFrameId(_frameId, "gps_link");
+    public string FrameId => Ros2StandardMessagesCommon.CleanFrameId(_frameId, "gps_link");
 
     private void OnValidate()
     {
@@ -52,11 +52,11 @@ public sealed class Ros2StandardNavSatFixSampleSource : MonoBehaviour
     public sensor_msgs.msg.NavSatFix CreateNavSatFix(int sec, uint nanosec)
     {
         var covariance = new[] { 2.5d, 0d, 0d, 0d, 2.5d, 0d, 0d, 0d, 5.0d };
-        Phase132StandardMessagesCommon.ValidateFixedArrayLength(covariance, 9, "NavSatFix position covariance double[9]");
+        Ros2StandardMessagesCommon.ValidateFixedArrayLength(covariance, 9, "NavSatFix position covariance double[9]");
 
         var message = new sensor_msgs.msg.NavSatFix
         {
-            Header = Phase132StandardMessagesCommon.CreateHeader(FrameId, sec, nanosec),
+            Header = Ros2StandardMessagesCommon.CreateHeader(FrameId, sec, nanosec),
             Status = new sensor_msgs.msg.NavSatStatus
             {
                 Status = sensor_msgs.msg.NavSatStatus.STATUS_FIX,

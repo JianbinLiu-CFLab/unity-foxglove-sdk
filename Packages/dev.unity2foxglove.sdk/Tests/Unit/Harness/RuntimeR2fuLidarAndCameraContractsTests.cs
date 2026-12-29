@@ -53,12 +53,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var readmeLines = B3R1AllDocLines(readme);
             foreach (var expected in new[]
             {
-                "python Scripts\\smoke\\ros2\\phase132_standard_messages_acceptance.py",
-                "--ros2-root ros2-windows\\ros2_jazzy",
                 "ros2-script.py",
-                "launches RViz2 by default",
-                "--no-launch-rviz",
-                "python Scripts\\smoke\\ros2\\launch_phase132_rviz2.py",
                 "Use bare ROS2 commands only after",
                 "R2FU default QoS",
                 "does not claim ROS2 `sensor_data` QoS profile parity",
@@ -82,6 +77,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             })
             {
                 B3R1AssertContainsLine(readmeLines, expected, StringComparison.Ordinal);
+            }
+
+            var scriptsReadmeLines = B3R1AllDocLines(MarkdownContractDocument.LoadRepositoryFile("Scripts/README.md"));
+            foreach (var expected in new[]
+            {
+                "python Scripts\\smoke\\ros2\\phase132_standard_messages_acceptance.py",
+                "--ros2-root ros2-windows\\ros2_jazzy",
+                "launches RViz2 by default",
+                "--no-launch-rviz",
+                "python Scripts\\smoke\\ros2\\launch_phase132_rviz2.py",
+            })
+            {
+                B3R1AssertContainsLine(scriptsReadmeLines, expected, StringComparison.Ordinal);
             }
         }
 

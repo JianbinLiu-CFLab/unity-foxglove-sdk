@@ -18,7 +18,7 @@ The sample is a CLI smoke kit, not a new RViz2 productization gate. It does not 
 - A Unity project with `dev.unity2foxglove.ros2forunity`.
 - A ROS2 For Unity runtime package or external ROS2 For Unity import.
 - The compile symbol `UNITY2FOXGLOVE_ROS2_FOR_UNITY`.
-- Windows ROS2 Jazzy at `ros2-windows\ros2_jazzy` for the canonical helper.
+- A sourced ROS2 environment (on Windows, use `<ros2-root>\.pixi\envs\default\python.exe <ros2-root>\Scripts\ros2-script.py`).
 
 ## Unity Setup
 
@@ -36,7 +36,6 @@ Ros2StandardNavSatFixSampleSource
 ```
 
 5. Enter Play Mode and wait for the component status to report ready and publish counts to increase.
-6. (Repository maintainers only) Record runtime root, enabled source count, per-topic publish counts, and final helper output in the repository evidence template at `Scripts/smoke/ros2/evidence_templates/ros2_standard_messages_evidence_template.md` (not bundled in the imported UPM sample).
 
 ## Source Ownership
 
@@ -57,7 +56,7 @@ This sample uses R2FU default QoS. It does not claim ROS2 `sensor_data` QoS prof
 
 This sample does not publish `/tf`. Optional RViz2 checks must either set Fixed Frame to the message frame under inspection or run alongside an external TF tree. RViz2 can report "No transform" for frames such as `camera_optical_frame`, `odom`, `base_link`, and `gps_link` when no TF owner is present.
 
-The included `rviz2_standard_messages.rviz` is a lightweight visual helper, not the pass/fail gate. It opens Grid, PoseStamped `/pose`, and Image `/camera/image_raw` displays with reliable QoS so the helper can bring up RViz2 consistently before the CLI echo checks.
+The included `rviz2_standard_messages.rviz` is a lightweight visual helper, not the pass/fail gate. It opens Grid, PoseStamped `/pose`, and Image `/camera/image_raw` displays with reliable QoS.
 
 The default topic names are ROS conventions and can collide with Nav2, real drivers, or other samples:
 
@@ -72,31 +71,9 @@ The default topic names are ROS conventions and can collide with Nav2, real driv
 
 Production projects should namespace them, for example `/unity/odom` or `/unity/camera/image_raw`.
 
-## Windows Acceptance Helper
+## Manual ROS2 Diagnostics
 
-Run Unity first, then execute this canonical command from the repository root:
-
-```text
-python Scripts\smoke\ros2\phase132_standard_messages_acceptance.py --ros2-root ros2-windows\ros2_jazzy
-```
-
-The helper uses:
-
-```text
-<ros2-root>\.pixi\envs\default\python.exe <ros2-root>\Scripts\ros2-script.py
-```
-
-It uses `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` for same-machine Unity acceptance, collects one message from all six topics as the pass/fail gate, and launches RViz2 by default afterward as the visual helper. Add `--no-launch-rviz` for CLI-only diagnostics. Add `--graph-diagnostics` when you need slower `ros2 node/topic` graph probes. Add `--rmw rmw_cyclonedds_cpp` if your Unity/R2FU runtime is using Cyclone DDS instead of the default Fast DDS setting. Use `--domain-id` or another `--discovery-range` only when matching a different Unity runtime environment.
-
-To launch only the visual helper without the six-topic CLI checks:
-
-```text
-python Scripts\smoke\ros2\launch_phase132_rviz2.py
-```
-
-## Secondary Diagnostics
-
-Use bare ROS2 commands only after the ROS2 environment is already known-good. On Windows, keep the helper path above as the primary acceptance route.
+Use bare ROS2 commands only after the ROS2 environment is already known-good. On Windows, invoke `<ros2-root>\.pixi\envs\default\python.exe <ros2-root>\Scripts\ros2-script.py` in place of bare `ros2`.
 
 ```text
 ros2 topic info /camera/camera_info
@@ -113,9 +90,10 @@ ros2 topic echo --once /pose
 ros2 topic echo --once /fix
 ```
 
+Repository maintainers can also run the automated Windows acceptance helper documented under **ROS2 Sample Acceptance Helpers** in `Scripts/README.md`.
+
 ## PASS Criteria
 
 - `/camera/camera_info`, `/camera/image_raw`, `/imu/data`, `/odom`, `/pose`, and `/fix` each have a publisher endpoint from `unity2foxglove_phase132_standard_messages`.
 - Echo checks decode representative messages and validate non-zero defaults such as CameraInfo focal terms, IMU gravity/orientation, Odometry orientation, and NavSatFix coordinates.
 - Image echo is not truncated and contains the expected `32x24 rgb8` payload.
-- Evidence records commit hash, package version, Unity version, ROS2 distro, RMW implementation, runtime root, helper output, limitations, and final verdict.

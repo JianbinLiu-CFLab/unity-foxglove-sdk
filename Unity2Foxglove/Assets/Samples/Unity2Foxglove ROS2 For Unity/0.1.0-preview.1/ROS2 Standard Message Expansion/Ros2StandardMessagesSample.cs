@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Sample
-// Purpose: Coordinates Phase132 standard ROS2 message sample publishers.
+// Purpose: Coordinates standard ROS2 message sample publishers.
 
 using System;
 using System.IO;
@@ -105,7 +105,7 @@ public sealed class Ros2StandardMessagesSample : MonoBehaviour
         _publishedPoseCount = 0;
         _publishedNavSatFixCount = 0;
         _lastError = string.Empty;
-        _statusMessage = "Starting Phase132 standard message smoke.";
+        _statusMessage = "Starting ROS2 standard message sample.";
         _runtimeRoot = string.Empty;
         _runtimeRootIsPackage = false;
         _assetRuntimePresent = false;
@@ -260,7 +260,7 @@ public sealed class Ros2StandardMessagesSample : MonoBehaviour
             EnsureRos2UnityComponent();
             if (_ros2Unity != null && _ros2Unity.Ok())
             {
-                _statusMessage = "ROS2 For Unity is ready for Phase132 standard messages.";
+                _statusMessage = "ROS2 For Unity is ready for ROS2 standard messages.";
                 _lastError = string.Empty;
                 return true;
             }
@@ -349,7 +349,7 @@ public sealed class Ros2StandardMessagesSample : MonoBehaviour
         if (!_endpointsLogged)
         {
             _endpointsLogged = true;
-            _statusMessage = "Phase132 standard message endpoints ready.";
+            _statusMessage = "ROS2 standard message endpoints ready.";
             Debug.Log(LogPrefix + " READY node=" + NodeName
                 + " camera_info=" + _cameraInfoTopic
                 + " image=" + _imageTopic
@@ -566,7 +566,7 @@ public sealed class Ros2StandardMessagesSample : MonoBehaviour
     }
 }
 
-internal static class Phase132StandardMessagesCommon
+internal static class Ros2StandardMessagesCommon
 {
     public static string CleanFrameId(string value, string fallback)
     {

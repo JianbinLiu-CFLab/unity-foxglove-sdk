@@ -77,6 +77,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         and "/unity2foxglove/ros2forunity/string/in" in readme,
         rel(ADAPTER_SAMPLE / "README.md"),
     )
+    scripts_readme = (ROOT / "Scripts" / "README.md").read_text(encoding="utf-8", errors="replace") if (ROOT / "Scripts" / "README.md").exists() else ""
     rviz_readme = (RVIZ_SAMPLE / "README.md").read_text(encoding="utf-8", errors="replace") if (RVIZ_SAMPLE / "README.md").exists() else ""
     rviz_script = (
         (RVIZ_SAMPLE / "Rviz2TfLaserScanSample.cs").read_text(encoding="utf-8", errors="replace")
@@ -92,7 +93,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         results,
         "RViz2 sample README documents helper and compile symbol",
         "UNITY2FOXGLOVE_ROS2_FOR_UNITY" in rviz_readme
-        and "phase128_rviz2_acceptance.py" in rviz_readme
+        and "phase128_rviz2_acceptance.py" in scripts_readme
         and "/tf" in rviz_readme
         and "/scan" in rviz_readme,
         rel(RVIZ_SAMPLE / "README.md"),
@@ -139,7 +140,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         results,
         "PointCloud2 sample README documents helper, TF, and standard type",
         "UNITY2FOXGLOVE_ROS2_FOR_UNITY" in pointcloud_readme
-        and "phase129_pointcloud2_acceptance.py" in pointcloud_readme
+        and "phase129_pointcloud2_acceptance.py" in scripts_readme
         and "/tf" in pointcloud_readme
         and "/points" in pointcloud_readme
         and "sensor_msgs/msg/PointCloud2" in pointcloud_readme,
@@ -195,7 +196,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
         results,
         "MarkerArray sample README documents helper, fixed frame, and standard type",
         "UNITY2FOXGLOVE_ROS2_FOR_UNITY" in markerarray_readme
-        and "phase130_markerarray_acceptance.py" in markerarray_readme
+        and "phase130_markerarray_acceptance.py" in scripts_readme
         and "/tf" in markerarray_readme
         and "/markers" in markerarray_readme
         and "visualization_msgs/msg/MarkerArray" in markerarray_readme
@@ -327,13 +328,18 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
                 "/odom",
                 "/pose",
                 "/fix",
-                "phase132_standard_messages_acceptance.py",
-                "launches RViz2 by default",
-                "--no-launch-rviz",
                 "R2FU default QoS",
                 "does not publish `/tf`",
                 "Production projects should namespace",
                 "synthetic constant WGS84",
+            )
+        )
+        and all(
+            token in scripts_readme
+            for token in (
+                "phase132_standard_messages_acceptance.py",
+                "launches RViz2 by default",
+                "--no-launch-rviz",
             )
         ),
         rel(STANDARD_MESSAGES_SAMPLE / "README.md"),

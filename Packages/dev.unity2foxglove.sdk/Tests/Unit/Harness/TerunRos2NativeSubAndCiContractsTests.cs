@@ -227,6 +227,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var sampleReadmeTokens = new[]
             {
+                "ZENOH_SESSION_CONFIG_URI",
+                "first `Ok()`",
+            };
+            var helperDocTokens = new[]
+            {
                 "phase179_humble_fastrtps_acceptance.py",
                 "phase179_jazzy_fastrtps_acceptance.py",
                 "phase179_lyrical_fastrtps_acceptance.py",
@@ -241,6 +246,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var sourceSampleLines = R1P179AllDocLines(sourceSampleReadme);
             foreach (var token in sampleReadmeTokens)
                 Assert.Contains(sourceSampleLines, l => l.IndexOf(token, StringComparison.Ordinal) >= 0);
+
+            var scriptsReadmeLines = R1P179AllDocLines(MarkdownContractDocument.LoadRepositoryFile("Scripts/README.md"));
+            foreach (var token in helperDocTokens)
+                Assert.Contains(scriptsReadmeLines, l => l.IndexOf(token, StringComparison.Ordinal) >= 0);
 
             foreach (var extra in new[]
             {

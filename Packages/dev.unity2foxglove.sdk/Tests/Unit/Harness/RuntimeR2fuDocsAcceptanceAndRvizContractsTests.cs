@@ -148,19 +148,22 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var p128ReadmeLines = B2R2AllDocLines(p128Readme);
             Assert.True(p128Readme.HasInlineCodeToken("UNITY2FOXGLOVE_ROS2_FOR_UNITY"));
             B2R2AssertContainsLine(p128ReadmeLines, "external ROS2 For Unity", StringComparison.OrdinalIgnoreCase);
-            Assert.True(p128Readme.HasCodeBlockLine(null, l =>
-                l.IndexOf("python Scripts\\smoke\\ros2\\phase128_rviz2_acceptance.py", StringComparison.Ordinal) >= 0));
-            Assert.True(p128Readme.HasCodeBlockLine(null, l =>
-                l.IndexOf("--ros2-root ros2-windows\\ros2_jazzy", StringComparison.Ordinal) >= 0));
-            Assert.True(p128Readme.HasCodeBlockLine(null, l =>
-                l.IndexOf("--rviz-config", StringComparison.Ordinal) >= 0));
             Assert.True(p128Readme.HasInlineCodeToken("ROS_AUTOMATIC_DISCOVERY_RANGE"));
-            Assert.True(p128Readme.HasCodeBlockLine(null, l =>
-                l.IndexOf("launch_phase128_rviz2.py", StringComparison.Ordinal) >= 0));
-            Assert.True(p128Readme.HasCodeBlockLine(null, l =>
-                l.IndexOf("ros2-script.py", StringComparison.Ordinal) >= 0));
+            B2R2AssertContainsLine(p128ReadmeLines, "ros2-script.py", StringComparison.Ordinal);
             Assert.DoesNotContain(p128ReadmeLines, l =>
                 l.StartsWith("ros2 topic", StringComparison.Ordinal));
+
+            var scriptsReadme = MarkdownContractDocument.LoadRepositoryFile("Scripts/README.md");
+            var scriptsReadmeLines = B2R2AllDocLines(scriptsReadme);
+            Assert.True(scriptsReadme.HasCodeBlockLine(null, l =>
+                l.IndexOf("python Scripts\\smoke\\ros2\\phase128_rviz2_acceptance.py", StringComparison.Ordinal) >= 0));
+            Assert.True(scriptsReadme.HasCodeBlockLine(null, l =>
+                l.IndexOf("--ros2-root ros2-windows\\ros2_jazzy", StringComparison.Ordinal) >= 0));
+            Assert.True(scriptsReadme.HasCodeBlockLine(null, l =>
+                l.IndexOf("--rviz-config", StringComparison.Ordinal) >= 0));
+            Assert.True(scriptsReadme.HasCodeBlockLine(null, l =>
+                l.IndexOf("launch_phase128_rviz2.py", StringComparison.Ordinal) >= 0));
+            B2R2AssertContainsLine(scriptsReadmeLines, "ros2-script.py", StringComparison.Ordinal);
 
             var p128Evidence = MarkdownContractDocument.LoadRepositoryFile(
                 "Scripts/smoke/ros2/evidence_templates/rviz2_tf_laserscan_evidence_template.md");
@@ -200,10 +203,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "RViz2 PointCloud2 Acceptance",
                 "RViz2 MarkerArray Acceptance",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
-                "python Scripts\\smoke\\ros2\\phase131_standard_visualization_acceptance.py",
-                "--ros2-root ros2-windows\\ros2_jazzy",
-                "--no-launch-rviz",
-                "timestamped RViz2 startup diagnostics",
                 "ros2-script.py",
                 "rviz2.exe",
                 "single owner",
@@ -216,6 +215,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 B2R2AssertContainsLine(p131ReadmeLines, token, StringComparison.Ordinal);
             }
             B2R2AssertContainsLine(p131ReadmeLines, "external ROS2 For Unity", StringComparison.OrdinalIgnoreCase);
+            foreach (var token in new[]
+            {
+                "python Scripts\\smoke\\ros2\\phase131_standard_visualization_acceptance.py",
+                "--ros2-root ros2-windows\\ros2_jazzy",
+                "--no-launch-rviz",
+                "timestamped RViz2 startup diagnostics",
+            })
+            {
+                B2R2AssertContainsLine(scriptsReadmeLines, token, StringComparison.Ordinal);
+            }
 
             var pc2Readme = MarkdownContractDocument.LoadRepositoryFile(
                 "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 PointCloud2 Acceptance/README.md");

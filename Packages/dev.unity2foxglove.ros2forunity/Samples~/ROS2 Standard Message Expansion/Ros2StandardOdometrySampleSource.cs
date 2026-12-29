@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Sample
-// Purpose: Owns synthetic Odometry sample data for Phase132.
+// Purpose: Owns synthetic Odometry sample data for the ROS2 standard message sample.
 
 using System;
 using UnityEngine;
@@ -23,8 +23,8 @@ public sealed class Ros2StandardOdometrySampleSource : MonoBehaviour
     [SerializeField] private int _publishedCount;
     [SerializeField] private string _lastError = string.Empty;
 
-    public string FrameId => Phase132StandardMessagesCommon.CleanFrameId(_frameId, "odom");
-    public string ChildFrameId => Phase132StandardMessagesCommon.CleanFrameId(_childFrameId, "base_link");
+    public string FrameId => Ros2StandardMessagesCommon.CleanFrameId(_frameId, "odom");
+    public string ChildFrameId => Ros2StandardMessagesCommon.CleanFrameId(_childFrameId, "base_link");
 
     public void RecordPublished()
     {
@@ -44,12 +44,12 @@ public sealed class Ros2StandardOdometrySampleSource : MonoBehaviour
     {
         var poseCovariance = CreateDiagonalCovariance36(0.05d);
         var twistCovariance = CreateDiagonalCovariance36(0.10d);
-        Phase132StandardMessagesCommon.ValidateFixedArrayLength(poseCovariance, 36, "Odometry pose covariance double[36]");
-        Phase132StandardMessagesCommon.ValidateFixedArrayLength(twistCovariance, 36, "Odometry twist covariance double[36]");
+        Ros2StandardMessagesCommon.ValidateFixedArrayLength(poseCovariance, 36, "Odometry pose covariance double[36]");
+        Ros2StandardMessagesCommon.ValidateFixedArrayLength(twistCovariance, 36, "Odometry twist covariance double[36]");
 
         var pose = new geometry_msgs.msg.PoseWithCovariance
         {
-            Pose = Phase132StandardMessagesCommon.CreatePose(_positionMeters)
+            Pose = Ros2StandardMessagesCommon.CreatePose(_positionMeters)
         };
         Array.Copy(poseCovariance, pose.Covariance, poseCovariance.Length);
 
@@ -57,15 +57,15 @@ public sealed class Ros2StandardOdometrySampleSource : MonoBehaviour
         {
             Twist = new geometry_msgs.msg.Twist
             {
-                Linear = Phase132StandardMessagesCommon.CreateVector3(_linearVelocityMetersPerSecond),
-                Angular = Phase132StandardMessagesCommon.CreateVector3(_angularVelocityRadPerSecond)
+                Linear = Ros2StandardMessagesCommon.CreateVector3(_linearVelocityMetersPerSecond),
+                Angular = Ros2StandardMessagesCommon.CreateVector3(_angularVelocityRadPerSecond)
             }
         };
         Array.Copy(twistCovariance, twist.Covariance, twistCovariance.Length);
 
         return new nav_msgs.msg.Odometry
         {
-            Header = Phase132StandardMessagesCommon.CreateHeader(FrameId, sec, nanosec),
+            Header = Ros2StandardMessagesCommon.CreateHeader(FrameId, sec, nanosec),
             Child_frame_id = ChildFrameId,
             Pose = pose,
             Twist = twist

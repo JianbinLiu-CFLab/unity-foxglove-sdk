@@ -70,9 +70,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var token in new[]
             {
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
-                "python Scripts\\smoke\\ros2\\phase130_markerarray_acceptance.py",
-                "--ros2-root ros2-windows\\ros2_jazzy",
-                "--rviz-config",
                 "ROS_AUTOMATIC_DISCOVERY_RANGE",
                 "ros2-script.py",
                 "/markers",
@@ -89,6 +86,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 Assert.Contains(sampleLines, l => l.IndexOf(tokenIgnoreCase, StringComparison.OrdinalIgnoreCase) >= 0);
 
             Assert.DoesNotContain(sampleLines, l => l.StartsWith("ros2 topic", StringComparison.Ordinal));
+
+            var scriptsReadmeLines = R1P130AllDocLines(MarkdownContractDocument.LoadRepositoryFile("Scripts/README.md"));
+            foreach (var token in new[]
+            {
+                "python Scripts\\smoke\\ros2\\phase130_markerarray_acceptance.py",
+                "--ros2-root ros2-windows\\ros2_jazzy",
+                "--rviz-config",
+            })
+            {
+                Assert.Contains(scriptsReadmeLines, l => l.IndexOf(token, StringComparison.Ordinal) >= 0);
+            }
 
             var evidenceDoc = MarkdownContractDocument.LoadRepositoryFile(
                 "Scripts/smoke/ros2/evidence_templates/rviz2_markerarray_evidence_template.md");

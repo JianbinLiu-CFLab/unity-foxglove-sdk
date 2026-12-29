@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Sample
-// Purpose: Owns synthetic CameraInfo and raw Image sample data for Phase132.
+// Purpose: Owns synthetic CameraInfo and raw Image sample data for the ROS2 standard message sample.
 
 using System;
 using UnityEngine;
@@ -24,7 +24,7 @@ public sealed class Ros2StandardCameraSampleSource : MonoBehaviour
     [SerializeField] private int _publishedImageCount;
     [SerializeField] private string _lastError = string.Empty;
 
-    public string FrameId => Phase132StandardMessagesCommon.CleanFrameId(_frameId, "camera_optical_frame");
+    public string FrameId => Ros2StandardMessagesCommon.CleanFrameId(_frameId, "camera_optical_frame");
     public int Width => Mathf.Clamp(_width, 1, 128);
     public int Height => Mathf.Clamp(_height, 1, 128);
 
@@ -67,13 +67,13 @@ public sealed class Ros2StandardCameraSampleSource : MonoBehaviour
         var r = new[] { 1d, 0d, 0d, 0d, 1d, 0d, 0d, 0d, 1d };
         var p = new[] { focal, 0d, cx, 0d, 0d, focal, cy, 0d, 0d, 0d, 1d, 0d };
 
-        Phase132StandardMessagesCommon.ValidateFixedArrayLength(k, 9, "CameraInfo.k[9]");
-        Phase132StandardMessagesCommon.ValidateFixedArrayLength(r, 9, "CameraInfo.r[9]");
-        Phase132StandardMessagesCommon.ValidateFixedArrayLength(p, 12, "CameraInfo.p[12]");
+        Ros2StandardMessagesCommon.ValidateFixedArrayLength(k, 9, "CameraInfo.k[9]");
+        Ros2StandardMessagesCommon.ValidateFixedArrayLength(r, 9, "CameraInfo.r[9]");
+        Ros2StandardMessagesCommon.ValidateFixedArrayLength(p, 12, "CameraInfo.p[12]");
 
         var message = new sensor_msgs.msg.CameraInfo
         {
-            Header = Phase132StandardMessagesCommon.CreateHeader(FrameId, sec, nanosec),
+            Header = Ros2StandardMessagesCommon.CreateHeader(FrameId, sec, nanosec),
             Height = checked((uint)height),
             Width = checked((uint)width),
             Distortion_model = string.IsNullOrWhiteSpace(_distortionModel) ? "plumb_bob" : _distortionModel.Trim(),
@@ -116,7 +116,7 @@ public sealed class Ros2StandardCameraSampleSource : MonoBehaviour
 
         return new sensor_msgs.msg.Image
         {
-            Header = Phase132StandardMessagesCommon.CreateHeader(FrameId, sec, nanosec),
+            Header = Ros2StandardMessagesCommon.CreateHeader(FrameId, sec, nanosec),
             Height = checked((uint)height),
             Width = checked((uint)width),
             Encoding = "rgb8",

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Sample
-// Purpose: Owns synthetic PoseStamped sample data for Phase132.
+// Purpose: Owns synthetic PoseStamped sample data for the ROS2 standard message sample.
 
 using UnityEngine;
 
@@ -19,7 +19,7 @@ public sealed class Ros2StandardPoseSampleSource : MonoBehaviour
     [SerializeField] private int _publishedCount;
     [SerializeField] private string _lastError = string.Empty;
 
-    public string FrameId => Phase132StandardMessagesCommon.CleanFrameId(_frameId, "map");
+    public string FrameId => Ros2StandardMessagesCommon.CleanFrameId(_frameId, "map");
 
     public void RecordPublished()
     {
@@ -39,8 +39,8 @@ public sealed class Ros2StandardPoseSampleSource : MonoBehaviour
     {
         return new geometry_msgs.msg.PoseStamped
         {
-            Header = Phase132StandardMessagesCommon.CreateHeader(FrameId, sec, nanosec),
-            Pose = Phase132StandardMessagesCommon.CreatePose(_positionMeters)
+            Header = Ros2StandardMessagesCommon.CreateHeader(FrameId, sec, nanosec),
+            Pose = Ros2StandardMessagesCommon.CreatePose(_positionMeters)
         };
     }
 #endif
