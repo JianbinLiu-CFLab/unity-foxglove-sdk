@@ -276,7 +276,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         /// <summary>
         /// Verifies Phase 139/139B/139C Manager MCAP editor boundaries, Python smoke script AST hygiene,
-        /// and PhaseValidationRegistry wiring for Phase 138I/S/T/U and Phase 139/B/C.
+        /// and legacy runtime validation wiring for Phase 138I/S/T/U and Phase 139/B/C.
         /// </summary>
         [Fact]
         public void Phase139RemoteMcapSmokeAndRegistryContractsHold()

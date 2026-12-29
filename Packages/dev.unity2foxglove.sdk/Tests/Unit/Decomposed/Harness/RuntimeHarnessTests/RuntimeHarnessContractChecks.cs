@@ -2,14 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Tests/Unit
-// Purpose: Runtime validation harness behavior and Roslyn AST structure checks.
+// Purpose: Roslyn AST check verifying FoxgloveSession partial composition integrity.
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -20,96 +17,6 @@ namespace Unity.FoxgloveSDK.UnitTests
 {
     public partial class RuntimeHarnessTests
     {
-        [Fact]
-        public async Task UnknownFlagFailsInsteadOfRunningDefaultSuite()
-        {
-            var result = await RunHarnessAsync(new[] { "--phase-typo" }, timeoutMilliseconds: 20_000);
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.True(Regex.IsMatch(result.StandardError, "unknown", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant), result.StandardError);
-        }
-
-        [Fact]
-        public async Task ServeRejectsNonIntegerPortWithoutStartingServer()
-        {
-            var result = await RunHarnessAsync(new[] { "--serve", "--port", "not-a-number" }, timeoutMilliseconds: 10_000);
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("--port"), RegexOptions.CultureInvariant), result.StandardError);
-            Assert.True(
-                Regex.IsMatch(result.StandardError, "integer|cannot be combined", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant),
-                result.StandardError);
-        }
-
-        [Fact]
-        public async Task ServeIsDisabledInCiEnvironment()
-        {
-            var result = await RunHarnessAsync(
-                new[] { "--serve" },
-                timeoutMilliseconds: 10_000,
-                environment: new Dictionary<string, string>
-                {
-                    ["CI"] = "true",
-                    ["GITHUB_ACTIONS"] = "false",
-                    ["TF_BUILD"] = "false",
-                    ["BUILD_BUILDID"] = ""
-                });
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("--serve"), RegexOptions.CultureInvariant), result.StandardError);
-            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("--serve is manual-only"), RegexOptions.CultureInvariant), result.StandardError);
-        }
-
-        [Fact]
-        public async Task ServeRejectsMissingPortValue()
-        {
-            var result = await RunHarnessAsync(new[] { "--serve", "--port" }, timeoutMilliseconds: 20_000);
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("--port"), RegexOptions.CultureInvariant), result.StandardError);
-        }
-
-        [Fact]
-        public async Task TimedOutHarnessReportsOutputAfterDrainingKilledProcess()
-        {
-            var environment = new Dictionary<string, string>
-            {
-                ["CI"] = "false",
-                ["GITHUB_ACTIONS"] = "false",
-                ["TF_BUILD"] = "false",
-                ["BUILD_BUILDID"] = ""
-            };
-
-            var error = await Assert.ThrowsAsync<TimeoutException>(() =>
-                RunHarnessAsync(
-                    new[] { "--serve", "--port", "0" },
-                    timeoutMilliseconds: 1_000,
-                    environment: environment));
-
-            Assert.True(Regex.IsMatch(error.Message, Regex.Escape("Standard output:"), RegexOptions.CultureInvariant), error.Message);
-            Assert.True(Regex.IsMatch(error.Message, Regex.Escape("Standard error:"), RegexOptions.CultureInvariant), error.Message);
-        }
-
-        [Fact]
-        public async Task DemoFlagsRequireServe()
-        {
-            foreach (var flag in new[] { "--demo", "--demo3d" })
-            {
-                var result = await RunHarnessAsync(new[] { flag }, timeoutMilliseconds: 20_000);
-                Assert.NotEqual(0, result.ExitCode);
-                Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("--demo and --demo3d require --serve."), RegexOptions.CultureInvariant), result.StandardError);
-            }
-        }
-
-        [Fact]
-        public async Task DemoAndDemo3dCannotRunTogether()
-        {
-            var result = await RunHarnessAsync(new[] { "--serve", "--demo", "--demo3d" }, timeoutMilliseconds: 10_000);
-
-            Assert.NotEqual(0, result.ExitCode);
-            Assert.True(Regex.IsMatch(result.StandardError, Regex.Escape("cannot be used together"), RegexOptions.CultureInvariant), result.StandardError);
-        }
-
         private static Task VerifyFoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethodsAsync()
         {
             var repoRoot = FindRepoRoot();
@@ -135,6 +42,21 @@ namespace Unity.FoxgloveSDK.UnitTests
             Assert.True(session.Members.OfType<MethodDeclarationSyntax>()
                 .Any(method => method.Identifier.ValueText == "OnClientBinary"));
             return Task.CompletedTask;
+        }
+
+        private static string FindRepoRoot()
+        {
+            var dir = new DirectoryInfo(AppContext.BaseDirectory);
+            while (dir != null)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "Unity2Foxglove.sln"))
+                    || Directory.Exists(Path.Combine(dir.FullName, ".git"))
+                    || File.Exists(Path.Combine(dir.FullName, ".git")))
+                    return dir.FullName;
+                dir = dir.Parent;
+            }
+
+            throw new DirectoryNotFoundException("Could not locate repository root from " + AppContext.BaseDirectory);
         }
     }
 }

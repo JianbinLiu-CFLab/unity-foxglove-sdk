@@ -267,7 +267,7 @@ print('OK')
 
         private static void P47ScAssertRuntimeCsprojCompiles(params string[] fileNames)
         {
-            var doc = XDocument.Load(P47ScResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
+            var doc = XDocument.Load(P47ScResolveFile("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
             var includes = doc.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))

@@ -20,12 +20,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     internal static partial class TestSources
     {
-        public static string Runtime(string fileName)
-            => Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/" + fileName);
-
         public static string TestHelper(string fileName)
             => Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/" + fileName);
-
         public static string Text(string relativePath)
         {
             var normalized = relativePath.Replace('\\', '/');
@@ -64,11 +60,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 return Unity.FoxgloveSDK.Tests.PhaseValidationSourceHelpers.ReadCursorBridgeSources(RepoRoot);
             if (string.Equals(
                     normalized,
-                    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs",
-                    StringComparison.Ordinal))
-                return ProgramSources();
-            if (string.Equals(
-                    normalized,
                     "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2SubscriptionHub.cs",
                     StringComparison.Ordinal))
                 return Ros2ForUnitySubscriptionHubSourceComposer.Compose(RepoRoot);
@@ -86,31 +77,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var path = Path.Combine(RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
             Assert.True(File.Exists(path), "Source file not found: " + relativePath + " (" + path + ")");
             return ReadLogicalSource(path);
-        }
-
-        private static string ProgramSources()
-        {
-            var directory = Path.Combine(RepoRoot, "Packages", "dev.unity2foxglove.sdk", "Tests", "Runtime");
-            var sectionDirectory = Path.Combine(directory, "Decomposed", "Program");
-            var names = new[] { "ValidationExecution.cs", "LegacyTools.cs", "CiAndServer.cs", "MainCore.cs", "CollectOptionValues.cs" };
-            var actualNames = Directory.GetFiles(
-                    sectionDirectory,
-                    "*.cs",
-                    SearchOption.TopDirectoryOnly)
-                .Select(Path.GetFileName)
-                .OrderBy(name => name, StringComparer.Ordinal)
-                .ToArray();
-            var expectedNames = names
-                .OrderBy(name => name, StringComparer.Ordinal)
-                .ToArray();
-            Assert.Equal(expectedNames, actualNames);
-            var paths = new[] { Path.Combine(directory, "Program.cs") }
-                .Concat(names.Select(name => Path.Combine(sectionDirectory, name)))
-                .ToArray();
-            foreach (var path in paths)
-                Assert.True(File.Exists(path), "Program source not found: " + path);
-
-            return string.Join(Environment.NewLine, paths.Select(File.ReadAllText));
         }
 
         private static string FoxgloveRuntimeSources()

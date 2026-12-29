@@ -280,7 +280,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         /// <summary>
         /// Verifies permanent optional ROS2 adapter/native compilation gates in local run_ci.py,
-        /// GitHub Actions dotnet-tests.yml, and FoxgloveSdk.Tests.csproj.
+        /// GitHub Actions dotnet-tests.yml, and retired runtime test project contracts.
         /// </summary>
         [Fact]
         public void Phase179PermanentOptionalCiAndProjectContractsHold()
@@ -336,12 +336,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var expectedCmd = "python3 -m unittest " + module;
                 Assert.Contains(allRunScripts, r => r.IndexOf(expectedCmd, StringComparison.Ordinal) >= 0);
             }
-
-            var csproj = StructuredConfigContract.LoadXmlDocument(CorePackageRoot + "/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var compiles = StructuredConfigContract.ExtractMsBuildCompileItems(csproj);
-            Assert.DoesNotContain(compiles, c =>
-                c.Include.IndexOf("Phase179Validation.cs", StringComparison.OrdinalIgnoreCase) >= 0
-                || c.Remove.IndexOf("Phase179Validation.cs", StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
         private static void R1P179AssertNoTokenOrLiteral(

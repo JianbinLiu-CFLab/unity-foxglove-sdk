@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Runtime
+// Module: Tests/Unit/TestHelpers
 // Purpose: Test-only reader for Terun generation descriptor JSON equivalence checks.
 
 using System;

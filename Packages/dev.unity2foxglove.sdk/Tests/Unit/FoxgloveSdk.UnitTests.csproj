@@ -105,13 +105,6 @@
     <Compile Include="../../Runtime/Components/Manager/TerunTransportCoordinator.cs" Link="Runtime/Components/Manager/TerunTransportCoordinator.cs" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- Legacy harness types remain in Tests/Runtime until Plan 243 W5-2 deletes the runtime runner. -->
-    <Compile Include="../Runtime/ValidationCategory.cs" Link="TestHarness/ValidationCategory.cs" />
-    <Compile Include="../Runtime/ValidationEvidence.cs" Link="TestHarness/ValidationEvidence.cs" />
-    <Compile Include="../Runtime/PhaseValidationCase.cs" Link="TestHarness/PhaseValidationCase.cs" />
-  </ItemGroup>
-
   <Target Name="ValidatePhase179NativeCompileSurface" BeforeTargets="CoreCompile" DependsOnTargets="_ValidatePhase179NativeCompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
 
   <Target Name="ValidatePhase181CustomRos2CompileSurface" BeforeTargets="CoreCompile" DependsOnTargets="_ValidatePhase181CustomRos2CompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />

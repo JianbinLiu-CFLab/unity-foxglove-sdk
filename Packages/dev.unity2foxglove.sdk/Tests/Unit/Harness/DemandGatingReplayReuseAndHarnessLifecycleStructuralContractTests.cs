@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class DemandGatingReplayReuseAndHarnessLifecycleStructuralContractTests
     {
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
+            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
 
         /// <summary>
         /// Verifies reverse channel subscriber indexing, session/runtime/manager demand gating,

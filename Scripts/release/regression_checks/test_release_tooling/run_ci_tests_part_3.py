@@ -309,7 +309,6 @@ class _RunCiTestsPart3:
         self.assertEqual(
             [
                 "analyzer",
-                "dotnet-runtime",
                 "mediafoundation-native-smoke",
                 "xunit",
                 "xunit-adapter",

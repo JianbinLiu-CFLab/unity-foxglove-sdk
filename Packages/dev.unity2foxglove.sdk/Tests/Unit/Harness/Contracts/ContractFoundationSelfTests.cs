@@ -396,10 +396,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
                 Assert.Equal("dev.unity2foxglove.sdk", pkg.RootElement.GetProperty("name").GetString());
             }
 
-            var csproj = StructuredConfigContract.LoadXmlDocument("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
+            var csproj = StructuredConfigContract.LoadXmlDocument("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
             var compiles = StructuredConfigContract.ExtractMsBuildCompileItems(csproj);
-            Assert.True(compiles.Any(c => string.Equals(c.Include, "PhaseValidationRegistry.cs", StringComparison.Ordinal)));
-            var packages = StructuredConfigContract.ExtractMsBuildPackageReferences(csproj);
+            Assert.NotEmpty(compiles);
+            var props = StructuredConfigContract.LoadXmlDocument("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props");
+            var packages = StructuredConfigContract.ExtractMsBuildPackageReferences(props);
             Assert.True(packages.Any(p => string.Equals(p.Key, "Microsoft.CodeAnalysis.CSharp", StringComparison.Ordinal)));
 
             var yamlScalars = StructuredYamlContract.ParseYamlMappingLines(new[]
@@ -539,120 +540,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Assert.False(pyDynamic.TopLevelStringConstants.ContainsKey("REBOUND_IMPORT"));
             Assert.Contains("REBOUND_IMPORT", pyDynamic.InvalidatedTopLevelNames);
             Assert.Contains("--device-token", pyDynamic.AllStringLiterals);
-        }
-
-        [Fact]
-        public void PhaseRegistryReflectionContractMatchesCompiledRealRegistryEntryByEntry()
-        {
-            var defaultEntries = PhaseRegistryReflectionContract.LoadEntriesFromSourceAst();
-            var allEntries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            Assert.True(allEntries.Count >= defaultEntries.Count);
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(allEntries);
-
-            AssertAstMatchesCompiledRegistry(defaultEntries, Array.Empty<string>());
-            AssertAstMatchesCompiledRegistry(allEntries, new[] { "UNITY2FOXGLOVE_R2FU_VALIDATION" });
-        }
-
-        [Fact]
-        public void RuntimeValidationRegistryOnlyShrinks()
-        {
-            const int remaining = 0;
-            var actual = PhaseRegistryReflectionContract.LoadAllKnownEntries().Count;
-
-            Assert.True(actual == remaining,
-                $"The runtime validation registry has {actual} entries, expected {remaining}. "
-                + "Write new checks as xUnit tests, and lower this number when an entry is retired.");
-        }
-
-        private static void AssertAstMatchesCompiledRegistry(
-            IReadOnlyList<PhaseRegistryEntry> astEntries,
-            string[] preprocessorSymbols)
-        {
-            var parseOptions = CSharpParseOptions.Default
-                .WithLanguageVersion(LanguageVersion.CSharp9)
-                .WithPreprocessorSymbols(preprocessorSymbols);
-
-            var registryPath = RoslynNegativeContractAssert.ResolveRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            var defaultsPath = RoslynNegativeContractAssert.ResolveRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/PhaseValidationRegistry/DefaultValidations.cs");
-            var casePath = RoslynNegativeContractAssert.ResolveRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationCase.cs");
-            var categoryPath = RoslynNegativeContractAssert.ResolveRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationCategory.cs");
-            var evidencePath = RoslynNegativeContractAssert.ResolveRepositoryFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationEvidence.cs");
-
-            var stubs = new StringBuilder();
-            stubs.AppendLine("namespace Unity.FoxgloveSDK.Tests {");
-            var methodsByType = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
-            foreach (var entry in astEntries)
-            {
-                var parts = entry.TargetMethodExpression.Split('.');
-                if (parts.Length != 2)
-                    continue;
-                if (!methodsByType.TryGetValue(parts[0], out var methods))
-                {
-                    methods = new HashSet<string>(StringComparer.Ordinal);
-                    methodsByType[parts[0]] = methods;
-                }
-                methods.Add(parts[1]);
-            }
-
-            foreach (var pair in methodsByType.OrderBy(p => p.Key, StringComparer.Ordinal))
-            {
-                stubs.Append("    internal static class ").Append(pair.Key).AppendLine(" {");
-                foreach (var method in pair.Value.OrderBy(m => m, StringComparer.Ordinal))
-                    stubs.Append("        public static void ").Append(method).AppendLine("() {}");
-                stubs.AppendLine("    }");
-            }
-            stubs.AppendLine("}");
-
-            var trees = new[]
-            {
-                CSharpSyntaxTree.ParseText(File.ReadAllText(registryPath), parseOptions, registryPath),
-                CSharpSyntaxTree.ParseText(File.ReadAllText(defaultsPath), parseOptions, defaultsPath),
-                CSharpSyntaxTree.ParseText(File.ReadAllText(casePath), parseOptions, casePath),
-                CSharpSyntaxTree.ParseText(File.ReadAllText(categoryPath), parseOptions, categoryPath),
-                CSharpSyntaxTree.ParseText(File.ReadAllText(evidencePath), parseOptions, evidencePath),
-                CSharpSyntaxTree.ParseText(stubs.ToString(), parseOptions, "<registry-stubs>"),
-            };
-
-            var tpa = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
-                .Split(Path.PathSeparator)
-                .Select(path => MetadataReference.CreateFromFile(path))
-                .ToArray();
-            var compilation = CSharpCompilation.Create(
-                "RegistryParityCheck_" + Guid.NewGuid().ToString("N"),
-                trees,
-                tpa,
-                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-
-            using (var peStream = new MemoryStream())
-            {
-                var emit = compilation.Emit(peStream);
-                Assert.True(
-                    emit.Success,
-                    "Failed to compile real PhaseValidationRegistry for parity check: "
-                    + string.Join("\n", emit.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
-                var loaded = Assembly.Load(peStream.ToArray());
-                var reflected = PhaseRegistryReflectionContract.LoadEntriesFromCompiledAssembly(loaded);
-                Assert.Equal(reflected.Count, astEntries.Count);
-
-                for (var i = 0; i < reflected.Count; i++)
-                {
-                    var expected = reflected[i];
-                    var actual = astEntries[i];
-                    Assert.Equal(expected.Flag, actual.Flag);
-                    Assert.Equal(expected.Kind, actual.Kind);
-                    Assert.Equal(expected.Category, actual.Category);
-                    Assert.Equal(expected.Description, actual.Description);
-                    Assert.Equal(expected.TargetMethodExpression, actual.TargetMethodExpression);
-                    Assert.Equal(expected.IncludeInDefault, actual.IncludeInDefault);
-                    Assert.Equal(expected.EvidenceFlags, actual.EvidenceFlags);
-                    Assert.Equal(expected.Aliases, actual.Aliases);
-                }
-            }
         }
     }
 }

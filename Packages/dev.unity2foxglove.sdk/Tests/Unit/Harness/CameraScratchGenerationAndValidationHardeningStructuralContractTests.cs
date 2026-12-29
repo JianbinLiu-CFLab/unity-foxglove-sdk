@@ -519,14 +519,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && c.WhenFalse.ToString() == "int.MaxValue");
             Assert.Contains(memberOrder.DescendantNodes().OfType<CatchFilterClauseSyntax>(),
                 f => CollectIdentifiers(f.FilterExpression).Contains("NotSupportedException"));
-
-            var csprojPath = Path.Combine(RepoRoot, CoreRoot, "Tests", "Runtime", "FoxgloveSdk.Tests.csproj");
-            var doc = XDocument.Load(csprojPath);
-            var compiles = doc.Descendants().Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .Where(v => !string.IsNullOrEmpty(v))
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.NotNull(compiles);
         }
 
         private static void AssertLengthFirstStreamingWrite(MethodDeclarationSyntax method, bool returnsFalse)

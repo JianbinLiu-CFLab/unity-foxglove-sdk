@@ -28,15 +28,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
 
         /// <summary>
-        /// Verifies Phase120/120B/121 PhaseValidationRegistry wiring, DataLoader backfill bounds,
+        /// Verifies legacy Phase120/120B/121 conformance wiring, DataLoader backfill bounds,
         /// McapReader zero-temp schema/channel decode, and Phase121 conformance overlay isolation.
         /// </summary>
         [Fact]
         public void McapCompatibilityConformanceAndDataLoaderClosureContractsHold()
         {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
             var dataLoaderRoots = R6McrParseWithPartials(
                 CoreRoot + "/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
             var getBackfillMethods = dataLoaderRoots

@@ -257,7 +257,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var projPath in new[]
                      {
                          "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props",
-                         "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj",
                      })
             {
                 var items = StructuredConfigContract.ExtractMsBuildCompileItems(
@@ -267,15 +266,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     items.SelectMany(item => U2SfrExpandMsBuildIncludePaths(item)),
                     path => U2SfrMatchesFileName(path, "TerunProtobufReflectionTypeShapeBuilder.cs"));
             }
-
-            var runtimeItems = StructuredConfigContract.ExtractMsBuildCompileItems(
-                StructuredConfigContract.LoadXmlDocument("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.DoesNotContain(
-                runtimeItems.SelectMany(item => U2SfrExpandMsBuildIncludePaths(item)),
-                path => U2SfrMatchesFileName(path, "Phase140_96Validation.cs"));
-            var regEntries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            Assert.DoesNotContain(regEntries, e => string.Equals(e.Flag, "--phase140-96", StringComparison.Ordinal));
-            Assert.DoesNotContain(regEntries, e => string.Equals(e.TargetMethodExpression, "Phase140_96Validation.Validate", StringComparison.Ordinal));
 
             var manifestBuilderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/Shared/TerunManifest/TerunManifestBuilder.cs");

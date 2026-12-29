@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class HandshakeFfmpegDocsAcceptanceConformanceAndBaselineStructuralContractTests
     {
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
+            "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj";
 
         /// <summary>
         /// Verifies pre-encoded handshake rejections, per-thread SHA1 reuse, allocation-free

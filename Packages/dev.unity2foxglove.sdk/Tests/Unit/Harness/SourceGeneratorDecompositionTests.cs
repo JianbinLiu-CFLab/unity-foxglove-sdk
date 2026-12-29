@@ -21,12 +21,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void SourceGeneratorCompileSurfacesIncludeSplitFiles()
         {
-            var runtimeProject = TestSources.Runtime("FoxgloveSdk.Tests.csproj");
             var testSurface = TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props");
 
-            var runtimeProjectDoc = XDocument.Parse(runtimeProject);
-            Assert.True(runtimeProjectDoc.Descendants().Attributes()
-                .Any(a => a.Value.Replace('\\', '/').EndsWith("Editor/SourceGenerators/src/**/*.cs", StringComparison.Ordinal)));
             var testSurfaceDoc = XDocument.Parse(testSurface);
             Assert.True(testSurfaceDoc.Descendants().Attributes()
                 .Any(a => a.Value.Replace('\\', '/').EndsWith("Editor/SourceGenerators/src/**/*.cs", StringComparison.Ordinal)));

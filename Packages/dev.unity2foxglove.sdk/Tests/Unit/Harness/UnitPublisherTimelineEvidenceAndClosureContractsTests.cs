@@ -179,56 +179,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         /// <summary>
         /// Verifies registry removal of Phase 140-83, explicit evidence classification on every
-        /// PhaseValidationRegistry entry, and SourceGenerator core file decomposition boundaries.
+        /// legacy validation registration entry, and SourceGenerator core file decomposition boundaries.
         /// </summary>
         [Fact]
         public void RegistryEvidenceAndSourceGeneratorDecompositionContractsHold()
         {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            Assert.Empty(entries);
-            Assert.DoesNotContain(entries, e =>
-                e.AllFlags().Any(flag => string.Equals(flag, "--phase140-83", StringComparison.Ordinal))
-                || string.Equals(e.TargetMethodExpression, "Phase140_83Validation.Validate", StringComparison.Ordinal));
-
-            var runtimeCsproj = StructuredConfigContract.LoadXmlDocument(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var compileItems = StructuredConfigContract.ExtractMsBuildCompileItems(runtimeCsproj);
-            Assert.DoesNotContain(compileItems, item =>
-                item.Include.Replace('\\', '/').EndsWith("Phase140_83Validation.cs", StringComparison.Ordinal));
-
-            var registryHelperPaths = new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/PhaseValidationRegistry/DefaultValidations.cs",
-            };
-            var factoryNames = new HashSet<string>(StringComparer.Ordinal) { "DefaultOnly", "Ci", "Local", "Manual" };
-            var seenFactories = 0;
-            foreach (var regPath in registryHelperPaths)
-            {
-                var roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(regPath);
-                foreach (var root in roots)
-                {
-                    foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>())
-                    {
-                        if (!factoryNames.Contains(method.Identifier.ValueText))
-                            continue;
-                        seenFactories++;
-                        foreach (var param in method.ParameterList.Parameters)
-                        {
-                            if (string.Equals(param.Type?.ToString(), "ValidationEvidence", StringComparison.Ordinal))
-                            {
-                                Assert.Null(param.Default);
-                            }
-                        }
-                    }
-                }
-            }
-            foreach (var entry in entries)
-            {
-                Assert.NotEmpty(entry.EvidenceFlags);
-                Assert.False(entry.HasEvidence("None"), "Registry entry must not use ValidationEvidence.None: " + entry.Flag);
-            }
-
             var generatorMainRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Editor/SourceGenerators/src/FoxgloveLogSourceGenerator.cs");
             var forbiddenClasses = new[] { "ServiceMethodData", "MemberData", "Diags" };

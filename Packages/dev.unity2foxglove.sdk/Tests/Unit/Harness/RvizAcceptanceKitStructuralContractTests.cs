@@ -450,12 +450,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/PointCloud2" && d.TopicValue == "/points");
             Assert.Contains(rviz.Displays, d => d.Class == "rviz_default_plugins/MarkerArray" && d.TopicValue == "/markers");
 
-
-            var mainCoreRoot = ParseRvizSampleCSharp("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs", SampleParseMode.NoDefine);
-            AssertInvokedMethod(mainCoreRoot, "TryRunRegisteredValidation");
-            Assert.Contains(mainCoreRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "PhaseValidationRegistry.FindAll");
-
             AssertPythonRegressionPinnedAndRegistered(SampleAndRvizV1ScriptTestPath, SampleAndRvizV1ScriptTestModule, SampleAndRvizV1ScriptTestSha256);
         }
 

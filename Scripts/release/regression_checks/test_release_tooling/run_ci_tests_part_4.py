@@ -184,7 +184,7 @@ class _RunCiTestsPart4:
                     self.run_ci.main()
 
         self.assertEqual(0, context.exception.code)
-        for selector in ("dotnet-runtime", "xunit", "xunit-adapter", "xunit-native", "xunit-manager-boundary"):
+        for selector in ("xunit", "xunit-adapter", "xunit-native", "xunit-manager-boundary"):
             help_pattern = re.escape(selector).replace(r"\-", r"-\s*")
             self.assertRegex(stdout.getvalue(), help_pattern)
 
@@ -289,7 +289,6 @@ class _RunCiTestsPart4:
         self.assertEqual(
             {
                 "analyzer": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
-                "dotnet-runtime": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
                 "mediafoundation-native-smoke": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
                 "xunit": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
                 "xunit-adapter": self.run_ci.DOTNET_CI_EXCLUSIVE_GROUP,
@@ -327,7 +326,6 @@ class _RunCiTestsPart4:
 
         self.assertEqual(
             [
-                "dotnet-runtime",
                 "mediafoundation-native-smoke",
                 "xunit",
                 "xunit-adapter",
@@ -343,23 +341,6 @@ class _RunCiTestsPart4:
     def _flat_dotnet_lane_cases(self):
         """Return the exact restore and command contracts for every flat dotnet lane."""
         return [
-            (
-                "dotnet-runtime",
-                self.run_ci.RUNTIME_TESTS_PROJ,
-                self.run_ci.RUNTIME_TEST_PROPS,
-                "Restore runtime test project",
-                [
-                    "dotnet",
-                    "run",
-                    "--no-restore",
-                    "--project",
-                    self.run_ci.RUNTIME_TESTS_PROJ,
-                    *self.run_ci.RUNTIME_TEST_PROPS,
-                ],
-                "Dotnet validation suite (default CI)",
-                None,
-                None,
-            ),
             (
                 "xunit",
                 self.run_ci.UNIT_TESTS_PROJ,

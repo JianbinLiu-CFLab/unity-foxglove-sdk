@@ -56,11 +56,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void MessagePackCompileSurfaceLinksMaintainedFiles()
         {
             var propsIncludes = CodegenSurfaceReadCompileIncludes("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props");
-            var runtimeIncludes = CodegenSurfaceReadCompileIncludes("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var unitIncludes = CodegenSurfaceReadCompileIncludes("Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj");
 
             Assert.Contains(propsIncludes, p => p.EndsWith("Editor/Terun/TerunReflectionTypeShapeBuilder.cs", StringComparison.Ordinal));
-            Assert.Contains(runtimeIncludes, p => p.EndsWith("../../Editor/Terun/TerunReflectionTypeShapeBuilder.cs", StringComparison.Ordinal));
             Assert.True(File.Exists(Path.Combine(CodegenSurfaceRepoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs")));
 
             foreach (var name in new[]
@@ -71,7 +68,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      })
             {
                 Assert.Contains("$(MSBuildThisFileDirectory)" + name, propsIncludes);
-                Assert.Contains("../" + name, runtimeIncludes);
             }
         }
 

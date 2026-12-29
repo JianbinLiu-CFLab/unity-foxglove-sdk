@@ -308,9 +308,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && g.TypeArgumentList.Arguments[0].ToString() == "PublisherEncodingOverride");
 
             AssertXmlCompileInclude(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj",
-                "../../Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs");
-            AssertXmlCompileInclude(
                 "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props",
                 "$(MSBuildThisFileDirectory)../Runtime/Schemas/MsgPack/FoxgloveMsgPackWriter.cs");
 

@@ -80,8 +80,8 @@ The report is intentionally heuristic. It measures C# file-size hotspots, namesp
 
 Validation categories are explicit:
 
-- **CI-safe:** default `dotnet run --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj` checks. These must depend only on tracked repository artifacts and runtime-generated files.
-- **Local Evidence:** opt-in checks that may require machine-local tools, generated artifacts, or external runtimes. Run them with `--local-evidence` or a specific phase flag.
+- **CI-safe:** xUnit suites under `Packages/dev.unity2foxglove.sdk/Tests/Unit/` and `Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/`. These depend only on tracked repository artifacts and runtime-generated files.
+- **Local Evidence:** opt-in checks that may require machine-local tools, generated artifacts, or external runtimes. Run targeted xUnit tests with `dotnet test --filter` (for example, opt-in environment-gated smoke facts) or the standalone smoke scripts under `Scripts/smoke/` and `Tools/terun_dev_cli/TerunDevCli.csproj`.
 - **Manual Smoke / Optional Tooling:** commands that require live services, native tools, generated fixtures, or external runtimes.
 
 Those execution categories answer where a validation can run. A separate evidence classification answers what its output proves. Every registered validation carries one or more of these labels, and each non-empty output line is prefixed with them:
@@ -93,7 +93,7 @@ Those execution categories answer where a validation can run. A separate evidenc
 - **PERFORMANCE:** measured throughput, allocation, latency, or hot-path bounds.
 - **MANUAL_EVIDENCE:** human-observed Unity, Foxglove, ROS2, hardware, or external-application evidence.
 
-Use `--list-validations` to inspect both dimensions before running a targeted validation. Mixed suites expose every evidence kind they contain rather than presenting a raw check count as if all checks had equal weight.
+Use `dotnet test --list-tests` on the xUnit projects to inspect available tests. Manual CLI tools live under `Tools/terun_dev_cli/TerunDevCli.csproj`.
 
 Tracked demo-only experiments should use `Experimental/`. Validation must never require contributor-private notes.
 

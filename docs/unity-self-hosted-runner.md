@@ -5,7 +5,7 @@ project on a self-hosted Windows runner. Branch protection requires its `unity-r
 
 - Unity import inputs require Unity CI. These include package Runtime, Editor, Plugins, Tests/Runtime and Tests/Unit
   paths, package manifests, Unity project inputs, and `.asmdef`, `.asmref` and `.meta` files.
-- Under `Packages/dev.unity2foxglove.sdk/Tests/Runtime/` and `Packages/dev.unity2foxglove.sdk/Tests/Unit/`, scope exempts
+- Under `Packages/dev.unity2foxglove.sdk/Tests/Unit/`, scope exempts
   additions of `.cs` and `.cs.meta` files, modifications to `.cs` and `.csproj` files, and deletions of `.cs` and `.meta`
   files. Folder `.meta` additions, `.meta` modifications, `.asmdef`/`.asmref`, and other changes in those directories
   still require Unity.

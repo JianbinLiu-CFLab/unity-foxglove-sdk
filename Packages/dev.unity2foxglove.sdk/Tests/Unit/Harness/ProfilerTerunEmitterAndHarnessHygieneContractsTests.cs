@@ -293,14 +293,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void HarnessSelfAuditCompressionAndTestSurfaceContractsHold()
         {
-            var programRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Program.cs");
-            var runTestsMethods = programRoots
-                .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "RunTests"))
-                .ToArray();
-            Assert.NotEmpty(runTestsMethods);
-            R5PfeAssertNoTempMcapHelperCleanup(runTestsMethods);
-
             var compressionRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 CoreRoot + "/Runtime/IO/Mcap/Common/McapCompression.cs");
             RoslynNegativeContractAssert.AssertNoObjectCreation(
@@ -398,20 +390,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 oc => R5PfeTryGetGenericName(oc.Type, out var g)
                       && g.TypeArgumentList.Arguments.Count == 1
                       && R5PfeIsTypeNamed(g.TypeArgumentList.Arguments[0], "SerializableMcapRecord"));
-
-            var caseRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/PhaseValidationCase.cs");
-            RoslynNegativeContractAssert.AssertNoUsingDirective(caseRoots, "System.Linq");
-            var matchesMethods = caseRoots
-                .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "Matches"))
-                .ToArray();
-            Assert.NotEmpty(matchesMethods);
-            RoslynNegativeContractAssert.AssertNoInvocation(
-                matchesMethods,
-                "Any",
-                inv => inv.Expression is MemberAccessExpressionSyntax ma
-                       && ma.Expression is InvocationExpressionSyntax inner
-                       && string.Equals(inner.Expression.ToString(), "AllFlags", StringComparison.Ordinal));
         }
 
         private static void R5PfeAssertUnityNeutralProfilerContracts(IEnumerable<CompilationUnitSyntax> profilerRoots)

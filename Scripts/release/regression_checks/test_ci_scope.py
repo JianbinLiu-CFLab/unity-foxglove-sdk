@@ -243,8 +243,8 @@ class CiScopeTests(unittest.TestCase):
                 f"{sdk}/Tests/FoxgloveSdk.TestSurface.props",
                 f"{sdk}/Tests/AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs",
                 f"{sdk}/Tests/NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs",
-                f"{sdk}/Tests/Runtime/McapRecordReader.cs",
-                f"{sdk}/Tests/Runtime/Decomposed/TerunGenerationDescriptorJsonReader/Part.cs",
+                f"{sdk}/Tests/Unit/TestHelpers/McapRecordReader.cs",
+                f"{sdk}/Tests/Unit/TestHelpers/Decomposed/TerunGenerationDescriptorJsonReader/Part.cs",
                 "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
                 "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Node.cs",
                 "Packages/dev.terun.ros2.interfaces/Runtime/Msg.cs",
@@ -450,7 +450,7 @@ class CiScopeTests(unittest.TestCase):
                 repo,
                 {
                     ci_scope.CATALOG_PATH: _catalog_json(),
-                    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/OldHelper.cs": "same content\n" * 20,
+                    "Packages/dev.unity2foxglove.sdk/Tests/Unit/OldHelper.cs": "same content\n" * 20,
                 },
                 "base",
             )
@@ -499,8 +499,8 @@ class CiScopeTests(unittest.TestCase):
             head_rename = _commit_changes(
                 repo,
                 {
-                    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/OldHelper.cs": None,
-                    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/RenamedHelper.cs": "same content\n" * 20,
+                    "Packages/dev.unity2foxglove.sdk/Tests/Unit/OldHelper.cs": None,
+                    "Packages/dev.unity2foxglove.sdk/Tests/Unit/RenamedHelper.cs": "same content\n" * 20,
                 },
             )
             decision_rename, entries = ci_scope.evaluate_scope(repo, event="pull_request", base=base, head=head_rename)

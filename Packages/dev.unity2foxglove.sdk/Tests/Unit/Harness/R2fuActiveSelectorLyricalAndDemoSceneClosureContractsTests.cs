@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         /// <summary>
         /// Verifies R2FU active runtime selector, Lyrical Zenoh README/runtime/lifecycle,
-        /// Phase143 ROS-free package manifest, and PhaseValidationRegistry contracts.
+        /// Phase143 ROS-free package manifest, and legacy runtime validation contracts.
         /// </summary>
         [Fact]
         public void ActiveRuntimeSelectorAndLyricalZenohClosureContractsHold()
@@ -178,9 +178,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 R6SelAssertJsonContainsNoFragment(sdkPkg.RootElement, "rclcpp", StringComparison.OrdinalIgnoreCase);
                 R6SelAssertJsonContainsNoFragment(sdkPkg.RootElement, "Ros2ForUnity", StringComparison.Ordinal);
             }
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
         }
 
         /// <summary>

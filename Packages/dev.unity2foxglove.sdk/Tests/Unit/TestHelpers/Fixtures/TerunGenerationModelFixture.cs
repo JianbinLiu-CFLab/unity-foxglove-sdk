@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Runtime/Fixtures
+// Module: Tests/Unit/TestHelpers/Fixtures
 // Purpose: Source text fixture for Terun generation-model equivalence tests.
 
 using System.Collections.Generic;

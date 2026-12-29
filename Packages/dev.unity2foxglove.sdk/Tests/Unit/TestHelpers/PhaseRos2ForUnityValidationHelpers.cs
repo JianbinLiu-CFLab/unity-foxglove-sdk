@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Runtime
+// Module: Tests/Unit/TestHelpers
 // Purpose: Shared ROS2 For Unity validation helpers for artifact and guard checks.
 
 using System;

@@ -17,7 +17,7 @@ using Xunit;
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
     /// <summary>
-    /// Structured Python AST, GitHub workflow YAML, C++ lexical, PhaseValidationRegistry, and
+    /// Structured Python AST, GitHub workflow YAML, C++ lexical, legacy validation registry, and
     /// Roslyn AST contracts replacing raw source-text assertions in <c>Phase134_28Validation</c>,
     /// <c>Phase134_31Validation</c>, <c>Phase134_32Validation</c>, and <c>Phase134_33Validation</c>.
     /// </summary>

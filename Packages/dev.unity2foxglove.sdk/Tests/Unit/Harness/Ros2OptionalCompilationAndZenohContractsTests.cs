@@ -21,9 +21,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void OptionalNativeAndAdapterLanePropsContractsHold()
         {
             var unitPath = "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj";
-            var runtimePath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
 
-            foreach (var rel in new[] { unitPath, runtimePath })
+            foreach (var rel in new[] { unitPath })
             {
                 var doc = XDocument.Load(R2OptFullPath(rel));
                 var raw = R2OptReadText(rel);
@@ -42,10 +41,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         .EndsWith("Ros2ForUnityNativeCompileStubs.cs", StringComparison.Ordinal)), rel);
                 Assert.True(raw.Length > 0);
             }
-
-            var runtimeDoc = XDocument.Load(R2OptFullPath(runtimePath));
-            Assert.True(runtimeDoc.Descendants().Any(e => e.Name.LocalName == "Compile"
-                && ((string)e.Attribute("Include") ?? string.Empty).Contains("ITerun*.cs", StringComparison.Ordinal)));
 
             var propsDoc = XDocument.Load(R2OptFullPath("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
             var compileEls = propsDoc.Descendants().Where(e => e.Name.LocalName == "Compile").ToArray();
