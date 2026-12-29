@@ -489,6 +489,10 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             Assert.False(Ros2BridgeTopicProfile.TryNormalizeRos2BridgeNamespace("robot1", out _, out _));
             Assert.False(Ros2BridgeTopicProfile.TryNormalizeRos2BridgeTopic("/", out _, out _));
             Assert.False(Ros2BridgeTopicProfile.TryResolveRos2BridgeTopic("", "/unity/bad topic", "", out _, out _));
+            Assert.False(Ros2BridgeTopicProfile.IsValidRos2TopicName("/1sensor/data"));
+            Assert.False(Ros2BridgeTopicProfile.IsValidRos2TopicName("/sensor/2data"));
+            Assert.True(Ros2BridgeTopicProfile.IsValidRos2TopicName("/_sensor/data_2"));
+            Assert.True(Ros2BridgeTopicProfile.IsValidRos2TopicName("/sensor/a2"));
 
             var sensor = TerunRos2QosProfileResolver.FromProfile(TerunQosProfile.SensorData);
             Assert.Equal(TerunQosReliability.BestEffort, sensor.Reliability);
@@ -593,6 +597,18 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             Assert.Contains("std_msgs/Header", pc2Reg.Content, StringComparison.Ordinal);
             Assert.True(registry.TryGetSchema(Ros2PublisherSchemaNames.SensorCompressedImage, "ros2msg", out _));
             Assert.True(registry.TryGetSchema(Ros2PublisherSchemaNames.SensorCameraInfo, "ros2msg", out _));
+        }
+
+        /// <summary>Generated standard CDR writer and direct reader round-trip Log and reject trailing root bytes.</summary>
+        [Fact]
+        public void GeneratedStandardLogCdrRoundTripsAndRejectsTrailingBytes()
+        {
+            var expected = Ros2CdrSampleFactory.CreateLogSample();
+            var payload = Ros2CdrGeneratedSerializers.Serialize(expected);
+            Assert.True(Ros2CdrDeserializerRegistry.TryGetByClrType(typeof(global::Foxglove.Log), out var entry));
+            Assert.Equal("foxglove_msgs/msg/Log", entry.SchemaName);
+            Assert.Equal(expected, entry.Deserialize(payload));
+            Assert.Throws<InvalidDataException>(() => entry.Deserialize(payload.Concat(new byte[] { 0xff }).ToArray()));
         }
 
         private static byte[] ReadExact(Stream stream, int count)

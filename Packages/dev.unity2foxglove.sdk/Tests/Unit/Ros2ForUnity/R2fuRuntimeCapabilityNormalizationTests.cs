@@ -211,5 +211,53 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             first.Dispose();
             Assert.Equal(0, callbacks);
         }
+
+        [Fact]
+        public void TerunRos2RouteResolverProjectsDirectionalRoutesAndRejectsContradictions()
+        {
+            var customBidirectional = Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteResolver.Resolve(
+                global::Terun.TerunFlow.PublishAndSubscribe,
+                Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.R2fu,
+                hasExplicitSource: true,
+                declaredTargets: Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.WebSocket,
+                hasExplicitTargets: true,
+                defaultSource: Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.WebSocket,
+                defaultTargets: Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.WebSocket,
+                hasExplicitWebSocketEncoding: true);
+            var inheritedCustomBidirectional = Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteResolver.Resolve(
+                global::Terun.TerunFlow.PublishAndSubscribe,
+                declaredSource: 0,
+                hasExplicitSource: false,
+                declaredTargets: 0,
+                hasExplicitTargets: false,
+                defaultSource: Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.R2fu,
+                defaultTargets: Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.R2fu);
+            var nativeSubscribeJson = Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteResolver.Resolve(
+                global::Terun.TerunFlow.Subscribe,
+                Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.R2fu,
+                hasExplicitSource: true,
+                declaredTargets: 0,
+                hasExplicitTargets: false,
+                defaultSource: Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.WebSocket,
+                defaultTargets: Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.WebSocket,
+                hasExplicitWebSocketEncoding: true);
+            var publishWithSource = Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteResolver.Resolve(
+                global::Terun.TerunFlow.Publish,
+                Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.R2fu,
+                hasExplicitSource: true,
+                declaredTargets: Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.R2fu,
+                hasExplicitTargets: true,
+                defaultSource: Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.WebSocket,
+                defaultTargets: Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.WebSocket);
+
+            Assert.True(customBidirectional.Success);
+            Assert.Equal(Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.R2fu, customBidirectional.Route.Source);
+            Assert.Equal(Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.WebSocket, customBidirectional.Route.Targets);
+            Assert.True(inheritedCustomBidirectional.Success);
+            Assert.Equal(Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.R2fu, inheritedCustomBidirectional.Route.Source);
+            Assert.Equal(Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteEndpoint.R2fu, inheritedCustomBidirectional.Route.Targets);
+            Assert.Equal(Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteDiagnosticCode.EncodingRequiresWebSocket, nativeSubscribeJson.DiagnosticCode);
+            Assert.Equal(Unity2Foxglove.Ros2ForUnity.Native.TerunRos2RouteDiagnosticCode.SourceNotAllowed, publishWithSource.DiagnosticCode);
+        }
     }
 }

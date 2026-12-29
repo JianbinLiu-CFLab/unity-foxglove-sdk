@@ -97,14 +97,6 @@
     <Compile Include="Phase97Validation.cs" />
     <Compile Include="Phase98Validation.cs" />
     <Compile Include="Phase99Validation.cs" />
-    <Compile Include="TerunCatalogProjectionFixture.cs" />
-    <Compile Include="TerunRos2NativeSubscriptionValidation.cs"
-             Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="TerunCustomRos2InterfaceValidation.cs"
-             Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Include="Ros2BridgeBidirectionalValidation.cs" />
-    <Compile Include="Phase163_20Validation.cs" />
-    <Compile Include="Phase164_28Validation.cs" />
     <Compile Include="TestRepoRootLocator.cs" />
     <Compile Include="../../../dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2Route.cs" Link="Ros2ForUnityRuntime/Native/Terun/TerunRos2Route.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
     <Compile Include="../AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Link="AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
@@ -128,7 +120,6 @@
     <Compile Include="../../Editor/Terun/TerunReflectionGenerationModelLowerer.cs" Link="Editor/Terun/TerunReflectionGenerationModelLowerer.cs" />
     <Compile Include="../../Editor/Terun/TerunServiceDtoReflectionValidator.cs" Link="Editor/Terun/TerunServiceDtoReflectionValidator.cs" />
     <Compile Include="Decomposed/**/*.cs" />
-    <Compile Remove="Decomposed/TerunCustomRos2InterfaceValidation/**/*.cs;Decomposed/TerunRos2NativeSubscriptionValidation/**/*.cs" Condition="'$(IncludeRos2ForUnityAdapter)' != 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
   </ItemGroup>
 
   <Target Name="ValidatePhase179NativeCompileSurface" BeforeTargets="CoreCompile" DependsOnTargets="_ValidatePhase179NativeCompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />

@@ -28,21 +28,6 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase82", "Phase 82: validation for the experimental Windows native H.264 camera backend", Phase82Validation.Validate, evidence: ValidationEvidence.Behavior),
             Manual("--phase82-native-smoke", "Phase 82 native smoke", Phase82Validation.RunNativeSmoke,
                 evidence: ValidationEvidence.ManualEvidence),
-#if UNITY2FOXGLOVE_R2FU_VALIDATION
-            Ci("--phase179", "Terun R2FU subscription Provider boundary", TerunRos2NativeSubscriptionValidation.Validate, includeInDefault: true,
-                evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
-#endif
-#if UNITY2FOXGLOVE_R2FU_VALIDATION
-            Ci("--phase181", "Terun custom R2FU interface interop release gate", TerunCustomRos2InterfaceValidation.Validate, includeInDefault: true,
-                evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
-#endif
-            Ci("--phase186",
-                "ROS-free core and bidirectional ROS2 Bridge",
-                Ros2BridgeBidirectionalValidation.Validate,
-                includeInDefault: true,
-                evidence: ValidationEvidence.Structural | ValidationEvidence.Conformance),
-            Ci("--phase163-20", "Phase 163-20: validation for ROS2 Bridge and R2FU boundary review fixes", Phase163_20Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase164-28", "Phase 164-28: source constraints on R2FU executor, frame name and snapshot caches", Phase164_28Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Structural),
         });
         static PhaseValidationRegistry()
         {

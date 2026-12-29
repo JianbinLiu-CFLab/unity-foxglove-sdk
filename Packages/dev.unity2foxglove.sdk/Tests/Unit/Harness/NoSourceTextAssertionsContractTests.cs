@@ -51,7 +51,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgePackageBoundaryTests.cs", 4 },
                 { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/BridgeProductSurfaceTests.cs", 33 },
                 { "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Decomposed/BridgeProductSurfaceTests/BridgeProductAcceptance.cs", 18 },
-                { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/TerunRos2NativeSubscriptionValidation/VerifyPermanentOptionalCompilationCiGates.cs", 1 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase16Validation/IsPythonDocstringLine.cs", 20 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/PhaseValidationSourceHelpers/SplitReaders.cs", 2 },
                 { "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs", 6 },

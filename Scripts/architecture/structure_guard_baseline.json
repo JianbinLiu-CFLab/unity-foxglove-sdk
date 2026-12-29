@@ -35,8 +35,6 @@
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase98Validation",
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase99Validation",
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase99Validation/VerifyPhase98BoundaryAlignment.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase163_20Validation.cs",
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase164_28Validation.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase16Validation.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase82Validation.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase91Validation.cs",
