@@ -43,6 +43,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static readonly string[] NativeAllowlistedNonTerunPaths =
         {
+            "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCameraMessageBuilder.cs",
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityCompressedImageInboundBridge.cs",
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityImuInboundBridge.cs",
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Ros2ForUnityInboundTimestamp.cs",

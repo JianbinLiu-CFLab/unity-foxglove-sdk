@@ -5,7 +5,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Loader;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -65,8 +64,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             using var image = new MemoryStream();
             var emit = compilation.Emit(image);
             Assert.True(emit.Success, string.Join("; ", emit.Diagnostics.Select(diagnostic => diagnostic.ToString())));
-            image.Position = 0;
-            var assembly = AssemblyLoadContext.Default.LoadFromStream(image);
+            var assembly = Assembly.Load(image.ToArray());
             var generated = assembly.GetType("SharedCoreCaller", throwOnError: true)!
                 .GetMethod("Build", BindingFlags.Public | BindingFlags.Static)!
                 .Invoke(null, null) as string;
