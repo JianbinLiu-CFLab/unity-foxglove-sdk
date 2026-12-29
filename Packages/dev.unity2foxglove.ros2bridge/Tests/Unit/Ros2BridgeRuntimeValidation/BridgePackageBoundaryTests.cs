@@ -10,6 +10,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.UnitTests.Harness;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
 namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
@@ -19,39 +20,25 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
         [Fact]
         public void BridgeOwnsIndependentAnalyzer()
         {
-            var root = FindRepositoryRoot();
-            var generatorRoot = Path.Combine(
-                root,
-                "Packages",
-                "dev.unity2foxglove.ros2bridge",
-                "Editor",
-                "SourceGenerators");
-            var project = File.ReadAllText(Path.Combine(
-                generatorRoot,
-                "TerunBridgeSourceGenerator.csproj"));
-            var analyzer = Path.Combine(
-                generatorRoot,
-                "analyzers",
-                "dotnet",
-                "cs",
+            const string generatorRoot = "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/";
+            var project = StructuredConfigContract.LoadXmlDocument(
+                generatorRoot + "TerunBridgeSourceGenerator.csproj");
+            var analyzer = Path.Combine(FindRepositoryRoot(), generatorRoot, "analyzers", "dotnet", "cs",
                 "Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll");
 
-            Assert.Contains(
-                "TERUN_BRIDGE_ANALYZER",
-                project,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "<AssemblyName>Unity2Foxglove.Ros2Bridge.TerunSourceGenerator</AssemblyName>",
-                project,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "dev.unity2foxglove.ros2forunity",
-                project,
-                StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain(
-                @"FoxgloveSourceEmitter\**\*.cs",
-                project,
-                StringComparison.Ordinal);
+            Assert.Equal(
+                Path.GetFileNameWithoutExtension(analyzer),
+                Assert.Single(project.Descendants("AssemblyName")).Value);
+            Assert.Single(
+                project.Descendants("DefineConstants").SelectMany(item => item.Value.Split(';')),
+                constant => constant == "TERUN_BRIDGE_ANALYZER");
+            Assert.All(
+                StructuredConfigContract.ExtractMsBuildCompileItems(project)
+                    .SelectMany(item => item.Include.Split(';')).Select(path => path.Trim().Replace('\\', '/')),
+                path => Assert.False(
+                    path.IndexOf("dev.unity2foxglove.ros2forunity", StringComparison.OrdinalIgnoreCase) >= 0
+                    || path.EndsWith("FoxgloveSourceEmitter/**/*.cs", StringComparison.OrdinalIgnoreCase),
+                    path));
             Assert.True(File.Exists(analyzer), analyzer);
             Assert.True(File.Exists(analyzer + ".meta"), analyzer + ".meta");
         }
