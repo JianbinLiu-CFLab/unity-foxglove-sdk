@@ -10,4 +10,5 @@
   <assembly fullname="Microsoft.Extensions.DependencyInjection.Abstractions" preserve="all" />
   <assembly fullname="Microsoft.Bcl.AsyncInterfaces" preserve="all" />
   <assembly fullname="System.Diagnostics.DiagnosticSource" preserve="all" />
+  <assembly fullname="Cysharp.Net.Http.YetAnotherHttpHandler" preserve="all" ignoreIfMissing="1" />
 </linker>
