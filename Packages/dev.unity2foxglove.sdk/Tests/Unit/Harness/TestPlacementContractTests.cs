@@ -23,11 +23,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     /// and xUnit project execution in <c>.github/workflows/dotnet-tests.yml</c>.
     /// </summary>
     [Trait("Domain", "Harness")]
-    public sealed class TestPlacementContractTests
+    public sealed partial class TestPlacementContractTests
     {
         private const string SdkUnitRoot = "Packages/dev.unity2foxglove.sdk/Tests/Unit/";
         private const string BridgeUnitRoot = "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/";
         private const string GuideHint = "See CONTRIBUTING.md (## Testing).";
+
+        private static readonly HashSet<string> SdkNonTestDirectories = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Fixtures",
+            "TestHelpers",
+        };
 
         private static readonly HashSet<string> SdkAllowedDirectories = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -67,7 +73,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly IReadOnlyDictionary<string, int> SdkLegacyCounts =
             new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                { "Harness", 218 },
+                { "Harness", 219 },
                 { "Decomposed", 123 },
                 { "SdkRosBoundaryValidation", 1 },
                 { "(root)", 4 },
@@ -91,18 +97,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         };
 
         private const int LegacyBatchWordCount = 98;
-
-        private static readonly HashSet<string> TestAttributeNames = new HashSet<string>(StringComparer.Ordinal)
-        {
-            "Fact",
-            "Theory",
-            "WindowsFact",
-            "WindowsSafeFileFact",
-            "WindowsSymlinkFact",
-            "WindowsRecordingShareFact",
-            "GeneratedImuFact",
-            "WindowsMediaFoundationSmokeFact",
-        };
 
         // Composite conformance vectors executed by name via Scripts/validation/conformance/run_conformance.py.
         private static readonly HashSet<string> AllowedForwardingMethods = new HashSet<string>(StringComparer.Ordinal)
@@ -184,278 +178,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var violations = EvaluateWorkflowCoverage(projects, workflow);
             Assert.True(violations.Count == 0, string.Join("\n", violations));
         }
-
-        /// <summary>Verifies R1 flags unknown folders, root additions, and stale counts while allowing valid domains.</summary>
-        [Fact]
-        public void PlacementRuleReportsViolationsAndAcceptsAllowedPaths()
-        {
-            var sdkCounts = new Dictionary<string, int>(StringComparer.Ordinal) { { "Harness", 1 }, { "(root)", 1 } };
-            var bridgeCounts = new Dictionary<string, int>(StringComparer.Ordinal) { { "(root)", 0 } };
-
-            Assert.Empty(EvaluatePlacement(
-                new[]
-                {
-                    SdkUnitRoot + "Mcap/ReaderTests.cs",
-                    SdkUnitRoot + "Sensors/LidarTests.cs",
-                    SdkUnitRoot + "Harness/GuardTests.cs",
-                    SdkUnitRoot + "RootTests.cs",
-                    BridgeUnitRoot + "Runtime/ConnectionTests.cs",
-                },
-                sdkCounts,
-                bridgeCounts));
-
-            var unknown = EvaluatePlacement(
-                new[]
-                {
-                    SdkUnitRoot + "Misc/BadTests.cs",
-                    SdkUnitRoot + "Harness/GuardTests.cs",
-                    SdkUnitRoot + "RootTests.cs",
-                },
-                sdkCounts,
-                bridgeCounts);
-            Assert.Contains(unknown, message => message.Contains("Misc", StringComparison.Ordinal) && message.Contains("CONTRIBUTING.md", StringComparison.Ordinal));
-
-            var rootIncrease = EvaluatePlacement(
-                new[]
-                {
-                    SdkUnitRoot + "Harness/GuardTests.cs",
-                    SdkUnitRoot + "RootOneTests.cs",
-                    SdkUnitRoot + "RootTwoTests.cs",
-                },
-                sdkCounts,
-                bridgeCounts);
-            Assert.Contains(rootIncrease, message => message.Contains("(root)", StringComparison.Ordinal));
-
-            var stale = EvaluatePlacement(
-                new[] { SdkUnitRoot + "RootTests.cs" },
-                sdkCounts,
-                bridgeCounts);
-            Assert.Contains(stale, message => message.Contains("Harness", StringComparison.Ordinal) && message.Contains("lower", StringComparison.OrdinalIgnoreCase));
-        }
-
-        /// <summary>Verifies R2 is case-sensitive, catches batch words, and rejects stale ceilings.</summary>
-        [Fact]
-        public void BatchWordRuleIsCaseSensitiveAndEnforcesExactCeiling()
-        {
-            Assert.Empty(EvaluateBatchWordNames(
-                new[]
-                {
-                    SdkUnitRoot + "Terun/PreviewSceneTests.cs",
-                    SdkUnitRoot + "Mcap/McapReaderReviewTests.cs",
-                },
-                ceiling: 1));
-
-            var increased = EvaluateBatchWordNames(
-                new[]
-                {
-                    SdkUnitRoot + "Mcap/McapReaderReviewTests.cs",
-                    BridgeUnitRoot + "Runtime/BridgeClosureTests.cs",
-                },
-                ceiling: 1);
-            Assert.Contains(increased, message => message.Contains("Review", StringComparison.Ordinal) && message.Contains("CONTRIBUTING.md", StringComparison.Ordinal));
-
-            var stale = EvaluateBatchWordNames(
-                new[] { SdkUnitRoot + "Terun/PreviewSceneTests.cs" },
-                ceiling: 1);
-            Assert.Contains(stale, message => message.Contains("lower", StringComparison.OrdinalIgnoreCase));
-        }
-
-        /// <summary>Verifies R3 catches inline and local-variable cross-class forwarding and allows non-forwarding or allowlisted calls.</summary>
-        [Fact]
-        public void ForwardingRuleCatchesInlineAndLocalVariableCallsAndAcceptsCompliantTests()
-        {
-            const string targetDoc =
-                "using Xunit; namespace Demo { public class TargetTests { [Fact] public void ChecksThing() {} } }";
-            const string compliantDoc =
-                "using Xunit; namespace Demo { public class OwnerTests { [Fact] public void OwnCheck() { var helper = new Helper(); helper.Run(); } } public class Helper { public void Run() {} } }";
-            const string inlineDoc =
-                "using Xunit; namespace Demo { public class InlineCallerTests { [Fact] public void CallsTarget() => new TargetTests().ChecksThing(); } }";
-            const string localVarDoc =
-                "using Xunit; namespace Demo { public class LocalCallerTests { [Fact] public void CallsTarget() { var target = new TargetTests(); target.ChecksThing(); } } }";
-
-            Assert.Empty(EvaluateForwarding(
-                new[]
-                {
-                    new KeyValuePair<string, string>("TargetTests.cs", targetDoc),
-                    new KeyValuePair<string, string>("OwnerTests.cs", compliantDoc),
-                },
-                new HashSet<string>(StringComparer.Ordinal)));
-
-            var inlineViolations = EvaluateForwarding(
-                new[]
-                {
-                    new KeyValuePair<string, string>("TargetTests.cs", targetDoc),
-                    new KeyValuePair<string, string>("InlineCallerTests.cs", inlineDoc),
-                },
-                new HashSet<string>(StringComparer.Ordinal));
-            Assert.Contains(inlineViolations, message => message.Contains("InlineCallerTests.CallsTarget", StringComparison.Ordinal) && message.Contains("CONTRIBUTING.md", StringComparison.Ordinal));
-
-            var localViolations = EvaluateForwarding(
-                new[]
-                {
-                    new KeyValuePair<string, string>("TargetTests.cs", targetDoc),
-                    new KeyValuePair<string, string>("LocalCallerTests.cs", localVarDoc),
-                },
-                new HashSet<string>(StringComparer.Ordinal));
-            Assert.Contains(localViolations, message => message.Contains("LocalCallerTests.CallsTarget", StringComparison.Ordinal));
-
-            Assert.Empty(EvaluateForwarding(
-                new[]
-                {
-                    new KeyValuePair<string, string>("TargetTests.cs", targetDoc),
-                    new KeyValuePair<string, string>("InlineCallerTests.cs", inlineDoc),
-                },
-                new HashSet<string>(StringComparer.Ordinal) { "InlineCallerTests.CallsTarget" }));
-
-            const string defaultBranchDoc =
-                "using Xunit; namespace Demo { #if !MANAGER_PRODUCTION_BOUNDARY\n public class DefaultBranchTests { [Fact] public void CallsTarget() => new TargetTests().ChecksThing(); } #endif\n }";
-            const string boundaryBranchDoc =
-                "using Xunit; namespace Demo { #if MANAGER_PRODUCTION_BOUNDARY\n public class BoundaryBranchTests { [Fact] public void CallsTarget() => new TargetTests().ChecksThing(); } #endif\n }";
-            const string nonNativeBranchDoc =
-                "using Xunit; namespace Demo { #if !UNITY2FOXGLOVE_ROS2_FOR_UNITY\n public class NonNativeBranchTests { [Fact] public void CallsTarget() => new TargetTests().ChecksThing(); } #endif\n }";
-
-            var branchViolations = EvaluateForwarding(
-                new[]
-                {
-                    new KeyValuePair<string, string>("TargetTests.cs", targetDoc),
-                    new KeyValuePair<string, string>("DefaultBranchTests.cs", defaultBranchDoc),
-                    new KeyValuePair<string, string>("BoundaryBranchTests.cs", boundaryBranchDoc),
-                    new KeyValuePair<string, string>("NonNativeBranchTests.cs", nonNativeBranchDoc),
-                },
-                new HashSet<string>(StringComparer.Ordinal));
-            Assert.Single(branchViolations, message => message.Contains("DefaultBranchTests.CallsTarget", StringComparison.Ordinal));
-            Assert.Single(branchViolations, message => message.Contains("BoundaryBranchTests.CallsTarget", StringComparison.Ordinal));
-            Assert.Single(branchViolations, message => message.Contains("NonNativeBranchTests.CallsTarget", StringComparison.Ordinal));
-        }
-
-        /// <summary>Verifies R4 ignores XML comments mentioning xunit and requires dotnet test rather than restore only.</summary>
-        [Fact]
-        public void WorkflowCoverageRuleChecksPackageReferenceAndDotnetTestSteps()
-        {
-            const string xunitProject =
-                "<Project><ItemGroup><PackageReference Include=\"xunit\" Version=\"2.9.2\" /></ItemGroup></Project>";
-            const string commentOnlyProject =
-                "<Project><!-- Same compile surface as the xUnit lane. --></Project>";
-
-            var coveredWorkflow = new GitHubWorkflowModel(
-                "dotnet tests",
-                new StructuredYamlMapping(Array.Empty<KeyValuePair<string, StructuredYamlNode>>()),
-                new Dictionary<string, GitHubWorkflowJob>(StringComparer.Ordinal)
-                {
-                    {
-                        "linux-xunit",
-                        new GitHubWorkflowJob(
-                            "linux-xunit",
-                            "Linux",
-                            Array.Empty<string>(),
-                            Array.Empty<string>(),
-                            string.Empty,
-                            new[]
-                            {
-                                new GitHubWorkflowStep(
-                                    string.Empty,
-                                    "Run tests",
-                                    string.Empty,
-                                    "dotnet test --no-restore Tests/Alpha/Alpha.csproj --logger trx",
-                                    string.Empty,
-                                    null,
-                                    null),
-                            },
-                            null)
-                    },
-                });
-
-            Assert.Empty(EvaluateWorkflowCoverage(
-                new[]
-                {
-                    new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject),
-                    new KeyValuePair<string, string>("Scripts/Probe/Probe.csproj", commentOnlyProject),
-                },
-                coveredWorkflow));
-
-            var restoreOnlyWorkflow = new GitHubWorkflowModel(
-                "dotnet tests",
-                new StructuredYamlMapping(Array.Empty<KeyValuePair<string, StructuredYamlNode>>()),
-                new Dictionary<string, GitHubWorkflowJob>(StringComparer.Ordinal)
-                {
-                    {
-                        "linux-xunit",
-                        new GitHubWorkflowJob(
-                            "linux-xunit",
-                            "Linux",
-                            Array.Empty<string>(),
-                            Array.Empty<string>(),
-                            string.Empty,
-                            new[]
-                            {
-                                new GitHubWorkflowStep(
-                                    string.Empty,
-                                    "Restore only",
-                                    string.Empty,
-                                    "dotnet restore Tests/Alpha/Alpha.csproj",
-                                    string.Empty,
-                                    null,
-                                    null),
-                            },
-                            null)
-                    },
-                });
-
-            var missing = EvaluateWorkflowCoverage(
-                new[] { new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject) },
-                restoreOnlyWorkflow);
-            Assert.Contains(missing, message => message.Contains("Tests/Alpha/Alpha.csproj", StringComparison.Ordinal) && message.Contains("dotnet test", StringComparison.Ordinal));
-
-            var echoedWorkflow = SingleStepWorkflow("linux-xunit", string.Empty, string.Empty, "echo dotnet test Tests/Alpha/Alpha.csproj");
-            Assert.Contains(
-                EvaluateWorkflowCoverage(
-                    new[] { new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject) },
-                    echoedWorkflow),
-                message => message.Contains("Tests/Alpha/Alpha.csproj", StringComparison.Ordinal));
-
-            var disabledStepWorkflow = SingleStepWorkflow("linux-xunit", string.Empty, "false", "dotnet test Tests/Alpha/Alpha.csproj");
-            Assert.Contains(
-                EvaluateWorkflowCoverage(
-                    new[] { new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject) },
-                    disabledStepWorkflow),
-                message => message.Contains("Tests/Alpha/Alpha.csproj", StringComparison.Ordinal));
-
-            var disabledExprStepWorkflow = SingleStepWorkflow("linux-xunit", string.Empty, "${{ false }}", "dotnet test Tests/Alpha/Alpha.csproj");
-            Assert.Contains(
-                EvaluateWorkflowCoverage(
-                    new[] { new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject) },
-                    disabledExprStepWorkflow),
-                message => message.Contains("Tests/Alpha/Alpha.csproj", StringComparison.Ordinal));
-
-            var disabledJobWorkflow = SingleStepWorkflow("linux-xunit", "false", string.Empty, "dotnet test Tests/Alpha/Alpha.csproj");
-            Assert.Contains(
-                EvaluateWorkflowCoverage(
-                    new[] { new KeyValuePair<string, string>("Tests/Alpha/Alpha.csproj", xunitProject) },
-                    disabledJobWorkflow),
-                message => message.Contains("Tests/Alpha/Alpha.csproj", StringComparison.Ordinal));
-        }
-
-        private static GitHubWorkflowModel SingleStepWorkflow(string jobId, string jobIf, string stepIf, string run)
-            => new GitHubWorkflowModel(
-                "dotnet tests",
-                new StructuredYamlMapping(Array.Empty<KeyValuePair<string, StructuredYamlNode>>()),
-                new Dictionary<string, GitHubWorkflowJob>(StringComparer.Ordinal)
-                {
-                    {
-                        jobId,
-                        new GitHubWorkflowJob(
-                            jobId,
-                            jobId,
-                            Array.Empty<string>(),
-                            Array.Empty<string>(),
-                            jobIf,
-                            new[]
-                            {
-                                new GitHubWorkflowStep(string.Empty, "Step", string.Empty, run, stepIf, null, null),
-                            },
-                            null)
-                    },
-                });
 
         internal static IReadOnlyList<string> EvaluatePlacement(
             IEnumerable<string> trackedPaths,
@@ -682,7 +404,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             if (slash >= 0 && allowedDirectories.Contains(bucket))
                 return;
 
-            var allowed = string.Join(", ", allowedDirectories.OrderBy(item => item, StringComparer.Ordinal));
+            var suggested = allowedDirectories
+                .Where(dir => !string.Equals(label, "SDK", StringComparison.Ordinal) || !SdkNonTestDirectories.Contains(dir))
+                .OrderBy(item => item, StringComparer.Ordinal);
+            var allowed = string.Join(", ", suggested);
             violations.Add(
                 $"R1 disallowed {label} unit test location: {fullPath} (bucket '{bucket}'). "
                 + $"Place tests under one of: {allowed}. {GuideHint}");
@@ -700,9 +425,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var actual = observed.TryGetValue(entry.Key, out var count) ? count : 0;
                 if (actual > entry.Value)
                 {
-                    violations.Add(
-                        $"R1 {label} legacy bucket '{entry.Key}' under {rootPrefix} increased: actual={actual}, ceiling={entry.Value}. "
-                        + $"Move new tests to a domain directory (for example, Mcap/, Sensors/, Core/). {GuideHint}");
+                    if (string.Equals(label, "SDK", StringComparison.Ordinal) && string.Equals(entry.Key, "Harness", StringComparison.Ordinal))
+                    {
+                        violations.Add(
+                            $"R1 SDK legacy bucket 'Harness' under {rootPrefix} increased: actual={actual}, ceiling={entry.Value}. "
+                            + "Only script, sample-sync, and guard tests belong in Harness/; put product tests in a domain directory. "
+                            + "If you intentionally added or split a script, sample-sync, or guard test file in Harness/, "
+                            + "update the 'Harness' count in TestPlacementContractTests.cs in the same PR (this cap is removed in Plan 245 T3). "
+                            + GuideHint);
+                    }
+                    else
+                    {
+                        violations.Add(
+                            $"R1 {label} legacy bucket '{entry.Key}' under {rootPrefix} increased: actual={actual}, ceiling={entry.Value}. "
+                            + $"Move new tests to a domain directory (for example, Mcap/, Sensors/, Core/). {GuideHint}");
+                    }
                 }
                 else if (actual < entry.Value)
                 {
@@ -722,8 +459,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     var name = ExtractSimpleName(attribute.Name);
                     if (name.EndsWith("Attribute", StringComparison.Ordinal))
                         name = name.Substring(0, name.Length - "Attribute".Length);
-                    if (TestAttributeNames.Contains(name))
+                    if (name.EndsWith("Fact", StringComparison.Ordinal)
+                        || name.EndsWith("Theory", StringComparison.Ordinal))
+                    {
                         return true;
+                    }
                 }
             }
 
