@@ -2,10 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Xunit;
 using Unity.FoxgloveSDK.Tests.Unit.Terun;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using DescriptorEmitterTests = Unity.FoxgloveSDK.UnitTests.Terun.TerunDescriptorCarrierEmitterTests;
 
 namespace Unity.FoxgloveSDK.Tests.Unit.Terun
@@ -146,20 +148,54 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
         [Fact]
         public void AotGeneratedSourceVector()
-        {
-            var path = FindRepoFile("Packages", "dev.unity2foxglove.sdk", "Tests", "Unit", "Terun", "Fixtures", "Phase189A_PreExtraction_Terun.g.cs.txt");
-            Assert.True(File.Exists(path), "Generated Terun source is missing.");
-            var source = File.ReadAllText(path);
-            Assert.Contains("partial class TestLog", source, StringComparison.Ordinal);
-        }
+            => new SharedTypedMessagePackCoreTests().CompleteTerunOutputIsFrozenBeforeExtraction();
 
         [Fact]
         public void EvidenceToolingVector()
         {
-            var path = FindRepoFile("Scripts", "validation", "conformance", "validate_adjudication.py");
-            Assert.True(File.Exists(path), "Conformance adjudication validator is missing.");
-            var source = File.ReadAllText(path);
-            Assert.Contains("ADJUDICATION_VALID", source, StringComparison.Ordinal);
+            var directory = Directory.CreateTempSubdirectory("phase190-evidence-").FullName;
+            try
+            {
+                Assert.Equal(0, RunAdjudication(directory, "BLOCKED", test: "", boundary: "documented"));
+                Assert.Equal(1, RunAdjudication(directory, "BLOCKED", test: "", boundary: ""));
+                Assert.Equal(0, RunAdjudication(directory, "CONFIRMED", test: "probe", boundary: ""));
+                Assert.Equal(1, RunAdjudication(directory, "CONFIRMED", test: "", boundary: ""));
+            }
+            finally
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+
+        private static int RunAdjudication(string directory, string disposition, string test, string boundary)
+        {
+            var inventory = Path.Combine(directory, "inventory.tsv");
+            var adjudication = Path.Combine(directory, "adjudication.tsv");
+            File.WriteAllText(inventory, "claim_id\nC001\n");
+            File.WriteAllText(
+                adjudication,
+                "finding_id\tclaim_id\troot_cluster\tdisposition\tevidence\ttest\tboundary\n"
+                + string.Join("\t", "F001", "C001", "root", disposition, "evidence", test, boundary) + "\n");
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = StructuredConfigContract.LocatePythonExecutable(),
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+            foreach (var argument in new[]
+                     {
+                         "-I", "-B", FindRepoFile("Scripts", "validation", "conformance", "validate_adjudication.py"),
+                         "--inventory", inventory, "--adjudication", adjudication
+                     })
+                startInfo.ArgumentList.Add(argument);
+            using var process = Process.Start(startInfo);
+            Assert.NotNull(process);
+            if (!process.WaitForExit(30000))
+            {
+                process.Kill(entireProcessTree: true);
+                Assert.Fail("The adjudication validator did not finish within 30 seconds.");
+            }
+            return process.ExitCode;
         }
 
         private static string FindRepoFile(params string[] parts)

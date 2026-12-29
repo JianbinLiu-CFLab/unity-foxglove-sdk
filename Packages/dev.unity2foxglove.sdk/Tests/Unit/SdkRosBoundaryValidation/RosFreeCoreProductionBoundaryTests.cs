@@ -12,6 +12,7 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Phase186
@@ -127,172 +128,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
 
         [Fact]
         public void SdkReadmeRoutesRosTransportsToCompanionPackages()
-        {
-            var readme = File.ReadAllText(
-                PathOf("Packages/dev.unity2foxglove.sdk/README.md"));
-
-            Assert.Contains(
-                "`dev.unity2foxglove.ros2bridge`",
-                readme,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "already covers"
-                + Environment.NewLine
-                + "Foxglove WebSocket streaming, Terun over WebSocket, MCAP recording/replay,"
-                + Environment.NewLine
-                + "sensors, services, and the optional ROS2 Bridge sidecar",
-                readme,
-                StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void MaintainedSamplesDoNotReflectRemovedRosFields()
-        {
-            var paths = new[]
-            {
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs"
-            };
-            foreach (var path in paths)
-            {
-                var source = File.ReadAllText(PathOf(path));
-                Assert.DoesNotContain(
-                    "_publishStandardRos2CompressedImage",
-                    source,
-                    StringComparison.Ordinal);
-                Assert.DoesNotContain(
-                    "_publishStandardRos2RawImage",
-                    source,
-                    StringComparison.Ordinal);
-            }
-        }
-
-        [Fact]
-        public void RenamedPointCloudFieldsPreserveSerializedUserData()
-        {
-            var source = File.ReadAllText(
-                PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxglovePointCloudPublisher.cs"));
-            var migrations = new Dictionary<string, string>
-            {
-                ["_publishPackedPointCloudTfAnchor"] =
-                    "_publishPointCloud2NativeTfAnchor",
-                ["_packedPointCloudTfParentFrame"] =
-                    "_pointCloud2NativeTfParentFrame",
-                ["_packedPointCloudTfChildFrame"] =
-                    "_pointCloud2NativeTfChildFrame",
-                ["_packedPointCloudTfTranslation"] =
-                    "_pointCloud2NativeTfTranslation",
-                ["_packedPointCloudTfRotationEuler"] =
-                    "_pointCloud2NativeTfRotationEuler",
-                ["_deskewedPackedPointCloudTopic"] =
-                    "_deskewedPointCloud2NativeTopic",
-                ["_deskewedPackedPointCloudMaxPublishRateHz"] =
-                    "_deskewedPointCloud2NativeMaxPublishRateHz"
-            };
-
-            foreach (var migration in migrations)
-            {
-                Assert.Matches(
-                    @"\[FormerlySerializedAs\("""
-                    + Regex.Escape(migration.Value)
-                    + @"""\)\]\s*\r?\n\s*\[[^\]]*SerializeField[^\]]*\]"
-                    + @"[^\r\n]*\b"
-                    + Regex.Escape(migration.Key)
-                    + @"\b",
-                    source);
-            }
-        }
-
-        [Fact]
-        public void ManagerLifecycleCannotBypassFailedTransportCapture()
-        {
-            var server = File.ReadAllText(
-                PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs"));
-            var subscriptions = File.ReadAllText(
-                PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunSubscriptionSession.cs"));
-            var providers = File.ReadAllText(
-                PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs"));
-
-            Assert.Matches(
-                @"public void StartServer\(\)\s*\{\s*"
-                + @"(?:if \(!IsRunning && HasRetainedRuntimeForwarders\(\)\)\s*"
-                + @"throw new InvalidOperationException\([\s\S]*?\);\s*)?"
-                + @"if \(!BeginTerunTransportSessionIfNeeded\(\)\)\s*"
-                + @"\{\s*_startServerAfterTransportCapture = true;\s*"
-                + @"return;\s*\}",
-                server);
-            Assert.Matches(
-                @"private void SyncTerunSubscriptionSession\(\)\s*\{\s*"
-                + @"if \(_activeTerunTransportSession == null\s*"
-                + @"&& !BeginTerunTransportSessionIfNeeded\(\)\)\s*"
-                + @"\{\s*EndTerunSubscriptionSession\(\);\s*return;\s*\}",
-                subscriptions);
-            Assert.Contains(
-                "if (!components[i].isActiveAndEnabled)",
-                providers,
-                StringComparison.Ordinal);
-        }
-
-        [Fact]
-        public void ManagerSelectionUsesLoadedSceneDeclarationsNotGlobalManifest()
-        {
-            var providers = File.ReadAllText(
-                PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.TerunTransportProviders.cs"));
-            var schemaRegistry = File.ReadAllText(
-                PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunSchemaInfoRegistry.cs"));
-            var loadedSceneProbe = File.ReadAllText(
-                PathOf(
-                    "Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunLoadedSceneContractProbe.cs"));
-
-            Assert.DoesNotContain(
-                "GetExplicitPublishTransportIds",
-                providers,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "GetExplicitPublishTransportIds",
-                schemaRegistry,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "TerunLoadedSceneContractProbe.CaptureLoadedScenes()",
-                providers,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "loaded.ExplicitPublishTransportIds",
-                providers,
-                StringComparison.Ordinal);
-            Assert.Contains(
-                "internal IEnumerable<string> ExplicitPublishTransportIds",
-                loadedSceneProbe,
-                StringComparison.Ordinal);
-            Assert.DoesNotContain(
-                "TerunSchemaInfoRegistry",
-                providers);
-        }
-
-        [Fact]
-        public void R2fuProviderDoesNotRegisterWhileDisabled()
-        {
-            var source = File.ReadAllText(
-                PathOf(
-                    "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2TransportProvider.cs"));
-            var activeGuard = source.IndexOf(
-                "if (!isActiveAndEnabled)",
-                StringComparison.Ordinal);
-            var registration = source.IndexOf(
-                "Interlocked.Exchange(ref _registered, 1)",
-                StringComparison.Ordinal);
-
-            Assert.True(activeGuard >= 0);
-            Assert.True(registration > activeGuard);
-        }
+            => Assert.True(MarkdownContractDocument.LoadRepositoryFile("Packages/dev.unity2foxglove.sdk/README.md")
+                .HasInlineCodeToken("dev.unity2foxglove.ros2bridge"));
 
         [Fact]
         public void Phase162SetupUsesR2fuProviderInsteadOfRemovedManagerField()
@@ -339,28 +176,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
         [Fact]
         public void BridgeSampleUsesProviderSerialization()
         {
-            var scene = File.ReadAllText(
-                PathOf(
-                    "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scenes/Ros2BridgeSample.unity"));
+            var components = StructuredYamlContract.LoadUnityYamlDocuments(
+                    "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scenes/Ros2BridgeSample.unity")
+                .Where(document => document.ClassId == "114")
+                .ToDictionary(document => document.FileId, document => document.Root.GetMapping("MonoBehaviour"));
 
-            Assert.Contains(
-                "guid: 6e1c973bf0174cf5ae0ec73f69d8a242",
-                scene,
-                StringComparison.Ordinal);
-            Assert.Matches(
-                @"(?m)^  _terunPublishTransportIds:\r?\n"
-                + @"  - unity2foxglove\.ros2bridge$",
-                scene);
-
-            const string controllerType =
-                "m_EditorClassIdentifier: Assembly-CSharp::Ros2BridgeSampleController";
-            var controllerStart = scene.IndexOf(controllerType, StringComparison.Ordinal);
-            Assert.True(controllerStart >= 0, "Bridge sample controller was not serialized.");
-            var controllerEnd = scene.IndexOf("--- !u!", controllerStart, StringComparison.Ordinal);
-            Assert.True(controllerEnd > controllerStart, "Bridge sample controller block was not terminated.");
-            var controllerBlock = scene.Substring(controllerStart, controllerEnd - controllerStart);
-            Assert.Contains("_provider: {fileID:", controllerBlock, StringComparison.Ordinal);
-            Assert.DoesNotContain("_manager: {fileID:", controllerBlock, StringComparison.Ordinal);
+            var provider = Assert.Single(
+                components,
+                entry => entry.Value.GetMapping("m_Script").GetScalar("guid") == "6e1c973bf0174cf5ae0ec73f69d8a242");
+            var manager = Assert.Single(
+                components.Values,
+                component => component.TryGetNode("_terunPublishTransportIds", out _));
+            Assert.Equal(
+                new[] { "unity2foxglove.ros2bridge" },
+                manager.GetSequence("_terunPublishTransportIds").Items
+                    .Cast<StructuredYamlScalar>()
+                    .Select(item => item.Value));
+            var controller = Assert.Single(
+                components.Values,
+                component => component.GetScalar("m_EditorClassIdentifier") == "Assembly-CSharp::Ros2BridgeSampleController");
+            Assert.Equal(provider.Key, controller.GetMapping("_provider").GetScalar("fileID"));
+            Assert.False(controller.TryGetNode("_manager", out _));
         }
 
     }

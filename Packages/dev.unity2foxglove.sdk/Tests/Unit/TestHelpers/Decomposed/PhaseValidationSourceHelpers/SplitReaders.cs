@@ -513,16 +513,11 @@ namespace Unity.FoxgloveSDK.Tests
         private static bool ContainsPartialClassDeclaration(string path, string className)
         {
             var source = File.ReadAllText(path);
-            var directiveSymbols = Regex.Matches(
-                    source,
-                    @"^\s*#\s*(?:if|elif)\s+(.+?)\s*$",
-                    RegexOptions.Multiline)
-                .SelectMany(match => Regex.Matches(
-                        match.Groups[1].Value,
-                        @"\b[A-Za-z_][A-Za-z0-9_]*\b")
-                    .Select(symbol => symbol.Value))
-                .Where(symbol => !string.Equals(symbol, "true", StringComparison.Ordinal)
-                    && !string.Equals(symbol, "false", StringComparison.Ordinal))
+            var directiveSymbols = CSharpSyntaxTree.ParseText(source).GetRoot()
+                .DescendantNodes(descendIntoTrivia: true)
+                .OfType<ConditionalDirectiveTriviaSyntax>()
+                .SelectMany(directive => directive.Condition.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>())
+                .Select(name => name.Identifier.ValueText)
                 .Distinct(StringComparer.Ordinal)
                 .ToArray();
             var allSymbols = new[]
@@ -536,9 +531,8 @@ namespace Unity.FoxgloveSDK.Tests
                 .ToArray();
             const int maxEnumeratedSymbols = 12;
             if (allSymbols.Length > maxEnumeratedSymbols)
-                return Regex.IsMatch(
-                    source,
-                    $@"\bpartial\s+(?:class|struct|interface)\s+{Regex.Escape(className)}\b");
+                throw new InvalidDataException(
+                    "Too many preprocessor symbols to enumerate in " + path + ": " + allSymbols.Length);
 
             var symbolSets = new List<string[]>();
             var combinations = 1 << allSymbols.Length;

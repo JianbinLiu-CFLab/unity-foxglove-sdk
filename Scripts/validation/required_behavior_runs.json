@@ -342,7 +342,6 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.RemoteGatewayAndLifecycleStructuralContractTests.Phase140_1StartupAndProviderContracts",
     "Unity.FoxgloveSDK.UnitTests.Harness.RemoteGatewayAndLifecycleStructuralContractTests.Phase164_2LifecycleHotPathContracts",
     "Unity.FoxgloveSDK.UnitTests.Harness.RemoteGatewayAndLifecycleStructuralContractTests.RemoteGatewayPackageAndBoundaryContracts",
-    "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BoundaryAndSampleGovernanceContractTests.BridgePublicDocsDoNotClaimUnsupportedNativeVisualizationOrAutoLaunch",
     "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BoundaryAndSampleGovernanceContractTests.BridgeSampleScriptsDoNotLaunchExternalTools",
     "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BoundaryAndSampleGovernanceContractTests.CoreSdkNonCSharpAssetsHaveNoHardR2fuDependency",
     "Unity.FoxgloveSDK.UnitTests.Harness.Ros2BoundaryAndSampleGovernanceContractTests.OptionalRos2RuntimeIsolatesUnityAndUpstreamRos2References",

@@ -12,6 +12,7 @@ using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
@@ -189,13 +190,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "std::numeric_limits<int>::max()",
                 "ERANGE",
                 "std::numeric_limits<uint32_t>::max()");
-            AssertFileContainsAll("Scripts/native/openh264_probe/README.md",
-                @"Packages\dev.unity2foxglove.sdk\Editor\Native\OpenH264\v2.6.0\include\wels",
-                "non-Windows",
-                "OpenH264 2.6.0");
-            AssertFileContainsAll("Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/v2.6.0/HEADER_PROVENANCE.md",
-                "21f29b20c24f7c7946f2e243d0bc2532fb3542f6c28af338209477e70d9036c9",
-                "9a241e20b7c9221a5786cccd9eae3afed91afba3525b5b9b16c2101976516f94");
+            const string headerRoot = "Packages/dev.unity2foxglove.sdk/Editor/Native/OpenH264/v2.6.0/";
+            var recordedHashes = MarkdownContractDocument.LoadRepositoryFile(headerRoot + "HEADER_PROVENANCE.md").TableRows
+                .Where(row => !row.IsHeader && row.Cells[0].Trim('`').EndsWith(".h", StringComparison.Ordinal))
+                .ToDictionary(row => row.Cells[0].Trim('`'), row => row.Cells[1].Trim('`'), StringComparer.Ordinal);
+            var actualHashes = Directory.GetFiles(RepoFullPath(headerRoot + "include"), "*.h", SearchOption.AllDirectories)
+                .ToDictionary(
+                    path => Path.GetRelativePath(RepoFullPath(headerRoot), path).Replace('\\', '/'),
+                    path => Sha256Hex(File.ReadAllBytes(path)),
+                    StringComparer.Ordinal);
+            Assert.NotEmpty(actualHashes);
+            Assert.Equal(
+                actualHashes.OrderBy(entry => entry.Key, StringComparer.Ordinal),
+                recordedHashes.OrderBy(entry => entry.Key, StringComparer.Ordinal));
 
             var paths = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/SchemaEvidence/Unity2FoxgloveSchemaEvidencePaths.cs");
             var generator = ParseCSharp("Packages/dev.unity2foxglove.sdk/Editor/SchemaManifest/Unity2FoxgloveSchemaManifestGenerator.cs");

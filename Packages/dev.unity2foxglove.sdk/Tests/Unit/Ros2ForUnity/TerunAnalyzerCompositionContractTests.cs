@@ -238,6 +238,23 @@ namespace AnalyzerCompositionFixtures
             Assert.Contains(diagnostic.GetMessage(), error.Message);
         }
 
+        [Theory]
+        [InlineData("global::System.IO.MemoryStream", "System.IO.MemoryStream")]
+        [InlineData("DerivedTask", "AnalyzerCompositionFixtures.DerivedTask")]
+        public void RoslynHostRejectsStreamAndTaskDerivedDtoMembers(string declaredType, string reportedType)
+        {
+            var source = "namespace AnalyzerCompositionFixtures { "
+                + "public class DerivedTask : global::System.Threading.Tasks.Task { public DerivedTask() : base(() => { }) { } } "
+                + "public class PayloadDto { public " + declaredType + " Payload = new " + declaredType + "(); } "
+                + "public partial class CompositionHost { "
+                + "[global::Terun.Terun(\"/phase235/dto\", PublishTransportIds = new[] { \"unity2foxglove.r2fu\" })] "
+                + "private PayloadDto _value = new PayloadDto(); } }";
+            var execution = Run(TerunAnalyzerTestComposition.R2fuOnly(), true, false, source);
+
+            var diagnostic = Assert.Single(execution.GeneratorDiagnostics, value => value.Id == "FOXR2F009");
+            Assert.Contains(reportedType, diagnostic.GetMessage(), StringComparison.Ordinal);
+        }
+
         private static AnalyzerExecution Run(
             ISourceGenerator[] generators,
             bool includeR2fu,

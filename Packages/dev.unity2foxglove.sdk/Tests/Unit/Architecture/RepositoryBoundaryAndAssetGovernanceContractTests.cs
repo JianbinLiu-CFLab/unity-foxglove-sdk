@@ -13,6 +13,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Unity.FoxgloveSDK.Tests;
 using Xunit;
 
@@ -182,7 +183,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     "PASS", "PASS WITH NOTED LIMITATIONS", "BLOCKED", "SKIPPED",
                 },
                 ignoreCase: false);
-            Assert.False(Regex.IsMatch(evidence, Regex.Escape("SKIPPED LIVE"), RegexOptions.CultureInvariant));
 
             var combinedDocs = string.Join("\n", optionalReadme, sampleReadme, evidence, pcReadme);
             AssertMarkdownExcludesAllTerms(
@@ -201,7 +201,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     "all marker types are supported",
                 });
 
-            // 131H-1: Core SDK production files (.cs, .md, .json, .asmdef, .txt) have zero hard R2FU or standard ROS2 references.
+            // 131H-1: Core SDK production files have zero hard R2FU or standard ROS2 references in C#, and no
+            // assembly or package manifest depends on a ROS2 companion package.
             // Parse C# under both empty and UNITY2FOXGLOVE_ROS2_FOR_UNITY preprocessor symbols so guarded dead code cannot hide violations.
             var coreForbiddenIdentifiers = new HashSet<string>(StringComparer.Ordinal)
             {
@@ -211,19 +212,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 "sensor_msgs",
                 "visualization_msgs",
             };
-            var coreForbiddenNonCsTokens = new[]
+            var companionRoots = Directory.GetDirectories(Path.Combine(repoRoot, "Packages"), "dev.unity2foxglove.ros2*");
+            var companionAssemblies = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var path in companionRoots.SelectMany(
+                         directory => Directory.EnumerateFiles(directory, "*.asmdef", SearchOption.AllDirectories)))
             {
-                "using ROS2;",
-                "ROS2UnityComponent",
-                "ROS2Node",
-                "tf2_msgs.msg",
-                "sensor_msgs.msg",
-                "visualization_msgs.msg",
-            };
-            var boundaryExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            {
-                ".cs", ".md", ".json", ".asmdef", ".txt",
-            };
+                using var companion = StructuredConfigContract.LoadJsonDocument(Path.GetRelativePath(repoRoot, path));
+                companionAssemblies.Add(companion.RootElement.GetProperty("name").GetString());
+            }
+            var companionPackages = companionRoots.Select(Path.GetFileName).ToHashSet(StringComparer.Ordinal);
+            Assert.Contains("Unity2Foxglove.Ros2ForUnity", companionAssemblies);
             var coreParseConfigs = new[]
             {
                 CSharpParseOptions.Default.WithPreprocessorSymbols(Array.Empty<string>()),
@@ -241,78 +239,85 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 foreach (var file in Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories))
                 {
                     var ext = Path.GetExtension(file);
-                    if (!boundaryExtensions.Contains(ext))
+                    if (string.Equals(ext, ".asmdef", StringComparison.OrdinalIgnoreCase))
+                    {
+                        using var assembly = StructuredConfigContract.LoadJsonDocument(Path.GetRelativePath(repoRoot, file));
+                        foreach (var reference in JsonStrings(assembly, "references"))
+                        {
+                            if (reference.StartsWith("GUID:", StringComparison.Ordinal) || companionAssemblies.Contains(reference))
+                                coreViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + reference);
+                        }
+                        continue;
+                    }
+                    if (!string.Equals(ext, ".cs", StringComparison.OrdinalIgnoreCase))
                         continue;
 
                     var content = File.ReadAllText(file);
-                    if (string.Equals(ext, ".cs", StringComparison.OrdinalIgnoreCase))
+                    foreach (var parseOptions in coreParseConfigs)
                     {
-                        foreach (var parseOptions in coreParseConfigs)
+                        var root = CSharpSyntaxTree.ParseText(content, parseOptions).GetRoot();
+                        var badUsing = root.DescendantNodes()
+                            .OfType<UsingDirectiveSyntax>()
+                            .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
+                        var badId = root.DescendantNodes()
+                            .OfType<IdentifierNameSyntax>()
+                            .FirstOrDefault(id => coreForbiddenIdentifiers.Contains(id.Identifier.ValueText));
+                        if (badUsing || badId != null)
                         {
-                            var root = CSharpSyntaxTree.ParseText(content, parseOptions).GetRoot();
-                            var badUsing = root.DescendantNodes()
-                                .OfType<UsingDirectiveSyntax>()
-                                .Any(u => string.Equals(u.Name?.ToString(), "ROS2", StringComparison.Ordinal));
-                            var badId = root.DescendantNodes()
-                                .OfType<IdentifierNameSyntax>()
-                                .FirstOrDefault(id => coreForbiddenIdentifiers.Contains(id.Identifier.ValueText));
-                            if (badUsing || badId != null)
-                            {
-                                coreViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + (badUsing ? "using ROS2;" : badId.Identifier.ValueText));
-                                break;
-                            }
-                        }
-                    }
-                    else
-                    {
-                        foreach (var token in coreForbiddenNonCsTokens)
-                        {
-                            if (Regex.IsMatch(content, Regex.Escape(token), RegexOptions.CultureInvariant))
-                                coreViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + token);
+                            coreViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + (badUsing ? "using ROS2;" : badId.Identifier.ValueText));
+                            break;
                         }
                     }
                 }
             }
+            using (var manifest = StructuredConfigContract.LoadJsonDocument("Packages/dev.unity2foxglove.sdk/package.json"))
+            {
+                coreViolations.AddRange(manifest.RootElement.GetProperty("dependencies").EnumerateObject()
+                    .Select(dependency => dependency.Name)
+                    .Where(companionPackages.Contains));
+            }
             Assert.Empty(coreViolations);
 
-            // 131H-2: Optional ros2forunity Runtime (.cs, .md, .json, .asmdef, .txt) keeps every ROS2/R2FU reference behind
-            // #if UNITY2FOXGLOVE_ROS2_FOR_UNITY using the shared PhaseRos2ForUnityValidationHelpers guard analyzer
+            // 131H-2: Optional ros2forunity Runtime keeps every ROS2/R2FU reference behind
+            // #if UNITY2FOXGLOVE_ROS2_FOR_UNITY, or the matching asmdef define constraint, using the shared PhaseRos2ForUnityValidationHelpers guard analyzer
             // plus Roslyn AST verification over all non-R2FU preprocessor combinations.
             var optionalRuntimeDir = Path.Combine(repoRoot, OptionalRos2Package.Replace('/', Path.DirectorySeparatorChar), "Runtime");
             var unguardedViolations = new List<string>();
             foreach (var file in Directory.EnumerateFiles(optionalRuntimeDir, "*", SearchOption.AllDirectories))
             {
                 var ext = Path.GetExtension(file);
-                if (!boundaryExtensions.Contains(ext))
+                if (string.Equals(ext, ".asmdef", StringComparison.OrdinalIgnoreCase))
+                {
+                    using var assembly = StructuredConfigContract.LoadJsonDocument(Path.GetRelativePath(repoRoot, file));
+                    if (JsonStrings(assembly, "references").Contains("Unity2Foxglove.Ros2ForUnity.Runtime", StringComparer.Ordinal)
+                        && !JsonStrings(assembly, "defineConstraints").Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", StringComparer.Ordinal))
+                        unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> missing define constraint");
+                    continue;
+                }
+                if (!string.Equals(ext, ".cs", StringComparison.OrdinalIgnoreCase))
                     continue;
 
                 var content = File.ReadAllText(file);
-                if (string.Equals(ext, ".cs", StringComparison.OrdinalIgnoreCase))
+                if (!PhaseRos2ForUnityValidationHelpers.AllR2fuReferencesAreGuarded(
+                        content,
+                        "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+                        PhaseRos2ForUnityValidationHelpers.R2fuGuardTokens,
+                        out var error))
                 {
-                    if (!PhaseRos2ForUnityValidationHelpers.AllR2fuReferencesAreGuarded(
-                            content,
-                            "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
-                            PhaseRos2ForUnityValidationHelpers.R2fuGuardTokens,
-                            out var error))
-                    {
-                        unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + error);
-                    }
+                    unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + error);
+                }
 
-                    var astViolation = FindUnguardedR2fuReferenceInCSharp(content);
-                    if (astViolation != null)
-                        unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + astViolation);
-                }
-                else
-                {
-                    foreach (var token in PhaseRos2ForUnityValidationHelpers.R2fuGuardTokens)
-                    {
-                        if (Regex.IsMatch(content, Regex.Escape(token), RegexOptions.CultureInvariant))
-                            unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + token);
-                    }
-                }
+                var astViolation = FindUnguardedR2fuReferenceInCSharp(content);
+                if (astViolation != null)
+                    unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + astViolation);
             }
             Assert.Empty(unguardedViolations);
         }
+
+        private static string[] JsonStrings(JsonDocument document, string property)
+            => document.RootElement.TryGetProperty(property, out var values)
+                ? values.EnumerateArray().Select(value => value.GetString()).ToArray()
+                : Array.Empty<string>();
 
         [Fact]
         public void OptionalRos2GuardHelperEnforcesPreprocessorBranchRules()

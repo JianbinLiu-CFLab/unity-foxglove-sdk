@@ -346,7 +346,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             }
         }
 
-        private static string LocatePythonExecutable()
+        internal static string LocatePythonExecutable()
         {
             foreach (var candidate in new[] { "python3", "python" })
             {

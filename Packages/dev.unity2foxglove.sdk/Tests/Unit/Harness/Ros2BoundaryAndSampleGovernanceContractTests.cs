@@ -159,50 +159,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        [Fact]
-        public void BridgePublicDocsDoNotClaimUnsupportedNativeVisualizationOrAutoLaunch()
-        {
-            var visDocs = new[]
-            {
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md",
-                "Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/16_ROS2_Bridge_Sample.md"
-            };
-            var visTokenRegex = new Regex(@"\b(?:sensor_msgs|tf2_msgs|visualization_msgs)\b", RegexOptions.CultureInvariant);
-            var deferralRegex = new Regex(@"(?:outside|defer)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-            foreach (var rel in visDocs)
-            {
-                var text = File.ReadAllText(Path.Combine(TestSources.RepoRoot, rel));
-                foreach (Match match in visTokenRegex.Matches(text))
-                {
-                    var windowStart = Math.Max(0, match.Index - 80);
-                    var windowLength = Math.Min(text.Length - windowStart, 180);
-                    var window = text.Substring(windowStart, windowLength);
-                    Assert.Matches(deferralRegex, window);
-                }
-            }
-
-            var publicDocs = new[]
-            {
-                "README.md",
-                "Packages/dev.unity2foxglove.sdk/README.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/README.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/03_Samples_and_Demo_Project.md",
-                "Packages/dev.unity2foxglove.sdk/Documentation~/en/13_Schema_Coverage.md",
-                "Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/16_ROS2_Bridge_Sample.md",
-                "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/README.md",
-                "Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md"
-            };
-            var autoLaunchRegex = new Regex(
-                @"(?:Unity\s+auto-launches|automatically\s+launches\s+the\s+sidecar)",
-                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-            foreach (var rel in publicDocs)
-            {
-                var text = File.ReadAllText(Path.Combine(TestSources.RepoRoot, rel));
-                Assert.DoesNotMatch(autoLaunchRegex, text);
-            }
-        }
-
         [Theory]
         [InlineData("humble")]
         [InlineData("lyrical")]

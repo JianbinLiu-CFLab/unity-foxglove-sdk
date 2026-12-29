@@ -6,6 +6,7 @@
 
 using System;
 using System.IO;
+using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Util;
 using Xunit;
 
@@ -26,25 +27,60 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         [Fact]
         public void FrameStallDiagnosticsIncludeLastCameraSnapshotWithSentinels()
         {
-            var managerDiagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Diagnostics.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var cameraDiagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var sharedSnapshotPath = PathOf("Packages/dev.unity2foxglove.sdk/Runtime/Utilities/CameraTimingDiagnostics.cs");
+            CameraTimingDiagnostics.Reset();
+            try
+            {
+                AssertNoFrame(CameraTimingDiagnostics.LastSnapshotOrDefault);
 
-            Assert.True(
-                File.Exists(sharedSnapshotPath),
-                "Camera timing snapshots must live in the core runtime assembly so FoxgloveManager does not depend on Unity.FoxgloveSDK.Proto.");
-            var sharedSnapshot = File.ReadAllText(sharedSnapshotPath).Replace("\r\n", "\n", StringComparison.Ordinal);
+                var publisherId = CameraTimingDiagnostics.RegisterPublisher();
+                CameraTimingDiagnostics.Publish(publisherId, new CameraTimingSnapshot(
+                    hasFrame: true,
+                    recordedRealtimeSeconds: 10d,
+                    renderMs: 1d,
+                    readbackLatencyMs: 2d,
+                    readbackCopyMs: 3d,
+                    jpegEncodeMs: 4d,
+                    serializeMs: 5d,
+                    completedJpegDrainMs: 6d,
+                    jpegBytes: 7,
+                    pendingReadbacksBefore: 8,
+                    pendingReadbacksAfter: 9,
+                    encodeQueueDepth: 10,
+                    completedQueueDepth: 11));
+                var published = CameraTimingDiagnostics.LastSnapshotOrDefault;
+                Assert.True(published.HasFrame);
+                Assert.Equal(4d, published.JpegEncodeMs);
+                Assert.Equal(500d, published.AgeMs(10.5d), 6);
 
-            Assert.Contains("readonly struct CameraTimingSnapshot", sharedSnapshot, StringComparison.Ordinal);
-            Assert.Contains("internal static class CameraTimingDiagnostics", sharedSnapshot, StringComparison.Ordinal);
-            Assert.Contains("CameraTimingSnapshot.NoFrame", sharedSnapshot, StringComparison.Ordinal);
-            Assert.Contains("#if UNITY_2019_1_OR_NEWER", sharedSnapshot, StringComparison.Ordinal);
-            Assert.Contains("[UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]", sharedSnapshot, StringComparison.Ordinal);
-            Assert.Contains("private static void ResetStaticState()", sharedSnapshot, StringComparison.Ordinal);
-            Assert.Contains("=> Reset();", sharedSnapshot, StringComparison.Ordinal);
+                CameraTimingDiagnostics.Reset();
+                AssertNoFrame(CameraTimingDiagnostics.LastSnapshotOrDefault);
+            }
+            finally
+            {
+                CameraTimingDiagnostics.Reset();
+            }
+
             new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
+        }
+
+        private static void AssertNoFrame(CameraTimingSnapshot snapshot)
+        {
+            Assert.False(snapshot.HasFrame);
+            Assert.Equal(-1d, snapshot.AgeMs(100d));
+            Assert.All(
+                new[]
+                {
+                    snapshot.RecordedRealtimeSeconds, snapshot.RenderMs, snapshot.ReadbackLatencyMs,
+                    snapshot.ReadbackCopyMs, snapshot.JpegEncodeMs, snapshot.SerializeMs, snapshot.CompletedJpegDrainMs
+                },
+                value => Assert.Equal(-1d, value));
+            Assert.All(
+                new[]
+                {
+                    snapshot.JpegBytes, snapshot.PendingReadbacksBefore, snapshot.PendingReadbacksAfter,
+                    snapshot.EncodeQueueDepth, snapshot.CompletedQueueDepth
+                },
+                value => Assert.Equal(-1, value));
         }
 
         [Fact]

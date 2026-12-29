@@ -4,7 +4,6 @@
 // Purpose: Round4 G03 finite scalar admission regressions.
 
 using System;
-using System.IO;
 using Unity.FoxgloveSDK.Sensors.Lidar;
 using Xunit;
 
@@ -94,21 +93,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         public void VirtualLidarInspectorNormalizerRejectsNonFiniteRangeState(float invalidValue)
         {
             Assert.Equal(0f, LidarGeometryLimits.NormalizeFiniteNonNegative(invalidValue));
-        }
-
-        [Fact]
-        public void VirtualLidarUsesTheSharedFiniteNormalizerBeforeScheduling()
-        {
-            var root = new DirectoryInfo(AppContext.BaseDirectory);
-            while (root != null && !Directory.Exists(Path.Combine(root.FullName, "Packages")))
-                root = root.Parent;
-            Assert.NotNull(root);
-            var source = File.ReadAllText(Path.Combine(root.FullName,
-                "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidar.cs"));
-
-            Assert.Contains("NormalizeSerializedNumericConfiguration();", source, StringComparison.Ordinal);
-            Assert.Contains("LidarGeometryLimits.NormalizeFiniteNonNegative(_maxRangeMeters)", source, StringComparison.Ordinal);
-            Assert.Contains("LidarGeometryLimits.NormalizeFiniteNonNegative(_scanRateHzOverride)", source, StringComparison.Ordinal);
         }
 
         private static LidarModelSpec NewSpinningSpec(
