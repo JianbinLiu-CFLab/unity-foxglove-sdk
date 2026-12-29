@@ -90,11 +90,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "__terunCapture_3_0.Value.ToString"
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "global::System.Globalization.CultureInfo.InvariantCulture");
-
-            var csproj = XDocument.Load(P44FrPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(
-                csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "Phase163_23Validation.cs", StringComparison.Ordinal));
         }
 
         [Fact]

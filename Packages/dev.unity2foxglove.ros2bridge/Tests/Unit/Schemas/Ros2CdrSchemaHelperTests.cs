@@ -31,6 +31,7 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             Assert.Equal(catalogNames.Length, catalogNames.Distinct(StringComparer.Ordinal).Count());
             Assert.Equal(catalogNames.Length, Ros2CdrSerializerRegistry.SerializerCount);
             Assert.Equal(catalogNames.Length, Ros2CdrDeserializerRegistry.DeserializerCount);
+            Assert.True(FoxgloveRos2MsgSchemaCatalog.TryGet("sensor_msgs/msg/PointCloud2", out _));
             Assert.Equal(
                 catalogNames.OrderBy(name => name, StringComparer.Ordinal),
                 serializers.Select(entry => entry.SchemaName).OrderBy(name => name, StringComparer.Ordinal));

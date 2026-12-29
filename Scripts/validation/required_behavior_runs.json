@@ -1031,7 +1031,15 @@
     "Unity.FoxgloveSDK.UnitTests.Terun.TerunSchemaManifestAndEvidenceTests.AggregateSchemaManifestIsNeutralDeterministicAndWritesMatchingHash",
     "Unity.FoxgloveSDK.UnitTests.Terun.TerunSchemaManifestAndEvidenceTests.ReplayIdentityModesSidecarStagingAndDebugOverlayHostileGuardsHold",
     "Unity.FoxgloveSDK.UnitTests.Terun.TerunSchemaManifestAndEvidenceTests.DualCodecJsonDirectionalPolicyMigrationAndCatalogProjectionHold",
-    "Unity.FoxgloveSDK.UnitTests.Terun.TerunSchemaManifestAndEvidenceTests.DescriptorOrderingSchemaRegistryAndSensorHardeningHold"
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunSchemaManifestAndEvidenceTests.DescriptorOrderingSchemaRegistryAndSensorHardeningHold",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunDescriptorContractsAndBuilderTests.SchemaGuardMarksMismatchedManifestHashAsBlockingCapable",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunDescriptorContractsAndBuilderTests.ProtobufDescriptorOrderingAndPointCloudCalibrationBuildersHold",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunDescriptorContractsAndBuilderTests.DescriptorDriftSchemaObserverIsolationChannelConflictsAndEscapingHold",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunDescriptorContractsAndBuilderTests.ReusableBinaryFrameEncodersCachedJsonEncodingAndFixedRateSchedulerHold",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunProviderModelAndConditionalGateTests.DeclarationSurfaceTransportIdentityAndDeliveryPolicyStayNeutralAndStrict",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunProviderModelAndConditionalGateTests.PublishAndSubscribeSessionsFreezeSnapshotsAndClampBounds",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunProviderModelAndConditionalGateTests.TopicBusIsolatesOriginsObserversWritersAndStreamDisposesOnce",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunProviderModelAndConditionalGateTests.ConditionalPublishGatesEmitAndToggleRuntimeFramesWithoutReconnect"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",

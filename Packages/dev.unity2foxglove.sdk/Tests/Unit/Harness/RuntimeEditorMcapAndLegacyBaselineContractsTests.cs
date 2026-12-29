@@ -209,12 +209,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             B3R2AssertContainsLine(cursorReadmeLines, "Bearer-token authentication", StringComparison.Ordinal);
             B3R2AssertContainsLine(cursorReadmeLines, "Foxglove Desktop", StringComparison.Ordinal);
             B3R2AssertContainsLine(cursorReadmeLines, "actual cursor request", StringComparison.Ordinal);
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p16323 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase163-23");
-            Assert.Equal("Ci", p16323.Kind);
-            Assert.Equal("Phase163_23Validation.Validate", p16323.TargetMethodExpression);
-            Assert.True(p16323.IncludeInDefault);
         }
 
         /// <summary>

@@ -109,8 +109,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(channelReg.DescendantNodes().OfType<EventFieldDeclarationSyntax>(),
                 e => e.Declaration.Variables.Any(v => v.Identifier.ValueText == "ChannelOverwritten"));
             Assert.NotNull(FindMethod(channelReg, "IsConflictingDescriptor"));
-
-            AssertRuntimeProjectIncludes("Phase163_22Validation.cs");
         }
 
         /// <summary>

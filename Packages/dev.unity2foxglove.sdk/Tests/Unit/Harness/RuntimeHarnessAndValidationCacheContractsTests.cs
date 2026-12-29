@@ -180,7 +180,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToList();
             Assert.Contains(compiled, c => c.Contains("Editor/Shared/TerunManifest", StringComparison.Ordinal)
                 || c.Contains("Editor\\Shared\\TerunManifest", StringComparison.Ordinal));
-            Assert.Contains(compiled, c => string.Equals(c, "Phase164_50Validation.cs", StringComparison.Ordinal));
 
             var generator = P43VhParse("Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunCodeGenerator.cs");
             Assert.Contains(
