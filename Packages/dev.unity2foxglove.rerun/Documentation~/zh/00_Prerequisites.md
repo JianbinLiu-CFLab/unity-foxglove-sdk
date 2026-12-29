@@ -40,6 +40,8 @@
 }
 ```
 
+之后 Unity 会提示新增了 scoped registry，关闭即可。
+
 ## 已知限制
 
 - `LiveOnly` 模式需要 Viewer 正在运行；建议使用自动启动

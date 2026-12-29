@@ -6,7 +6,7 @@
 
 ## 安装
 
-1. 打开 `Window > Package Manager`。
+1. 打开 `Window > Package Manager`。Unity 6000.3 中是 `Window > Package Management > Package Manager`。
 2. 点击 `+` > `Install package from git URL...`，输入：
 
    ```text
@@ -33,7 +33,7 @@ Unity 会同时安装 `com.unity.collections`。
 
 ### 3. 找到文件
 
-选中物体 `Rerun`，Inspector 最上方显示录制文件。点击 **Open Folder** 在文件管理器中打开。录制默认保存在 Unity 工程的 `Recordings` 文件夹，文件名里有开始时间。
+选中物体 `Rerun`，点击 Inspector 顶部的 **Open Folder**。录制期间，这里也会显示文件名。录制默认保存在 Unity 工程的 `Recordings` 文件夹，文件名里有开始时间。
 
 ### 4. 在 Viewer 里查看
 
@@ -97,4 +97,4 @@ public class MinimalRecorder : MonoBehaviour
 }
 ```
 
-`RerunManager` 会自己开始和停止录制。如果想由脚本调用 `StartRecording()` 和 `StopRecording()`，请取消 **Record On Start**。经常变化的字段可以用 [`[Terun]`](06_Terun_Attribute.md) 自动生成这些代码。
+把脚本加到物体上，再把 `Rerun` 拖到脚本的 **Rerun** 栏。`RerunManager` 会自己开始和停止录制。如果想由脚本调用 `StartRecording()` 和 `StopRecording()`，请取消 **Record On Start**。经常变化的字段可以用 [`[Terun]`](06_Terun_Attribute.md) 自动生成这些代码。

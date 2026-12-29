@@ -40,6 +40,8 @@ Add to `Packages/manifest.json`:
 }
 ```
 
+Unity then shows a notice about the new scoped registry. Close it.
+
 ## RRD Compression
 
 Optional `.rrd` LZ4 recording compression uses bundled K4os runtime DLLs in the Unity package. It does not add extra project-level setup for file recording, and it does not compress live gRPC payloads.
