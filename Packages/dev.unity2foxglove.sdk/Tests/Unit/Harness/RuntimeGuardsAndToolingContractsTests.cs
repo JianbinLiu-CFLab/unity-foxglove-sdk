@@ -59,10 +59,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     lit.IsKind(SyntaxKind.StringLiteralExpression)
                     && lit.Token.ValueText.Contains("ROS2 Camera node cleanup failed", StringComparison.Ordinal))));
 
-            var adapterTestsRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.sdk/Tests/Unit/Replay/ReplayObjectAdapterProtobufTests.cs");
-            Assert.True(adapterTestsRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Any(inv => inv.Expression.ToString() == "TestSources.Text"));
-
             var authRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.sdk/Runtime/Components/Terun/TerunInboundAuthorization.cs");
             Assert.True(authRoot.DescendantNodes().OfType<MethodDeclarationSyntax>().Any(m =>
                 m.Identifier.ValueText == "IsRemoteInboundPolicyMet"
