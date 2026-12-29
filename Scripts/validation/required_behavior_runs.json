@@ -35,7 +35,8 @@
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2MsgCatalogRegistrySessionAndMcapContractsHold",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2CdrPayloadValidatorFixedArraysAndSceneUpdateContractsHold",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgePolicyFrameWriterLoopbackAndPublisherContractsHold",
-    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgeTopicProfileQosHeaderAndHealthContractsHold"
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgeTopicProfileQosHeaderAndHealthContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2FullSchemaWebSocketMcapAndReplayPassThroughHold"
   ],
   "sdk-xunit": [
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.DeferredRetryDoesNotReplayDueRecordsAfterBlockedFuture",

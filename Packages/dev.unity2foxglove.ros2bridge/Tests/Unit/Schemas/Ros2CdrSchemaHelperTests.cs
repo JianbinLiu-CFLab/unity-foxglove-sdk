@@ -12,6 +12,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
@@ -422,32 +423,37 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             {
                 server.Start();
                 var port = ((IPEndPoint)server.LocalEndpoint).Port;
-                byte[] receivedPayload = null;
-                string receivedTopic = null;
-                using var done = new ManualResetEventSlim(false);
-                var t = new Thread(() =>
+                var serverTask = Task.Run(() =>
                 {
                     using var c = server.AcceptTcpClient();
+                    c.ReceiveTimeout = 5000;
                     using var s = c.GetStream();
                     var fixedHdr = ReadExact(s, 16);
                     var hl = checked((int)BitConverter.ToUInt32(fixedHdr, 8));
                     var pl = checked((int)BitConverter.ToUInt32(fixedHdr, 12));
                     var hdr = JObject.Parse(Encoding.UTF8.GetString(ReadExact(s, hl)));
-                    receivedTopic = hdr["topic"]?.ToString();
-                    receivedPayload = ReadExact(s, pl);
-                    done.Set();
-                }) { IsBackground = true };
-                t.Start();
-                using (var client = new Ros2BridgeTcpClient())
+                    return (Topic: hdr["topic"]?.ToString(), Payload: ReadExact(s, pl));
+                });
+                try
                 {
-                    client.Connect("127.0.0.1", port, 5000);
-                    client.Send(frame, 5000);
-                    Assert.True(done.Wait(5000));
-                    client.Disconnect();
-                    Assert.False(client.IsConnected);
+                    using (var client = new Ros2BridgeTcpClient())
+                    {
+                        client.Connect("127.0.0.1", port, 5000);
+                        client.Send(frame, 5000);
+                        Assert.True(serverTask.Wait(5000), "Loopback bridge server did not receive the frame in time.");
+                        client.Disconnect();
+                        Assert.False(client.IsConnected);
+                    }
                 }
-                Assert.Equal("/unity/tf", receivedTopic);
-                Assert.Equal(frame.Payload, receivedPayload);
+                finally
+                {
+                    server.Stop();
+                    if (!serverTask.IsCompleted)
+                        serverTask.Wait(2000);
+                }
+                var received = serverTask.GetAwaiter().GetResult();
+                Assert.Equal("/unity/tf", received.Topic);
+                Assert.Equal(frame.Payload, received.Payload);
             }
 
             var fakeSink = new FakeBridgeSink();
@@ -535,6 +541,120 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             return buf;
         }
 
+        /// <summary>Full-schema WebSocket publish, MCAP recording, Replay pass-through, and BridgeFrameWriter product coverage hold.</summary>
+        [Fact]
+        public void Ros2FullSchemaWebSocketMcapAndReplayPassThroughHold()
+        {
+            const ulong sampleTimeNs = 1_700_093_000_000_000_000UL;
+            var samples = Ros2CdrSerializerRegistry.Entries
+                .Select(entry => (Topic: "/phase93/" + entry.ClrType.Name, entry.SchemaName, Payload: entry.Serialize(entry.CreateSample())))
+                .ToList();
+            Assert.Equal(FoxgloveRos2MsgSchemaCatalog.SourceFileCount, samples.Count);
+            Assert.Equal(samples.Count, samples.Select(s => s.SchemaName).Distinct(StringComparer.Ordinal).Count());
+
+            var requiredProductSchemas = new[]
+            {
+                "foxglove_msgs/msg/FrameTransform",
+                "foxglove_msgs/msg/SceneUpdate",
+                "foxglove_msgs/msg/CompressedImage",
+                "foxglove_msgs/msg/CameraCalibration",
+                "foxglove_msgs/msg/LaserScan",
+                "foxglove_msgs/msg/PointCloud",
+            };
+            foreach (var schemaName in requiredProductSchemas)
+                Assert.True(Ros2CdrSerializerRegistry.TryGetBySchemaName(schemaName, out _), "Missing product serializer: " + schemaName);
+
+            foreach (var sample in samples)
+            {
+                var bridgeFrame = new Ros2BridgeFrame("/unity2foxglove/samples/test", sample.SchemaName, Ros2BridgeFrame.CdrEncoding, sampleTimeNs, 1UL, sample.Payload);
+                Assert.True(Ros2BridgeFrameWriter.Write(bridgeFrame).Length > sample.Payload.Length, sample.SchemaName);
+            }
+
+            var registry = new DefaultSchemaRegistry();
+            Ros2MsgSchemasSetup.RegisterSchemas(registry);
+
+            var productTransport = new CapturingTransport();
+            using (var runtime = new FoxgloveRuntime(productTransport, new SystemClock(), registry))
+            {
+                runtime.Start("ros2-product-boundary", "127.0.0.1", 9393);
+                productTransport.Connect(1);
+            }
+            var serverInfo = productTransport.SentTexts.Select(JObject.Parse).First(o => o["op"]?.ToString() == "serverInfo");
+            Assert.DoesNotContain("cdr", serverInfo["supportedEncodings"].Select(v => v.ToString()));
+
+            var wsTransport = new CapturingTransport();
+            using (var session = new FoxgloveSession("ros2-full-ws", wsTransport, schemaRegistry: registry))
+            {
+                session.EnableRos2BridgeSchemas();
+                wsTransport.Connect(1);
+                for (var i = 0; i < samples.Count; i++)
+                {
+                    var channelId = (uint)(i + 1);
+                    session.RegisterRos2MsgSchemaChannel(channelId, samples[i].Topic, samples[i].SchemaName);
+                    var advertised = (JObject)((JArray)JObject.Parse(wsTransport.LastBroadcastText)["channels"])[0];
+                    Assert.Equal("cdr", advertised["encoding"]?.ToString());
+                    Assert.Equal("ros2msg", advertised["schemaEncoding"]?.ToString());
+                    Assert.Equal(samples[i].SchemaName, advertised["schemaName"]?.ToString());
+                    wsTransport.ReceiveText(1, "{\"op\":\"subscribe\",\"subscriptions\":[{\"id\":" + (300 + i) + ",\"channelId\":" + channelId + "}]}");
+                    session.PublishRos2Cdr(channelId, samples[i].Payload, sampleTimeNs + (ulong)i);
+                }
+            }
+            Assert.Equal(samples.Count, wsTransport.SentBinaries.Count);
+
+            var tempPath = Path.Combine(Path.GetTempPath(), "ros2_full_schemas_" + Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                using (var file = File.Create(tempPath))
+                using (var recorder = new McapRecorder(file, leaveOpen: true))
+                using (var session = new FoxgloveSession("ros2-full-mcap", new CapturingTransport(), schemaRegistry: registry))
+                {
+                    session.SetRecorder(recorder);
+                    for (var i = 0; i < samples.Count; i++)
+                    {
+                        var channelId = (uint)(i + 1);
+                        session.RegisterRos2MsgSchemaChannel(channelId, samples[i].Topic, samples[i].SchemaName);
+                        session.PublishRos2Cdr(channelId, samples[i].Payload, sampleTimeNs + (ulong)i);
+                    }
+                    session.SetRecorder(null);
+                    recorder.Close();
+                }
+
+                using (var readStream = File.OpenRead(tempPath))
+                using (var indexed = new McapIndexedReader(readStream, leaveOpen: true))
+                {
+                    Assert.Equal(samples.Count, indexed.Schemas.Count);
+                    Assert.All(indexed.Schemas, s => Assert.Equal("ros2msg", s.Encoding));
+                    Assert.Equal(samples.Count, indexed.Channels.Count);
+                    Assert.All(indexed.Channels, c => Assert.Equal("cdr", c.MessageEncoding));
+                    Assert.Equal(samples.Count, indexed.ReadMessages().Count);
+                }
+
+                var replayTransport = new CapturingTransport();
+                using (var replayRuntime = new FoxgloveRuntime(replayTransport, new SystemClock(), new DefaultSchemaRegistry()))
+                {
+                    replayRuntime.EnableReplay(tempPath);
+                    replayRuntime.Start("ros2-full-replay", "127.0.0.1", 9394);
+                    var replayChannels = replayTransport.SentTexts
+                        .Select(JObject.Parse)
+                        .Where(o => o["op"]?.ToString() == "advertise")
+                        .SelectMany(o => (JArray)o["channels"])
+                        .Cast<JObject>()
+                        .ToList();
+                    Assert.Equal(samples.Count, replayChannels.Count);
+                    Assert.All(replayChannels, c =>
+                    {
+                        Assert.Equal("cdr", c["encoding"]?.ToString());
+                        Assert.Equal("ros2msg", c["schemaEncoding"]?.ToString());
+                    });
+                }
+            }
+            finally
+            {
+                if (File.Exists(tempPath))
+                    File.Delete(tempPath);
+            }
+        }
+
         private sealed class CapturingTransport : IFoxgloveTransport
         {
             public event Action<uint> OnClientConnected;
@@ -544,14 +664,17 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             public bool IsRunning { get; private set; }
             public string LastSentText;
             public string LastBroadcastText;
+            public List<string> SentTexts { get; } = new List<string>();
+            public List<byte[]> SentBinaries { get; } = new List<byte[]>();
             public void Start(string host, int port) => IsRunning = true;
             public void Stop() => IsRunning = false;
-            public void BroadcastText(string json) => LastBroadcastText = json;
-            public void BroadcastBinary(byte[] data) { }
-            public void SendText(uint clientId, string json) => LastSentText = json;
-            public void SendBinary(uint clientId, byte[] data) { }
+            public void BroadcastText(string json) { LastBroadcastText = json; SentTexts.Add(json); }
+            public void BroadcastBinary(byte[] data) => SentBinaries.Add(data);
+            public void SendText(uint clientId, string json) { LastSentText = json; SentTexts.Add(json); }
+            public void SendBinary(uint clientId, byte[] data) => SentBinaries.Add(data);
             public void Dispose() { }
             public void Connect(uint clientId) => OnClientConnected?.Invoke(clientId);
+            public void ReceiveText(uint clientId, string json) => OnTextReceived?.Invoke(clientId, json);
         }
 
         private sealed class FakeBridgeSink : IRos2BridgeSink
