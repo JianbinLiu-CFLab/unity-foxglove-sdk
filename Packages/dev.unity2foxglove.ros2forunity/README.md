@@ -174,8 +174,10 @@ runtime.
 
 In the Manager's **Data Transport** section, select **ROS 2 Native (R2FU)** as a Publish destination or Subscribe source. Its provider panel exposes **Custom Terun ROS 2 Interface** for source generation and preflight. Resolve one runtime and the matching distro-specific typesupport add-on before entering Play Mode. A custom endpoint requires the interface source digest to match the selected add-on.
 
-For a Windows-local Editor bring-up row, use the distro-specific custom ROS2
-interface acceptance helper in the repository `Scripts/smoke/ros2/` tooling. It
+For a Windows-local Editor bring-up row, run the distro- and RMW-specific custom
+ROS2 interface acceptance helper listed under
+[Custom Terun ROS2 Interface Acceptance](../../Scripts/README.md#custom-terun-ros2-interface-acceptance)
+in the repository `Scripts/README.md`. It
 waits for a correlated custom String subscription before probing nested DTO,
 sequence, and null/empty values. Its result is not Linux or Player
 certification. Matching Linux and Player rows must be executed with the exact
