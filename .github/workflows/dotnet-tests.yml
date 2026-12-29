@@ -480,23 +480,17 @@ jobs:
         with:
           dotnet-version: "10.0"
 
-      - name: Build optional ROS2 adapter runtime validation project
-        run: dotnet build Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityAdapter=true
+      - name: Restore optional ROS2 adapter unit tests
+        run: dotnet restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeRos2ForUnityAdapter=true
 
-      - name: Run Phase179 R2FU subscription Provider boundary validation
-        run: dotnet run --no-build --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityAdapter=true -- --phase179
+      - name: Run migrated Terun R2FU boundary xUnit tests on Adapter lane
+        run: dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeRos2ForUnityAdapter=true --filter "FullyQualifiedName~R2fuRuntimeCapabilityNormalizationTests|FullyQualifiedName~TerunSubscriptionCatalogTests"
 
-      - name: Run Phase181 custom R2FU interface interop release gate validation
-        run: dotnet run --no-build --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityAdapter=true -- --phase181
+      - name: Restore optional ROS2 Native unit tests
+        run: dotnet restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeRos2ForUnityNative=true
 
-      - name: Build optional ROS2 Native runtime validation project
-        run: dotnet build Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityNative=true
-
-      - name: Run Phase179 R2FU subscription Provider boundary validation on Native lane
-        run: dotnet run --no-build --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityNative=true -- --phase179
-
-      - name: Run Phase181 custom R2FU interface interop release gate validation on Native lane
-        run: dotnet run --no-build --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityNative=true -- --phase181
+      - name: Run migrated Terun R2FU boundary xUnit tests on Native lane
+        run: dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeRos2ForUnityNative=true --filter "FullyQualifiedName~R2fuRuntimeCapabilityNormalizationTests|FullyQualifiedName~TerunSubscriptionCatalogTests"
 
   u2r2-native:
     name: "Linux: U2R2 C++ native gtest"

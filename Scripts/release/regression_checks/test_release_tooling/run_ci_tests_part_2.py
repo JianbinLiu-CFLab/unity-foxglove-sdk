@@ -137,9 +137,9 @@ class _RunCiTestsPart2:
             "analyzer-freshness",
         ):
             self.assertIn(dependency, job_ids)
-        for flag in ("--phase179", "--phase181"):
+        for lane_prop in ("-p:IncludeRos2ForUnityAdapter=true", "-p:IncludeRos2ForUnityNative=true"):
             self.assertIn(
-                "FoxgloveSdk.Tests.csproj -p:IncludeRos2ForUnityAdapter=true -- " + flag,
+                f"FoxgloveSdk.UnitTests.csproj {lane_prop} --filter \"FullyQualifiedName~R2fuRuntimeCapabilityNormalizationTests|FullyQualifiedName~TerunSubscriptionCatalogTests\"",
                 workflow,
             )
         runtime_job = workflow.split("\n  linux-runtime:\n", 1)[1].split("\n  linux-python-regressions:\n", 1)[0]

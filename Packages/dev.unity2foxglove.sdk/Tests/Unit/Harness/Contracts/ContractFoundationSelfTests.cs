@@ -555,13 +555,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
             Assert.True(sampleCi.IncludeInDefault);
             Assert.True(sampleCi.HasEvidence("Behavior"));
 
-            var phase179 = PhaseRegistryReflectionContract.RequireFlagEntry(allEntries, "--phase179");
-            Assert.Equal("Ci", phase179.Kind);
-            Assert.Equal("CiSafe", phase179.Category);
-            Assert.True(phase179.HasEvidence("Behavior"));
-            Assert.True(phase179.HasEvidence("Structural"));
-            Assert.DoesNotContain(defaultEntries, e => string.Equals(e.Flag, "--phase179", StringComparison.Ordinal));
-
             AssertAstMatchesCompiledRegistry(defaultEntries, Array.Empty<string>());
             AssertAstMatchesCompiledRegistry(allEntries, new[] { "UNITY2FOXGLOVE_R2FU_VALIDATION" });
         }
@@ -569,7 +562,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness.Contracts
         [Fact]
         public void RuntimeValidationRegistryOnlyShrinks()
         {
-            const int remaining = 9;
+            const int remaining = 4;
             var actual = PhaseRegistryReflectionContract.LoadAllKnownEntries().Count;
 
             Assert.True(actual == remaining,

@@ -179,11 +179,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 m => m.Identifier.ValueText == "RemoveSubscription"
                     && m.ParameterList.Parameters.Count >= 1
                     && m.ParameterList.Parameters[0].Type.ToString() == "ISubscriptionBase");
-
-            var runtimeProj = XDocument.Load(RepoPath(CoreRoot + "/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Equal(1, runtimeProj.Descendants().Count(e =>
-                e.Name.LocalName == "Compile"
-                && string.Equals((string)e.Attribute("Include"), "TerunRos2NativeSubscriptionValidation.cs", StringComparison.Ordinal)));
         }
 
         [Fact]

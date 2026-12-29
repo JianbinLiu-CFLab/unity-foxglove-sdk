@@ -361,8 +361,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(payloadMem.Modifiers.Any(SyntaxKind.PublicKeyword));
             Assert.Equal("ReadOnlyMemory<byte>", payloadMem.Type.ToString());
             AssertHasStringLiteralContaining(frame, "Use PayloadMemory for a non-allocating read-only view");
-
-            AssertCsprojCompiles(CsprojPath, "Phase163_20Validation.cs");
         }
 
         [Fact]

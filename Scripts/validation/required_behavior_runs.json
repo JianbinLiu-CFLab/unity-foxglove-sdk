@@ -38,14 +38,20 @@
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgeTopicProfileQosHeaderAndHealthContractsHold",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgeFrameOwnershipCancellationConnectAndErrorContractsHold",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.StandardSensorPointCloud2CompressedImageAndCameraInfoSchemasRegister",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.GeneratedStandardLogCdrRoundTripsAndRejectsTrailingBytes",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2FullSchemaWebSocketMcapAndReplayPassThroughHold",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.SensorPointCloud2CdrPreservesFullEightFieldSlamLayout"
   ],
   "sdk-xunit": [
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.DeferredRetryDoesNotReplayDueRecordsAfterBlockedFuture",
     "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.PointCloud2BuilderSkipsInvalidRaysInFullStridePacking",
+    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunSubscriptionCatalogTests.TerunEncodingProviderAxesAndCatalogProjectionWithNativeBindingHold",
     "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.PackedPointCloudFrameTracksValidCountSeparatelyFromPublishedPointSlots",
     "Unity.FoxgloveSDK.UnitTests.Sensors.OpenH264EncoderSidecarTests.RawSnapshotOwnsPixelsBeforeSubscriberMutation",
+    "Unity.FoxgloveSDK.UnitTests.Harness.PhaseValidationSourceHelpersBehaviorTests.SplitPythonSourceReaderFollowsDeclaredExportsAndValidSyntax",
+    "Unity.FoxgloveSDK.UnitTests.Harness.PhaseValidationSourceHelpersBehaviorTests.SplitPythonSourceReaderRejectsInvalidExportsAndSyntax",
+    "Unity.FoxgloveSDK.UnitTests.Harness.PhaseValidationSourceHelpersBehaviorTests.SplitPythonSourceReaderRejectsMissingDeclaredSection",
+    "Unity.FoxgloveSDK.UnitTests.Harness.BundledRosWrapperTests.SensorFrameNameCacheInvalidatesAndCoreOkAndSnapshotContractsHold",
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.ScanBudgetBoundaryFollowsTheOldestRetainedCandidates",
     "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.BufferedAndTimeCutRequestsHonorTheConfiguredLimit",
     "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ConcurrentManifestReadsShareInitialNativeStampHash",
@@ -1192,6 +1198,7 @@
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent",
     "FoxgloveSdk.UnitTests.Ros2ForUnity.Ros2ForUnityScanIntervalGateTests.NativeBridgeUpdatePrewarmsRos2OnlyFromGuardedPlayMode",
     "FoxgloveSdk.UnitTests.Ros2ForUnity.Ros2ForUnityScanIntervalGateTests.NativeBridgeCallbackGetterUsesReadyRuntimeOnly",
-    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.UnavailableFacadeSingletonPreservesNamesRejectsPublishAndDisposesIdempotently"
+    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.UnavailableFacadeSingletonPreservesNamesRejectsPublishAndDisposesIdempotently",
+    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.TerunRos2RouteResolverProjectsDirectionalRoutesAndRejectsContradictions"
   ]
 }

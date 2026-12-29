@@ -166,8 +166,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var metaPaths = new[]
             {
-                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase179Ros2OwnershipProbe.cs.meta",
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/TerunRos2NativeSubscriptionValidation.cs.meta"
+                "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase179Ros2OwnershipProbe.cs.meta"
             };
             foreach (var rel in metaPaths)
             {

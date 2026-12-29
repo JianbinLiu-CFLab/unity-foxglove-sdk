@@ -327,8 +327,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Where(r => !string.IsNullOrEmpty(r))
                 .ToArray();
             var runtimeJobScripts = runtimeJob.Steps.Select(s => s.Run).ToArray();
-            Assert.Contains(runtimeJobScripts, r => r.IndexOf("-p:IncludeRos2ForUnityAdapter=true -- --phase179", StringComparison.Ordinal) >= 0);
-            Assert.Contains(runtimeJobScripts, r => r.IndexOf("-p:IncludeRos2ForUnityAdapter=true -- --phase181", StringComparison.Ordinal) >= 0);
+            Assert.Contains(runtimeJobScripts, r => r.IndexOf("-p:IncludeRos2ForUnityAdapter=true --filter \"FullyQualifiedName~R2fuRuntimeCapabilityNormalizationTests|FullyQualifiedName~TerunSubscriptionCatalogTests\"", StringComparison.Ordinal) >= 0);
+            Assert.Contains(runtimeJobScripts, r => r.IndexOf("-p:IncludeRos2ForUnityNative=true --filter \"FullyQualifiedName~R2fuRuntimeCapabilityNormalizationTests|FullyQualifiedName~TerunSubscriptionCatalogTests\"", StringComparison.Ordinal) >= 0);
             Assert.Contains(adapterJob.Steps.Select(s => s.Run), r => r.IndexOf("-p:IncludeRos2ForUnityAdapter=true", StringComparison.Ordinal) >= 0);
             Assert.Contains(nativeJob.Steps.Select(s => s.Run), r => r.IndexOf("-p:IncludeRos2ForUnityNative=true", StringComparison.Ordinal) >= 0);
             foreach (var module in new[] { inboundRegression, playerHostRegression, matrixProfilesRegression, zenohTopologyRegression })
