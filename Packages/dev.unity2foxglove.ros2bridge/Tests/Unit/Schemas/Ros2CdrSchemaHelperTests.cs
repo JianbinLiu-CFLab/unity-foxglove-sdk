@@ -247,6 +247,16 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             Assert.Contains(fallbackFailed.Problems, p => p.Code == "McapDecodeDiagnosticFallbackFailed");
         }
 
+        /// <summary>ROS2 schema catalogs reject null registries with explicit registry parameter errors.</summary>
+        [Fact]
+        public void Ros2SchemaCatalogsRejectNullRegistry()
+        {
+            var foxgloveEx = Assert.Throws<ArgumentNullException>(() => FoxgloveRos2MsgSchemaCatalog.RegisterSchemas(null));
+            Assert.Equal("registry", foxgloveEx.ParamName);
+            var standardEx = Assert.Throws<ArgumentNullException>(() => Ros2StandardMsgSchemaCatalog.RegisterSchemas(null));
+            Assert.Equal("registry", standardEx.ParamName);
+        }
+
         private static bool Throws<T>(Action action)
             where T : Exception
         {

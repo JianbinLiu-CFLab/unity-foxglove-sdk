@@ -671,11 +671,11 @@ jobs:
         if: always()
         run: python -B Scripts/package/validate_rerun_package.py --generator check
 
-      - name: Restore runtime test project
-        run: dotnet restore Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj
+      - name: Restore SDK unit test project for analyzer freshness
+        run: dotnet restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj
 
       - name: Verify checked-in analyzer DLL freshness
-        run: dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --phase115f
+        run: dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj --filter "FullyQualifiedName~TerunGenerationEquivalenceAndAnalyzerTests"
 
   test:
     name: test

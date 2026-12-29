@@ -234,13 +234,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments.Count == 2
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "jsonWriter"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "message");
-
-            var csproj = XDocument.Load(P44MrPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compiled = csproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("Phase140_12Validation.cs", compiled);
         }
 
         private static string P44MrPath(string relativePath)

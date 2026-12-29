@@ -232,8 +232,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             {
                 Assert.Contains(expected, editorLiterals);
             }
-
-            AssertTestProjectCompiles("Phase115BValidation.cs");
         }
 
         /// <summary>
