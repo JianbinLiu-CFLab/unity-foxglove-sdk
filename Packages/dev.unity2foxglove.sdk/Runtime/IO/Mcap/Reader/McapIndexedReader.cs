@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.IO
                 validateCrcs: summaryOptions.ValidateCrcs,
                 chunkUncompressedSizeLimit: summaryOptions.ChunkUncompressedSizeLimit,
                 summarySizeLimit: summaryOptions.SummarySizeLimit);
-            _metadataLookup = new McapMetadataLookup(_reader, _summary);
+            _metadataLookup = new McapMetadataLookup(_reader, _summary, cacheIndexValidation: true);
         }
 
         /// <summary>

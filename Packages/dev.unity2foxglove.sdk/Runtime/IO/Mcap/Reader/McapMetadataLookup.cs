@@ -18,15 +18,20 @@ namespace Unity.FoxgloveSDK.IO
     {
         private readonly McapReader _reader;
         private readonly McapFileSummary _summary;
+        private readonly bool _cacheIndexValidation;
         private Dictionary<string, McapReader.McapMetadataRecordIndex> _fallbackCache;
         private bool _fallbackScanComplete;
         private bool _indexValidationComputed;
         private bool _indexIsComplete;
 
-        internal McapMetadataLookup(McapReader reader, McapFileSummary summary)
+        internal McapMetadataLookup(
+            McapReader reader,
+            McapFileSummary summary,
+            bool cacheIndexValidation = true)
         {
             _reader = reader ?? throw new ArgumentNullException(nameof(reader));
             _summary = summary ?? throw new ArgumentNullException(nameof(summary));
+            _cacheIndexValidation = cacheIndexValidation;
         }
 
         /// <summary>
@@ -73,7 +78,7 @@ namespace Unity.FoxgloveSDK.IO
 
         private bool HasCompleteMetadataIndex()
         {
-            if (_indexValidationComputed)
+            if (_cacheIndexValidation && _indexValidationComputed)
                 return _indexIsComplete;
 
             var metadataCount = _summary.Statistics?.MetadataCount;
@@ -109,8 +114,11 @@ namespace Unity.FoxgloveSDK.IO
 
         private bool CacheIndexValidation(bool isComplete)
         {
-            _indexIsComplete = isComplete;
-            _indexValidationComputed = true;
+            if (_cacheIndexValidation)
+            {
+                _indexIsComplete = isComplete;
+                _indexValidationComputed = true;
+            }
             return isComplete;
         }
     }
