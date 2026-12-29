@@ -102,15 +102,11 @@ class RuntimeInventoryScopeTests(unittest.TestCase):
                     self.assertTrue(on_disk.is_file(), f"Missing installed file: {on_disk}")
                     self.assertEqual(runtime_map[rel_path], _sha256_file(on_disk))
 
-                for backport in runtime_manifest.get("sourceBackports", []):
-                    for file_entry in backport["files"]:
-                        rel_script = file_entry["path"].removeprefix("Runtime/")
-                        self.assertEqual(archive_map[rel_script], runtime_map[rel_script])
-                        on_disk = package_root / file_entry["path"]
-                        self.assertEqual(
-                            file_entry["patchedSha256"],
-                            usb._normalized_text_sha256(on_disk.read_bytes()),
-                        )
+                packaged = usb.packaged_script_hashes(runtime_manifest.get("sourceBackports", []))
+                for path, expected in packaged.items():
+                    rel_script = path.removeprefix("Runtime/")
+                    self.assertEqual(archive_map[rel_script], runtime_map[rel_script])
+                    self.assertEqual(expected, usb._normalized_text_sha256((package_root / path).read_bytes()))
 
     def test_inspect_zip_marks_generated_inventory_as_upstream_archive(self) -> None:
         """Running each distro's inspector emits inventoryScope == 'upstream_archive'."""

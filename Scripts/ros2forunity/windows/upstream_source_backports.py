@@ -16,7 +16,8 @@ from pathlib import Path
 
 
 BACKPORTS_ROOT = Path(__file__).resolve().parent.parent / "upstream_backports"
-ACTIVE_BACKPORT_IDS = ("r2fu_pr59",)
+# Applied in this order: a later patch may build on the output of an earlier one.
+ACTIVE_BACKPORT_IDS = ("r2fu_pr59", "r2fu_pr61")
 HUNK_HEADER_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
@@ -199,6 +200,11 @@ def _provenance_record(manifest: dict[str, object]) -> dict[str, object]:
                 "path": f"Runtime/Ros2ForUnity/Scripts/{entry['scriptPath']}",
                 "baseSha256": entry["expectedBaseSha256"],
                 "patchedSha256": entry["expectedPatchedSha256"],
+                **(
+                    {"packagedSha256": entry["expectedPackagedSha256"]}
+                    if "expectedPackagedSha256" in entry
+                    else {}
+                ),
             }
             for entry in manifest["files"]
         ],
@@ -212,3 +218,12 @@ def upstream_source_backport_provenance() -> list[dict[str, object]]:
         _, manifest = _load_backport_manifest(backport_id)
         records.append(_provenance_record(manifest))
     return records
+
+
+def packaged_script_hashes(records: list[dict[str, object]]) -> dict[str, str]:
+    """Return the digest each backported script has in the shipped package, where the last backport of a file wins."""
+    return {
+        entry["path"]: entry.get("packagedSha256", entry["patchedSha256"])
+        for record in records
+        for entry in record["files"]
+    }

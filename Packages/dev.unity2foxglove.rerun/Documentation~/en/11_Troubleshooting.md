@@ -154,7 +154,7 @@ If the Inspector warns that both scan outputs are disabled, enable Publish Point
 
 Check:
 
-1. The script is not part of an assembly definition (`.asmdef`).
+1. If the script is part of an assembly definition (`.asmdef`), that assembly references `Unity.RerunSDK`.
 2. The scene has an active `RerunManager`.
 3. The component with `[Terun]` is active in Play Mode.
 4. The recording lasts longer than one second. `RerunManager` looks for new scripts once per second.
