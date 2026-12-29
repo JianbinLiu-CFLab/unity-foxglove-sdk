@@ -504,22 +504,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("System.Collections.Generic.List<T>", switchArms["System.Collections.Generic.List`1"]);
             Assert.Equal("System.Collections.Generic.Dictionary<TKey, TValue>", switchArms["System.Collections.Generic.Dictionary`2"]);
 
-            var overloadHelper = ParseTree(CoreRoot + "/Tests/Runtime/Decomposed/Phase108Validation/IsForbiddenR2fuArtifact.cs");
-            Assert.Contains(overloadHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "ParametersMatch"
-                    && i.ArgumentList.Arguments.Count == 2
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "candidate.GetParameters()"
-                    && i.ArgumentList.Arguments[1].Expression.ToString() == "args");
-            var paramsMatch = FindMethod(overloadHelper, "ParametersMatch");
-            Assert.Equal(2, paramsMatch.ParameterList.Parameters.Count);
-            Assert.Equal("ParameterInfo[]", paramsMatch.ParameterList.Parameters[0].Type.ToString());
-            Assert.Equal("parameters", paramsMatch.ParameterList.Parameters[0].Identifier.ValueText);
-
-            var optionalEditorRoot = ParseTree(CoreRoot + "/Tests/Runtime/Phase107Validation.cs");
-            var optionalEditorStrings = CollectStringLiterals(optionalEditorRoot);
-            Assert.Contains(optionalEditorStrings, s => s.StartsWith("107-A8a", StringComparison.Ordinal));
-            Assert.Contains(optionalEditorStrings, s => s.StartsWith("107-A8h", StringComparison.Ordinal));
-
             var manifestWriterRoot = ParseTree(CoreRoot + "/Editor/Terun/TerunManifestWriter.cs");
             Assert.Contains(manifestWriterRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "WriteIfChanged"

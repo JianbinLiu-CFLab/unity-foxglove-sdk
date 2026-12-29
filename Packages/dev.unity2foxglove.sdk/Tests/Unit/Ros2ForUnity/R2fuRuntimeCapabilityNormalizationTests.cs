@@ -165,5 +165,51 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Assert.Equal("rmw_future_transport_cpp", mode.DisplayName);
             Assert.False(capabilities.SupportsZenoh);
         }
+
+        [Fact]
+        public void UnavailableFacadeSingletonPreservesNamesRejectsPublishAndDisposesIdempotently()
+        {
+            var first = Unity2Foxglove.Ros2ForUnity.Unity2FoxgloveRos2ContextFactory.Create();
+            var second = Unity2Foxglove.Ros2ForUnity.Unity2FoxgloveRos2ContextFactory.Create();
+            Assert.Same(first, second);
+            Assert.False(first.IsAvailable);
+            Assert.Equal(Unity2Foxglove.Ros2ForUnity.Unity2FoxgloveRos2Status.Unavailable, first.Status);
+            Assert.Contains("not bundled", first.StatusMessage, System.StringComparison.OrdinalIgnoreCase);
+
+            var callbacks = 0;
+            for (var i = 0; i < 8; i++)
+            {
+                var node = first.CreateNode("unity2foxglove_unavailable_node_" + i);
+                var publisher = node.CreatePublisher<string>("/unity2foxglove/unavailable/out_" + i);
+                var subscription = node.CreateSubscription<string>("/unity2foxglove/unavailable/in_" + i, _ => callbacks++);
+                Assert.Equal("unity2foxglove_unavailable_node_" + i, node.Name);
+                Assert.Equal("/unity2foxglove/unavailable/out_" + i, publisher.Topic);
+                Assert.Equal("/unity2foxglove/unavailable/in_" + i, subscription.Topic);
+                Assert.False(publisher.TryPublish("payload", out var error));
+                Assert.False(string.IsNullOrWhiteSpace(error));
+                subscription.Dispose();
+                subscription.Dispose();
+                publisher.Dispose();
+                publisher.Dispose();
+                node.Dispose();
+                node.Dispose();
+            }
+
+            var blankNode = first.CreateNode(" ");
+            var blankPublisher = blankNode.CreatePublisher<object>(null);
+            var blankSubscription = blankNode.CreateSubscription<object>(string.Empty, _ => { });
+            Assert.Equal("unity2foxglove_unavailable", blankNode.Name);
+            Assert.Equal("/unity2foxglove/unavailable", blankPublisher.Topic);
+            Assert.Equal("/unity2foxglove/unavailable", blankSubscription.Topic);
+            blankSubscription.Dispose();
+            blankSubscription.Dispose();
+            blankPublisher.Dispose();
+            blankPublisher.Dispose();
+            blankNode.Dispose();
+            blankNode.Dispose();
+            first.Dispose();
+            first.Dispose();
+            Assert.Equal(0, callbacks);
+        }
     }
 }

@@ -332,10 +332,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                          && inv.ArgumentList.Arguments.Count == 0);
             }
 
-            var p138mRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Tests/Runtime/Phase138MValidation.cs");
-            R5PfeAssertNoHardcodedTestAssemblyTypeGetType(p138mRoots);
-
             var cursorRoots = R5PfeParseWithPartials(CoreRoot + "/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             var readBodyMethods = cursorRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "ReadBody"))

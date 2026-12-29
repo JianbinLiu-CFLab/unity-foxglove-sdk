@@ -35,10 +35,13 @@
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2MsgCatalogRegistrySessionAndMcapContractsHold",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2CdrPayloadValidatorFixedArraysAndSceneUpdateContractsHold",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgePolicyFrameWriterLoopbackAndPublisherContractsHold",
-    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgeTopicProfileQosHeaderAndHealthContractsHold"
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgeTopicProfileQosHeaderAndHealthContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgeFrameOwnershipCancellationConnectAndErrorContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.StandardSensorPointCloud2CompressedImageAndCameraInfoSchemasRegister"
   ],
   "sdk-xunit": [
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.DeferredRetryDoesNotReplayDueRecordsAfterBlockedFuture",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathAllocationTests.PointCloud2BuilderSkipsInvalidRaysInFullStridePacking",
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.ScanBudgetBoundaryFollowsTheOldestRetainedCandidates",
     "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.BufferedAndTimeCutRequestsHonorTheConfiguredLimit",
     "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ConcurrentManifestReadsShareInitialNativeStampHash",
@@ -1181,6 +1184,7 @@
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.LegacySingleRmwManifestProducesOneDeterministicDefaultMode",
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent",
     "FoxgloveSdk.UnitTests.Ros2ForUnity.Ros2ForUnityScanIntervalGateTests.NativeBridgeUpdatePrewarmsRos2OnlyFromGuardedPlayMode",
-    "FoxgloveSdk.UnitTests.Ros2ForUnity.Ros2ForUnityScanIntervalGateTests.NativeBridgeCallbackGetterUsesReadyRuntimeOnly"
+    "FoxgloveSdk.UnitTests.Ros2ForUnity.Ros2ForUnityScanIntervalGateTests.NativeBridgeCallbackGetterUsesReadyRuntimeOnly",
+    "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.UnavailableFacadeSingletonPreservesNamesRejectsPublishAndDisposesIdempotently"
   ]
 }

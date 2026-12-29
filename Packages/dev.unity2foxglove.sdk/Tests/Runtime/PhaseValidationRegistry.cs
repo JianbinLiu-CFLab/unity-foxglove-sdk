@@ -28,12 +28,6 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase82", "Phase 82: validation for the experimental Windows native H.264 camera backend", Phase82Validation.Validate, evidence: ValidationEvidence.Behavior),
             Manual("--phase82-native-smoke", "Phase 82 native smoke", Phase82Validation.RunNativeSmoke,
                 evidence: ValidationEvidence.ManualEvidence),
-            Ci("--phase107", "Phase 107: ROS2 For Unity optional package distribution gate validation", Phase107Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase108", "Phase 108: ROS2 For Unity facade boundary validation", Phase108Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase132", "Phase 132: ROS2 standard message expansion validation", Phase132Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Structural),
-            Ci("--phase134-16", "Phase 134-16: regression coverage for ROS2 bridge frame payload ownership", Phase134_16Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase134-21", "Phase 134-21: validation for ROS2 For Unity adapter facade behavior", Phase134_21Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase134-30", "Phase 134-30: regression coverage for R2FU smoke/build script path hygiene", Phase134_30Validation.Validate, evidence: ValidationEvidence.Structural),
 #if UNITY2FOXGLOVE_R2FU_VALIDATION
             Ci("--phase179", "Terun R2FU subscription Provider boundary", TerunRos2NativeSubscriptionValidation.Validate, includeInDefault: true,
                 evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
@@ -49,13 +43,6 @@ namespace Unity.FoxgloveSDK.Tests
                 evidence: ValidationEvidence.Structural | ValidationEvidence.Conformance),
             Ci("--phase163-20", "Phase 163-20: validation for ROS2 Bridge and R2FU boundary review fixes", Phase163_20Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             Ci("--phase164-28", "Phase 164-28: source constraints on R2FU executor, frame name and snapshot caches", Phase164_28Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Structural),
-            // 138L: standard sensor_msgs PointCloud2 SLAM pipeline.
-            Ci("--phase138l", "Phase 138L: validation for SLAM PointCloud2 native pipeline boundaries", Phase138LValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            // 138M: cart-mounted camera time sync and standard ROS camera schemas.
-            Ci("--phase138m", "Phase 138M: validation for cart-mounted camera time sync and ROS camera schemas", Phase138MValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase138t", "Phase 138T: validation for camera raw sensor_msgs/Image native DDS output", Phase138TValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase138s", "Phase 138S: IMU native DDS output contract checks", Phase138SValidation.Validate, includeInDefault: false,
-                evidence: ValidationEvidence.Behavior | ValidationEvidence.Structural),
         });
         static PhaseValidationRegistry()
         {

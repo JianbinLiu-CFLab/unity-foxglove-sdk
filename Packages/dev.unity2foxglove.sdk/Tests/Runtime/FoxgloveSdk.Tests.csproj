@@ -106,19 +106,6 @@
     <Compile Include="Phase163_20Validation.cs" />
     <Compile Include="Phase164_28Validation.cs" />
     <Compile Include="TestRepoRootLocator.cs" />
-    <!-- 138L: validate standard sensor_msgs PointCloud2 SLAM pipeline boundaries. -->
-    <Compile Include="Phase138LValidation.cs" />
-    <!-- 138M: validate cart-mounted camera time sync and standard ROS camera schemas. -->
-    <Compile Include="Phase138MValidation.cs" />
-    <Compile Include="Phase138TValidation.cs" />
-    <!-- 138S: validate VirtualImu native DDS output contracts. -->
-    <Compile Include="Phase138SValidation.cs" />
-    <Compile Include="Phase107Validation.cs" />
-    <Compile Include="Phase108Validation.cs" />
-    <Compile Include="Phase132Validation.cs" />
-    <Compile Include="Phase134_16Validation.cs" />
-    <Compile Include="Phase134_21Validation.cs" />
-    <Compile Include="Phase134_30Validation.cs" />
     <Compile Include="../../../dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2Route.cs" Link="Ros2ForUnityRuntime/Native/Terun/TerunRos2Route.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
     <Compile Include="../AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Link="AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="../NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs" Link="NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />

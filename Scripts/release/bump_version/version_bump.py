@@ -218,21 +218,6 @@ class VersionBump(ReleaseDocumentUpdatesMixin):
 
     def update_core_sdk_dependency_assertions(self) -> None:
         """Update validation anchors that assert the adapter's SDK dependency."""
-        bracket_assertion_paths = [
-            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase107Validation.cs",
-            self.root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase108Validation.cs",
-        ]
-        for path in bracket_assertion_paths:
-            text = self.read(path)
-            text = self.sub_exactly_once(
-                path,
-                text,
-                r'(\["dev\.unity2foxglove\.sdk"\]\s*==\s*")(\d+\.\d+\.\d+)(")',
-                rf"\g<1>{self.version}\g<3>",
-                "core SDK dependency assertion",
-            )
-            self.write_if_changed(path, text, f"update core SDK dependency assertion to {self.version}")
-
         literal_assertion_paths = [
             (
                 self.root / "Scripts/ros2forunity/windows/humble/validate_ros2forunity_package.py",
