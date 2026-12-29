@@ -54,11 +54,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.False(TerunTransportId.TryCreate("Example.Transport", out _));
             Assert.False(TerunTransportId.TryCreate(" example.transport", out _));
 
+            var systemDefault = new TerunDeliveryPolicy(TerunDeliveryReliability.SystemDefault, TerunDeliveryDurability.SystemDefault, TerunDeliveryHistory.SystemDefault, 0);
+            Assert.Equal(TerunDeliveryReliability.SystemDefault, systemDefault.Reliability);
+            Assert.Equal(TerunDeliveryDurability.SystemDefault, systemDefault.Durability);
+            Assert.Equal(TerunDeliveryHistory.SystemDefault, systemDefault.History);
             var explicitPolicy = new TerunDeliveryPolicy(TerunDeliveryReliability.BestEffort, TerunDeliveryDurability.TransientLocal, TerunDeliveryHistory.KeepAll, 0);
             Assert.Equal(TerunDeliveryReliability.BestEffort, explicitPolicy.Reliability);
             Assert.Equal(TerunDeliveryDurability.TransientLocal, explicitPolicy.Durability);
             Assert.Equal(TerunDeliveryHistory.KeepAll, explicitPolicy.History);
-            Assert.Equal(TerunDeliveryPolicy.ProviderDefault.History, TerunDeliveryHistory.ProviderDefault);
+            Assert.Equal(TerunDeliveryReliability.ProviderDefault, TerunDeliveryPolicy.ProviderDefault.Reliability);
+            Assert.Equal(TerunDeliveryDurability.ProviderDefault, TerunDeliveryPolicy.ProviderDefault.Durability);
+            Assert.Equal(TerunDeliveryHistory.ProviderDefault, TerunDeliveryPolicy.ProviderDefault.History);
             Assert.Equal(0, TerunDeliveryPolicy.ProviderDefault.Depth);
             Assert.Throws<ArgumentException>(() => new TerunDeliveryPolicy(TerunDeliveryReliability.Reliable, TerunDeliveryDurability.Volatile, TerunDeliveryHistory.KeepAll, 1));
             Assert.Throws<ArgumentException>(() => new TerunDeliveryPolicy(TerunDeliveryReliability.Reliable, TerunDeliveryDurability.Volatile, TerunDeliveryHistory.KeepLast, 0));
@@ -146,6 +152,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.False(bus.Register(single, "writer.b").Accepted);
             Assert.True(bus.Register(multi, "writer.a").Accepted);
             Assert.True(bus.Register(multi, "writer.b").Accepted);
+            Assert.True(bus.IsRegistered(multi, "writer.a"));
+            Assert.True(bus.IsRegistered(multi, "writer.b"));
 
             var defaults = new TerunStreamOptions();
             Assert.Equal(1024, defaults.Capacity);
@@ -216,18 +224,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.Contains(invalidDiags, d => d.Id == "TERUN015");
             Assert.DoesNotContain(invalidDiags, d => d.Id == "TERUN016");
 
-            var runtimeSource = FoxgloveSourceEmitter.EmitClass("CondRuntime", "RuntimeConditionSource", new List<FoxgloveSourceEmitter.TopicMember>
-            {
-                new FoxgloveSourceEmitter.TopicMember("conditionalPosition", "UnityEngine.Vector3", "/debug/conditional_position", 15f, "", policy: (int)TerunPolicy.FixedRate, tolerance: 0f, onlyIf: "telemetryEnabled", typeShape: TerunReflectionTypeShapeBuilder.Build(typeof(UnityEngine.Vector3))),
-                new FoxgloveSourceEmitter.TopicMember("conditionalHealth", "System.Int32", "/debug/conditional_health", 15f, "", policy: (int)TerunPolicy.FixedRate, tolerance: 0f, onlyIf: "healthPublishingEnabled")
-            });
-            var compiled = CompileRuntimeConditionFixture(runtimeSource);
-            var sourceType = compiled.GetType("CondRuntime.RuntimeConditionSource");
+            VerifyConditionMatrix(sourceGenerated, "CondRuntimeSourceGen");
+            VerifyConditionMatrix(checkedInGenerated, "CondRuntimeCheckedInDll");
+        }
+
+        private static void VerifyConditionMatrix(string generatedSource, string assemblyName)
+        {
+            var compiled = CompileRuntimeConditionFixture(generatedSource, assemblyName);
+            var sourceType = compiled.GetType("CondTest.Fixture");
             var iface = compiled.GetType("Unity.FoxgloveSDK.Components.IFoxgloveLogConditionSource");
+            Assert.NotNull(sourceType);
+            Assert.NotNull(iface);
             var instance = Activator.CreateInstance(sourceType);
             var telField = sourceType.GetField("telemetryEnabled");
             var healthField = sourceType.GetField("healthPublishingEnabled");
             var canPublish = iface.GetMethod("FoxgloveLog_CanPublish");
+            var posIndex = generatedSource.IndexOf("case 0:", StringComparison.Ordinal) >= 0
+                && SwitchCaseContains(generatedSource, 0, "telemetryEnabled") ? 0 : 1;
+            var healthIndex = posIndex == 0 ? 1 : 0;
 
             using (var transport = new CaptureTransport())
             using (var session = new FoxgloveSession("cond", transport, schemaRegistry: new DefaultSchemaRegistry()))
@@ -237,20 +251,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 transport.SimulateText(1, JsonConvert.SerializeObject(new SubscribeMessage { Subscriptions = new List<Subscription> { new Subscription { Id = 10, ChannelId = 1410 }, new Subscription { Id = 11, ChannelId = 1411 } } }));
                 Assert.Contains(transport.BroadcastTexts, t => t.Contains("\"op\":\"advertise\"", StringComparison.Ordinal) && t.Contains("/debug/conditional_position", StringComparison.Ordinal));
 
-                var expected = 0;
-                for (var cycle = 0; cycle < 3; cycle++)
+                var matrix = new (bool Tel, bool Health, uint[] ExpectedSubs)[]
                 {
-                    telField.SetValue(instance, true);
-                    healthField.SetValue(instance, true);
-                    if ((bool)canPublish.Invoke(instance, new object[] { 0 })) { session.PublishJson(1410, new Dictionary<string, object> { ["v"] = 1 }, (ulong)(cycle * 4 + 1)); expected++; }
-                    if ((bool)canPublish.Invoke(instance, new object[] { 1 })) { session.PublishJson(1411, new Dictionary<string, object> { ["v"] = 1 }, (ulong)(cycle * 4 + 2)); expected++; }
-                    Assert.Equal(expected, transport.SentBinaries.Count);
+                    (true, true, new uint[] { 10, 11 }),
+                    (true, false, new uint[] { 10 }),
+                    (false, true, new uint[] { 11 }),
+                    (false, false, Array.Empty<uint>())
+                };
+                ulong ts = 1;
+                foreach (var row in matrix)
+                {
+                    transport.SentBinaries.Clear();
+                    telField.SetValue(instance, row.Tel);
+                    healthField.SetValue(instance, row.Health);
+                    if ((bool)canPublish.Invoke(instance, new object[] { posIndex }))
+                        session.PublishJson(1410, new Dictionary<string, object> { ["v"] = 1 }, ts++);
+                    if ((bool)canPublish.Invoke(instance, new object[] { healthIndex }))
+                        session.PublishJson(1411, new Dictionary<string, object> { ["v"] = 1 }, ts++);
 
-                    telField.SetValue(instance, false);
-                    healthField.SetValue(instance, false);
-                    if ((bool)canPublish.Invoke(instance, new object[] { 0 })) { session.PublishJson(1410, new Dictionary<string, object> { ["v"] = 2 }, (ulong)(cycle * 4 + 3)); expected++; }
-                    if ((bool)canPublish.Invoke(instance, new object[] { 1 })) { session.PublishJson(1411, new Dictionary<string, object> { ["v"] = 2 }, (ulong)(cycle * 4 + 4)); expected++; }
-                    Assert.Equal(expected, transport.SentBinaries.Count);
+                    var actualSubs = transport.SentBinaries.Select(b => BinaryEncoding.ReadU32LE(b, 1)).ToArray();
+                    Assert.Equal(row.ExpectedSubs, actualSubs);
                 }
             }
         }
@@ -261,8 +281,27 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         private static bool IsRuntimeGated(string source)
             => source.Contains("IFoxgloveLogConditionSource", StringComparison.Ordinal)
                && source.Contains("FoxgloveLog_CanPublish(int topicIndex)", StringComparison.Ordinal)
-               && source.Contains("telemetryEnabled", StringComparison.Ordinal)
-               && source.Contains("healthPublishingEnabled", StringComparison.Ordinal);
+               && ((SwitchCaseContains(source, 0, "healthPublishingEnabled") && SwitchCaseContains(source, 1, "telemetryEnabled"))
+                   || (SwitchCaseContains(source, 0, "telemetryEnabled") && SwitchCaseContains(source, 1, "healthPublishingEnabled")));
+
+        private static bool SwitchCaseContains(string source, int caseIndex, string expected)
+        {
+            var methodStart = source.IndexOf("FoxgloveLog_CanPublish(int topicIndex)", StringComparison.Ordinal);
+            if (methodStart < 0)
+                return false;
+            var caseMarker = "case " + caseIndex + ":";
+            var start = source.IndexOf(caseMarker, methodStart, StringComparison.Ordinal);
+            if (start < 0)
+                return false;
+            var end = source.Length;
+            foreach (var marker in new[] { "case " + (caseIndex + 1) + ":", "default:" })
+            {
+                var candidate = source.IndexOf(marker, start + caseMarker.Length, StringComparison.Ordinal);
+                if (candidate >= 0 && candidate < end)
+                    end = candidate;
+            }
+            return source.IndexOf(expected, start, end - start, StringComparison.Ordinal) >= 0;
+        }
 
         private static IReadOnlyList<GeneratedSourceResult> RunGenerator(IIncrementalGenerator generator, string source, string assemblyName)
         {
@@ -281,7 +320,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             return driver.GetRunResult().Diagnostics;
         }
 
-        private static Assembly CompileRuntimeConditionFixture(string generatedSource)
+        private static Assembly CompileRuntimeConditionFixture(string generatedSource, string assemblyName)
         {
             const string methodMarker = "bool IFoxgloveLogConditionSource.FoxgloveLog_CanPublish(int topicIndex)";
             var start = generatedSource.IndexOf(methodMarker, StringComparison.Ordinal);
@@ -294,8 +333,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             }
             var method = generatedSource.Substring(start, end - start);
             var stub = "namespace Unity.FoxgloveSDK.Components { public interface IFoxgloveLogConditionSource { bool FoxgloveLog_CanPublish(int topicIndex); } }";
-            var impl = "using Unity.FoxgloveSDK.Components; namespace CondRuntime { public sealed class RuntimeConditionSource : IFoxgloveLogConditionSource { public bool telemetryEnabled = true; public bool healthPublishingEnabled = true; " + method + " } }";
-            var compilation = CSharpCompilation.Create("CondRuntimeAsm", new[] { CSharpSyntaxTree.ParseText(stub), CSharpSyntaxTree.ParseText(impl) }, References().Where(r => !Path.GetFileName(r.Display).Equals("FoxgloveSdk.UnitTests.dll", StringComparison.OrdinalIgnoreCase)), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            var impl = "using Unity.FoxgloveSDK.Components; namespace CondTest { public sealed class Fixture : IFoxgloveLogConditionSource { public bool telemetryEnabled = true; public bool healthPublishingEnabled = true; " + method + " } }";
+            var compilation = CSharpCompilation.Create(assemblyName, new[] { CSharpSyntaxTree.ParseText(stub), CSharpSyntaxTree.ParseText(impl) }, References().Where(r => !Path.GetFileName(r.Display).Equals("FoxgloveSdk.UnitTests.dll", StringComparison.OrdinalIgnoreCase)), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             using (var ms = new MemoryStream())
             {
                 var emit = compilation.Emit(ms);
