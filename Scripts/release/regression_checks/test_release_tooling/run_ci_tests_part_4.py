@@ -442,4 +442,38 @@ class _RunCiTestsPart4:
             ),
         ]
 
+    def test_mediafoundation_native_smoke_classifies_trx_outcomes(self) -> None:
+        """Native smoke classification must read TRX and fail closed on missing or unmatched results."""
+        cases = (
+            ("passed", "Passed", (True, False)),
+            ("skipped", "NotExecuted", (True, True)),
+            ("failed", "Failed", (False, False)),
+            ("missing_trx", None, (False, False)),
+            ("zero_match", "UnrelatedTest", (False, False)),
+        )
+        for name, outcome, expected in cases:
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as temp:
+                trx_path = Path(temp) / "mediafoundation-native-smoke.trx"
+                if outcome == "UnrelatedTest":
+                    trx_path.write_text(
+                        '<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
+                        '<Results><UnitTestResult testName="Other.Test" outcome="Passed" /></Results></TestRun>',
+                        encoding="utf-8",
+                    )
+                elif outcome is not None:
+                    trx_path.write_text(
+                        '<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
+                        '<Results><UnitTestResult testName="Unity.FoxgloveSDK.UnitTests.Sensors.'
+                        'VideoSidecarPipelineAndSmokeLoaderContractTests.'
+                        'MediaFoundationNativeSmokeProducesLowLatencyAccessUnits" '
+                        f'outcome="{outcome}" /></Results></TestRun>',
+                        encoding="utf-8",
+                    )
+                fake = self.run_ci.CapturedCommandResult(label="mf-smoke", ok=True, returncode=0, stdout="", stderr="", elapsed_seconds=0.1)
+                with mock.patch.object(self.run_ci, "run_captured", return_value=fake):
+                    actual = self.run_ci.run_mediafoundation_native_smoke(
+                        ["dotnet", "test"], ["dotnet", "test"], "mf-smoke", trx_path=trx_path
+                    )
+                self.assertEqual(expected, actual)
+
 __all__ = ["_RunCiTestsPart4"]
