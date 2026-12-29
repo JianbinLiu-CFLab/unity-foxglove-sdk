@@ -129,11 +129,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             Assert.Equal(new[] { "Packages/dev.unity2foxglove.sdk/Editor/Manager/FoxgloveManagerEditor.cs" }, onDisableOwners);
         }
 
-        [Fact]
-        public void UnityEditorAssemblyCanCompileGeneratedSchemaAndCameraInspectorFoldouts()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitArchitectureGatewayAndCertNegativeContractsTests()
-                .GeneratedProtoAndCoreRosIsolationContractsHold();
-
         private static string PathOf(string relativePath)
             => Path.Combine(RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
 

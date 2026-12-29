@@ -191,10 +191,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         }
 
         [Fact]
-        public void HealthPolicyDoesNotOwnSourceCadenceGate()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
-
-        [Fact]
         public void CameraHealthModesHaveDistinctQueuePressureThresholds()
         {
             var input = new CameraPipelineHealthInput
@@ -281,7 +277,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                     .Any(p => p.Identifier.ValueText == "MaxOutputQueue"));
             }
 
-            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
         [Fact]

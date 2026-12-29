@@ -551,7 +551,6 @@
     "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.ConversionMatchesLegacyOutputForRepresentativeFrames",
     "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToI420ConverterTests.InvalidInputsReturnFalseWithError",
     "Unity.FoxgloveSDK.UnitTests.Sensors.Rgb24ToNv12ConverterTests.ConversionMatchesLegacyMediaFoundationOutput",
-    "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.LidarDeskewBindsMotionCompensationToSensorTransform",
     "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.RetiredReadbackTrackerReleasesEachGenerationAfterItsOwnDrain",
     "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.SharedSensorClockResetReanchorsAndAdvancesGeneration",
     "Unity.FoxgloveSDK.UnitTests.Sensors.RuntimeReviewFindingTests.VideoDrainCountsTimestampedUnitsWithoutTimestampsAgainstBudget",

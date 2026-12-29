@@ -15,20 +15,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     [Trait("Phase", "173-100")]
     public sealed class Phase173100ReviewTests
     {
-        [Fact]
-        public void ProtoChannelDocumentsPerCallSerializationAllocation()
-        {
-            new HarnessToolingEditorAndLongUptimeContractsTests()
-                .BridgeScriptConformanceRunnersAndPackageToolingContractsHold();
-        }
-
-        [Fact]
-        public void Ros2BridgeSampleScriptValidatesUserControlledLaunchValues()
-        {
-            new HarnessToolingEditorAndLongUptimeContractsTests()
-                .BridgeScriptConformanceRunnersAndPackageToolingContractsHold();
-        }
-
         private delegate bool ReadRosTime(out int seconds, out uint nanoseconds);
 
         [Theory]

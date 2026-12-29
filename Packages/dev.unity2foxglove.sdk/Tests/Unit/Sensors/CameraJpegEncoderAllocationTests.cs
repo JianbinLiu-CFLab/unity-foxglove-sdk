@@ -19,10 +19,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class CameraJpegEncoderAllocationTests
     {
         [Fact]
-        public void ManagedJpegEncoderUsesPooledFlipScratch()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
-
-        [Fact]
         public void VerticalFlipMatchesPreflippedInput()
         {
             const int width = 3;

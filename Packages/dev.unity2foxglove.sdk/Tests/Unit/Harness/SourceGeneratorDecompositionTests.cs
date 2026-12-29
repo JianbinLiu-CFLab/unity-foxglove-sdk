@@ -29,10 +29,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void SourceGeneratorCoreResponsibilitiesAreSplit()
-            => new UnitPublisherTimelineEvidenceAndClosureContractsTests().RegistryEvidenceAndSourceGeneratorDecompositionContractsHold();
-
-        [Fact]
         public void ProviderAnalyzerSharedSemanticsMatchCoreFallbacks()
         {
             foreach (var root in new[]

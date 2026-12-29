@@ -332,7 +332,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Rgb24Orientation.CopyRows(copyInPlace, copyInPlace, 2, 2, flipVertical: true);
             Assert.Equal(expected, copyInPlace);
 
-            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
         [Fact]
@@ -361,7 +360,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(identity.Height, request.Height);
             Assert.Equal(identity.Generation, request.Generation);
 
-            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
     }

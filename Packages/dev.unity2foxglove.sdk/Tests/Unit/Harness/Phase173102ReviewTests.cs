@@ -11,18 +11,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class Phase173102ReviewTests
     {
         [Fact]
-        public void DotnetWorkflowRunsLocalEntrypointValidation()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
-
-        [Fact]
-        public void MissingMcapReportDoesNotAddASecondaryWorkflowFailure()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
-
-        [Fact]
-        public void AnalyzerFreshnessUsesGitLongPathsBeforeCheckoutAndValidatesWin64TypesupportIdentity()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
-
-        [Fact]
         public void PerformanceThresholdsKeepGen2CollectionsMeaningful()
         {
             using var document = StructuredConfigContract.LoadJsonDocument(
@@ -34,7 +22,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(2000, root.GetProperty("scenarios").GetProperty("LargePayloadFanout").GetProperty("maxGen2Collections").GetInt32());
             Assert.Equal(2000, root.GetProperty("modes").GetProperty("quick").GetProperty("scenarios").GetProperty("LargePayloadFanout").GetProperty("maxGen2Collections").GetInt32());
             Assert.Equal(2000, root.GetProperty("modes").GetProperty("full").GetProperty("scenarios").GetProperty("LargePayloadFanout").GetProperty("maxGen2Collections").GetInt32());
-            new UnitReview102To109AndWorkflowContractsTests().Phase173102WorkflowAndPerformanceThresholdContractsHold();
         }
 
     }

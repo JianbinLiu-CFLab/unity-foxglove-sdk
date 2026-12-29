@@ -11,10 +11,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class Phase173103ReviewTests
     {
         [Fact]
-        public void RemoteGatewayMirrorSinkUsesAtomicDisposeGuard()
-            => new UnitReview102To109AndWorkflowContractsTests().Phase173103To107ReviewContractsHold();
-
-        [Fact]
         public void TerunSchemaContractInfoNormalizesInvalidRates()
         {
             var contract = new TerunSchemaContractInfo(

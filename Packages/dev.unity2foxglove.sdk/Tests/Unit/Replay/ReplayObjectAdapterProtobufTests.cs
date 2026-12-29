@@ -7,7 +7,6 @@ using System.Reflection;
 using Foxglove;
 using Google.Protobuf;
 using Unity.FoxgloveSDK.Core;
-using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Replay
@@ -30,17 +29,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
             var transform = Assert.IsType<FrameTransform>(parsed);
             Assert.Equal("base_link", transform.ChildFrameId);
         }
-
-        [Fact]
-        public void ReplayObjectAdapterDelegatesProtobufParsingToCoreHelper()
-        {
-            Assert.NotEmpty(TestSources.Text("Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs"));
-            new UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
-        }
-
-        [Fact]
-        public void ReplayProtobufParserReusesInvokeArguments()
-            => new UnitSensorsReplayAndRos2NegativeContractsTests().ReplayOptionalRos2AndMsgPackContractsHold();
 
         [Fact]
         public void ReplayProtobufParserCachesUnsupportedTypeFailures()

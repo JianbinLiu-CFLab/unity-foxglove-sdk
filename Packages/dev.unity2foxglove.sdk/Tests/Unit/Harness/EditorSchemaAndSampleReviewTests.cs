@@ -62,13 +62,6 @@ namespace Probe
         }
 
         [Fact]
-        public void GeneratedServiceDescriptorCacheUsesSafePublication()
-        {
-            new HarnessToolingEditorAndLongUptimeContractsTests()
-                .EditorReviewMcapOwnershipAndLongUptimeContractsHold();
-        }
-
-        [Fact]
         public void MazeSceneBuildersEnumerateInactiveSceneRoots()
         {
             var paths = new[]
@@ -99,8 +92,6 @@ namespace Probe
                 "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts/FoxgloveDemoSetup.cs");
 
             Assert.Equal(live, package);
-            new HarnessToolingEditorAndLongUptimeContractsTests()
-                .EditorReviewMcapOwnershipAndLongUptimeContractsHold();
         }
 
         [Fact]

@@ -330,15 +330,8 @@ namespace Demo
         }
 
         [Fact]
-        public void InputHubSafelyRebindsSessionPolicyAndAppliesTheCurrentSnapshotImmediately()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitTerunAndCodegenContractsTests()
-                .InputHubSessionRebindContractHolds();
-
-        [Fact]
         public void InputHubRefreshesSessionPolicyBeforeFirstMessageDispatch()
         {
-            new Unity.FoxgloveSDK.UnitTests.Harness.UnitTerunAndCodegenContractsTests()
-                .InputHubDispatchAuthorizationContractHolds();
             Unity.FoxgloveSDK.UnitTests.Harness.UnitTerunGenerationAndEditorNegativeContractsTests
                 .EnforceInputHubDispatchNoEnableTerunInbound();
         }

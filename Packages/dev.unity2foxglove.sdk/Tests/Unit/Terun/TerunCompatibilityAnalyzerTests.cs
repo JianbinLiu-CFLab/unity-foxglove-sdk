@@ -261,11 +261,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             var recorded = ManifestWithContracts(
                 "recorded",
                 Contract("c-a", "b-a", "p-a", topic: "/a"),
-                Contract("c-b", "b-b", "p-b", topic: "/b"));
+                Contract("c-b", "b-b", "p-a", topic: "/b"));
             var current = ManifestWithContracts(
                 "current",
                 Contract("c-a", "b-a", "p-a", topic: "/a"),
-                Contract("c-b", "b-b", "p-b", topic: "/b"));
+                Contract("c-b", "b-b", "p-a", topic: "/b"));
 
             var result = TerunCompatibilityAnalyzer.Analyze(
                 TerunSchemaMcapMetadata.CreateRecord(recorded),

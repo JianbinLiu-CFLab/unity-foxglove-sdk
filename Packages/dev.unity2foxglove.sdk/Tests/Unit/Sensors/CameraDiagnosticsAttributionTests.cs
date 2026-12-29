@@ -17,14 +17,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
     public sealed class CameraDiagnosticsAttributionTests
     {
         [Fact]
-        public void CameraSlowStageDiagnosticsAreGatedAndBounded()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
-
-        [Fact]
-        public void VideoDiagnosticsUseNoStacktraceLogging()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
-
-        [Fact]
         public void FrameStallDiagnosticsIncludeLastCameraSnapshotWithSentinels()
         {
             CameraTimingDiagnostics.Reset();
@@ -60,7 +52,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 CameraTimingDiagnostics.Reset();
             }
 
-            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
         private static void AssertNoFrame(CameraTimingSnapshot snapshot)
@@ -82,10 +73,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                 },
                 value => Assert.Equal(-1, value));
         }
-
-        [Fact]
-        public void CameraHealthSkipsAreLoggedSeparatelyFromHardBudgetSkips()
-            => new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
 
         [Fact]
         public void CameraInspectorExposesSlowStageThresholdUnderDiagnostics()
@@ -133,23 +120,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(6, captured);
             Assert.True(CameraCaptureRateGate.ShouldCapture(ref lastCaptureNs, startNs + tenHzStepNs / 2UL, sixHzIntervalNs));
             Assert.False(CameraCaptureRateGate.ShouldCapture(ref lastCaptureNs, startNs + tenHzStepNs + tenHzStepNs / 2UL, sixHzIntervalNs));
-        }
-
-        [Fact]
-        public void CameraPipelineHealthGateRequiresIdlePipelineBeforeRender()
-        {
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var jpeg = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var diagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var editor = Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-
-            Assert.NotEmpty(diagnostics);
-            Assert.NotEmpty(editor);
-            new Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests().CameraDiagnosticsHealthAndAllocationContractsHold();
         }
 
         [Fact]
