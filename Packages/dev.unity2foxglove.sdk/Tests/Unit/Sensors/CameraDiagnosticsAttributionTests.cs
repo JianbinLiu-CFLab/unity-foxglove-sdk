@@ -165,6 +165,67 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal(CameraFrameBudgetSkipReason.PixelBudgetExceeded, pixelResult.SkipReason);
         }
 
+        /// <summary>Verifies readback, encode, completed queue hard caps and pixel budget across both idle-pipeline modes.</summary>
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void CameraFrameBudgetPolicyEnforcesHardCapsInBothPipelineModes(bool requireIdlePipeline)
+        {
+            var baseInput = new CameraFrameBudgetInput
+            {
+                RequireIdlePipeline = requireIdlePipeline,
+                PendingReadbacks = 0,
+                MaxPendingReadbacks = 1,
+                EncodeQueueDepth = 0,
+                MaxEncodeQueueDepth = 2,
+                CompletedQueueDepth = 0,
+                MaxCompletedQueueDepth = 2,
+                Width = 640,
+                Height = 480,
+                MaxPixelsPerFrame = 0
+            };
+
+            var allowed = CameraFrameBudgetPolicy.Evaluate(baseInput);
+            Assert.True(allowed.AllowCapture);
+            Assert.Equal(CameraFrameBudgetSkipReason.None, allowed.SkipReason);
+
+            var belowEncodeCap = baseInput;
+            belowEncodeCap.EncodeQueueDepth = 1;
+            var belowEncodeResult = CameraFrameBudgetPolicy.Evaluate(belowEncodeCap);
+            Assert.Equal(!requireIdlePipeline, belowEncodeResult.AllowCapture);
+            Assert.Equal(requireIdlePipeline ? CameraFrameBudgetSkipReason.EncodeQueueFull : CameraFrameBudgetSkipReason.None, belowEncodeResult.SkipReason);
+
+            var belowCompletedCap = baseInput;
+            belowCompletedCap.CompletedQueueDepth = 1;
+            var belowCompletedResult = CameraFrameBudgetPolicy.Evaluate(belowCompletedCap);
+            Assert.Equal(!requireIdlePipeline, belowCompletedResult.AllowCapture);
+            Assert.Equal(requireIdlePipeline ? CameraFrameBudgetSkipReason.CompletedQueueFull : CameraFrameBudgetSkipReason.None, belowCompletedResult.SkipReason);
+
+            var atReadbackCap = baseInput;
+            atReadbackCap.PendingReadbacks = 1;
+            var readbackResult = CameraFrameBudgetPolicy.Evaluate(atReadbackCap);
+            Assert.False(readbackResult.AllowCapture);
+            Assert.Equal(CameraFrameBudgetSkipReason.ReadbackQueueFull, readbackResult.SkipReason);
+
+            var atEncodeCap = baseInput;
+            atEncodeCap.EncodeQueueDepth = 2;
+            var encodeResult = CameraFrameBudgetPolicy.Evaluate(atEncodeCap);
+            Assert.False(encodeResult.AllowCapture);
+            Assert.Equal(CameraFrameBudgetSkipReason.EncodeQueueFull, encodeResult.SkipReason);
+
+            var atCompletedCap = baseInput;
+            atCompletedCap.CompletedQueueDepth = 2;
+            var completedResult = CameraFrameBudgetPolicy.Evaluate(atCompletedCap);
+            Assert.False(completedResult.AllowCapture);
+            Assert.Equal(CameraFrameBudgetSkipReason.CompletedQueueFull, completedResult.SkipReason);
+
+            var overPixels = baseInput;
+            overPixels.MaxPixelsPerFrame = 10;
+            var pixelResult = CameraFrameBudgetPolicy.Evaluate(overPixels);
+            Assert.False(pixelResult.AllowCapture);
+            Assert.Equal(CameraFrameBudgetSkipReason.PixelBudgetExceeded, pixelResult.SkipReason);
+        }
+
         [Fact]
         public void CameraMainLoopHealthGateRequiresStableFramesBeforeRender()
         {
