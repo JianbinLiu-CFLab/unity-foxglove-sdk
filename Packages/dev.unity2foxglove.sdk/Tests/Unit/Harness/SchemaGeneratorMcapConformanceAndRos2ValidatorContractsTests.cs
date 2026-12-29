@@ -140,14 +140,6 @@ print('OK')
             var cdrReader = P47ScParseSingle("Packages/dev.unity2foxglove.ros2bridge/Runtime/Schemas/Ros2Msg/Cdr/Ros2CdrReader.cs");
             Assert.Contains(cdrReader.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 ma => SyntaxFactory.AreEquivalent(ma, SyntaxFactory.ParseExpression("BinaryPrimitives.ReadInt64LittleEndian")));
-
-            var registryRoot = P47ScParseSingle("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Assert.Contains(registryRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.ArgumentList.Arguments.Any(a => a.Expression is LiteralExpressionSyntax l
-                    && l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "--phase125")
-                    && inv.ArgumentList.Arguments.Any(a => a.Expression.ToString() == "Phase125Validation.Validate"));
-
-            P47ScAssertRuntimeCsprojCompiles("Phase125Validation.cs");
         }
 
         /// <summary>

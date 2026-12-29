@@ -272,26 +272,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.Left.ToString() == "BuiltInFactories"
                     && a.Right.ToString() == "CreateBuiltInFactoriesLazy()");
             Assert.NotNull(FindMethod(decodeRegistry, "GetBuiltInFactories"));
-
-            var writeReport = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Phase120Validation/WriteReport.cs");
-            Assert.Contains(GatherStringValues(writeReport),
-                s => s.IndexOf("git commit provenance unavailable", StringComparison.Ordinal) >= 0);
-            Assert.Contains(writeReport.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
-                m => m.ToString() == "commitResult.ExitCode");
-
-            var p125 = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase125Validation.cs");
-            Assert.Contains(p125.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.GreaterThanOrEqualExpression)
-                    && b.Left.ToString().EndsWith("DeserializerCount", StringComparison.Ordinal)
-                    && b.Right.ToString() == "41");
-            Assert.Contains(p125.DescendantNodes().OfType<BinaryExpressionSyntax>(),
-                b => b.IsKind(SyntaxKind.EqualsExpression)
-                    && b.Left.ToString() == "Ros2CdrDeserializerRegistry.Entries.Count"
-                    && b.Right.ToString() == "Ros2CdrDeserializerRegistry.DeserializerCount");
-
-            var p120b = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase120BValidation.cs");
-            Assert.NotNull(FindMethod(p120b, "BuildSparseIndexedBackfillFixtureWithOlderChunk"));
-            Assert.True(HasCall(p120b, "Crc32Helper.Compute", "oldRaw"));
         }
 
         /// <summary>

@@ -190,12 +190,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 readBody.DescendantNodes().OfType<ArrayCreationExpressionSyntax>(),
                 a => a.Type.ElementType.ToString() == "char");
 
-            var csproj = XDocument.Load(P42MrPath(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            Assert.Contains(
-                csproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
-                e => string.Equals((string)e.Attribute("Include"), "Phase164_11Validation.cs", StringComparison.Ordinal));
-
             var cert = P42MrParse(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Transport/Security/FoxgloveCertificateDistributor.cs");
             Assert.Contains(

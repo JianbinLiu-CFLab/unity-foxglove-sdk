@@ -108,20 +108,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "BuildChunkRecordHeader"
                     && i.ArgumentList.Arguments.Count >= 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "McapWriter.OpcodeSchema");
-
-            var csproj = XDocument.Load(P44MrPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compiled = csproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .ToHashSet(StringComparer.Ordinal);
-            foreach (var expected in new[]
-            {
-                "Phase163_11Validation.cs",
-                "Phase120Validation.cs"
-            })
-            {
-                Assert.Contains(expected, compiled);
-            }
         }
 
         [Fact]

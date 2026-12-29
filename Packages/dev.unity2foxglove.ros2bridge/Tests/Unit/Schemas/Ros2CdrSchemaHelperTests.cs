@@ -5,10 +5,13 @@
 // Purpose: ROS2 CDR reader, writer and builder guards for required fields and enum conversion.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity.FoxgloveSDK.Schemas;
+using Unity2Foxglove.Ros2Bridge;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
@@ -206,6 +209,42 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
                 "134-15H-2: CDR writer rejects null required byte arrays");
             Assert.True(Throws<ArgumentNullException>(() => new Ros2CdrWriter().WriteFloat64Sequence(null)),
                 "134-15H-3: CDR writer rejects null required float64 sequences");
+        }
+
+        [Fact]
+        public void CdrReaderAndRegistryRejectMalformedPayloadsAndUnknownSchemas()
+        {
+            Assert.True(Throws<InvalidDataException>(() => new Ros2CdrReader(new byte[] { 0, 1, 0 })),
+                "short CDR header fails clearly");
+            Assert.True(Throws<NotSupportedException>(() => new Ros2CdrReader(new byte[] { 0, 0, 0, 0 })),
+                "big-endian CDR header is rejected");
+            Assert.True(Throws<EndOfStreamException>(() => new Ros2CdrReader(new byte[] { 0, 1, 0, 0 }).ReadUInt32()),
+                "reads beyond payload fail clearly");
+            Assert.True(Throws<InvalidDataException>(() => new Ros2CdrReader(new byte[] { 0, 1, 0, 0, 0xFF, 0xFF, 0xFF, 0x7F }).ReadSequenceLength()),
+                "huge sequence lengths fail before allocation");
+            Assert.False(Ros2CdrDeserializerRegistry.TryDeserialize("unknown_msgs/msg/Nope", new byte[] { 0, 1, 0, 0 }, out var unsupported));
+            Assert.Null(unsupported);
+            Assert.True(Throws<InvalidOperationException>(() => Ros2CdrDeserializerRegistry.Deserialize("unknown_msgs/msg/Nope", new byte[] { 0, 1, 0, 0 })));
+            Assert.True(Throws<NotSupportedException>(() => Ros2CdrDeserializerRegistry.Deserialize("foxglove_msgs/msg/Log", new byte[] { 0, 0, 0, 0 })));
+
+            var factoryOrder = Ros2BridgeMcapCodecs.CreateFactories();
+            Assert.Equal(2, factoryOrder.Count);
+            Assert.IsType<McapRos2CdrTypedDecoderFactory>(factoryOrder[0]);
+            Assert.IsType<McapRos2CdrDiagnosticDecoderFactory>(factoryOrder[1]);
+
+            Assert.True(FoxgloveRos2MsgSchemaCatalog.TryGet("foxglove_msgs/msg/Log", out var logSchemaEntry));
+            var logSchema = new McapSchema { Id = 1, Name = logSchemaEntry.SchemaName, Encoding = FoxgloveRos2MsgSchemaCatalog.SchemaEncoding, Data = System.Text.Encoding.UTF8.GetBytes(logSchemaEntry.Content) };
+            var logChannel = new McapChannel { Id = 1, SchemaId = 1, Topic = "/cdr/log", MessageEncoding = "cdr" };
+            var schemas = new Dictionary<ushort, McapSchema> { [1] = logSchema };
+            var channels = new Dictionary<ushort, McapChannel> { [1] = logChannel };
+            var throwRegistry = new McapDecodeRegistry(new McapDecodeOptions { DecoderFactories = factoryOrder.ToList(), FailurePolicy = McapDecodeFailurePolicy.Throw }, schemas, channels);
+            Assert.True(Throws<InvalidDataException>(() => throwRegistry.Decode(new McapDataLoaderMessage { ChannelId = 1, SchemaId = 1, Topic = "/cdr/log", MessageEncoding = "cdr", Data = new byte[] { 0, 1, 0, 0 } })));
+
+            var fallbackRegistry = new McapDecodeRegistry(new McapDecodeOptions { DecoderFactories = factoryOrder.ToList(), FailurePolicy = McapDecodeFailurePolicy.RawWithProblem }, schemas, channels);
+            var fallbackFailed = fallbackRegistry.Decode(new McapDataLoaderMessage { ChannelId = 1, SchemaId = 1, Topic = "/cdr/log", MessageEncoding = "cdr", Data = new byte[] { 0 } });
+            Assert.Equal(McapDecodedPayloadKind.Failed, fallbackFailed.Payload.Kind);
+            Assert.Contains(fallbackFailed.Problems, p => p.Code == "McapDecodeFailed");
+            Assert.Contains(fallbackFailed.Problems, p => p.Code == "McapDecodeDiagnosticFallbackFailed");
         }
 
         private static bool Throws<T>(Action action)
