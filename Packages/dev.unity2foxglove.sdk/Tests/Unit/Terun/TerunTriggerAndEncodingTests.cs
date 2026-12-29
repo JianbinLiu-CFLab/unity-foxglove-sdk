@@ -106,6 +106,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.DoesNotContain("class = this.class", source, StringComparison.Ordinal);
         }
 
+        /// <summary>FoxgloveSourceEmitter escapes quotes and backslashes in generated topic and schema string literals.</summary>
+        [Fact]
+        public void SourceEmitterEscapesQuotesAndBackslashesInTopicAndSchemaLiterals()
+        {
+            var emitted = FoxgloveSourceEmitter.EmitClass("", "EscapedSource", new[]
+            {
+                new FoxgloveSourceEmitter.TopicMember("Value", "string", "/debug/quote\"topic", 10f, "schema\"name"),
+                new FoxgloveSourceEmitter.TopicMember("Other", "string", "/debug/back\\slash", 10f, "")
+            });
+
+            Assert.Contains("/debug/quote\\\"topic", emitted, StringComparison.Ordinal);
+            Assert.Contains("schema\\\"name", emitted, StringComparison.Ordinal);
+            Assert.Contains("/debug/back\\\\slash", emitted, StringComparison.Ordinal);
+        }
+
         /// <summary>Repeated protobuf registration keeps independent registries populated, null MessageData encodes empty frames, and LaserScan rejects non-finite angles.</summary>
         [Fact]
         public void ProtobufRegistrationNullMessageDataAndLaserScanAngleGuardsHold()

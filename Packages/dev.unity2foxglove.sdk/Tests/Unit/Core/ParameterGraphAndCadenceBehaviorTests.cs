@@ -144,5 +144,94 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.Equal(expectedAbc, TopicMetadataEmitter.Sha256Hex("abc"));
             Assert.Equal(TopicMetadataEmitter.Sha256Hex("γεια"), TopicMetadataEmitter.Sha256Hex("γεια"));
         }
+
+        /// <summary>FixedRatePublishScheduler holds target rates across frame rates, avoids burst catch-up after stalls, and resets on rate changes.</summary>
+        [Fact]
+        public void FixedRatePublishSchedulerMatchesTargetRatesWithoutStallBurst()
+        {
+            Assert.False(typeof(FixedRatePublishState).IsByRefLike);
+            Assert.Equal(200, SimulatePublishes(20f, 60d, 10d, true));
+            Assert.InRange(SimulatePublishes(20f, 50d, 10d, true), 195, 205);
+            Assert.InRange(SimulatePublishes(20f, 21d, 10d, true), 195, 212);
+            Assert.InRange(SimulatePublishes(20f, 15d, 10d, true), 145, 155);
+
+            var stallState = default(FixedRatePublishState);
+            Assert.True(FixedRatePublishScheduler.ShouldPublish(0d, 20f, ref stallState, true));
+            Assert.True(FixedRatePublishScheduler.ShouldPublish(1d, 20f, ref stallState, true));
+            Assert.False(FixedRatePublishScheduler.ShouldPublish(1.001d, 20f, ref stallState, true));
+
+            var nonPositiveState = default(FixedRatePublishState);
+            Assert.True(FixedRatePublishScheduler.ShouldPublish(0d, 0f, ref nonPositiveState, true));
+            Assert.False(FixedRatePublishScheduler.ShouldPublish(0d, 0f, ref nonPositiveState, false));
+
+            var resetState = default(FixedRatePublishState);
+            Assert.True(FixedRatePublishScheduler.ShouldPublish(0d, 10f, ref resetState, true));
+            Assert.False(FixedRatePublishScheduler.ShouldPublish(0.01d, 10f, ref resetState, true));
+            Assert.True(FixedRatePublishScheduler.ShouldPublish(0.01d, 20f, ref resetState, true));
+        }
+
+        /// <summary>Parameter store applies per-type defaults, rejects mismatched client writes, removes unregistered entries, and warns on bad registrations.</summary>
+        [Fact]
+        public void ParameterStoreDefaultsRejectsMismatchedClientWritesAndUnregisters()
+        {
+            var store = new FoxgloveParameterStore();
+            store.Register("/n", null, "number", writable: true);
+            store.Register("/s", null, "string", writable: true);
+            store.Register("/b", null, "boolean", writable: true);
+            store.Register("/a", null, "number[]", writable: true);
+
+            Assert.Equal(JTokenType.Integer, store.GetWireParameter("/n").Value.Type);
+            Assert.Equal(0, (int)store.GetWireParameter("/n").Value);
+            Assert.Equal(JTokenType.String, store.GetWireParameter("/s").Value.Type);
+            Assert.Equal(string.Empty, (string)store.GetWireParameter("/s").Value);
+            Assert.Equal(JTokenType.Boolean, store.GetWireParameter("/b").Value.Type);
+            Assert.False((bool)store.GetWireParameter("/b").Value);
+            Assert.Equal(JTokenType.Array, store.GetWireParameter("/a").Value.Type);
+            Assert.False(store.GetWireParameter("/a").Value.HasValues);
+
+            Assert.False(store.TrySetFromClient("/b", JToken.FromObject(1)));
+            Assert.True(store.Unregister("/b"));
+            Assert.Null(store.GetWireParameter("/b"));
+            Assert.False(store.TrySetFromClient("/b", JToken.FromObject(true)));
+
+            var logger = new CapturingParameterLogger();
+            var warningStore = new FoxgloveParameterStore(logger);
+            warningStore.Register("/bad", JToken.FromObject(1), "boolean", writable: true);
+            Assert.Equal(1, logger.WarningCount);
+            Assert.Contains("/bad", logger.LastWarning, StringComparison.Ordinal);
+            Assert.Contains("boolean", logger.LastWarning, StringComparison.Ordinal);
+            Assert.Equal(JTokenType.Boolean, warningStore.GetWireParameter("/bad").Value.Type);
+        }
+
+        private static int SimulatePublishes(float rateHz, double frameHz, double seconds, bool nonPositivePublishesEveryFrame)
+        {
+            var state = default(FixedRatePublishState);
+            var publishes = 0;
+            var frames = (int)Math.Ceiling(frameHz * seconds);
+            for (var frame = 0; frame < frames; frame++)
+            {
+                var nowSec = frame / frameHz;
+                if (nowSec >= seconds)
+                    break;
+                if (FixedRatePublishScheduler.ShouldPublish(nowSec, rateHz, ref state, nonPositivePublishesEveryFrame))
+                    publishes++;
+            }
+
+            return publishes;
+        }
+
+        private sealed class CapturingParameterLogger : IFoxgloveLogger
+        {
+            public int WarningCount { get; private set; }
+            public string LastWarning { get; private set; } = string.Empty;
+
+            public void LogWarning(string message)
+            {
+                WarningCount++;
+                LastWarning = message ?? string.Empty;
+            }
+
+            public void LogError(string message) { }
+        }
     }
 }

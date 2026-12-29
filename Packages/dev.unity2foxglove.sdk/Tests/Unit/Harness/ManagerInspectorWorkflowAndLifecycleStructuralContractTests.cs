@@ -453,7 +453,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToHashSet(StringComparer.Ordinal);
             foreach (var expected in new[]
             {
-                "Phase70Validation.cs",
                 "Phase134_30Validation.cs",
             })
                 Assert.Contains(expected, compiles);

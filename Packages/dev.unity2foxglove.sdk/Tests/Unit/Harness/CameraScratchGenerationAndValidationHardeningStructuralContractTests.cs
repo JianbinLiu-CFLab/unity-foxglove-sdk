@@ -504,14 +504,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("System.Collections.Generic.List<T>", switchArms["System.Collections.Generic.List`1"]);
             Assert.Equal("System.Collections.Generic.Dictionary<TKey, TValue>", switchArms["System.Collections.Generic.Dictionary`2"]);
 
-            var methodExtractRoot = ParseTree(CoreRoot + "/Tests/Runtime/Phase100Validation.cs");
-            var extractMethod = FindMethod(methodExtractRoot, "ExtractMethodBody");
-            Assert.Contains(extractMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "PhaseValidationSourceHelpers.SourceMethod"
-                    && i.ArgumentList.Arguments.Count == 2
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "source"
-                    && i.ArgumentList.Arguments[1].Expression.ToString() == "methodName");
-
             var overloadHelper = ParseTree(CoreRoot + "/Tests/Runtime/Decomposed/Phase108Validation/IsForbiddenR2fuArtifact.cs");
             Assert.Contains(overloadHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "ParametersMatch"

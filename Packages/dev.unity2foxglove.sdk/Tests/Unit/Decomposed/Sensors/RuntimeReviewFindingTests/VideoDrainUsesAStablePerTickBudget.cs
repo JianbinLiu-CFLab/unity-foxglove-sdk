@@ -279,5 +279,41 @@ public sealed partial class RuntimeReviewFindingTests
             Assert.Equal("edited", lifecycle.Configuration.FrameId);
         }
 
+        /// <summary>CameraVideoSidecarSession.Stop drains queued access units both before and after disposing the sidecar.</summary>
+        [Fact]
+        public void StopDrainsQueuedAccessUnitsBeforeAndAfterSidecarDispose()
+        {
+            var events = new List<string>();
+            var session = new CameraVideoSidecarSession();
+            var sidecar = new StopOrderVideoSidecar(events);
+            typeof(CameraVideoSidecarSession)
+                .GetField("_sidecar", BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(session, sidecar);
+
+            session.Stop(() => events.Add("drain"));
+
+            Assert.Equal(new[] { "drain", "dispose", "drain" }, events);
+        }
+
+        private sealed class StopOrderVideoSidecar : ICameraVideoEncoderSidecar
+        {
+            private readonly List<string> _events;
+            internal StopOrderVideoSidecar(List<string> events) => _events = events;
+            public bool IsRunning => true;
+            public int OutputQueueDepth => 0;
+            public int MaxOutputQueue => 1;
+            public int InputQueueDepth => 0;
+            public int MaxInputQueue => 1;
+            public string LastDiagnosticLine => "";
+            public string LastError => "";
+            public bool TrySubmitFrame(byte[] frame) => true;
+            public bool TryDequeueAccessUnit(out byte[] accessUnit)
+            {
+                accessUnit = null;
+                return false;
+            }
+            public void Dispose() => _events.Add("dispose");
+        }
+
     }
 }

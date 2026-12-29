@@ -285,7 +285,64 @@ def check_sample_hygiene_and_layout(results: list[CheckResult]) -> None:
     )
 
 
+_COMMITTED_SECRET_FIELDS = (
+    "_certificatePassword",
+    "_sharedToken",
+    "_replayCursorBridgeToken",
+)
+_SERIALIZED_UNITY_ASSET_EXTENSIONS = frozenset({".unity", ".prefab", ".asset"})
+
+
+def check_committed_manager_secrets(results: list[CheckResult]) -> None:
+    """Reject plaintext manager tokens or passwords serialized in Unity assets."""
+    search_roots = (
+        ROOT / "Assets",
+        ROOT / "Packages",
+        ROOT / "ProjectSettings",
+        ROOT / "Unity2Foxglove" / "Assets",
+        ROOT / "Unity2Foxglove" / "Packages",
+        ROOT / "Unity2Foxglove" / "ProjectSettings",
+    )
+    found_root = False
+    checked_any = False
+    offenders: list[str] = []
+    for search_root in search_roots:
+        if not search_root.is_dir():
+            continue
+        found_root = True
+        for path in search_root.rglob("*"):
+            if not path.is_file() or path.suffix.lower() not in _SERIALIZED_UNITY_ASSET_EXTENSIONS:
+                continue
+            checked_any = True
+            try:
+                text = _read_text_with_bom_detection(path)
+            except (OSError, UnicodeDecodeError):
+                continue
+            for line in text.splitlines():
+                trimmed = line.strip()
+                for field in _COMMITTED_SECRET_FIELDS:
+                    prefix = field + ":"
+                    if not trimmed.startswith(prefix):
+                        continue
+                    value = trimmed[len(prefix):].strip()
+                    if value and value != '""':
+                        offenders.append(f"{rel(path)} ({field})")
+    add(
+        results,
+        "serialized Unity assets omit committed manager secrets",
+        found_root and checked_any and not offenders,
+        "; ".join(offenders[:MAX_REPORTED_OFFENDERS])
+        if offenders
+        else (
+            "no committed manager secrets found"
+            if found_root and checked_any
+            else "no serialized Unity asset roots or assets scanned"
+        ),
+    )
+
+
 __all__ = [
+    'check_committed_manager_secrets',
     'check_forbidden_public_content',
     'check_forbidden_sample_artifacts',
     'check_google_protobuf_collision',

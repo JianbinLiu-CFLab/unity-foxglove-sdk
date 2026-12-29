@@ -40,7 +40,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ReplayPropertyCachePath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPropertyCache.cs";
         private const string McapReaderIndexingTestsPath = "Packages/dev.unity2foxglove.sdk/Tests/Unit/Mcap/McapReaderIndexingTests.cs";
         private const string WsHandshakeHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Transport/WebSocket/WsHandshakeHandler.cs";
-        private const string Phase50Path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Phase50Validation.cs";
 
         /// <summary>
         /// Verifies Phase 164-34 transform/maze, Phase 164-35 LiDAR crossings, and Phase 164-37 validation scan contracts.
@@ -320,16 +319,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && string.Equals(ma.Expression.ToString(), "SHA1", StringComparison.Ordinal));
             RoslynNegativeContractAssert.AssertNoInvocation(selectMethods, "Split");
             RoslynNegativeContractAssert.AssertNoInvocation(selectMethods, "Select");
-
-            var p50Roots = B1dTcParseAcrossProfiles(Phase50Path);
-            var sendRawMethods = B1dTcFindMethods(p50Roots, "SendRawHandshake");
-            Assert.NotEmpty(sendRawMethods);
-            RoslynNegativeContractAssert.AssertNoInvocation(sendRawMethods, "Sleep",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "Thread", StringComparison.Ordinal)
-                        && call.ArgumentList.Arguments.Count == 1
-                        && call.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax lit
-                        && lit.Token.Value is int ms && ms == 50);
         }
 
         /// <summary>

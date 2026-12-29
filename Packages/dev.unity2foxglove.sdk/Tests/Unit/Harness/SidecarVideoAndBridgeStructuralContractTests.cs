@@ -121,8 +121,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "frame.WritePayloadTo"
                      && i.ArgumentList.Arguments.Count == 1
                      && i.ArgumentList.Arguments[0].ToString() == "destination");
-
-            AssertCsprojCompiles("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", "Phase100Validation.cs");
         }
 
         [Fact]

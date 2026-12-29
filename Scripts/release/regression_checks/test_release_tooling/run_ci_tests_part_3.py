@@ -396,12 +396,6 @@ class _RunCiTestsPart3:
         self.assertIn("EditorGUI.EndChangeCheck", terun)
         self.assertIn("EditorGUI.BeginChangeCheck", publisher)
 
-    def test_phase134_read_repo_text_rejects_missing_source(self) -> None:
-        """Provider validation must fail closed when a required source file is absent."""
-        source = (ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "Phase134_1Validation.cs").read_text(encoding="utf-8")
-        self.assertIn("if (!File.Exists(path))", source)
-        self.assertIn("throw new FileNotFoundException", source)
-
     def test_phase13_try_read_repo_text_fails_closed_on_missing_source(self) -> None:
         """Shared runtime validation source helper must fail closed on missing files."""
         source = read_runtime_validation_source(

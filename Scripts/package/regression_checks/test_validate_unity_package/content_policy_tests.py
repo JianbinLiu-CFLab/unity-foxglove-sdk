@@ -152,5 +152,27 @@ class PackageContentPolicyTests:
         self.assertIn("le_notes.txt", abs_check.detail)
         self.assertIn("be_notes.txt", abs_check.detail)
 
+    def test_committed_manager_secrets_check_flags_plaintext_values(self) -> None:
+        """Serialized Unity assets must reject non-empty committed manager secret fields."""
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            assets = root / "Packages" / "Demo"
+            assets.mkdir(parents=True)
+            clean_scene = assets / "Clean.unity"
+            clean_scene.write_text("  _sharedToken:\n  _certificatePassword: \"\"\n", encoding="utf-8")
+            secret_prefab = assets / "Secret.prefab"
+            secret_prefab.write_text("  _replayCursorBridgeToken: leaked-token\n", encoding="utf-8")
+
+            self.validator.ROOT = root
+            results = []
+            self.validator.check_committed_manager_secrets(results)
+
+        check = results[-1]
+        self.assertEqual("serialized Unity assets omit committed manager secrets", check.name)
+        self.assertFalse(check.ok)
+        self.assertIn("Secret.prefab", check.detail)
+        self.assertIn("_replayCursorBridgeToken", check.detail)
+        self.assertNotIn("Clean.unity", check.detail)
+
 
 __all__ = ["PackageContentPolicyTests"]
