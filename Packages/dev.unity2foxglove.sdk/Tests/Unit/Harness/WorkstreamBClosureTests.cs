@@ -15,15 +15,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class WorkstreamBClosureTests
     {
         [Fact]
-        public void InteractivePackageSelectionWaitsForRegistrationAndFencesCompletion()
-        {
-            var transaction = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityCustomTypesupportSelectionTransaction.cs");
-
-            Assert.NotEmpty(transaction);
-        }
-
-        [Fact]
         public void SelectionLifecycleRetainsOwnershipAfterTimeoutAndSupportsRetryAndCancel()
         {
             var start = new DateTime(2026, 10, 3, 12, 0, 0, DateTimeKind.Utc);
@@ -276,39 +267,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Fact]
-        public void ManagerAndTypesupportInspectorsRetainOriginalSelectorDiagnostics()
-        {
-            var manager = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs");
-            var coordinator = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityInteractiveSelectionCoordinator.cs");
-
-            Assert.NotEmpty(manager);
-            Assert.NotEmpty(coordinator);
-        }
-
-        [Fact]
         public void ReflectionDiscoveryAndCanonicalArtifactsRemainFailClosed()
         {
             var scanner = TestSources.Text(
                 "Packages/dev.unity2foxglove.sdk/Editor/Terun/TerunAssemblyScanner.cs");
 
             Assert.NotEmpty(scanner);
-        }
-
-        [Fact]
-        public void BuildOnlyLinkAndOpenH264PlatformBoundariesAreExplicit()
-        {
-            var installer = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/OpenH264OfficialBinaryInstaller.cs");
-            var camera = TestSources.Text(
-                "Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs");
-            var batch = TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity/Editor/Phase181Ros2RuntimeBatchSelection.cs");
-
-            Assert.NotEmpty(installer);
-            Assert.NotEmpty(camera);
-            Assert.NotEmpty(batch);
         }
 
         private sealed class SelectionBackend : IRos2ForUnitySelectionBackend

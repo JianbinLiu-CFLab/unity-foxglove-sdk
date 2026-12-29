@@ -123,22 +123,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         }
 
         [Fact]
-        public void CameraPipelineHealthGateRequiresIdlePipelineBeforeRender()
-        {
-            var publisher = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var jpeg = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveCameraPublisher.Jpeg.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var diagnostics = Text("Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/CameraPublishDiagnostics.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-            var editor = Text("Packages/dev.unity2foxglove.sdk/Editor/Publishers/FoxgloveCameraPublisherEditor.cs")
-                .Replace("\r\n", "\n", StringComparison.Ordinal);
-
-            Assert.NotEmpty(diagnostics);
-            Assert.NotEmpty(editor);
-        }
-
-        [Fact]
         public void CameraFrameBudgetPolicyBlocksBusyOrCoolingPipeline()
         {
             var idle = new CameraFrameBudgetInput

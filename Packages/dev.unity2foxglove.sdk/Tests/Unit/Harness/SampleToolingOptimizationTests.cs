@@ -13,12 +13,6 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
-    [Trait("Phase", "140-74")]
-    [Trait("Domain", "Harness")]
-    public sealed class CoreSdkSampleOptimizationTests
-    {
-    }
-
     [Trait("Phase", "140-75")]
     [Trait("Domain", "Harness")]
     public sealed class DemoScaleParameterOptimizationTests
@@ -128,12 +122,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
     }
 
-    [Trait("Phase", "140-79")]
-    [Trait("Domain", "Harness")]
-    public sealed class CoreSmokeScriptOptimizationTests
-    {
-    }
-
     [Trait("Phase", "140-80")]
     [Trait("Domain", "Harness")]
     public sealed class Ros2SmokeBridgeOptimizationTests
@@ -190,12 +178,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(windows >= 0, "OpenH264 helper sources must include windows.h through the guarded Windows block.");
             Assert.True(nomInMax < windows, "NOMINMAX must be defined before windows.h so std::numeric_limits<T>::min/max compile on MSVC.");
         }
-    }
-
-    [Trait("Phase", "140-82")]
-    [Trait("Domain", "Harness")]
-    public sealed class FoxgloveExtensionOptimizationTests
-    {
     }
 }
 
