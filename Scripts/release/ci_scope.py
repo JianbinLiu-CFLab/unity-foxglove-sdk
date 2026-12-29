@@ -42,9 +42,11 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
         r"^Packages/dev\.unity2foxglove\.sdk/Tests/Runtime/"
         r"(?:(?:McapRecordReader|FoxgloveProtoSampleFactory|ValidationCategory|ValidationEvidence|"
         r"PhaseValidationCase|PhaseValidationSourceHelpers|PhaseRos2ForUnityValidationHelpers|"
-        r"TerunGenerationDescriptorJsonReader|Ros2ForUnitySubscriptionHubSourceComposer)\.cs$|"
+        r"TerunGenerationDescriptorJsonReader|Ros2ForUnitySubscriptionHubSourceComposer|"
+        r"TestRepoRootLocator|ComponentMessagePackMcapInspector)\.cs$|"
         r"Schemas/AllSchemasMcapGenerator\.cs$|"
-        r"Decomposed/(?:PhaseValidationSourceHelpers|TerunGenerationDescriptorJsonReader)/)"
+        r"Decomposed/(?:PhaseValidationSourceHelpers|TerunGenerationDescriptorJsonReader|"
+        r"TerunMessagePackDuplexToolingValidation)/)"
     ),
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity/"),
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity\.runtime\.jazzy\.win64/"),

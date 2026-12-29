@@ -117,6 +117,9 @@
     <Compile Include="../Runtime/PhaseRos2ForUnityValidationHelpers.cs" Link="TestHelpers/PhaseRos2ForUnityValidationHelpers.cs" />
     <Compile Include="../Runtime/TerunGenerationDescriptorJsonReader.cs" Link="TestHelpers/TerunGenerationDescriptorJsonReader.cs" />
     <Compile Include="../Runtime/Decomposed/TerunGenerationDescriptorJsonReader/*.cs" Link="TestHelpers/%(Filename)%(Extension)" />
+    <Compile Include="../Runtime/TestRepoRootLocator.cs" Link="TestHelpers/TestRepoRootLocator.cs" />
+    <Compile Include="../Runtime/ComponentMessagePackMcapInspector.cs" Link="TestHelpers/ComponentMessagePackMcapInspector.cs" />
+    <Compile Include="../Runtime/Decomposed/TerunMessagePackDuplexToolingValidation/MessagePackMcapInspector.cs" Link="TestHelpers/MessagePackMcapInspector.cs" />
   </ItemGroup>
 
   <Target Name="ValidatePhase179NativeCompileSurface" BeforeTargets="CoreCompile" DependsOnTargets="_ValidatePhase179NativeCompileSurfaceShared" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
