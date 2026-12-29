@@ -10,9 +10,12 @@ using System.Linq;
 using System.Reflection;
 using Foxglove.Schemas;
 using Foxglove.Schemas.Video;
+using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
+using Unity.FoxgloveSDK.UnitTests.Harness;
+using Unity.FoxgloveSDK.Util;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
@@ -145,6 +148,103 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             var batch = new ReplayBatchContext(1000UL, 500UL, 2, "tick", replaySessionId: 12UL);
             Assert.Equal(12UL, batch.ReplaySessionId);
             Assert.Equal(2, batch.MessageCount);
+        }
+
+        /// <summary>PointCloudQoS computes packed strides, enforces byte/point budgets, and performs uniform and voxel sampling.</summary>
+        [Fact]
+        public void PointCloudQoSStrideBudgetUniformAndVoxelSamplingHold()
+        {
+            var xyz = new PointCloudFrame();
+            xyz.Points.Add(new PointCloudPoint(1, 2, 3));
+            Assert.Equal(12, PointCloudQoS.ComputePackedStride(xyz));
+
+            var optional = new PointCloudFrame();
+            optional.Points.Add(new PointCloudPoint(1, 2, 3) { Intensity = 0.5f, Reflectivity = 0.25f, Ring = 7, TimeOffsetSeconds = 0.001f });
+            Assert.Equal(26, PointCloudQoS.ComputePackedStride(optional));
+
+            var mixed = new PointCloudFrame();
+            mixed.Points.Add(new PointCloudPoint(1, 2, 3));
+            mixed.Points.Add(new PointCloudPoint(4, 5, 6) { Ring = 2 });
+            Assert.Equal(14, PointCloudQoS.ComputePackedStride(mixed));
+
+            var absTime = new PointCloudFrame { EmitAbsoluteTimeNs = true };
+            absTime.Points.Add(new PointCloudPoint(1, 2, 3) { TimeOffsetSeconds = 0.001f });
+            Assert.Equal(PointCloudPackedDataBuilder.BuildLayout(absTime).Stride, (uint)PointCloudQoS.ComputePackedStride(absTime));
+
+            Assert.Equal(1000, PointCloudQoS.ComputeEffectivePointBudget(1000, 4096, 0, 12));
+            Assert.Equal(4096, PointCloudQoS.ComputeEffectivePointBudget(5000, 4096, 0, 12));
+            Assert.Equal(100, PointCloudQoS.ComputeEffectivePointBudget(5000, 4096, 1200, 12));
+            Assert.Equal(50, PointCloudQoS.ComputeEffectivePointBudget(5000, 50, 1200, 12));
+            Assert.Equal(0, PointCloudQoS.ComputeEffectivePointBudget(10, 4096, 11, 12));
+
+            Assert.Equal(new[] { 0, 3, 6, 9 }, PointCloudQoS.BuildUniformSampleIndices(10, 4));
+            Assert.Equal(new[] { 0, 1, 2, 3, 4 }, PointCloudQoS.BuildUniformSampleIndices(5, 5));
+            Assert.Equal(new[] { 0 }, PointCloudQoS.BuildUniformSampleIndices(5, 1));
+            Assert.Empty(PointCloudQoS.BuildUniformSampleIndices(0, 4));
+
+            Assert.Equal(2, (int)PointCloudSamplingMode.VoxelGrid);
+            var voxelFrame = new PointCloudFrame();
+            voxelFrame.Points.Add(new PointCloudPoint(0.01f, 0.01f, 0.01f) { Intensity = 0.75f, Reflectivity = 0.25f, Ring = 7, TimeOffsetSeconds = 0.001f });
+            voxelFrame.Points.Add(new PointCloudPoint(0.09f, 0.09f, 0.09f) { Intensity = 0.1f, Ring = 8 });
+            voxelFrame.Points.Add(new PointCloudPoint(0.11f, 0.01f, 0.01f));
+            var indices = PointCloudQoS.BuildVoxelSampleIndices(voxelFrame, 0.1f);
+            Assert.Equal(new[] { 0, 2 }, indices);
+            Assert.Equal(0.75f, voxelFrame.Points[indices[0]].Intensity);
+
+            var negative = new PointCloudFrame();
+            negative.Points.Add(new PointCloudPoint(-0.01f, 0f, 0f));
+            negative.Points.Add(new PointCloudPoint(0f, 0f, 0f));
+            Assert.Equal(new[] { 0, 1 }, PointCloudQoS.BuildVoxelSampleIndices(negative, 0.1f));
+            Assert.Equal(new[] { 0, 1, 2, 3, 4 }, PointCloudQoS.BuildVoxelSampleIndices(
+                new PointCloudFrame { Points = { new PointCloudPoint(0, 0, 0), new PointCloudPoint(1, 0, 0), new PointCloudPoint(2, 0, 0), new PointCloudPoint(3, 0, 0), new PointCloudPoint(4, 0, 0) } },
+                0f));
+        }
+
+        /// <summary>Draco input budget, LaserScan guards, PointCloud output mode profile, and bundled plugin hygiene hold.</summary>
+        [Fact]
+        public void DracoInputBudgetLaserScanBuildersAndOutputModeFailClosedHold()
+        {
+            Assert.Equal(PointCloudPackedDataBuilder.MaxPackedDataBytes, DracoPointCloudNativeEncoder.MaxInputBytes);
+            Assert.Equal(12, DracoPointCloudNativeEncoder.XyzBytesPerPoint);
+            Assert.Equal(PointCloudPackedDataBuilder.MaxPackedDataBytes / 12, DracoPointCloudNativeEncoder.MaxInputPoints);
+            Assert.True(DracoPointCloudNativeEncoder.ValidateInputBudget(1, out var okError) && string.IsNullOrEmpty(okError));
+            var oversized = DracoPointCloudNativeEncoder.MaxInputPoints + 1;
+            Assert.False(DracoPointCloudNativeEncoder.ValidateInputBudget(oversized, out var badError));
+            Assert.Contains(PointCloudPackedDataBuilder.MaxPackedDataBytes.ToString(), badError, StringComparison.Ordinal);
+            Assert.Contains(((long)oversized * 12).ToString(), badError, StringComparison.Ordinal);
+
+            Assert.Throws<ArgumentNullException>(() => LaserScanMessageBuilder.CreateJson(1UL, "laser", 0.0, 1.0, null));
+            Assert.Throws<ArgumentNullException>(() => LaserScanMessageBuilder.SerializeProtobuf(1UL, "laser", 0.0, 1.0, null));
+            Assert.Throws<ArgumentOutOfRangeException>(() => LaserScanMessageBuilder.CreateJson(1UL, "laser", double.NaN, 1.0, new[] { 1.0 }));
+            Assert.Empty(LaserScanMessageBuilder.CreateJson(1UL, "laser", 0.0, 1.0, new[] { 1.0 }, null).Intensities);
+            Assert.Single(LaserScanMessageBuilder.CreateJson(1UL, "laser", 0.0, 0.0, new[] { 1.0 }).Ranges);
+
+            Assert.Equal(0, (int)PointCloudOutputMode.Raw);
+            Assert.Equal(1, (int)PointCloudOutputMode.Draco);
+            Assert.Throws<ArgumentOutOfRangeException>(() => PointCloudOutputProfile.ForMode((PointCloudOutputMode)999));
+
+            var plugin = Path.Combine(TestSources.RepoRoot, "Packages/dev.unity2foxglove.sdk/Runtime/Plugins/Windows/x86_64/Unity2FoxgloveDracoNative.dll");
+            Assert.True(File.Exists(plugin) && new FileInfo(plugin).Length > 0);
+            Assert.True(File.Exists(plugin + ".meta"));
+
+            var forbiddenBin = new[] { ".dll", ".exe", ".lib", ".a", ".so", ".dylib" };
+            var forbiddenSrc = new[] { ".h", ".hpp", ".cc", ".cpp", ".c" };
+            var packagesRoot = Path.Combine(TestSources.RepoRoot, "Packages");
+            var sdkSegment = Path.DirectorySeparatorChar + "dev.unity2foxglove.sdk" + Path.DirectorySeparatorChar;
+            var assetsRoot = Path.Combine(TestSources.RepoRoot, "Unity2Foxglove", "Assets");
+            foreach (var root in new[] { packagesRoot, assetsRoot })
+            {
+                if (!Directory.Exists(root)) continue;
+                var checkSrc = root == assetsRoot;
+                var offenders = Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+                    .Where(p => Path.GetFileName(p).IndexOf("draco", StringComparison.OrdinalIgnoreCase) >= 0)
+                    .Where(p => !p.EndsWith(Path.Combine("Runtime", "Plugins", "Windows", "x86_64", "Unity2FoxgloveDracoNative.dll"), StringComparison.OrdinalIgnoreCase))
+                    .Where(p => forbiddenBin.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase)
+                                || ((checkSrc || p.Contains(sdkSegment, StringComparison.OrdinalIgnoreCase))
+                                    && forbiddenSrc.Contains(Path.GetExtension(p), StringComparer.OrdinalIgnoreCase)))
+                    .ToArray();
+                Assert.Empty(offenders);
+            }
         }
     }
 }

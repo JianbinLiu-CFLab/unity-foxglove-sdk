@@ -25,17 +25,9 @@ namespace Unity.FoxgloveSDK.Tests
             // Phase 15 had no standalone validation file in the historical
             // sequence; package/repository hygiene coverage continues in Phase 16.
             Ci("--phase16", "Phase 16: validates package metadata (package.json, LICENSE), .gitignore build artifact coverage, CI workflows, and asmdef consistency", Phase16Validation.Validate, evidence: ValidationEvidence.Structural),
-            Ci("--phase74", "Phase 74: validation for H.264 foxglove.CompressedVideo publishing", Phase74Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase75", "Phase 75: validation for unified camera output mode UX and", Phase75Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase76", "Phase 76: validation for H.265/HEVC foxglove.CompressedVideo mode", Phase76Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase81", "Phase 81: validation for OpenH264 official-binary camera integration", Phase81Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase82", "Phase 82: validation for the experimental Windows native H.264 camera backend", Phase82Validation.Validate, evidence: ValidationEvidence.Behavior),
             Manual("--phase82-native-smoke", "Phase 82 native smoke", Phase82Validation.RunNativeSmoke,
                 evidence: ValidationEvidence.ManualEvidence),
-            Ci("--phase83", "Phase 83: validation for raw PointCloud QoS budget, LOD,", Phase83Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase84", "Phase 84: validation for raw PointCloud voxel-grid LOD", Phase84Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase87", "Phase 87: validation for CompressedPointCloud / Draco spike scaffolding", Phase87Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase89", "Phase 89: validation for Draco CompressedPointCloud productization", Phase89Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase90", "Phase 90: validation for ROS 2 .msg schema registry parity", Phase90Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase91", "Phase 91: validation for minimal ROS 2 CDR payload writing", Phase91Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase92", "Phase 92: validation for productized ROS2 publisher delivery", Phase92Validation.Validate, evidence: ValidationEvidence.Behavior),
@@ -49,10 +41,7 @@ namespace Unity.FoxgloveSDK.Tests
             Ci("--phase107", "Phase 107: ROS2 For Unity optional package distribution gate validation", Phase107Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase108", "Phase 108: ROS2 For Unity facade boundary validation", Phase108Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase132", "Phase 132: ROS2 standard message expansion validation", Phase132Validation.Validate, includeInDefault: false, evidence: ValidationEvidence.Structural),
-            Ci("--phase134-14", "Phase 134-14: regression coverage for native Draco point-cloud input bounds", Phase134_14Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-16", "Phase 134-16: regression coverage for ROS2 bridge frame payload ownership", Phase134_16Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase134-19", "Phase 134-19: validation for OpenH264 installer artifact hash pinning", Phase134_19Validation.Validate, evidence: ValidationEvidence.Behavior),
-            Ci("--phase134-20", "Phase 134-20: validation for safe native editor process execution", Phase134_20Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-21", "Phase 134-21: validation for ROS2 For Unity adapter facade behavior", Phase134_21Validation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase134-30", "Phase 134-30: regression coverage for R2FU smoke/build script path hygiene", Phase134_30Validation.Validate, evidence: ValidationEvidence.Structural),
 #if UNITY2FOXGLOVE_R2FU_VALIDATION
@@ -76,9 +65,6 @@ namespace Unity.FoxgloveSDK.Tests
             Local("--phase138", "Phase 138: Virtual LiDAR Digital Twin validation", Phase138Validation.Validate, evidence: ValidationEvidence.Behavior),
             Local("--phase138b", "Phase 138B: multi-vendor LiDAR middleware validation", Phase138BValidation.Validate, evidence: ValidationEvidence.Behavior),
             Ci("--phase138i", "Phase 138I: validation for full-fidelity OS-2-128 10Hz point-cloud throughput", Phase138IValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            Ci("--phase138j", "Phase 138J: validation for async JPEG camera budget and payload rules", Phase138JValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
-            // 138K: camera video dimension hardening + diagnostics.
-            Ci("--phase138k", "Phase 138K: validation for video camera dimension and diagnostics rules", Phase138KValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Structural),
             // 138L: standard sensor_msgs PointCloud2 SLAM pipeline.
             Ci("--phase138l", "Phase 138L: validation for SLAM PointCloud2 native pipeline boundaries", Phase138LValidation.Validate, includeInDefault: false, evidence: ValidationEvidence.Behavior),
             // 138M: cart-mounted camera time sync and standard ROS camera schemas.

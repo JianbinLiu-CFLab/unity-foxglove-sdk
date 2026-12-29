@@ -1072,7 +1072,13 @@
     "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapPrototypeContractTests.HttpServerServesManifestDirectFileRangeCorsBearerAuthAndNanosecondBounds",
     "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.CursorRequestControllerAndEndpointDefaultContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Replay.ReplayCursorWireAndDrainTests.CursorEndpointEnforcesLoopbackCorsPreflightAndBearerTokenAuth",
-    "Unity.FoxgloveSDK.UnitTests.Architecture.ManagerInspectorStructureAstContractTests.DataTransportInspectorGatesProviderCreationAndMultiObjectEditing"
+    "Unity.FoxgloveSDK.UnitTests.Architecture.ManagerInspectorStructureAstContractTests.DataTransportInspectorGatesProviderCreationAndMultiObjectEditing",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.CompressedVideoBuilderPacketizersAndFfmpegOptionsHold",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.CameraOutputModeProfilesAndFfmpegResolverContractsHold",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.OpenH264OptionsHashVerifierAndEditorProcessRunnerContractsHold",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.VideoSidecarPipelineAndSmokeLoaderContractTests.CameraFrameBudgetDropOldestJpegAndMonotonicOrderContractsHold",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.PointCloudQoSStrideBudgetUniformAndVoxelSamplingHold",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.DracoSidecarAndCompressedCloudBehaviorTests.DracoInputBudgetLaserScanBuildersAndOutputModeFailClosedHold"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",
