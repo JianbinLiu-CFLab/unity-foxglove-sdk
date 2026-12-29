@@ -36,7 +36,7 @@ Ros2StandardNavSatFixSampleSource
 ```
 
 5. Enter Play Mode and wait for the component status to report ready and publish counts to increase.
-6. Record runtime root, enabled source count, per-topic publish counts, and final helper output in the evidence template.
+6. (Repository maintainers only) Record runtime root, enabled source count, per-topic publish counts, and final helper output in the repository evidence template at `Scripts/smoke/ros2/evidence_templates/ros2_standard_messages_evidence_template.md` (not bundled in the imported UPM sample).
 
 ## Source Ownership
 

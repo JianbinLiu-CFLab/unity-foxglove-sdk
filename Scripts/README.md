@@ -401,3 +401,14 @@ python Scripts/mcap/conformance/run_phase121_conformance.py --release-blocking
 ## Component MessagePack Acceptance
 
 The [Component MessagePack scene](../Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase189ComponentMessagePackAcceptance.unity) exercises scalar, nested, JPEG, and point-cloud publishers. Run the [manual acceptance helper](smoke/websocket/phase189_component_messagepack_manual.py) for the scene and its [WebSocket probe](smoke/websocket/phase189_component_messagepack_probe.py).
+
+## ROS2 Acceptance Evidence Templates
+
+Maintainer-only manual acceptance evidence templates for the optional ROS2 For Unity samples live under `Scripts/smoke/ros2/evidence_templates/` (kept out of distributed UPM `Samples~/` packages):
+
+- [rviz2_tf_laserscan_evidence_template.md](smoke/ros2/evidence_templates/rviz2_tf_laserscan_evidence_template.md) — RViz2 Standard Visualization Acceptance (`/tf`, `/scan`)
+- [rviz2_pointcloud2_evidence_template.md](smoke/ros2/evidence_templates/rviz2_pointcloud2_evidence_template.md) — RViz2 PointCloud2 Acceptance (`/tf`, `/points`)
+- [rviz2_markerarray_evidence_template.md](smoke/ros2/evidence_templates/rviz2_markerarray_evidence_template.md) — RViz2 MarkerArray Acceptance (`/tf`, `/markers`)
+- [rviz2_standard_visualization_evidence_template.md](smoke/ros2/evidence_templates/rviz2_standard_visualization_evidence_template.md) — RViz2 Standard Visualization v1 consolidated kit
+- [ros2_standard_messages_evidence_template.md](smoke/ros2/evidence_templates/ros2_standard_messages_evidence_template.md) — ROS2 Standard Message Expansion (six standard topics)
+- [virtual_lidar_pointcloud2_evidence_template.md](smoke/ros2/evidence_templates/virtual_lidar_pointcloud2_evidence_template.md) — Virtual LiDAR PointCloud2 Digital Twin

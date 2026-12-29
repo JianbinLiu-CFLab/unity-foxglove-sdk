@@ -23,7 +23,7 @@ The sample is generic and not vendor-specific. It does not add organized clouds,
 2. Add `UNITY2FOXGLOVE_ROS2_FOR_UNITY` if the runtime package did not add it automatically.
 3. Add `Rviz2PointCloud2Sample` to a scene object.
 4. Enter Play Mode and wait for the component status to report ready and publish counts to increase.
-5. Record runtime root, runtime root package flag, asset runtime flag, point count, point step, and row step in the evidence template.
+5. (Repository maintainers only) Record runtime root, runtime root package flag, asset runtime flag, point count, point step, and row step in the repository evidence template at `Scripts/smoke/ros2/evidence_templates/rviz2_pointcloud2_evidence_template.md` (not bundled in the imported UPM sample).
 
 When this sample runs alone, leave `Publish Shared Base Tf` enabled. When it runs in the consolidated v1 acceptance scene with the LaserScan sample, turn `Publish Shared Base Tf` off so the LaserScan sample owns `map -> base_link` and this sample only publishes `base_link -> point_cloud_sensor`.
 

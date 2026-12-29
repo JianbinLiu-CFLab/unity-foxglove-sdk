@@ -17,7 +17,7 @@ It is intentionally narrow. It does not add PointCloud2, MarkerArray, Camera/Ima
 2. Add `UNITY2FOXGLOVE_ROS2_FOR_UNITY` if the runtime package did not add it automatically.
 3. Add `Rviz2TfLaserScanSample` to a scene object.
 4. Enter Play Mode and wait for the component status to report ready and publish counts to increase.
-5. Record the runtime root, runtime root package flag, and whether `Assets/Ros2ForUnity` exists in the evidence template.
+5. (Repository maintainers only) Record the runtime root, runtime root package flag, and whether `Assets/Ros2ForUnity` exists in the repository evidence template at `Scripts/smoke/ros2/evidence_templates/rviz2_tf_laserscan_evidence_template.md` (not bundled in the imported UPM sample).
 
 The sample publishes this frame tree:
 

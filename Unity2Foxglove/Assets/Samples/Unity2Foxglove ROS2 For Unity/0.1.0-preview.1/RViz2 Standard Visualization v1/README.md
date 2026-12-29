@@ -39,7 +39,7 @@ It does not add CameraInfo, raw Image, CompressedImage, IMU, Odometry, PoseStamp
 3. Add `Rviz2TfLaserScanSample`, `Rviz2PointCloud2Sample`, and `Rviz2MarkerArraySample` to scene objects.
 4. Configure a single owner for each TF edge. In particular, avoid conflicting `map -> base_link` publishers. Preferred setup: let `Rviz2TfLaserScanSample` own `map -> base_link -> laser`, and turn off `Publish Shared Base Tf` on `Rviz2PointCloud2Sample` so it only publishes `base_link -> point_cloud_sensor`.
 5. Enter Play Mode and wait for all publish counts to increase.
-6. Record runtime root, runtime package flag, topic observations, RViz2 screenshots, and final verdict in the evidence template.
+6. (Repository maintainers only) Record runtime root, runtime package flag, topic observations, RViz2 screenshots, and final verdict in the repository evidence template at `Scripts/smoke/ros2/evidence_templates/rviz2_standard_visualization_evidence_template.md` (not bundled in the imported UPM sample).
 
 ## Windows Acceptance Helper
 

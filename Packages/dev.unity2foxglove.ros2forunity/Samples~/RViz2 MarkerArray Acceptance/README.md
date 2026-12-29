@@ -26,7 +26,7 @@ The sample is intentionally narrow. It does not add arbitrary marker types, mesh
 2. Add `UNITY2FOXGLOVE_ROS2_FOR_UNITY` if the runtime package did not add it automatically.
 3. Add `Rviz2MarkerArraySample` to a scene object.
 4. Enter Play Mode and wait for the component status to report ready and publish counts to increase.
-5. Record runtime root, runtime root package flag, asset runtime flag, TF count, marker action, marker id, active marker count, and publish count in the evidence template.
+5. (Repository maintainers only) Record runtime root, runtime root package flag, asset runtime flag, TF count, marker action, marker id, active marker count, and publish count in the repository evidence template at `Scripts/smoke/ros2/evidence_templates/rviz2_markerarray_evidence_template.md` (not bundled in the imported UPM sample).
 
 The default topic is `/markers` because that is the common RViz2 convention for marker displays. The message type is `visualization_msgs/msg/MarkerArray` because RViz2 understands it directly.
 
