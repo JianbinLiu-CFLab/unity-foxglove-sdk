@@ -13,6 +13,7 @@ using NUnit.Framework;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Sensors.Lidar;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -166,14 +167,16 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             var previousRoots = previousScene.IsValid() && previousScene.isLoaded
                 ? previousScene.GetRootGameObjects()
                 : Array.Empty<GameObject>();
-            var otherScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            var testScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            Scene otherScene = default;
+            Scene testScene = default;
             var bootstrapType = Type.GetType(
                 "Unity.FoxgloveSDK.Samples.LidarMaze.Phase138MazeDemoBootstrap, Assembly-CSharp",
                 throwOnError: true);
 
             try
             {
+                otherScene = OpenEmptyScene();
+                testScene = OpenEmptyScene();
                 Assert.That(SceneManager.SetActiveScene(otherScene), Is.True);
                 var otherSceneBootstrap = new GameObject("OtherSceneBootstrap");
                 otherSceneBootstrap.AddComponent(bootstrapType);
@@ -210,11 +213,33 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             {
                 if (previousScene.IsValid() && previousScene.isLoaded)
                     SceneManager.SetActiveScene(previousScene);
-                if (testScene.IsValid() && testScene.isLoaded && SceneManager.sceneCount > 1)
-                    EditorSceneManager.CloseScene(testScene, removeScene: true);
-                if (otherScene.IsValid() && otherScene.isLoaded && SceneManager.sceneCount > 1)
-                    EditorSceneManager.CloseScene(otherScene, removeScene: true);
+                CloseAndDelete(testScene);
+                CloseAndDelete(otherScene);
             }
+        }
+
+        /// <summary>
+        /// Opens an emptied copy of the active scene, because Unity cannot add a new scene while the test runner's
+        /// untitled scene is open, and opens only scenes under Assets.
+        /// </summary>
+        private static Scene OpenEmptyScene()
+        {
+            var path = AssetDatabase.GenerateUniqueAssetPath("Assets/MazeDemoTestScene.unity");
+            Assert.That(EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), path, saveAsCopy: true), Is.True);
+            var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            foreach (var root in scene.GetRootGameObjects())
+                Object.DestroyImmediate(root);
+            return scene;
+        }
+
+        private static void CloseAndDelete(Scene scene)
+        {
+            if (!scene.IsValid())
+                return;
+
+            var path = scene.path;
+            EditorSceneManager.CloseScene(scene, removeScene: true);
+            AssetDatabase.DeleteAsset(path);
         }
 
         [TestCase("_publishPointCloud2NativeTfAnchor", "_publishPackedPointCloudTfAnchor")]
