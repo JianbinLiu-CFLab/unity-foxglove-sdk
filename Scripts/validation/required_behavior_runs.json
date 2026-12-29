@@ -29,7 +29,8 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.PointCloudAndLaserScanReuseContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.VirtualLidarAndRegistryCachingContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.CdrWriterAndBuilderSpanContractsHold",
-    "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.BridgePayloadStreamingDeadlineAndHealthContractsHold"
+    "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.BridgePayloadStreamingDeadlineAndHealthContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.CdrReaderAndRegistryRejectMalformedPayloadsAndUnknownSchemas"
   ],
   "sdk-xunit": [
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.DeferredRetryDoesNotReplayDueRecordsAfterBlockedFuture",
@@ -1013,7 +1014,17 @@
     "Unity.FoxgloveSDK.UnitTests.Replay.ReplayAndLidarReviewTests.BoundedEventQueueClearAndCoordinateModeMismatchScanHold",
     "Unity.FoxgloveSDK.UnitTests.Replay.ReplayAndLidarReviewTests.RecordingDisableCursorJsonEscapingAndSchemaSidecarCleanupHold",
     "Unity.FoxgloveSDK.UnitTests.Replay.ReplayAndLidarReviewTests.ReplayDelegateCachingReentrantDrainOrchestratorAndInitDeferralHold",
-    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayAndLidarReviewTests.LidarExtrinsicBaselineMathAndOptInAbsoluteTimeFieldHold"
+    "Unity.FoxgloveSDK.UnitTests.Replay.ReplayAndLidarReviewTests.LidarExtrinsicBaselineMathAndOptInAbsoluteTimeFieldHold",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunManifestAndSchemaInfoTests.CanonicalManifestHashesBoundariesOrderingAndEmptySidecarAreDeterministic",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunManifestAndSchemaInfoTests.DebugOverlayEnvelopeDeepCopiesRejectsInvalidInputsAndCapsDepth",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunManifestAndSchemaInfoTests.SchemaInfoWriterAndRegistryEnforceHashesConflictsMetaPreservationAndAtomicWrites",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunManifestAndSchemaInfoTests.GenerationModelValidatorDescriptorComparerAndManifestRejectInvalidContracts",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunManifestAndSchemaInfoTests.ReconcilerCleansStaleOwnedFilesPreservesUserFilesAndReportsReadOnlyAndMetaFailures",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunManifestAndSchemaInfoTests.AggregateSchemaInferenceRegistersCanonicalContentAndSkipsLegacyNames",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunTriggerAndEncodingTests.TriggerPolicyAndEmitterRouteExplicitTriggerTopicsOnly",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunTriggerAndEncodingTests.SourceEmitterPreservesNamespaceNamesAndEscapesIdentifiers",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunTriggerAndEncodingTests.ProtobufRegistrationNullMessageDataAndLaserScanAngleGuardsHold",
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunTriggerAndEncodingTests.MsgPackRawChannelPolicyMcapRoundTripAndAdvertiseShapeHold"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",

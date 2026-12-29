@@ -178,7 +178,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .Select(e => (string)e.Attribute("Include"))
                 .Where(s => !string.IsNullOrEmpty(s))
                 .ToList();
-            Assert.Contains(compiled, c => string.Equals(c, "Phase112Validation.cs", StringComparison.Ordinal));
             Assert.Contains(compiled, c => c.Contains("Editor/Shared/TerunManifest", StringComparison.Ordinal)
                 || c.Contains("Editor\\Shared\\TerunManifest", StringComparison.Ordinal));
             Assert.Contains(compiled, c => string.Equals(c, "Phase164_50Validation.cs", StringComparison.Ordinal));

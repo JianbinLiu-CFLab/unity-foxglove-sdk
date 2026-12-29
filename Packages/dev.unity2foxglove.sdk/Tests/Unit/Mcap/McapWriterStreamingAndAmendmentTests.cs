@@ -44,6 +44,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 IndexTypes = McapIndexTypes.All
             });
             Assert.Equal(McapRecorder.DefaultChunkSizeBytes, normalized.ChunkSizeBytes);
+            Assert.Equal(McapRecorder.DefaultChunkSizeBytes, McapWriterOptions.Normalize(new McapWriterOptions { ChunkSizeBytes = 0 }).ChunkSizeBytes);
             Assert.Equal(string.Empty, normalized.Compression);
             Assert.False(normalized.HasIndex(McapIndexTypes.Chunk));
             Assert.False(normalized.HasIndex(McapIndexTypes.Message));

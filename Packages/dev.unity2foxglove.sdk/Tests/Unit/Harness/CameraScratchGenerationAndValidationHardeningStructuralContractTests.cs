@@ -516,17 +516,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "source"
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "methodName");
 
-            var delimRoot = ParseTree(CoreRoot + "/Tests/Runtime/Phase113Validation.cs");
-            Assert.Contains(delimRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "HasBalancedGeneratedSourceDelimiters"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && StringLiteralValue(i.ArgumentList.Arguments[0].Expression) == "class C { void M() { var value = $\"value={x}\"; } }");
-            Assert.Contains(delimRoot.DescendantNodes().OfType<IfStatementSyntax>(),
-                s => s.Condition is BinaryExpressionSyntax bin
-                    && bin.IsKind(SyntaxKind.LogicalAndExpression)
-                    && bin.Left.ToString() == "c == '$'"
-                    && bin.Right.ToString() == "next == '\"'");
-
             var repoRootHelper = ParseTree(CoreRoot + "/Tests/Runtime/Decomposed/TerunServiceDtoGraphWalkerConvergenceValidation/PrivateJsonNameShadowFixtureSource.cs");
             Assert.Contains(repoRootHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Phase16Validation.FindRepoRoot"
@@ -542,15 +531,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal(2, paramsMatch.ParameterList.Parameters.Count);
             Assert.Equal("ParameterInfo[]", paramsMatch.ParameterList.Parameters[0].Type.ToString());
             Assert.Equal("parameters", paramsMatch.ParameterList.Parameters[0].Identifier.ValueText);
-
-            var cleanupCheckRoot = ParseTree(CoreRoot + "/Tests/Runtime/Phase112Validation.cs");
-            Assert.Contains(cleanupCheckRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "TryDeleteDirectory"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "tempRoot");
-            var tryDelete = FindMethod(cleanupCheckRoot, "TryDeleteDirectory");
-            Assert.Contains(CollectStringLiterals(tryDelete),
-                s => s.Contains("Failed to delete temporary directory", StringComparison.Ordinal));
 
             var optionalEditorRoot = ParseTree(CoreRoot + "/Tests/Runtime/Phase107Validation.cs");
             var optionalEditorStrings = CollectStringLiterals(optionalEditorRoot);

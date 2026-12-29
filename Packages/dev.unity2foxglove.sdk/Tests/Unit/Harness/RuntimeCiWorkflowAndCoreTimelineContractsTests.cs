@@ -109,8 +109,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase141f").TargetMethodExpression);
             Assert.Equal("Phase100Validation.Validate",
                 PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase100").TargetMethodExpression);
-            Assert.Equal("Phase113Validation.Validate",
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase113").TargetMethodExpression);
         }
 
         /// <summary>

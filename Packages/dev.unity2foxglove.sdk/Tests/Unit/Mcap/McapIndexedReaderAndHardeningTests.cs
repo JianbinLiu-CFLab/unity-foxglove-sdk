@@ -219,6 +219,32 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                     });
                     Assert.Throws<InvalidOperationException>(() => lazy.ToList());
                 }
+
+                var jsonPath = TempPath("remote-json");
+                try
+                {
+                    using (var fs = File.Create(jsonPath))
+                    using (var src = CreateJsonRangeFixture())
+                        src.CopyTo(fs);
+
+                    using (var slice = RemoteMcapRangeWriter.CreateSlice(jsonPath, new RemoteMcapRequest { SourceId = SourceId, StartTimeNs = 0, EndTimeNs = 100 }, maxInMemoryDataBytes: -1))
+                    using (var reader = new McapIndexedReader(slice, leaveOpen: true))
+                    {
+                        var expectedIds = new ushort[] { 7, 9 };
+                        Assert.Equal(expectedIds, reader.Summary.Channels.Select(c => c.Id).OrderBy(id => id));
+                        Assert.Equal(expectedIds, reader.ReadMessages().Select(m => m.ChannelId).Distinct().OrderBy(id => id));
+                    }
+
+                    using (var loader = new McapDataLoader(jsonPath, McapSequentialReadLimits.UnlimitedForTests))
+                    {
+                        var lazy = loader.CreateLazyDecodedIterator(new McapDataLoaderQuery { MaxMessages = 0 });
+                        var decoded = lazy.ToList();
+                        Assert.Equal(2, decoded.Count);
+                        Assert.All(decoded, m => Assert.Equal(McapDecodedPayloadKind.Json, m.Payload.Kind));
+                        Assert.Throws<InvalidOperationException>(() => lazy.ToList());
+                    }
+                }
+                finally { TryDelete(jsonPath); }
             }
             finally { TryDelete(path); }
         }
@@ -254,6 +280,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
                 rec.WriteMessage(1, 50, Encoding.UTF8.GetBytes("{\"a\":50}"));
                 rec.WriteMessage(2, 60, Encoding.UTF8.GetBytes("{\"b\":60}"));
                 rec.Close();
+            }
+            ms.Position = 0;
+            return ms;
+        }
+
+        private static MemoryStream CreateJsonRangeFixture()
+        {
+            var ms = new MemoryStream();
+            using (var writer = new McapWriter(ms, leaveOpen: true))
+            {
+                writer.WriteMagic();
+                writer.WriteHeader("", "seq-json-range");
+                writer.WriteSchema(3, "Seq.JsonRange", "jsonschema", Encoding.UTF8.GetBytes("{}"));
+                writer.WriteChannel(9, 3, "/seq/b", "json", new Dictionary<string, string>());
+                writer.WriteChannel(7, 3, "/seq/a", "json", new Dictionary<string, string>());
+                writer.WriteMessage(7, 1, 10, 10, Encoding.UTF8.GetBytes("{\"a\":10}"));
+                writer.WriteMessage(9, 1, 20, 20, Encoding.UTF8.GetBytes("{\"b\":20}"));
+                writer.WriteFooter(0, 0, 0);
+                writer.WriteMagic();
             }
             ms.Position = 0;
             return ms;

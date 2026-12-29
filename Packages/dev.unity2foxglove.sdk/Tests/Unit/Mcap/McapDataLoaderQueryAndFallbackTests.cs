@@ -82,6 +82,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
 
             // Mutating caller DTO must not corrupt subsequent queries or channel projections.
             first.Channels.Clear();
+            Assert.Equal(3, loader.Initialize().Channels.Count);
             var byTopic = loader.CreateIterator(new McapDataLoaderQuery { Topics = new List<string> { "/dl/a" } }).ToList();
             Assert.Equal(new ulong[] { 10, 30, 50 }, byTopic.Select(m => m.LogTime));
             Assert.All(byTopic, m => Assert.Equal("/dl/a", m.Topic));
