@@ -51,12 +51,25 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             var reflectionModel = BuildReflectionModel(fixtureSource);
             var reflectionDescriptor = TerunGenerationDescriptorJsonWriter.Write(reflectionModel);
             Assert.True(JToken.DeepEquals(SemanticDescriptor(roslynDescriptor), SemanticDescriptor(reflectionDescriptor)));
+            Assert.Contains(JObject.Parse(roslynDescriptor).Descendants().OfType<JProperty>(), p => p.Name == "hostKind" && string.Equals(p.Value.ToString(), "Roslyn", StringComparison.Ordinal));
+            Assert.Contains(JObject.Parse(reflectionDescriptor).Descendants().OfType<JProperty>(), p => p.Name == "hostKind" && string.Equals(p.Value.ToString(), "Reflection", StringComparison.Ordinal));
             Assert.DoesNotContain(repoRoot, roslynDescriptor, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain(repoRoot, reflectionDescriptor, StringComparison.OrdinalIgnoreCase);
 
             var roslynModel = TerunGenerationDescriptorJsonReader.Read(roslynDescriptor);
             var cmp = TerunGenerationDescriptorComparer.Compare(roslynModel, reflectionModel);
             Assert.True(cmp.IsSemanticEqual, string.Join("; ", cmp.SemanticDifferences));
+            Assert.False(cmp.IsProvenanceEqual);
+            Assert.Contains(cmp.ProvenanceDifferences, d => d.Contains("hostKind", StringComparison.Ordinal));
+
+            var provLeft = new TerunGenerationModel(new[] { new TerunGenerationType("Demo", "A", new[] { new TerunGenerationMember("Demo", "A", "_value", "field", "float", true, false, string.Empty, "/a", 10f, string.Empty, (int)TerunPolicy.FixedRate, 0f, "Roslyn", 1, string.Empty) }) });
+            var provRight = new TerunGenerationModel(new[] { new TerunGenerationType("Demo", "A", new[] { new TerunGenerationMember("Demo", "A", "_value", "field", "System.Single", true, false, string.Empty, "/a", 10f, string.Empty, (int)TerunPolicy.FixedRate, 0f, "Reflection", 9, string.Empty) }) });
+            var provCmp = TerunGenerationDescriptorComparer.Compare(provLeft, provRight);
+            Assert.True(provCmp.IsSemanticEqual);
+            Assert.False(provCmp.IsProvenanceEqual);
+            Assert.Contains(provCmp.ProvenanceDifferences, d => d.Contains("hostKind", StringComparison.Ordinal));
+            Assert.Contains(provCmp.ProvenanceDifferences, d => d.Contains("rawTypeName", StringComparison.Ordinal));
+            Assert.Contains(provCmp.ProvenanceDifferences, d => d.Contains("rawMemberOrder", StringComparison.Ordinal));
             Assert.True(ContainsTopicWithEmission(roslynModel, "/debug/list", "System.Collections.Generic.List<float>"));
             Assert.True(ContainsTopicWithEmission(reflectionModel, "/debug/list", "System.Collections.Generic.List<float>"));
             Assert.True(ContainsTopicWithEmission(roslynModel, "/debug/array", "float[]"));

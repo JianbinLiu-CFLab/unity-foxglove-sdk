@@ -53,8 +53,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.Equal("Unity2Foxglove", aggregate.Package);
             Assert.Equal(new[] { "terun", "protobufRegistry", "sdkTypedPublishers" }, ((JObject)parsed["sections"]).Properties().Select(p => p.Name));
             Assert.Null(parsed["sections"]["ros2MsgRegistry"]);
+            Assert.True(aggregate.Sections.Terun.Present);
+            Assert.Equal(1, aggregate.Sections.Terun.ContractCount);
+            Assert.Equal(aggregate.Sections.ProtobufRegistry.Entries.Count, aggregate.Sections.ProtobufRegistry.EntryCount);
+            Assert.Equal(64, aggregate.SectionHashes.Terun.Length);
+            Assert.Equal(64, aggregate.SectionHashes.ProtobufRegistry.Length);
+            Assert.Equal(64, aggregate.SectionHashes.SdkTypedPublishers.Length);
             Assert.Equal(64, aggregate.SdkSchemaManifestHash.Length);
-            Assert.Equal(FoxgloveSdkPublisherCatalog.Entries.Count, aggregate.Sections.SdkTypedPublishers.Entries.Count);
+            var typedPublishers = aggregate.Sections.SdkTypedPublishers;
+            Assert.Equal(typedPublishers.Entries.Count, typedPublishers.EntryCount);
+            Assert.Equal(FoxgloveSdkPublisherCatalog.Entries.Count, typedPublishers.Entries.Count);
+            Assert.All(typedPublishers.Entries, entry =>
+            {
+                Assert.True(entry.SupportsJson || entry.SupportsProtobuf || entry.SupportsMsgPack);
+                Assert.False(string.IsNullOrWhiteSpace(entry.PublisherTypeFullName));
+            });
+            Assert.Equal(
+                typedPublishers.Entries.Select(e => e.PublisherTypeFullName).OrderBy(v => v, StringComparer.Ordinal),
+                typedPublishers.Entries.Select(e => e.PublisherTypeFullName));
             Assert.Equal(json, Unity2FoxgloveSchemaManifestJsonWriter.WriteCanonical(Unity2FoxgloveSchemaManifestBuilder.Build(manifest)));
             Assert.Equal(aggregate.SdkSchemaManifestHash, parsed["sdkSchemaManifestHash"]?.ToString());
 
@@ -154,7 +170,21 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 var sidecarRoot = Path.ChangeExtension(mcapPath, ".schema");
                 var strictIncomplete = SchemaEvidenceSidecarWriter.StageSidecar(mcapPath, currentRoot, SchemaIdentityMode.Strict, requireComplete: true);
                 Assert.False(strictIncomplete.Success);
+                Assert.False(strictIncomplete.Complete);
                 Assert.False(Directory.Exists(sidecarRoot));
+                Assert.Empty(Directory.EnumerateDirectories(root, "*.tmp-*"));
+                Assert.Contains(strictIncomplete.Warnings, w => w.Contains("unity2foxglove.schema-manifest.hash", StringComparison.Ordinal));
+
+                var incompleteWarn = SchemaEvidenceSidecarWriter.WriteSidecar(mcapPath, currentRoot, SchemaIdentityMode.Warn, requireComplete: false);
+                Assert.True(incompleteWarn.Success);
+                Assert.False(incompleteWarn.Complete);
+                Assert.Contains(incompleteWarn.Warnings, w => w.Contains("unity2foxglove.schema-manifest.hash", StringComparison.Ordinal));
+                Directory.Delete(sidecarRoot, recursive: true);
+
+                var incompleteStrictWrite = SchemaEvidenceSidecarWriter.WriteSidecar(mcapPath, currentRoot, SchemaIdentityMode.Strict, requireComplete: true);
+                Assert.False(incompleteStrictWrite.Success);
+                Assert.False(incompleteStrictWrite.Complete);
+                Assert.Contains(incompleteStrictWrite.Warnings, w => w.Contains("unity2foxglove.schema-manifest.hash", StringComparison.Ordinal));
 
                 Directory.CreateDirectory(sidecarRoot);
                 var sentinel = Path.Combine(sidecarRoot, "sentinel.txt");
@@ -163,13 +193,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 Assert.Equal("previous", File.ReadAllText(sentinel));
 
                 WriteEvidence(currentRoot, includeAggregateHash: true, includeDescriptor: false);
-                var staged = SchemaEvidenceSidecarWriter.StageSidecar(mcapPath, currentRoot, SchemaIdentityMode.Strict, requireComplete: true);
+                var staged = SchemaEvidenceSidecarWriter.StageSidecar(mcapPath, currentRoot, SchemaIdentityMode.Warn, requireComplete: false);
                 Assert.True(staged.Success && staged.Complete);
                 Assert.Contains(staged.Warnings, w => w.Contains("Optional schema evidence file missing", StringComparison.Ordinal));
                 Assert.True(File.Exists(sentinel));
                 Assert.True(SchemaEvidenceSidecarWriter.PublishStagedSidecar(staged, out _));
                 Assert.False(File.Exists(sentinel));
                 var index = JObject.Parse(File.ReadAllText(Path.Combine(sidecarRoot, "schema-evidence.json")));
+                Assert.Equal(1, (int)index["version"]);
+                Assert.Equal(Path.GetFileName(mcapPath), (string)index["mcapFile"]);
+                Assert.Equal("Warn", (string)index["identityMode"]);
+                Assert.True((bool)index["complete"]);
                 Assert.Equal(ExpectedTerunFixtureHash, (string)index["terun"]["globalManifestHash"]);
                 Assert.Equal(MismatchedHash, (string)index["unity2Foxglove"]["sdkSchemaManifestHash"]);
             }
@@ -188,6 +222,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.False(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"value\":1e400}"), "value", out double _, out _));
             Assert.False(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"value\":1,\"unexpected\":2}"), "value", out double _, out _));
             Assert.False(TerunInboundJson.TryReadObject(Encoding.UTF8.GetBytes("{\"state\":{\"Reading\":1.25,\"Ratio\":2.5},\"unexpected\":2}"), "state", out FloatingProbe _, out _));
+            Assert.False(TerunInboundJson.TryReadObject(Encoding.UTF8.GetBytes("{\"state\":{\"Reading\":1.25,\"Ratio\":2.5,\"unexpected\":2}}"), "state", out FloatingProbe _, out _));
             Assert.False(TerunInboundJson.TryReadObject(Encoding.UTF8.GetBytes("{\"state\":{\"Reading\":\"NaN\",\"Ratio\":\"Infinity\"}}"), "state", out FloatingProbe _, out _));
             Assert.False(TerunInboundJson.TryRead(Encoding.UTF8.GetBytes("{\"position\":{\"x\":1,\"y\":2,\"z\":3,\"unexpected\":4}}"), "position", out UnityEngine.Vector3 _, out _));
 
@@ -199,10 +234,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
 
             Assert.True(TerunInboundJson.TryReadObject(Encoding.UTF8.GetBytes("{\"value\":{\"sec\":1,\"nsec\":1500000000}}"), "value", out FoxgloveTime t1, out _));
             Assert.True(TerunInboundJson.TryReadObject(Encoding.UTF8.GetBytes("{\"value\":{\"nsec\":1500000000,\"sec\":1}}"), "value", out FoxgloveTime t2, out _));
-            Assert.Equal(2UL, t1.Sec); Assert.Equal(500_000_000U, t1.Nsec); Assert.Equal(t1.Sec, t2.Sec);
+            Assert.Equal(2UL, t1.Sec);
+            Assert.Equal(500_000_000U, t1.Nsec);
+            Assert.Equal(t1.Sec, t2.Sec);
+            Assert.Equal(t1.Nsec, t2.Nsec);
             Assert.True(TerunInboundJson.TryReadObject(Encoding.UTF8.GetBytes("{\"value\":{\"sec\":-1,\"nsec\":2500000000}}"), "value", out FoxgloveDuration d1, out _));
-            Assert.Equal(1L, d1.Sec); Assert.Equal(500_000_000U, d1.Nsec);
+            Assert.True(TerunInboundJson.TryReadObject(Encoding.UTF8.GetBytes("{\"value\":{\"nsec\":2500000000,\"sec\":-1}}"), "value", out FoxgloveDuration d2, out _));
+            Assert.Equal(1L, d1.Sec);
+            Assert.Equal(500_000_000U, d1.Nsec);
+            Assert.Equal(d1.Sec, d2.Sec);
+            Assert.Equal(d1.Nsec, d2.Nsec);
             Assert.False(TerunInboundJson.TryReadObject(Encoding.UTF8.GetBytes("{\"value\":{\"sec\":18446744073709551615,\"nsec\":1000000000}}"), "value", out FoxgloveTime _, out _));
+            Assert.False(TerunInboundJson.TryReadObject(Encoding.UTF8.GetBytes("{\"value\":{\"nsec\":1000000000,\"sec\":18446744073709551615}}"), "value", out FoxgloveTime _, out _));
 
             var version = 0; var pub = TerunEncoding.Protobuf; var sub = TerunEncoding.Protobuf;
             TerunEncodingPolicyMigration.Migrate(ref version, TerunEncoding.JSON, ref pub, ref sub);
