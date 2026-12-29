@@ -138,12 +138,8 @@ namespace Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools
             SetField(imu, "_rigidbody", rb);
             SetField(imu, "_frameId", "os_imu");
             SetField(imu, "_topic", "/imu/data");
-            SetField(imu, "_publishOnStart", true);
             SetField(imu, "_includeOrientation", true);
             SetField(imu, "_globalPhysicsRateHzOverride", 0);
-            SetField(imu, "_enableNoise", false);
-            SetField(imu, "_accelNoiseStdDev", 0f);
-            SetField(imu, "_gyroNoiseStdDev", 0f);
 
             var unitPub = lidarImuUnit.gameObject.AddComponent<FoxgloveTransformPublisher>();
             SetField(unitPub, "_manager", manager);
