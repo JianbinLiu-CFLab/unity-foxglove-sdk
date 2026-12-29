@@ -120,7 +120,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
         public void UpgradeGuideListsRemovedNamesAndRenamedFields()
         {
             var upgrade = MarkdownContractDocument.LoadRepositoryFile(
-                Documentation + "PHASE186_BREAKING_UPGRADE.md");
+                Documentation + "ROS2_PACKAGE_SPLIT_MIGRATION.md");
             var names = new HashSet<string>(
                 upgrade.InlineCodeTokens.Concat(upgrade.CodeBlocks.SelectMany(block => block.Lines))
                     .Select(name => name.Trim()),

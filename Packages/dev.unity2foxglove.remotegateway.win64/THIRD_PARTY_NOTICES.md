@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-This optional package is a Phase 171 preview package. It uses the official
+This optional package is a preview package. It uses the official
 `foxglove-sdk` C ABI built with the `remote-access` feature.
 
 Native build inventory for foxglove-sdk `ce6d8cd4`:

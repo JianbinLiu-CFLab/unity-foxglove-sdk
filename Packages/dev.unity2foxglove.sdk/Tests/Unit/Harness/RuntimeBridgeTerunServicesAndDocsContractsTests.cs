@@ -232,7 +232,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var archDoc = MarkdownContractDocument.LoadRepositoryFile("docs/architecture-patterns.md");
             Assert.Contains(archDoc.Headings, h =>
-                h.Text.IndexOf("Phase 126", StringComparison.Ordinal) >= 0);
+                h.Text.IndexOf("Architecture Health Gate", StringComparison.Ordinal) >= 0);
             Assert.True(archDoc.HasInlineCodeToken("Experimental/"));
         }
 

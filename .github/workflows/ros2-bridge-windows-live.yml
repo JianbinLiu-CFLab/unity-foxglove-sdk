@@ -1,10 +1,10 @@
-name: Phase186 Bridge Windows live certification
+name: ROS2 Bridge Windows live certification
 
 on:
   workflow_dispatch:
 
 concurrency:
-  group: phase186-bridge-windows-live
+  group: ros2-bridge-windows-live
   cancel-in-progress: false
 
 jobs:
@@ -85,15 +85,15 @@ jobs:
           path: third-party/foxglove-sdk
           persist-credentials: false
 
-      - name: Run exact-head Phase186 Windows live certification
+      - name: Run exact-head ROS2 Bridge Windows live certification
         shell: pwsh
-        run: python Scripts/release/run_ci.py --only phase186-bridge-windows-live
+        run: python Scripts/release/run_ci.py --only ros2-bridge-windows-live
 
       - name: Upload terminal, actor, graph, QoS, process, and cleanup evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: phase186-bridge-windows-live-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ros2-bridge-windows-live-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/phase186/windows-live
             build/phase186/bridge/*/build-summary.json

@@ -389,3 +389,28 @@ Defaults:
 - Recording folder: `Unity2Foxglove/Recordings`
 - Required topics: `/tf`, `/scene`
 - Latest message sample: `5`
+
+## MCAP Differential Conformance
+
+Repository CI runs a release-blocking differential against the pinned official `foxglove/mcap` implementation:
+
+```bash
+python Scripts/mcap/conformance/run_phase121_conformance.py --release-blocking
+```
+
+## Component MessagePack Acceptance
+
+The [Component MessagePack scene](../Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase189ComponentMessagePackAcceptance.unity) exercises scalar, nested, JPEG, and point-cloud publishers. Run the [manual acceptance helper](smoke/websocket/phase189_component_messagepack_manual.py) for the scene and its [WebSocket probe](smoke/websocket/phase189_component_messagepack_probe.py).
+
+## Custom Terun ROS2 Interface Acceptance
+
+For Windows-local Editor bring-up of locked custom Terun ROS2 interfaces, run the no-argument acceptance helper matching your ROS2 distro and RMW from the repository root:
+
+| Distro / RMW | Command |
+| --- | --- |
+| Humble / Fast DDS (`rmw_fastrtps_cpp`) | `python Scripts/smoke/ros2/phase181_humble_fastrtps_acceptance.py` |
+| Jazzy / Fast DDS (`rmw_fastrtps_cpp`) | `python Scripts/smoke/ros2/phase181_jazzy_fastrtps_acceptance.py` |
+| Lyrical / Fast DDS (`rmw_fastrtps_cpp`) | `python Scripts/smoke/ros2/phase181_lyrical_fastrtps_acceptance.py` |
+| Lyrical / Zenoh (`rmw_zenoh_cpp`) | `python Scripts/smoke/ros2/phase181_lyrical_zenoh_acceptance.py` |
+
+See [Scripts/smoke/ros2/README.md](smoke/ros2/README.md) for prerequisite environment notes.
