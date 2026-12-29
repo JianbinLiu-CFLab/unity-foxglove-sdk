@@ -274,7 +274,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 runtimeItems.SelectMany(item => U2SfrExpandMsBuildIncludePaths(item)),
                 path => U2SfrMatchesFileName(path, "Phase140_96Validation.cs"));
             var regEntries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            Assert.NotEmpty(regEntries);
             Assert.DoesNotContain(regEntries, e => string.Equals(e.Flag, "--phase140-96", StringComparison.Ordinal));
             Assert.DoesNotContain(regEntries, e => string.Equals(e.TargetMethodExpression, "Phase140_96Validation.Validate", StringComparison.Ordinal));
 

@@ -464,7 +464,7 @@ class _RunCiTestsPart4:
                     trx_path.write_text(
                         '<TestRun xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">'
                         '<Results><UnitTestResult testName="Unity.FoxgloveSDK.UnitTests.Sensors.'
-                        'VideoSidecarPipelineAndSmokeLoaderContractTests.'
+                        'H264AccessUnitValidationBehaviorTests.'
                         'MediaFoundationNativeSmokeProducesLowLatencyAccessUnits" '
                         f'outcome="{outcome}" /></Results></TestRun>',
                         encoding="utf-8",
