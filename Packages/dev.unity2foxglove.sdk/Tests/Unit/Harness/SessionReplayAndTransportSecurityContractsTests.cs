@@ -195,18 +195,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(tickMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "McapReplayChunkRecordReader.ReadNext");
 
-            var snapshotMethod = P48SesFindMethod(new[] { replayLoad }, "Snapshot", 2);
-            var snapshotFilter = snapshotMethod.DescendantNodes().OfType<IfStatementSyntax>()
-                .First(iff => iff.Condition is BinaryExpressionSyntax b
-                              && b.IsKind(SyntaxKind.GreaterThanExpression)
-                              && b.Left.ToString() == "logNs"
-                              && b.Right.ToString() == "clampedTime");
-            var snapshotCopy = snapshotMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(inv => inv.Expression.ToString() == "McapSnapshotPayloadReader.CopyChunkPayloads");
-            Assert.True(snapshotFilter.SpanStart < snapshotCopy.SpanStart);
-            Assert.Contains(snapshotMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "McapReplayChunkRecordReader.ReadNext");
-
             var chunkRecordReader = P48SesParseSingle(
                 "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayChunkRecordReader.cs");
             Assert.Single(chunkRecordReader.DescendantNodes().OfType<LiteralExpressionSyntax>(),

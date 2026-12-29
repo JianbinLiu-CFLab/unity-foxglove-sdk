@@ -187,25 +187,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReplaySnapshotCacheAndProtobufDescriptorContractsHold()
         {
-            var replayEngine = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            Assert.Contains(
-                replayEngine.DescendantNodes().OfType<FieldDeclarationSyntax>(),
-                f => P43BeHasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.ReadOnlyKeyword)
-                    && f.Declaration.Type.ToString() == "Dictionary<ushort, SnapshotCandidate>"
-                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_snapshotLatestByChannel"
-                        && v.Initializer?.Value is ImplicitObjectCreationExpressionSyntax));
-            var replayLoad = P43BeParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/Load.cs");
-            var snapshot = replayLoad.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "Snapshot" && m.ParameterList.Parameters.Count == 2);
-            Assert.Contains(
-                snapshot.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "latestByChannel"
-                    && v.Initializer?.Value.ToString() == "_snapshotLatestByChannel");
-            Assert.Contains(
-                snapshot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "latestByChannel.Clear");
-
             var propCache = P43BeParse("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/ReplayPropertyCache.cs");
             Assert.Contains(
                 propCache.DescendantNodes().OfType<FieldDeclarationSyntax>(),

@@ -109,16 +109,6 @@ namespace Unity.FoxgloveSDK.IO
             chunkIndexes?.Sort(CompareChunkIndexes);
         }
 
-        private List<McapChunkIndex> GetSnapshotChunkIndexesByDescendingEndTime()
-        {
-            if (_snapshotChunkIndexesByDescendingEndTime != null)
-                return _snapshotChunkIndexesByDescendingEndTime;
-
-            var ordered = McapLatestAtQuery.OrderChunkIndexesByDescendingEndTime(_summary.ChunkIndexes);
-            _snapshotChunkIndexesByDescendingEndTime = ordered;
-            return ordered;
-        }
-
         private static int CompareChunkIndexes(McapChunkIndex a, McapChunkIndex b)
         {
             var cmp = a.MessageStartTime.CompareTo(b.MessageStartTime);

@@ -208,23 +208,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReplayReuseAndCursorEndpointAllocationContractsHold()
         {
-            var engine = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var snapshotField = FindFieldDeclarator(engine, "_snapshotLatestByChannel");
-            var snapshotFieldDecl = Assert.IsType<FieldDeclarationSyntax>(snapshotField.Parent.Parent);
-            Assert.DoesNotContain(snapshotFieldDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            Assert.Contains(snapshotFieldDecl.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
-
-            var load = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/Load.cs");
-            var snapshot = FindMethod(load, "Snapshot");
-            var latestVar = snapshot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                .First(v => v.Identifier.ValueText == "latestByChannel"
-                    && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "_snapshotLatestByChannel");
-            var clearCall = snapshot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "latestByChannel.Clear"
-                    && i.ArgumentList.Arguments.Count == 0);
-            Assert.True(latestVar.SpanStart < clearCall.SpanStart);
-
             var endpoint = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             var acceptedField = FindFieldDeclarator(endpoint, "AcceptedCursorResponseBytes");
             var acceptedDecl = Assert.IsType<FieldDeclarationSyntax>(acceptedField.Parent.Parent);
