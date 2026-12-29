@@ -31,7 +31,11 @@
     "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.CdrWriterAndBuilderSpanContractsHold",
     "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.BridgePayloadStreamingDeadlineAndHealthContractsHold",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.CdrReaderAndRegistryRejectMalformedPayloadsAndUnknownSchemas",
-    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2SchemaCatalogsRejectNullRegistry"
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2SchemaCatalogsRejectNullRegistry",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2MsgCatalogRegistrySessionAndMcapContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2CdrPayloadValidatorFixedArraysAndSceneUpdateContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgePolicyFrameWriterLoopbackAndPublisherContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Ros2CdrSchemaHelperTests.Ros2BridgeTopicProfileQosHeaderAndHealthContractsHold"
   ],
   "sdk-xunit": [
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.DeferredRetryDoesNotReplayDueRecordsAfterBlockedFuture",

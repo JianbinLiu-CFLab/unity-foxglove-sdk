@@ -250,20 +250,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(docsIndexLines, l => l.IndexOf(
                 "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample",
                 StringComparison.Ordinal) >= 0);
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            var p98 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase98");
-            Assert.Equal("Phase98Validation.Validate", p98.TargetMethodExpression);
-            var p99 = PhaseRegistryReflectionContract.RequireFlagEntry(entries, "--phase99");
-            Assert.Equal("Phase99Validation.Validate", p99.TargetMethodExpression);
-            foreach (var flag in new[]
-            {
-                "--phase90", "--phase91", "--phase92", "--phase93", "--phase94",
-                "--phase95", "--phase96", "--phase97", "--phase98",
-            })
-            {
-                PhaseRegistryReflectionContract.RequireFlagEntry(entries, flag);
-            }
         }
 
         private static IReadOnlyList<CompilationUnitSyntax> R2RcbParseWithPartials(string primaryRelativePath)

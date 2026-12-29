@@ -8,9 +8,18 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Threading;
+using Newtonsoft.Json.Linq;
+using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
+using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity.FoxgloveSDK.Schemas;
+using Unity.FoxgloveSDK.Transport;
 using Unity2Foxglove.Ros2Bridge;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
@@ -256,6 +265,354 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests
             Assert.Equal("registry", foxgloveEx.ParamName);
             var standardEx = Assert.Throws<ArgumentNullException>(() => Ros2StandardMsgSchemaCatalog.RegisterSchemas(null));
             Assert.Equal("registry", standardEx.ParamName);
+        }
+
+        /// <summary>ROS 2 msg catalog, registry, session/runtime advertisement, and MCAP round-trip contracts hold.</summary>
+        [Fact]
+        public void Ros2MsgCatalogRegistrySessionAndMcapContractsHold()
+        {
+            Assert.Equal(43, FoxgloveRos2MsgSchemaCatalog.SourceFileCount);
+            Assert.Equal(64, FoxgloveRos2MsgSchemaCatalog.SourceTreeSha256.Length);
+            Assert.Equal(43, FoxgloveRos2MsgSchemaCatalog.Entries.Count);
+            Assert.Equal(46, FoxgloveRos2MsgSchemaCatalog.TotalRegisteredCount);
+            Assert.True(FoxgloveRos2MsgSchemaCatalog.TryGet("foxglove_msgs/msg/PointCloud", out var pc));
+            Assert.All(FoxgloveRos2MsgSchemaCatalog.Entries, e => Assert.Equal("ros2msg", e.SchemaEncoding));
+            Assert.Contains("MSG: geometry_msgs/Pose", pc.Content, StringComparison.Ordinal);
+            Assert.Contains("MSG: foxglove_msgs/PackedElementField", pc.Content, StringComparison.Ordinal);
+
+            var registry = new DefaultSchemaRegistry();
+            Ros2MsgSchemasSetup.RegisterSchemas(registry);
+            Assert.True(registry.TryGetSchema("foxglove_msgs/msg/PointCloud", out var pcEntry));
+            Assert.Equal("ros2msg", pcEntry.Encoding);
+
+            var transport = new CapturingTransport();
+            using (var session = new FoxgloveSession("p90-session", transport, schemaRegistry: registry))
+            {
+                session.EnableRos2BridgeSchemas();
+                transport.Connect(1);
+                var info = JObject.Parse(transport.LastSentText);
+                var encodings = info["supportedEncodings"].ToObject<string[]>();
+                Assert.Contains("json", encodings);
+                Assert.Contains("cdr", encodings);
+
+                session.RegisterRos2MsgSchemaChannel(1, "/pc", "foxglove_msgs/msg/PointCloud");
+                var ch = (JObject)((JArray)JObject.Parse(transport.LastBroadcastText)["channels"])[0];
+                Assert.Equal("cdr", ch["encoding"]?.ToString());
+                Assert.Equal("ros2msg", ch["schemaEncoding"]?.ToString());
+                Assert.Equal("foxglove_msgs/msg/PointCloud", ch["schemaName"]?.ToString());
+                Assert.Contains("MSG: geometry_msgs/Pose", ch["schema"]?.ToString() ?? "", StringComparison.Ordinal);
+
+                var ex = Assert.Throws<InvalidOperationException>(() =>
+                    session.RegisterSchemaChannel(2, "/implicit", "foxglove_msgs/msg/PointCloud", "cdr"));
+                Assert.Contains("explicit schemaEncoding", ex.Message, StringComparison.Ordinal);
+            }
+
+            var rtTransport = new CapturingTransport();
+            using (var rt = new FoxgloveRuntime(rtTransport, new SystemClock(), new DefaultSchemaRegistry()))
+            {
+                rt.EnableRos2BridgeSchemas();
+                rt.Start("p90-rt", "127.0.0.1", 9090);
+                rtTransport.Connect(1);
+                Assert.Contains("cdr", JObject.Parse(rtTransport.LastSentText)["supportedEncodings"].ToObject<string[]>());
+                rt.RegisterRos2MsgSchemaChannel(1, "/rt_pc", "foxglove_msgs/msg/PointCloud");
+                var rtCh = (JObject)((JArray)JObject.Parse(rtTransport.LastBroadcastText)["channels"])[0];
+                Assert.Equal("cdr", rtCh["encoding"]?.ToString());
+            }
+
+            using var stream = new MemoryStream();
+            using (var recorder = new McapRecorder(stream, leaveOpen: true))
+            using (var s = new FoxgloveSession("p90-mcap", new CapturingTransport(), schemaRegistry: registry))
+            {
+                s.SetRecorder(recorder);
+                s.RegisterRos2MsgSchemaChannel(1, "/pc", "foxglove_msgs/msg/PointCloud");
+                recorder.Close();
+            }
+            stream.Position = 0;
+            var summary = new McapReader(stream).ReadSummary();
+            Assert.Single(summary.Schemas);
+            Assert.Equal("ros2msg", summary.Schemas[0].Encoding);
+            Assert.Contains("MSG: geometry_msgs/Pose", Encoding.UTF8.GetString(summary.Schemas[0].Data), StringComparison.Ordinal);
+            Assert.Single(summary.Channels);
+            Assert.Equal("cdr", summary.Channels[0].MessageEncoding);
+        }
+
+        /// <summary>CDR validator, registry lookup/mismatch, fixed arrays, unsupported SceneUpdate primitives, and PointCloud packing parity hold.</summary>
+        [Fact]
+        public void Ros2CdrPayloadValidatorFixedArraysAndSceneUpdateContractsHold()
+        {
+            Ros2CdrPayloadValidator.Validate(new Ros2CdrWriter().ToArray());
+            Assert.Throws<ArgumentException>(() => Ros2CdrPayloadValidator.Validate(Array.Empty<byte>()));
+            Assert.Throws<ArgumentException>(() => Ros2CdrPayloadValidator.Validate(new byte[] { 0, 1, 0 }));
+            Assert.Throws<ArgumentException>(() => Ros2CdrPayloadValidator.Validate(new byte[] { 0, 0, 0, 0 }));
+
+            using var session = new FoxgloveSession("p91", new CapturingTransport(), schemaRegistry: new DefaultSchemaRegistry());
+            Assert.Throws<ArgumentException>(() => session.PublishRos2Cdr(1, new byte[] { 0, 0, 0, 0 }, 1));
+            using var rt = new FoxgloveRuntime(new CapturingTransport(), new SystemClock(), new DefaultSchemaRegistry());
+            rt.Start("p91-rt", "127.0.0.1", 9191);
+            Assert.Throws<ArgumentNullException>(() => rt.PublishRos2Cdr(1, null, 1));
+
+            Assert.False(Ros2CdrSerializerRegistry.TryGetBySchemaName("foxglove_msgs/msg/Missing", out _));
+            Assert.False(Ros2CdrSerializerRegistry.TrySerialize("foxglove_msgs/msg/Missing", new Foxglove.Log(), out _));
+            Assert.Throws<InvalidOperationException>(() => Ros2CdrSerializerRegistry.Serialize("foxglove_msgs/msg/Log", new Foxglove.Color()));
+            Assert.Throws<ArgumentException>(() => Ros2CdrSerializerRegistry.Serialize("foxglove_msgs/msg/CameraCalibration", new Foxglove.CameraCalibration()));
+            Assert.Throws<ArgumentException>(() => Ros2CdrSerializerRegistry.Serialize("foxglove_msgs/msg/Odometry", new Foxglove.Odometry
+            {
+                Pose = new Foxglove.Pose { Position = new Foxglove.Vector3(), Orientation = new Foxglove.Quaternion { W = 1 } },
+                LinearVelocity = new Foxglove.Vector3(),
+                AngularVelocity = new Foxglove.Vector3()
+            }));
+            Assert.Throws<ArgumentException>(() => Ros2CdrSerializerRegistry.Serialize("foxglove_msgs/msg/LocationFix", new Foxglove.LocationFix()));
+
+            var scene = new SceneUpdateMessage();
+            scene.Entities.Add(new SceneEntity
+            {
+                FrameId = "world",
+                Id = "s",
+                Spheres = new List<SpherePrimitive> { new SpherePrimitive() }
+            });
+            Assert.Throws<NotSupportedException>(() => Ros2CdrSceneUpdateBuilder.Serialize(scene));
+        }
+
+        /// <summary>Encoding policy, bridge output policy, U2R2 framing, loopback TCP client, publisher, and runtime reconnect/stop contracts hold.</summary>
+        [Fact]
+        public void Ros2BridgePolicyFrameWriterLoopbackAndPublisherContractsHold()
+        {
+            Assert.Equal("cdr", Ros2BridgeMcapCodecs.MessageEncoding);
+            Assert.Equal("ros2msg", Ros2BridgeMcapCodecs.SchemaEncoding);
+            Assert.Equal(PublisherEffectiveEncoding.MsgPack,
+                PublisherEncodingPolicy.Resolve(GlobalEncoding.MsgPack, false, PublisherEncodingOverride.Json, true, true, true).Effective);
+            Assert.Equal(PublisherEffectiveEncoding.Unsupported,
+                PublisherEncodingPolicy.Resolve(GlobalEncoding.MsgPack, false, PublisherEncodingOverride.Json, false, true, false).Effective);
+            Assert.Equal(PublisherEffectiveEncoding.Json,
+                PublisherEncodingPolicy.Resolve(GlobalEncoding.Protobuf, false, PublisherEncodingOverride.Json, true, false, false).Effective);
+
+            Assert.Equal(Ros2BridgeEffectiveOutput.Disabled,
+                Ros2BridgeOutputPolicy.Resolve(false, true, true, Ros2BridgeOutputOverride.Enabled, true).Effective);
+            Assert.Equal(Ros2BridgeEffectiveOutput.Enabled,
+                Ros2BridgeOutputPolicy.Resolve(true, false, true, Ros2BridgeOutputOverride.Enabled, true).Effective);
+            Assert.Equal(Ros2BridgeEffectiveOutput.Disabled,
+                Ros2BridgeOutputPolicy.Resolve(true, true, true, Ros2BridgeOutputOverride.Disabled, true).Effective);
+            Assert.Equal(Ros2BridgeEffectiveOutput.Enabled,
+                Ros2BridgeOutputPolicy.Resolve(true, true, false, Ros2BridgeOutputOverride.Disabled, true).Effective);
+            Assert.Equal(Ros2BridgeEffectiveOutput.Unsupported,
+                Ros2BridgeOutputPolicy.Resolve(true, true, true, Ros2BridgeOutputOverride.Enabled, false).Effective);
+
+            var frame = new Ros2BridgeFrame("/unity/tf", "foxglove_msgs/msg/FrameTransform", "cdr", 1_700_094_000_000_000_000UL, 7, new byte[] { 0, 1, 0, 0, 9, 8, 7 });
+            var wire = Ros2BridgeFrameWriter.Write(frame);
+            Assert.Equal(new[] { (byte)'U', (byte)'2', (byte)'R', (byte)'2' }, wire.Take(4).ToArray());
+            Assert.Equal((ushort)1, BitConverter.ToUInt16(wire, 4));
+            Assert.Equal((ushort)0, BitConverter.ToUInt16(wire, 6));
+            var hLen = checked((int)BitConverter.ToUInt32(wire, 8));
+            var pLen = checked((int)BitConverter.ToUInt32(wire, 12));
+            Assert.Equal(frame.Payload.Length, pLen);
+            var hJson = JObject.Parse(Encoding.UTF8.GetString(wire, 16, hLen));
+            Assert.Equal("publish", hJson["op"]?.ToString());
+            Assert.Equal("/unity/tf", hJson["topic"]?.ToString());
+            Assert.Equal(7UL, hJson["sequence"]?.Value<ulong>());
+            Assert.Equal(frame.Payload, wire.Skip(16 + hLen).ToArray());
+
+            Assert.Throws<ArgumentException>(() => new Ros2BridgeFrame("unity/tf", "foxglove_msgs/msg/FrameTransform", "cdr", 1, 1, new byte[] { 1 }));
+            Assert.Throws<ArgumentException>(() => new Ros2BridgeFrame("/unity/tf", "foxglove_msgs/msg/Missing", "cdr", 1, 1, new byte[] { 1 }));
+            Assert.Throws<ArgumentException>(() => new Ros2BridgeFrame("/unity/tf", "foxglove_msgs/msg/FrameTransform", "json", 1, 1, new byte[] { 1 }));
+            Assert.Throws<ArgumentException>(() => new Ros2BridgeFrame("/unity/tf", "foxglove_msgs/msg/FrameTransform", "cdr", 1, 1, Array.Empty<byte>()));
+            Assert.Throws<ArgumentException>(() => Ros2BridgeTcpClient.ValidateLoopbackHost("0.0.0.0"));
+            Assert.Throws<ArgumentException>(() => Ros2BridgeTcpClient.ValidateLoopbackHost("192.168.1.10"));
+
+            using (var server = new TcpListener(IPAddress.Loopback, 0))
+            {
+                server.Start();
+                var port = ((IPEndPoint)server.LocalEndpoint).Port;
+                byte[] receivedPayload = null;
+                string receivedTopic = null;
+                using var done = new ManualResetEventSlim(false);
+                var t = new Thread(() =>
+                {
+                    using var c = server.AcceptTcpClient();
+                    using var s = c.GetStream();
+                    var fixedHdr = ReadExact(s, 16);
+                    var hl = checked((int)BitConverter.ToUInt32(fixedHdr, 8));
+                    var pl = checked((int)BitConverter.ToUInt32(fixedHdr, 12));
+                    var hdr = JObject.Parse(Encoding.UTF8.GetString(ReadExact(s, hl)));
+                    receivedTopic = hdr["topic"]?.ToString();
+                    receivedPayload = ReadExact(s, pl);
+                    done.Set();
+                }) { IsBackground = true };
+                t.Start();
+                using (var client = new Ros2BridgeTcpClient())
+                {
+                    client.Connect("127.0.0.1", port, 5000);
+                    client.Send(frame, 5000);
+                    Assert.True(done.Wait(5000));
+                    client.Disconnect();
+                    Assert.False(client.IsConnected);
+                }
+                Assert.Equal("/unity/tf", receivedTopic);
+                Assert.Equal(frame.Payload, receivedPayload);
+            }
+
+            var fakeSink = new FakeBridgeSink();
+            var pub = new Ros2BridgePublisher(fakeSink);
+            var tf = new Foxglove.FrameTransform { ParentFrameId = "w", ChildFrameId = "c", Translation = new Foxglove.Vector3(), Rotation = new Foxglove.Quaternion { W = 1 } };
+            pub.Publish("/unity/tf", "foxglove_msgs/msg/FrameTransform", tf, 100UL);
+            Assert.Single(fakeSink.Frames);
+            Assert.Throws<InvalidOperationException>(() => pub.Publish("/unity/tf", "foxglove_msgs/msg/Missing", tf, 100UL));
+            Assert.Throws<ArgumentNullException>(() => pub.Publish("/unity/tf", "foxglove_msgs/msg/FrameTransform", null, 100UL));
+
+            var factory = new ReconnectingSinkFactory { FailConnects = 1 };
+            using (var runtime = new Ros2BridgeRuntime("127.0.0.1", 8767, 8, 10, 100, factory.Create))
+            {
+                runtime.Start(enabled: true, autoConnect: false);
+                Assert.False(runtime.TryEnqueue(frame, out var disabledReason));
+                Assert.Contains("auto-connect is disabled", disabledReason, StringComparison.Ordinal);
+                Assert.Equal(0, runtime.GetStatsSnapshot().DroppedFrames);
+                runtime.Stop();
+            }
+            using (var runtime = new Ros2BridgeRuntime("127.0.0.1", 8767, 8, 10, 100, factory.Create))
+            {
+                runtime.Start(enabled: true, autoConnect: true);
+                Assert.True(runtime.TryEnqueue(frame, out _));
+                Assert.True(SpinWait.SpinUntil(() => runtime.GetStatsSnapshot().SentFrames == 1, 5000));
+                Assert.Equal(0, runtime.GetStatsSnapshot().FailedFrames);
+                runtime.Stop();
+                Assert.True(factory.DisconnectedBeforeDispose);
+            }
+        }
+
+        /// <summary>Topic normalization, portable QoS profiles, QoS frame headers, health report classification, and health codec hold.</summary>
+        [Fact]
+        public void Ros2BridgeTopicProfileQosHeaderAndHealthContractsHold()
+        {
+            Assert.True(Ros2BridgeTopicProfile.TryResolveRos2BridgeTopic("/robot1/", "/unity//point_cloud", "", out var prefixed, out _));
+            Assert.Equal("/robot1/unity/point_cloud", prefixed);
+            Assert.True(Ros2BridgeTopicProfile.TryResolveRos2BridgeTopic("/robot1", "/unity/point_cloud", "/lidar/front", out var overridden, out _));
+            Assert.Equal("/lidar/front", overridden);
+            Assert.False(Ros2BridgeTopicProfile.TryNormalizeRos2BridgeNamespace("robot1", out _, out _));
+            Assert.False(Ros2BridgeTopicProfile.TryNormalizeRos2BridgeTopic("/", out _, out _));
+            Assert.False(Ros2BridgeTopicProfile.TryResolveRos2BridgeTopic("", "/unity/bad topic", "", out _, out _));
+
+            var sensor = TerunRos2QosProfileResolver.FromProfile(TerunQosProfile.SensorData);
+            Assert.Equal(TerunQosReliability.BestEffort, sensor.Reliability);
+            Assert.Equal(TerunQosDurability.Volatile, sensor.Durability);
+            Assert.Equal(5, sensor.Depth);
+            var invalid = TerunRos2QosProfileResolver.Resolve(TerunQosProfile.Default, false, default, false, default, false, TerunQosHistory.KeepAll, true, 1, true, TerunResolvedQos.Default);
+            Assert.False(invalid.Success);
+            Assert.Equal(TerunQosDiagnosticCode.DepthRequiresKeepLast, invalid.DiagnosticCode);
+
+            var profiled = new Ros2BridgeFrame("/lidar/front", "foxglove_msgs/msg/PointCloud", "cdr", 100UL, 2, new byte[] { 0, 1, 0, 0, 2 }, TerunResolvedQos.SensorData);
+            var profiledWire = Ros2BridgeFrameWriter.Write(profiled);
+            var profiledHdr = JObject.Parse(Encoding.UTF8.GetString(profiledWire, 16, checked((int)BitConverter.ToUInt32(profiledWire, 8))));
+            Assert.Equal("sensor_data", profiledHdr["profileName"]?.ToString());
+            Assert.Equal("best_effort", profiledHdr["qos"]?["reliability"]?.ToString());
+
+            var offline = new Ros2BridgeHealthRunner(new StubCommandRunner(true), new StubProbe(true), () => DateTimeOffset.FromUnixTimeMilliseconds(1)).Run(new Ros2BridgeHealthOptions(liveMode: false));
+            Assert.Equal(Ros2BridgeHealthSummary.NeedsSetup, offline.Summary);
+            Assert.Equal(7, offline.Checks.Count);
+            Assert.Equal(Ros2BridgeHealthStatus.Pass, offline.Checks[0].Status);
+
+            var ready = new Ros2BridgeHealthRunner(new StubCommandRunner(true), new StubProbe(true), () => DateTimeOffset.FromUnixTimeMilliseconds(1), () => "jazzy").Run(new Ros2BridgeHealthOptions(liveMode: true));
+            Assert.Equal(Ros2BridgeHealthSummary.Ready, ready.Summary);
+            var down = new Ros2BridgeHealthRunner(new StubCommandRunner(true), new StubProbe(false), () => DateTimeOffset.FromUnixTimeMilliseconds(1), () => "jazzy").Run(new Ros2BridgeHealthOptions(liveMode: true));
+            Assert.Equal(Ros2BridgeHealthSummary.SidecarNotRunning, down.Summary);
+            var wsl = new Ros2BridgeHealthRunner(new StubCommandRunner(false, launchFail: true), new StubProbe(true), () => DateTimeOffset.FromUnixTimeMilliseconds(1), () => "jazzy").Run(new Ros2BridgeHealthOptions(liveMode: true));
+            Assert.Equal(Ros2BridgeHealthSummary.Ready, wsl.Summary);
+            Assert.Equal(Ros2BridgeHealthStatus.Warning, wsl.Checks.Single(c => c.Id == "ros2.cli").Status);
+
+            var pong = Ros2BridgeU2R2HealthCodec.ParseHealthPong(Ros2BridgeU2R2HealthCodec.WriteHealthPongForTests("req-1"), "req-1");
+            Assert.Equal("ok", pong.Status);
+            Assert.Throws<FormatException>(() => Ros2BridgeU2R2HealthCodec.ParseHealthPong(Ros2BridgeU2R2HealthCodec.WriteHealthPongForTests("wrong"), "req-1"));
+        }
+
+        private static byte[] ReadExact(Stream stream, int count)
+        {
+            var buf = new byte[count];
+            var off = 0;
+            while (off < count)
+            {
+                var n = stream.Read(buf, off, count - off);
+                if (n <= 0) throw new EndOfStreamException();
+                off += n;
+            }
+            return buf;
+        }
+
+        private sealed class CapturingTransport : IFoxgloveTransport
+        {
+            public event Action<uint> OnClientConnected;
+            public event Action<uint> OnClientDisconnected;
+            public event Action<uint, string> OnTextReceived;
+            public event Action<uint, byte[]> OnBinaryReceived;
+            public bool IsRunning { get; private set; }
+            public string LastSentText;
+            public string LastBroadcastText;
+            public void Start(string host, int port) => IsRunning = true;
+            public void Stop() => IsRunning = false;
+            public void BroadcastText(string json) => LastBroadcastText = json;
+            public void BroadcastBinary(byte[] data) { }
+            public void SendText(uint clientId, string json) => LastSentText = json;
+            public void SendBinary(uint clientId, byte[] data) { }
+            public void Dispose() { }
+            public void Connect(uint clientId) => OnClientConnected?.Invoke(clientId);
+        }
+
+        private sealed class FakeBridgeSink : IRos2BridgeSink
+        {
+            public List<Ros2BridgeFrame> Frames { get; } = new List<Ros2BridgeFrame>();
+            public bool IsConnected => true;
+            public void Connect(string host, int port, int timeoutMs) { }
+            public void Disconnect() { }
+            public void Send(Ros2BridgeFrame frame, int timeoutMs) => Frames.Add(frame);
+            public void Dispose() { }
+        }
+
+        private sealed class ReconnectingSinkFactory
+        {
+            public int FailConnects;
+            public bool DisconnectedBeforeDispose;
+            public IRos2BridgeSink Create() => new Sink(this);
+            private sealed class Sink : IRos2BridgeSink
+            {
+                private readonly ReconnectingSinkFactory _owner;
+                private bool _disconnected;
+                public Sink(ReconnectingSinkFactory owner) => _owner = owner;
+                public bool IsConnected { get; private set; }
+                public void Connect(string host, int port, int timeoutMs)
+                {
+                    if (_owner.FailConnects-- > 0) throw new InvalidOperationException("transient");
+                    IsConnected = true;
+                }
+                public void Send(Ros2BridgeFrame frame, int timeoutMs) { }
+                public void Disconnect() { _disconnected = true; IsConnected = false; }
+                public void Dispose() { _owner.DisconnectedBeforeDispose = _disconnected; IsConnected = false; }
+            }
+        }
+
+        private sealed class StubCommandRunner : IRos2BridgeCommandRunner
+        {
+            private readonly bool _ok;
+            private readonly bool _launchFail;
+            public StubCommandRunner(bool ok, bool launchFail = false) { _ok = ok; _launchFail = launchFail; }
+            public Ros2BridgeCommandResult Run(string exe, string args, int timeoutMs)
+            {
+                if (_launchFail) return new Ros2BridgeCommandResult(-1, "", "", false, "file not found", 1);
+                if (!_ok) return new Ros2BridgeCommandResult(1, "", "missing", false, "", 1);
+                var stdout = args.StartsWith("pkg prefix", StringComparison.Ordinal)
+                    ? "/opt/ros/jazzy"
+                    : args.StartsWith("interface package foxglove_msgs", StringComparison.Ordinal)
+                        ? string.Join(Environment.NewLine, FoxgloveRos2MsgSchemaCatalog.Entries.Select(e => e.SchemaName))
+                        : "ros2 help";
+                return new Ros2BridgeCommandResult(0, stdout, "", false, "", 1);
+            }
+            public Ros2BridgeCommandResult Run(string exe, string args, int timeoutMs, CancellationToken ct) => Run(exe, args, timeoutMs);
+        }
+
+        private sealed class StubProbe : IRos2BridgeHealthProbe
+        {
+            private readonly bool _ok;
+            public StubProbe(bool ok) => _ok = ok;
+            public Ros2BridgeProbeResult Ping(string host, int port, int timeoutMs) =>
+                _ok ? new Ros2BridgeProbeResult(true, "ok", "unity2foxglove_ros2_bridge", "0.1.0", 1)
+                    : new Ros2BridgeProbeResult(false, "refused", durationMs: 1);
+            public Ros2BridgeProbeResult Ping(string host, int port, int timeoutMs, CancellationToken ct) => Ping(host, port, timeoutMs);
         }
 
         private static bool Throws<T>(Action action)
