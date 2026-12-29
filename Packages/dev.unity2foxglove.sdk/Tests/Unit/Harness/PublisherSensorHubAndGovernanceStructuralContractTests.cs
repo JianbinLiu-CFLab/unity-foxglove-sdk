@@ -421,41 +421,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase126GovernanceAndRegistryContracts()
         {
             AssertPythonRegressionPinnedAndRegistered(ScriptContractTestPath, ScriptContractTestModule, ScriptContractTestSha256);
-
-            var programTrees = ParseCSharpWithDecomposed("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-            var tryRun = FindMethod(programTrees, "TryRunRegisteredValidation");
-            Assert.Contains(tryRun.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "PhaseValidationRegistry.FindAll"
-                    && inv.ArgumentList.Arguments.Count == 1
-                    && inv.ArgumentList.Arguments[0].Expression.ToString() == "argList");
-
-            var mainCore = FindMethod(programTrees, "MainCore");
-            Assert.Contains(mainCore.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "RunTests"
-                    && inv.ArgumentList.Arguments.Count == 1
-                    && inv.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax inner
-                    && inner.Expression.ToString() == "argSet.Contains"
-                    && inner.ArgumentList.Arguments.Count == 1
-                    && IsStringLiteral(inner.ArgumentList.Arguments[0].Expression, "--local-evidence"));
-            Assert.Contains(mainCore.DescendantNodes().OfType<IfStatementSyntax>(),
-                s => s.Condition is InvocationExpressionSyntax cond
-                    && cond.Expression.ToString() == "argSet.Contains"
-                    && cond.ArgumentList.Arguments.Count == 1
-                    && IsStringLiteral(cond.ArgumentList.Arguments[0].Expression, "--all-ci-safe")
-                    && HasZeroArgInvocation(s.Statement, "RunAllCiSafeValidations"));
-
-            var runAllCiSafe = FindMethod(programTrees, "RunAllCiSafeValidations");
-            Assert.Contains(runAllCiSafe.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "PhaseValidationRegistry.CiSafeValidations");
-
-            foreach (var include in new[]
-            {
-                "PhaseValidationRegistry.cs",
-                "ValidationEvidence.cs"
-            })
-            {
-                AssertXmlCompileInclude("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj", include);
-            }
         }
 
         private static void AssertPythonRegressionPinnedAndRegistered(string relativePath, string moduleName, string expectedLfSha256)

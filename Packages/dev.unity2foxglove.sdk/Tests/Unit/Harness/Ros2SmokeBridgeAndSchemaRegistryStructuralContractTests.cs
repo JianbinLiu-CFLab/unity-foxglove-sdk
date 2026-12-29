@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "d51af0742ee0050db8a1de957a25b2b28990d7cef01ef0725f6bc9cc58096f2d";
 
         private const string TestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
+            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
 
         private static readonly string[] EditorR2fuWinSymbols =
         {
@@ -382,8 +382,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "ResetState");
             Assert.NotNull(FindDeclaredMethod(registry, "ResetState"));
 
-            AssertCsprojCompileInclude("../../Runtime/Components/Terun/Terun*.cs");
-            AssertCsprojCompileInclude("../../Editor/Terun/TerunSchemaInfoWriter.cs");
+            AssertCsprojCompileInclude("$(MSBuildThisFileDirectory)../Runtime/Components/Terun/Terun*.cs");
+            AssertCsprojCompileInclude("$(MSBuildThisFileDirectory)../Editor/Terun/TerunSchemaInfoWriter.cs");
         }
 
         private static void AssertPinnedScriptHash()

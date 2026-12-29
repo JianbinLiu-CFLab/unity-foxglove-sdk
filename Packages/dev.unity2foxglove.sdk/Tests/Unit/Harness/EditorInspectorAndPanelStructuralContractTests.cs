@@ -490,13 +490,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(found, $"Module {moduleName} must be registered in portable-regression-tooling lane.");
         }
 
-        private static void AssertRegistryHasFlag(string flag)
-        {
-            var reg = ParseCSharp("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Assert.Contains(reg.DescendantNodes().OfType<LiteralExpressionSyntax>(),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == flag);
-        }
-
         private static void AssertCsprojCompiles(string relativePath, string include)
         {
             var doc = XDocument.Load(Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar)));

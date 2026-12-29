@@ -411,7 +411,7 @@ print('OK')
 
         private static void P46ExtAssertRuntimeCsprojCompiles(params string[] fileNames)
         {
-            var doc = XDocument.Load(P46ExtResolveFile("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
+            var doc = XDocument.Load(P46ExtResolveFile("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
             var includes = doc.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))

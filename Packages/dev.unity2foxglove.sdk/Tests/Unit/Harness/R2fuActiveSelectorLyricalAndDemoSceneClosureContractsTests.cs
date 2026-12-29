@@ -178,9 +178,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 R6SelAssertJsonContainsNoFragment(sdkPkg.RootElement, "rclcpp", StringComparison.OrdinalIgnoreCase);
                 R6SelAssertJsonContainsNoFragment(sdkPkg.RootElement, "Ros2ForUnity", StringComparison.Ordinal);
             }
-
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
         }
 
         /// <summary>

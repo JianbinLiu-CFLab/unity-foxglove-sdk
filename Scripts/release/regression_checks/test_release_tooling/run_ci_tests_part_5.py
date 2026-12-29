@@ -86,8 +86,8 @@ class _RunCiTestsPart5:
 
         self.assertEqual(4, len({trx_name for trx_name, _ in xunit_artifacts}))
         self.assertEqual(4, len({results_dir for _, results_dir in xunit_artifacts}))
-        self.assertEqual(5, len(lane_msbuild_roots))
-        self.assertEqual(5, len(set(lane_msbuild_roots)))
+        self.assertEqual(4, len(lane_msbuild_roots))
+        self.assertEqual(4, len(set(lane_msbuild_roots)))
 
     def test_flat_dotnet_lane_failure_does_not_retry_with_restore(self) -> None:
         """Every failed lane should report failure after one no-restore command."""
@@ -445,7 +445,6 @@ class _RunCiTestsPart5:
         self.assertEqual(
             [
                 "analyzer",
-                "dotnet-runtime",
                 "mediafoundation-native-smoke",
                 "xunit",
                 "xunit-adapter",

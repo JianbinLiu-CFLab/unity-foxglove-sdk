@@ -139,11 +139,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && p.Type.ToString() == "ulong"
                     && p.Identifier.ValueText == "FooterOffset"));
 
-            var catTrivia = string.Concat(DlMgrParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/ValidationCategory.cs")
-                .DescendantTrivia().Select(t => t.ToFullString()));
-            Assert.True(catTrivia.Contains("No Unity Editor, network, hardware", StringComparison.Ordinal));
-            Assert.True(catTrivia.Contains("Requires human observation", StringComparison.Ordinal));
-
             var nativeTrivia = string.Concat(DlMgrParse("Packages/dev.unity2foxglove.sdk/Runtime/Transport/Native/NativeFoxgloveBackend.cs")
                 .DescendantTrivia().Select(t => t.ToFullString()));
             Assert.True(nativeTrivia.Contains("treat this file as a partially implemented backend", StringComparison.Ordinal));

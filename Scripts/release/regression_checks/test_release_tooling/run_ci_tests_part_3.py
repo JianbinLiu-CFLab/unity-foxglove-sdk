@@ -309,7 +309,6 @@ class _RunCiTestsPart3:
         self.assertEqual(
             [
                 "analyzer",
-                "dotnet-runtime",
                 "mediafoundation-native-smoke",
                 "xunit",
                 "xunit-adapter",
@@ -399,7 +398,7 @@ class _RunCiTestsPart3:
     def test_phase13_try_read_repo_text_fails_closed_on_missing_source(self) -> None:
         """Shared runtime validation source helper must fail closed on missing files."""
         source = read_runtime_validation_source(
-            ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Runtime" / "PhaseValidationSourceHelpers.cs"
+            ROOT / "Packages" / "dev.unity2foxglove.sdk" / "Tests" / "Unit" / "TestHelpers" / "PhaseValidationSourceHelpers.cs"
         )
         self.assertIn("if (!File.Exists(path))", source)
         self.assertIn("throw new FileNotFoundException", source)

@@ -292,12 +292,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 buildProtoSec.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.ToString() == "descriptorData == null || descriptorData.Length == 0");
-
-            var csproj = XDocument.Load(P43BePath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compiled = csproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => (string)e.Attribute("Include"))
-                .ToList();
         }
 
         private static bool P43BeHasExactMods(MemberDeclarationSyntax member, params SyntaxKind[] expected)

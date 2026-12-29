@@ -86,17 +86,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ServeCiGuardAndPerformanceScopeMetadataContractsHold()
         {
-            var mainCore = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs");
-            Assert.Contains(mainCore.DescendantNodes().OfType<IfStatementSyntax>(),
-                s => s.Condition.ToString() == "IsCiEnvironment()"
-                    && s.Statement.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(
-                        l => l.IsKind(SyntaxKind.StringLiteralExpression)
-                            && l.Token.ValueText.IndexOf("--serve is manual-only", StringComparison.Ordinal) >= 0));
-            var isCi = FindMethod(mainCore, "IsCiEnvironment");
-            var ciVars = GatherStringValues(isCi);
-            Assert.Contains("GITHUB_ACTIONS", ciVars);
-            Assert.Contains("TF_BUILD", ciVars);
-
             var perfResult = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceResult.cs");
             Assert.Contains(perfResult.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))

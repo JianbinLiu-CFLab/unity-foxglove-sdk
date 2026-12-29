@@ -36,19 +36,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 typeShape.DescendantNodes().OfType<ClassDeclarationSyntax>(),
                 c => c.Identifier.ValueText == "TerunTypeShape");
-
-            var programTrees = P45RvParseWithPartials("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-            Assert.Contains(
-                programTrees.SelectMany(t => t.DescendantNodes().OfType<LiteralExpressionSyntax>()),
-                l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText == "--all-ci-safe");
-            Assert.Contains(
-                programTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>()),
-                m => m.Identifier.ValueText == "RunAllCiSafeValidations");
-
-            var registryTrees = P45RvParseWithPartials("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs");
-            Assert.Contains(
-                registryTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>()),
-                m => m.Identifier.ValueText == "CiSafeValidations");
         }
 
         private static void P45RvAssertCiEntry(

@@ -150,7 +150,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var csprojRel in new[]
             {
                 CoreRoot + "/Tests/Unit/FoxgloveSdk.UnitTests.csproj",
-                CoreRoot + "/Tests/Runtime/FoxgloveSdk.Tests.csproj",
             })
             {
                 var doc = XDocument.Load(RepoPath(csprojRel));

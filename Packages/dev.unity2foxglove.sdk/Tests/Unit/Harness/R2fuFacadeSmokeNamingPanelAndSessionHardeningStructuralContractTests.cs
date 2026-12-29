@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class R2fuFacadeSmokeNamingPanelAndSessionHardeningStructuralContractTests
     {
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
+            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
 
         /// <summary>
         /// Verifies batch-mode guards and error logging in the R2FU define installer, manifest and

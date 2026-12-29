@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class TerunProviderDescriptorQosAndWebSocketStructuralContractTests
     {
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
+            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
 
         /// <summary>
         /// Verifies one-way optional package dependency direction, same-GameObject Manager

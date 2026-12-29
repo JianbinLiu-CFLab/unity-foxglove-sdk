@@ -99,8 +99,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(
                 genCsproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
                 e => ((string)e.Attribute("Include") ?? string.Empty).Contains("TerunDescriptor", StringComparison.Ordinal));
-            var testsCsproj = XDocument.Load(P44FrPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compiled = testsCsproj.Descendants()
+            var propsDoc = XDocument.Load(P44FrPath("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
+            var compiled = propsDoc.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => (string)e.Attribute("Include") ?? string.Empty)
                 .ToList();

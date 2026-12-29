@@ -29,8 +29,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string MazeBuilderPath = "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeBuilder.cs";
         private const string LidarSchedulerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Sensors/Lidar/VirtualLidarScanScheduler.cs";
         private const string CursorEndpointPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs";
-        private const string RegistryPath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs";
-        private const string ReflectionHelpersPath = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationReflectionHelpers.cs";
         private const string SourceHelpersPath = "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/PhaseValidationSourceHelpers.cs";
         private const string SubscriptionRegistryPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Registries/SubscriptionRegistry.cs";
         private const string ClientPublishHandlerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Core/Session/SessionClientPublishHandler.cs";
@@ -183,47 +181,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase16444To16448RegistryIndexSessionReplayAndHandshakeContractsHold()
         {
-            var regRoots = B1dTcParseAcrossProfiles(RegistryPath);
-            var flagIndexFields = regRoots
-                .SelectMany(r => r.DescendantNodes().OfType<FieldDeclarationSyntax>())
-                .Where(f => string.Equals(f.Declaration.Type.ToString(), "IReadOnlyDictionary<string, PhaseValidationCase>", StringComparison.Ordinal)
-                            && f.Declaration.Variables.Any(v => string.Equals(v.Identifier.ValueText, "FlagIndex", StringComparison.Ordinal)))
-                .ToArray();
-            Assert.NotEmpty(flagIndexFields);
-            Assert.Contains(regRoots.SelectMany(r => r.DescendantNodes().OfType<InvocationExpressionSyntax>()),
-                c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("flagIndex.TryAdd(flag, item)")));
-
-            var findMethods = B1dTcFindMethods(regRoots, "Find");
-            var findAllMethods = B1dTcFindMethods(regRoots, "FindAll");
-            Assert.NotEmpty(findMethods);
-            Assert.NotEmpty(findAllMethods);
-            Assert.Contains(findMethods.SelectMany(m => m.DescendantNodes().OfType<InvocationExpressionSyntax>()),
-                c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("FlagIndex.TryGetValue(arg, out var validation)")));
-            RoslynNegativeContractAssert.AssertNoInvocation(findMethods, "FirstOrDefault",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "All", StringComparison.Ordinal));
-            Assert.Contains(findAllMethods.SelectMany(m => m.DescendantNodes().OfType<InvocationExpressionSyntax>()),
-                c => SyntaxFactory.AreEquivalent(c, SyntaxFactory.ParseExpression("FlagIndex.TryGetValue(arg, out var validation)")));
-            Assert.Contains(findAllMethods.SelectMany(m => m.DescendantNodes().OfType<ObjectCreationExpressionSyntax>()),
-                o => SyntaxFactory.AreEquivalent(o, SyntaxFactory.ParseExpression("new HashSet<PhaseValidationCase>()")));
-            RoslynNegativeContractAssert.AssertNoInvocation(findAllMethods, "Where",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "All", StringComparison.Ordinal));
-
-            var reflRoots = B1dTcParseAcrossProfiles(ReflectionHelpersPath);
-            RoslynNegativeContractAssert.AssertNoInvocation(reflRoots, "ContainsKey",
-                call => call.Expression is MemberAccessExpressionSyntax ma
-                        && string.Equals(ma.Expression.ToString(), "TypeCache", StringComparison.Ordinal));
-            foreach (var root in reflRoots)
-            {
-                var indexedReturns = root.DescendantNodes()
-                    .OfType<ReturnStatementSyntax>()
-                    .Where(ret => ret.Expression != null
-                                  && SyntaxFactory.AreEquivalent(ret.Expression, SyntaxFactory.ParseExpression("TypeCache[fullName]")))
-                    .ToArray();
-                Assert.Empty(indexedReturns);
-            }
-
             var srcHelperRoots = B1dTcParseAcrossProfiles(SourceHelpersPath);
             var readCamMethods = B1dTcFindMethods(srcHelperRoots, "ReadCameraPublisherSources");
             Assert.NotEmpty(readCamMethods);

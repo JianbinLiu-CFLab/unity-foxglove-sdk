@@ -23,9 +23,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var runtimeRoot = Path.Combine(RepoRoot, "Packages", "dev.unity2foxglove.sdk", "Tests", "Runtime");
 
-            Assert.Empty(Directory.GetFiles(runtimeRoot, "*Regression*.cs", SearchOption.AllDirectories));
-            Assert.Empty(Directory.GetFiles(runtimeRoot, "*Performance*.cs", SearchOption.AllDirectories));
-            Assert.Empty(Directory.GetFiles(runtimeRoot, "*Conformance*.cs", SearchOption.AllDirectories));
+            if (Directory.Exists(runtimeRoot))
+                Assert.Empty(Directory.GetFiles(runtimeRoot, "*.cs", SearchOption.AllDirectories));
         }
 
         [Fact]

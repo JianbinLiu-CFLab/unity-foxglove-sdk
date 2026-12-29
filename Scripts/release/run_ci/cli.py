@@ -18,7 +18,7 @@ def main() -> int:
         "--only",
         choices=CI_ONLY_CHOICES,
         help=(
-            "Run only one suite: dotnet, dotnet-runtime, mediafoundation-native-smoke, xunit, xunit-adapter, xunit-native, "
+            "Run only one suite: dotnet, mediafoundation-native-smoke, xunit, xunit-adapter, xunit-native, "
             "analyzer, terun-publish-panel, phase179-ros2-regression, "
             "phase181-ros2-regression, phase188-replay-regression, phase184-acceptance-tooling, "
             "ros2bridge-xunit, xunit-manager-boundary, performance-regression, phase186-bridge-tooling, phase186-bridge-windows-live, "
@@ -144,29 +144,6 @@ def main() -> int:
                 results["mediafoundation-native-smoke"] = smoke_ok
         else:
             results["mediafoundation-native-smoke"] = False
-
-    if args.only == "dotnet-runtime":
-        results["dotnet-runtime-restore"] = restore_with_ignoring_failed_sources(
-            RUNTIME_TESTS_PROJ,
-            "Restore runtime test project",
-            RUNTIME_TEST_PROPS,
-            fatal=False,
-        )
-        results["dotnet-runtime"] = (
-            run(
-                [
-                    "dotnet",
-                    "run",
-                    "--no-restore",
-                    "--project",
-                    RUNTIME_TESTS_PROJ,
-                    *RUNTIME_TEST_PROPS,
-                ],
-                "Dotnet validation suite (default CI)",
-            )
-            if results["dotnet-runtime-restore"]
-            else False
-        )
 
     if args.only == "xunit":
         results["xunit-restore"] = restore_with_ignoring_failed_sources(

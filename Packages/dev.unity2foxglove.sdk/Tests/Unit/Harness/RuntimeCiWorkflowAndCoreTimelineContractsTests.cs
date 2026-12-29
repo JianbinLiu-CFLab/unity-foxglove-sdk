@@ -125,33 +125,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(transformRoots, "PublishRos2Transform");
 
-            var programRoots = B1aCiParseDecomposedAcrossProfiles(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-            var retiredFlags = new HashSet<string>(StringComparer.Ordinal)
-            {
-                "--phase101", "--phase102", "--phase103", "--phase104",
-            };
-            foreach (var root in programRoots)
-            {
-                Assert.False(
-                    root.DescendantNodes().OfType<LiteralExpressionSyntax>().Any(lit =>
-                        lit.IsKind(SyntaxKind.StringLiteralExpression)
-                        && retiredFlags.Contains(lit.Token.ValueText))
-                    || root.DescendantNodes().OfType<InterpolatedStringTextSyntax>().Any(text =>
-                        retiredFlags.Any(flag => text.TextToken.ValueText.IndexOf(flag, StringComparison.Ordinal) >= 0)),
-                    "Program.cs must remain detached from superseded --phase101..--phase104 flags.");
-            }
-
-            var runtimeCsproj = StructuredConfigContract.LoadXmlDocument(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var compileIncludes = StructuredConfigContract.ExtractMsBuildCompileItems(runtimeCsproj)
-                .Select(item => item.Include.Replace('\\', '/'))
-                .ToArray();
-            foreach (var retiredFile in new[] { "Phase101Validation.cs", "Phase102Validation.cs", "Phase103Validation.cs", "Phase104Validation.cs" })
-            {
-                Assert.DoesNotContain(compileIncludes, inc => inc.EndsWith(retiredFile, StringComparison.Ordinal));
-            }
-
             const string r2fuScripts = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts";
 
             var r2fuRuntimeRoots = B1aCiParseDecomposedAcrossProfiles(r2fuScripts + "/ROS2ForUnity.cs");
@@ -247,16 +220,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var perfRunnerRoots = B1aCiParseDecomposedAcrossProfiles(
                 "Packages/dev.unity2foxglove.sdk/Tests/Performance/PerformanceRunner.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(perfRunnerRoots, "_activeThresholds");
-        }
-
-        private static int B1aCiIndexOfTarget(IReadOnlyList<PhaseRegistryEntry> entries, string targetExpr)
-        {
-            for (var i = 0; i < entries.Count; i++)
-            {
-                if (string.Equals(entries[i].TargetMethodExpression, targetExpr, StringComparison.Ordinal))
-                    return i;
-            }
-            return -1;
         }
 
         private static void B1aCiAssertNoIdentifierOrStringMatches(

@@ -31,47 +31,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 sampleAssets.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
                 m => m.ToString() == "RepoRoot.Value");
 
-            var mainCore = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Decomposed/Program/MainCore.cs");
-            var mainMethod = P43VhSingleMethod(mainCore, "MainCore");
-            Assert.Contains(
-                mainMethod.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                o => o.Type.ToString() == "HashSet<string>"
-                    && o.ArgumentList != null
-                    && o.ArgumentList.Arguments.Count == 2
-                    && o.ArgumentList.Arguments[0].Expression.ToString() == "argList"
-                    && o.ArgumentList.Arguments[1].Expression.ToString() == "StringComparer.Ordinal");
-            var mainArgFlags = mainMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Where(i => i.Expression.ToString() == "argSet.Contains" && i.ArgumentList.Arguments.Count == 1)
-                .Select(i => i.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax l ? l.Token.ValueText : string.Empty)
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("--serve", mainArgFlags);
-            Assert.Contains("--demo", mainArgFlags);
-            Assert.Contains("--local-evidence", mainArgFlags);
-
-            var tryRunReg = P43VhSingleMethod(mainCore, "TryRunRegisteredValidation");
-            Assert.Contains(
-                tryRunReg.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "argSet.Contains"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && i.ArgumentList.Arguments[0].Expression is LiteralExpressionSyntax l
-                    && l.Token.ValueText == "--list-validations");
-            Assert.Contains(
-                tryRunReg.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "PhaseValidationRegistry.FindAll"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "argList");
-
-            var reflHelper = P43VhParse("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationReflectionHelpers.cs");
-            Assert.Contains(
-                reflHelper.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "TypeCache.TryGetValue"
-                    && i.ArgumentList.Arguments.Count == 2
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "fullName"
-                    && i.ArgumentList.Arguments[1].ToString() == "out var cached");
-            Assert.Contains(
-                reflHelper.DescendantNodes().OfType<ReturnStatementSyntax>(),
-                r => r.Expression?.ToString() == "resolved");
-
             var repoReaders = P43VhParse(
                 "Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/Decomposed/PhaseValidationSourceHelpers/RepositoryReaders.cs");
             var splitReaders = P43VhParse(
@@ -114,8 +73,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ManifestGenerationAndReflectionSchemaCacheContractsHold()
         {
-            var csproj = XDocument.Load(P43VhPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compiled = csproj.Descendants()
+            var props = XDocument.Load(P43VhPath("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
+            var compiled = props.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => (string)e.Attribute("Include"))
                 .Where(s => !string.IsNullOrEmpty(s))

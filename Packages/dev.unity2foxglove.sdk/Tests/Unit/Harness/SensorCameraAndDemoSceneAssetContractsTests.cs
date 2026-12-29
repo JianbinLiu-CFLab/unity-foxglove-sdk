@@ -186,15 +186,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "#if UNITY_5_3_OR_NEWER && !UNITY_EDITOR\nclass C { void EncodeJpegWorkerLoop() { var t = new Texture2D(1, 1); } }\n#endif"));
             Assert.NotEmpty(P48CamFindForbiddenUnityApiReferences(
                 "#if UNITY_EDITOR\nclass C { void EncodeJpegWorkerLoop() { UnityEngine.ImageConversion.EncodeToJPG(null); } }\n#endif"));
-
-            var rtCsproj = XDocument.Load(P48CamResolveFile(
-                "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
-            var compileIncludes = rtCsproj.Descendants()
-                .Where(e => e.Name.LocalName == "Compile")
-                .Select(e => e.Attribute("Include")?.Value?.Replace('\\', '/'))
-                .Where(v => !string.IsNullOrEmpty(v))
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.NotNull(compileIncludes);
         }
 
         /// <summary>

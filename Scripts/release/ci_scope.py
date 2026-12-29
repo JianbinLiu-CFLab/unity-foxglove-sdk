@@ -38,14 +38,6 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
         r"^Packages/dev\.unity2foxglove\.sdk/Tests/"
         r"(?:Unit/|AdapterCompileStubs/|NativeCompileStubs/|FoxgloveSdk\.TestSurface\.props$)"
     ),
-    re.compile(
-        r"^Packages/dev\.unity2foxglove\.sdk/Tests/Runtime/"
-        r"(?:(?:McapRecordReader|FoxgloveProtoSampleFactory|ValidationCategory|ValidationEvidence|"
-        r"PhaseValidationCase|PhaseValidationSourceHelpers|PhaseRos2ForUnityValidationHelpers|"
-        r"TerunGenerationDescriptorJsonReader|Ros2ForUnitySubscriptionHubSourceComposer)\.cs$|"
-        r"Schemas/AllSchemasMcapGenerator\.cs$|"
-        r"Decomposed/(?:PhaseValidationSourceHelpers|TerunGenerationDescriptorJsonReader)/)"
-    ),
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity/"),
     re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity\.runtime\.jazzy\.win64/"),
     re.compile(r"^Packages/dev\.terun\.ros2\.interfaces/"),
@@ -70,7 +62,6 @@ _UNITY_IMPORT_SENSITIVE_PATTERN = re.compile(
     r".*\.(?:asmdef|asmref|meta)$)"
 )
 _SDK_NON_IMPORT_TEST_PREFIXES = (
-    "Packages/dev.unity2foxglove.sdk/Tests/Runtime/",
     "Packages/dev.unity2foxglove.sdk/Tests/Unit/",
 )
 _HUMBLE_DISTRO_PATTERN = re.compile(

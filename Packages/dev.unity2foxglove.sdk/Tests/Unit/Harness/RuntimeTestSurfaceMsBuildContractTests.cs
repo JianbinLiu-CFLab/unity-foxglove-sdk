@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class RuntimeTestSurfaceMsBuildContractTests
     {
         private const string RuntimeProjectRelativePath =
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
+            "Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj";
         private const string R2fuRuntimePrefix =
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/";
         private const string R2fuNativePrefix =
@@ -78,7 +78,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.Equal("true", evaluation.IncludeAdapter);
             Assert.Equal("false", evaluation.IncludeNative);
-            Assert.Contains("UNITY2FOXGLOVE_R2FU_VALIDATION", evaluation.DefineConstants);
             Assert.DoesNotContain("UNITY2FOXGLOVE_ROS2_FOR_UNITY", evaluation.DefineConstants);
 
             var expectedFacadeSources = EnumerateRepoCSharpFiles(evaluation.RepoRoot, R2fuRuntimePrefix)
@@ -112,7 +111,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("true", evaluation.IncludeNative);
             Assert.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", evaluation.DefineConstants);
             Assert.Contains("UNITY_EDITOR_WIN", evaluation.DefineConstants);
-            Assert.Contains("UNITY2FOXGLOVE_R2FU_VALIDATION", evaluation.DefineConstants);
 
             var expectedFacadeSources = EnumerateRepoCSharpFiles(evaluation.RepoRoot, R2fuRuntimePrefix)
                 .Where(path => !path.StartsWith(R2fuNativePrefix, StringComparison.Ordinal))
@@ -191,7 +189,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             if (!process.WaitForExit(MsBuildEvaluationTimeoutMilliseconds))
             {
                 try { process.Kill(entireProcessTree: true); } catch { }
-                throw new TimeoutException("dotnet msbuild evaluation timed out for FoxgloveSdk.Tests.csproj.");
+                throw new TimeoutException("dotnet msbuild evaluation timed out for FoxgloveSdk.UnitTests.csproj.");
             }
 
             Task.WaitAll(stdoutTask, stderrTask);
@@ -237,7 +235,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     : string.Empty;
                 var definingDir = item.TryGetProperty("DefiningProjectDirectory", out var dirElement)
                     ? (dirElement.GetString() ?? string.Empty).Trim()
-                    : Path.Combine(repoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Runtime");
+                    : Path.Combine(repoRoot, "Packages/dev.unity2foxglove.sdk/Tests/Unit");
                 var resolvedHint = string.IsNullOrEmpty(hintPath)
                     ? string.Empty
                     : ToRepoRelativePath(

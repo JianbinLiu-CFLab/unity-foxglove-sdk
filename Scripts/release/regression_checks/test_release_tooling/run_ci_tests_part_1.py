@@ -313,7 +313,7 @@ class _RunCiTestsPart1:
         """The unit-test gate must not be hidden behind an earlier runtime failure."""
         workflow = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8")
         xunit = active_workflow_line_index(workflow, "- name: Run xUnit unit tests")
-        runtime = active_workflow_line_index(workflow, "- name: Run default runtime validation suite")
+        runtime = active_workflow_line_index(workflow, "- name: Run Manager production-boundary xUnit lane")
         self.assertLess(xunit, runtime)
 
     def test_dotnet_workflow_runs_package_sample_closure_lane(self) -> None:
@@ -330,7 +330,7 @@ class _RunCiTestsPart1:
     def test_dotnet_workflow_runs_workstream_f_runtime_closure_validations(self) -> None:
         """The retired --phase121 step is removed after migration to xUnit conformance contracts."""
         workflow = DOTNET_WORKFLOW_PATH.read_text(encoding="utf-8")
-        ci_safe_step = active_workflow_line_index(workflow, "- name: Run all CI-safe runtime validations")
+        ci_safe_step = active_workflow_line_index(workflow, "- name: Run Manager production-boundary xUnit lane")
         self.assertGreaterEqual(ci_safe_step, 0)
         self.assertNotIn("--phase121", workflow)
 
@@ -341,7 +341,7 @@ class _RunCiTestsPart1:
             "- name: Run xUnit unit tests",
             "- name: Run Terun publish panel behavior tests",
             "- name: Validate source generator DLL freshness script",
-            "- name: Run default runtime validation suite",
+            "- name: Run Manager production-boundary xUnit lane",
             "- name: Run Phase179 ROS2 acceptance helper regressions",
             "- name: Run Phase181 custom ROS2 acceptance helper regressions",
             "- name: Check Python regression inventory coverage",

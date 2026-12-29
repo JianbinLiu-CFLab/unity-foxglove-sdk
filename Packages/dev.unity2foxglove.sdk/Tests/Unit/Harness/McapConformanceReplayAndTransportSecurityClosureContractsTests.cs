@@ -34,9 +34,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void McapCompatibilityConformanceAndDataLoaderClosureContractsHold()
         {
-            var entries = PhaseRegistryReflectionContract.LoadAllKnownEntries();
-            PhaseRegistryReflectionContract.AssertNoDuplicateFlags(entries);
-
             var dataLoaderRoots = R6McrParseWithPartials(
                 CoreRoot + "/Runtime/IO/Mcap/DataLoader/McapDataLoader.cs");
             var getBackfillMethods = dataLoaderRoots

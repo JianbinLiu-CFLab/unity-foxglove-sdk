@@ -43,7 +43,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RegisteredCSharpSourceEnumerationIsRecursive()
         {
-            var root = CSharpSyntaxTree.ParseText(TestSources.Runtime("PhaseValidationSourceHelpers.cs")).GetRoot();
+            var root = CSharpSyntaxTree.ParseText(TestSources.Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/PhaseValidationSourceHelpers.cs")).GetRoot();
             var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>()
                 .First(m => string.Equals(m.Identifier.ValueText, "ReadRegisteredCSharpSource", StringComparison.Ordinal));
 

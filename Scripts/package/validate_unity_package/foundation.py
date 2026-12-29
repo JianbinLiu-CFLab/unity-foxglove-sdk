@@ -80,7 +80,6 @@ SDK_OPTIONAL_MISSING_META_PATHS = frozenset(
         "Tests/McapConformance/build.meta",
         "Tests/Performance/build.meta",
         "Tests/Performance/Regression/build.meta",
-        "Tests/Runtime/build.meta",
         "Tests/Unit/build.meta",
     }
 )

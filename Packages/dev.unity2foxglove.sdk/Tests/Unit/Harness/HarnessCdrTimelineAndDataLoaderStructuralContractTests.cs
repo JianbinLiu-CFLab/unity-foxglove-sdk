@@ -32,7 +32,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "6526f1dd5a5f67493ae734f7f1f08c8bc19393aeb9ad1bb8d1fc1f9fe7f967bd";
 
         private const string RuntimeTestsCsprojRelPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
+            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
 
         /// <summary>
         /// Verifies optional adapter reflection discovery, stderr failure reporting, finally-block
@@ -42,23 +42,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void RuntimeHarnessIsolationAndOwnershipContractsHold()
         {
-            var program = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/Program.cs");
-
-            var runValidation = FindMethod(program, "RunValidation");
-            Assert.Contains(runValidation.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Console.SetError"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "classifiedError");
-            Assert.Contains(runValidation.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "originalError.WriteLine"
-                    && i.ArgumentList.ToString().IndexOf("[FAIL]", StringComparison.Ordinal) >= 0
-                    && i.ArgumentList.ToString().IndexOf("{validation.Name}: {ex.Message}", StringComparison.Ordinal) >= 0);
-
-            Assert.Contains(program.DescendantNodes().OfType<FinallyClauseSyntax>(),
-                f => HasCall(f.Block, "DisposeTimerAndWait", "heartbeat")
-                    && HasCall(f.Block, "DisposeTimerAndWait", "sceneTimer")
-                    && HasCall(f.Block, "runtime.Dispose"));
-
             var reader = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/TerunGenerationDescriptorJsonReader.cs");
             Assert.Contains(reader.DescendantNodes().OfType<ArgumentSyntax>(),
                 a => a.NameColon != null
@@ -292,19 +275,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && ma.Name.Identifier.ValueText == "Select"
                     && i.ArgumentList.Arguments.Count == 1
                     && i.ArgumentList.Arguments[0].Expression.ToString() == "McapConformanceJson.WriteSingle");
-
-            var validationCase = ParseTree("Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationCase.cs");
-            var matches = FindMethod(validationCase, "Matches");
-            Assert.True(HasCall(matches, "ContainsFlag", "args", "Flag"));
-            Assert.Contains(matches.DescendantNodes().OfType<ForStatementSyntax>(),
-                f => f.Declaration != null
-                    && f.Declaration.ToString() == "var i = 0"
-                    && f.Condition != null
-                    && f.Condition.ToString() == "i < Aliases.Count"
-                    && f.Incrementors.Count == 1
-                    && f.Incrementors[0].IsKind(SyntaxKind.PostIncrementExpression)
-                    && f.Incrementors[0].ToString() == "i++");
-
         }
 
         private static void AssertPinnedCdrScriptHash()

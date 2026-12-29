@@ -81,7 +81,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         private static SyntaxTree RuntimeSyntax(string fileName)
-            => CSharpSyntaxTree.ParseText(Text("Packages/dev.unity2foxglove.sdk/Tests/Runtime/" + fileName));
+            => CSharpSyntaxTree.ParseText(Text("Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/" + fileName));
 
         private static string Text(string relativePath)
             => File.ReadAllText(Path.Combine(RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar)));

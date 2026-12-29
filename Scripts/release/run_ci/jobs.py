@@ -8,11 +8,6 @@ def build_dotnet_ci_jobs() -> list[CiJob]:
     script = str(Path(__file__).resolve())
     return [
         CiJob(
-            "dotnet-runtime",
-            [sys.executable, script, "--only", "dotnet-runtime"],
-            exclusive_group=DOTNET_CI_EXCLUSIVE_GROUP,
-        ),
-        CiJob(
             "mediafoundation-native-smoke",
             [sys.executable, script, "--only", "mediafoundation-native-smoke"],
             exclusive_group=DOTNET_CI_EXCLUSIVE_GROUP,

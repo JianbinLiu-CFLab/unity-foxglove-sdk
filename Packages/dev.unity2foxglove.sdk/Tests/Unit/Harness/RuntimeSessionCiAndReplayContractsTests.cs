@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains("run_phase121_conformance.py", conformanceStep.Run ?? string.Empty, StringComparison.Ordinal);
             Assert.Contains("--release-blocking", conformanceStep.Run ?? string.Empty, StringComparison.Ordinal);
 
-            Assert.Contains(allSteps, s => (s.Name ?? string.Empty).Contains("Run default runtime validation suite", StringComparison.Ordinal));
+            Assert.Contains(allSteps, s => (s.Name ?? string.Empty).Contains("Run Manager production-boundary xUnit lane", StringComparison.Ordinal));
             Assert.Contains(allSteps, s => (s.Name ?? string.Empty).Contains("Run xUnit unit tests", StringComparison.Ordinal));
 
             var report = B1cRunPythonAstReport(
@@ -172,13 +172,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 + "has_props_fields = all(any(k in s for s in lits) for k in ('BaseOutputPath', 'BaseIntermediateOutputPath', 'MSBuildProjectExtensionsPath', 'RestoreOutputPath'))\n"
                 + "print(json.dumps({\n"
                 + "    'p57_conformance': p57_ast_cmd_ok and p57_live_cmd_ok,\n"
-                + "    'p57_dual': all(k in lits for k in ('dotnet', 'xunit', 'Dotnet validation suite (default CI)', 'xUnit unit tests')),\n"
+                + "    'p57_dual': all(k in lits for k in ('dotnet', 'xunit', 'xUnit unit tests')),\n"
                 + "    'p58_run_root': 'UNITY2FOXGLOVE_CI_RUN_ID' in lits and 'uuid.uuid4' in names and 'ISOLATED_DOTNET_ROOT' in names and 'dotnet_msbuild_props' in funcs and has_props_fields,\n"
                 + "    'p58_restore_helper': 'restore_with_ignoring_failed_sources' in funcs and restore_sig_ok and restore_star_ok,\n"
-                + "    'p58_suite_props': props_calls.get('ANALYZER_PROPS') == 'analyzer' and props_calls.get('RUNTIME_TEST_PROPS') == 'runtime-tests' and props_calls.get('UNIT_TEST_PROPS') == 'unit-tests',\n"
+                + "    'p58_suite_props': props_calls.get('ANALYZER_PROPS') == 'analyzer' and props_calls.get('UNIT_TEST_PROPS') == 'unit-tests',\n"
                 + "    'p58_restore_calls': (\n"
                 + "        ['SOURCE_GENERATOR_PROJ', 'Restore Roslyn analyzer project', 'ANALYZER_PROPS'] in restore_calls\n"
-                + "        and ['RUNTIME_TESTS_PROJ', 'Restore runtime test project', 'RUNTIME_TEST_PROPS'] in restore_calls\n"
                 + "        and ['UNIT_TESTS_PROJ', 'Restore xUnit unit test project', 'UNIT_TEST_PROPS'] in restore_calls\n"
                 + "    ),\n"
                 + "    'p58_analyzer_isolated': 'ANALYZER_OUTPUT_DIR' in names and '--build-output-dir' in lits and 'build/SourceGenerators/Release/netstandard2.0' not in lits,\n"

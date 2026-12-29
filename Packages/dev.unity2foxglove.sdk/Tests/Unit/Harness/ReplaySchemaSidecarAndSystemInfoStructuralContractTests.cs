@@ -24,7 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class ReplaySchemaSidecarAndSystemInfoStructuralContractTests
     {
         private const string TestsCsprojPath =
-            "Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj";
+            "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
 
         private static readonly string[] UnityRuntimeSymbols =
         {

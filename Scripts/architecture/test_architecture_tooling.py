@@ -55,21 +55,14 @@ class ArchitectureToolingTests(unittest.TestCase):
 
         self.assertEqual([], cycles)
 
-    def test_registry_default_test_parse_warns_when_registry_shape_is_unrecognized(self) -> None:
-        """A registry parse miss should be visible rather than disabling boundary checks."""
+    def test_registry_default_test_parse_returns_empty_after_retirement(self) -> None:
+        """The retired legacy registry helper returns an empty set without crashing."""
         module = load_module("analyze_coupling_registry_under_test", "Scripts/architecture/analyze_coupling.py")
 
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            registry = root / "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs"
-            registry.parent.mkdir(parents=True)
-            registry.write_text("DefaultValidation(typeof(Phase1Validation));\n", encoding="utf-8")
-            stderr = io.StringIO()
-            with contextlib.redirect_stderr(stderr):
-                files = module.find_registry_default_test_files(root)
+            files = module.find_registry_default_test_files(Path(temp))
 
         self.assertEqual(set(), files)
-        self.assertIn("warning", stderr.getvalue().lower())
 
     def test_asmdef_collection_reports_non_object_json_without_crashing(self) -> None:
         """Syntactically valid non-object JSON is still an invalid asmdef input."""

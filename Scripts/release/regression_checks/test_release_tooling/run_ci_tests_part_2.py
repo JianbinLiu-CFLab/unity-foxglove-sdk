@@ -143,7 +143,8 @@ class _RunCiTestsPart2:
                 workflow,
             )
         runtime_job = workflow.split("\n  linux-runtime:\n", 1)[1].split("\n  linux-python-regressions:\n", 1)[0]
-        self.assertIn("FoxgloveSdk.Tests.csproj -- --all-ci-safe", runtime_job)
+        self.assertIn("IncludeManagerProductionBoundary=true", runtime_job)
+        self.assertNotIn("FoxgloveSdk.Tests.csproj", runtime_job)
         aggregate = workflow[workflow.index("\n  test:\n", workflow.index("jobs:")) :]
         self.assertIn("if: always()", aggregate)
         for dependency in job_ids:
@@ -427,6 +428,7 @@ class _RunCiTestsPart2:
         """Run the workflow scope against real Git changes for every path and enrollment case."""
         sdk = "Packages/dev.unity2foxglove.sdk"
         runtime = f"{sdk}/Tests/Runtime"
+        unit = f"{sdk}/Tests/Unit"
         bridge_test = "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/BridgeTests.cs"
         catalog = "Scripts/validation/required_behavior_runs.json"
         edit = "Unity.Tests.EditMode.First"
@@ -448,8 +450,8 @@ class _RunCiTestsPart2:
         workflow = (ROOT / unity_workflow).read_text(encoding="utf-8")
         scripts[unity_workflow] = workflow
         project = f"{runtime}/FoxgloveSdk.Tests.csproj"
-        batch_changes = {f"{runtime}/Retired.cs": None, f"{runtime}/Retired.cs.meta": None,
-                         f"{runtime}/Existing.cs": "updated"}
+        batch_changes = {f"{unit}/Retired.cs": None, f"{unit}/Retired.cs.meta": None, f"{unit}/Existing.cs": "updated"}
+        runtime_changes = {f"{runtime}/Retired.cs": None, f"{runtime}/Retired.cs.meta": None, f"{runtime}/Existing.cs": "updated"}
         skip = {
             "unity_required": "false",
             "distro_compile": "false",
@@ -470,7 +472,8 @@ class _RunCiTestsPart2:
         full_matrix = {**full_editor, "rerun_il2cpp": "all"}
         cases = [
             ("batch 9", batch_changes, skip),
-            ("SDK added Runtime test", {f"{runtime}/New.cs": "new"}, skip),
+            ("SDK retired Runtime test", runtime_changes, unity),
+            ("SDK added Runtime test", {f"{runtime}/New.cs": "new"}, unity),
             ("SDK added Unit test", {f"{sdk}/Tests/Unit/New.cs": "new"}, skip),
             ("SDK added test meta", {f"{sdk}/Tests/Unit/New.cs.meta": "meta"}, skip),
             ("SDK added folder meta", {f"{sdk}/Tests/Unit/NewFolder.meta": "meta"}, unity),
@@ -480,8 +483,8 @@ class _RunCiTestsPart2:
             ("bridge added test", {"Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/NewBridgeTests.cs": "new"}, unity),
             ("bridge modified test", {bridge_test: "updated"}, unity),
             ("SDK test and runtime", {**batch_changes, f"{sdk}/Runtime/Production.cs": "new"}, unity),
-            ("SDK test rename", {f"{runtime}/Retired.cs": None, f"{runtime}/Renamed.cs": "old"}, skip),
-            ("SDK modified project", {project: "updated"}, skip),
+            ("SDK test rename", {f"{runtime}/Retired.cs": None, f"{runtime}/Renamed.cs": "old"}, unity),
+            ("SDK modified project", {project: "updated"}, unity),
             ("SDK modified project meta", {f"{project}.meta": "updated"}, unity),
             ("SDK deleted project", {project: None}, unity),
             ("SDK modified Unit test", {f"{sdk}/Tests/Unit/Existing.cs": "updated"}, skip),
@@ -557,10 +560,9 @@ class _RunCiTestsPart2:
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
             base = commit_unity_scope_paths(repo, {
                 **scripts,
-                f"{runtime}/Retired.cs": "old", f"{runtime}/Retired.cs.meta": "meta",
-                f"{runtime}/Existing.cs": "old", f"{sdk}/Tests/Unit/Existing.cs": "old",
-                bridge_test: "old", project: "old", f"{project}.meta": "meta",
-                catalog: original_catalog,
+                f"{runtime}/Retired.cs": "old", f"{runtime}/Retired.cs.meta": "meta", f"{runtime}/Existing.cs": "old",
+                f"{unit}/Retired.cs": "old", f"{unit}/Retired.cs.meta": "meta", f"{unit}/Existing.cs": "old",
+                bridge_test: "old", project: "old", f"{project}.meta": "meta", catalog: original_catalog,
             })
             output = Path(temp) / "outputs.txt"
             for name, changes, expected in cases:

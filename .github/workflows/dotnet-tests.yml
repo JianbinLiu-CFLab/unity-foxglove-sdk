@@ -90,7 +90,7 @@ jobs:
           if-no-files-found: error
 
   linux-runtime:
-    name: "Linux: Manager boundary xUnit and runtime validation"
+    name: "Linux: Manager production-boundary xUnit"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository with provenance history
@@ -136,18 +136,6 @@ jobs:
       - name: Run Manager production-boundary xUnit lane
         if: always()
         run: dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj -p:IncludeManagerProductionBoundary=true --logger "trx;LogFileName=unit-tests-manager-boundary.trx" --results-directory build/TestResults/ManagerProductionBoundary
-
-      - name: Restore runtime test project
-        if: always()
-        run: dotnet restore Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj
-
-      - name: Run default runtime validation suite
-        if: always()
-        run: dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj
-
-      - name: Run all CI-safe runtime validations
-        if: always()
-        run: dotnet run --no-restore --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj -- --all-ci-safe
 
       - name: Upload Manager production-boundary test results
         if: always()
@@ -564,10 +552,6 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: Tools/foxglove-extensions/terun-publish-panel/package-lock.json
-
-      - name: Run Windows runtime validation
-        shell: pwsh
-        run: python -B Scripts/release/run_ci.py --only dotnet-runtime
 
       - name: Run Media Foundation native smoke
         if: always()

@@ -98,9 +98,9 @@ def is_generated_source(path: str) -> bool:
 
 
 def is_text_test_file(path: str) -> bool:
-    """Return true for tracked default-test source files that can reference private paths."""
+    """Return true for tracked SDK unit-test source files that can reference private paths."""
     normalized = path.replace("\\", "/")
-    return normalized.startswith("Packages/dev.unity2foxglove.sdk/Tests/Runtime/") and normalized.endswith(".cs")
+    return normalized.startswith("Packages/dev.unity2foxglove.sdk/Tests/Unit/") and normalized.endswith(".cs")
 
 
 def read_text(repo_root: Path, relative_path: str) -> str:
@@ -311,23 +311,8 @@ def depends_on_private_workspace(text: str) -> bool:
 
 
 def find_registry_default_test_files(repo_root: Path) -> set[str]:
-    """Infer default validation source files from the C# phase registry."""
-    registry_path = "Packages/dev.unity2foxglove.sdk/Tests/Runtime/PhaseValidationRegistry.cs"
-    full_path = repo_root / registry_path
-    if not full_path.exists():
-        return set()
-
-    files: set[str] = set()
-    for line in read_text(repo_root, registry_path).splitlines():
-        if "includeInDefault: false" in line:
-            continue
-        if "DefaultOnly(" not in line and "Ci(" not in line:
-            continue
-        for class_name in re.findall(r"\b([A-Za-z0-9_]+Validation)\.", line):
-            files.add(f"Packages/dev.unity2foxglove.sdk/Tests/Runtime/{class_name}.cs")
-    if not files:
-        print(f"[architecture] warning: no default validation classes parsed from {registry_path}", file=sys.stderr)
-    return files
+    """Return an empty set because the legacy PhaseValidationRegistry runner is retired."""
+    return set()
 
 
 def top_hotspots(metrics: Iterable[CSharpFileMetric], limit: int) -> list[CSharpFileMetric]:

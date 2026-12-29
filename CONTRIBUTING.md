@@ -14,8 +14,8 @@
 3. Run the test suite before submitting:
 
    ```bash
-   dotnet run --project Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj
    dotnet test Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj
+   dotnet test Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj
    ```
    
 4. Ensure the Source Generator project builds:
@@ -32,10 +32,12 @@ After cloning, run `python Scripts/setup/restore_third_party.py --restore` to re
 
 ## Testing
 
-- New pure behavior/unit checks should use xUnit in [`Packages/dev.unity2foxglove.sdk/Tests/Unit/`](Packages/dev.unity2foxglove.sdk/Tests/Unit/)
-- Source-shape and architecture checks should use Roslyn-backed xUnit tests when practical
-- Repository hygiene, true socket/integration, Unity, ROS2, and Foxglove Desktop checks stay in the runtime validation runner ([`Packages/dev.unity2foxglove.sdk/Tests/Runtime/`](Packages/dev.unity2foxglove.sdk/Tests/Runtime/))
-- Keep migrated checks mapped in [`Packages/dev.unity2foxglove.sdk/Tests/Unit/MIGRATION.md`](Packages/dev.unity2foxglove.sdk/Tests/Unit/MIGRATION.md). Its "Find checks by feature" table points from a feature to its test file and run command, and "Runtime validation layout" describes how runtime checks are grouped by module
+- Add new unit, protocol, IO, and behavior tests as xUnit tests in [`Packages/dev.unity2foxglove.sdk/Tests/Unit/`](Packages/dev.unity2foxglove.sdk/Tests/Unit/) (ROS 2 / Bridge tests go in `Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/`)
+- Group tests by feature domain (`Core`, `Mcap`, `Replay`, `Transport`, `Protocol`, `Sensors`, `Schemas`, `Terun`, `Architecture`, `Harness`) and name them after the behavior they verify — never by `Phase` number
+- Put shared non-test helpers and source fixtures under `Packages/dev.unity2foxglove.sdk/Tests/Unit/TestHelpers/` (exclude source-only fixtures from compilation)
+- Manual MCAP, ROS 2 bridge, and remote data loader CLI utilities live in [`Tools/terun_dev_cli/TerunDevCli.csproj`](Tools/terun_dev_cli/TerunDevCli.csproj) (not run in CI test lanes)
+- Never add new direct or helper-indirected source-text assertions; `NoSourceTextAssertionsContractTests` enforces a ratchet-down allowlist
+- Register mandatory CI behavior tests in `Scripts/validation/required_behavior_runs.json`
 - Manual Unity Editor smoke tests are required for Unity-specific changes (Play Mode, IL2CPP build)
 
 ### Unity compile gate

@@ -523,7 +523,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void AssertProjectCompiles(string fileName)
         {
-            var csproj = XDocument.Load(RepoPath("Packages/dev.unity2foxglove.sdk/Tests/Runtime/FoxgloveSdk.Tests.csproj"));
+            var csproj = XDocument.Load(RepoPath("Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props"));
             var includes = csproj.Descendants()
                 .Where(e => e.Name.LocalName == "Compile")
                 .Select(e => (string)e.Attribute("Include"))

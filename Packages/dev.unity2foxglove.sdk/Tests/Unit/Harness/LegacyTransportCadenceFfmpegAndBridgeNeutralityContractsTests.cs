@@ -279,14 +279,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                                    && maxInv.ArgumentList.Arguments.Count == 2
                                    && R5LtcIsStaticMemberAccess(maxInv.ArgumentList.Arguments[0].Expression, "SceneManager", "sceneCount")))));
             }
-
-            var runtimeCsproj = StructuredConfigContract.LoadXmlDocument(
-                CoreRoot + "/Tests/Runtime/FoxgloveSdk.Tests.csproj");
-            var runtimeCompiles = StructuredConfigContract.ExtractMsBuildCompileItems(runtimeCsproj);
-            Assert.DoesNotContain(runtimeCompiles, c =>
-                c.Include.Replace('\\', '/').IndexOf("Phase165Validation.cs", StringComparison.OrdinalIgnoreCase) >= 0);
-            Assert.DoesNotContain(runtimeCompiles, c =>
-                c.Include.Replace('\\', '/').IndexOf("Phase164_58Validation.cs", StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
         /// <summary>
