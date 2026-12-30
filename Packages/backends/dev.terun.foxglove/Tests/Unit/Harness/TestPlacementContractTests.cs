@@ -25,8 +25,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly IReadOnlyDictionary<string, int> SdkLegacyCounts =
             new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                { "Harness", 160 },
-                { "Decomposed", 21 },
+                { "Harness", 155 },
+                { "Decomposed", 20 },
                 { "SdkRosBoundaryValidation", 1 },
                 { "(root)", 4 },
             };
@@ -38,7 +38,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 { "(root)", 0 },
             };
 
-        private const int LegacyBatchWordCount = 71;
+        private const int LegacyBatchWordCount = 68;
 
         // Composite conformance vectors executed by name via Scripts/validation/conformance/run_conformance.py.
         private static readonly HashSet<string> AllowedForwardingMethods = new HashSet<string>(StringComparer.Ordinal)
