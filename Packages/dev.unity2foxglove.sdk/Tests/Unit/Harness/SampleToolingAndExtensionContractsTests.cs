@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && a.Left.ToString() == "_camera"
                     && a.Right.ToString() == "cam");
 
-            var controller = ParseTree("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138LidarVehicleController.cs");
+            var controller = ParseTree("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/LidarMazeVehicleController.cs");
             Assert.True(HasCall(controller, "SetWanderDirection", "Vector3.forward"));
             Assert.True(HasCall(controller, "SetWanderDirection", "Quaternion.Euler(0f, angle, 0f) * _wanderDirection"));
             Assert.True(HasCall(controller, "SetWanderDirection", "Quaternion.Euler(0f, jitter, 0f) * _wanderDirection"));

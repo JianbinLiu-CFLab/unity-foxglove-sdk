@@ -199,7 +199,7 @@ namespace Unity2Foxglove.Tests.PlayMode.Ros2ForUnity
                     SetNativeFixtureField(typeof(FoxglovePointCloudPublisher), pointCloud, "_outputMode",
                         PointCloudOutputMode.PackedPointCloud);
 
-                    var sampleType = Type.GetType("Phase138VirtualLidarPointCloud2Smoke, Assembly-CSharp", throwOnError: true);
+                    var sampleType = Type.GetType("VirtualLidarPointCloud2Sample, Assembly-CSharp", throwOnError: true);
                     var sample = host.AddComponent(sampleType);
                     SetNativeFixtureField(sampleType, sample, "_topic", topic);
                     SetNativeFixtureField(sampleType, sample, "_publishIntervalSeconds", 0f);

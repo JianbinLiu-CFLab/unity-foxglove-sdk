@@ -149,7 +149,7 @@ consumer, not a Manager sink.
 
 ### Performance Evidence and Backpressure
 
-Plan199's `LargePayloadFanout` benchmark records one and four fake WebSocket
+The `LargePayloadFanout` benchmark records one and four fake WebSocket
 clients together with an uncompressed MCAP sink using 1 MB payloads. The
 current quick baseline allocates about 2.6 MB per message and triggers roughly
 1,300-1,400 gen2 collections over the measured run (about one collection every
@@ -561,7 +561,7 @@ inference.
 
 ## Evidence Scope
 
-This document describes the merged Phase183 declaration model and Phase184
+This document describes the merged Terun declaration model and
 profile/acceptance baseline, grounding implementation claims in the
 repository's current shared emitter, input/output routing, optional ROS2
 facade, schema evidence, and Player-generation architecture reviewed on

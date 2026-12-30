@@ -279,7 +279,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var phase138SmokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Virtual LiDAR PointCloud2 Digital Twin/Phase138VirtualLidarPointCloud2Smoke.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Virtual LiDAR PointCloud2 Digital Twin/VirtualLidarPointCloud2Sample.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(phase138SmokeRoots, "TransformStamped");
 
             var clientEventsRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(

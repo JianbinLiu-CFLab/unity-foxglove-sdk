@@ -296,7 +296,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Equal("_layerMask.value", cfgCtor.ArgumentList.Arguments[2].Expression.ToString());
 
             // Maze demo scene builder (package sample) exits early during Play Mode before destroying/creating scene objects, and sets 10 Hz + DefaultRaycastLayers.
-            var builderRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs");
+            var builderRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs");
             var buildScene = Assert.Single(builderRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "BuildScene");
             var playGuard = Assert.Single(
                 buildScene.DescendantNodes().OfType<IfStatementSyntax>(),
@@ -314,7 +314,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                      && i.ArgumentList.Arguments.Any(a => a.ToString() == "\"_layerMask\"")
                      && i.ArgumentList.Arguments.Any(a => a.ToString().Contains("DefaultRaycastLayers", StringComparison.Ordinal)));
 
-            var bootstrapRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs");
+            var bootstrapRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs");
             Assert.Contains(bootstrapRoot.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => SensorContractInvokedName(i) == "SetPrivateField"
                      && i.ArgumentList.Arguments.Any(a => a.ToString() == "\"_publishRateHz\"")
@@ -325,7 +325,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
                      && i.ArgumentList.Arguments.Any(a => a.ToString().Contains("DefaultRaycastLayers", StringComparison.Ordinal)));
 
             // Maze demo vehicle controller assigns IgnoreRaycastLayer (2) recursively on root and every child.
-            var vehicleRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138LidarVehicleController.cs");
+            var vehicleRoot = ParseSensorContractCSharp("Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/LidarMazeVehicleController.cs");
             Assert.Contains(vehicleRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
                 v => v.Identifier.ValueText == "IgnoreRaycastLayer" && v.Initializer?.Value.ToString() == "2");
             var buildVehicle = Assert.Single(

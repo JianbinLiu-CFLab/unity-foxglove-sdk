@@ -111,7 +111,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             foreach (var root in MazeDemoRoots)
             {
-                var syntax = ParseUnityDemoCSharp(Text($"{root}/Phase138MazeBuilder.cs"));
+                var syntax = ParseUnityDemoCSharp(Text($"{root}/ProceduralMazeBuilder.cs"));
                 var invocations = syntax.DescendantNodes().OfType<InvocationExpressionSyntax>().ToArray();
                 var binaryExprs = syntax.DescendantNodes().OfType<BinaryExpressionSyntax>().ToArray();
 
@@ -134,7 +134,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             foreach (var root in MazeDemoRoots)
             {
-                foreach (var fileName in new[] { "Phase138MazeBuilder.cs", "Phase138LidarVehicleController.cs" })
+                foreach (var fileName in new[] { "ProceduralMazeBuilder.cs", "LidarMazeVehicleController.cs" })
                 {
                     var syntax = ParseUnityDemoCSharp(Text($"{root}/{fileName}"));
                     var creations = syntax.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().ToArray();
@@ -152,7 +152,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             foreach (var root in MazeDemoRoots)
             {
-                var syntax = ParseUnityDemoCSharp(Text($"{root}/Phase138LidarVehicleController.cs"));
+                var syntax = ParseUnityDemoCSharp(Text($"{root}/LidarMazeVehicleController.cs"));
 
                 Assert.True(syntax.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
                     .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("Physics.DefaultRaycastLayers"))));
@@ -174,10 +174,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             foreach (var root in MazeDemoRoots)
             {
-                var bootstrap = ParseUnityDemoCSharp(Text($"{root}/Phase138MazeDemoBootstrap.cs"));
+                var bootstrap = ParseUnityDemoCSharp(Text($"{root}/VirtualLidarMazeDemoBootstrap.cs"));
                 Assert.True(HasFieldSetterInvocation(bootstrap, "SetPrivateField", "demoCameraPublisher", "_manager", "manager"));
 
-                var sceneBuilder = ParseUnityDemoCSharp(Text($"{root}/Editor/Phase138MazeDemoSceneBuilder.cs"));
+                var sceneBuilder = ParseUnityDemoCSharp(Text($"{root}/Editor/VirtualLidarMazeDemoSceneBuilder.cs"));
                 Assert.True(HasFieldSetterInvocation(sceneBuilder, "SetField", "demoCameraPublisher", "_manager", "manager"));
             }
         }
@@ -210,8 +210,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
 
             foreach (var root in MazeDemoRoots)
             {
-                var bootstrap = ParseUnityDemoCSharp(Text($"{root}/Phase138MazeDemoBootstrap.cs"));
-                var sceneBuilder = ParseUnityDemoCSharp(Text($"{root}/Editor/Phase138MazeDemoSceneBuilder.cs"));
+                var bootstrap = ParseUnityDemoCSharp(Text($"{root}/VirtualLidarMazeDemoBootstrap.cs"));
+                var sceneBuilder = ParseUnityDemoCSharp(Text($"{root}/Editor/VirtualLidarMazeDemoSceneBuilder.cs"));
 
                 foreach (var field in lidarFields)
                 {
@@ -236,7 +236,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
         {
             foreach (var root in MazeDemoRoots)
             {
-                foreach (var fileName in new[] { "Phase138MazeDemoBootstrap.cs", "Editor/Phase138MazeDemoSceneBuilder.cs" })
+                foreach (var fileName in new[] { "VirtualLidarMazeDemoBootstrap.cs", "Editor/VirtualLidarMazeDemoSceneBuilder.cs" })
                 {
                     var syntax = ParseUnityDemoCSharp(Text($"{root}/{fileName}"));
 

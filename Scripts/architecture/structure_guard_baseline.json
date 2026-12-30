@@ -19,7 +19,6 @@
   },
   "phase_paths": [
     "Packages/dev.unity2foxglove.ros2bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Phase186ManualInteractionTests.cs",
-    "Packages/dev.unity2foxglove.ros2forunity/Editor/Phase181Ros2RuntimeBatchSelection.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Performance/Phase188ReplayPerformanceMetrics.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Performance/Phase188ReplayPerformanceProtocol.cs",
     "Packages/dev.unity2foxglove.sdk/Tests/Performance/Phase188ReplayPerformanceResult.cs",

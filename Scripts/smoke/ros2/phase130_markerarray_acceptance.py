@@ -8,7 +8,7 @@
 """Validate Phase130 RViz2 MarkerArray standard visualization topics.
 
 Start Unity manually first, import the RViz2 MarkerArray Acceptance sample, add
-Phase130Rviz2MarkerArraySmoke to a scene object, and enter Play Mode. This
+Rviz2MarkerArraySample to a scene object, and enter Play Mode. This
 helper then uses the pinned Windows ROS2 Jazzy Python entry point to check the
 external ROS2 graph and launch RViz2 by default.
 """
@@ -26,7 +26,7 @@ import _ros2_windows_env as ros2env
 DEFAULT_ROS2_ROOT = ros2env.DEFAULT_ROS2_ROOT
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
-    r"\RViz2 MarkerArray Acceptance\rviz2_phase130_markerarray.rviz"
+    r"\RViz2 MarkerArray Acceptance\rviz2_markerarray.rviz"
 )
 NODE_NAME = "unity2foxglove_phase130_markerarray"
 TF_TOPIC = "/tf"

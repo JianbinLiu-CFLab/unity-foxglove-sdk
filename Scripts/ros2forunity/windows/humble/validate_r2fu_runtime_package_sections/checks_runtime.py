@@ -89,7 +89,7 @@ def check_runtime_files(results: list[CheckResult]) -> None:
     add(results, "no root zip sidecar copied", not any(PACKAGE.glob("*.zip")) and not any(PACKAGE.glob("*.sha256")), rel(PACKAGE))
 
     copied_paths = [path.relative_to(PACKAGE).as_posix() for path in iter_files(PACKAGE)]
-    sample_hits = [path for path in copied_paths if "Phase110Ros2ForUnity" in path or "External Adapter" in path]
+    sample_hits = [path for path in copied_paths if "Ros2ForUnityExternal" in path or "Ros2ForUnityStringPublishSample" in path or "External Adapter" in path]
     add(results, "runtime package does not duplicate adapter samples", not sample_hits, ", ".join(sample_hits[:8]))
 
     unexpected_platforms = [

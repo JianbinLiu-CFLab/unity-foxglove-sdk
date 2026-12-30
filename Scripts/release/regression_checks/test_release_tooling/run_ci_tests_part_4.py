@@ -43,7 +43,7 @@ class _RunCiTestsPart4:
         )
         names = [job.name for job in jobs]
         self.assertIn("phase186-bridge-tooling", names)
-        self.assertNotIn("phase186-bridge-windows-live", names)
+        self.assertNotIn("ros2-bridge-windows-live", names)
         tooling = next(job for job in jobs if job.name == "phase186-bridge-tooling")
         self.assertFalse(tooling.disable_timeout)
 
@@ -102,7 +102,7 @@ class _RunCiTestsPart4:
                 with mock.patch.object(
                     sys,
                     "argv",
-                    ["run_ci.py", "--only", "phase186-bridge-windows-live"],
+                    ["run_ci.py", "--only", "ros2-bridge-windows-live"],
                 ):
                     self.assertEqual(0, self.run_ci.main())
 
@@ -132,7 +132,7 @@ class _RunCiTestsPart4:
                 with mock.patch.object(
                     sys,
                     "argv",
-                    ["run_ci.py", "--only", "phase186-bridge-windows-live"],
+                    ["run_ci.py", "--only", "ros2-bridge-windows-live"],
                 ):
                     self.assertEqual(1, self.run_ci.main())
 
@@ -147,7 +147,7 @@ class _RunCiTestsPart4:
         self.assertEqual(0, context.exception.code)
         rendered = stdout.getvalue()
         self.assertIn("phase186-bridge-tooling", rendered)
-        self.assertIn("phase186-bridge-windows-live", rendered)
+        self.assertIn("ros2-bridge-windows-live", rendered)
 
     def test_phase186_workflows_keep_tooling_and_provisioned_live_separate(self) -> None:
         """Hosted CI runs tooling while live certification requires a labeled owner."""
@@ -160,7 +160,7 @@ class _RunCiTestsPart4:
         live_workflow = PHASE186_WINDOWS_LIVE_WORKFLOW_PATH.read_text(encoding="utf-8")
         self.assertIn("workflow_dispatch:", live_workflow)
         self.assertIn("unity2foxglove-phase186-live", live_workflow)
-        self.assertIn("run_ci.py --only phase186-bridge-windows-live", live_workflow)
+        self.assertIn("run_ci.py --only ros2-bridge-windows-live", live_workflow)
         self.assertIn("build/phase186/windows-live", live_workflow)
         self.assertNotRegex(live_workflow, r"(?m)^\s+push:")
         self.assertNotRegex(live_workflow, r"(?m)^\s+pull_request:")

@@ -222,7 +222,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var classId in new[]
                      {
                          "Assembly-CSharp::Phase106Ros2ForUnityAcceptance",
-                         "Assembly-CSharp::Phase110Ros2ForUnityStringSmoke",
+                         "Assembly-CSharp::Ros2ForUnityStringPublishSample",
                      })
             {
                 Assert.Contains(acceptanceDocs, d =>

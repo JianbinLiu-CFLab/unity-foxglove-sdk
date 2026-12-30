@@ -52,7 +52,7 @@ CI_ONLY_CHOICES = (
     "phase181-ros2-regression",
     "phase184-acceptance-tooling",
     "phase186-bridge-tooling",
-    "phase186-bridge-windows-live",
+    "ros2-bridge-windows-live",
     "mcap-conformance",
     "packages",
     "boundary",

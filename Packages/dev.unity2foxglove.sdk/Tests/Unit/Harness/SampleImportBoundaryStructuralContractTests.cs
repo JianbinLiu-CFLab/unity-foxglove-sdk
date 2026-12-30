@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_sample_and_rviz_v1_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_sample_and_rviz_v1_script_contracts";
-        private const string ScriptContractTestSha256 = "89cdb00450e5c8148d53da1316d9729337b93a29f3a7f905c011863ff50cf46f";
+        private const string ScriptContractTestSha256 = "f7bf65aa7df5e7790159a640255f490d97b540e40e05c95719083b1d1b3ad132";
         private const string FullDemoScripts = "Packages/dev.unity2foxglove.sdk/Samples~/FullDemoVisualization/Scripts";
         private const string BridgeSampleScripts = "Packages/dev.unity2foxglove.ros2bridge/Samples~/Ros2BridgeSample/Scripts";
 

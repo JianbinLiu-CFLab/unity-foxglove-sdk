@@ -29,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             "Scripts/smoke/ros2/regression_checks/test_ros2_smoke_rviz_and_bridge_script_contracts.py";
 
         private const string SmokeScriptSha256 =
-            "d51af0742ee0050db8a1de957a25b2b28990d7cef01ef0725f6bc9cc58096f2d";
+            "18de41341bc5940c3decdb2900a9f885016af9095e99bf43b002a33fec8573f2";
 
         private const string TestsCsprojRelPath =
             "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
@@ -101,7 +101,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var configure = FindDeclaredMethod(root, "ConfigureSmoke");
             Assert.Contains(configure.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString().EndsWith("FindFirstObjectByType<Phase110Ros2ForUnityStringSmoke>", StringComparison.Ordinal));
+                i => i.Expression.ToString().EndsWith("FindFirstObjectByType<Ros2ForUnityStringPublishSample>", StringComparison.Ordinal));
 
             var tick = FindDeclaredMethod(root, "Tick");
             Assert.Contains(tick.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
