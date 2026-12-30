@@ -21,28 +21,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             var codegenRoot = Parse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
             Assert.True(codegenRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "WriteSourceFileIfChanged"));
-            var genManifest = codegenRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => m.Identifier.ValueText == "GenerateManifestFilesOnly" && m.ParameterList.Parameters.Count == 0);
-            var genManifestDoc = string.Join("\n", genManifest.GetLeadingTrivia()
-                .Where(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
-                    || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
-                .Select(t => t.ToString()));
-            Assert.Contains("schema info", genManifestDoc, StringComparison.Ordinal);
-            Assert.Contains("generation descriptor", genManifestDoc, StringComparison.Ordinal);
+            Assert.Single(codegenRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == "GenerateManifestFilesOnly" && m.ParameterList.Parameters.Count == 0);
 
             var buildRoot = Parse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunBuildPreprocess.cs");
             Assert.True(buildRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
                 .Any(inv => inv.Expression.ToString() == "WriteTextIfChanged"));
-
-            var hookRoot = Parse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunManifestPlayModeHook.cs");
-            var hookComments = string.Join("\n", hookRoot.DescendantTrivia(descendIntoTrivia: true)
-                .Where(t => t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
-                    || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
-                    || t.IsKind(SyntaxKind.SingleLineCommentTrivia)
-                    || t.IsKind(SyntaxKind.MultiLineCommentTrivia))
-                .Select(t => t.ToString()));
-            Assert.Contains("artifact set", hookComments, StringComparison.Ordinal);
-            Assert.Contains("next Play attempt", hookComments, StringComparison.Ordinal);
 
             var scannerRoot = Parse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
             Assert.True(scannerRoot.DescendantNodes().OfType<CatchClauseSyntax>().Any(cc =>

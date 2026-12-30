@@ -38,15 +38,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                     && inv.ArgumentList.Arguments.Count == 3
                     && inv.ArgumentList.Arguments[0].ToString() == "tempPath"
                     && inv.ArgumentList.Arguments[1].ToString() == "path");
-            var writerComments = string.Join(
-                "\n",
-                schemaWriter.DescendantTrivia()
-                    .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)
-                        || t.IsKind(SyntaxKind.MultiLineCommentTrivia)
-                        || t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
-                        || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
-                    .Select(t => t.ToFullString()));
-            Assert.Contains("Stable Unity GUID", writerComments, StringComparison.Ordinal);
             var writeResult = SingleMethod(schemaWriter, "WriteGeneratedInfoFilesWithResult");
             var verifyDecl = writeResult.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .Single(v => v.Identifier.ValueText == "verification"

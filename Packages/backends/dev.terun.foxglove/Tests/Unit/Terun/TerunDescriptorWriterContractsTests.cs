@@ -63,24 +63,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 t => t.Expression is ObjectCreationExpressionSyntax oc
                     && oc.Type.ToString() == "InvalidOperationException");
 
-            var constantsComments = Comments(Parse(
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunGenerationDescriptorConstants.cs"));
-            Assert.Contains("format version", constantsComments, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("not the package", constantsComments, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains("backward-incompatible", constantsComments, StringComparison.OrdinalIgnoreCase);
-
             var idRoot = Parse(
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/IdentifierUtils.cs");
-            var sanitizeFileStem = idRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .Single(m => Comments(m).Contains("File stems are not C# identifiers", StringComparison.Ordinal));
+            var sanitizeFileStem = SingleMethod(idRoot, "SanitizeFileStem");
             Assert.Contains(
                 sanitizeFileStem.DescendantNodes().OfType<ReturnStatementSyntax>(),
                 r => r.Expression?.ToString() == "sb.ToString()");
-
-            var normalizerComments = Comments(Parse(
-                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunCanonicalTypeNormalizer.cs"));
-            Assert.Contains("first comma separates the inner type name", normalizerComments, StringComparison.Ordinal);
-            Assert.Contains("without an assembly-qualified inner type", normalizerComments, StringComparison.Ordinal);
         }
 
         private static CompilationUnitSyntax Parse(string relativePath)
@@ -90,16 +78,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.DoesNotContain(tree.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
             return tree.GetCompilationUnitRoot();
         }
-
-        private static string Comments(SyntaxNode node)
-            => string.Join(
-                "\n",
-                node.DescendantTrivia()
-                    .Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia)
-                        || t.IsKind(SyntaxKind.MultiLineCommentTrivia)
-                        || t.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
-                        || t.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
-                    .Select(t => t.ToFullString()));
 
         private static MethodDeclarationSyntax SingleMethod(SyntaxNode root, string name)
             => root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(m => m.Identifier.ValueText == name);

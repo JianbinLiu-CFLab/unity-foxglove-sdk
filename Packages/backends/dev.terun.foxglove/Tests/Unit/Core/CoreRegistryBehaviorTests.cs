@@ -7,9 +7,14 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Core;
+using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
@@ -147,6 +152,88 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         }
 
         [Fact]
+        public void GraphMetadataFlushRecordsSnapshotWithoutExtraClientSends()
+        {
+            var path = Path.Combine(Path.GetTempPath(), "terun-graph-metadata-" + Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                var transport = new RecordingTransport();
+                using (var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Read))
+                using (var recorder = new McapRecorder(stream))
+                {
+                    var handler = new SessionGraphHandler(transport, new NullLogger(), () => recorder);
+                    handler.SetUnityPublishedTopic("/odom");
+                    handler.BroadcastUpdate();
+                    Assert.Empty(transport.TextMessages);
+
+                    handler.Subscribe(10);
+                    transport.TextMessages.Clear();
+                    handler.SetUnityPublishedTopic("/imu");
+                    handler.BroadcastUpdate();
+                    var sent = Assert.Single(transport.TextMessages);
+                    Assert.Equal(10U, sent.ClientId);
+                    recorder.Close();
+                }
+
+                using var reader = McapIndexedReader.OpenRead(path);
+                var graphIndexes = reader.MetadataIndexes.Where(index => index.Name == "foxglove.connection_graph").ToArray();
+                Assert.Equal(2, graphIndexes.Length);
+                Assert.True(reader.ReadMetadata(graphIndexes[1]).Metadata.TryGetValue("value", out var latest));
+                Assert.Contains("/imu", latest, StringComparison.Ordinal);
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        }
+
+        [LinuxFifoFact]
+        public void AssetRegistryDoesNotHoldItsLockWhileAnAssetReadBlocks()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "terun-asset-fifo-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            var fifo = Path.Combine(root, "stream.bin");
+            Assert.Equal(0, MkFifo(fifo, 384));
+
+            var registry = new FoxgloveAssetRegistry();
+            registry.RegisterRoot("package://fifo/", root, maxBytes: 1024);
+            Exception readerError = null;
+            var reader = new Thread(() =>
+            {
+                try
+                {
+                    registry.TryRead("package://fifo/stream.bin", out _, out _);
+                }
+                catch (Exception ex)
+                {
+                    readerError = ex;
+                }
+            })
+            { IsBackground = true };
+            reader.Start();
+            try
+            {
+                Thread.Sleep(500);
+                Assert.True(reader.IsAlive, "The asset read did not block on the FIFO open.");
+
+                var probe = Task.Run(() => registry.HasRoots);
+                Assert.True(probe.Wait(TimeSpan.FromSeconds(2)), "Registry lock stayed held while an asset read was blocked.");
+                Assert.True(probe.Result);
+                var register = Task.Run(() => registry.RegisterRoot("package://other/", root));
+                Assert.True(register.Wait(TimeSpan.FromSeconds(2)), "RegisterRoot waited on a blocked asset read.");
+            }
+            finally
+            {
+                using (new FileStream(fifo, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+                    reader.Join(TimeSpan.FromSeconds(5));
+                Directory.Delete(root, recursive: true);
+            }
+
+            Assert.False(reader.IsAlive);
+            Assert.Null(readerError);
+        }
+
+        [Fact]
         public void ParameterStoreDeepClonesNormalizedValuesAndReturnsFilteredWireList()
         {
             var store = new FoxgloveParameterStore();
@@ -228,6 +315,18 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
         {
             public void LogWarning(string message) { }
             public void LogError(string message) { }
+        }
+
+        [DllImport("libc", EntryPoint = "mkfifo", SetLastError = true)]
+        private static extern int MkFifo(string path, uint mode);
+
+        private sealed class LinuxFifoFactAttribute : FactAttribute
+        {
+            public LinuxFifoFactAttribute()
+            {
+                if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                    Skip = "Requires Linux FIFO semantics to block an asset open.";
+            }
         }
 
         private sealed class RecordingTransport : IFoxgloveTransport
