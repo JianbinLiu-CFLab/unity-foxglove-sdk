@@ -45,7 +45,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         [Fact]
         public void PointCloud2BuilderUsesOwnedArrayWithoutPooledFrameData()
-            => Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests.EnforcePointCloud2OwnedArrayContract();
+            => Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathContractsTests.EnforcePointCloud2OwnedArrayContract();
 
         [Fact]
         public void ProtobufCompositeDecodersParseNestedPayloadOnlyOnce()
@@ -57,7 +57,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
 
         [Fact]
         public void PointCloud2BuilderWritesPackedBytesWithoutStreamWriters()
-            => Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsReplayAndRos2NegativeContractsTests.EnforcePointCloud2OwnedArrayContract();
+            => Unity.FoxgloveSDK.UnitTests.Sensors.PointCloudHotPathContractsTests.EnforcePointCloud2OwnedArrayContract();
 
         [Fact]
         public void PackedPointCloudEventDispatchContinuesAfterASubscriberThrows()
