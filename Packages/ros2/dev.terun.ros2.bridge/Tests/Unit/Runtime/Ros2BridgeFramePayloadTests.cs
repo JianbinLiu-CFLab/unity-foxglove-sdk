@@ -40,14 +40,40 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
         [Fact]
         public void FrameWriterStreamingOutputMatchesBufferedBytesAndRejectsNullArguments()
         {
-            var frame = new Ros2BridgeFrame("/unity/tf", "foxglove_msgs/msg/FrameTransform", Ros2BridgeFrame.CdrEncoding, SampleTimeNs, 7, new byte[] { 0, 1, 0, 0, 9, 8, 7 });
+            var backing = new byte[] { 99, 0, 1, 0, 0, 9, 8, 7, 88 };
+            var frame = Ros2BridgeFrame.CreateOwned(
+                "/unity/tf",
+                "foxglove_msgs/msg/FrameTransform",
+                Ros2BridgeFrame.CdrEncoding,
+                SampleTimeNs,
+                7,
+                new ReadOnlyMemory<byte>(backing, 1, 7));
             var bytes = Ros2BridgeFrameWriter.Write(frame);
-            using var stream = new MemoryStream();
+            using var stream = new RecordingStream();
             Ros2BridgeFrameWriter.Write(frame, stream);
             Assert.True(stream.ToArray().SequenceEqual(bytes));
 
+            // The final write must pass the caller's backing array slice directly without copying.
+            var payloadWrite = Assert.Single(
+                stream.Writes,
+                write => ReferenceEquals(write.Buffer, backing));
+            Assert.Equal(1, payloadWrite.Offset);
+            Assert.Equal(7, payloadWrite.Count);
+
             Assert.Throws<ArgumentNullException>(() => Ros2BridgeFrameWriter.Write(frame, null));
             Assert.Throws<ArgumentNullException>(() => Ros2BridgeFrameWriter.Write(null, stream));
+        }
+
+        private sealed class RecordingStream : MemoryStream
+        {
+            internal System.Collections.Generic.List<(byte[] Buffer, int Offset, int Count)> Writes { get; } =
+                new System.Collections.Generic.List<(byte[] Buffer, int Offset, int Count)>();
+
+            public override void Write(byte[] buffer, int offset, int count)
+            {
+                Writes.Add((buffer, offset, count));
+                base.Write(buffer, offset, count);
+            }
         }
     }
 }
