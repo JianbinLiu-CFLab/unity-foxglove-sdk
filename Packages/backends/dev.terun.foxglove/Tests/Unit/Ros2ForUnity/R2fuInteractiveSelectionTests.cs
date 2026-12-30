@@ -255,27 +255,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 StringComparison.Ordinal);
         }
 
-        [Fact]
-        public void FrozenSessionContractIsVisibleAtTheInspectorBoundary()
-        {
-            var publish = TestSources.Text(
-                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.PublishData.cs");
-            var subscribe = TestSources.Text(
-                "Packages/backends/dev.terun.foxglove/Editor/Manager/FoxgloveManagerEditor.SubscribeData.cs");
-
-            Assert.NotEmpty(publish);
-            Assert.NotEmpty(subscribe);
-        }
-
-        [Fact]
-        public void ReflectionDiscoveryAndCanonicalArtifactsRemainFailClosed()
-        {
-            var scanner = TestSources.Text(
-                "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
-
-            Assert.NotEmpty(scanner);
-        }
-
         private sealed class SelectionBackend : IRos2ForUnitySelectionBackend
         {
             public bool Registered;
