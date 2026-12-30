@@ -4,34 +4,76 @@ Every folder with a `package.json` is one Unity package, and the folder name is 
 `Scripts/package/package_catalog.py` lists the same packages for the repository scripts, so a new
 package must be added there as well.
 
-## Layers
+## Folders
+
+`<distro>` is `humble`, `jazzy`, or `lyrical`.
+
+| Folder | Package | Purpose |
+| --- | --- | --- |
+| `backends/` | `dev.terun.foxglove` | Foxglove SDK |
+| `backends/` | `dev.terun.foxglove.gateway.win64` | Preview: sends Foxglove topics to Foxglove Cloud |
+| `backends/` | `dev.terun.rerun` | Rerun SDK, used without the Foxglove SDK |
+| `ros2/` | `dev.terun.ros2.native` | ROS 2 inside the Unity process |
+| `ros2/` | `dev.terun.ros2.bridge` | ROS 2 through a separate sidecar process |
+| `ros2/` | `dev.terun.ros2.interfaces` | `.msg` sources of custom messages |
+| `ros2/runtimes/` | `dev.terun.ros2.runtime.<distro>.win64` | ROS 2 libraries and standard messages for `dev.terun.ros2.native` |
+| `ros2/runtimes/` | `dev.terun.ros2.interfaces.<distro>.win64` | Compiled custom messages for `dev.terun.ros2.native` |
+
+## How the Packages Connect
+
+The arrows show how data flows at runtime, not the dependencies in `package.json`.
+
+### Foxglove
 
 ```mermaid
-flowchart TB
-    subgraph Backends["Backends"]
-        SDK["dev.terun.foxglove"]
-        GATEWAY["dev.terun.foxglove.gateway.win64"]
-        RERUN["dev.terun.rerun"]
+flowchart LR
+    SDK["dev.terun.foxglove"]
+    NATIVE["dev.terun.ros2.native"]
+    BRIDGE["dev.terun.ros2.bridge"]
+    GATEWAY["dev.terun.foxglove.gateway.win64"]
+    subgraph RUNTIMES["Install exactly one runtime"]
+        HUMBLE["Humble"]
+        JAZZY["Jazzy"]
+        LYRICAL["Lyrical"]
     end
-    subgraph Ros2["ROS 2, only with the Foxglove SDK"]
-        BRIDGE["dev.terun.ros2.bridge"]
-        NATIVE["dev.terun.ros2.native"]
-        INTERFACES["dev.terun.ros2.interfaces"]
-    end
-    subgraph Runtimes["ROS 2 binaries: choose one distribution"]
-        RUNTIME["dev.terun.ros2.runtime.DISTRO.win64"]
-        TYPESUPPORT["dev.terun.ros2.interfaces.DISTRO.win64"]
-    end
-    GATEWAY --> SDK
-    BRIDGE --> SDK
-    NATIVE --> SDK
-    TYPESUPPORT --> INTERFACES
-    TYPESUPPORT --> NATIVE
-    TYPESUPPORT --> RUNTIME
-    SDK -. "cannot be installed together" .- RERUN
+    SIDECAR["Bridge sidecar, built for your ROS 2 distribution"]
+    APP(["Foxglove app"])
+    CLOUD(["Foxglove Cloud"])
+    ROS(["ROS 2 nodes"])
+    SDK <-->|WebSocket| APP
+    SDK --> GATEWAY --> CLOUD
+    SDK <--> NATIVE
+    NATIVE <--> HUMBLE <--> ROS
+    NATIVE <--> JAZZY <--> ROS
+    NATIVE <--> LYRICAL <--> ROS
+    SDK <--> BRIDGE
+    BRIDGE <-->|local TCP| SIDECAR
+    SIDECAR <--> ROS
 ```
 
-An arrow is a dependency in `package.json`. `DISTRO` is `humble`, `jazzy`, or `lyrical`.
+ROS 2 has two independent routes:
+
+- **Native:** ROS 2 runs inside Unity on Windows x64. `dev.terun.ros2.native` needs one runtime
+  package for Humble, Jazzy, or Lyrical. Its `package.json` does not declare the runtime, because
+  the project chooses the distribution. Custom messages also need `dev.terun.ros2.interfaces` and
+  the compiled messages for the same distribution.
+- **Bridge:** Unity contains no ROS 2 libraries. You build the
+  [sidecar](../Tools/ros2_bridge/unity2foxglove_ros2_bridge/README.md) in your own ROS 2 workspace
+  and run it on the same machine. Use this route for a distribution without a runtime package. The
+  Bridge tests cover only Humble, Jazzy, and Lyrical, so other distributions are untested.
+
+### Rerun
+
+```mermaid
+flowchart LR
+    RERUN["dev.terun.rerun"]
+    VIEWER(["Rerun Viewer"])
+    FILE(["RRD file"])
+    RERUN -->|live gRPC| VIEWER
+    RERUN -->|recording| FILE
+```
+
+The ROS 2 packages currently depend on the Foxglove SDK, so they do not work with Rerun.
 
 ## Packages That Exclude Each Other
 

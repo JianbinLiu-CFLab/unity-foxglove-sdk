@@ -177,8 +177,9 @@ python -m Scripts.package.compose_unity_manifest --project <unity-project-dir> -
 Use `--dry-run` to inspect the result without writing. The [`Unity2Foxglove/Packages/manifest.json`](Unity2Foxglove/Packages/manifest.json)
 file is a working combined-project example, not a list to copy wholesale. As
 a fallback, use Unity Package Manager's **Add package from disk...** command
-for each `Packages/<package-id>/package.json` in the selected row. The Rerun row has
-no profile, so always add that package with Package Manager. See the
+for the `package.json` of each package in the selected row.
+[Unity Packages](Packages/README.md#folders) lists the package folders. The Rerun
+row has no profile, so always add that package with Package Manager. See the
 [Rerun package guide](Packages/backends/dev.terun.rerun/README.md).
 For Lyrical, choose `Zenoh (rmw_zenoh_cpp)` in the FoxgloveManager Inspector at
 **Data Transport > ROS 2 Native Runtime (R2FU) — Shared** before entering Play
