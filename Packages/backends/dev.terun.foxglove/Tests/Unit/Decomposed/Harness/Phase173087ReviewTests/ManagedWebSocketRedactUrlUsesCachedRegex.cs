@@ -15,6 +15,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
+using static Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.NativeNodeDisposalTests;
+using static Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.TerunNativeNodeReleaseTests;
+
 namespace Unity.FoxgloveSDK.UnitTests.Harness
 {
 
@@ -205,7 +208,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        private static string GetReviewInvokedMethodName(InvocationExpressionSyntax call)
+        internal static string GetReviewInvokedMethodName(InvocationExpressionSyntax call)
             => call.Expression switch
             {
                 SimpleNameSyntax simple => simple.Identifier.ValueText,

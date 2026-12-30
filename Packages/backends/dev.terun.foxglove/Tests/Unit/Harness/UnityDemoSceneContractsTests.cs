@@ -1,0 +1,226 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit/Harness
+// Purpose: Roslyn AST, JSON, and script-pin structural contracts for cart camera and packed PointCloud2 pipelines.
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.UnitTests.Harness
+{
+        public sealed class UnityDemoSceneContractsTests
+    {
+        [Fact]
+        public void MazeDemoSampleContractsHold()
+        {
+            var sampleRoot = "Packages/backends/dev.terun.foxglove/Samples~/Virtual LiDAR Maze Demo";
+            var sdkSamplesBase = RepoPath("Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK");
+            var versionDirs = Directory.GetDirectories(sdkSamplesBase)
+                .Where(d => Directory.Exists(Path.Combine(d, "Virtual LiDAR Maze Demo")))
+                .ToArray();
+            Assert.Single(versionDirs);
+            var versionName = Path.GetFileName(versionDirs[0]);
+            var importedRoot = "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/" + versionName + "/Virtual LiDAR Maze Demo";
+
+            VerifyMazeBootstrap(sampleRoot + "/VirtualLidarMazeDemoBootstrap.cs", checkTopics: true);
+            VerifyMazeBuilder(sampleRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs", checkTopics: true);
+            VerifyMazeBootstrap(importedRoot + "/VirtualLidarMazeDemoBootstrap.cs", checkTopics: false);
+            VerifyMazeBuilder(importedRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs", checkTopics: false);
+
+            var readmeLines = File.ReadAllLines(RepoPath(sampleRoot + "/README.md"));
+            Assert.True(readmeLines.Any(l => l.IndexOf("/unity/sensor/camera/image/compressed", StringComparison.Ordinal) >= 0));
+            Assert.True(readmeLines.Any(l => l.IndexOf("/unity/sensor/camera/camera_info", StringComparison.Ordinal) >= 0));
+            Assert.True(readmeLines.Any(l => l.IndexOf("companion transport packages", StringComparison.Ordinal) >= 0));
+
+            var importedReadmeLines = File.ReadAllLines(RepoPath(importedRoot + "/README.md"));
+            Assert.True(importedReadmeLines.Any(l => l.IndexOf("/unity/sensor/camera/camera_info", StringComparison.Ordinal) >= 0));
+        }
+
+        private const string ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_schema_and_timeline_script_contracts.py";
+
+        private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_schema_and_timeline_script_contracts";
+
+        private const string ScriptTestSha256 = "041a58d5f04ef57c707f1f290ad8e5c0c46c74ee1d8190bca5405ec35191134f";
+
+        private static readonly string[] R2fuEditorSymbols =
+        {
+            "UNITY_5_3_OR_NEWER",
+            "UNITY_EDITOR",
+            "UNITY_EDITOR_WIN",
+            "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
+        };
+
+        private static void VerifyMazeBootstrap(string relPath, bool checkTopics)
+        {
+            var root = ParseTree(relPath, null);
+            var ids = CollectIdentifiers(root);
+            var strings = CollectStrings(root);
+            RequireLiteralPresent(strings, "CartCameraMount");
+            Assert.Contains("FoxgloveCameraInfoPublisher", ids);
+            RequireLiteralPresent(strings, "_imagePublisher");
+            Assert.Contains(root.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+                ma => ma.Expression.ToString() == "PointCloudOutputMode"
+                    && ma.Name.Identifier.ValueText == "Draco");
+            Assert.Contains(root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "cartCameraMount.gameObject.SetActive"
+                    && inv.ArgumentList.Arguments.Count == 1
+                    && inv.ArgumentList.Arguments[0].Expression.IsKind(SyntaxKind.FalseLiteralExpression));
+            Assert.Contains(root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "cameraGo.AddComponent<FoxgloveCameraPublisher>");
+            if (checkTopics)
+            {
+                RequireLiteralPresent(strings, "_useSharedSensorClock");
+                RequireLiteralPresent(strings, "/unity/point_cloud_draco");
+                RequireLiteralPresent(strings, "/unity/sensor/camera/image/compressed");
+                RequireLiteralPresent(strings, "/unity/sensor/camera/camera_info");
+                RequireLiteralPresent(strings, "/unity/camera");
+                Assert.Contains(root.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                    a => a.Left.ToString() == "sensorCameraInfoPublisher.enabled"
+                        && a.Right.IsKind(SyntaxKind.FalseLiteralExpression));
+            }
+        }
+
+        private static void VerifyMazeBuilder(string relPath, bool checkTopics)
+        {
+            var root = ParseTree(relPath, null);
+            var ids = CollectIdentifiers(root);
+            var strings = CollectStrings(root);
+            RequireLiteralPresent(strings, "CartCameraMount");
+            Assert.Contains("FoxgloveCameraInfoPublisher", ids);
+            RequireLiteralPresent(strings, "_imagePublisher");
+            Assert.Contains(root.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),
+                ma => ma.Expression.ToString() == "PointCloudOutputMode"
+                    && ma.Name.Identifier.ValueText == "Draco");
+            Assert.Contains(root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "cartCameraMount.SetActive"
+                    && inv.ArgumentList.Arguments.Count == 1
+                    && inv.ArgumentList.Arguments[0].Expression.IsKind(SyntaxKind.FalseLiteralExpression));
+            Assert.Contains(root.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                inv => inv.Expression.ToString() == "camGo.AddComponent<FoxgloveCameraPublisher>");
+            if (checkTopics)
+            {
+                RequireLiteralPresent(strings, "_useSharedSensorClock");
+                RequireLiteralPresent(strings, "/unity/point_cloud_draco");
+                RequireLiteralPresent(strings, "/unity/sensor/camera/image/compressed");
+                RequireLiteralPresent(strings, "/unity/sensor/camera/camera_info");
+                RequireLiteralPresent(strings, "/unity/camera");
+                Assert.Contains(root.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+                    a => a.Left.ToString() == "sensorCamInfoPub.enabled"
+                        && a.Right.IsKind(SyntaxKind.FalseLiteralExpression));
+            }
+        }
+
+        private static void VerifyNativeAsmdef(string relPath)
+        {
+            using (var doc = JsonDocument.Parse(File.ReadAllBytes(RepoPath(relPath))))
+            {
+                var refs = doc.RootElement.GetProperty("references").EnumerateArray().Select(e => e.GetString()).ToList();
+                var defines = doc.RootElement.GetProperty("defineConstraints").EnumerateArray().Select(e => e.GetString()).ToList();
+                Assert.Contains("Unity2Foxglove.Ros2ForUnity.Runtime", refs);
+                Assert.Contains("UNITY2FOXGLOVE_ROS2_FOR_UNITY", defines);
+            }
+        }
+
+        private static void VerifyScriptContractPin()
+        {
+            var fullPath = RepoPath(ScriptTestPath);
+            var normalized = File.ReadAllText(fullPath, Encoding.UTF8).Replace("\r\n", "\n");
+            using (var sha = SHA256.Create())
+            {
+                var digest = BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(normalized)))
+                    .Replace("-", string.Empty)
+                    .ToLowerInvariant();
+                Assert.Equal(ScriptTestSha256, digest);
+            }
+
+            var invLines = File.ReadAllLines(RepoPath("Scripts/release/regression_inventory.py"));
+            var regLines = File.ReadAllLines(RepoPath("Scripts/release/regression_checks/test_regression_inventory.py"));
+            Assert.True(invLines.Any(l => l.IndexOf("\"" + ScriptTestModule + "\"", StringComparison.Ordinal) >= 0));
+            Assert.True(regLines.Any(l => l.IndexOf("\"" + ScriptTestModule + "\"", StringComparison.Ordinal) >= 0));
+        }
+
+        private static void RequireFieldLiteral(SyntaxNode root, string fieldName, string expectedValue)
+        {
+            Assert.Contains(root.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == fieldName
+                    && v.Initializer != null
+                    && IsStringLiteral(v.Initializer.Value, expectedValue));
+        }
+
+        private static void RequirePublicProperty(SyntaxNode root, string propertyName, string typeName)
+        {
+            Assert.Contains(root.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
+                p => p.Identifier.ValueText == propertyName
+                    && p.Modifiers.Any(m => m.IsKind(SyntaxKind.PublicKeyword))
+                    && p.Type.ToString() == typeName);
+        }
+
+        private static void RequireMethod(SyntaxNode root, string methodName)
+        {
+            Assert.Contains(root.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == methodName);
+        }
+
+        private static void RequireMethodWithFirstParam(SyntaxNode root, string methodName, string paramType, string paramName)
+        {
+            Assert.Contains(root.DescendantNodes().OfType<MethodDeclarationSyntax>(),
+                m => m.Identifier.ValueText == methodName
+                    && m.ParameterList.Parameters.Count >= 1
+                    && m.ParameterList.Parameters[0].Type.ToString() == paramType
+                    && m.ParameterList.Parameters[0].Identifier.ValueText == paramName);
+        }
+
+        private static void RequireLiteralPresent(List<string> literals, string needle)
+        {
+            Assert.True(literals.Any(s => s.IndexOf(needle, StringComparison.Ordinal) >= 0), "Missing literal: " + needle);
+        }
+
+        private static bool IsSingleGenericTypeArgumentCall(InvocationExpressionSyntax inv, string methodName, string typeArgument)
+        {
+            var target = inv.Expression is MemberAccessExpressionSyntax ma ? ma.Name : inv.Expression;
+            return target is GenericNameSyntax gen
+                && gen.Identifier.ValueText == methodName
+                && gen.TypeArgumentList.Arguments.Count == 1
+                && gen.TypeArgumentList.Arguments[0].ToString() == typeArgument;
+        }
+
+        private static bool IsStringLiteral(ExpressionSyntax expr, string expected)
+            => expr is LiteralExpressionSyntax lit
+                && lit.IsKind(SyntaxKind.StringLiteralExpression)
+                && lit.Token.ValueText == expected;
+
+        private static HashSet<string> CollectIdentifiers(SyntaxNode root)
+            => new HashSet<string>(
+                root.DescendantTokens().Where(t => t.IsKind(SyntaxKind.IdentifierToken)).Select(t => t.ValueText),
+                StringComparer.Ordinal);
+
+        private static List<string> CollectStrings(SyntaxNode root)
+            => root.DescendantTokens()
+                .Where(t => t.IsKind(SyntaxKind.StringLiteralToken) || t.IsKind(SyntaxKind.InterpolatedStringTextToken))
+                .Select(t => t.ValueText)
+                .ToList();
+
+        private static string RepoPath(string relativePath)
+            => Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+
+        private static SyntaxNode ParseTree(string relativePath, string[] symbols)
+        {
+            var fullPath = RepoPath(relativePath);
+            var options = symbols == null
+                ? CSharpParseOptions.Default
+                : CSharpParseOptions.Default.WithPreprocessorSymbols(symbols);
+            return CSharpSyntaxTree.ParseText(File.ReadAllText(fullPath), options, path: fullPath).GetRoot();
+        }
+
+    }
+}

@@ -15,7 +15,7 @@ using Unity.FoxgloveSDK.UnitTests.Harness;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using Xunit;
 
-namespace FoxgloveSdk.UnitTests.Ros2ForUnity
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     [Trait("Phase", "187")]
     [Trait("Domain", "LongUptime")]

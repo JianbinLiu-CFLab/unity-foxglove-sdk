@@ -12,7 +12,7 @@ using Unity.FoxgloveSDK.Editor;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     public sealed class TerunRos2InterfaceDigestTests
     {

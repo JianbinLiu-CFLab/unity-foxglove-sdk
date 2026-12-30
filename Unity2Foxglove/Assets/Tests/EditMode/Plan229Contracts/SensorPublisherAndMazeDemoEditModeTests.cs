@@ -359,5 +359,31 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             Assert.That(method, Is.Not.Null, "Missing method: " + methodName);
             return method.Invoke(target, args);
         }
+
+        [Test]
+        public void VirtualImuOnEnableClearsSamplingState()
+        {
+            var go = new GameObject("VirtualImuOnEnableTest");
+            _createdObjects.Add(go);
+            go.SetActive(false);
+
+            var imu = go.AddComponent<VirtualImu>();
+            var hasLastVelocity = typeof(VirtualImu).GetField("_hasLastVelocity", NonPublicInstance);
+            var hasEpoch = typeof(VirtualImu).GetField("_hasEpoch", NonPublicInstance);
+            var nextSampleIndex = typeof(VirtualImu).GetField("_nextSampleIndex", NonPublicInstance);
+            Assert.That(hasLastVelocity, Is.Not.Null);
+            Assert.That(hasEpoch, Is.Not.Null);
+            Assert.That(nextSampleIndex, Is.Not.Null);
+
+            hasLastVelocity.SetValue(imu, true);
+            hasEpoch.SetValue(imu, true);
+            nextSampleIndex.SetValue(imu, 42L);
+
+            InvokeNonPublic(imu, "OnEnable");
+
+            Assert.That((bool)hasLastVelocity.GetValue(imu), Is.False);
+            Assert.That((bool)hasEpoch.GetValue(imu), Is.False);
+            Assert.That((long)nextSampleIndex.GetValue(imu), Is.EqualTo(0L));
+        }
     }
 }

@@ -14,7 +14,7 @@ using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2ForUnity.Native;
 using Xunit;
 
-namespace Unity2Foxglove.Tests.Ros2ForUnity
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     public sealed class TerunRos2CustomPublisherSessionTrackerTests
     {

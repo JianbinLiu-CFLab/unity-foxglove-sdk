@@ -1,0 +1,55 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Xunit;
+
+using Unity.FoxgloveSDK.UnitTests.Harness;
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
+{
+    [Trait("Phase", "173-100")]
+    public sealed class PackagedClockCorrectionTests
+    {
+        private delegate bool ReadRosTime(out int seconds, out uint nanoseconds);
+
+        [Theory]
+        [InlineData("humble")]
+        [InlineData("jazzy")]
+        [InlineData("lyrical")]
+        public void PackagedClockSurvivesBackwardWallClockCorrection(string distro)
+        {
+            var directory = $"Packages/ros2/runtimes/dev.terun.ros2.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Time/";
+            var trees = new[] { "DotnetTimeSource.cs", "TimeUtils.cs", "ITimeSource.cs" }
+                .Select(file => CSharpSyntaxTree.ParseText(TestSources.Text(directory + file)));
+            var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES"))
+                .Split(Path.PathSeparator).Select(path => MetadataReference.CreateFromFile(path));
+            var compilation = CSharpCompilation.Create("PackagedClock_" + distro, trees, references,
+                new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            using var compiled = new MemoryStream();
+            var emitted = compilation.Emit(compiled);
+            Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
+            var type = Assembly.Load(compiled.ToArray()).GetType("ROS2.DotnetTimeSource", throwOnError: true);
+            var clock = Activator.CreateInstance(type);
+            var read = type.GetMethod("GetTime").CreateDelegate<ReadRosTime>(clock);
+            const BindingFlags instanceField = BindingFlags.Instance | BindingFlags.NonPublic;
+            ((Stopwatch)type.GetField("stopwatch", instanceField).GetValue(clock)).Reset();
+            var anchor = type.GetField("systemTimeIntervalStart", instanceField);
+
+            anchor.SetValue(clock, 101.75);
+            Assert.True(read(out var sec, out var nsec));
+            Assert.Equal((101, 750000000u), (sec, nsec));
+            anchor.SetValue(clock, 99.25);
+            Assert.True(read(out sec, out nsec));
+            Assert.Equal((101, 750000000u), (sec, nsec));
+            anchor.SetValue(clock, 102.125);
+            Assert.True(read(out sec, out nsec));
+            Assert.Equal((102, 125000000u), (sec, nsec));
+        }
+    }
+}

@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void PublishPanelValidatesTheMaintainedCatalogFieldNames()
         {
             UnitSourceCompositionAndBoundaryContractsTests.EnforceTerunPublishPanelCatalogFieldTypes();
-            UnitTerunGenerationAndEditorNegativeContractsTests.EnforcePublishPanelNoLegacyContractFields();
+            PackageToolingAstContractsTests.EnforcePublishPanelNoLegacyContractFields();
         }
 
         [Fact]
@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         public void ManagerCatalogReadsOneFrozenSnapshotWithEffectiveProviderGating()
         {
             UnitSourceCompositionAndBoundaryContractsTests.EnforceTerunManagerSubscriptionCatalogSnapshot();
-            UnitTerunGenerationAndEditorNegativeContractsTests.EnforceManagerCatalogSnapshotNoLegacyPolicyReads();
+            Unity.FoxgloveSDK.UnitTests.Terun.TerunBoundaryContractsTests.EnforceManagerCatalogSnapshotNoLegacyPolicyReads();
         }
 
         private static TerunSchemaManifestInfo CreateManifest(bool isStream = false)

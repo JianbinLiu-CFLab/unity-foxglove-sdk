@@ -13,12 +13,6 @@ import xml.etree.ElementTree as ET
 
 _NATIVE_TEST_GROUPS = (
     ".Ros2ForUnity.",
-    ".TerunRos2CustomDtoShapeTests.",
-    ".TerunRos2CustomMapperGenerationTests.",
-    ".TerunRos2CustomTypesupportInspectorPresentationTests.",
-    ".TerunRos2InterfaceDigestTests.",
-    ".TerunRos2InterfacePackagePreflightTests.",
-    ".TerunRos2InterfacePackageWriterTests.",
     ".TerunRos2NativeBoundaryTests.",
     ".FoxgloveLogHubProviderSessionTests.",
     ".FoxgloveLogHubSchedulingTests.",

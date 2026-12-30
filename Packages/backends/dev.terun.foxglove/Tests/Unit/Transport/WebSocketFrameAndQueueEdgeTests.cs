@@ -116,6 +116,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
         }
 
         [Fact]
+        public void QueuedFrameTreatsNullPayloadAsEmptyArray()
+        {
+            var direct = new QueuedFrame(WsOpcode.Binary, null, FramePriority.Data);
+            Assert.NotNull(direct.Payload);
+            Assert.Empty(direct.Payload);
+            Assert.Equal(0, direct.SizeBytes);
+
+            var prefixed = new QueuedFrame(WsOpcode.Binary, new byte[] { 1, 2 }, null, FramePriority.Data);
+            Assert.NotNull(prefixed.Payload);
+            Assert.Empty(prefixed.Payload);
+            Assert.Equal(2, prefixed.SizeBytes);
+
+            var queue = new WsSendQueue(maxFrames: 2, maxQueuedBytes: 64);
+            Assert.True(queue.Enqueue(direct).Accepted);
+            Assert.Equal(0, queue.QueuedBytes);
+        }
+
+        [Fact]
         public void ExceptionInClientConnectedCallbackDisconnectsRegisteredClient()
         {
             var port = GetFreeTcpPort();

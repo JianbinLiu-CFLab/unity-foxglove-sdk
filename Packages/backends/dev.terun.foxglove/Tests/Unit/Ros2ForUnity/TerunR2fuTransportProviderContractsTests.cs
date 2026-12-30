@@ -21,7 +21,7 @@ using Unity2Foxglove.Ros2ForUnity.Native;
 using UnityEngine;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     public sealed partial class TerunR2fuTransportProviderTests
     {

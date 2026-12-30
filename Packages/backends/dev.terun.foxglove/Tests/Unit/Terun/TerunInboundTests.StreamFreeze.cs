@@ -332,7 +332,7 @@ namespace Demo
         [Fact]
         public void InputHubRefreshesSessionPolicyBeforeFirstMessageDispatch()
         {
-            Unity.FoxgloveSDK.UnitTests.Harness.UnitTerunGenerationAndEditorNegativeContractsTests
+            Unity.FoxgloveSDK.UnitTests.Terun.TerunBoundaryContractsTests
                 .EnforceInputHubDispatchNoEnableTerunInbound();
         }
 

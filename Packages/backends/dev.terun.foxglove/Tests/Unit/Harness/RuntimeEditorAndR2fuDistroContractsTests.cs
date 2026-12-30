@@ -115,7 +115,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .ToArray();
             Assert.Contains(dotnetRuns, r => r.Contains("Scripts/package/validate_source_generator_dll.py", StringComparison.Ordinal));
 
-            var runCiReport = RuntimeMcapVideoAndBuildContractsTests.B1bRunPythonAstReport(
+            var runCiReport = PackageToolingAstContractsTests.RunPythonAstReport(
                 "import ast, json, pathlib, sys\n"
                 + "root = pathlib.Path(sys.argv[1])\n"
                 + "files = [root / 'Scripts/release/run_ci.py'] + sorted((root / 'Scripts/release/run_ci').glob('*.py'))\n"
