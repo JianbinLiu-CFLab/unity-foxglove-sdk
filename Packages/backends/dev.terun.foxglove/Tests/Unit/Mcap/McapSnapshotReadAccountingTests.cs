@@ -9,7 +9,7 @@ using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace FoxgloveSdk.UnitTests.Mcap
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     public sealed class McapSnapshotReadAccountingTests
     {

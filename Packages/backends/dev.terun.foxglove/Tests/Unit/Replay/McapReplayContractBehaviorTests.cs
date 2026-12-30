@@ -3,9 +3,9 @@ using System.IO;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Replay
+namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
-    public sealed class Plan230McapReplayContractBehaviorTests
+    public sealed class McapReplayContractBehaviorTests
     {
         [Fact]
         public void PendingQueueSortTracksNewMessagesWithoutRedundantComparison()

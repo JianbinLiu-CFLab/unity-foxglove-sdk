@@ -10,7 +10,7 @@ using System.Text;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     /// <summary>
     /// MCAP recorder mixed-schema guards, client publish schema dedup,

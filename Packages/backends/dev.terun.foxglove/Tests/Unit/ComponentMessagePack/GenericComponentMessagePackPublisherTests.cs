@@ -1,7 +1,7 @@
 using System;
 using Unity.FoxgloveSDK.Components.Publishing.MessagePack;
 using Xunit;
-namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
+namespace Unity.FoxgloveSDK.UnitTests.ComponentMessagePack
 {
     public sealed class GenericComponentMessagePackPublisherTests
     {

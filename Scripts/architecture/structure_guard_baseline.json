@@ -20,7 +20,6 @@
     "Packages/backends/dev.terun.foxglove/Tests/Performance/Phase188ReplayPerformanceProtocol.cs",
     "Packages/backends/dev.terun.foxglove/Tests/Performance/Phase188ReplayPerformanceResult.cs",
     "Packages/backends/dev.terun.foxglove/Tests/Performance/Regression/Phase188ReplayPerformanceProtocolTests.cs",
-    "Packages/backends/dev.terun.foxglove/Tests/Unit/Decomposed/Harness/Phase173087ReviewTests",
     "Packages/backends/dev.terun.foxglove/Tests/Unit/Decomposed/SdkRosBoundaryValidation/RosFreeCoreProductionBoundaryTests/RepositoryScenesExceptProtectedPhase179HaveNoRemovedRosFields.cs",
     "Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/Phase173086ReviewTests.cs",
     "Packages/backends/dev.terun.foxglove/Tests/Unit/Harness/Phase173087ReviewTests.cs",

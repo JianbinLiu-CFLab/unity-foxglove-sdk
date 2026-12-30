@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    public sealed class Plan230McapParameterFailureContractBehaviorTests
+    public sealed class McapParameterFailureContractBehaviorTests
     {
         [Fact]
         public void ClockFailureDuringParameterMetadataWriteIsIsolatedAndLaterUpdateIsRecorded()

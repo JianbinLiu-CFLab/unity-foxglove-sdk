@@ -14,7 +14,7 @@ using Unity.FoxgloveSDK.IO;
 using Xunit;
 using ZstdSharp;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     public partial class McapSpecComplianceTests
     {

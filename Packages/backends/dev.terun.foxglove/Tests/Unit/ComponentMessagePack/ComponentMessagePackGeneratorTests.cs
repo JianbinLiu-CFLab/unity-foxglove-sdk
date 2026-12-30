@@ -11,7 +11,7 @@ using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
+namespace Unity.FoxgloveSDK.UnitTests.ComponentMessagePack
 {
     public sealed class ComponentMessagePackGeneratorTests
     {

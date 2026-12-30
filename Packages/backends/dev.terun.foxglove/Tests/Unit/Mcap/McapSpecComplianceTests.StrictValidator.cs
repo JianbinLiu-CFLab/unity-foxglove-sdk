@@ -15,7 +15,7 @@ using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
 
 

@@ -16,9 +16,9 @@ using System.Threading.Tasks;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace FoxgloveSdk.UnitTests.Mcap
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    public sealed partial class RemoteMcapHttpServerBoundaryTests
+    public sealed partial class RemoteMcapHttpServerTests
     {
         private const long SlowResponseLength = 64L * 1024L * 1024L;
 

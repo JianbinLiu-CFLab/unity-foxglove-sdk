@@ -9,7 +9,7 @@ using System.Text.Json;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests
 {
     [Trait("Phase", "173-050")]
     [Trait("Domain", "Harness")]

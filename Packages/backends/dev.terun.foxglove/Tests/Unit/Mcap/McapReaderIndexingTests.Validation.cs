@@ -15,7 +15,7 @@ using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Tests;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     /// <summary>
     /// MCAP reader and indexing edge cases. Ported from Phase134_9Validation

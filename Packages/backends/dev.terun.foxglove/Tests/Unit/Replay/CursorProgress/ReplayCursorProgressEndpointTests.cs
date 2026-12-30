@@ -14,7 +14,6 @@ using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
-using Unity.FoxgloveSDK.Tests.Replay;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Replay

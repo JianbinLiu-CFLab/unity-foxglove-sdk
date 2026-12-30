@@ -1,9 +1,9 @@
 using Unity.FoxgloveSDK.Core;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Replay
+namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
-    public sealed class Plan230ReplayChannelFallbackBehaviorTests
+    public sealed class ReplayChannelFallbackBehaviorTests
     {
         [Fact]
         public void SchemaLessProtobufTopicsResolvePoseKindsAndOtherEncodingsStayNonPose()

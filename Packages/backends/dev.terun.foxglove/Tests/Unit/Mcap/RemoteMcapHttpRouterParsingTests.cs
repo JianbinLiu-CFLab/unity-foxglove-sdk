@@ -6,7 +6,7 @@ using System.Reflection;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace FoxgloveSdk.UnitTests.Mcap
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     public sealed class RemoteMcapHttpRouterParsingTests
     {

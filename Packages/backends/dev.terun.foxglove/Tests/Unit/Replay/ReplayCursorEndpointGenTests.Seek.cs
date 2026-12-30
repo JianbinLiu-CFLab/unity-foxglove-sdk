@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
 
 
-public sealed partial class UnityReplayCursorEndpointGenerationTests
+public sealed partial class ReplayCursorEndpointGenTests
     {
         [Fact]
         public void ExplicitSameTimeSeekIsAcceptedAfterAnAdvance()

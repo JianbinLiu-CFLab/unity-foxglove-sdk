@@ -9,9 +9,9 @@ using System;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    public sealed partial class McapDataLoaderReviewTests
+    public sealed partial class McapDataLoaderContractTests
     {
         [Fact]
         public void ChannelAndTopicFiltersUseUnionSemantics()

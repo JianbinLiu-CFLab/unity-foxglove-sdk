@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     /// <summary>Covers McapDataLoader API surface, query/backfill semantics, schema diagnostics, and direct fallback.</summary>
     [Trait("Domain", "Mcap")]
-    public sealed class McapDataLoaderQueryAndFallbackTests
+    public sealed class McapDataLoaderQueryTests
     {
         private const string CurrentHash = "1111111111111111111111111111111111111111111111111111111111111111";
         private const string MismatchedHash = "2222222222222222222222222222222222222222222222222222222222222222";

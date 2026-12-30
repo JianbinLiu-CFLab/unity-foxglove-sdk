@@ -23,7 +23,7 @@ namespace Unity.FoxgloveSDK.UnitTests
 {
     /// <summary>Covers session pending-call limits, asset error replies, graph cleanup broadcasts, and demand tracking.</summary>
     [Trait("Domain", "Protocol")]
-    public sealed class SessionProtocolHardeningTests
+    public sealed class SessionProtocolBoundsTests
     {
         [Fact]
         public void ServicePendingCallsAreBoundedPerClient()

@@ -1,7 +1,7 @@
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Components.Publishing.Session;
 using Xunit;
-namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
+namespace Unity.FoxgloveSDK.UnitTests.ComponentMessagePack
 {
     public sealed class ComponentPublisherChannelContractGuardTests
     {

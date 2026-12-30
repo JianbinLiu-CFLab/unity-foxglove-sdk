@@ -27,7 +27,7 @@ namespace Unity.FoxgloveSDK.UnitTests
 {
 
 
-public sealed partial class SchemaSerializationP3Tests
+public sealed partial class SchemaSerializationTests
     {
         [Fact]
         public void V3RecordingRoundTripsThroughReplaySchemaGuard()

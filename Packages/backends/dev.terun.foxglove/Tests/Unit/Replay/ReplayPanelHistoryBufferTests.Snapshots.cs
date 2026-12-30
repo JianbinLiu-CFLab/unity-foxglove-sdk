@@ -12,7 +12,7 @@ using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Replay
+namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
 
 

@@ -7,7 +7,7 @@ using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Replay
+namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
     [Trait("Phase", "174-001")]
     [Trait("Domain", "Replay")]

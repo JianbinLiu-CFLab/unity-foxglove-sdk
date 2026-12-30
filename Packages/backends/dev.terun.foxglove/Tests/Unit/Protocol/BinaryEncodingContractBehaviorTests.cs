@@ -2,9 +2,9 @@ using System;
 using Unity.FoxgloveSDK.Protocol;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Plan230
+namespace Unity.FoxgloveSDK.UnitTests
 {
-    public sealed class Plan230BinaryEncodingContractBehaviorTests
+    public sealed class BinaryEncodingContractBehaviorTests
     {
         [Fact]
         public void MessageDataWritesWireHeaderAndPayloadAtOffset()

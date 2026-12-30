@@ -8,7 +8,7 @@ using System.IO;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     [Trait("Phase", "173-089")]
     [Trait("Domain", "Review")]

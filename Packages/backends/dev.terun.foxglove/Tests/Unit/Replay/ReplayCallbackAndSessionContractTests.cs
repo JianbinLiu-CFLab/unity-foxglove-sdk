@@ -19,7 +19,7 @@ using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Replay
+namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
     /// <summary>
     /// Verifies ReplayController callback drain safety, channel-id behavior indexing,

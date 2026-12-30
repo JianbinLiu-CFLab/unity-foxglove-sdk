@@ -14,7 +14,7 @@ using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
-namespace FoxgloveSdk.UnitTests.Certificates
+namespace Unity.FoxgloveSDK.UnitTests.Certificates
 {
     public sealed class FoxgloveCertificatePairTransactionTests
     {

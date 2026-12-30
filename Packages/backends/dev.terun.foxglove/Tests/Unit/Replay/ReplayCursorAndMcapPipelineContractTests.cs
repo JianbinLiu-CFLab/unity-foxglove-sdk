@@ -22,7 +22,7 @@ using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Replay
+namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
     /// <summary>
     /// Verifies ReplayController preflight ordering, drain-buffer finally cleanup, unknown-channel

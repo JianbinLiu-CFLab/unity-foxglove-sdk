@@ -12,9 +12,9 @@ using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace FoxgloveSdk.UnitTests.Mcap
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    public sealed partial class RemoteMcapHttpServerBoundaryTests
+    public sealed partial class RemoteMcapHttpServerTests
     {
         private const string Phase222ErrorHeader = "x-foxglove-error-message";
 
@@ -26,7 +26,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
         [InlineData("GET", 416)]
         public async Task FileHttpResponseDescribesTheOpenedRecording(string method, int status)
         {
-            var recording = new Phase222RecordingFixture();
+            var recording = new RecordingFixture();
             try
             {
                 recording.PublishPhase222First();
@@ -86,7 +86,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
         [InlineData("direct")]
         public void PublicDataRequiresTheOpenedRecordingToMatchTheRequestedId(string route)
         {
-            var recording = new Phase222RecordingFixture();
+            var recording = new RecordingFixture();
             try
             {
                 recording.PublishPhase222First();
@@ -126,7 +126,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
         [InlineData(true, "recordingId")]
         public async Task TaggedHttpDataRejectsPublicationDuringTheVersionLookup(bool direct, string idParameter)
         {
-            var recording = new Phase222RecordingFixture();
+            var recording = new RecordingFixture();
             try
             {
                 recording.PublishPhase222First();
@@ -171,7 +171,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
                 else
                 {
                     using var loader = new McapDataLoader(new MemoryStream(body));
-                    Assert.Equal(Phase222RecordingFixture.SecondTopic, Assert.Single(loader.Initialize().Channels).Topic);
+                    Assert.Equal(RecordingFixture.SecondTopic, Assert.Single(loader.Initialize().Channels).Topic);
                     Assert.Equal(2UL, Assert.Single(loader.CreateLazyIterator(new McapDataLoaderQuery())).LogTime);
                 }
             }
@@ -184,7 +184,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
         [Fact]
         public async Task MissingRecordingReportsNotFoundToPublicAndHttpClients()
         {
-            var recording = new Phase222RecordingFixture();
+            var recording = new RecordingFixture();
             try
             {
                 var source = recording.Phase222Source();
@@ -211,7 +211,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
         [Fact]
         public async Task ManifestReportsOngoingRecordingPublicationAsTemporary()
         {
-            var recording = new Phase222RecordingFixture();
+            var recording = new RecordingFixture();
             try
             {
                 recording.PublishPhase222First();
@@ -259,7 +259,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
         [Fact]
         public void ManifestCacheKeepsSuccessfulBytesAndDefendsThePublicCopy()
         {
-            var recording = new Phase222RecordingFixture();
+            var recording = new RecordingFixture();
             try
             {
                 recording.PublishPhase222First();
@@ -270,7 +270,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
                 var manifest = source.GetManifest(request).Manifest;
                 Assert.Equal(RemoteMcapOfficialManifestSerializer.Serialize(manifest), Encoding.UTF8.GetString(bytes));
                 Assert.Single(Assert.Single(manifest.Sources).Topics).Name = "caller copy";
-                Assert.Equal(Phase222RecordingFixture.FirstTopic,
+                Assert.Equal(RecordingFixture.FirstTopic,
                     Assert.Single(Assert.Single(source.GetManifest(request).Manifest.Sources).Topics).Name);
                 Assert.Same(bytes, source.GetManifestBytes(request, out _));
             }
@@ -283,7 +283,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
         [Fact]
         public async Task BufferedAndTimeCutRequestsHonorTheConfiguredLimit()
         {
-            var recording = new Phase222RecordingFixture();
+            var recording = new RecordingFixture();
             try
             {
                 recording.PublishPhase222First();
@@ -315,7 +315,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
 
         private static async Task AssertPhase222SharingFailureRecovery(bool primePreviousRecording)
         {
-            var recording = new Phase222RecordingFixture();
+            var recording = new RecordingFixture();
             try
             {
                 recording.PublishPhase222First();
@@ -327,7 +327,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
                 if (primePreviousRecording)
                 {
                     var first = Assert.Single(source.GetManifest(request).Manifest.Sources);
-                    Assert.Equal(Phase222RecordingFixture.FirstTopic, Assert.Single(first.Topics).Name);
+                    Assert.Equal(RecordingFixture.FirstTopic, Assert.Single(first.Topics).Name);
                     source.GetManifestBytes(request, out _);
                     Assert.Equal(first.Id, (await ReadPhase222HttpManifest(client)).Value<string>("id"));
                 }
@@ -353,18 +353,18 @@ namespace FoxgloveSdk.UnitTests.Mcap
                 var manifest = source.GetManifest(request);
                 Assert.Equal(RemoteMcapResponseStatus.Ok, manifest.Status);
                 var second = Assert.Single(manifest.Manifest.Sources);
-                Assert.Equal(Phase222RecordingFixture.SecondTopic, Assert.Single(second.Topics).Name);
+                Assert.Equal(RecordingFixture.SecondTopic, Assert.Single(second.Topics).Name);
                 var bytes = source.GetManifestBytes(request, out var error);
                 Assert.Null(error);
                 Assert.Equal(RemoteMcapOfficialManifestSerializer.Serialize(manifest.Manifest), Encoding.UTF8.GetString(bytes));
                 second.Topics[0].Name = "caller copy";
-                Assert.Equal(Phase222RecordingFixture.SecondTopic,
+                Assert.Equal(RecordingFixture.SecondTopic,
                     Assert.Single(Assert.Single(source.GetManifest(request).Manifest.Sources).Topics).Name);
                 Assert.Same(bytes, source.GetManifestBytes(request, out _));
 
                 var httpManifest = await ReadPhase222HttpManifest(client);
                 Assert.Equal(second.Id, httpManifest.Value<string>("id"));
-                Assert.Equal(Phase222RecordingFixture.SecondTopic, Assert.Single((JArray)httpManifest["topics"]).Value<string>("name"));
+                Assert.Equal(RecordingFixture.SecondTopic, Assert.Single((JArray)httpManifest["topics"]).Value<string>("name"));
                 Assert.NotEqual(RemoteMcapResponseStatus.Ok, publicFailure.Status);
                 var problem = Assert.Single(publicFailure.Problems);
                 Assert.Equal("SourceFileUnavailable", problem.Code);
@@ -419,7 +419,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
             }
         }
 
-        private sealed class Phase222RecordingFixture
+        private sealed class RecordingFixture
         {
             internal const string FirstTopic = "/phase222/first";
             internal const string SecondTopic = "/phase222/second";
@@ -428,7 +428,7 @@ namespace FoxgloveSdk.UnitTests.Mcap
             internal byte[] FirstBytes { get; } = BuildPhase222Recording(FirstTopic, 1);
             internal byte[] SecondBytes { get; } = BuildPhase222Recording(SecondTopic, 3);
 
-            internal Phase222RecordingFixture()
+            internal RecordingFixture()
             {
                 _directory = Directory.CreateTempSubdirectory("phase222-recording-").FullName;
                 Path = System.IO.Path.Combine(_directory, "current.mcap");

@@ -16,7 +16,7 @@ using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.UnitTests.Core.Session;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Replay
+namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
     /// <summary>
     /// Verifies that ReplayController.TickCore populates and reuses the controller-owned

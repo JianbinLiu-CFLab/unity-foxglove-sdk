@@ -8,7 +8,7 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    public sealed class Plan230McapDirectReadBehaviorTests
+    public sealed class McapDirectReadBehaviorTests
     {
         [Fact]
         public void SummarylessDirectMessagesRemainReadableAndFilterable()

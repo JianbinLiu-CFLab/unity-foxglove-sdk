@@ -9,7 +9,7 @@ using System.Reflection;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace FoxgloveSdk.UnitTests.Mcap
+namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
     public sealed class McapReplayBoundsTests
     {

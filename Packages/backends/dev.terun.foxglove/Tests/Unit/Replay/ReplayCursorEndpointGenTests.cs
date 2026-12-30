@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
     [Trait("Phase", "187")]
     [Trait("Domain", "Replay")]
-    public sealed partial class UnityReplayCursorEndpointGenerationTests
+    public sealed partial class ReplayCursorEndpointGenTests
     {
         private const string CursorJson =
             "{\"source\":\"phase187\",\"sequence\":1,\"mode\":\"seek\",\"time\":{\"sec\":2,\"nsec\":3}}";

@@ -6,9 +6,9 @@ using System.IO;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace FoxgloveSdk.UnitTests.Mcap
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
-    public sealed partial class RemoteMcapHttpServerBoundaryTests
+    public sealed partial class RemoteMcapHttpServerTests
     {
         [Fact]
         public void StreamRoutesHonorCurrentRecordingIdentity()

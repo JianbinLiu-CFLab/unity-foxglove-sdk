@@ -4,9 +4,9 @@ using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.Components.Publishing.Session;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
-namespace Unity.FoxgloveSDK.Tests.Unit.ComponentMessagePack
+namespace Unity.FoxgloveSDK.UnitTests.ComponentMessagePack
 {
-    public sealed class ComponentPublisherSerializationBoundaryTests
+    public sealed class ComponentPublisherSerializationTests
     {
         [Fact]
         public void RecoverableFailureDropsSampleAndAllowsRecovery()
