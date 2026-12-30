@@ -30,11 +30,11 @@ _NATIVE_TEST_GROUPS = (
     ".OpenH264WindowsSafeFile",
 )
 _NATIVE_TEST_METHODS = (
-    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunAggregationEmitterTests."
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunAggregationEmitterTests."
     "GeneratedAggregatePublisherObserverSideChannelCompilesWithoutCaptureSequenceState",
-    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunDeclarationModelTests."
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunAttributeFlowTests."
     "GeneratedBarePublisherObserverSideChannelCompilesWithoutCaptureSequenceState",
-    "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunInboundTests."
+    "Unity.FoxgloveSDK.UnitTests.Terun.TerunInboundTests."
     "FullDuplexRemoteApplyBlocksScheduledHeartbeatUntilLocalMutationButExplicitTriggerBypassesIt",
     "Unity.FoxgloveSDK.Tests.Unit.Terun.TerunMessagePackDuplexTests."
     "RemoteMessagePackApplyDoesNotMirrorButLaterLocalMutationPublishesOnce",

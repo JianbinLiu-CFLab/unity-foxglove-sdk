@@ -14,6 +14,8 @@ using Newtonsoft.Json;
 using Unity.FoxgloveSDK.Schemas;
 using Xunit;
 
+using Unity.FoxgloveSDK.Schemas.Camera;
+using Unity.FoxgloveSDK.Schemas.PointCloud;
 namespace Unity.FoxgloveSDK.UnitTests.Sensors
 {
     /// <summary>Typed sensor message builders, their JSON/protobuf encodings and schema catalog entries.</summary>
@@ -246,5 +248,61 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         private static float ReadSingle(byte[] bytes, int offset) => BitConverter.ToSingle(bytes, offset);
 
         private static ushort ReadUInt16(byte[] bytes, int offset) => BitConverter.ToUInt16(bytes, offset);
+
+        [Fact]
+        public void PointCloudOffsetsTimestampsAutoIntrinsicsAndDefensiveCopiesHold()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => PointCloudPackedDataBuilder.TimeOffsetSecondsToNanoseconds(-0.01f));
+            Assert.Equal(1_000_000u, PointCloudPackedDataBuilder.TimeOffsetSecondsToNanoseconds(0.001f));
+
+            var timestamp = FoxgloveProtoBuilderUtil.ToTimestamp(ulong.MaxValue);
+            Assert.True(timestamp.Seconds >= 0 && timestamp.Nanos >= 0);
+
+            var json = CameraCalibrationMessageBuilder.CreateAutoIntrinsics(42, "camera", 640, 480, 90);
+            var protobuf = CameraCalibrationMessageBuilder.CreateAutoIntrinsicsProtobuf(42, "camera", 640, 480, 90);
+            Assert.Equal(9, protobuf.K.Count);
+            Assert.Equal(9, protobuf.R.Count);
+            Assert.Equal(12, protobuf.P.Count);
+            Assert.True(Math.Abs(json.K[0] - protobuf.K[0]) < 1e-9);
+            Assert.True(Math.Abs(json.K[2] - protobuf.K[2]) < 1e-9);
+            Assert.True(Math.Abs(json.P[5] - protobuf.P[5]) < 1e-9);
+
+            var frame = new PointCloudFrame { UnixNs = 100, FrameId = "map" };
+            frame.Points.Add(new PointCloudPoint(1, 2, 3) { Intensity = 4, TimeOffsetSeconds = 0.001f });
+            var built = PointCloudMessageBuilder.Build(frame);
+            var jsonData = built.Json.Data;
+            var protoData = built.Protobuf.Data.ToByteArray();
+            built.Data[0] = (byte)(built.Data[0] ^ 0xFF);
+            Assert.Equal(jsonData, built.Json.Data);
+            Assert.Equal(protoData, built.Protobuf.Data.ToByteArray());
+        }
+
+        [Fact]
+        public void PackedPointCloudOverflowLayoutCacheRawImageTrimAndDracoNullGuardHold()
+        {
+            var overflowEx = Assert.Throws<ArgumentOutOfRangeException>(() => new PackedPointCloudFrame(0UL, "map", 1U, uint.MaxValue, Array.Empty<PointCloudPackedField>(), 2U, Array.Empty<byte>(), true));
+            Assert.Equal("width", overflowEx.ParamName);
+
+            var pts = new[] { new VirtualLidarPointData { IsValid = 1 } };
+            var first = PackedPointCloudDataBuilder.BuildVirtualLidarFullStride(pts, emitAbsoluteTimeNs: false);
+            var second = PackedPointCloudDataBuilder.BuildVirtualLidarFullStride(pts, emitAbsoluteTimeNs: false);
+            var timed = PackedPointCloudDataBuilder.BuildVirtualLidarFullStride(pts, emitAbsoluteTimeNs: true);
+            Assert.Same(first.Fields, second.Fields);
+            Assert.False(first.Fields is PointCloudPackedField[]);
+            Assert.Equal(7, first.Fields.Count);
+            Assert.Equal(8, timed.Fields.Count);
+
+            Assert.Equal("rgb8", new SensorRawImageFrame(0UL, "camera", 1, 1, new byte[3], " RGB8 ").Encoding);
+            Assert.False(DracoPointCloudNativeEncoder.TryEncode(null, out var payload, out var error));
+            Assert.Null(payload);
+            Assert.False(string.IsNullOrWhiteSpace(error));
+        }
+
+        [Fact]
+        public void LaserScanBuildersRejectNonFiniteAngles()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => LaserScanMessageBuilder.CreateJson(1UL, "laser", double.NaN, 0.5, new[] { 1.0 }));
+            Assert.Throws<ArgumentOutOfRangeException>(() => LaserScanMessageBuilder.CreateProtobuf(1UL, "laser", 1.0, double.PositiveInfinity, new[] { 1.0 }));
+        }
     }
 }

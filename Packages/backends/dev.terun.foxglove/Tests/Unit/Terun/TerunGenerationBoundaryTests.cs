@@ -15,7 +15,7 @@ using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class TerunGenerationBoundaryTests
     {

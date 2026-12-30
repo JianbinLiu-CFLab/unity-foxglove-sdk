@@ -208,5 +208,16 @@ namespace Unity.FoxgloveSDK.UnitTests
             return BinaryEncoding.TryDecodePlaybackControlRequest(
                 frame, out _, out _, out _, out _, out requestId);
         }
+
+        [Fact]
+        public void EncodeServerMessageDataWithNullPayloadProducesEmptyFrame()
+        {
+            var frame = BinaryEncoding.EncodeServerMessageData(7, 123UL, null);
+            Assert.Equal(13, frame.Length);
+            Assert.True(BinaryEncoding.TryDecodeServerMessageData(frame, out var subId, out var logTime, out var payload));
+            Assert.Equal(7U, subId);
+            Assert.Equal(123UL, logTime);
+            Assert.Empty(payload);
+        }
     }
 }

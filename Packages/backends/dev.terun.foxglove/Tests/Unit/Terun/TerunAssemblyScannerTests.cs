@@ -20,9 +20,10 @@ using Microsoft.CodeAnalysis.CSharp;
 using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.Tests;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class TerunAssemblyScannerTests
     {
@@ -108,6 +109,20 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             Assert.Equal($"TERUN203 Error: {type.FullName}.Value: Terun inbound {kind} target must be writable; "
                 + $"{shape} cannot receive Subscribe or PublishAndSubscribe messages.",
                 Assert.IsType<InvalidOperationException>(failure.InnerException).Message);
+        }
+
+        [Fact]
+        public void SchemaEvidencePathsNormalizeAssetsRootAndRejectEscapes()
+        {
+            Assert.Equal("Assets/Generated", Unity2FoxgloveSchemaEvidencePaths.DefaultCurrentEvidenceRoot);
+            Assert.True(Unity2FoxgloveSchemaEvidencePaths.TryNormalizeAssetsRoot("Assets/Generated/Sub/", out var normalized, out var error), error);
+            Assert.Equal("Assets/Generated/Sub", normalized);
+
+            Assert.False(Unity2FoxgloveSchemaEvidencePaths.TryNormalizeAssetsRoot("Assets/../Outside", out _, out var escapeError));
+            Assert.Equal("Schema evidence root must stay inside Assets.", escapeError);
+
+            Assert.EndsWith("Terun", Unity2FoxgloveSchemaEvidencePaths.ResolveTerunOutputDirectory(), StringComparison.Ordinal);
+            Assert.EndsWith("Unity2Foxglove", Unity2FoxgloveSchemaEvidencePaths.ResolveUnity2FoxgloveOutputDirectory(), StringComparison.Ordinal);
         }
 
         [Fact]

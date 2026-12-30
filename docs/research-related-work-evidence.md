@@ -148,7 +148,7 @@ The following tracked files provide project-side evidence for claims made in thi
 - `Packages/backends/dev.terun.foxglove/Documentation~/en/10_Architecture.md` - runtime, protocol, MCAP, replay, Terun, transport, and security architecture.
 - `Packages/backends/dev.terun.foxglove/Documentation~/en/13_Schema_Coverage.md` - public schema coverage and smoke MCAP explanation.
 - `Packages/backends/dev.terun.foxglove/Documentation~/en/15_Secure_WSS.md` - local WSS/browser workflow and security boundary.
-- `Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/TerunGenerationEquivalenceAndAnalyzerTests.cs` - reader-mediated Roslyn/reflection generation-model equivalence and analyzer DLL freshness validation.
+- `Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/TerunAnalyzerEquivalenceTests.cs` - reader-mediated Roslyn/reflection generation-model equivalence and analyzer DLL freshness validation.
 - `Packages/backends/dev.terun.foxglove/Tests/Unit/Schemas/OfficialProtobufSchemaCoverageTests.cs` - official schema coverage tests.
 - `Packages/backends/dev.terun.foxglove/Tests/Unit/Transport/WebSocketSecurityAndTlsTests.cs` - WSS/origin/token/certificate validation.
 

@@ -97,7 +97,7 @@ public sealed partial class PointCloudHotPathAllocationTests
 
         [Fact]
         public void DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength()
-            => Unity.FoxgloveSDK.UnitTests.Harness.UnitSensorsAndTerunNegativeContractsTests
+            => Unity.FoxgloveSDK.UnitTests.Sensors.SensorUnityContractTests
                 .EnforceDracoEncoderPooledXyzContract();
 
         private static void AssertPoint(

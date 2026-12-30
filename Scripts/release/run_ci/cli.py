@@ -95,15 +95,15 @@ def main() -> int:
                         "dotnet", "test", "--no-restore",
                         UNIT_TESTS_PROJ,
                         *ANALYZER_RUNTIME_TEST_PROPS,
-                        "--filter", "FullyQualifiedName~TerunGenerationEquivalenceAndAnalyzerTests",
+                        "--filter", "FullyQualifiedName~TerunAnalyzerEquivalenceTests",
                     ],
                     [
                         "dotnet", "test",
                         UNIT_TESTS_PROJ,
                         *ANALYZER_RUNTIME_TEST_PROPS,
-                        "--filter", "FullyQualifiedName~TerunGenerationEquivalenceAndAnalyzerTests",
+                        "--filter", "FullyQualifiedName~TerunAnalyzerEquivalenceTests",
                     ],
-                    "Analyzer DLL freshness (TerunGenerationEquivalenceAndAnalyzerTests)",
+                    "Analyzer DLL freshness (TerunAnalyzerEquivalenceTests)",
                 )
 
     # --- independent dotnet validation lanes ---

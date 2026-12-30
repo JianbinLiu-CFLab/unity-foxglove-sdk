@@ -19,7 +19,7 @@ using Unity.FoxgloveSDK.Schemas;
 using UnityEngine;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed partial class TerunInboundTests
     {

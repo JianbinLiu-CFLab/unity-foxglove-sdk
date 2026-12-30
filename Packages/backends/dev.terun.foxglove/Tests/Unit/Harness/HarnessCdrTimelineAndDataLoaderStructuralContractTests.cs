@@ -237,19 +237,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Equal("int", estimator.ParameterList.Parameters[1].Type.ToString());
             Assert.Equal("messages", estimator.ParameterList.Parameters[1].Identifier.ValueText);
 
-            var aggDir = ResolveFile("Packages/backends/dev.terun.foxglove/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests");
-            var actualFragments = Directory.EnumerateFiles(aggDir, "*.cs", SearchOption.AllDirectories)
-                .Select(p => Path.GetRelativePath(aggDir, p).Replace('\\', '/'))
+            var terunDir = ResolveFile("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun");
+            var actualFragments = Directory.EnumerateFiles(terunDir, "TerunAggregationEmitterTests.*.cs", SearchOption.TopDirectoryOnly)
+                .Select(p => Path.GetFileName(p))
                 .OrderBy(p => p, StringComparer.Ordinal)
                 .ToArray();
             var expectedFragments = new[]
             {
-                "AggregateMessagePackEmitsOneDirectStableMapBuilderWithoutJsonFallback.cs",
-                "NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs",
+                "TerunAggregationEmitterTests.JsonFanout.cs",
+                "TerunAggregationEmitterTests.MsgPack.cs",
             };
             Assert.Equal(expectedFragments, actualFragments);
 
-            var aggHelpers = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests/NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs");
+            var aggHelpers = ParseTree("Packages/backends/dev.terun.foxglove/Tests/Unit/Terun/TerunAggregationEmitterTests.JsonFanout.cs");
             var basicRefs = FindFieldDeclarator(aggHelpers, "BasicReferences");
             var basicRefsDecl = (FieldDeclarationSyntax)basicRefs.Parent.Parent;
             Assert.Contains(basicRefsDecl.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));

@@ -64,6 +64,37 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
         }
 
         [Fact]
+        public void StopDoesNotDisposeWorkerSignalWhileWorkerIsStillAlive()
+        {
+            using var releaseWorker = new ManualResetEventSlim(false);
+            var worker = new Thread(() => releaseWorker.Wait()) { IsBackground = true };
+            worker.Start();
+
+            using var signal = new AutoResetEvent(false);
+            var pipeline = new CameraJpegPipeline(() => 1, workerStopWaitMs: 1);
+            var workerField = typeof(CameraJpegPipeline).GetField("_worker", BindingFlags.Instance | BindingFlags.NonPublic);
+            var signalField = typeof(CameraJpegPipeline).GetField("_workerSignal", BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.NotNull(workerField);
+            Assert.NotNull(signalField);
+            workerField.SetValue(pipeline, worker);
+            signalField.SetValue(pipeline, signal);
+
+            try
+            {
+                Assert.False(pipeline.Stop(clearQueues: true));
+                Assert.Null(signalField.GetValue(pipeline));
+                Assert.False(signal.SafeWaitHandle.IsClosed, "Stop must not dispose the worker signal while the worker thread may still wait on it.");
+                Assert.True(signal.WaitOne(0), "Stop must wake the worker signal before leaving the live worker orphaned.");
+            }
+            finally
+            {
+                releaseWorker.Set();
+                Assert.True(worker.Join(TimeSpan.FromSeconds(2)));
+                pipeline.Dispose();
+            }
+        }
+
+        [Fact]
         public void CameraReadbackTimingKeepsTheNewestRequestsAndClearForgetsThem()
         {
             var timing = new CameraReadbackTiming();

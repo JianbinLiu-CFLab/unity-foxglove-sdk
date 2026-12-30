@@ -83,13 +83,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.False(Enum.IsDefined(typeof(TerunPolicy), 3));
             Assert.Equal(4, (int)TerunPolicy.Trigger);
         }
-    }
-}
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
-{
-    public sealed partial class TerunMessagePackEmitterTests
-    {
         /// <summary>Compiled topics honor per-topic history, float tolerance, NaN and string equality.</summary>
         [Fact]
         public void GeneratedChangePolicyUsesTheConfiguredTolerance()
@@ -151,7 +145,8 @@ public partial class ChangePolicyFixture { public float Value; public string Lab
         private static System.Reflection.Assembly CompileTerunPolicyFixture(string declaration, string generated)
         {
             var compilation = CSharpCompilation.Create("TerunChangePolicyFixture_" + Guid.NewGuid().ToString("N"),
-                GeneratedPublishSyntaxTrees(declaration, generated), DynamicCompilationReferences(),
+                TerunMessagePackEmitterTests.GeneratedPublishSyntaxTrees(declaration, generated),
+                TerunMessagePackEmitterTests.DynamicCompilationReferences(),
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
             using var image = new MemoryStream();
             var result = compilation.Emit(image);

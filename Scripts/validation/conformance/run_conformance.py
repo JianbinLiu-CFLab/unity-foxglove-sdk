@@ -76,11 +76,11 @@ def main(argv: list[str] | None = None) -> int:
             print("CONFORMANCE_INVALID empty_duplicate_or_unknown_claim")
             return 1
         inventory_sha = hashlib.sha256(args.inventory.read_bytes()).hexdigest()
-        test_path = PROJECT.parent / "Terun/Phase190ConformanceVectorTests.cs"
+        test_path = PROJECT.parent / "Terun/TerunConformanceVectorTests.cs"
         test_sha = hashlib.sha256(test_path.read_bytes()).hexdigest()
         evidence_id = hashlib.sha256((args.mode + inventory_sha + test_sha).encode("ascii")).hexdigest()[:12]
         evidence = allocate_evidence_dir(args.evidence_root.resolve(), args.mode, evidence_id)
-        filter_value = "|".join("FullyQualifiedName~Phase190ConformanceVectorTests." + VECTORS[key] for key in ids)
+        filter_value = "|".join("FullyQualifiedName~TerunConformanceVectorTests." + VECTORS[key] for key in ids)
         props = [
             "-p:BaseOutputPath=" + (evidence / "bin").as_posix() + "/",
             "-p:BaseIntermediateOutputPath=" + (evidence / "obj").as_posix() + "/",

@@ -1,0 +1,115 @@
+// Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
+// SPDX-License-Identifier: Apache-2.0
+//
+// Module: Tests/Unit
+// Purpose: Phase 140-21/22/23/24/27 legacy phase optimization checks.
+
+using System;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.UnitTests.Harness;
+using Xunit;
+
+namespace Unity.FoxgloveSDK.UnitTests.Terun
+{
+    [Trait("Phase", "140-21")]
+    [Trait("Domain", "Terun")]
+    public sealed class TerunGenerationParityTests
+    {
+        [Fact]
+        public void SharedValidatorReportsHostIndependentDiagnostics()
+        {
+            var conflicts = new TerunGenerationModel(new[]
+            {
+                new TerunGenerationType("Demo", "Conflicts", new[]
+                {
+                    Member("_value", "/demo/conflict", "schema.A", policy: 0),
+                    Member("__value", "/demo/conflict", "schema.B", policy: 1)
+                })
+            });
+
+            var conflictDiagnostics = TerunGenerationModelValidator.Validate(conflicts);
+            Assert.Contains(conflictDiagnostics, d => d.Id == "TERUN002" && d.Severity == "Error");
+            Assert.Contains(conflictDiagnostics, d => d.Id == "TERUN003");
+            Assert.Contains(conflictDiagnostics, d => d.Id == "TERUN005");
+
+            var policy = new TerunGenerationModel(new[]
+            {
+                new TerunGenerationType("Demo", "Policy", new[]
+                {
+                    Member("_nanHz", "/demo/nan", hz: float.NaN),
+                    Member("_infTolerance", "/demo/inf_tolerance", tolerance: float.PositiveInfinity)
+                })
+            });
+
+            var policyDiagnostics = TerunGenerationModelValidator.Validate(policy);
+            Assert.Contains(policyDiagnostics, d => d.Id == "TERUN009" && d.MemberName == "_nanHz");
+            Assert.Contains(policyDiagnostics, d => d.Id == "TERUN009" && d.MemberName == "_infTolerance");
+        }
+
+        [Fact]
+        public void TerunGenerationSourcesKeepParityGuards()
+        {
+            var generator = TestSources.SourceGeneratorSources();
+
+            var generatorRoot = CSharpSyntaxTree.ParseText(generator).GetRoot();
+            Assert.True(generatorRoot.DescendantNodes().OfType<CaseSwitchLabelSyntax>()
+                .Any(c => c.Value is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.CharacterLiteralExpression) && lit.Token.Value is '\t'));
+            Assert.True(generatorRoot.DescendantNodes().OfType<CaseSwitchLabelSyntax>()
+                .Any(c => c.Value is LiteralExpressionSyntax lit && lit.IsKind(SyntaxKind.CharacterLiteralExpression) && lit.Token.Value is '\b'));
+            Assert.True(generatorRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => c.Expression is MemberAccessExpressionSyntax m
+                    && m.Name.Identifier.ValueText == "ToString"
+                    && c.ArgumentList.Arguments.Count == 2
+                    && SyntaxFactory.AreEquivalent(c.ArgumentList.Arguments[0].Expression, SyntaxFactory.ParseExpression("\"x4\""))
+                    && SyntaxFactory.AreEquivalent(c.ArgumentList.Arguments[1].Expression, SyntaxFactory.ParseExpression("CultureInfo.InvariantCulture"))));
+            Assert.True(generatorRoot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
+                .Any(v => v.Identifier.ValueText == "emitted" && v.Initializer != null));
+            Assert.True(generatorRoot.DescendantNodes().OfType<ArgumentSyntax>()
+                .Any(a => a.Expression is IdentifierNameSyntax id && id.Identifier.ValueText == "emitted"));
+            Assert.True(generatorRoot.DescendantNodes().OfType<MemberAccessExpressionSyntax>()
+                .Any(m => SyntaxFactory.AreEquivalent(m, SyntaxFactory.ParseExpression("diagnostic.MemberName"))));
+            Assert.True(generatorRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Any(c => c.Expression is MemberAccessExpressionSyntax m && m.Name.Identifier.ValueText == "TryGetValue"));
+            Assert.False(generatorRoot.DescendantNodes().OfType<ForEachStatementSyntax>()
+                .Any(loop => loop.Identifier.ValueText == "pair"
+                    && SyntaxFactory.AreEquivalent(loop.Expression, SyntaxFactory.ParseExpression("memberLocations"))));
+        }
+
+        private static TerunGenerationMember Member(
+            string name,
+            string topic,
+            string schemaName = "",
+            float hz = 10f,
+            int policy = 0,
+            float tolerance = 0f)
+        {
+            return new TerunGenerationMember(
+                "Demo",
+                "Probe",
+                name,
+                "field",
+                "System.Single",
+                "float",
+                true,
+                false,
+                string.Empty,
+                topic,
+                hz,
+                schemaName,
+                policy,
+                tolerance,
+                "Test",
+                0,
+                string.Empty);
+        }
+    }
+
+
+
+
+}

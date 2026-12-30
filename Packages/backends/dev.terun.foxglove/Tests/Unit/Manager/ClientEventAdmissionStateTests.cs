@@ -263,6 +263,32 @@ namespace Unity.FoxgloveSDK.Tests.Manager
             runtime.Stop();
         }
 
+        [Fact]
+        public void ClientEventFactoriesPopulateReadOnlyFields()
+        {
+            var evtType = typeof(ClientEvent);
+            var clientIdField = evtType.GetField("ClientId", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            var isMessageField = evtType.GetField("IsMessage", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance);
+            Assert.NotNull(clientIdField);
+            Assert.True(clientIdField.IsInitOnly);
+            Assert.Equal(typeof(uint), clientIdField.FieldType);
+            Assert.NotNull(isMessageField);
+            Assert.True(isMessageField.IsInitOnly);
+            Assert.Equal(typeof(bool), isMessageField.FieldType);
+
+            var connect = ClientEvent.Connect(1UL, 5U);
+            Assert.Equal(5U, connect.ClientId);
+            Assert.False(connect.IsMessage);
+
+            var disconnect = ClientEvent.Disconnect(1UL, 6U);
+            Assert.Equal(6U, disconnect.ClientId);
+            Assert.False(disconnect.IsMessage);
+
+            var msg = ClientEvent.Message(1UL, 7U, 9U, "/demo", "json", new byte[] { 1, 2 });
+            Assert.Equal(7U, msg.ClientId);
+            Assert.True(msg.IsMessage);
+        }
+
         private sealed class SetupCallbackTransport : IFoxgloveTransport
         {
             public bool IsRunning { get; private set; }

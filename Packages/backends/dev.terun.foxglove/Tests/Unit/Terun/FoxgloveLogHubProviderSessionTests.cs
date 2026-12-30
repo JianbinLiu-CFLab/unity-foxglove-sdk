@@ -13,7 +13,7 @@ using Terun;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class FoxgloveLogHubProviderSessionTests
     {

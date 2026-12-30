@@ -363,8 +363,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var aggEmitterPaths = new[]
             {
                 CoreRoot + "/Tests/Unit/Terun/TerunAggregationEmitterTests.cs",
-                CoreRoot + "/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests/AggregateMessagePackEmitsOneDirectStableMapBuilderWithoutJsonFallback.cs",
-                CoreRoot + "/Tests/Unit/Decomposed/Terun/TerunAggregationEmitterTests/NullableIntegralFieldEmitsNumericJsonForSinkFanout.cs",
+                CoreRoot + "/Tests/Unit/Terun/TerunAggregationEmitterTests.MsgPack.cs",
+                CoreRoot + "/Tests/Unit/Terun/TerunAggregationEmitterTests.JsonFanout.cs",
             };
             var aggEmitterRoots = aggEmitterPaths
                 .SelectMany(p => RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(p))

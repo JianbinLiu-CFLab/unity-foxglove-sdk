@@ -469,7 +469,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && ma.Name.Identifier.ValueText == "EnforcePointCloud2OwnedArrayContract"));
             Assert.Contains("PointCloud2BuilderPacksOnlyValidPointsIntoExactSizedData", allocMethods.Keys);
             Assert.Contains("DracoEncoderUsesPooledXyzWithoutSizingOutputFromRentalLength", allocMethods.Keys);
-            var u2SensorsRoot = ParseTree(CoreRoot + "/Tests/Unit/Harness/UnitSensorsAndTerunNegativeContractsTests.cs");
+            var u2SensorsRoot = ParseTree(CoreRoot + "/Tests/Unit/Sensors/SensorUnityContractTests.cs");
             var enforceDraco = FindMethod(u2SensorsRoot, "EnforceDracoEncoderPooledXyzContract");
             Assert.Contains(enforceDraco.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 lit => lit.IsKind(SyntaxKind.StringLiteralExpression)
