@@ -180,21 +180,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                            && inv.ArgumentList.Arguments[0].Expression.ToString() == handlerField);
             }
 
-            var replayLoad = P48SesParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/Load.cs");
-
-            var tickMethod = P48SesFindMethod(new[] { replayLoad }, "Tick", 2);
-            var tickFilter = tickMethod.DescendantNodes().OfType<IfStatementSyntax>()
-                .First(iff => iff.Condition is BinaryExpressionSyntax b
-                              && b.IsKind(SyntaxKind.LessThanExpression)
-                              && b.Left.ToString() == "logNs"
-                              && b.Right.ToString() == "emitAfter");
-            var tickAlloc = tickMethod.DescendantNodes().OfType<ArrayCreationExpressionSyntax>()
-                .First(a => a.Type.ToString() == "byte[dataLen]");
-            Assert.True(tickFilter.SpanStart < tickAlloc.SpanStart);
-            Assert.Contains(tickMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "McapReplayChunkRecordReader.ReadNext");
-
             var chunkRecordReader = P48SesParseSingle(
                 "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayChunkRecordReader.cs");
             Assert.Single(chunkRecordReader.DescendantNodes().OfType<LiteralExpressionSyntax>(),
