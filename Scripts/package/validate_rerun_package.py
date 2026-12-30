@@ -11,11 +11,17 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.rerun"
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from Scripts.package.package_catalog import PACKAGES, iter_package_roots  # noqa: E402
+
+PACKAGE = ROOT / PACKAGES["dev.unity2foxglove.rerun"].directory
 PACKAGE_VERSION = "0.4.0"
 FOXGLOVE_PACKAGE = "dev.unity2foxglove.sdk"
 GENERATOR_PROJECT = PACKAGE / "Editor/SourceGenerators/TerunSourceGenerator.csproj"
@@ -82,12 +88,13 @@ def find_cross_references(packages: Path) -> list[str]:
     """Return every package or assembly reference that crosses the Rerun package boundary."""
     owners: dict[str, tuple[str, str]] = {}
     edges: list[tuple[str, Path, str]] = []
-    for manifest in packages.glob("*/package.json"):
-        package = manifest.parent.name
+    for root in iter_package_roots(packages):
+        package = root.name
+        manifest = root / "package.json"
         owners[package] = (package, package)
         dependencies = json.loads(manifest.read_text(encoding="utf-8")).get("dependencies") or {}
         edges.extend((package, manifest, name) for name in dependencies)
-        for path in manifest.parent.rglob("*.asmdef"):
+        for path in root.rglob("*.asmdef"):
             assembly = json.loads(path.read_text(encoding="utf-8-sig"))
             owners[assembly["name"]] = (package, assembly["name"])
             meta = Path(str(path) + ".meta")
@@ -95,7 +102,7 @@ def find_cross_references(packages: Path) -> list[str]:
             if guid:
                 owners["guid:" + guid.group(1)] = (package, assembly["name"])
             edges.extend((package, path, name) for name in assembly.get("references") or ())
-        for path in manifest.parent.rglob("*.asmref"):
+        for path in root.rglob("*.asmref"):
             edges.append((package, path, json.loads(path.read_text(encoding="utf-8-sig"))["reference"]))
     offenders = []
     for source, path, name in edges:
@@ -184,7 +191,7 @@ def validate() -> list[tuple[str, bool, str]]:
     _check_meta_files(results)
     _check_content(results)
     _check_notice(results)
-    crossing = find_cross_references(PACKAGE.parent)
+    crossing = find_cross_references(ROOT / "Packages")
     results.append(_result("package isolation", not crossing, ", ".join(crossing) or "no cross-package references"))
     return results
 

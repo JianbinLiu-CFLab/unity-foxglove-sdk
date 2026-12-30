@@ -106,7 +106,7 @@ class ReleaseDocumentUpdatesMixin:
 
     def update_package_readme(self, old_version: str) -> None:
         """Update the package README verified-version note."""
-        path = self.root / "Packages/dev.unity2foxglove.sdk/README.md"
+        path = self.root / SDK_PACKAGE / "README.md"
         text = self.read(path)
         text = self.sub_exactly_once(
             path,
@@ -315,7 +315,7 @@ class ReleaseDocumentUpdatesMixin:
                 f"{promoted}\n\n"
                 "## Verification\n\n"
                 "```bash\n"
-                "dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj\n"
+                f"dotnet test --no-restore {SDK_PACKAGE}/Tests/Unit/FoxgloveSdk.UnitTests.csproj\n"
                 "python Scripts/package/validate_unity_package.py\n"
                 "python Scripts/package/validate_phase186_package_matrix.py\n"
                 "```\n"
@@ -333,7 +333,7 @@ class ReleaseDocumentUpdatesMixin:
                 "## Verification\n\n"
                 "Run before publishing the release:\n\n"
                 "```bash\n"
-                "dotnet test --no-restore Packages/dev.unity2foxglove.sdk/Tests/Unit/FoxgloveSdk.UnitTests.csproj\n"
+                f"dotnet test --no-restore {SDK_PACKAGE}/Tests/Unit/FoxgloveSdk.UnitTests.csproj\n"
                 "python Scripts/package/validate_unity_package.py\n"
                 "python Scripts/performance/run_baseline.py --quick --output build/performance/release\n"
                 "```\n"

@@ -213,6 +213,18 @@ class ComposeUnityManifestTests(unittest.TestCase):
             result = self._run(project, "core", None, packages_root=project / "missing-packages")
             self.assertNotEqual(0, result.returncode)
 
+    def test_references_packages_in_layer_folders(self) -> None:
+        """A package below a layer folder is referenced by its real path."""
+        with self._project() as project:
+            for package_id in ("dev.unity2foxglove.sdk", "dev.unity2foxglove.ros2bridge"):
+                package = project / "source-packages" / "layer" / package_id
+                package.mkdir(parents=True)
+                (package / "package.json").write_text(json.dumps({"name": package_id}), encoding="utf-8")
+            result = self._run(project, "bridge", None, packages_root=project / "source-packages")
+            self.assertEqual(0, result.returncode, result.stderr)
+            dependencies = self._read_manifest(project)["dependencies"]
+            self.assertEqual("file:../source-packages/layer/dev.unity2foxglove.sdk", dependencies["dev.unity2foxglove.sdk"])
+
     def test_rejects_comments_and_trailing_commas(self) -> None:
         """JSON comments and trailing commas are rejected instead of rewritten."""
         for text in ('{"dependencies": {}, // comment\n}', '{"dependencies": {},}'):

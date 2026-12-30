@@ -10,6 +10,8 @@ from pathlib import Path
 import re
 import shutil
 
+from Scripts.package.package_catalog import PACKAGES
+
 from .common import (
     LIVE_TRANSPORT_PACKAGES,
     LIVE_TRANSPORT_REGISTRY,
@@ -43,7 +45,7 @@ def create_project(project: Path, package: str, live_transport: bool = False) ->
     source_settings = REPO_ROOT / "Unity2Foxglove" / "ProjectSettings"
     shutil.copy2(source_settings / "ProjectVersion.txt", settings / "ProjectVersion.txt")
     write_project_settings(source_settings / "ProjectSettings.asset", settings / "ProjectSettings.asset")
-    source = REPO_ROOT / "Packages" / package
+    source = REPO_ROOT / PACKAGES[package].directory
     declared = json.loads((source / "package.json").read_text(encoding="utf-8"))["dependencies"]
     manifest: dict[str, object] = {"dependencies": {
         **{name: version for name, version in STANDARD_UNITY_PACKAGES.items() if name not in declared},

@@ -11,6 +11,8 @@ import os
 from pathlib import Path
 import tempfile
 
+from Scripts.package.package_catalog import PACKAGES
+
 from .checks import parse_nunit_results, verify_exclusivity_error, verify_player_rrd
 from .common import CAPTURE_PREFIX, FOXGLOVE_PACKAGE, REPO_ROOT, RERUN_PACKAGE, run_logged, unity_command, write_json
 
@@ -125,7 +127,7 @@ def verify_exclusivity(
     manifest = project / "Packages" / "manifest.json"
     original = manifest.read_bytes()
     value = json.loads(original)
-    value["dependencies"][FOXGLOVE_PACKAGE] = "file:" + (REPO_ROOT / "Packages" / FOXGLOVE_PACKAGE).as_posix()
+    value["dependencies"][FOXGLOVE_PACKAGE] = "file:" + (REPO_ROOT / PACKAGES[FOXGLOVE_PACKAGE].directory).as_posix()
     write_json(manifest, value)
     log = output / "both-installed.log"
     code, text = run_logged(unity_command(unity, project, log), log, environment, timeout)

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from .foundation import *
+from Scripts.package.package_catalog import resolve_package_dir
+
+
 def _package_matrix_specs() -> tuple[tuple[str, str, Path, str, dict[str, str]], ...]:
     """Resolve package roots from patchable module globals."""
     return (
@@ -96,7 +99,11 @@ def check_consumer_local_bindings(results: list[CheckResult]) -> None:
             failures.append(f"{package_name}: missing file: binding")
             continue
         target = (consumer_packages / value[5:]).resolve()
-        canonical = (package_root / package_name).resolve()
+        try:
+            canonical = resolve_package_dir(package_root, package_name).resolve()
+        except LookupError as exc:
+            failures.append(f"{package_name}: {exc}")
+            continue
         if target != canonical:
             failures.append(f"{package_name}: target {target} is not canonical {canonical}")
             continue

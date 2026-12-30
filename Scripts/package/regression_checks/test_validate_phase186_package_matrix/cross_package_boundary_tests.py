@@ -34,8 +34,9 @@ class Phase186CrossPackageBoundaryTests:
             bridge = packages / "dev.unity2foxglove.ros2bridge"
             gateway = packages / "dev.unity2foxglove.remotegateway.win64"
             sibling = packages / "dev.unity2foxglove.ros2forunity.runtime.humble.win64"
+            nested_sibling = packages / "ros2/runtimes/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
             unrelated = packages / "unrelated.package"
-            for package in (sdk, r2fu, bridge, gateway, sibling, unrelated):
+            for package in (sdk, r2fu, bridge, gateway, sibling, nested_sibling, unrelated):
                 package.mkdir(parents=True)
 
             (sdk / "package.json").write_text(
@@ -93,6 +94,10 @@ class Phase186CrossPackageBoundaryTests:
                 ),
                 encoding="utf-8",
             )
+            (nested_sibling / "package.json").write_text(
+                json.dumps({"name": nested_sibling.name, "version": "0.1.0-preview.1"}),
+                encoding="utf-8",
+            )
             (unrelated / "package.json").write_text(
                 json.dumps({"name": "unrelated.package", "version": "1.0.0"}),
                 encoding="utf-8",
@@ -112,6 +117,11 @@ class Phase186CrossPackageBoundaryTests:
                 sibling / "RuntimeChild.asmdef",
                 "Unity2Foxglove.Ros2ForUnity.Runtime",
                 "22222222222222222222222222222222",
+            )
+            write_asmdef(
+                nested_sibling / "RuntimeChild.asmdef",
+                "Unity2Foxglove.Ros2ForUnity.Runtime",
+                "77777777777777777777777777777777",
             )
             write_asmdef(
                 unrelated / "Other.asmdef",
@@ -152,6 +162,11 @@ class Phase186CrossPackageBoundaryTests:
                 (
                     "sibling GUID",
                     ["GUID:22222222222222222222222222222222"],
+                    True,
+                ),
+                (
+                    "sibling GUID in a layer folder",
+                    ["GUID:77777777777777777777777777777777"],
                     True,
                 ),
                 (

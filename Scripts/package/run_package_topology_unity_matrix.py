@@ -17,6 +17,7 @@ from Scripts.package.compose_unity_manifest import (
     PACKAGE_ROOT,
     compose_manifest,
 )
+from Scripts.package.package_catalog import resolve_package_dir
 
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +34,8 @@ PACKAGE_RESOLUTION_PATTERN = re.compile(
 
 def _reference(project: Path, package_id: str, package_root: Path = PACKAGE_ROOT) -> str:
     """Return a repository package reference relative to one temporary project."""
-    return "file:" + os.path.relpath(package_root / package_id, project / "Packages").replace(os.sep, "/")
+    package_dir = resolve_package_dir(package_root, package_id)
+    return "file:" + os.path.relpath(package_dir, project / "Packages").replace(os.sep, "/")
 
 
 def _new_project(root: Path, name: str) -> Path:

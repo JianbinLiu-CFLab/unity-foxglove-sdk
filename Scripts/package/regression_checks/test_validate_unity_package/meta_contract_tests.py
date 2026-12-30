@@ -704,9 +704,11 @@ class PackageMetaContractTests:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "Packages"
             first = root / "dev.unity2foxglove.sdk" / "Runtime" / "One.cs"
-            second = root / "dev.unity2foxglove.ros2bridge" / "Runtime" / "Two.cs"
+            second = root / "ros2" / "dev.unity2foxglove.ros2bridge" / "Runtime" / "Two.cs"
             first.parent.mkdir(parents=True)
             second.parent.mkdir(parents=True)
+            for source in (first, second):
+                (source.parents[1] / "package.json").write_text("{}", encoding="utf-8")
             first.write_text("class One {}", encoding="utf-8")
             second.write_text("class Two {}", encoding="utf-8")
             for source in (first, second):
@@ -729,6 +731,8 @@ class PackageMetaContractTests:
             second = root / "dev.unity2foxglove.ros2bridge" / "LICENSE"
             first.parent.mkdir(parents=True)
             second.parent.mkdir(parents=True)
+            for asset in (first, second):
+                (asset.parent / "package.json").write_text("{}", encoding="utf-8")
             first.write_text("# SDK", encoding="utf-8")
             second.write_text("license", encoding="utf-8")
             for asset in (first, second):
@@ -749,6 +753,7 @@ class PackageMetaContractTests:
             root = Path(temp) / "Packages"
             meta = root / "dev.unity2foxglove.sdk" / "Runtime" / "Example.cs.meta"
             meta.parent.mkdir(parents=True)
+            (meta.parents[1] / "package.json").write_text("{}", encoding="utf-8")
             meta.with_suffix("").write_text("class Example {}", encoding="utf-8")
             meta.write_text("fileFormatVersion: 2\nguid: 78787878787878787878787878787878\n", encoding="utf-8")
 

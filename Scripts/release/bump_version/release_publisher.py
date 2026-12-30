@@ -105,7 +105,7 @@ class ReleasePublisher:
         manifest = (
             self.root / RERUN_PACKAGE / "package.json"
             if self.package == "rerun"
-            else self.root / "Packages/dev.unity2foxglove.sdk/package.json"
+            else self.root / SDK_PACKAGE / "package.json"
         )
         data = json.loads(manifest.read_text(encoding="utf-8"))
         actual = data.get("version")

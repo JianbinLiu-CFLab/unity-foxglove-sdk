@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 from .foundation import *
+from Scripts.package.package_catalog import iter_package_roots
+
+
 def check_required_files(results: list[CheckResult]) -> None:
     """Validate release-critical files that must be present in the package."""
     required = [
@@ -135,7 +138,7 @@ def check_packages_meta_guid_uniqueness(
 ) -> None:
     """Ensure first-party package Unity GUIDs are valid and unique across packages."""
     roots = (
-        tuple(sorted((p for p in (packages_root or ROOT / "Packages").iterdir() if p.is_dir()), key=rel))
+        tuple(iter_package_roots(packages_root))
         if packages_root is not None
         else UNITY_SOURCE_PACKAGES
     )
