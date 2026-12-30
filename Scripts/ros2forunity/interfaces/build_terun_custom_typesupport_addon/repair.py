@@ -38,7 +38,7 @@ def _repair_tracked_addon_package_metadata(request: CandidateBuildRequest) -> Pa
 
 
 def _repair_tracked_addon_interface_identity(request: CandidateBuildRequest) -> Path:
-    """Refresh the interface digest and base-runtime identity without rebuilding a payload."""
+    """Refresh the interface digest and a renamed base runtime's identity without rebuilding a payload."""
     import json
 
     interface_digest = verify_candidate_source_lock(request)
@@ -53,13 +53,19 @@ def _repair_tracked_addon_interface_identity(request: CandidateBuildRequest) -> 
     base_runtime = manifest.get("baseRuntime")
     if not isinstance(base_runtime, dict):
         raise CandidateBuildError("repair-typesupport-base-runtime-identity")
-    base_runtime["packageId"] = base_runtime_package_id(request.distro)
-    base_runtime["runtimeManifestSha256"] = normalized_json_sha256(
-        _load_json(
-            Path(request.base_runtime_package) / "RuntimeSupport" / "runtime-manifest.json",
-            "repair-base-runtime-manifest",
-        )
+    runtime_manifest = _load_json(
+        Path(request.base_runtime_package) / "RuntimeSupport" / "runtime-manifest.json",
+        "repair-base-runtime-manifest",
     )
+    package_id = base_runtime_package_id(request.distro)
+    recorded_manifest = {**runtime_manifest, "packageName": base_runtime.get("packageId")}
+    if (
+        runtime_manifest.get("packageName") != package_id
+        or normalized_json_sha256(recorded_manifest) != base_runtime.get("runtimeManifestSha256")
+    ):
+        raise CandidateBuildError("repair-base-runtime-requires-rebuild")
+    base_runtime["packageId"] = package_id
+    base_runtime["runtimeManifestSha256"] = normalized_json_sha256(runtime_manifest)
     _write_utf8_lf(manifest_path, json.dumps(manifest, sort_keys=True, indent=2) + "\n")
     _repair_tracked_addon_catalog(request)
     return manifest_path

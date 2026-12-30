@@ -518,9 +518,31 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
 
     def test_interface_identity_repair_refreshes_the_base_runtime_identity(self) -> None:
         """A renamed base runtime updates its package ID and manifest hash without a payload rebuild."""
+        recorded = {"packageName": "dev.example.old.runtime", "artifactSha256": "a" * 64}
+        current = {**recorded, "packageName": base_runtime_package_id("humble")}
+        self._assert_base_runtime_identity_repair(recorded, current, accepted=True)
+
+    def test_interface_identity_repair_rejects_a_changed_base_runtime(self) -> None:
+        """A base runtime that differs in more than its name needs a rebuild, renamed or not."""
+        package_id = base_runtime_package_id("humble")
+        for recorded_id in ("dev.example.old.runtime", package_id):
+            with self.subTest(recorded_id=recorded_id):
+                recorded = {"packageName": recorded_id, "artifactSha256": "a" * 64}
+                current = {"packageName": package_id, "artifactSha256": "b" * 64}
+                self._assert_base_runtime_identity_repair(recorded, current, accepted=False)
+
+    def test_interface_identity_repair_rejects_another_runtime_package(self) -> None:
+        """A runtime manifest that names a different package is not the renamed base runtime."""
+        recorded = {"packageName": base_runtime_package_id("humble"), "artifactSha256": "a" * 64}
+        current = {**recorded, "packageName": base_runtime_package_id("jazzy")}
+        self._assert_base_runtime_identity_repair(recorded, current, accepted=False)
+
+    def _assert_base_runtime_identity_repair(
+        self, recorded_runtime: dict[str, str], runtime_manifest: dict[str, str], *, accepted: bool
+    ) -> None:
+        """Repair a tracked add-on built against one runtime manifest while another one is present."""
         with self._fixture() as fixture:
             request = replace(fixture.request, repo_root=fixture.root)
-            runtime_manifest = {"packageName": base_runtime_package_id("humble"), "rosDistro": "humble"}
             runtime_support = request.base_runtime_package / "RuntimeSupport"
             runtime_support.mkdir(parents=True)
             (runtime_support / "runtime-manifest.json").write_text(json.dumps(runtime_manifest), encoding="utf-8")
@@ -542,8 +564,8 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
                             "interfaceDigest": "0" * 64,
                         },
                         "baseRuntime": {
-                            "packageId": "dev.example.old.runtime",
-                            "runtimeManifestSha256": "0" * 64,
+                            "packageId": recorded_runtime["packageName"],
+                            "runtimeManifestSha256": normalized_json_sha256(recorded_runtime),
                             "rosDistro": "humble",
                         },
                         "supportedRmwImplementations": ["rmw_fastrtps_cpp"],
@@ -559,6 +581,14 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
+
+            files = {path: path.read_bytes() for path in target.rglob("*") if path.is_file()}
+
+            if not accepted:
+                with self.assertRaisesRegex(CandidateBuildError, "repair-base-runtime-requires-rebuild"):
+                    _repair_tracked_addon_interface_identity(request)
+                self.assertEqual(files, {path: path.read_bytes() for path in target.rglob("*") if path.is_file()})
+                return
 
             _repair_tracked_addon_interface_identity(request)
 
