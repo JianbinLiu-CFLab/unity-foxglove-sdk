@@ -1273,8 +1273,6 @@
     "Unity2Foxglove.Tests.PlayMode.VirtualLidarAcceptanceTests.LidarAcceptance_DamagedNumericFieldsAreNormalizedBeforeScanning"
   ],
   "windows-ros2-native": [
-    "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheDoesNotRetagTheOldObjectAfterPublicationAndSharingFailure",
-    "FoxgloveSdk.UnitTests.Mcap.RemoteMcapHttpServerBoundaryTests.ManifestCacheRecoversAfterSharingFailureWithTheSameRecordingStamp",
     "Unity.FoxgloveSDK.Tests.Terun.FoxgloveLogHubSchedulingTests.ExplicitHzOverridesInheritedDefaultRate",
     "Unity.FoxgloveSDK.Tests.Terun.FoxgloveLogHubSchedulingTests.TriggerPublishesOnlyTriggerTopicsAndBypassesCadence",
     "Unity.FoxgloveSDK.Tests.Terun.FoxgloveLogHubSchedulingTests.UnregisterDuringEnumerationDefersRemoval",
@@ -1282,6 +1280,8 @@
     "Unity.FoxgloveSDK.UnitTests.Architecture.TerunRos2NativeBoundaryTests.GeneratedCodeCanImplementAndCallTheSubscriptionSeam",
     "Unity.FoxgloveSDK.UnitTests.Architecture.TerunRos2NativeBoundaryTests.GeneratedContractDeclaresEveryQosFieldWithItsExplicitFlag",
     "Unity.FoxgloveSDK.UnitTests.Architecture.TerunRos2NativeBoundaryTests.NativeAssemblyCanReachSharedFatalExceptionPolicy",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapHttpServerTests.ManifestCacheDoesNotRetagTheOldObjectAfterPublicationAndSharingFailure",
+    "Unity.FoxgloveSDK.UnitTests.Mcap.RemoteMcapHttpServerTests.ManifestCacheRecoversAfterSharingFailureWithTheSameRecordingStamp",
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.ExplicitCommunicationModesTakePrecedenceAndKeepManifestLabels",
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.LegacySingleRmwManifestProducesOneDeterministicDefaultMode",
     "Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.R2fuRuntimeCapabilityNormalizationTests.SupportedImplementationsSynthesizeModesWhenExplicitModesAreAbsent",
