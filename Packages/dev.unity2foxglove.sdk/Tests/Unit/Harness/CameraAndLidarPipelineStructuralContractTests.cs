@@ -146,10 +146,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var versionName = Path.GetFileName(versionDirs[0]);
             var importedRoot = "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/" + versionName + "/Virtual LiDAR Maze Demo";
 
-            VerifyMazeBootstrap(sampleRoot + "/Phase138MazeDemoBootstrap.cs", checkTopics: true);
-            VerifyMazeBuilder(sampleRoot + "/Editor/Phase138MazeDemoSceneBuilder.cs", checkTopics: true);
-            VerifyMazeBootstrap(importedRoot + "/Phase138MazeDemoBootstrap.cs", checkTopics: false);
-            VerifyMazeBuilder(importedRoot + "/Editor/Phase138MazeDemoSceneBuilder.cs", checkTopics: false);
+            VerifyMazeBootstrap(sampleRoot + "/VirtualLidarMazeDemoBootstrap.cs", checkTopics: true);
+            VerifyMazeBuilder(sampleRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs", checkTopics: true);
+            VerifyMazeBootstrap(importedRoot + "/VirtualLidarMazeDemoBootstrap.cs", checkTopics: false);
+            VerifyMazeBuilder(importedRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs", checkTopics: false);
 
             var readmeLines = File.ReadAllLines(RepoPath(sampleRoot + "/README.md"));
             Assert.True(readmeLines.Any(l => l.IndexOf("/unity/sensor/camera/image/compressed", StringComparison.Ordinal) >= 0));

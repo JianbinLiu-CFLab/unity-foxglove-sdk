@@ -60,7 +60,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 AssertRunInBackgroundLease(p109Smoke);
 
                 var p110Smoke = ParseCSharp(
-                    "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/ROS2 For Unity External Adapter/Phase110Ros2ForUnityStringSmoke.cs",
+                    "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/ROS2 For Unity External Adapter/Ros2ForUnityStringPublishSample.cs",
                     symbols);
                 Assert.Contains(p110Smoke.DescendantNodes().OfType<MethodDeclarationSyntax>(),
                     m => m.Modifiers.Any(SyntaxKind.PublicKeyword) && m.Identifier.ValueText == "ConfigureForBatch");

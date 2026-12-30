@@ -133,13 +133,13 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
         public void MazeDemoBootstrapAndSceneBuilderWireReplayObjectAdapterFrameOverrides()
         {
             var bootstrapType = Type.GetType(
-                "Unity.FoxgloveSDK.Samples.LidarMaze.Phase138MazeDemoBootstrap, Assembly-CSharp",
+                "Unity.FoxgloveSDK.Samples.LidarMaze.VirtualLidarMazeDemoBootstrap, Assembly-CSharp",
                 throwOnError: false);
             var builderType = Type.GetType(
-                "Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools.Phase138MazeDemoSceneBuilder, Assembly-CSharp-Editor",
+                "Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools.VirtualLidarMazeDemoSceneBuilder, Assembly-CSharp-Editor",
                 throwOnError: false);
-            Assert.That(bootstrapType, Is.Not.Null, "Could not resolve Phase138MazeDemoBootstrap in Assembly-CSharp.");
-            Assert.That(builderType, Is.Not.Null, "Could not resolve Phase138MazeDemoSceneBuilder in Assembly-CSharp-Editor.");
+            Assert.That(bootstrapType, Is.Not.Null, "Could not resolve VirtualLidarMazeDemoBootstrap in Assembly-CSharp.");
+            Assert.That(builderType, Is.Not.Null, "Could not resolve VirtualLidarMazeDemoSceneBuilder in Assembly-CSharp-Editor.");
 
             VerifyMazeDemoConfigureReplayAdapter(bootstrapType, "BootstrapHost");
             VerifyMazeDemoConfigureReplayAdapter(builderType, "SceneBuilderHost");
@@ -148,7 +148,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
         [Test]
         public void MazeDemoSceneBuilderBuildsTheWholeScene()
             => VerifyMazeDemoScene(() => Type.GetType(
-                    "Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools.Phase138MazeDemoSceneBuilder, Assembly-CSharp-Editor",
+                    "Unity.FoxgloveSDK.Samples.LidarMaze.EditorTools.VirtualLidarMazeDemoSceneBuilder, Assembly-CSharp-Editor",
                     throwOnError: true)
                 .GetMethod("BuildScene").Invoke(null, null),
                 clearsStaleBootstrap: true);
@@ -157,7 +157,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
         public void MazeDemoBootstrapBuildsTheWholeScene()
             => VerifyMazeDemoScene(() => InvokeNonPublic(
                 CreateObject("DemoBootstrap", active: false).AddComponent(Type.GetType(
-                    "Unity.FoxgloveSDK.Samples.LidarMaze.Phase138MazeDemoBootstrap, Assembly-CSharp",
+                    "Unity.FoxgloveSDK.Samples.LidarMaze.VirtualLidarMazeDemoBootstrap, Assembly-CSharp",
                     throwOnError: true)),
                 "Start"));
 
@@ -170,7 +170,7 @@ namespace Unity2Foxglove.Tests.EditMode.Plan229Contracts
             Scene otherScene = default;
             Scene testScene = default;
             var bootstrapType = Type.GetType(
-                "Unity.FoxgloveSDK.Samples.LidarMaze.Phase138MazeDemoBootstrap, Assembly-CSharp",
+                "Unity.FoxgloveSDK.Samples.LidarMaze.VirtualLidarMazeDemoBootstrap, Assembly-CSharp",
                 throwOnError: true);
 
             try

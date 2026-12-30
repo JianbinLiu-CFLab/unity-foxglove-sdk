@@ -39,9 +39,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             const string sampleRoot = OptionalPackage + "/Samples~/ROS2 For Unity External Adapter";
             var sampleRoots = new[]
                 {
-                    sampleRoot + "/Phase110Ros2ForUnityContextFactory.cs",
-                    sampleRoot + "/Phase110Ros2ForUnityContext.cs",
-                    sampleRoot + "/Phase110Ros2ForUnityStringSmoke.cs",
+                    sampleRoot + "/Ros2ForUnityExternalContextFactory.cs",
+                    sampleRoot + "/Ros2ForUnityExternalContext.cs",
+                    sampleRoot + "/Ros2ForUnityStringPublishSample.cs",
                 }
                 .SelectMany(p => RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(p))
                 .ToArray();
@@ -110,7 +110,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             const string sampleRoot = OptionalPackage + "/Samples~/RViz2 PointCloud2 Acceptance";
             var smokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                sampleRoot + "/Phase129Rviz2PointCloud2Smoke.cs");
+                sampleRoot + "/Rviz2PointCloud2Sample.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(smokeRoots, "QualityOfServiceProfile");
             R2ExtAssertNoTokenOrLiteral(smokeRoots, "QualityOfServiceProfile", StringComparison.Ordinal);
             foreach (var root in smokeRoots)
@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var builderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                sampleRoot + "/Phase129PointCloud2MessageBuilder.cs");
+                sampleRoot + "/Rviz2PointCloud2MessageBuilder.cs");
             foreach (var root in builderRoots)
             {
                 Assert.DoesNotContain(
@@ -146,9 +146,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var token in new[]
             {
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
-                "python Scripts\\smoke\\ros2\\phase129_pointcloud2_acceptance.py",
-                "--ros2-root ros2-windows\\ros2_jazzy",
-                "--rviz-config",
                 "ROS_AUTOMATIC_DISCOVERY_RANGE",
                 "ros2-script.py",
                 "/tf",
@@ -164,8 +161,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.DoesNotContain(sampleLines, l => l.StartsWith("ros2 topic", StringComparison.Ordinal));
 
+            var scriptsReadmeLines = R2ExtAllDocLines(MarkdownContractDocument.LoadRepositoryFile("Scripts/README.md"));
+            foreach (var token in new[]
+            {
+                "python Scripts\\smoke\\ros2\\phase129_pointcloud2_acceptance.py",
+                "--ros2-root ros2-windows\\ros2_jazzy",
+                "--rviz-config",
+            })
+            {
+                Assert.Contains(scriptsReadmeLines, l => l.IndexOf(token, StringComparison.Ordinal) >= 0);
+            }
+
             var evidenceLines = R2ExtAllDocLines(MarkdownContractDocument.LoadRepositoryFile(
-                sampleRoot + "/phase129_pointcloud2_evidence_template.md"));
+                "Scripts/smoke/ros2/evidence_templates/rviz2_pointcloud2_evidence_template.md"));
             foreach (var tokenIgnoreCase in new[]
             {
                 "OS", "Unity version", "ROS2 distro", "RMW implementation", "runtime root",

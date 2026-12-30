@@ -68,12 +68,12 @@ Use these entry points when changing a subsystem:
 - **MCAP replay:** start with `Runtime/Core/Replay/ReplayController.cs`, `Runtime/Core/Replay/ReplaySnapshotStateMachine.cs`, and `Runtime/IO/Mcap/Replay/McapReplayEngine.cs`.
 - **Schemas:** start with `Runtime/Schemas/Registry/` for JSON schema definitions and `Runtime/Schemas/Proto/Registry/` for protobuf catalog behavior.
 
-## Phase 126 Architecture Gate
+## Architecture Health Gate
 
-Phase 126 adds a repeatable architecture health check before the next ROS2/RViz2 roadmap wave. Run:
+The repository includes a repeatable architecture health check for coupling and file-size hotspots. Run:
 
 ```bash
-python Scripts/architecture/analyze_coupling.py --format text --output build/architecture/phase126-coupling-report.txt
+python Scripts/architecture/analyze_coupling.py --format text --output build/architecture/coupling-report.txt
 ```
 
 The report is intentionally heuristic. It measures C# file-size hotspots, namespace fan-in/fan-out, asmdef references, and obvious asmdef cycles. Treat it as a refactor triage input, not a permanent quality score. Deferred candidates belong in [Architecture Backlog](architecture-backlog.md).

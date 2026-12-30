@@ -186,10 +186,10 @@ class Ros2SampleSyncTests:
             self.assertEqual(original_mode, stat.S_IMODE(imported_file.stat().st_mode))
 
     def test_ros2_sample_compare_roots_limits_ignored_and_allowlisted_paths(self) -> None:
-        """Only Unity metadata is ignored; Phase110Ros2ForUnityStringSmoke.cs drift is reported."""
+        """Only Unity metadata is ignored; Ros2ForUnityStringPublishSample.cs drift is reported."""
         module = load_module("sync_ros2_samples_boundaries_under_test", "Scripts/samples/sync_ros2_samples.py")
         self.assertEqual(set(), module.ALLOWLISTED_RELATIVE_FILES)
-        smoke = Path("ROS2 For Unity External Adapter") / "Phase110Ros2ForUnityStringSmoke.cs"
+        smoke = Path("ROS2 For Unity External Adapter") / "Ros2ForUnityStringPublishSample.cs"
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             package = root / "package"
@@ -214,7 +214,7 @@ class Ros2SampleSyncTests:
         )
 
     def test_repo_ros2_samples_have_zero_drift(self) -> None:
-        """Package and imported ROS2 samples stay byte-identical, including Phase110Ros2ForUnityStringSmoke.cs."""
+        """Package and imported ROS2 samples stay byte-identical, including Ros2ForUnityStringPublishSample.cs."""
         completed = subprocess.run(
             [sys.executable, "-B", str(ROOT / "Scripts" / "samples" / "sync_ros2_samples.py"), "--dry-run"],
             cwd=ROOT,

@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SmokeScriptsAndRuntimeCoreBoundaryContractsHold()
         {
             var p132SmokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Samples~/ROS2 Standard Message Expansion/Phase132StandardMessagesSmoke.cs");
+                R2fuRoot + "/Samples~/ROS2 Standard Message Expansion/Ros2StandardMessagesSample.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 p132SmokeRoots,
                 "Min",
@@ -68,7 +68,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             R4SrcAssertNoTokenOrLiteral(p132SmokeRoots, "dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal);
 
             var p132CamRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Samples~/ROS2 Standard Message Expansion/Phase132StandardCameraSource.cs");
+                R2fuRoot + "/Samples~/ROS2 Standard Message Expansion/Ros2StandardCameraSampleSource.cs");
             foreach (var root in p132CamRoots)
             {
                 Assert.DoesNotContain(
@@ -79,7 +79,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var p130BuilderRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Samples~/RViz2 MarkerArray Acceptance/Phase130MarkerArrayMessageBuilder.cs");
+                R2fuRoot + "/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArrayMessageBuilder.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 p130BuilderRoots,
                 "CreateBaseMarker",
@@ -241,7 +241,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var mazeBootstrapRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                CoreRoot + "/Samples~/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs");
+                CoreRoot + "/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs");
             RoslynNegativeContractAssert.AssertNoInvocation(
                 mazeBootstrapRoots,
                 "AddComponent",

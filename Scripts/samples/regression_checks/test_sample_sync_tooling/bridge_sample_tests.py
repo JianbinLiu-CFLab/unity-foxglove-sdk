@@ -22,10 +22,10 @@ class BridgeSampleSyncTests:
         self.assertIsNotNone(metadata_topic)
         expected = metadata_topic.group(1)
         sources = [
-            ROOT / "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
-            ROOT / "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
-            ROOT / "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
-            ROOT / "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
+            ROOT / "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
+            ROOT / "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
+            ROOT / "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
+            ROOT / "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/1.9.8/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
         ]
         for source_path in sources:
             source = source_path.read_text(encoding="utf-8")

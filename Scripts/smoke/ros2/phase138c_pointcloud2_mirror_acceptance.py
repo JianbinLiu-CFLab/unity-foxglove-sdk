@@ -8,7 +8,7 @@
 """Validate the Phase138C Virtual LiDAR ROS2 PointCloud2 diagnostic mirror.
 
 Start Unity manually first, import the Virtual LiDAR PointCloud2 Digital Twin
-sample, add Phase138VirtualLidarPointCloud2Smoke to a GameObject with a
+sample, add VirtualLidarPointCloud2Sample to a GameObject with a
 VirtualLidar, and enter Play Mode. This helper is diagnostic evidence only;
 it does not validate the automatic product bridge. It uses the pinned Windows
 ROS2 Jazzy Python entry point to check the external ROS2 graph and launch
@@ -28,7 +28,7 @@ import _ros2_windows_env as ros2env
 DEFAULT_ROS2_ROOT = ros2env.DEFAULT_ROS2_ROOT
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
-    r"\Virtual LiDAR PointCloud2 Digital Twin\rviz2_phase138c_pointcloud2.rviz"
+    r"\Virtual LiDAR PointCloud2 Digital Twin\rviz2_virtual_lidar_pointcloud2.rviz"
 )
 NODE_NAME = "phase138_virtual_lidar"
 POINTS_TOPIC = "/points"

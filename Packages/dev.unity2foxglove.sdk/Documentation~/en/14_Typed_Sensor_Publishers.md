@@ -120,7 +120,7 @@ When optional Ouster-style fields are present, the layout becomes:
 | `ring` | `uint16` | 20 |
 | `time_offset` | `float32` | 22 |
 
-This is an Ouster-ready boundary after packet decoding. Phase 49 does not decode Ouster UDP packets, PCAP files, or ROS messages directly.
+This is an Ouster-ready boundary after packet decoding. This publisher does not decode Ouster UDP packets, PCAP files, or ROS messages directly.
 
 ## 4. Laser Scan Publisher
 
@@ -189,7 +189,7 @@ ws://127.0.0.1:8765
 
 ## 7. Relationship to Real Ouster Workflows
 
-This phase is the Unity-to-Foxglove typed publisher layer. It is the right place to send decoded Ouster-style point data after another component has parsed packets or generated simulated lidar returns.
+This layer is the Unity-to-Foxglove typed publisher layer. It is the right place to send decoded Ouster-style point data after another component has parsed packets or generated simulated lidar returns.
 
 For a real-time Ouster workflow, the usual architecture is:
 
@@ -201,6 +201,6 @@ For a real-time Ouster workflow, the usual architecture is:
 Packet decoding and Ouster sensor simulation are intentionally separate from this component so the publisher stays focused on official Foxglove schema parity.
 
 
-## Phase189 typed sensor publishers
+## Component MessagePack binary payloads
 
 Camera JPEG and raw point-cloud Component publishers preserve owned byte buffers through the MessagePack path. The publisher owns allocation and release boundaries; consumers receive exact binary payloads rather than a string or transcode. The maintained acceptance scene provides deterministic fixtures for these paths.

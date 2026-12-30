@@ -23,7 +23,7 @@ import _ros2_windows_env as ros2env
 
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
-    r"\RViz2 PointCloud2 Acceptance\rviz2_phase129_pointcloud2.rviz"
+    r"\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
 )
 
 

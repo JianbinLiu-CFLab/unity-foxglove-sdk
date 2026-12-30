@@ -207,6 +207,110 @@ namespace Unity.FoxgloveSDK.UnitTests.Replay
                 });
         }
 
+        [Fact]
+        public void DuplicateNamedEarlierSchemaMetadataMatchesIndexedAndUnindexedRecordings()
+        {
+            var indexedPath = TempPath();
+            var unindexedPath = TempPath();
+            try
+            {
+                WriteDuplicateMetadataRecording(indexedPath, includeMetadataIndex: true);
+                WriteDuplicateMetadataRecording(unindexedPath, includeMetadataIndex: false);
+
+                using var indexedEngine = new McapReplayEngine();
+                using var unindexedEngine = new McapReplayEngine();
+                indexedEngine.Load(indexedPath);
+                unindexedEngine.Load(unindexedPath);
+
+                foreach (var mode in new[]
+                         {
+                             SchemaIdentityMode.Strict,
+                             SchemaIdentityMode.Compatible,
+                             SchemaIdentityMode.Warn
+                         })
+                {
+                    var indexedGuard = ReplaySchemaGuard.EvaluateWithMode(indexedEngine, mode);
+                    var unindexedGuard = ReplaySchemaGuard.EvaluateWithMode(unindexedEngine, mode);
+                    Assert.Equal(TerunReplaySchemaGuardState.Mismatch, indexedGuard.State);
+                    Assert.Equal(indexedGuard.State, unindexedGuard.State);
+                    Assert.Equal(indexedGuard.IsBlocking, unindexedGuard.IsBlocking);
+                    Assert.Equal(indexedGuard.RecordedGlobalManifestHash, unindexedGuard.RecordedGlobalManifestHash);
+
+                    using var indexedController = new ReplayController(new ConsoleLogger(), null, null, new DefaultSchemaRegistry());
+                    using var unindexedController = new ReplayController(new ConsoleLogger(), null, null, new DefaultSchemaRegistry());
+                    indexedController.Enable(indexedPath, mode);
+                    unindexedController.Enable(unindexedPath, mode);
+                    Assert.Equal(indexedController.IsEnabled, unindexedController.IsEnabled);
+                    Assert.Equal(indexedController.LastEnableHadSchemaMismatch, unindexedController.LastEnableHadSchemaMismatch);
+                    Assert.Equal(indexedController.LastEnableBlockedBySchemaMismatch, unindexedController.LastEnableBlockedBySchemaMismatch);
+                }
+
+                using var indexedLoader = new McapDataLoader(indexedPath);
+                using var unindexedLoader = new McapDataLoader(unindexedPath);
+                Assert.Contains(indexedLoader.Initialize().Problems, problem => problem.Code == "TerunSchemaMetadataMismatch");
+                Assert.Contains(unindexedLoader.Initialize().Problems, problem => problem.Code == "TerunSchemaMetadataMismatch");
+            }
+            finally
+            {
+                if (File.Exists(indexedPath)) File.Delete(indexedPath);
+                if (File.Exists(unindexedPath)) File.Delete(unindexedPath);
+            }
+        }
+
+        [Fact]
+        public void DuplicateNamedMetadataNameLookupReturnsFirstRecordInFileOrder()
+        {
+            var indexedPath = TempPath();
+            var unindexedPath = TempPath();
+            try
+            {
+                WriteDuplicateMetadataRecording(indexedPath, includeMetadataIndex: true);
+                WriteDuplicateMetadataRecording(unindexedPath, includeMetadataIndex: false);
+
+                foreach (var path in new[] { indexedPath, unindexedPath })
+                {
+                    using var engine = new McapReplayEngine();
+                    engine.Load(path);
+                    var engineMeta = engine.FindMetadata(OtherVersionRecord);
+                    Assert.NotNull(engineMeta);
+                    Assert.Equal("{}", engineMeta.Metadata["value"]);
+
+                    using var stream = File.OpenRead(path);
+                    using var reader = new McapIndexedReader(stream, leaveOpen: true);
+                    var readerMeta = reader.FindMetadata(OtherVersionRecord);
+                    Assert.NotNull(readerMeta);
+                    Assert.Equal("{}", readerMeta.Metadata["value"]);
+                }
+            }
+            finally
+            {
+                if (File.Exists(indexedPath)) File.Delete(indexedPath);
+                if (File.Exists(unindexedPath)) File.Delete(unindexedPath);
+            }
+        }
+
+        private static void WriteDuplicateMetadataRecording(string path, bool includeMetadataIndex)
+        {
+            using var stream = File.Create(path);
+            using var recorder = new McapRecorder(
+                stream,
+                null,
+                new McapWriterOptions
+                {
+                    UseChunking = true,
+                    IndexTypes = includeMetadataIndex
+                        ? McapIndexTypes.Chunk | McapIndexTypes.Metadata
+                        : McapIndexTypes.Chunk,
+                    UseStatistics = true
+                },
+                leaveOpen: true);
+            recorder.AddChannel(1, "/robot/state", "msgpack", "", "", "");
+            recorder.WriteMessage(1, 10UL, new byte[] { 0x80 });
+            recorder.WriteMetadata(OtherVersionRecord, "{}");
+            recorder.WriteMetadata(OtherVersionRecord, OtherVersionJson);
+            recorder.Close();
+        }
+
         private static void WriteMatchingSdkRecord(McapRecorder recorder)
         {
             Assert.True(SdkWireSchemaIdentity.TryCompute(new DefaultSchemaRegistry(), Array.Empty<McapSchema>(), out var hash));

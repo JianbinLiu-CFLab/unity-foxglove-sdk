@@ -76,21 +76,7 @@ core path for camera streaming.
 
 ## 4. Smoke MCAP
 
-From the repository root:
-
-```bash
-python Scripts/smoke/mcap/phase44_all_schemas_mcap.py
-```
-
-The script writes:
-
-```text
-build/test_mcap/phase44_all_schemas_smoke.mcap
-```
-
-Open that file in Foxglove Desktop and check the Problems panel. The fixture
-validates protobuf schema parsing and MCAP metadata, not perfect panel
-rendering for every schema.
+Repository maintainers can generate a protobuf all-schema MCAP smoke fixture using the helper documented in `Scripts/README.md`, then open that file in Foxglove Desktop and check the Problems panel. The fixture validates protobuf schema parsing and MCAP metadata, not perfect panel rendering for every schema.
 
 ROS-specific schema and wire fixtures are maintained and validated by their
 owning companion package and repository tooling.
@@ -107,6 +93,6 @@ Potential future dedicated core publishers include:
 Add them when a real demo, dataset, or user workflow needs a polished Unity
 Inspector experience.
 
-## Phase189 schema coverage
+## Component MessagePack schema coverage
 
 Component MessagePack is schemaless on the wire but retains logical schema and shape identity in the contract service. Scalar, nested, JPEG, and point-cloud fixtures are covered by generated codecs and direct payload checks; JPEG and point-cloud binary members remain MessagePack `bin` values. JSON and Protobuf compatibility is preserved, and unsupported/conflicting requests fail closed.

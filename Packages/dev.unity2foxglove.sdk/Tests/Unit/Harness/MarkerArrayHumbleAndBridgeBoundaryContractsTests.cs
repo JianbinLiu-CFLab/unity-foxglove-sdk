@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase130MarkerArrayScriptDocsAndRegistryContractsHold()
         {
             var smokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                OptionalPackage + "/Samples~/RViz2 MarkerArray Acceptance/Phase130Rviz2MarkerArraySmoke.cs");
+                OptionalPackage + "/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs");
             foreach (var root in smokeRoots)
             {
                 Assert.DoesNotContain(
@@ -70,9 +70,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var token in new[]
             {
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY",
-                "python Scripts\\smoke\\ros2\\phase130_markerarray_acceptance.py",
-                "--ros2-root ros2-windows\\ros2_jazzy",
-                "--rviz-config",
                 "ROS_AUTOMATIC_DISCOVERY_RANGE",
                 "ros2-script.py",
                 "/markers",
@@ -90,8 +87,19 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             Assert.DoesNotContain(sampleLines, l => l.StartsWith("ros2 topic", StringComparison.Ordinal));
 
+            var scriptsReadmeLines = R1P130AllDocLines(MarkdownContractDocument.LoadRepositoryFile("Scripts/README.md"));
+            foreach (var token in new[]
+            {
+                "python Scripts\\smoke\\ros2\\phase130_markerarray_acceptance.py",
+                "--ros2-root ros2-windows\\ros2_jazzy",
+                "--rviz-config",
+            })
+            {
+                Assert.Contains(scriptsReadmeLines, l => l.IndexOf(token, StringComparison.Ordinal) >= 0);
+            }
+
             var evidenceDoc = MarkdownContractDocument.LoadRepositoryFile(
-                OptionalPackage + "/Samples~/RViz2 MarkerArray Acceptance/phase130_markerarray_evidence_template.md");
+                "Scripts/smoke/ros2/evidence_templates/rviz2_markerarray_evidence_template.md");
             var evidenceLines = R1P130AllDocLines(evidenceDoc);
             foreach (var tokenIgnoreCase in new[]
             {
