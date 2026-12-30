@@ -21,6 +21,7 @@ from Scripts.package.package_catalog import resolve_package_dir  # noqa: E402
 
 PACKAGE_ROOT = REPO_ROOT / "Packages"
 LOCAL_PACKAGE_PREFIXES = ("dev.terun.",)
+FORMER_PACKAGE_PREFIX = "dev.unity2foxglove."
 RUNTIME_PREFIX = "dev.terun.ros2.runtime."
 TYPESUPPORT_PREFIX = "dev.terun.ros2.interfaces."
 STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
@@ -100,6 +101,8 @@ def _validate_existing_local_entries(
     package_root = package_root.resolve()
     existing: dict[str, dict] = {}
     for package_id, value in dependencies.items():
+        if isinstance(package_id, str) and package_id.startswith(FORMER_PACKAGE_PREFIX):
+            raise ManifestCompositionError(f"package was renamed to dev.terun.*, remove the former entry: {package_id}")
         if not isinstance(package_id, str) or not package_id.startswith(LOCAL_PACKAGE_PREFIXES):
             continue
         reference = _reference_text(value)

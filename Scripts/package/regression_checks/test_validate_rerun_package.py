@@ -71,12 +71,16 @@ class ValidateRerunPackageTests(unittest.TestCase):
         """Both the compile guard and the composer conflict must name the Foxglove SDK."""
         validator = load_validator()
         define = {"name": "dev.terun.foxglove", "expression": "", "define": "TERUN_FOXGLOVE_BACKEND_INSTALLED"}
+        former = {**define, "name": "dev.unity2foxglove.sdk"}
         conflicts = ["dev.terun.foxglove"]
         for version_defines, declared, accepted in (
-            ([define], conflicts, True),
+            ([define, former], conflicts, True),
             ([], conflicts, False),
-            ([{**define, "expression": "[2.0,3.0)"}], conflicts, False),
-            ([define], [], False),
+            ([define], conflicts, False),
+            ([former], conflicts, False),
+            ([{**define, "expression": "[2.0,3.0)"}, former], conflicts, False),
+            ([define, {**former, "define": "UNUSED"}], conflicts, False),
+            ([define, former], [], False),
         ):
             with self.subTest(version_defines=version_defines, declared=declared), \
                     tempfile.TemporaryDirectory() as temporary:

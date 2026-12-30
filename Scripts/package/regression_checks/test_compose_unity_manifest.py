@@ -202,6 +202,24 @@ class ComposeUnityManifestTests(unittest.TestCase):
             self.assertNotEqual(0, result.returncode)
             self.assertEqual(before, manifest_path.read_bytes())
 
+    def test_rejects_former_package_names_without_writing(self) -> None:
+        """A package under its former name is reported instead of being kept next to its replacement."""
+        for package_id, reference in (
+            ("dev.unity2foxglove.sdk", "file:../../Packages/dev.unity2foxglove.sdk"),
+            ("dev.unity2foxglove.sdk", "https://example.invalid/sdk.git?path=/Packages/dev.unity2foxglove.sdk#v1.9.8"),
+            ("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", "1.9.8"),
+        ):
+            with self.subTest(package_id=package_id, reference=reference), self._project() as project:
+                manifest_path = project / "Packages" / "manifest.json"
+                manifest = self._read_manifest(project)
+                manifest["dependencies"][package_id] = reference
+                manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+                before = manifest_path.read_bytes()
+                result = self._run(project, "core", None)
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn(package_id, result.stderr)
+                self.assertEqual(before, manifest_path.read_bytes())
+
     def test_rejects_forged_package_name(self) -> None:
         """A selected package directory whose package name is forged is rejected."""
         with self._project() as project:

@@ -18,10 +18,12 @@ using Xunit;
 /// </summary>
 public class PackageExclusivityTests
 {
-    [Fact]
-    public void Compilation_fails_with_both_package_names_when_the_foxglove_sdk_is_installed()
+    [Theory]
+    [InlineData("dev.terun.foxglove")]
+    [InlineData("dev.unity2foxglove.sdk")]
+    public void Compilation_fails_with_both_package_names_when_the_foxglove_sdk_is_installed(string package)
     {
-        var error = Assert.Single(CompileGuard(SymbolDefinedBy("dev.terun.foxglove")));
+        var error = Assert.Single(CompileGuard(SymbolDefinedBy(package)));
         Assert.Equal("CS1029", error.Id);
         Assert.Equal(
             "#error: 'Unity2Foxglove SDK (dev.terun.foxglove) and Unity2Rerun SDK (dev.terun.rerun) " +

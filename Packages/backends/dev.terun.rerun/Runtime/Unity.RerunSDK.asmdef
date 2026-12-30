@@ -29,6 +29,11 @@
             "name": "dev.terun.foxglove",
             "expression": "",
             "define": "TERUN_FOXGLOVE_BACKEND_INSTALLED"
+        },
+        {
+            "name": "dev.unity2foxglove.sdk",
+            "expression": "",
+            "define": "TERUN_FOXGLOVE_BACKEND_INSTALLED"
         }
     ],
     "noEngineReferences": false

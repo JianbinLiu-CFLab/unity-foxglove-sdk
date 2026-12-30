@@ -24,6 +24,8 @@ from Scripts.package.package_catalog import PACKAGES, iter_package_roots  # noqa
 PACKAGE = ROOT / PACKAGES["dev.terun.rerun"].directory
 PACKAGE_VERSION = "0.4.0"
 FOXGLOVE_PACKAGE = "dev.terun.foxglove"
+FORMER_FOXGLOVE_PACKAGE = "dev.unity2foxglove.sdk"
+FOXGLOVE_DEFINE = "TERUN_FOXGLOVE_BACKEND_INSTALLED"
 GENERATOR_PROJECT = PACKAGE / "Editor/SourceGenerators/TerunSourceGenerator.csproj"
 GENERATOR = PACKAGE / "Editor/SourceGenerators/analyzers/dotnet/cs/TerunSourceGenerator.dll"
 GUID_RE = re.compile(r"(?m)^guid:\s*([0-9a-f]{32})\s*$")
@@ -75,9 +77,10 @@ def _check_dependencies(results: list[tuple[str, bool, str]], manifest: dict) ->
 def _check_exclusivity(results: list[tuple[str, bool, str]], manifest: dict) -> None:
     """Ensure the Foxglove SDK is blocked in the compiler and in the manifest composer."""
     asmdef = json.loads((PACKAGE / "Runtime/Unity.RerunSDK.asmdef").read_text(encoding="utf-8"))
-    guarded = any(
-        entry.get("name") == FOXGLOVE_PACKAGE and entry.get("expression") == ""
-        for entry in asmdef.get("versionDefines", ()))
+    detected = {
+        entry.get("name") for entry in asmdef.get("versionDefines", ())
+        if entry.get("expression") == "" and entry.get("define") == FOXGLOVE_DEFINE}
+    guarded = {FOXGLOVE_PACKAGE, FORMER_FOXGLOVE_PACKAGE} <= detected
     conflicts = manifest.get("terunConflicts")
     results.append(_result(
         "package exclusivity", guarded and conflicts == [FOXGLOVE_PACKAGE],
