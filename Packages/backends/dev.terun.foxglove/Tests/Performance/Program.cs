@@ -308,8 +308,7 @@ namespace Unity.FoxgloveSDK.Performance
                 var defaultPath = Path.Combine(
                     RepoRoot,
                     "Packages",
-                    "backends",
-                    "dev.terun.foxglove",
+                    "backends", "dev.terun.foxglove",
                     "Tests",
                     "Performance",
                     "performance-thresholds.json");

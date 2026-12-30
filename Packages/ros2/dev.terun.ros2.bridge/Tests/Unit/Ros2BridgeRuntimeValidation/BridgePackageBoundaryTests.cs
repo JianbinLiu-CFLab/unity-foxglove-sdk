@@ -268,8 +268,7 @@ namespace Demo
                 if (Directory.Exists(Path.Combine(
                         current.FullName,
                         "Packages",
-                        "backends",
-                        "dev.terun.foxglove")))
+                        "backends", "dev.terun.foxglove")))
                 {
                     return current.FullName;
                 }

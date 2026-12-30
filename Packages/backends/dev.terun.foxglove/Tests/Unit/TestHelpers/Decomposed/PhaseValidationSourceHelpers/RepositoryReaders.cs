@@ -381,8 +381,7 @@ namespace Unity.FoxgloveSDK.Tests
             var sessionRoot = Path.Combine(
                 root,
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Runtime",
                 "Core",
                 "Session");
@@ -473,8 +472,7 @@ namespace Unity.FoxgloveSDK.Tests
             var facadePath = Path.Combine(
                 root,
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Runtime",
                 "IO",
                 "Mcap",

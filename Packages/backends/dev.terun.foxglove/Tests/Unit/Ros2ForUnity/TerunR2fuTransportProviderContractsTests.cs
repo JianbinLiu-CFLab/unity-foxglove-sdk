@@ -57,8 +57,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
                 File.ReadAllText(Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.native",
+                    "ros2", "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -71,8 +70,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
                 File.ReadAllText(Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.native",
+                    "ros2", "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -108,8 +106,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
                 File.ReadAllText(Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.native",
+                    "ros2", "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -181,8 +178,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Ros2ForUnity
                 Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.native"),
+                    "ros2", "dev.terun.ros2.native"),
                 "*.asmdef",
                 SearchOption.AllDirectories);
 

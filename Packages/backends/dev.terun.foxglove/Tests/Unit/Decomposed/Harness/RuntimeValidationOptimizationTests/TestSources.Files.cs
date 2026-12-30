@@ -84,8 +84,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var root = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Runtime",
                 "Core",
                 "Runtime");
@@ -114,8 +113,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var root = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Runtime",
                 "Schemas",
                 "Proto",
@@ -149,8 +147,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var sourceDirectory = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Runtime",
                 "Schemas",
                 "Proto",
@@ -158,8 +155,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var targetDirectory = Path.Combine(
                 fixtureRoot,
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Runtime",
                 "Schemas",
                 "Proto",

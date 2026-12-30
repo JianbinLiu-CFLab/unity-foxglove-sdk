@@ -304,8 +304,7 @@ namespace Unity.FoxgloveSDK.UnitTests
             var path = Path.Combine(
                 LocateRepoRoot(),
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Runtime",
                 "Protocol",
                 "BinaryEncoding.cs");

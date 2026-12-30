@@ -21,8 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Editor",
                 "SourceGenerators",
                 "src");
@@ -40,8 +39,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Editor",
                 "Manager");
             if (!Directory.Exists(dir))
@@ -58,8 +56,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var dir = Path.Combine(
                 RepoRoot,
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Runtime",
                 "Components",
                 "Manager");

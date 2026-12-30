@@ -24,8 +24,7 @@ namespace Unity.FoxgloveSDK.UnitTests
             var schemaPath = Path.Combine(
                 repoRoot,
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Runtime",
                 "Schemas",
                 "Json",

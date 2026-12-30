@@ -113,8 +113,7 @@ namespace Unity.FoxgloveSDK.Editor
                 var sampleMetadata = File.Exists(Path.Combine(
                     repoRoot,
                     "Packages",
-                    "backends",
-                    "dev.terun.foxglove",
+                    "backends", "dev.terun.foxglove",
                     "Tests",
                     "Unit",
                     "Terun",

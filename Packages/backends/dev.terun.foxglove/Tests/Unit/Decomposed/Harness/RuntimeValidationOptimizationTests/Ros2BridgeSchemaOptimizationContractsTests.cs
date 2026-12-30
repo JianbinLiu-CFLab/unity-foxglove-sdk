@@ -61,8 +61,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 File.Delete(Path.Combine(
                     fixtureRoot,
                     "Packages",
-                    "backends",
-                    "dev.terun.foxglove",
+                    "backends", "dev.terun.foxglove",
                     "Runtime",
                     "Schemas",
                     "Proto",
@@ -90,8 +89,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var directory = Path.Combine(
                     fixtureRoot,
                     "Packages",
-                    "backends",
-                    "dev.terun.foxglove",
+                    "backends", "dev.terun.foxglove",
                     "Runtime",
                     "Schemas",
                     "Proto",

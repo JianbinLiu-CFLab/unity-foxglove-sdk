@@ -347,8 +347,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             Assert.True(File.Exists(Path.Combine(
                 FindRepoRoot(),
                 "Packages",
-                "backends",
-                "dev.terun.foxglove",
+                "backends", "dev.terun.foxglove",
                 "Tests",
                 "Unit",
                 "TestHelpers",

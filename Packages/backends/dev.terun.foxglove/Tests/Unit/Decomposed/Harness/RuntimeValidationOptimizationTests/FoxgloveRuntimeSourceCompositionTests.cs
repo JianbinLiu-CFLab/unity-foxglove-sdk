@@ -426,8 +426,7 @@ print('OK')
                     var expected = File.ReadAllText(Path.Combine(
                         root,
                         "Packages",
-                        "ros2",
-                        "dev.terun.ros2.native",
+                        "ros2", "dev.terun.ros2.native",
                         "Runtime",
                         "Native",
                         "Terun",
@@ -471,8 +470,7 @@ print('OK')
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.native",
+                    "ros2", "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -503,8 +501,7 @@ print('OK')
                 var fragment = Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.native",
+                    "ros2", "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -531,8 +528,7 @@ print('OK')
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.native",
+                    "ros2", "dev.terun.ros2.native",
                     "Runtime",
                     "Native",
                     "Terun",
@@ -603,8 +599,7 @@ print('OK')
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.bridge",
+                    "ros2", "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge");
                 var extra = Path.Combine(runtimeRoot, "Ros2BridgeRuntime.Extra.cs");
@@ -635,8 +630,7 @@ print('OK')
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.bridge",
+                    "ros2", "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge");
                 try
@@ -668,8 +662,7 @@ print('OK')
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.bridge",
+                    "ros2", "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge");
                 try
@@ -701,8 +694,7 @@ print('OK')
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.bridge",
+                    "ros2", "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge");
                 try
@@ -734,8 +726,7 @@ print('OK')
                 var runtimeRoot = Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.bridge",
+                    "ros2", "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge");
                 try
@@ -767,8 +758,7 @@ print('OK')
                 var fragment = Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.bridge",
+                    "ros2", "dev.terun.ros2.bridge",
                     "Runtime",
                     "Ros2Bridge",
                     "Decomposed",
@@ -800,8 +790,7 @@ print('OK')
                 var fragmentDirectory = Path.Combine(
                     root,
                     "Packages",
-                    "ros2",
-                    "dev.terun.ros2.bridge",
+                    "ros2", "dev.terun.ros2.bridge",
                     "Editor",
                     "Terun",
                     "Decomposed",
@@ -837,16 +826,14 @@ print('OK')
                     Path.Combine(
                         root,
                         "Packages",
-                        "ros2",
-                        "dev.terun.ros2.bridge",
+                        "ros2", "dev.terun.ros2.bridge",
                         "Editor",
                         "Terun",
                         "Ros2CustomCdrEmitter.cs"),
                     Path.Combine(
                         root,
                         "Packages",
-                        "ros2",
-                        "dev.terun.ros2.bridge",
+                        "ros2", "dev.terun.ros2.bridge",
                         "Editor",
                         "Terun",
                         "Decomposed",
