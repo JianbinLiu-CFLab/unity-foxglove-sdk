@@ -537,12 +537,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 stageAssetPathInit,
                 SyntaxFactory.ParseExpression("uniqueFolder + \"/\" + stageFileName")));
 
-            var batchSel = ParseTree(AdapterRoot + "/Editor/Phase181Ros2RuntimeBatchSelection.cs", R2fuEditorSymbols);
+            var batchSel = ParseTree(AdapterRoot + "/Editor/BatchMode/Ros2RuntimeBatchSelection.cs", R2fuEditorSymbols);
             var batchMethods = CollectMethodNames(batchSel);
             Assert.Contains("SelectFromCommandLine", batchMethods);
             var batchStrings = CollectStringLiterals(batchSel);
-            Assert.Contains("-phase181Ros2Distro", batchStrings);
-            Assert.Contains("-phase181Ros2CommunicationMode", batchStrings);
+            Assert.Contains("-u2fRos2Distro", batchStrings);
+            Assert.Contains("-u2fRos2CommunicationMode", batchStrings);
             var batchIds = CollectIdentifiers(batchSel);
             Assert.Contains("Ros2ForUnityCustomTypesupportSelectionTransaction", batchIds);
             Assert.Contains("SetCommunicationMode", batchIds);

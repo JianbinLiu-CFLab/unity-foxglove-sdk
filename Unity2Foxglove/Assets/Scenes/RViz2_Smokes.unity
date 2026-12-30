@@ -274,7 +274,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f3ce2d07673464eaf2437099b947837, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Phase129Rviz2PointCloud2Smoke
+  m_EditorClassIdentifier: Assembly-CSharp::Rviz2PointCloud2Sample
   _publishIntervalSeconds: 0.5
   _publishSharedBaseTf: 1
   _runtimeRoot:
@@ -330,7 +330,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9e1addcea2684de7bdf354b574acaff8, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Phase128Rviz2TfLaserScanSmoke
+  m_EditorClassIdentifier: Assembly-CSharp::Rviz2TfLaserScanSample
   _publishIntervalSeconds: 0.5
   _runtimeRoot:
   _runtimeRootIsPackage: 0
@@ -519,7 +519,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e2800c31a2bd4cabbaf19fe9ca7634a2, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Phase130Rviz2MarkerArraySmoke
+  m_EditorClassIdentifier: Assembly-CSharp::Rviz2MarkerArraySample
   _publishIntervalSeconds: 0.5
   _runtimeRoot:
   _runtimeRootIsPackage: 0
@@ -576,7 +576,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e2800c31a2bd4cabbaf19fe9ca7634a2, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Phase130Rviz2MarkerArraySmoke
+  m_EditorClassIdentifier: Assembly-CSharp::Rviz2MarkerArraySample
   _publishIntervalSeconds: 0.5
   _runtimeRoot:
   _runtimeRootIsPackage: 0
@@ -599,7 +599,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f3ce2d07673464eaf2437099b947837, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Phase129Rviz2PointCloud2Smoke
+  m_EditorClassIdentifier: Assembly-CSharp::Rviz2PointCloud2Sample
   _publishIntervalSeconds: 0.5
   _publishSharedBaseTf: 0
   _runtimeRoot:
@@ -623,7 +623,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9e1addcea2684de7bdf354b574acaff8, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Phase128Rviz2TfLaserScanSmoke
+  m_EditorClassIdentifier: Assembly-CSharp::Rviz2TfLaserScanSample
   _publishIntervalSeconds: 0.5
   _runtimeRoot:
   _runtimeRootIsPackage: 0
@@ -675,7 +675,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6d42085065494821847e2b697563c350, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::Phase132StandardMessagesSmoke
+  m_EditorClassIdentifier: Assembly-CSharp::Ros2StandardMessagesSample
   _cameraInfoTopic: /camera/camera_info
   _imageTopic: /camera/image_raw
   _imuTopic: /imu/data

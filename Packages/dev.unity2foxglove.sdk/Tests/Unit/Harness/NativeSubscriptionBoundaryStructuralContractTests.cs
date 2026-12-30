@@ -492,7 +492,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(slotTree.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "replacedPending" && a.Right.IsKind(SyntaxKind.TrueLiteralExpression));
 
-            var sampleTree = ParseTree(AdapterRoot + "/Samples~/Terun ROS2 Native Subscribe/Phase179TerunRos2NativeSubscribe.cs", R2fuEditorSymbols);
+            var sampleTree = ParseTree(AdapterRoot + "/Samples~/Terun ROS2 Native Subscribe/TerunRos2NativeSubscribeSample.cs", R2fuEditorSymbols);
             var sampleFieldTypes = sampleTree.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Select(f => f.Declaration.Type.ToString())
                 .ToHashSet(StringComparer.Ordinal);
@@ -621,7 +621,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && inv.ArgumentList.Arguments[1].Expression.ToString() == "NewSceneMode.Additive");
             var builderStrings = CollectStringLiterals(builderTree);
             Assert.Contains(builderStrings, s => s.Contains("Refusing to overwrite", StringComparison.Ordinal));
-            Assert.Contains(builderStrings, s => s.Contains("Phase179TerunRos2NativeSubscribe.exe", StringComparison.Ordinal));
+            Assert.Contains(builderStrings, s => s.Contains("TerunRos2NativeSubscribeSample.exe", StringComparison.Ordinal));
             Assert.DoesNotContain(builderTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "AssetDatabase.ImportAsset"
                     && inv.ArgumentList.Arguments.Count >= 1

@@ -273,7 +273,7 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
         f_assigns = _assign_targets(trees["foundation.py"])
         self.assertEqual(ast.literal_eval(f_assigns["NODE_NAME"]), "unity2foxglove_phase132_standard_messages")
         self.assertIn("DEFAULT_RVIZ_CONFIG", f_assigns)
-        self.assertIn("rviz2_phase132_standard_messages.rviz", ast.unparse(f_assigns["DEFAULT_RVIZ_CONFIG"]))
+        self.assertIn("rviz2_standard_messages.rviz", ast.unparse(f_assigns["DEFAULT_RVIZ_CONFIG"]))
 
         all_lits = set().union(*(_string_constants(t) for t in trees.values()))
         for opt in ("--domain-id", "--rmw", "--discovery-range", "--wait-seconds", "--echo-spin-seconds", "--no-launch-rviz"):
@@ -547,7 +547,7 @@ class SampleAndRvizV1ScriptContractTests(unittest.TestCase):
 
         launcher_assigns = _assign_targets(launcher)
         self.assertIn("DEFAULT_RVIZ_CONFIG", launcher_assigns)
-        self.assertIn("rviz2_phase132_standard_messages.rviz", ast.unparse(launcher_assigns["DEFAULT_RVIZ_CONFIG"]))
+        self.assertIn("rviz2_standard_messages.rviz", ast.unparse(launcher_assigns["DEFAULT_RVIZ_CONFIG"]))
         self.assertIn("--domain-id", _string_constants(launcher))
         self.assertTrue(
             any(

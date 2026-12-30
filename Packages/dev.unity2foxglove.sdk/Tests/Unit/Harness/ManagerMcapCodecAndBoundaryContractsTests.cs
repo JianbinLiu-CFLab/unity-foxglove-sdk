@@ -193,7 +193,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var r2fuCtx = CSharpSyntaxTree.ParseText(
                 File.ReadAllText(P45McPath(
-                    "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityContext.cs")),
+                    "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityExternalContext.cs")),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN")).GetCompilationUnitRoot();
             foreach (var propName in new[] { "IsAvailable", "Status", "StatusMessage" })
             {

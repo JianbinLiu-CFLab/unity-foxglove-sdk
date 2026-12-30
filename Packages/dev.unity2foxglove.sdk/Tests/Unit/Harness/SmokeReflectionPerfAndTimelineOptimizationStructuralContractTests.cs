@@ -51,8 +51,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var rel in new[]
             {
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/Phase132StandardCameraSource.cs",
-                "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/ROS2 Standard Message Expansion/Phase132StandardCameraSource.cs",
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/Ros2StandardCameraSampleSource.cs",
+                "Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1/ROS2 Standard Message Expansion/Ros2StandardCameraSampleSource.cs",
             })
             {
                 var tree = ParseTree(rel, "UNITY_5_3_OR_NEWER", "UNITY_EDITOR_WIN", "UNITY2FOXGLOVE_ROS2_FOR_UNITY");

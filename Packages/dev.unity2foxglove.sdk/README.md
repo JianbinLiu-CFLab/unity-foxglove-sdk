@@ -102,6 +102,6 @@ Inspector fallback values:
 
 See [Documentation~/README.md](Documentation~/README.md).
 
-## Component MessagePack acceptance
+## Component MessagePack
 
-The [Component MessagePack scene](../../Unity2Foxglove/Assets/Scenes/ManualAcceptance/Phase189ComponentMessagePackAcceptance.unity) exercises scalar, nested, JPEG, and point-cloud publishers. Restart the Manager after changing a topic or encoding. Custom clients and extensions receive schemaless MessagePack bytes. `ProtobufPublisher` uses Protobuf, and provider-only modes are outside this check. Run the [manual acceptance helper](../../Scripts/smoke/websocket/phase189_component_messagepack_manual.py) for the scene and its [WebSocket probe](../../Scripts/smoke/websocket/phase189_component_messagepack_probe.py).
+Scalar, nested, JPEG, and point-cloud Component publishers support schemaless MessagePack bytes for custom clients and extensions. Restart the Manager after changing a topic or encoding. `ProtobufPublisher` uses Protobuf, and provider-only modes are outside this path. Repository maintainers run the dedicated acceptance scene and WebSocket probe documented in `Scripts/README.md`.

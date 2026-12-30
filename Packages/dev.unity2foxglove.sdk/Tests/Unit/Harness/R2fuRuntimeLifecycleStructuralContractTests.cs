@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                      && b.Right.ToString() == "!autoConnect");
             AssertHasStringLiteralContaining(shellRoot, "runtime is not ready");
 
-            var ctxRoot = ParseR2fuCSharp(SamplePath + "/Phase110Ros2ForUnityContext.cs");
+            var ctxRoot = ParseR2fuCSharp(SamplePath + "/Ros2ForUnityExternalContext.cs");
             Assert.Contains(ctxRoot.DescendantNodes().OfType<WhileStatementSyntax>(),
                 w => w.Condition is BinaryExpressionSyntax b
                      && b.IsKind(SyntaxKind.GreaterThanOrEqualExpression)
@@ -60,7 +60,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Contains(ctxRoot.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
                 a => a.Left.ToString() == "_subscription" && a.Right.IsKind(SyntaxKind.NullLiteralExpression));
 
-            var smokeRoot = ParseR2fuCSharp(SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs");
+            var smokeRoot = ParseR2fuCSharp(SamplePath + "/Ros2ForUnityStringPublishSample.cs");
             Assert.Contains(smokeRoot.DescendantNodes().OfType<IdentifierNameSyntax>(), id => id.Identifier.ValueText == "QueueDirectStringReceived");
             Assert.Contains(smokeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>(), m => m.Identifier.ValueText == "QueueDirectStringReceived");
             AssertInvokedMethod(smokeRoot, "RecordReceived");
