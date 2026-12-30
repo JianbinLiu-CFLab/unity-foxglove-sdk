@@ -126,6 +126,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         }
 
         [Fact]
+        public void SchemaEvidencePathsCompareCaseUsingPlatformRule()
+        {
+            var pathsEqual = typeof(Unity2FoxgloveSchemaEvidencePaths)
+                .GetMethod("PathsEqual", BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(pathsEqual);
+
+            var root = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "FoxgloveCaseProbe"));
+            var upper = Path.Combine(root, "EvidenceRoot");
+            var lower = Path.Combine(root, "evidenceroot");
+            var different = Path.Combine(root, "OtherRoot");
+            var expectedCaseMatch = Path.DirectorySeparatorChar == '\\';
+
+            Assert.True((bool)pathsEqual.Invoke(null, new object[] { upper, upper + Path.DirectorySeparatorChar }));
+            Assert.Equal(expectedCaseMatch, (bool)pathsEqual.Invoke(null, new object[] { upper, lower }));
+            Assert.False((bool)pathsEqual.Invoke(null, new object[] { upper, different }));
+        }
+
+        [Fact]
         public void StrictScanStillFailsClosedForUnsupportedHost()
         {
             var error = Assert.Throws<InvalidOperationException>(

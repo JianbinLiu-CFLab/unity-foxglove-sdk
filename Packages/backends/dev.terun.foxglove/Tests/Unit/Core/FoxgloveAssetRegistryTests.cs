@@ -63,6 +63,35 @@ namespace Unity.FoxgloveSDK.Tests.Core
         }
 
         [Fact]
+        public void TryReadSucceedsWhileAnotherWriterHoldsSharedHandle()
+        {
+            var root = Directory.CreateTempSubdirectory("foxglove-asset-shared-write-");
+            try
+            {
+                var path = Path.Combine(root.FullName, "live.bin");
+                var expected = new byte[] { 1, 2, 3, 4, 5 };
+                using var writer = new FileStream(
+                    path,
+                    FileMode.Create,
+                    FileAccess.Write,
+                    FileShare.ReadWrite | FileShare.Delete);
+                writer.Write(expected, 0, expected.Length);
+                writer.Flush();
+
+                var registry = new FoxgloveAssetRegistry();
+                registry.RegisterRoot("asset://live/", root.FullName);
+
+                Assert.True(registry.TryRead("asset://live/live.bin", out var actual, out var error), error);
+                Assert.Null(error);
+                Assert.Equal(expected, actual);
+            }
+            finally
+            {
+                root.Delete(recursive: true);
+            }
+        }
+
+        [Fact]
         public void TryReadRejectsHardLinkInsideRegisteredRoot()
         {
             var temporary = Path.Combine(

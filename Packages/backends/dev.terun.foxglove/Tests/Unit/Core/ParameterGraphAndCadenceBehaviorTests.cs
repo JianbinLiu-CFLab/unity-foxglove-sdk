@@ -6,10 +6,12 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Core;
 using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.Transport;
 using Unity.FoxgloveSDK.Util;
 using Xunit;
 
@@ -220,6 +222,28 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             Assert.Equal(JTokenType.Boolean, warningStore.GetWireParameter("/bad").Value.Type);
         }
 
+        [Fact]
+        public void BroadcastParameterValuesIsolatesSubscribersAcrossDisjointUpdates()
+        {
+            var transport = new RecordingParameterTransport();
+            var store = new FoxgloveParameterStore();
+            store.Register("a", new JValue(1.0), "number", writable: true);
+            store.Register("b", new JValue(2.0), "number", writable: true);
+            using var session = new FoxgloveSession("test", transport, logger: new CapturingParameterLogger(), paramStore: store);
+            transport.RaiseText(1, "{\"op\":\"subscribeParameterUpdates\",\"parameterNames\":[\"a\"]}");
+            transport.RaiseText(2, "{\"op\":\"subscribeParameterUpdates\",\"parameterNames\":[\"b\"]}");
+            transport.Sent.Clear();
+
+            session.BroadcastParameterValues(new[] { "a" });
+            var firstRecipients = transport.Sent.Select(m => m.ClientId).ToArray();
+            Assert.Equal(new uint[] { 1 }, firstRecipients);
+
+            transport.Sent.Clear();
+            session.BroadcastParameterValues(new[] { "b" });
+            var secondRecipients = transport.Sent.Select(m => m.ClientId).ToArray();
+            Assert.Equal(new uint[] { 2 }, secondRecipients);
+        }
+
         private static int SimulatePublishes(float rateHz, double frameHz, double seconds, bool nonPositivePublishesEveryFrame)
         {
             var state = default(FixedRatePublishState);
@@ -242,6 +266,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             public int WarningCount { get; private set; }
             public string LastWarning { get; private set; } = string.Empty;
 
+            public void LogInfo(string message) { }
+
             public void LogWarning(string message)
             {
                 WarningCount++;
@@ -249,6 +275,24 @@ namespace Unity.FoxgloveSDK.UnitTests.Core
             }
 
             public void LogError(string message) { }
+        }
+
+        private sealed class RecordingParameterTransport : IFoxgloveTransport
+        {
+            public readonly List<(uint ClientId, string Text)> Sent = new();
+            public bool IsRunning => true;
+            public event Action<uint> OnClientConnected;
+            public event Action<uint> OnClientDisconnected;
+            public event Action<uint, string> OnTextReceived;
+            public event Action<uint, byte[]> OnBinaryReceived;
+            public void RaiseText(uint clientId, string json) => OnTextReceived?.Invoke(clientId, json);
+            public void Start(string host, int port) { }
+            public void Stop() { }
+            public void Dispose() { }
+            public void SendText(uint clientId, string json) => Sent.Add((clientId, json));
+            public void SendBinary(uint clientId, byte[] data) { }
+            public void BroadcastText(string json) { }
+            public void BroadcastBinary(byte[] data) { }
         }
     }
 }
