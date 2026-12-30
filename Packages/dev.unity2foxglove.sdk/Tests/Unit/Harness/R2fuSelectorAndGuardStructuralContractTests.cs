@@ -41,7 +41,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var sessionIds = CollectIdentifiers(session);
             Assert.Contains("RuntimePackagePrefix", selectionIds);
             Assert.Contains("DiscoverCandidateRuntimes", discoveryIds);
-            Assert.Contains("RepositoryPackagesDirectory", discoveryIds);
+            Assert.Contains("Ros2ForUnityRepositoryPackages", discoveryIds);
             Assert.Contains("BuildRuntimePackageReference", manifestIds);
             Assert.Contains("GetRelativePath", manifestIds);
             Assert.Contains("SplitPathParts", manifestIds);

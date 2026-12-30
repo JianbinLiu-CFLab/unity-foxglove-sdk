@@ -23,7 +23,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
     {
         public static IReadOnlyList<Ros2ForUnityRuntimeDescriptor> DiscoverCandidateRuntimes(string projectDirectory)
         {
-            var packagesDirectory = RepositoryPackagesDirectory(projectDirectory);
+            var packagesDirectory = Ros2ForUnityRepositoryPackages.Root(projectDirectory);
             var fingerprint = CandidateFilesystemFingerprint(packagesDirectory);
             if (_cachedCandidates != null
                 && string.Equals(_cachedCandidatesProjectDirectory, projectDirectory, StringComparison.Ordinal)
@@ -40,8 +40,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 return _cachedCandidates;
             }
 
-            var candidates = Directory
-                .GetDirectories(packagesDirectory, RuntimePackagePrefix + "*", SearchOption.TopDirectoryOnly)
+            var candidates = Ros2ForUnityRepositoryPackages
+                .FindByPrefix(packagesDirectory, RuntimePackagePrefix)
                 .Where(path => !IsEmbeddedPackage(projectDirectory, path))
                 .Select(TryCreateDescriptor)
                 .Where(descriptor => descriptor != null)
@@ -58,11 +58,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             if (string.IsNullOrWhiteSpace(packagesDirectory) || !Directory.Exists(packagesDirectory))
                 return string.Empty;
 
-            var candidatePaths = Directory
-                .GetDirectories(packagesDirectory, RuntimePackagePrefix + "*", SearchOption.TopDirectoryOnly)
-                .OrderBy(path => path, StringComparer.Ordinal)
-                .ToArray();
-            var stamps = new List<string>(candidatePaths.Length);
+            var candidatePaths = Ros2ForUnityRepositoryPackages.FindByPrefix(packagesDirectory, RuntimePackagePrefix);
+            var stamps = new List<string>(candidatePaths.Count);
             foreach (var path in candidatePaths)
             {
                 var packageJson = Path.Combine(path, "package.json");
@@ -91,15 +88,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
             var info = new FileInfo(path);
             return path + ":" + info.Length + ":" + info.LastWriteTimeUtc.Ticks;
-        }
-
-        public static string RepositoryPackagesDirectory(string projectDirectory)
-        {
-            if (string.IsNullOrWhiteSpace(projectDirectory))
-                return string.Empty;
-
-            var project = new DirectoryInfo(projectDirectory);
-            return Path.Combine(project.Parent?.FullName ?? string.Empty, "Packages");
         }
 
         public static IReadOnlyList<string> ReadManifestRuntimePackages(string projectDirectory)

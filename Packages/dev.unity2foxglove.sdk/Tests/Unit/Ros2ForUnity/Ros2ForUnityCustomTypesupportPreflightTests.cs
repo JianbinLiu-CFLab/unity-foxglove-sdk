@@ -54,6 +54,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         }
 
         [Fact]
+        public void StaticSourcePackageIsFoundInItsTierFolder()
+        {
+            using var fixture = new PreflightFixture();
+            fixture.MoveStaticSourceToTier("ros2");
+
+            Assert.Equal(Ros2ForUnityCustomTypesupportPreflightCode.Ready, fixture.Evaluate().Code);
+        }
+
+        [Fact]
         public void StaleStaticSourceLockIsReportedBeforeAddOnActivation()
         {
             using var fixture = new PreflightFixture();
@@ -299,6 +308,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     "RuntimeSupport",
                     "terun-ros2-interface-lock.json");
                 File.Delete(path);
+                Ros2ForUnityCustomTypesupportDiscovery.InvalidateCache();
+            }
+
+            public void MoveStaticSourceToTier(string tier)
+            {
+                Directory.CreateDirectory(Path.Combine(PackagesDirectory, tier));
+                Directory.Move(
+                    Path.Combine(PackagesDirectory, StaticPackageId),
+                    Path.Combine(PackagesDirectory, tier, StaticPackageId));
                 Ros2ForUnityCustomTypesupportDiscovery.InvalidateCache();
             }
 

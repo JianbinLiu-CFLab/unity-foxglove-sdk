@@ -128,6 +128,47 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Assert.Equal(originalLock, File.ReadAllText(fixture.PackagesLockPath));
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void PackagesAreFoundAndReferencedInFlatAndTieredFolders(bool tieredLayout)
+        {
+            using var fixture = new SelectionFixture(tieredLayout);
+            var addOn = fixture.WriteAddOn("humble", valid: true);
+            fixture.WriteManifest(fixture.JazzyRuntimePackage);
+
+            var applied = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(
+                fixture.ProjectDirectory,
+                fixture.HumbleRuntimePackage,
+                requestedAddOnPackage: null,
+                resolveAndConfirm: () => true);
+            var active = Ros2ForUnityCustomTypesupportSelectionTransaction.EvaluateActive(
+                fixture.ProjectDirectory,
+                fixture.HumbleRuntimePackage);
+
+            Assert.Equal(new[] { addOn }, Ros2ForUnityCustomTypesupportSelectionTransaction.DiscoverCandidatePackageIds(fixture.ProjectDirectory));
+            Assert.Equal(Ros2ForUnityCustomTypesupportSelectionCode.Ready, applied.Code);
+            Assert.Equal(Ros2ForUnityCustomTypesupportSelectionCode.Ready, active.Code);
+            foreach (var package in new[] { fixture.HumbleRuntimePackage, fixture.StaticInterfacePackage, addOn })
+                Assert.Equal("file:../../" + fixture.PackageReference(package), fixture.ManifestReference(package));
+            var plugins = Path.GetFullPath(Path.Combine(fixture.PackageDirectory(addOn), "Runtime/Ros2ForUnity/Plugins/Windows/x86_64"));
+            Assert.Equal(plugins, Path.GetFullPath(active.NativePluginDirectory));
+            Assert.Equal(plugins, Path.GetFullPath(Ros2ForUnityCustomTypesupportSelectionTransaction.PluginDirectory(fixture.ProjectDirectory, addOn)));
+        }
+
+        [Fact]
+        public void PackageCopiesInsideAnotherPackageAreNotCandidates()
+        {
+            using var fixture = new SelectionFixture(tieredLayout: true);
+            var addOn = fixture.WriteAddOn("humble", valid: true);
+            var owner = Path.Combine(fixture.PackagesDirectory, "backends", "dev.example.owner");
+            Directory.CreateDirectory(Path.Combine(owner, "Fixtures"));
+            File.WriteAllText(Path.Combine(owner, "package.json"), "{}");
+            Directory.Move(fixture.PackageDirectory(addOn), Path.Combine(owner, "Fixtures", addOn));
+
+            Assert.Empty(Ros2ForUnityCustomTypesupportSelectionTransaction.DiscoverCandidatePackageIds(fixture.ProjectDirectory));
+        }
+
         [Fact]
         public void UnityLikeReadWriteHandleDoesNotInvalidateMatchingAddOn()
         {

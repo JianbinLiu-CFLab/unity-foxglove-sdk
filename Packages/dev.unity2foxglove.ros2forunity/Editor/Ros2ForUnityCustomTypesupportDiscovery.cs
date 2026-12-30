@@ -44,7 +44,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 }
             }
 
-            var packagesDirectory = RepositoryPackagesDirectory(projectDirectory);
+            var packagesDirectory = Ros2ForUnityRepositoryPackages.Root(projectDirectory);
             var source = ReadStaticSource(packagesDirectory);
             var snapshot = string.IsNullOrWhiteSpace(activeAddOnPackage)
                 ? new Ros2ForUnityCustomTypesupportDiscoverySnapshot(source, null)
@@ -82,8 +82,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         private static Ros2ForUnityCustomTypesupportStaticSourceSnapshot ReadStaticSource(string packagesDirectory)
         {
             var lockPath = Path.Combine(
-                packagesDirectory,
-                Ros2ForUnityCustomTypesupportSelectionTransaction.StaticInterfacePackageId,
+                Ros2ForUnityRepositoryPackages.Resolve(
+                    packagesDirectory,
+                    Ros2ForUnityCustomTypesupportSelectionTransaction.StaticInterfacePackageId),
                 LockRelativePath.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(lockPath))
                 return Ros2ForUnityCustomTypesupportStaticSourceSnapshot.Missing();
@@ -273,19 +274,6 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                     fullPath = Path.GetFullPath(Path.Combine(projectDirectory, "Packages", referencePath));
 
                 return Directory.Exists(fullPath) ? fullPath : string.Empty;
-            }
-            catch (Exception)
-            {
-                return string.Empty;
-            }
-        }
-
-        private static string RepositoryPackagesDirectory(string projectDirectory)
-        {
-            try
-            {
-                var project = new DirectoryInfo(projectDirectory ?? string.Empty);
-                return Path.Combine(project.Parent?.FullName ?? string.Empty, "Packages");
             }
             catch (Exception)
             {

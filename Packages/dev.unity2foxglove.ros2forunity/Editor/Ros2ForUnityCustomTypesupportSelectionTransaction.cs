@@ -153,7 +153,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 return Failure(Ros2ForUnityCustomTypesupportSelectionCode.InvalidProject);
             }
 
-            var packagesDirectory = RepositoryPackagesDirectory(projectDirectory);
+            var packagesDirectory = Ros2ForUnityRepositoryPackages.Root(projectDirectory);
             var manifestPath = Path.Combine(projectDirectory, "Packages", "manifest.json");
             if (!Directory.Exists(packagesDirectory) || !File.Exists(manifestPath))
                 return Failure(Ros2ForUnityCustomTypesupportSelectionCode.InvalidProject);
@@ -273,7 +273,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 return Failure(Ros2ForUnityCustomTypesupportSelectionCode.InvalidProject);
             }
 
-            var packagesDirectory = RepositoryPackagesDirectory(projectDirectory);
+            var packagesDirectory = Ros2ForUnityRepositoryPackages.Root(projectDirectory);
             var manifestPath = Path.Combine(projectDirectory, "Packages", "manifest.json");
             if (!Directory.Exists(packagesDirectory) || !File.Exists(manifestPath))
                 return Failure(Ros2ForUnityCustomTypesupportSelectionCode.InvalidProject);
@@ -321,12 +321,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
         internal static IReadOnlyList<string> DiscoverCandidatePackageIds(string projectDirectory)
         {
-            var packagesDirectory = RepositoryPackagesDirectory(projectDirectory);
-            if (!Directory.Exists(packagesDirectory))
-                return Array.Empty<string>();
-            return Directory.GetDirectories(packagesDirectory, CustomTypesupportPackagePrefix + "*", SearchOption.TopDirectoryOnly)
+            var packagesDirectory = Ros2ForUnityRepositoryPackages.Root(projectDirectory);
+            return Ros2ForUnityRepositoryPackages.FindByPrefix(packagesDirectory, CustomTypesupportPackagePrefix)
                 .Select(Path.GetFileName)
-                .Where(name => !string.IsNullOrWhiteSpace(name))
                 .OrderBy(name => name, StringComparer.Ordinal)
                 .ToArray();
         }
@@ -363,20 +360,19 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 
         internal static string PluginDirectory(string projectDirectory, string packageId)
         {
-            var packagesDirectory = RepositoryPackagesDirectory(projectDirectory);
+            var packagesDirectory = Ros2ForUnityRepositoryPackages.Root(projectDirectory);
             return string.IsNullOrWhiteSpace(packagesDirectory) || string.IsNullOrWhiteSpace(packageId)
                 ? string.Empty
-                : Path.Combine(packagesDirectory, packageId, NativePluginRelativeDirectory);
+                : Path.Combine(Ros2ForUnityRepositoryPackages.Resolve(packagesDirectory, packageId), NativePluginRelativeDirectory);
         }
 
         private static IEnumerable<Candidate> DiscoverValidatedCandidates(string packagesDirectory, BaseRuntime baseRuntime)
         {
-            foreach (var directory in Directory.GetDirectories(
+            foreach (var directory in Ros2ForUnityRepositoryPackages.FindByPrefix(
                          packagesDirectory,
-                         CustomTypesupportPackagePrefix + "*",
-                         SearchOption.TopDirectoryOnly))
+                         CustomTypesupportPackagePrefix))
             {
-                if (TryReadCandidate(directory, baseRuntime, out var candidate, out _))
+                if (TryReadCandidate(packagesDirectory, directory, baseRuntime, out var candidate, out _))
                     yield return candidate;
             }
         }
@@ -391,15 +387,14 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             if (string.IsNullOrWhiteSpace(packageId))
                 return null;
 
-            foreach (var directory in Directory.GetDirectories(
+            foreach (var directory in Ros2ForUnityRepositoryPackages.FindByPrefix(
                          packagesDirectory,
-                         CustomTypesupportPackagePrefix + "*",
-                         SearchOption.TopDirectoryOnly))
+                         CustomTypesupportPackagePrefix))
             {
                 if (!StringEquals(Path.GetFileName(directory), packageId))
                     continue;
 
-                return TryReadCandidate(directory, baseRuntime, out var candidate, out validationCode)
+                return TryReadCandidate(packagesDirectory, directory, baseRuntime, out var candidate, out validationCode)
                     ? candidate
                     : null;
             }

@@ -45,16 +45,10 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             }
         }
 
-        private static string RepositoryPackagesDirectory(string projectDirectory)
-        {
-            var project = new DirectoryInfo(projectDirectory);
-            return Path.Combine(project.Parent?.FullName ?? string.Empty, "Packages");
-        }
-
         private static string BuildPackageReference(string projectDirectory, string packagesDirectory, string packageId)
         {
             var from = new Uri(AppendDirectorySeparator(Path.GetFullPath(Path.Combine(projectDirectory, "Packages"))));
-            var target = new Uri(Path.GetFullPath(Path.Combine(packagesDirectory, packageId)));
+            var target = new Uri(Path.GetFullPath(Ros2ForUnityRepositoryPackages.Resolve(packagesDirectory, packageId)));
             return "file:" + Uri.UnescapeDataString(from.MakeRelativeUri(target).ToString()).Replace('\\', '/');
         }
 
