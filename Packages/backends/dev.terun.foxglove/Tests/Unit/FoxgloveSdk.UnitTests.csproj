@@ -57,7 +57,7 @@
              Condition="'$(IncludeClientEventManagerSurface)' != 'true'" />
     <Compile Remove="Architecture/RemoteGatewayOptionsAbiTests.cs"
              Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
-    <Compile Remove="Harness/OpenH264InstallLocationTests.cs"
+    <Compile Remove="Sensors/OpenH264InstallLocationTests.cs"
              Condition="'$(IncludeOpenH264EditorSurface)' != 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Schemas/Proto/Builders/ImuMessageBuilder.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Publishing/FoxglovePublisherBase.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />

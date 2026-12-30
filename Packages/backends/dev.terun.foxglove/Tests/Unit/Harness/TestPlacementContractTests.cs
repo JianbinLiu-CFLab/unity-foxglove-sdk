@@ -25,10 +25,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly IReadOnlyDictionary<string, int> SdkLegacyCounts =
             new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                { "Harness", 152 },
-                { "Decomposed", 20 },
+                { "Harness", 128 },
+                { "Decomposed", 11 },
                 { "SdkRosBoundaryValidation", 1 },
-                { "(root)", 2 },
+                { "(root)", 0 },
             };
 
         private static readonly IReadOnlyDictionary<string, int> BridgeLegacyCounts =
