@@ -73,9 +73,81 @@
     <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/FoxgloveManager.Server.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Manager/ManagerTimeSource.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
     <Compile Include="$(MSBuildThisFileDirectory)../../Runtime/Components/Logging/FoxgloveLogger.cs" Condition="'$(IncludeManagerProductionBoundary)' == 'true'" />
-    <Compile Remove="Ros2ForUnity/**/*.cs;Decomposed/Ros2ForUnity/**/*.cs;Architecture/TerunRos2NativeBoundaryTests.cs;Manager/TerunRos2CustomTypesupportInspectorPresentationTests.cs;Terun/TerunRos2*.cs;Decomposed/Terun/TerunRos2*.cs;Terun/TerunCustomNativeContractDemandPolicyTests.cs;Decomposed/Terun/TerunCustomNativeContractDemandPolicyTests/**/*.cs;Terun/Fixtures/CustomInterfaceSampleFixture.cs;Harness/R2fuGuardHelperOptimizationTests.cs;Harness/SensorRos2OptimizationTests.cs"
-             Condition="'$(IncludeRos2ForUnityAdapter)' != 'true' and '$(IncludeRos2ForUnityNative)' != 'true'" />
-    <Compile Remove="Ros2ForUnity/TerunAnalyzerCompositionContractTests.cs;Decomposed/Ros2ForUnity/TerunAnalyzerCompositionContractTests.cs"
+  </ItemGroup>
+  <!-- Adapter/Native-only tests remain excluded from default and manager-boundary lanes;
+       default-lane Ros2ForUnity tests stay compiled in all lanes. -->
+  <ItemGroup Condition="'$(IncludeRos2ForUnityAdapter)' != 'true' and '$(IncludeRos2ForUnityNative)' != 'true'">
+    <Compile Remove="Architecture/TerunRos2NativeBoundaryTests.cs" />
+    <Compile Remove="Decomposed/Terun/TerunCustomNativeContractDemandPolicyTests/**/*.cs" />
+    <Compile Remove="Decomposed/Terun/TerunRos2*.cs" />
+    <Compile Remove="Harness/R2fuGuardHelperOptimizationTests.cs" />
+    <Compile Remove="Harness/SensorRos2OptimizationTests.cs" />
+    <Compile Remove="Ros2ForUnity/ClearTarget.cs" />
+    <Compile Remove="Ros2ForUnity/ConcurrentStopCallsDrainPendingAndAppliedOnce.cs" />
+    <Compile Remove="Ros2ForUnity/ContextlessCallbackThreadReleaseCompletesThroughOwnerThreadPump.cs" />
+    <Compile Remove="Ros2ForUnity/Contract.cs" />
+    <Compile Remove="Ros2ForUnity/CreateCustomMember.cs" />
+    <Compile Remove="Ros2ForUnity/CustomPublishContractEmitsNativePublisherWithoutAnInboundSubscriptionSource.cs" />
+    <Compile Remove="Ros2ForUnity/EmitR2fuClass.cs" />
+    <Compile Remove="Ros2ForUnity/ExactNativeLoadFailureReportsStageAndRestartGuidance.cs" />
+    <Compile Remove="Ros2ForUnity/FailedRegistrationReturnsWhileItsSynchronousOwnedCallbackIsStillInFlight.cs" />
+    <Compile Remove="Ros2ForUnity/GeneratedNativePartialCompilesForPredefinedAndReferencedCustomAssemblies.cs" />
+    <Compile Remove="Ros2ForUnity/GeneratedProviderSeamPublishesTheCapturedDtoThroughItsTypedBinding.cs" />
+    <Compile Remove="Ros2ForUnity/InFlightCallbackMakesPendingTeardownObservableUntilHostCleanupRuns.cs" />
+    <Compile Remove="Ros2ForUnity/MapperContainsNoDistroOrRmwSpecificBranch.cs" />
+    <Compile Remove="Ros2ForUnity/R2fuAnalyzerPreservesNeutralDeliveryPolicyEnumValues.cs" />
+    <Compile Remove="Ros2ForUnity/R2fuRuntimeCapabilityNormalizationTests.cs" />
+    <Compile Remove="Ros2ForUnity/ReadCalledMethods.cs" />
+    <Compile Remove="Ros2ForUnity/Ros2ForUnityCustomTypesupportPreflightTests.cs" />
+    <Compile Remove="Ros2ForUnity/Ros2ForUnityCustomTypesupportSelectionTransactionTests.cs" />
+    <Compile Remove="Ros2ForUnity/Ros2ForUnityEditorRestartRelayTests.cs" />
+    <Compile Remove="Ros2ForUnity/Ros2ForUnityIngressRouterTests.cs" />
+    <Compile Remove="Ros2ForUnity/Ros2ForUnityNativeBridgeRecoveryTests.cs" />
+    <Compile Remove="Ros2ForUnity/Ros2ForUnityScanIntervalGateTests.cs" />
+    <Compile Remove="Ros2ForUnity/Ros2SubscriptionHostTests.cs" />
+    <Compile Remove="Ros2ForUnity/Ros2SubscriptionHostTests2.cs" />
+    <Compile Remove="Ros2ForUnity/Ros2SubscriptionHostTests3.cs" />
+    <Compile Remove="Ros2ForUnity/RuntimeSelectionDelegatesReplacementLaunchToTheExitAwareRelay.cs" />
+    <Compile Remove="Ros2ForUnity/SelectionFixture.cs" />
+    <Compile Remove="Ros2ForUnity/StandaloneRestartEnvironmentTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunAnalyzerCompositionContractTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunR2fuTransportProviderContractsTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomContractTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomDtoShapeTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomLifecycleTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomMapperGenerationTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomPublisherBackendTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomPublisherBindingTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomPublisherSessionTrackerTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomRoundTripTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomTypesupportCatalogRegistryTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomTypesupportCompileTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2CustomTypesupportInspectorPresentationTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2InboundDiagnosticTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2InterfaceDigestTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2InterfacePackagePreflightTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2InterfacePackageWriterTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2MessageOwnershipTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2NativeDirectoryReadinessTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2NativeQosMapperTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests/ApplyFailureBecomesTerminalAndPreservesPrimaryDiagnosticThroughTeardown.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests/FatalLateTokenRollbackStillReleasesDeferredNodeOwnership.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests/HistoricalReplacementCannotSatisfyANewAcceptanceAttempt.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests/InspectionFailureNodeDriver.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests/TeardownFailureDoesNotSkipOwnedCleanupOrNodeRelease.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests/TeardownFailureIsObservableAndLaterCleanupStillRuns.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2NativeSubscriptionAdapterTests/TerunRos2NativeSubscriptionAdapterTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2OptionalCompilationTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2OwnedLatestSlotTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2PackagedMessageSurfaceTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2QosProfileResolverTests.cs" />
+    <Compile Remove="Ros2ForUnity/TerunRos2StreamOwnershipTests.cs" />
+    <Compile Remove="Terun/Fixtures/CustomInterfaceSampleFixture.cs" />
+    <Compile Remove="Terun/TerunCustomNativeContractDemandPolicyTests.cs" />
+    <Compile Remove="Terun/TerunRos2*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Ros2ForUnity/TerunAnalyzerCompositionContractTests.cs"
              Condition="'$(IncludeRos2Bridge)' != 'true'" />
     <Compile Include="../AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Link="AdapterCompileStubs/FoxgloveLogHubCompileStubs.cs" Condition="'$(IncludeRos2ForUnityAdapter)' == 'true' or '$(IncludeRos2ForUnityNative)' == 'true'" />
     <Compile Include="../NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs" Link="NativeCompileStubs/Ros2ForUnityNativeCompileStubs.cs" Condition="'$(IncludeRos2ForUnityNative)' == 'true'" />
