@@ -29,19 +29,19 @@ CATALOG_PATH = "Scripts/validation/required_behavior_runs.json"
 UNITY_WORKFLOW_PATH = ".github/workflows/unity-compile.yml"
 
 _WINDOWS_ROS2_NATIVE_PATTERNS = (
-    re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/"),
+    re.compile(r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.sdk/Runtime/"),
     re.compile(
-        r"^Packages/dev\.unity2foxglove\.sdk/Editor/"
+        r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.sdk/Editor/"
         r"(?:Certificates/|Shared/|SourceGenerators/src/|Terun/|Publishers/OpenH264OfficialBinaryManifest\.cs$)"
     ),
     re.compile(
-        r"^Packages/dev\.unity2foxglove\.sdk/Tests/"
+        r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.sdk/Tests/"
         r"(?:Unit/|AdapterCompileStubs/|NativeCompileStubs/|FoxgloveSdk\.TestSurface\.props$)"
     ),
-    re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity/"),
-    re.compile(r"^Packages/dev\.unity2foxglove\.ros2forunity\.runtime\.jazzy\.win64/"),
-    re.compile(r"^Packages/dev\.terun\.ros2\.interfaces/"),
-    re.compile(r"^Packages/dev\.terun\.ros2\.interfaces\.typesupport\.jazzy\.win64/"),
+    re.compile(r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.ros2forunity/"),
+    re.compile(r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.ros2forunity\.runtime\.jazzy\.win64/"),
+    re.compile(r"^Packages/(?:[^/.]+/)*dev\.terun\.ros2\.interfaces/"),
+    re.compile(r"^Packages/(?:[^/.]+/)*dev\.terun\.ros2\.interfaces\.typesupport\.jazzy\.win64/"),
     re.compile(r"^NuGet\.config$"),
     re.compile(r"^Scripts/validation/verify_required_behavior_runs\.py$"),
     re.compile(r"^Scripts/release/(?:ci_scope|push_evidence|windows_ros2_native_filter)\.py$"),
@@ -50,30 +50,28 @@ _WINDOWS_ROS2_NATIVE_PATTERNS = (
 
 # These files have no conditional compilation, so the hosted Linux and Windows xUnit lanes run all their tests.
 _HOSTED_CONTRACT_TEST_PATTERN = re.compile(
-    r"^Packages/dev\.unity2foxglove\.sdk/Tests/Unit/(?:Architecture|Harness|Sensors)/"
+    r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.sdk/Tests/Unit/(?:Architecture|Harness|Sensors)/"
     r"(?!RosSimulationTimestamp)\w+Contracts?Tests\.cs(?:\.meta)?$"
 )
 
 # The Unity2Foxglove project never installs the Rerun package, so its files cannot change that project.
 _UNITY_IMPORT_SENSITIVE_PATTERN = re.compile(
-    r"^(?!Packages/dev\.unity2foxglove\.rerun/)(?:Packages/[^/]+/(?:Runtime|Editor|Plugins|Tests/(?:Runtime|Unit))/|"
-    r"Packages/[^/]+/package\.json$|"
-    r"Unity2Foxglove/(?:Assets|Packages|ProjectSettings)/|"
-    r".*\.(?:asmdef|asmref|meta)$)"
+    r"^(?!Packages/(?:[^/.]+/)*dev\.unity2foxglove\.rerun/)"
+    r"(?:Packages/(?:[^/.]+/)*[^/]+/(?:Runtime|Editor|Plugins|Tests/(?:Runtime|Unit))/|"
+    r"Packages/(?:[^/.]+/)*[^/]+/package\.json$|"
+    r"Unity2Foxglove/(?:Assets|Packages|ProjectSettings)/|.*\.(?:asmdef|asmref|meta)$)"
 )
-_SDK_NON_IMPORT_TEST_PREFIXES = (
-    "Packages/dev.unity2foxglove.sdk/Tests/Unit/",
-)
+_SDK_NON_IMPORT_TEST_PATTERN = re.compile(r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.sdk/Tests/Unit/")
 _HUMBLE_DISTRO_PATTERN = re.compile(
-    r"^Packages/dev\."
+    r"^Packages/(?:[^/.]+/)*dev\."
     r"(?:unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.humble\.win64/"
 )
 _LYRICAL_DISTRO_PATTERN = re.compile(
-    r"^Packages/dev\."
+    r"^Packages/(?:[^/.]+/)*dev\."
     r"(?:unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.lyrical\.win64/"
 )
 _JAZZY_TYPESUPPORT_PATTERN = re.compile(
-    r"^Packages/dev\."
+    r"^Packages/(?:[^/.]+/)*dev\."
     r"(?:unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.jazzy\.win64/"
 )
 _SHARED_TYPESUPPORT_PATTERN = re.compile(
@@ -96,13 +94,13 @@ _SHARED_DISTRO_EXACT_PATHS = _UNITY_GATE_INPUTS | frozenset(
 )
 _GRAPHICS_ACCEPTANCE_PATTERNS = (
     re.compile(
-        r"^Packages/dev\.unity2foxglove\.sdk/(?:Runtime|Editor|Plugins)/.*"
+        r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.sdk/(?:Runtime|Editor|Plugins)/.*"
         r"(?:Camera|Video|Shader|Graphics|Material|Render|OpenH264|MediaFoundation|StbImageWriteSharp)",
         re.IGNORECASE,
     ),
-    re.compile(r"^Packages/dev\.unity2foxglove\.sdk/Runtime/Components/"
+    re.compile(r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.sdk/Runtime/Components/"
                r"(?:Manager/(?:Decomposed/)?FoxgloveManager|Publishing/)"),
-    re.compile(r"^Packages/dev\.unity2foxglove\.sdk/(?:package\.json$|Runtime/.*\.(?:asmdef|asmref)(?:\.meta)?$)"),
+    re.compile(r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.sdk/(?:package\.json$|Runtime/.*\.(?:asmdef|asmref)(?:\.meta)?$)"),
     re.compile(r"^(?:Unity2Foxglove/(?:Packages|ProjectSettings)/|"
                r"Unity2Foxglove/Assets/(?:Settings|Rendering|Shaders|Materials)/)"),
     re.compile(r"^Unity2Foxglove/Assets/.*\.(?:shader|shadergraph|hlsl|cginc|compute|mat)(?:\.meta)?$", re.IGNORECASE),
@@ -113,13 +111,13 @@ PRODUCT_MODES = ("foxglove-only", "rerun-only")
 # Each rule names the products a path belongs to and whether their IL2CPP Players must be rebuilt.
 _PRODUCT_RULES = (
     (
-        re.compile(r"^Packages/dev\.unity2foxglove\.rerun/(?!Documentation~/|[^/]+\.md(?:\.meta)?$)"),
+        re.compile(r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.rerun/(?!Documentation~/|[^/]+\.md(?:\.meta)?$)"),
         ("rerun-only",),
         False,
     ),
     (
         re.compile(
-            r"^Packages/dev\.unity2foxglove\.rerun/(?:Runtime/|package\.json$|"
+            r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.rerun/(?:Runtime/|package\.json$|"
             r"Editor/(?:Terun(?:BuildPreprocess|CodeGenerator)\.cs$|Shared/|SourceGenerators/))"
         ),
         ("rerun-only",),
@@ -127,7 +125,7 @@ _PRODUCT_RULES = (
     ),
     (
         re.compile(
-            r"^Packages/dev\.unity2foxglove\.sdk/(?:Plugins/|Runtime/Plugins/|package\.json$|"
+            r"^Packages/(?:[^/.]+/)*dev\.unity2foxglove\.sdk/(?:Plugins/|Runtime/Plugins/|package\.json$|"
             r"(?:Runtime|Editor)/.*\.(?:asmdef|asmref)(?:\.meta)?$)"
         ),
         ("foxglove-only",),
@@ -286,7 +284,7 @@ def matches_windows_ros2_native(path: str) -> bool:
 
 def _is_sdk_non_import_test_change(status: str, path: str) -> bool:
     """Return whether a change stays within the exempted SDK unit/runtime test subset."""
-    if not path.startswith(_SDK_NON_IMPORT_TEST_PREFIXES):
+    if not _SDK_NON_IMPORT_TEST_PATTERN.search(path):
         return False
     name = Path(path).name
     if status == "A":

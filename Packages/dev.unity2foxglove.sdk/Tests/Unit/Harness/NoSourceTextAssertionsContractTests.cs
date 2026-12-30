@@ -179,6 +179,59 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.Empty(ScanSources(docs).CountsByFile);
         }
 
+        [Fact]
+        public void NestedPackagesAreScannedWithoutDescendingIntoInnerPackageFixturesAndWithoutFlatSdkRoot()
+        {
+            var tempRoot = Path.Combine(Path.GetTempPath(), "u2f-nested-source-guard-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(tempRoot, "Scripts", "architecture"));
+                File.WriteAllText(Path.Combine(tempRoot, "Scripts", "architecture", "structure_guards.py"), "# guard\n");
+                Directory.CreateDirectory(Path.Combine(tempRoot, "Scripts", "package"));
+                File.WriteAllText(Path.Combine(tempRoot, "Scripts", "package", "package_catalog.py"), "# catalog\n");
+
+                var backendPkg = Path.Combine(tempRoot, "Packages", "backends", "dev.example.pkg");
+                var backendTest = Path.Combine(backendPkg, "Tests", "Unit", "BadBackendTest.cs");
+                var runtimePkg = Path.Combine(tempRoot, "Packages", "ros2", "runtimes", "dev.example.pkg");
+                var runtimeTest = Path.Combine(runtimePkg, "Tests", "Unit", "BadRuntimeTest.cs");
+                var innerFixturePkg = Path.Combine(backendPkg, "Runtime", "Fixtures", "dev.example.inner");
+                var innerFixtureTest = Path.Combine(innerFixturePkg, "Tests", "Unit", "InnerFixtureTest.cs");
+
+                foreach (var pkg in new[] { backendPkg, runtimePkg, innerFixturePkg })
+                {
+                    Directory.CreateDirectory(pkg);
+                    File.WriteAllText(Path.Combine(pkg, "package.json"), "{}");
+                }
+
+                const string badSource = "using System.IO; using Xunit; public class BadTest { public void Check() { var text = File.ReadAllText(\"Product.cs\"); Assert.Contains(\"token\", text); } }";
+                foreach (var testFile in new[] { backendTest, runtimeTest, innerFixtureTest })
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(testFile));
+                    File.WriteAllText(testFile, badSource);
+                }
+
+                Assert.Equal(Path.GetFullPath(tempRoot), Path.GetFullPath(LocateRepoRoot(Path.GetDirectoryName(backendTest))));
+
+                var docs = LoadRepositorySources(tempRoot);
+                var paths = docs.Select(d => d.RelativePath).ToArray();
+                Assert.Contains("Packages/backends/dev.example.pkg/Tests/Unit/BadBackendTest.cs", paths);
+                Assert.Contains("Packages/ros2/runtimes/dev.example.pkg/Tests/Unit/BadRuntimeTest.cs", paths);
+                Assert.DoesNotContain("Packages/backends/dev.example.pkg/Runtime/Fixtures/dev.example.inner/Tests/Unit/InnerFixtureTest.cs", paths);
+
+                var violations = EvaluateAllowlist(
+                    ScanSources(docs).CountsByFile,
+                    new Dictionary<string, int>(StringComparer.Ordinal),
+                    new HashSet<string>(paths, StringComparer.Ordinal));
+                Assert.Contains(violations, v => v.Contains("Packages/backends/dev.example.pkg/Tests/Unit/BadBackendTest.cs", StringComparison.Ordinal));
+                Assert.Contains(violations, v => v.Contains("Packages/ros2/runtimes/dev.example.pkg/Tests/Unit/BadRuntimeTest.cs", StringComparison.Ordinal));
+            }
+            finally
+            {
+                if (Directory.Exists(tempRoot))
+                    Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+
         internal static ScanResult ScanSources(IReadOnlyList<SourceDocument> documents)
         {
             var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = 4 };
@@ -360,7 +413,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static IReadOnlyList<SourceDocument> LoadRepositorySources(string repoRoot)
         {
             var paths = new List<string>();
-            foreach (var packageDir in Directory.EnumerateDirectories(Path.Combine(repoRoot, "Packages")))
+            var packageDirs = new List<string>();
+            CollectPackageRoots(Path.Combine(repoRoot, "Packages"), packageDirs);
+            foreach (var packageDir in packageDirs)
             {
                 var testsDir = Path.Combine(packageDir, "Tests");
                 if (Directory.Exists(testsDir)) CollectTestSourceFiles(testsDir, paths);
@@ -373,6 +428,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             });
             Array.Sort(documents, (a, b) => StringComparer.Ordinal.Compare(a.RelativePath, b.RelativePath));
             return documents;
+        }
+
+        private static void CollectPackageRoots(string directory, List<string> results)
+        {
+            foreach (var subDir in Directory.EnumerateDirectories(directory).OrderBy(path => path, StringComparer.Ordinal))
+            {
+                if (File.Exists(Path.Combine(subDir, "package.json")))
+                    results.Add(subDir);
+                else
+                    CollectPackageRoots(subDir, results);
+            }
         }
 
         private static void CollectTestSourceFiles(string directory, List<string> results)
@@ -388,11 +454,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
         }
 
-        private static string LocateRepoRoot()
+        private static string LocateRepoRoot() => LocateRepoRoot(AppContext.BaseDirectory);
+
+        private static string LocateRepoRoot(string startDirectory)
         {
-            for (var dir = AppContext.BaseDirectory; !string.IsNullOrEmpty(dir); dir = Directory.GetParent(dir)?.FullName)
+            for (var dir = startDirectory; !string.IsNullOrEmpty(dir); dir = Directory.GetParent(dir)?.FullName)
                 if (File.Exists(Path.Combine(dir, "Scripts", "architecture", "structure_guards.py"))
-                    && Directory.Exists(Path.Combine(dir, "Packages", "dev.unity2foxglove.sdk")))
+                    && File.Exists(Path.Combine(dir, "Scripts", "package", "package_catalog.py"))
+                    && Directory.Exists(Path.Combine(dir, "Packages")))
                     return dir;
             throw new DirectoryNotFoundException("Could not locate repository root.");
         }

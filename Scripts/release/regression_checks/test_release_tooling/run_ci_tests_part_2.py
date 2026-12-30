@@ -13,11 +13,7 @@ class _RunCiTestsPart2:
             calls.extend(command for _label, command in commands)
             return {label: True for label, _command in commands}
 
-        with mock.patch.object(
-            self.run_ci,
-            "run_parallel",
-            side_effect=fake_run_parallel,
-        ):
+        with mock.patch.object(self.run_ci, "run_parallel", side_effect=fake_run_parallel):
             with mock.patch.object(
                 sys,
                 "argv",
@@ -75,7 +71,9 @@ class _RunCiTestsPart2:
             "Scripts.release.regression_checks.test_rerun_integration_validation",
             "Scripts.release.regression_checks.test_bump_rerun_version",
             "Scripts.release.regression_checks.test_push_evidence",
+            "Scripts.release.regression_checks.test_cancel_closed_pr_runs",
             "Scripts.release.regression_checks.test_ci_scope",
+            "Scripts.release.regression_checks.test_ci_scope_unity_routing",
             "Scripts.release.regression_checks.test_windows_ros2_native",
             "Scripts.native.regression_checks.test_native_sources",
             "Scripts.package.regression_checks.test_validate_local_entrypoints",
@@ -105,11 +103,7 @@ class _RunCiTestsPart2:
             calls.extend(command for _label, command in commands)
             return {label: True for label, _command in commands}
 
-        with mock.patch.object(
-            self.run_ci,
-            "run_parallel",
-            side_effect=fake_run_parallel,
-        ):
+        with mock.patch.object(self.run_ci, "run_parallel", side_effect=fake_run_parallel):
             with mock.patch.object(
                 sys,
                 "argv",

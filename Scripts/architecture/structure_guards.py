@@ -15,6 +15,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from Scripts.architecture.reviewed_renames import completed_renames, load_reviewed_renames  # noqa: E402
+from Scripts.package.package_catalog import package_root_for_path  # noqa: E402
 
 BASELINE_PATH = REPOSITORY_ROOT / "Scripts" / "architecture" / "structure_guard_baseline.json"
 CODE_SUFFIXES = {".cs", ".py"}
@@ -69,9 +70,11 @@ def _partial_names(source: str) -> set[str]:
 
 def _package_root(path: str) -> str:
     """Return the package identity used in a partial-type key."""
-    parts = Path(path).parts
-    if len(parts) >= 2 and parts[0] == "Packages":
-        return "/".join(parts[:2])
+    normalized = _relative_path(path)
+    package = package_root_for_path(normalized)
+    if package is not None:
+        return package[0]
+    parts = Path(normalized).parts
     return parts[0] if parts else ""
 
 
@@ -102,13 +105,14 @@ def _phase_prefixes(paths: Iterable[str]) -> set[str]:
     """Return baseline prefixes for phase-numbered source path segments."""
     prefixes: set[str] = set()
     for path in paths:
-        path_obj = Path(path)
+        normalized = _relative_path(path)
+        path_obj = Path(normalized)
         if path_obj.suffix not in CODE_SUFFIXES:
             continue
         parts = path_obj.parts
-        in_scope = bool(parts and parts[0] == "Scripts") or (
-            len(parts) >= 3 and parts[0] == "Packages" and parts[2] in {"Runtime", "Editor", "Tests"}
-        )
+        package = package_root_for_path(normalized)
+        inner_root = package[1].split("/", 1)[0] if package is not None else ""
+        in_scope = bool(parts and parts[0] == "Scripts") or inner_root in {"Runtime", "Editor", "Tests"}
         if not in_scope:
             continue
         for index, part in enumerate(parts):

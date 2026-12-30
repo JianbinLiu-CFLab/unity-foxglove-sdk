@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from Scripts.package.package_catalog import iter_package_roots
 from .foundation import *
 
 
@@ -20,15 +21,39 @@ class PackageMetaContractTests:
         for data in (b"guid: x\n", b"guid: x\r\n", b"guid: x"):
             self.assertFalse(self._has_literal_backslash_n_suffix(data), data)
 
+    @staticmethod
+    def _discover_package_roots(packages_root: Path) -> list[Path]:
+        """Return Unity package roots beneath packages_root."""
+        return list(iter_package_roots(packages_root))
+
     def test_tracked_metadata_rejects_literal_backslash_n_suffixes(self) -> None:
         """Unity metadata under Packages, including package folder sidecars, must not end with escaped backslash-n text."""
-        packages = sorted(path for path in (ROOT / "Packages").iterdir() if path.is_dir())
+        packages = self._discover_package_roots(ROOT / "Packages")
         metas = list((ROOT / "Packages").rglob("*.meta"))
         offenders = [path for path in metas if self._has_literal_backslash_n_suffix(path.read_bytes())]
 
         self.assertIn(self.validator.PACKAGE.resolve(), [package.resolve() for package in packages])
         self.assertTrue(metas)
         self.assertEqual([], offenders)
+
+    def test_nested_package_metadata_discovery_finds_tiered_packages_only(self) -> None:
+        """Package discovery for metadata checks finds nested packages without descending into fixtures."""
+        with tempfile.TemporaryDirectory() as temp:
+            packages_root = Path(temp) / "Packages"
+            backend = packages_root / "backends" / "dev.example.pkg"
+            runtime = packages_root / "ros2" / "runtimes" / "dev.example.pkg"
+            inner = backend / "Tests" / "Fixtures" / "dev.example.inner"
+            for directory in (backend, runtime, inner):
+                directory.mkdir(parents=True)
+                (directory / "package.json").write_text("{}", encoding="utf-8")
+            bad_meta = runtime / "Runtime" / "Bad.cs.meta"
+            bad_meta.parent.mkdir(parents=True)
+            bad_meta.write_bytes(b"fileFormatVersion: 2\nguid: 11111111111111111111111111111111\\n\n")
+
+            discovered = [path.resolve() for path in self._discover_package_roots(packages_root)]
+            self.assertEqual([backend.resolve(), runtime.resolve()], discovered)
+            offenders = [path for path in packages_root.rglob("*.meta") if self._has_literal_backslash_n_suffix(path.read_bytes())]
+            self.assertEqual([bad_meta], offenders)
 
     def test_bridge_asset_inventory_excludes_documentation(self) -> None:
         """Exclude documentation files from the Bridge Unity asset inventory."""

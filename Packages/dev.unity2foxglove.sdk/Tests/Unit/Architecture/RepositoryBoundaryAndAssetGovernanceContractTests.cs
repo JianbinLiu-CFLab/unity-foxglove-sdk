@@ -212,7 +212,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 "sensor_msgs",
                 "visualization_msgs",
             };
-            var companionRoots = Directory.GetDirectories(Path.Combine(repoRoot, "Packages"), "dev.unity2foxglove.ros2*");
+            var companionRoots = FindCompanionPackageRoots(Path.Combine(repoRoot, "Packages"), "dev.unity2foxglove.ros2");
             var companionAssemblies = new HashSet<string>(StringComparer.Ordinal);
             foreach (var path in companionRoots.SelectMany(
                          directory => Directory.EnumerateFiles(directory, "*.asmdef", SearchOption.AllDirectories)))
@@ -312,6 +312,69 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     unguardedViolations.Add(Path.GetRelativePath(repoRoot, file) + " -> " + astViolation);
             }
             Assert.Empty(unguardedViolations);
+        }
+
+        [Fact]
+        public void FindCompanionPackageRootsDiscoversNestedPackagesWithoutDescendingIntoPackages()
+        {
+            var tempRoot = Path.Combine(Path.GetTempPath(), "u2f-nested-companion-pkgs-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var packagesRoot = Path.Combine(tempRoot, "Packages");
+                var backendPkg = Path.Combine(packagesRoot, "backends", "dev.example.pkg");
+                var innerFakeCompanion = Path.Combine(backendPkg, "Tests", "Fixtures", "dev.unity2foxglove.ros2fake");
+                var ros2Adapter = Path.Combine(packagesRoot, "ros2", "dev.unity2foxglove.ros2forunity");
+                var ros2Runtime = Path.Combine(packagesRoot, "ros2", "runtimes", "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64");
+                var unrelatedRuntime = Path.Combine(packagesRoot, "ros2", "runtimes", "dev.example.pkg");
+
+                foreach (var pkg in new[] { backendPkg, innerFakeCompanion, ros2Adapter, ros2Runtime, unrelatedRuntime })
+                {
+                    Directory.CreateDirectory(pkg);
+                    File.WriteAllText(Path.Combine(pkg, "package.json"), "{}");
+                }
+
+                var discovered = FindCompanionPackageRoots(packagesRoot, "dev.unity2foxglove.ros2")
+                    .Select(path => Path.GetRelativePath(packagesRoot, path).Replace('\\', '/'))
+                    .OrderBy(path => path, StringComparer.Ordinal)
+                    .ToArray();
+
+                Assert.Equal(
+                    new[]
+                    {
+                        "ros2/dev.unity2foxglove.ros2forunity",
+                        "ros2/runtimes/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                    },
+                    discovered);
+            }
+            finally
+            {
+                if (Directory.Exists(tempRoot))
+                    Directory.Delete(tempRoot, recursive: true);
+            }
+        }
+
+        private static string[] FindCompanionPackageRoots(string packagesRoot, string prefix)
+        {
+            var results = new List<string>();
+            CollectPackageRoots(packagesRoot, prefix, results);
+            results.Sort(StringComparer.Ordinal);
+            return results.ToArray();
+        }
+
+        private static void CollectPackageRoots(string directory, string prefix, List<string> results)
+        {
+            foreach (var subDir in Directory.EnumerateDirectories(directory).OrderBy(path => path, StringComparer.Ordinal))
+            {
+                if (File.Exists(Path.Combine(subDir, "package.json")))
+                {
+                    if (Path.GetFileName(subDir).StartsWith(prefix, StringComparison.Ordinal))
+                        results.Add(subDir);
+                }
+                else
+                {
+                    CollectPackageRoots(subDir, prefix, results);
+                }
+            }
         }
 
         private static string[] JsonStrings(JsonDocument document, string property)

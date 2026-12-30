@@ -16,6 +16,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from Scripts.architecture.reviewed_renames import completed_renames, load_reviewed_renames  # noqa: E402
+from Scripts.package.package_catalog import package_root_for_path  # noqa: E402
 
 PHASE_PATH_PATTERN = re.compile(r"(?i)phase\d+")
 
@@ -23,10 +24,10 @@ PHASE_PATH_PATTERN = re.compile(r"(?i)phase\d+")
 def is_maintained_path(path: str) -> bool:
     """Return whether a repository-relative path is in the guarded roots."""
     normalized = path.replace("\\", "/").removeprefix("./")
-    parts = normalized.split("/")
-    if parts and parts[0] == "Scripts":
+    if normalized.split("/", 1)[0] == "Scripts":
         return True
-    return len(parts) >= 3 and parts[0] == "Packages" and parts[2] in {
+    package = package_root_for_path(normalized)
+    return package is not None and package[1].split("/", 1)[0] in {
         "Runtime",
         "Editor",
         "Tests",
