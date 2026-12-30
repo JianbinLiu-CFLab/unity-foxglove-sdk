@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Phase186
         private static JObject LoadFixture()
         {
             var path = FindRepositoryFile(
-                "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Fixtures/" +
+                "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Schemas/Fixtures/" +
                 "pre_move_bridge_and_mcap_vectors.json");
             return JObject.Parse(File.ReadAllText(path));
         }

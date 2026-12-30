@@ -627,7 +627,7 @@ class _Phase186ProvenanceTests_fixtures:
         record = payload["decomposedSources"][0]
         path = (
             "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/"
-            "Decomposed/U2R2ProtocolV2Tests/DecoderAndDialect.cs"
+            "U2R2ProtocolV2Tests/U2R2ProtocolV2Tests.Decoder.cs"
         )
         raw = (ROOT / pathlib.PurePosixPath(path)).read_bytes()
         record["parts"].append(
