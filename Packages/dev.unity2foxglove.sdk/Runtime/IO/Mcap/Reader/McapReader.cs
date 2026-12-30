@@ -791,29 +791,31 @@ namespace Unity.FoxgloveSDK.IO
         /// <summary>Lightweight location for a metadata record in the data section.</summary>
         internal readonly struct McapMetadataRecordIndex
         {
-            internal McapMetadataRecordIndex(ulong offset, ulong length)
+            internal McapMetadataRecordIndex(string name, ulong offset, ulong length)
             {
+                Name = name;
                 Offset = offset;
                 Length = length;
             }
 
+            internal string Name { get; }
             internal ulong Offset { get; }
             internal ulong Length { get; }
         }
 
-        /// <summary>Builds a bounded name-to-record-location index without retaining decoded metadata.</summary>
-        internal Dictionary<string, McapMetadataRecordIndex> BuildMetadataIndexInDataSection(
+        /// <summary>Builds a bounded file-order metadata record location index without retaining decoded metadata.</summary>
+        internal List<McapMetadataRecordIndex> BuildMetadataIndexInDataSection(
             ulong dataSectionEndOffset,
             int maxRecords = McapSequentialReadLimits.DefaultMaxMetadataRecords,
             long maxBytes = McapSequentialReadLimits.DefaultMaxMetadataBytes,
             ulong recordSizeLimit = DefaultRecordSizeLimit)
         {
             if (!_stream.CanSeek)
-                return new Dictionary<string, McapMetadataRecordIndex>(StringComparer.Ordinal);
+                return new List<McapMetadataRecordIndex>();
             if (maxRecords < 0 || maxBytes < 0)
                 throw new ArgumentOutOfRangeException("metadata limits");
 
-            var metadataByName = new Dictionary<string, McapMetadataRecordIndex>(StringComparer.Ordinal);
+            var metadataEntries = new List<McapMetadataRecordIndex>();
             var metadataRecords = 0;
             long metadataBytes = 0;
             _stream.Seek(McapWriter.MagicLength, SeekOrigin.Begin);
@@ -837,11 +839,11 @@ namespace Unity.FoxgloveSDK.IO
                         "MCAP metadata fallback exceeded MaxMetadataBytes=" + maxBytes + ".");
 
                 var metadata = McapRecordDecoder.DecodeMetadata(content, 0, contentLength);
-                if (metadata?.Name != null && !metadataByName.ContainsKey(metadata.Name))
-                    metadataByName.Add(metadata.Name, new McapMetadataRecordIndex(recordStart, recordEnd - recordStart));
+                if (metadata?.Name != null)
+                    metadataEntries.Add(new McapMetadataRecordIndex(metadata.Name, recordStart, recordEnd - recordStart));
             }
 
-            return metadataByName;
+            return metadataEntries;
         }
 
         private static long ToSeekOffset(ulong offset, string context)
