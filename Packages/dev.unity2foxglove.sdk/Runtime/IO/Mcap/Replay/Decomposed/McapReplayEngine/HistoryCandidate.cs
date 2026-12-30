@@ -121,8 +121,8 @@ namespace Unity.FoxgloveSDK.IO
             _reader = null;
             _metadataLookup = null;
             _historyReader = null;
+            _snapshotReader = null;
             _summary = null;
-            _snapshotChunkIndexesByDescendingEndTime = null;
             _pending.Clear();
             ClearDeferredPending();
             _hardCapProbe.Reset();

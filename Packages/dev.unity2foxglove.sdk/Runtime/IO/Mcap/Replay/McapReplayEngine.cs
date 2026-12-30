@@ -133,6 +133,7 @@ namespace Unity.FoxgloveSDK.IO
         private McapReader _reader;
         private McapMetadataLookup _metadataLookup;
         private McapHistoryReader _historyReader;
+        private McapSnapshotReader _snapshotReader;
         private readonly Func<string, bool, bool, bool> _shouldUseChunkRecords;
         /// <summary>
         /// File stream for the loaded .mcap file.
@@ -164,8 +165,6 @@ namespace Unity.FoxgloveSDK.IO
         private static readonly Comparison<McapMessage> MessageComparison = CompareMessages;
         private static readonly IComparer<McapMessage> MessageComparer =
             Comparer<McapMessage>.Create(CompareMessages);
-        private readonly Dictionary<ushort, SnapshotCandidate> _snapshotLatestByChannel = new();
-        private List<McapChunkIndex> _snapshotChunkIndexesByDescendingEndTime;
         private readonly IFoxgloveLogger _logger;
         /// <summary>
         /// Counters from the most recent <see cref="Snapshot"/> call.
@@ -298,6 +297,34 @@ namespace Unity.FoxgloveSDK.IO
         /// Full summary of the loaded MCAP file.
         /// </summary>
         public McapFileSummary Summary => _summary;
+
+        /// <summary>
+        /// Reads the latest message at or before <paramref name="timeNs"/> for
+        /// each channel without changing the active replay cursor. Used to
+        /// refresh Foxglove panels after paused seek/pause commands.
+        /// </summary>
+        public List<McapMessage> Snapshot(ulong timeNs, List<McapMessage> result)
+        {
+            if (result == null) throw new ArgumentNullException(nameof(result));
+            ThrowIfDisposed();
+            result.Clear();
+            LastSnapshotMetrics = default;
+
+            if (!IsLoaded || !CanSeek || _snapshotReader == null)
+                return result;
+
+            SnapshotMetrics metrics = default;
+            try
+            {
+                _snapshotReader.Read(StartTimeNs, EndTimeNs, timeNs, result, out metrics);
+            }
+            finally
+            {
+                LastSnapshotMetrics = metrics;
+            }
+
+            return result;
+        }
 
         /// <summary>Maximum cumulative payload bytes retained by <see cref="History"/>. Zero disables the limit.</summary>
         public long MaxHistoryPayloadBytes { get; set; } = McapSequentialReadLimits.DefaultMaxPayloadBytes;

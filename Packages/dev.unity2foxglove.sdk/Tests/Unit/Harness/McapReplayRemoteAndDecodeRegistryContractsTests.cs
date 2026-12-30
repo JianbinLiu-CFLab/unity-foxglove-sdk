@@ -132,24 +132,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 a => a.NameColon?.Name.Identifier.ValueText == "replaySessionId"
                     && a.Expression.ToString() == "replaySessionId");
 
-            var replayEngine = P44MrParse("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            Assert.Contains(
-                replayEngine.DescendantNodes().OfType<FieldDeclarationSyntax>(),
-                f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
-                    && f.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)
-                    && f.Declaration.Type.ToString() == "Dictionary<ushort, SnapshotCandidate>"
-                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_snapshotLatestByChannel"
-                        && v.Initializer?.Value is ImplicitObjectCreationExpressionSyntax));
-            var replayTrees = P44MrParseWithPartials("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var snapMethod = replayTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>())
-                .Single(m => m.Identifier.ValueText == "Snapshot" && m.ParameterList.Parameters.Count == 2);
-            Assert.Contains(
-                snapMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
-                v => v.Identifier.ValueText == "latestByChannel" && v.Initializer?.Value.ToString() == "_snapshotLatestByChannel");
-            Assert.Contains(
-                snapMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "latestByChannel.Clear");
-
             var adapterTrees = P44MrParseWithPartials(
                 "Packages/dev.unity2foxglove.sdk/Runtime/Components/Replay/FoxgloveReplayObjectAdapter.cs");
             var adapterMethods = adapterTrees.SelectMany(t => t.DescendantNodes().OfType<MethodDeclarationSyntax>()).ToList();
