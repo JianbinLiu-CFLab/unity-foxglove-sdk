@@ -114,7 +114,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             }
 
             // 131C-1 / 131C-2: RViz config references map + v1 displays and avoids deferred message families
-            var rvizPath = OptionalRos2Package + "/Samples~/RViz2 Standard Visualization v1/rviz2_phase131_standard_visualization.rviz";
+            var rvizPath = OptionalRos2Package + "/Samples~/RViz2 Standard Visualization v1/rviz2_standard_visualization.rviz";
             var rvizText = LoadUtf8Text(repoRoot, rvizPath);
             AssertMarkdownDocumentsAllTerms(
                 rvizText,
@@ -141,7 +141,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             // 131E-1, 131E-2, 131E-4, 131E-7, 131E-8, 131E-9: Docs & evidence template
             var optionalReadme = LoadUtf8Text(repoRoot, OptionalRos2Package + "/README.md");
             var sampleReadme = LoadUtf8Text(repoRoot, OptionalRos2Package + "/Samples~/RViz2 Standard Visualization v1/README.md");
-            var evidence = LoadUtf8Text(repoRoot, OptionalRos2Package + "/Samples~/RViz2 Standard Visualization v1/phase131_standard_visualization_evidence_template.md");
+            var evidence = LoadUtf8Text(repoRoot, "Scripts/smoke/ros2/evidence_templates/rviz2_standard_visualization_evidence_template.md");
             var pcReadme = LoadUtf8Text(repoRoot, OptionalRos2Package + "/Samples~/RViz2 PointCloud2 Acceptance/README.md");
 
             AssertMarkdownDocumentsAllTerms(

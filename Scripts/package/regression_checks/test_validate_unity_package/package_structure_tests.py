@@ -358,7 +358,7 @@ class PackageStructureTests:
         self.assertFalse(required.ok)
         self.assertIn("Ros2BridgeSampleDuplex.cs", required.detail)
         self.assertIn("Ros2BridgeSampleSceneBuilder.cs", required.detail)
-        self.assertIn("PHASE186_BREAKING_UPGRADE.md", required.detail)
+        self.assertIn("ROS2_PACKAGE_SPLIT_MIGRATION.md", required.detail)
 
     def test_optional_package_boundaries_reject_remote_gateway_publish_sentinel(self) -> None:
         """Preview native packages should not carry stale publish-blocker sentinel text."""

@@ -60,7 +60,7 @@ _TOOLCHAIN_CAPTURE_MAX_BYTES = 64 * 1024
 _RUNTIME_SELECTION_PROGRESS_INTERVAL_SECONDS = 30.0
 _RUNTIME_SELECTION_READY_MARKER = "PHASE181_BATCH_RUNTIME_SELECTION_READY"
 _RUNTIME_SELECTION_EXECUTE_METHOD = (
-    "Unity2Foxglove.Ros2ForUnity.Editor.Phase181Ros2RuntimeBatchSelection.SelectFromCommandLine"
+    "Unity2Foxglove.Ros2ForUnity.Editor.Ros2RuntimeBatchSelection.SelectFromCommandLine"
 )
 _COMMUNICATION_MODE_BY_RMW = {
     "rmw_fastrtps_cpp": "fastdds",

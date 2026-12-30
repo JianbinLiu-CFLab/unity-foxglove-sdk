@@ -32,7 +32,7 @@ if hasattr(sys.stderr, "reconfigure"):
 
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
-    r"\RViz2 Standard Visualization v1\rviz2_phase131_standard_visualization.rviz"
+    r"\RViz2 Standard Visualization v1\rviz2_standard_visualization.rviz"
 )
 NODE_128 = "unity2foxglove_phase128_rviz2"
 NODE_129 = "unity2foxglove_phase129_pointcloud2"

@@ -28,8 +28,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var versionName = Path.GetFileName(versionDirs[0]);
             var importedDemoRoot = "Unity2Foxglove/Assets/Samples/Unity2Foxglove SDK/" + versionName + "/Virtual LiDAR Maze Demo";
 
-            var importedBootstrap = P43SpParse(importedDemoRoot + "/Phase138MazeDemoBootstrap.cs");
-            var importedBuilder = P43SpParse(importedDemoRoot + "/Editor/Phase138MazeDemoSceneBuilder.cs");
+            var importedBootstrap = P43SpParse(importedDemoRoot + "/VirtualLidarMazeDemoBootstrap.cs");
+            var importedBuilder = P43SpParse(importedDemoRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs");
 
             foreach (var tree in new[] { importedBootstrap, importedBuilder })
             {

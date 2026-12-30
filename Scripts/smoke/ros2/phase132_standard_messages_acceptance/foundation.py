@@ -8,7 +8,7 @@
 """Validate the ROS2 standard message expansion sample.
 
 Start Unity manually first. Import the ROS2 Standard Message Expansion sample,
-add Phase132StandardMessagesSmoke to a scene object, then enter Play Mode. This
+add Ros2StandardMessagesSample to a scene object, then enter Play Mode. This
 helper uses the pinned Windows ROS2 Jazzy Python entry point to check the six
 standard ROS2 topics and representative echo payloads, then launches RViz2 by
 default for a lightweight visual sanity check.
@@ -29,7 +29,7 @@ import _ros2_windows_env as ros2env
 
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
-    r"\ROS2 Standard Message Expansion\rviz2_phase132_standard_messages.rviz"
+    r"\ROS2 Standard Message Expansion\rviz2_standard_messages.rviz"
 )
 NODE_NAME = "unity2foxglove_phase132_standard_messages"
 TOPICS = [

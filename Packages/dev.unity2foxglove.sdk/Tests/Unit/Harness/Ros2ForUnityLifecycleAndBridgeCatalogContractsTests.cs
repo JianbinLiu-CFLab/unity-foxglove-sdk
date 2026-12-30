@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[1].ToString() == "out entry");
 
             var samplePath = P44RbPath(
-                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe/Phase179TerunRos2NativeSubscribe.cs");
+                "Packages/dev.unity2foxglove.ros2forunity/Samples~/Terun ROS2 Native Subscribe/TerunRos2NativeSubscribeSample.cs");
             var sampleTree = CSharpSyntaxTree.ParseText(
                 File.ReadAllText(samplePath),
                 CSharpParseOptions.Default.WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN")).GetCompilationUnitRoot();

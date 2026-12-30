@@ -229,7 +229,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase134_26R2fuAdapterSampleContracts()
         {
             var sampleSymbols = new[] { "UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN", "UNITY_STANDALONE_WIN" };
-            var smoke = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityStringSmoke.cs", sampleSymbols);
+            var smoke = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityStringPublishSample.cs", sampleSymbols);
             var maxField = Assert.Single(smoke.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Modifiers.Any(SyntaxKind.PrivateKeyword)
                      && f.Modifiers.Any(SyntaxKind.ConstKeyword)
@@ -273,7 +273,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
                             && l.Token.ValueText.Contains("queued direct string message", StringComparison.Ordinal)));
 
-            var context = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityContext.cs", sampleSymbols);
+            var context = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityExternalContext.cs", sampleSymbols);
             var isAvail = Assert.Single(context.DescendantNodes().OfType<PropertyDeclarationSyntax>(),
                 p => p.Identifier.ValueText == "IsAvailable");
             Assert.Contains(isAvail.DescendantNodes().OfType<BinaryExpressionSyntax>(),
@@ -293,7 +293,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 i => i.Expression.ToString() == "_nodes.RemoveAll"
                      && i.ArgumentList.Arguments.Single().ToString().Contains("node.IsDisposed", StringComparison.Ordinal));
             var adapterNode = Assert.Single(context.DescendantNodes().OfType<ClassDeclarationSyntax>(),
-                c => c.Identifier.ValueText == "Phase110Ros2ForUnityNode");
+                c => c.Identifier.ValueText == "ExternalRos2ForUnityNode");
             var adapterCreatePub = GetMethod(adapterNode, "CreatePublisher");
             var adapterCreateSub = GetMethod(adapterNode, "CreateSubscription");
             AssertLocalInitializedByCall(adapterCreatePub, "normalizedTopic", "NormalizeTopic", "topic");
@@ -321,7 +321,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         .Any(l => l.IsKind(SyntaxKind.StringLiteralExpression)
                             && l.Token.ValueText.Contains("queued string callback", StringComparison.Ordinal)));
 
-            var p128 = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Phase128Rviz2TfLaserScanSmoke.cs", sampleSymbols);
+            var p128 = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs", sampleSymbols);
             var postReady = GetMethod(p128, "TryEnsurePostReadySetup");
             AssertInvokedMethod(postReady, "EnsureExecutorStarted");
             AssertInvokedMethod(postReady, "EnsureEndpoints");

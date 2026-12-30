@@ -33,7 +33,7 @@ _DESCRIPTION = (
 
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
-    r"\Virtual LiDAR PointCloud2 Digital Twin\rviz2_phase138c_pointcloud2.rviz"
+    r"\Virtual LiDAR PointCloud2 Digital Twin\rviz2_virtual_lidar_pointcloud2.rviz"
 )
 DEFAULT_POINTS_TOPIC = "/unity/point_cloud2"
 DEFAULT_FIXED_FRAME = "os_lidar"
