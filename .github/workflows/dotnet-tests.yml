@@ -653,7 +653,7 @@ jobs:
         run: dotnet restore Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj
 
       - name: Verify checked-in analyzer DLL freshness
-        run: dotnet test --no-restore Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj --filter "FullyQualifiedName~TerunGenerationEquivalenceAndAnalyzerTests"
+        run: dotnet test --no-restore Packages/backends/dev.terun.foxglove/Tests/Unit/FoxgloveSdk.UnitTests.csproj --filter "FullyQualifiedName~TerunAnalyzerEquivalenceTests"
 
   test:
     name: test

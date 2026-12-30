@@ -13,9 +13,9 @@ using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
-using static Unity.FoxgloveSDK.Tests.TerunTransportProviderTests;
+using static Unity.FoxgloveSDK.UnitTests.Terun.TerunTransportProviderTests;
 
-namespace Unity.FoxgloveSDK.Tests
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class TerunTransportGeneratedAccessTests
     {

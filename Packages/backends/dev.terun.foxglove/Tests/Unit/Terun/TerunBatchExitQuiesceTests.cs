@@ -16,13 +16,15 @@ using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+using static Unity.FoxgloveSDK.UnitTests.TestHelpers.TerunGeneratorTestHarness;
+
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    public sealed partial class TerunDeclarationModelTests
+    public sealed class TerunBatchExitQuiesceTests
     {
         [Fact]
         [Trait("Phase", "184-G")]
-        public void Phase184BatchExitQuiescesTerunSourcesBeforePlayModeShutdown()
+        public void BatchExitQuiescesTerunSourcesBeforePlayModeShutdown()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
@@ -55,7 +57,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
         [Fact]
         [Trait("Phase", "184-G")]
-        public void Phase184BatchProbeRestoresDeadlinesAndKeepsExitIdempotentAcrossReload()
+        public void BatchProbeRestoresDeadlinesAndKeepsExitIdempotentAcrossReload()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
@@ -99,7 +101,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
         [Fact]
         [Trait("Phase", "184-G")]
-        public void Phase184BatchProbeRequiresTokenBoundariesOnBothSides()
+        public void BatchProbeRequiresTokenBoundariesOnBothSides()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
@@ -275,129 +277,6 @@ namespace Demo
 }");
 
             Assert.True(result.Diagnostics.Any(diagnostic => diagnostic.Id == "TERUN215"));
-        }
-
-        private sealed class Phase184TransportClientMarkerStateProbe
-        {
-            private const BindingFlags InstanceMembers =
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-
-            private readonly object _state;
-            private readonly MethodInfo _observe;
-            private readonly MethodInfo _resetPending;
-            private readonly MethodInfo _reset;
-            private readonly PropertyInfo _isOverflowed;
-            private readonly PropertyInfo _kind;
-            private readonly PropertyInfo _active;
-            private readonly PropertyInfo _accepted;
-
-            internal Phase184TransportClientMarkerStateProbe(
-                string acceptanceSource,
-                int maximumMarkerCount)
-            {
-                var syntaxRoot = CSharpSyntaxTree.ParseText(acceptanceSource).GetRoot();
-                var declarations = new[]
-                    {
-                        "Phase184TransportClientMarkerKind",
-                        "Phase184TransportClientMarkerDecision",
-                        "Phase184TransportClientMarkerState",
-                    }
-                    .Select(name => syntaxRoot.DescendantNodes()
-                        .OfType<BaseTypeDeclarationSyntax>()
-                        .Single(type => type.Identifier.ValueText == name)
-                        .NormalizeWhitespace()
-                        .ToFullString());
-                var isolatedSource =
-                    "using System;\n"
-                    + "namespace Unity2Foxglove.ManualAcceptance\n{\n"
-                    + string.Join(Environment.NewLine, declarations)
-                    + "\n}";
-                var trustedAssemblies =
-                    AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string
-                    ?? string.Empty;
-                var references = trustedAssemblies
-                    .Split(Path.PathSeparator)
-                    .Where(path => !string.IsNullOrWhiteSpace(path))
-                    .Select(path => MetadataReference.CreateFromFile(path));
-                var compilation = CSharpCompilation.Create(
-                    "Phase184TransportMarkerProbe_" + Guid.NewGuid().ToString("N"),
-                    new[] { CSharpSyntaxTree.ParseText(isolatedSource) },
-                    references,
-                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-                using var image = new MemoryStream();
-                var emit = compilation.Emit(image);
-                Assert.True(
-                    emit.Success,
-                    string.Join(
-                        Environment.NewLine,
-                        emit.Diagnostics.Select(diagnostic => diagnostic.ToString())));
-                var assembly = Assembly.Load(image.ToArray());
-                const string typePrefix =
-                    "Unity2Foxglove.ManualAcceptance.";
-                KindType = assembly.GetType(
-                    typePrefix + "Phase184TransportClientMarkerKind",
-                    throwOnError: true);
-                DecisionType = assembly.GetType(
-                    typePrefix + "Phase184TransportClientMarkerDecision",
-                    throwOnError: true);
-                var stateType = assembly.GetType(
-                    typePrefix + "Phase184TransportClientMarkerState",
-                    throwOnError: true);
-                var constructor = stateType.GetConstructor(
-                    InstanceMembers,
-                    binder: null,
-                    new[] { typeof(int) },
-                    modifiers: null);
-                Assert.NotNull(constructor);
-                _state = constructor.Invoke(new object[] { maximumMarkerCount });
-                _observe = RequiredMethod(stateType, "Observe");
-                _resetPending = RequiredMethod(stateType, "ResetPending");
-                _reset = RequiredMethod(stateType, "Reset");
-                _isOverflowed = RequiredProperty(stateType, "IsOverflowed");
-                _kind = RequiredProperty(DecisionType, "Kind");
-                _active = RequiredProperty(DecisionType, "ActiveClientCount");
-                _accepted = RequiredProperty(DecisionType, "TotalAcceptedClients");
-            }
-
-            internal Type KindType { get; }
-            internal Type DecisionType { get; }
-
-            internal bool IsOverflowed =>
-                Assert.IsType<bool>(_isOverflowed.GetValue(_state));
-
-            internal (string Kind, int Active, long Accepted) Observe(
-                int active,
-                long accepted)
-            {
-                var decision = _observe.Invoke(_state, new object[] { active, accepted });
-                Assert.NotNull(decision);
-                var kind = _kind.GetValue(decision);
-                Assert.NotNull(kind);
-                return (
-                    kind.ToString(),
-                    Assert.IsType<int>(_active.GetValue(decision)),
-                    Assert.IsType<long>(_accepted.GetValue(decision)));
-            }
-
-            internal void ResetPending()
-                => _resetPending.Invoke(_state, Array.Empty<object>());
-
-            internal void Reset()
-                => _reset.Invoke(_state, Array.Empty<object>());
-
-            private static MethodInfo RequiredMethod(Type type, string name)
-            {
-                var method = type.GetMethod(name, InstanceMembers);
-                Assert.NotNull(method);
-                return method;
-            }
-
-            private static PropertyInfo RequiredProperty(Type type, string name)
-            {
-                var property = type.GetProperty(name, InstanceMembers);
-                Assert.NotNull(property);
-                return property;
-            }
         }
     }
 }

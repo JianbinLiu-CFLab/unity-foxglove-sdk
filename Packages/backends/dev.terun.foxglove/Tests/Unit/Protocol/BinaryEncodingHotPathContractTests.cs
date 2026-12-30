@@ -356,5 +356,25 @@ namespace Unity.FoxgloveSDK.UnitTests
 
             throw new DirectoryNotFoundException("Could not locate repository root from: " + AppContext.BaseDirectory);
         }
+
+        [Fact]
+        public void ReusableBinaryFrameEncodersAndCachedJsonEncodingMatchWireBytes()
+        {
+            var payload = new byte[] { 0xAA, 0xBB, 0xCC };
+            var allocatedMessage = BinaryEncoding.EncodeServerMessageData(0x01020304u, 0x0102030405060708ul, payload);
+            var pooledMessage = new byte[allocatedMessage.Length + 4];
+            BinaryEncoding.EncodeServerMessageData(pooledMessage, 2, 0x01020304u, 0x0102030405060708ul, payload);
+            Assert.Equal(allocatedMessage.Length, BinaryEncoding.GetServerMessageDataFrameLength(payload.Length));
+            Assert.Equal(allocatedMessage, pooledMessage.Skip(2).Take(allocatedMessage.Length).ToArray());
+
+            var allocatedTime = BinaryEncoding.EncodeTime(0x0102030405060708ul);
+            var pooledTime = new byte[allocatedTime.Length + 3];
+            BinaryEncoding.EncodeTime(pooledTime, 1, 0x0102030405060708ul);
+            Assert.Equal(BinaryEncoding.TimeFrameLength, allocatedTime.Length);
+            Assert.Equal(allocatedTime, pooledTime.Skip(1).Take(allocatedTime.Length).ToArray());
+
+            var jsonResponse = BinaryEncoding.EncodeServerServiceCallResponse(1, 2, "json", new byte[] { 3 });
+            Assert.Equal(4u, BinaryEncoding.ReadU32LE(jsonResponse, 9));
+        }
     }
 }

@@ -12,7 +12,7 @@ using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
 
     [Collection("TerunSchemaRegistry")]

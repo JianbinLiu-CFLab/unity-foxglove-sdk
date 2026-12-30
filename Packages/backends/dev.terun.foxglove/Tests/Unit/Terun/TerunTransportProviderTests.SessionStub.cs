@@ -6,7 +6,7 @@
 
 using Unity.FoxgloveSDK.Components;
 
-namespace Unity.FoxgloveSDK.Tests
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed partial class TerunTransportProviderTests
     {

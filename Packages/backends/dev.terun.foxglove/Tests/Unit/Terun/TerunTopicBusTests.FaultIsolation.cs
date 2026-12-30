@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed partial class TerunTopicBusTests
     {

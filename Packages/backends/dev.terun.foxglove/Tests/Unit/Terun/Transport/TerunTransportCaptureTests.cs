@@ -8,7 +8,7 @@ using System;
 using System.Linq;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
-using static Unity.FoxgloveSDK.Tests.TerunTransportProviderTests;
+using static Unity.FoxgloveSDK.UnitTests.Terun.TerunTransportProviderTests;
 
 namespace Unity.FoxgloveSDK.Tests
 {

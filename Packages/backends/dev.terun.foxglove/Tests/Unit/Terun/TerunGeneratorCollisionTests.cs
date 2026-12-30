@@ -16,9 +16,11 @@ using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+using static Unity.FoxgloveSDK.UnitTests.TestHelpers.TerunGeneratorTestHarness;
+
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    public sealed partial class TerunDeclarationModelTests
+    public sealed class TerunGeneratorCollisionTests
     {
         [Fact]
         public void GeneratedMethodNameCollisionsReportStableTerunDiagnostic()

@@ -18,9 +18,11 @@ using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+using static Unity.FoxgloveSDK.UnitTests.TestHelpers.TerunGeneratorTestHarness;
+
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    public sealed partial class TerunDeclarationModelTests
+    public sealed class TerunManifestPreviewTests
     {
         [Fact]
         public void ManifestGroupsIdenticalContractsWithOrdinalKeys()
@@ -164,153 +166,6 @@ namespace Demo
             Assert.True(Regex.IsMatch(ex.Message, Regex.Escape("TopicMember has empty MemberName"), RegexOptions.CultureInvariant));
         }
 
-        private static TerunGenerationModel ModelWithMode(TerunFlow mode)
-        {
-            return TerunGenerationModel.FromMembers(new[]
-            {
-                new TerunGenerationMember(
-                    "Demo", "CommandInput", "_incomingVelocity", "field", "UnityEngine.Vector3",
-                    true, false, "", "/phase157/cmd_vel", 10f, "",
-                    1, 0f, "UnitTest", 0, "",
-                    mode: (int)mode)
-            });
-        }
-
-        private static void AssertGeneratedBooleanMethod(
-            IEnumerable<MethodDeclarationSyntax> methods,
-            string methodName)
-        {
-            var method = Assert.Single(
-                methods,
-                candidate => candidate.Identifier.ValueText == methodName);
-
-            Assert.True(method.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PublicKeyword)));
-            Assert.Equal("bool", method.ReturnType.ToString());
-            Assert.Empty(method.ParameterList.Parameters);
-        }
-
-        private static object ReadReflectionAttributeSnapshot(FieldInfo field)
-        {
-            Assert.NotNull(field);
-            var reader = typeof(TerunCodeGenerator).GetMethod(
-                "ReadTerunAttributeSnapshots",
-                BindingFlags.NonPublic | BindingFlags.Static);
-            Assert.NotNull(reader);
-            var snapshots = Assert.IsAssignableFrom<System.Collections.IEnumerable>(
-                reader.Invoke(null, new object[] { field }));
-            return Assert.Single(snapshots.Cast<object>());
-        }
-
-        private static object ReadReflectionMessageAttributeSnapshot(Type type)
-        {
-            var reader = typeof(TerunCodeGenerator).GetMethod(
-                "ReadTerunMessageAttributeSnapshot",
-                BindingFlags.NonPublic | BindingFlags.Static);
-            Assert.NotNull(reader);
-            var snapshot = reader.Invoke(null, new object[] { type });
-            Assert.NotNull(snapshot);
-            return snapshot;
-        }
-
-        private static IReadOnlyDictionary<string, TerunConditionMemberKind> ScanReflectionConditionKinds(
-            Type type)
-        {
-            const BindingFlags flags = BindingFlags.Public
-                                       | BindingFlags.NonPublic
-                                       | BindingFlags.Instance
-                                       | BindingFlags.DeclaredOnly;
-            return type.GetFields(flags)
-                .Where(field => field.GetCustomAttribute<TerunAttribute>() != null)
-                .ToDictionary(
-                    field => field.Name,
-                    field =>
-                    {
-                        var snapshot = ReadReflectionAttributeSnapshot(field);
-                        return TerunReflectionConditionMemberResolver.Resolve(
-                            type,
-                            ReadField<string>(snapshot, "OnlyIf"),
-                            (TerunNamedArgumentPresence)ReadInt64Field(
-                                snapshot,
-                                "NamedArgumentPresence"));
-                    },
-                    StringComparer.Ordinal);
-        }
-
-        private static T ReadField<T>(object value, string name)
-        {
-            var field = value.GetType().GetField(
-                name,
-                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.NotNull(field);
-            return Assert.IsType<T>(field.GetValue(value));
-        }
-
-        private static long ReadInt64Field(object value, string name)
-        {
-            var field = value.GetType().GetField(
-                name,
-                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
-            Assert.NotNull(field);
-            return Convert.ToInt64(field.GetValue(value));
-        }
-
-        private static TerunManifestMember ManifestMember(TerunFlow mode)
-        {
-            return new TerunManifestMember(
-                "Demo",
-                "CommandInput",
-                "_incomingVelocity",
-                "field",
-                "UnityEngine.Vector3",
-                true,
-                false,
-                "",
-                "/phase157/cmd_vel",
-                10f,
-                "",
-                1,
-                0f,
-                flow: (int)mode);
-        }
-
-        private static TerunManifestMember ManifestMember(string memberName, string topic, string jsonFieldName)
-        {
-            return new TerunManifestMember(
-                "Demo",
-                "CommandInput",
-                memberName,
-                "field",
-                "System.Single",
-                true,
-                false,
-                "",
-                topic,
-                10f,
-                "",
-                1,
-                0f,
-                jsonFieldName: jsonFieldName);
-        }
-
-        private static MetadataReference[] BasicReferences()
-        {
-            var trustedAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string ?? string.Empty;
-            var trusted = trustedAssemblies
-                .Split(Path.PathSeparator)
-                .Where(path => !string.IsNullOrWhiteSpace(path))
-                .Select(path => MetadataReference.CreateFromFile(path));
-
-            return trusted
-                .Concat(new[]
-                {
-                    MetadataReference.CreateFromFile(typeof(UnityEngine.Vector3).Assembly.Location),
-                    MetadataReference.CreateFromFile(typeof(TerunAttribute).Assembly.Location)
-                })
-                .GroupBy(reference => reference.Display, StringComparer.OrdinalIgnoreCase)
-                .Select(group => group.First())
-                .ToArray();
-        }
-
         [Fact]
         [Trait("Phase", "184-E")]
         public void RoslynCompilesTwoInitializedSubscribeStreamsInOneType()
@@ -341,7 +196,7 @@ namespace Demo
 
         [Fact]
         [Trait("Phase", "184-H")]
-        public void Phase184ManualContextDiagnosticsPreserveReasonAndConstrainPlayAuthorization()
+        public void ManualContextDiagnosticsPreserveReasonAndConstrainPlayAuthorization()
         {
             var acceptanceSource = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"

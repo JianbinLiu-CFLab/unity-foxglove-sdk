@@ -12,11 +12,11 @@ using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.TerunService
 {
     [Trait("Phase", "173-095")]
-    [Trait("Domain", "Review")]
-    public sealed class Phase173095ReviewTests
+    [Trait("Domain", "TerunService")]
+    public sealed class TerunServiceResponseTests
     {
         [Fact]
         public void SlowLocalServiceCallKeepsCompletedResponse()

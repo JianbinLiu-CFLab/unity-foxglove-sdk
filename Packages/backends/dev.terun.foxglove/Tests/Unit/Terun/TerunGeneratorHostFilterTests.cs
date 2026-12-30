@@ -17,9 +17,11 @@ using Unity.FoxgloveSDK.SourceGenerators;
 using Unity.FoxgloveSDK.Util;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+using static Unity.FoxgloveSDK.UnitTests.TestHelpers.TerunGeneratorTestHarness;
+
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    public sealed partial class TerunDeclarationModelTests
+    public sealed class TerunGeneratorHostFilterTests
     {
         [Fact]
         [Trait("Phase", "187-R4-C4")]

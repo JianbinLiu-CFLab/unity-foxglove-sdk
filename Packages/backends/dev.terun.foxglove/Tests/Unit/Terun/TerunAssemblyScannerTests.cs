@@ -20,9 +20,10 @@ using Microsoft.CodeAnalysis.CSharp;
 using Terun;
 using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.Tests;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed class TerunAssemblyScannerTests
     {

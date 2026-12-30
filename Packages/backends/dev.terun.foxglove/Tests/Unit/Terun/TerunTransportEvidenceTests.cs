@@ -12,13 +12,15 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+using static Unity.FoxgloveSDK.UnitTests.TestHelpers.TerunGeneratorTestHarness;
+
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    public sealed partial class TerunDeclarationModelTests
+    public sealed class TerunTransportEvidenceTests
     {
         [Fact]
         [Trait("Phase", "184-H")]
-        public void Phase184AcceptanceThrottlesStableTransportClientEvidence()
+        public void AcceptanceThrottlesStableTransportClientEvidence()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
@@ -214,7 +216,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
         [Fact]
         [Trait("Phase", "184-H")]
-        public void Phase184TransportClientMarkerStateRejectsTornAndUnstablePairs()
+        public void TransportClientMarkerStateRejectsTornAndUnstablePairs()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
@@ -287,7 +289,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
         [Fact]
         [Trait("Phase", "181-F")]
-        public void Phase181OriginProbeBindsNullablePayloadToCurrentRunToken()
+        public void OriginProbeBindsNullablePayloadToCurrentRunToken()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"

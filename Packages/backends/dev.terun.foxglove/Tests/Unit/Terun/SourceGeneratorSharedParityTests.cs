@@ -12,11 +12,13 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+using Unity.FoxgloveSDK.UnitTests.Harness;
+
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     [Trait("Phase", "174-002")]
-    [Trait("Domain", "Harness")]
-    public sealed class SourceGeneratorDecompositionTests
+    [Trait("Domain", "Terun")]
+    public sealed class SourceGeneratorSharedParityTests
     {
         [Fact]
         public void SourceGeneratorCompileSurfacesIncludeSplitFiles()

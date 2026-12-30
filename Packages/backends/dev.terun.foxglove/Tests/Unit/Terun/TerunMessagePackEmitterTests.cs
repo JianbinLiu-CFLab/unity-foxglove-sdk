@@ -23,7 +23,7 @@ using Unity.FoxgloveSDK.Schemas.MsgPack;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     [Trait("Phase", "185-B")]
     [Trait("Domain", "Terun")]

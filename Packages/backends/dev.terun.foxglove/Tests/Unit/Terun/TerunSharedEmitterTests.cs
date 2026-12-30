@@ -8,13 +8,14 @@ using System;
 using System.IO;
 using System.Text.Json;
 using Unity.FoxgloveSDK.Editor;
+using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     [Trait("Phase", "140-68")]
-    [Trait("Domain", "Harness")]
-    public sealed class TerunSharedEmitterOptimizationTests
+    [Trait("Domain", "Terun")]
+    public sealed class TerunSharedEmitterTests
     {
         [Fact]
         public void SharedEmitterOutputSemanticsArePreserved()

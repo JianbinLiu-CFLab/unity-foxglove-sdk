@@ -16,7 +16,7 @@ using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed partial class TerunSubscriptionCatalogTests
     {

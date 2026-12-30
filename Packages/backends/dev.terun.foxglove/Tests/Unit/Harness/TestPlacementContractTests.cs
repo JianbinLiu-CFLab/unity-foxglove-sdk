@@ -25,7 +25,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly IReadOnlyDictionary<string, int> SdkLegacyCounts =
             new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                { "Harness", 201 },
+                { "Harness", 193 },
                 { "Decomposed", 76 },
                 { "SdkRosBoundaryValidation", 1 },
                 { "(root)", 4 },
@@ -38,20 +38,20 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 { "(root)", 2 },
             };
 
-        private const int LegacyBatchWordCount = 90;
+        private const int LegacyBatchWordCount = 87;
 
         // Composite conformance vectors executed by name via Scripts/validation/conformance/run_conformance.py.
         private static readonly HashSet<string> AllowedForwardingMethods = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Phase190ConformanceVectorTests.DeclarationDefaultsVector",
-            "Phase190ConformanceVectorTests.DualHostVector",
-            "Phase190ConformanceVectorTests.SharedEmitterVector",
-            "Phase190ConformanceVectorTests.OutputFanoutVector",
-            "Phase190ConformanceVectorTests.InputAdmissionVector",
-            "Phase190ConformanceVectorTests.OwnershipVector",
-            "Phase190ConformanceVectorTests.LifecycleVector",
-            "Phase190ConformanceVectorTests.SchemaReplayVector",
-            "Phase190ConformanceVectorTests.AotGeneratedSourceVector",
+            "TerunConformanceVectorTests.DeclarationDefaultsVector",
+            "TerunConformanceVectorTests.DualHostVector",
+            "TerunConformanceVectorTests.SharedEmitterVector",
+            "TerunConformanceVectorTests.OutputFanoutVector",
+            "TerunConformanceVectorTests.InputAdmissionVector",
+            "TerunConformanceVectorTests.OwnershipVector",
+            "TerunConformanceVectorTests.LifecycleVector",
+            "TerunConformanceVectorTests.SchemaReplayVector",
+            "TerunConformanceVectorTests.AotGeneratedSourceVector",
         };
 
         /// <summary>Verifies R1: tracked unit test files live in allowed domain directories and legacy counts only shrink.</summary>

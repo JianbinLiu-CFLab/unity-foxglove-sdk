@@ -2,99 +2,100 @@
 // SPDX-License-Identifier: Apache-2.0
 
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.TerunService
 {
-    [Trait("Domain", "Harness")]
-    public sealed class RuntimeValidationSurfaceAndRegistryWiringContractsTests
+    [Trait("Domain", "TerunService")]
+    public sealed class TerunServiceDtoSurfaceContractsTests
     {
-        private static readonly string P45RvRepoRoot = P45RvFindRepoRoot();
-
         [Fact]
         public void TerunServiceDtoTypeShapeAndCiSafeRunnerContractsHold()
         {
-            var genCsproj = XDocument.Load(P45RvPath(
+            var genCsproj = XDocument.Load(RepoPath(
                 "Packages/backends/dev.terun.foxglove/Editor/SourceGenerators/FoxgloveLogSourceGenerator.csproj"));
             Assert.Contains(
                 genCsproj.Descendants().Where(e => e.Name.LocalName == "Compile"),
                 e => ((string)e.Attribute("Include") ?? string.Empty).Contains("TerunServiceDtoValidation", StringComparison.Ordinal));
 
-            var reflVal = P45RvParse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunServiceDtoReflectionValidator.cs");
+            var reflVal = Parse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunServiceDtoReflectionValidator.cs");
             Assert.Contains(
                 reflVal.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "validatedTypes");
 
-            var typeShape = P45RvParse("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunTypeShape.cs");
+            var typeShape = Parse("Packages/backends/dev.terun.foxglove/Editor/Shared/TerunDescriptor/TerunTypeShape.cs");
             Assert.Contains(
                 typeShape.DescendantNodes().OfType<ClassDeclarationSyntax>(),
                 c => c.Identifier.ValueText == "TerunTypeShape");
         }
 
-        private static void P45RvAssertCiEntry(
-            CompilationUnitSyntax registryTree,
-            string flag,
-            string targetMethod,
-            bool expectNotDefault)
+        [Fact]
+        public void ServiceReflectionCacheContractsHold()
         {
+            var svcValidator = Parse("Packages/backends/dev.terun.foxglove/Editor/Terun/TerunServiceValidator.cs");
             Assert.Contains(
-                registryTree.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "Ci"
-                    && i.ArgumentList.Arguments.Any(a => a.Expression is LiteralExpressionSyntax l
-                        && l.IsKind(SyntaxKind.StringLiteralExpression)
-                        && l.Token.ValueText == flag)
-                    && i.ArgumentList.Arguments.Any(a => a.Expression.ToString() == targetMethod)
-                    && (!expectNotDefault || i.ArgumentList.Arguments.Any(a =>
-                        a.NameColon?.Name.Identifier.ValueText == "includeInDefault"
-                        && a.Expression.IsKind(SyntaxKind.FalseLiteralExpression))));
+                svcValidator.DescendantNodes().OfType<FieldDeclarationSyntax>(),
+                f => HasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.StaticKeyword, SyntaxKind.ReadOnlyKeyword)
+                    && f.Declaration.Type.ToString() == "PropertyInfo"
+                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "IsByRefLikeProperty"));
+            var isByRefLike = SingleMethod(svcValidator, "IsByRefLike");
+            Assert.Contains(
+                isByRefLike.DescendantNodes().OfType<BinaryExpressionSyntax>(),
+                b => b.IsKind(SyntaxKind.NotEqualsExpression) && b.ToString() == "IsByRefLikeProperty != null");
+            Assert.Contains(
+                isByRefLike.DescendantNodes().OfType<CastExpressionSyntax>(),
+                c => c.Type.ToString() == "bool" && c.Expression.ToString() == "IsByRefLikeProperty.GetValue(type)");
+
+            var dtoMembers = Parse(
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunServiceDtoValidation/TerunServiceDtoReflectionMembers.cs");
+            var serializable = SingleMethod(dtoMembers, "SerializableMembers");
+            Assert.Contains(
+                serializable.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "members" && v.Initializer?.Value.ToString() == "current.GetMembers(flags)");
+            Assert.Contains(
+                serializable.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.Expression.ToString() == "Array.Sort"
+                    && i.ArgumentList.Arguments.Count == 2
+                    && i.ArgumentList.Arguments[0].Expression.ToString() == "members"
+                    && i.ArgumentList.Arguments[1].Expression.ToString() == "CompareMemberOrder");
+            var isIgnored = SingleMethod(dtoMembers, "IsIgnored");
+            Assert.Contains(
+                isIgnored.DescendantNodes().OfType<ForEachStatementSyntax>(),
+                f => f.Identifier.ValueText == "attribute"
+                    && f.Expression.ToString() == "member.GetCustomAttributes(false)");
+
+            var schemaBuilder = Parse(
+                "Packages/backends/dev.terun.foxglove/Editor/Shared/TerunServiceSchema/TerunServiceSchemaReflectionBuilder.cs");
+            var buildMethod = schemaBuilder.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == "Build" && m.Modifiers.Any(mod => mod.IsKind(SyntaxKind.PrivateKeyword)));
+            Assert.Contains(
+                buildMethod.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
+                v => v.Identifier.ValueText == "typeKey" && v.Initializer?.Value.ToString() == "FullTypeName(type)");
+            var fullTypeName = SingleMethod(schemaBuilder, "FullTypeName");
+            Assert.Contains(
+                fullTypeName.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+                i => i.ToString() == "(type.FullName ?? type.Name).Replace('+', '.')");
         }
 
-        private static string P45RvPath(string relativePath)
-            => Path.Combine(P45RvRepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
+        private static bool HasExactMods(MemberDeclarationSyntax member, params SyntaxKind[] expected)
+            => member.Modifiers.Select(m => m.Kind()).OrderBy(k => k)
+                .SequenceEqual(expected.OrderBy(k => k));
 
-        private static CompilationUnitSyntax P45RvParse(string relativePath)
-            => CSharpSyntaxTree.ParseText(File.ReadAllText(P45RvPath(relativePath))).GetCompilationUnitRoot();
+        private static MethodDeclarationSyntax SingleMethod(SyntaxNode root, string name)
+            => root.DescendantNodes().OfType<MethodDeclarationSyntax>()
+                .Single(m => m.Identifier.ValueText == name);
 
-        private static List<CompilationUnitSyntax> P45RvParseWithPartials(string relativePath)
-        {
-            var full = P45RvPath(relativePath);
-            var list = new List<CompilationUnitSyntax>
-            {
-                CSharpSyntaxTree.ParseText(File.ReadAllText(full)).GetCompilationUnitRoot()
-            };
-            var dir = Path.GetDirectoryName(full);
-            var stem = Path.GetFileNameWithoutExtension(full);
-            if (dir != null)
-            {
-                foreach (var sibling in Directory.GetFiles(dir, stem + ".*.cs", SearchOption.TopDirectoryOnly).OrderBy(p => p, StringComparer.Ordinal))
-                    list.Add(CSharpSyntaxTree.ParseText(File.ReadAllText(sibling)).GetCompilationUnitRoot());
-                var decomposed = Path.Combine(dir, "Decomposed", stem);
-                if (Directory.Exists(decomposed))
-                {
-                    foreach (var part in Directory.GetFiles(decomposed, "*.cs", SearchOption.AllDirectories).OrderBy(p => p, StringComparer.Ordinal))
-                        list.Add(CSharpSyntaxTree.ParseText(File.ReadAllText(part)).GetCompilationUnitRoot());
-                }
-            }
-            return list;
-        }
+        private static string RepoPath(string relativePath)
+            => Path.Combine(TestSources.RepoRoot, relativePath.Replace('/', Path.DirectorySeparatorChar));
 
-        private static string P45RvFindRepoRoot()
-        {
-            var dir = new DirectoryInfo(AppContext.BaseDirectory);
-            while (dir != null)
-            {
-                if (File.Exists(Path.Combine(dir.FullName, "Packages", "backends", "dev.terun.foxglove", "package.json")))
-                    return dir.FullName;
-                dir = dir.Parent;
-            }
-            throw new DirectoryNotFoundException("Could not locate repository root.");
-        }
+        private static CompilationUnitSyntax Parse(string relativePath)
+            => CSharpSyntaxTree.ParseText(File.ReadAllText(RepoPath(relativePath))).GetCompilationUnitRoot();
     }
 }

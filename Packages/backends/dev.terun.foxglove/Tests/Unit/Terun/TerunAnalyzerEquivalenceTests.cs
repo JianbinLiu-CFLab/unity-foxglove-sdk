@@ -21,11 +21,13 @@ using Unity.FoxgloveSDK.SourceGenerators;
 using Unity.FoxgloveSDK.Tests;
 using Xunit;
 
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using static Unity.FoxgloveSDK.UnitTests.TestHelpers.TerunGeneratorTestHarness;
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     /// <summary>Covers cross-host Roslyn/reflection Terun model equivalence, golden emission parity, and checked-in analyzer DLL freshness.</summary>
     [Trait("Domain", "Terun")]
-    public sealed class TerunGenerationEquivalenceAndAnalyzerTests
+    public sealed class TerunAnalyzerEquivalenceTests
     {
         private const string FixtureRelativePath = "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture.cs";
         private const string GoldenRelativePath = "Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/Fixtures/TerunGenerationModelFixture_Terun.golden.g.cs.txt";
@@ -274,6 +276,93 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 dir = Directory.GetParent(dir)?.FullName;
             }
             throw new DirectoryNotFoundException("Repository root not found.");
+        }
+
+        [Fact]
+        public void ReflectionAndRoslynLowerersProduceEquivalentGenerationModelsAndFailFastOnUnsupportedPayloads()
+        {
+            const string source = @"
+using Terun;
+using Unity.FoxgloveSDK.Components;
+namespace Demo.Plan229B.Equiv
+{
+    public partial class TelemetryProbe
+    {
+        [Terun(""/p229b/equiv/speed"", Hz = 20f)]
+        public float Speed;
+    }
+}
+namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System.Attribute { } }";
+
+            var roslynRun = RunGeneratorOnSource(source, "Plan229BEquiv.cs");
+            Assert.DoesNotContain(roslynRun.Diagnostics, d => d.Severity == DiagnosticSeverity.Error);
+            var roslynDescriptor = ParseDescriptorJsonFromRun(roslynRun);
+            var roslynMember = roslynDescriptor["types"].Single()["members"].Single();
+
+            var reflectionModel = TerunReflectionGenerationModelLowerer.Lower(new[]
+            {
+                new TerunReflectionGenerationMember(
+                    ns: "Demo.Plan229B.Equiv",
+                    className: "TelemetryProbe",
+                    memberName: "Speed",
+                    memberKind: "field",
+                    rawTypeName: "System.Single",
+                    isValueType: true,
+                    isArray: false,
+                    elementTypeName: "",
+                    topic: "/p229b/equiv/speed",
+                    schemaName: "",
+                    hz: 20f,
+                    policy: (int)TerunPolicy.FixedRate,
+                    tolerance: 0f,
+                    rawMemberOrder: 0,
+                    conditionalSymbols: "",
+                    namedArgumentPresence: TerunNamedArgumentPresence.Hz)
+            });
+
+            var reflectionMember = reflectionModel.Types.Single().Members.Single();
+            Assert.Equal(roslynMember.Value<string>("topic"), reflectionMember.Topic);
+            Assert.Equal(roslynMember.Value<string>("memberName"), reflectionMember.MemberName);
+            Assert.Equal(roslynMember.Value<string>("canonicalType"), reflectionMember.CanonicalType);
+            Assert.Equal(roslynMember.Value<float>("hz"), reflectionMember.Hz);
+            Assert.Empty(TerunGenerationModelValidator.Validate(reflectionModel));
+
+            // Verify both Roslyn and reflection/validator hosts fail fast with Error on unsupported custom payload.
+            const string unsupportedSource = @"
+using Terun;
+using Unity.FoxgloveSDK.Components;
+namespace Demo.Plan229B.Unsupported
+{
+    public sealed class CyclicNode { public CyclicNode Next; }
+    public partial class UnsupportedHost
+    {
+        [Terun(""/p229b/bad"")]
+        public CyclicNode Payload;
+    }
+}
+namespace UnityEngine.Scripting { public sealed class PreserveAttribute : System.Attribute { } }";
+
+            var unsupportedRun = RunGeneratorOnSource(unsupportedSource, "Plan229BUnsupported.cs");
+            Assert.Contains(unsupportedRun.Diagnostics, d => d.Id == "TERUN006" && d.Severity == DiagnosticSeverity.Error);
+
+            var badModel = BuildValidationModel(BuildValidationMember("Payload", "Demo.Plan229B.Unsupported.CyclicNode", "unknown"));
+            Assert.Contains(TerunGenerationModelValidator.Validate(badModel), d => d.Id == "TERUN006" && d.Severity == "Error");
+
+            // 115F-D2: confirm FoxgloveLogSourceGenerator has no legacy EmitClass(spc, grp.ToArray()) invocation in Roslyn AST.
+            var repoRoot = LocateTerunRepoRoot();
+            var genDir = Path.Combine(repoRoot, "Packages", "backends", "dev.terun.foxglove", "Editor", "SourceGenerators", "src");
+            foreach (var csFile in Directory.GetFiles(genDir, "FoxgloveLogSourceGenerator*.cs", SearchOption.TopDirectoryOnly))
+            {
+                var tree = CSharpSyntaxTree.ParseText(File.ReadAllText(csFile));
+                var legacyEmitCalls = tree.GetRoot()
+                    .DescendantNodes()
+                    .OfType<InvocationExpressionSyntax>()
+                    .Where(inv => inv.Expression.ToString().EndsWith("EmitClass", StringComparison.Ordinal)
+                                  && inv.ArgumentList.Arguments.Count == 2
+                                  && inv.ArgumentList.Arguments[1].ToString().Contains("ToArray", StringComparison.Ordinal))
+                    .ToArray();
+                Assert.Empty(legacyEmitCalls);
+            }
         }
     }
 }

@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    public sealed class Plan230TerunTransportStatusContractBehaviorTests
+    public sealed class TerunTransportStatusContractBehaviorTests
     {
         /// <summary>Diagnostic values are trimmed, defaulted, and bounded at the runtime contract edge.</summary>
         [Fact]

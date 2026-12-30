@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    public sealed class Plan230TerunContractBehaviorTests
+    public sealed class TerunContractBehaviorTests
     {
         [Fact]
         public void ExceptionPolicyKeepsRecoverableFailuresSeparateFromFatalRuntimeFailures()

@@ -6,7 +6,8 @@ using System.Collections.Generic;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+using Terun;
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed partial class TerunTopicBusTests
     {
@@ -411,5 +412,75 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                     StringComparison.Ordinal));
         }
 
+        /// <summary>Topic bus isolates origins and throwing observers, enforces single-writer collisions, and bounded streams rate-limit and dispose displaced values exactly once.</summary>
+        [Fact]
+        public void TopicBusIsolatesOriginsObserversWritersAndStreamDisposesOnce()
+        {
+            var bus = new TerunTopicBus();
+            var originContract = BusContract("/test/provider-origin", TerunTopicWriterPolicy.SingleWriter);
+            var providerA = 0; var providerB = 0;
+            bus.SubscribeResult<int>(originContract.Topic, "provider.a", _ => { providerA++; return true; });
+            bus.SubscribeResult<int>(originContract.Topic, "provider.b", _ => { providerB++; return true; });
+            var payload = 42;
+            Assert.True(bus.PublishToResultSubscribers(originContract, 184UL, in payload, "provider.a", sequence: 7).AllSucceeded);
+            Assert.True(bus.PublishToResultSubscribers(originContract, 185UL, in payload, "provider.b", sequence: 8).AllSucceeded);
+            Assert.Equal(1, providerA);
+            Assert.Equal(1, providerB);
+
+            var obsContract = BusContract("/test/observer", TerunTopicWriterPolicy.SingleWriter);
+            var observerCalls = 0; var targetCalls = 0;
+            bus.Subscribe<int>(obsContract.Topic, _ => { observerCalls++; throw new InvalidOperationException("observer failure"); });
+            bus.SubscribeResult<int>(obsContract.Topic, "provider.target", _ => { targetCalls++; return true; });
+            bus.PublishToObservers(obsContract, 1UL, in payload, "local");
+            Assert.True(bus.PublishToResultSubscribers(obsContract, 1UL, in payload, "provider.target").AllSucceeded);
+            Assert.Equal(1, observerCalls);
+            Assert.Equal(1, targetCalls);
+
+            var single = BusContract("/test/single-writer", TerunTopicWriterPolicy.SingleWriter);
+            var multi = BusContract("/test/multi-writer", TerunTopicWriterPolicy.MultiWriter);
+            Assert.True(bus.Register(single, "writer.a").Accepted);
+            Assert.False(bus.Register(single, "writer.b").Accepted);
+            Assert.True(bus.Register(multi, "writer.a").Accepted);
+            Assert.True(bus.Register(multi, "writer.b").Accepted);
+            Assert.True(bus.IsRegistered(multi, "writer.a"));
+            Assert.True(bus.IsRegistered(multi, "writer.b"));
+
+            var defaults = new TerunStreamOptions();
+            Assert.Equal(1024, defaults.Capacity);
+            Assert.Equal(1000d, defaults.MaxInputHz);
+            Assert.Equal(128, defaults.MaxBatch);
+            Assert.Equal(TerunStreamOverflowPolicy.DropOldest, defaults.Overflow);
+            Assert.Null(typeof(TerunStream<int>).GetProperty("Latest"));
+
+            long ticks = 0;
+            var disposed = new List<int>();
+            using (var stream = new TerunStream<int>(new TerunStreamOptions(2, 10d, 2, TerunStreamOverflowPolicy.DropOldest), () => ticks, timestampFrequency: 100))
+            {
+                Assert.True(stream.TryAdmitInput());
+                Assert.False(stream.TryAdmitInput());
+                ticks = 10;
+                Assert.True(stream.TryAdmitInput());
+                stream.TryEnqueueOwnedAfterAdmission(1, disposed.Add);
+                stream.TryEnqueueOwnedAfterAdmission(2, disposed.Add);
+                ticks = 20;
+                Assert.True(stream.TryAdmitInput());
+                stream.TryEnqueueOwnedAfterAdmission(3, disposed.Add);
+                Assert.Equal(new[] { 1 }, disposed);
+                Assert.Equal(2, stream.Count);
+                Assert.Equal(1L, stream.Stats.DroppedOldest);
+                Assert.Equal(1L, stream.Stats.RateDropped);
+                Assert.Equal(2L, stream.Stats.HighWater);
+                Assert.True(stream.TryTakeLatest(out var latest) && latest.Value == 3);
+                latest.Dispose();
+                latest.Dispose();
+                Assert.Equal(new[] { 1, 2, 3 }, disposed);
+                Assert.Equal(0, stream.Count);
+                Assert.Equal(1L, stream.Stats.Cleared);
+                Assert.Equal(1L, stream.Stats.Taken);
+            }
+        }
+
+        private static TerunTopicContract BusContract(string topic, TerunTopicWriterPolicy writerPolicy)
+            => new TerunTopicContract(topic, "Demo.Value", "json", "int32", "demo-value-v1", TerunTopicVisibility.Exported, writerPolicy);
     }
 }

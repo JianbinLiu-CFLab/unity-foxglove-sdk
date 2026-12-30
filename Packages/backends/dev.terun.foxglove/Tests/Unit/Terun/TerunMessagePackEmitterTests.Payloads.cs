@@ -22,7 +22,7 @@ using Unity.FoxgloveSDK.Schemas.MsgPack;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
 
 
@@ -215,7 +215,7 @@ namespace Phase190
             }
         }
 
-        private static MetadataReference[] DynamicCompilationReferences()
+        internal static MetadataReference[] DynamicCompilationReferences()
         {
             var locations = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")
                              ?? string.Empty)
@@ -258,7 +258,7 @@ namespace Phase190
             return AssemblyLoadContext.Default.LoadFromStream(image);
         }
 
-        private static SyntaxTree[] GeneratedPublishSyntaxTrees(
+        internal static SyntaxTree[] GeneratedPublishSyntaxTrees(
             params string[] sources)
         {
             var root = FindRepoRoot();

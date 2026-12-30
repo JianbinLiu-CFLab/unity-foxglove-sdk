@@ -12,13 +12,15 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+using static Unity.FoxgloveSDK.UnitTests.TestHelpers.TerunGeneratorTestHarness;
+
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
-    public sealed partial class TerunDeclarationModelTests
+    public sealed class TerunNativePreflightTests
     {
         [Fact]
         [Trait("Phase", "187")]
-        public void Phase184NativePreflightPrecedesManagerMutation()
+        public void NativePreflightPrecedesManagerMutation()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Editor/ManualAcceptance/"
@@ -48,7 +50,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
         [Fact]
         [Trait("Phase", "187")]
-        public void Phase184ContextFailureStopsRemainingUpdateWork()
+        public void ContextFailureStopsRemainingUpdateWork()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
@@ -79,7 +81,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
         [Fact]
         [Trait("Phase", "187")]
-        public void Phase179PlayerCompletionRequiresImuEvidence()
+        public void PlayerCompletionRequiresImuEvidence()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
@@ -99,7 +101,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
         [Fact]
         [Trait("Phase", "184-G")]
-        public void Phase184RuntimeAcceptanceRoutesUseBoundedNonRacingEvidenceWindows()
+        public void RuntimeAcceptanceRoutesUseBoundedNonRacingEvidenceWindows()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"
@@ -151,7 +153,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
 
         [Fact]
         [Trait("Phase", "184-G")]
-        public void Phase184RuntimeAcceptanceEmitsObservedProfileAndTargetEvidence()
+        public void RuntimeAcceptanceEmitsObservedProfileAndTargetEvidence()
         {
             var source = Unity.FoxgloveSDK.UnitTests.Harness.TestSources.Text(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/"

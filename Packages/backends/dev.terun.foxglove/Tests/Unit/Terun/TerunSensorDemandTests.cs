@@ -38,6 +38,6 @@ namespace Unity.FoxgloveSDK.Tests
         }
 
         private static ITerunTransportSession LegacyMapper(List<string> calls)
-            => new TerunTransportProviderTests.OrdinarySession(new TerunTransportId("demo.legacy"), 1, calls, false);
+            => new Unity.FoxgloveSDK.UnitTests.Terun.TerunTransportProviderTests.OrdinarySession(new TerunTransportId("demo.legacy"), 1, calls, false);
     }
 }

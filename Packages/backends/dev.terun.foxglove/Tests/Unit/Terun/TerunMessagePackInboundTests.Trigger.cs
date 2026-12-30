@@ -17,7 +17,7 @@ using Unity.FoxgloveSDK.SourceGenerators;
 using UnityEngine;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     public sealed partial class TerunMessagePackInboundTests
     {

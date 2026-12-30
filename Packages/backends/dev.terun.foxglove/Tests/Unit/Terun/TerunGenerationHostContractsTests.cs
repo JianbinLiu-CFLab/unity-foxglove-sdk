@@ -12,14 +12,16 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+using Unity.FoxgloveSDK.UnitTests.Harness;
+
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     /// <summary>
     /// Verifies structural contracts for Terun Roslyn generator allocation-free hot paths,
     /// exception filters, descriptor carrier emission, and Editor assembly discovery.
     /// </summary>
     [Trait("Phase", "140-69")]
-    [Trait("Domain", "Harness")]
+    [Trait("Domain", "Terun")]
     public sealed class TerunGenerationHostContractsTests
     {
         private const string GeneratorDecomposed =

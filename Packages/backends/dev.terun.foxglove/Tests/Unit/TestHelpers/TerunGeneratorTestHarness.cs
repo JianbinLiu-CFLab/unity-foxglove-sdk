@@ -16,18 +16,18 @@ using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.SourceGenerators;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity.FoxgloveSDK.UnitTests.TestHelpers
 {
-    public sealed partial class TerunDeclarationModelTests
+    internal static partial class TerunGeneratorTestHarness
     {
-        private static GeneratorDriverRunResult RunGenerator(params string[] sources)
+        internal static GeneratorDriverRunResult RunGenerator(params string[] sources)
         {
             var compilation = CreateCompilation(sources);
 
             return RunGenerator(compilation);
         }
 
-        private static GeneratorDriverRunResult RunGenerator(
+        internal static GeneratorDriverRunResult RunGenerator(
             CSharpParseOptions parseOptions,
             params string[] sources)
         {
@@ -36,7 +36,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             return RunGenerator(compilation);
         }
 
-        private static GeneratorDriverRunResult RunGenerator(
+        internal static GeneratorDriverRunResult RunGenerator(
             CSharpCompilation compilation)
         {
             GeneratorDriver driver = CreateGeneratorDriver(
@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             return driver.GetRunResult();
         }
 
-        private static GeneratorDriver CreateGeneratorDriver(
+        internal static GeneratorDriver CreateGeneratorDriver(
             CSharpParseOptions parseOptions)
         {
             var sourceGenerator =
@@ -59,7 +59,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                 driverOptions: default);
         }
 
-        private static void AssertGeneratedSourcesParse(
+        internal static void AssertGeneratedSourcesParse(
             GeneratorDriverRunResult result,
             CSharpParseOptions parseOptions)
         {
@@ -78,7 +78,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             }
         }
 
-        private static GeneratorDriverRunResult RunGeneratorWithR2fu(
+        internal static GeneratorDriverRunResult RunGeneratorWithR2fu(
             params string[] sources)
         {
             var compilation = CreateCompilation(sources);
@@ -89,7 +89,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             return driver.GetRunResult();
         }
 
-        private static string GeneratedDescriptor(GeneratorDriverRunResult result)
+        internal static string GeneratedDescriptor(GeneratorDriverRunResult result)
             => result.Results
                 .Single()
                 .GeneratedSources
@@ -97,7 +97,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                 .SourceText
                 .ToString();
 
-        private static string GeneratedDescriptorJson(GeneratorDriverRunResult result)
+        internal static string GeneratedDescriptorJson(GeneratorDriverRunResult result)
         {
             var descriptorSource = CSharpSyntaxTree.ParseText(GeneratedDescriptor(result));
             var descriptorVariable = descriptorSource
@@ -110,7 +110,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             return literal.Token.ValueText;
         }
 
-        private static Unity.FoxgloveSDK.SourceGenerators.MemberData ExtractRoslynMemberData(
+        internal static Unity.FoxgloveSDK.SourceGenerators.MemberData ExtractRoslynMemberData(
             string source,
             string memberName = null)
         {
@@ -142,14 +142,14 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                     new object[] { context, System.Threading.CancellationToken.None }));
         }
 
-        private static Compilation RunGeneratorAndUpdateCompilation(string source)
+        internal static Compilation RunGeneratorAndUpdateCompilation(string source)
         {
             return RunGeneratorAndUpdateCompilation(
                 CSharpParseOptions.Default,
                 source);
         }
 
-        private static Compilation RunGeneratorAndUpdateCompilation(
+        internal static Compilation RunGeneratorAndUpdateCompilation(
             CSharpParseOptions parseOptions,
             string source)
         {
@@ -159,7 +159,7 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             return outputCompilation;
         }
 
-        private static Compilation RunGeneratorAndUpdateCompilationWithR2fu(
+        internal static Compilation RunGeneratorAndUpdateCompilationWithR2fu(
             string source)
         {
             var compilation = CreateCompilation(source);
@@ -173,12 +173,12 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
             return outputCompilation;
         }
 
-        private static CSharpCompilation CreateCompilation(params string[] sources)
+        internal static CSharpCompilation CreateCompilation(params string[] sources)
         {
             return CreateCompilation(CSharpParseOptions.Default, sources);
         }
 
-        private static CSharpCompilation CreateCompilation(
+        internal static CSharpCompilation CreateCompilation(
             CSharpParseOptions parseOptions,
             params string[] sources)
         {
@@ -189,152 +189,156 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
         }
 
-        private static string NormalizeGeneratedSource(string source)
+        internal static string NormalizeGeneratedSource(string source)
             => (source ?? string.Empty)
                 .Replace("\r\n", "\n", StringComparison.Ordinal)
                 .Replace('\r', '\n');
 
-        private sealed class ReflectionArgumentsFixture
+        internal static TerunGenerationModel ModelWithMode(TerunFlow mode)
         {
-            private bool Enabled => true;
+            return TerunGenerationModel.FromMembers(new[]
+            {
+                new TerunGenerationMember(
+                    "Demo", "CommandInput", "_incomingVelocity", "field", "UnityEngine.Vector3",
+                    true, false, "", "/phase157/cmd_vel", 10f, "",
+                    1, 0f, "UnitTest", 0, "",
+                    mode: (int)mode)
+            });
+        }
 
-            [Terun("/phase184/reflection/omitted")]
-            public float Omitted;
+        internal static void AssertGeneratedBooleanMethod(
+            IEnumerable<MethodDeclarationSyntax> methods,
+            string methodName)
+        {
+            var method = Assert.Single(
+                methods,
+                candidate => candidate.Identifier.ValueText == methodName);
 
-            [Terun(
-                "/phase184/reflection/invalid-policy",
-                Policy = (TerunPolicy)99)]
-            public float InvalidPolicy;
+            Assert.True(method.Modifiers.Any(modifier => modifier.IsKind(SyntaxKind.PublicKeyword)));
+            Assert.Equal("bool", method.ReturnType.ToString());
+            Assert.Empty(method.ParameterList.Parameters);
+        }
 
-            [Terun(
-                "/phase184/reflection/whitespace-condition",
-                OnlyIf = " Enabled ")]
-            public float WhitespaceCondition;
+        internal static object ReadReflectionAttributeSnapshot(FieldInfo field)
+        {
+            Assert.NotNull(field);
+            var reader = typeof(TerunCodeGenerator).GetMethod(
+                "ReadTerunAttributeSnapshots",
+                BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(reader);
+            var snapshots = Assert.IsAssignableFrom<System.Collections.IEnumerable>(
+                reader.Invoke(null, new object[] { field }));
+            return Assert.Single(snapshots.Cast<object>());
+        }
 
-            [Terun(
-                "/phase186/reflection/providers",
-                Mode = TerunFlow.PublishAndSubscribe,
-                PublishTransportIds = new[]
+        internal static object ReadReflectionMessageAttributeSnapshot(Type type)
+        {
+            var reader = typeof(TerunCodeGenerator).GetMethod(
+                "ReadTerunMessageAttributeSnapshot",
+                BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(reader);
+            var snapshot = reader.Invoke(null, new object[] { type });
+            Assert.NotNull(snapshot);
+            return snapshot;
+        }
+
+        internal static IReadOnlyDictionary<string, TerunConditionMemberKind> ScanReflectionConditionKinds(
+            Type type)
+        {
+            const BindingFlags flags = BindingFlags.Public
+                                       | BindingFlags.NonPublic
+                                       | BindingFlags.Instance
+                                       | BindingFlags.DeclaredOnly;
+            return type.GetFields(flags)
+                .Where(field => field.GetCustomAttribute<TerunAttribute>() != null)
+                .ToDictionary(
+                    field => field.Name,
+                    field =>
+                    {
+                        var snapshot = ReadReflectionAttributeSnapshot(field);
+                        return TerunReflectionConditionMemberResolver.Resolve(
+                            type,
+                            ReadField<string>(snapshot, "OnlyIf"),
+                            (TerunNamedArgumentPresence)ReadInt64Field(
+                                snapshot,
+                                "NamedArgumentPresence"));
+                    },
+                    StringComparer.Ordinal);
+        }
+
+        internal static T ReadField<T>(object value, string name)
+        {
+            var field = value.GetType().GetField(
+                name,
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.NotNull(field);
+            return Assert.IsType<T>(field.GetValue(value));
+        }
+
+        internal static long ReadInt64Field(object value, string name)
+        {
+            var field = value.GetType().GetField(
+                name,
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            Assert.NotNull(field);
+            return Convert.ToInt64(field.GetValue(value));
+        }
+
+        internal static TerunManifestMember ManifestMember(TerunFlow mode)
+        {
+            return new TerunManifestMember(
+                "Demo",
+                "CommandInput",
+                "_incomingVelocity",
+                "field",
+                "UnityEngine.Vector3",
+                true,
+                false,
+                "",
+                "/phase157/cmd_vel",
+                10f,
+                "",
+                1,
+                0f,
+                flow: (int)mode);
+        }
+
+        internal static TerunManifestMember ManifestMember(string memberName, string topic, string jsonFieldName)
+        {
+            return new TerunManifestMember(
+                "Demo",
+                "CommandInput",
+                memberName,
+                "field",
+                "System.Single",
+                true,
+                false,
+                "",
+                topic,
+                10f,
+                "",
+                1,
+                0f,
+                jsonFieldName: jsonFieldName);
+        }
+
+        internal static MetadataReference[] BasicReferences()
+        {
+            var trustedAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string ?? string.Empty;
+            var trusted = trustedAssemblies
+                .Split(Path.PathSeparator)
+                .Where(path => !string.IsNullOrWhiteSpace(path))
+                .Select(path => MetadataReference.CreateFromFile(path));
+
+            return trusted
+                .Concat(new[]
                 {
-                    "unity2foxglove.zeta",
-                    "foxglove.websocket"
-                },
-                SubscribeTransportId = "unity2foxglove.alpha")]
-            public float ProviderSelection;
-        }
-
-        [TerunMessage(
-            "/phase186/reflection/aggregate",
-            PublishTransportIds = new[]
-            {
-                "unity2foxglove.zeta",
-                "foxglove.websocket"
-            })]
-        private sealed class ReflectionAggregateFixture
-        {
-            [TerunField("value")]
-            public int Value;
-        }
-
-        private class ReflectionInheritedConditionGrandBase
-        {
-            protected bool ShadowedCondition => true;
-        }
-
-        private class ReflectionInheritedConditionBase : ReflectionInheritedConditionGrandBase
-        {
-            public bool PublicField;
-            protected bool ProtectedProperty => true;
-            protected internal bool ProtectedInternalMethod() => true;
-            internal bool InternalField;
-            private protected bool PrivateProtectedProperty => true;
-            private bool PrivateBaseCondition => true;
-            public new int ShadowedCondition;
-        }
-
-        private sealed class ReflectionInheritedConditionFixture : ReflectionInheritedConditionBase
-        {
-            private bool CurrentPrivateCondition() => true;
-
-            [Terun("/phase184/reflection/public-field", OnlyIf = "PublicField")]
-            public float PublicFieldProbe;
-
-            [Terun("/phase184/reflection/protected-property", OnlyIf = "ProtectedProperty")]
-            public float ProtectedPropertyProbe;
-
-            [Terun("/phase184/reflection/protected-internal-method", OnlyIf = "ProtectedInternalMethod")]
-            public float ProtectedInternalMethodProbe;
-
-            [Terun("/phase184/reflection/internal-field", OnlyIf = "InternalField")]
-            public float InternalFieldProbe;
-
-            [Terun("/phase184/reflection/private-protected-property", OnlyIf = "PrivateProtectedProperty")]
-            public float PrivateProtectedPropertyProbe;
-
-            [Terun("/phase184/reflection/current-private-method", OnlyIf = nameof(CurrentPrivateCondition))]
-            public float CurrentPrivateMethodProbe;
-
-            [Terun("/phase184/reflection/private-base", OnlyIf = "PrivateBaseCondition")]
-            public float PrivateBase;
-
-            [Terun("/phase184/reflection/invalid-shadow", OnlyIf = "ShadowedCondition")]
-            public float InvalidShadowProbe;
-        }
-
-        private sealed class E01ReadonlyResponse
-        {
-            public readonly IntPtr Handle;
-            public IntPtr ReadonlyProperty { get; }
-        }
-
-        private sealed class Phase184ContextDiagnosticProbe
-        {
-            private readonly MethodInfo _format;
-
-            internal Phase184ContextDiagnosticProbe(string acceptanceSource)
-            {
-                var declaration = CSharpSyntaxTree.ParseText(acceptanceSource)
-                    .GetRoot()
-                    .DescendantNodes()
-                    .OfType<ClassDeclarationSyntax>()
-                    .Single(type => type.Identifier.ValueText == "Phase184ContextDiagnostic")
-                    .NormalizeWhitespace()
-                    .ToFullString();
-                var isolatedSource =
-                    "using System;\n"
-                    + "namespace Unity2Foxglove.ManualAcceptance\n{\n"
-                    + declaration
-                    + "\n}";
-                var trustedAssemblies =
-                    AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string
-                    ?? string.Empty;
-                var references = trustedAssemblies
-                    .Split(Path.PathSeparator)
-                    .Where(path => !string.IsNullOrWhiteSpace(path))
-                    .Select(path => MetadataReference.CreateFromFile(path));
-                var compilation = CSharpCompilation.Create(
-                    "Phase184ContextDiagnosticProbe_" + Guid.NewGuid().ToString("N"),
-                    new[] { CSharpSyntaxTree.ParseText(isolatedSource) },
-                    references,
-                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
-                using var image = new MemoryStream();
-                var emit = compilation.Emit(image);
-                Assert.True(
-                    emit.Success,
-                    string.Join(
-                        Environment.NewLine,
-                        emit.Diagnostics.Select(diagnostic => diagnostic.ToString())));
-                var type = Assembly.Load(image.ToArray()).GetType(
-                    "Unity2Foxglove.ManualAcceptance.Phase184ContextDiagnostic",
-                    throwOnError: true);
-                _format = type.GetMethod(
-                    "Format",
-                    BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-                Assert.NotNull(_format);
-            }
-
-            internal string Format(string reason, bool isManual)
-                => Assert.IsType<string>(_format.Invoke(null, new object[] { reason, isManual }));
+                    MetadataReference.CreateFromFile(typeof(UnityEngine.Vector3).Assembly.Location),
+                    MetadataReference.CreateFromFile(typeof(TerunAttribute).Assembly.Location)
+                })
+                .GroupBy(reference => reference.Display, StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First())
+                .ToArray();
         }
     }
 }

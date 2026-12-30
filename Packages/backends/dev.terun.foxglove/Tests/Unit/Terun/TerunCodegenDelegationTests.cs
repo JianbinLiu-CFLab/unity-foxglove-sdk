@@ -3,11 +3,11 @@
 
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
     [Trait("Phase", "170B")]
     [Trait("Domain", "Terun")]
-    public sealed class TerunCodegenDecompositionTests
+    public sealed class TerunCodegenDelegationTests
     {
         [Fact]
         public void TerunCodeGeneratorDelegatesScannerValidatorAndMemberData()
