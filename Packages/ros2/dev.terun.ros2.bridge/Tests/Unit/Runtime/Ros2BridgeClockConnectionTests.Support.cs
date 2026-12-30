@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Unit/Ros2BridgeRuntimeValidation
+// Module: Tests/Unit/Runtime
 // Purpose: Tests that Unity tells an old sidecar from a connection that broke.
 
 using System;

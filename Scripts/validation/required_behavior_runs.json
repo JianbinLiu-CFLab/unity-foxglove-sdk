@@ -62,6 +62,7 @@
     "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeFramePayloadTests.BridgeFrameOwnedPayloadPathPreservesPublicCopySemantics",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeFramePayloadTests.FrameWriterStreamingOutputMatchesBufferedBytesAndRejectsNullArguments",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeConnectionRequestOrderingTests.CorrelatedReplyWinsWhenDeadlineWaitHasAlreadyReturned",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeConnectionRequestOrderingTests.UnansweredRequestFaultsTheConnectionWithTimeout",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Harness.TestSourcesTests.TextLoadsOrderedSectionsWhenMarkerMatchesDirectory",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Harness.TestSourcesTests.TextFailsClosedWithoutSectionMarker",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Harness.TestSourcesTests.TextFailsClosedOnDuplicateMissingOrExtraSectionNames"

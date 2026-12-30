@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Unit/Ros2BridgeRuntimeValidation
+// Module: Tests/Unit/Runtime
 // Purpose: Scripted sidecar transport for the live-worker tests of the U2R2 v2 session.
 
 using System;

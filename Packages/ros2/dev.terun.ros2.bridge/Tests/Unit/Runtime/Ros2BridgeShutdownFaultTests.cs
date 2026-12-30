@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Unit/Ros2BridgeRuntimeValidation
+// Module: Tests/Unit/Runtime
 // Purpose: Behavioral contract tests for ROS2 Bridge worker shutdown ObjectDisposedException exit and top-level failure guard.
 
 using System;

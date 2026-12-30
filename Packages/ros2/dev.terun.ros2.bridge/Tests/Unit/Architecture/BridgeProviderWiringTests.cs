@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Unit/Ros2BridgeRuntimeValidation
+// Module: Tests/Unit/Architecture
 // Purpose: Check Bridge worker and Unity provider wiring in their active compilation contexts.
 
 using System;

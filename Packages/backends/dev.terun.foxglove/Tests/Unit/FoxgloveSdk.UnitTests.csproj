@@ -81,7 +81,6 @@
     <Compile Remove="Decomposed/Terun/TerunCustomNativeContractDemandPolicyTests/**/*.cs" />
     <Compile Remove="Decomposed/Terun/TerunRos2*.cs" />
     <Compile Remove="Harness/R2fuGuardHelperOptimizationTests.cs" />
-    <Compile Remove="Harness/SensorRos2OptimizationTests.cs" />
     <Compile Remove="Ros2ForUnity/TerunRos2OwnedLatestSlotTests.Clear.cs" />
     <Compile Remove="Ros2ForUnity/TerunRos2OwnedLatestSlotTests.StopDrain.cs" />
     <Compile Remove="Ros2ForUnity/TerunRos2CustomPubBackendTests.Release.cs" />

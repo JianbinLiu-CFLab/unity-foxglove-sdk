@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Unit/Ros2BridgeRuntimeValidation
+// Module: Tests/Unit/Runtime
 // Purpose: Real-stream checks for request construction ordering and capacity waits.
 
 using System;
@@ -152,6 +152,35 @@ namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
                     });
                 Assert.Equal(U2R2Operation.PublisherReady, first.Operation);
                 Assert.Equal(Ros2BridgeSessionLifecycleState.Ready, connection.LifecycleState);
+            }
+            finally
+            {
+                releasePeer.Set();
+            }
+            peer.AssertCompleted();
+        }
+
+        [Fact]
+        public void UnansweredRequestFaultsTheConnectionWithTimeout()
+        {
+            using var releasePeer = new ManualResetEventSlim(false);
+            using var peer = LoopbackPeer.Start(stream =>
+            {
+                var hello = Parse(ReadWireFrame(stream));
+                WriteFrame(stream, HelloAck(hello.RequestId, includeSubscribe: true));
+                Parse(ReadWireFrame(stream));
+                releasePeer.Wait(TimeSpan.FromSeconds(5));
+            });
+            using var transport = new Ros2BridgeTcpClient();
+            using var connection = StartConnection(transport, peer);
+            try
+            {
+                var error = Assert.Throws<U2R2ProtocolException>(
+                    () => connection.Exchange((id, active) => Prepare(active, id, "/timeout"), timeoutMs: 100));
+                Assert.Equal("timeout", error.ErrorCode);
+                Assert.Equal(Ros2BridgeSessionLifecycleState.Faulted, connection.LifecycleState);
+                var recorded = Assert.IsType<U2R2ProtocolException>(connection.LastFault);
+                Assert.Equal("timeout", recorded.ErrorCode);
             }
             finally
             {

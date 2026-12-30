@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Tests/Unit/Ros2BridgeRuntimeValidation
+// Module: Tests/Unit/Schemas
 // Purpose: Freeze ordinary ROS2 Bridge CDR and ROS MCAP behavior before package extraction.
 
 using System;

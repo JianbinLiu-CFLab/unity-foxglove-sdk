@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Jianbin Liu and Unity2Foxglove contributors.
 // SPDX-License-Identifier: Apache-2.0
 //
-// Module: Ros2Bridge.Tests/Unit/Harness
-// Purpose: Roslyn AST, isolated Python AST, and structured C++ contracts for point-cloud/LiDAR reuse, CDR writer capacity and span serialization, ROS2 bridge payload ownership, request deadlines, and health drawer lifecycle.
+// Module: Ros2Bridge.Tests/Unit/Runtime
+// Purpose: Roslyn AST and structured C++ contracts for ROS2 bridge publisher frame ownership, TCP send-timeout caching, native sidecar PayloadView/contracts, and health drawer lifecycle.
 
 using System;
 using System.Collections.Generic;
