@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             public string RosPackageName => TerunRos2InterfaceIdentity.DefaultRosPackageName;
             public int InterfaceRevision => 1;
             public string InterfaceDigest => new string('a', 64);
-            public string BaseRuntimePackageId => "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
+            public string BaseRuntimePackageId => "dev.terun.ros2.runtime.jazzy.win64";
             public string Platform => "win64";
             public IReadOnlyList<string> SupportedRmwImplementations { get; } = new[] { "rmw_fastrtps_cpp" };
             public IReadOnlyList<TerunRos2CustomTypesupportTypeMapEntry> TypeMap { get; } = new[]

@@ -59,7 +59,7 @@ jobs:
               diff_command = ["git", "diff", "--name-only", "--no-renames", before, after]
           changed = subprocess.check_output(diff_command, text=True).splitlines()
           runtime_prefixes = tuple(
-              f"Packages/dev.unity2foxglove.ros2forunity.runtime.{distro}.win64/"
+              f"Packages/ros2/runtimes/dev.terun.ros2.runtime.{distro}.win64/"
               for distro in distros
           )
           if not any(path.startswith(runtime_prefixes) for path in changed):
@@ -68,7 +68,7 @@ jobs:
 
           candidates = []
           for distro in distros:
-              package = root / f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64"
+              package = root / "ros2" / "runtimes" / f"dev.terun.ros2.runtime.{distro}.win64"
               manifest = json.loads((package / "RuntimeSupport" / "runtime-manifest.json").read_text(encoding="utf-8"))
               inventory_path = Path(manifest["inventoryFile"])
               if not inventory_path.is_absolute():

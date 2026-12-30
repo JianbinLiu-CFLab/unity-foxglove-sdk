@@ -11,8 +11,14 @@ from unittest import mock
 from dataclasses import replace
 from pathlib import Path
 
+from Scripts.package.package_catalog import PACKAGES
 from Scripts.test_support.phase181_scratch import temporary_directory
-from Scripts.ros2forunity.interfaces import build_terun_custom_typesupport_addon as builder
+from Scripts.ros2forunity.interfaces import (
+    build_terun_custom_typesupport_addon as builder,
+    interface_digest,
+    sync_terun_custom_typesupport_addon,
+    validate_terun_custom_typesupport_addon,
+)
 
 from Scripts.ros2forunity.interfaces.build_terun_custom_typesupport_addon import (
     CandidateBuildError,
@@ -21,6 +27,7 @@ from Scripts.ros2forunity.interfaces.build_terun_custom_typesupport_addon import
     _catalog_source,
     _managed_package_assembly_path,
     _repair_tracked_addon_catalog,
+    _repair_tracked_addon_interface_identity,
     _repair_tracked_addon_license_eol,
     _runtime_rmws,
     _unity_plugin_importer_arguments,
@@ -38,9 +45,13 @@ from Scripts.ros2forunity.interfaces.terun_custom_typesupport_common import (
     ROS_PACKAGE_NAME,
     STATIC_INTERFACE_PACKAGE_ID,
     addon_package_id,
+    base_runtime_package_id,
     compute_static_interface_digest,
     file_sha256,
+    normalized_json_sha256,
 )
+
+ROOT = Path(__file__).resolve().parents[4]
 
 
 class CustomTypesupportCandidateBuildTests(unittest.TestCase):
@@ -208,7 +219,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
     def test_tracked_license_repair_restores_only_the_inventory_locked_lf_text(self) -> None:
         """A preflight repair may restore only the source-locked legal text."""
         with self._fixture() as fixture:
-            target = fixture.root / "Packages" / addon_package_id("humble")
+            target = fixture.root / "Packages" / "ros2" / "runtimes" / addon_package_id("humble")
             license_path = target / "LICENSE"
             payload_path = target / "Runtime" / "payload.bin"
             payload_path.parent.mkdir(parents=True)
@@ -228,7 +239,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
     def test_tracked_license_repair_rejects_an_inventory_with_noncanonical_license_bytes(self) -> None:
         """A repair must not rewrite an inventory whose legal-text hash is not canonical."""
         with self._fixture() as fixture:
-            target = fixture.root / "Packages" / addon_package_id("humble")
+            target = fixture.root / "Packages" / "ros2" / "runtimes" / addon_package_id("humble")
             target.mkdir(parents=True)
             (target / "LICENSE").write_bytes(b"fixture license\r\nsecond line\r\n")
             _write_inventory(target)
@@ -304,7 +315,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
         self.assertIn('return "' + STATIC_INTERFACE_PACKAGE_ID + '";', catalog)
         self.assertIn('return "' + ROS_PACKAGE_NAME + '";', catalog)
         self.assertIn('return "' + interface_digest + '";', catalog)
-        self.assertIn('return "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64";', catalog)
+        self.assertIn('return "dev.terun.ros2.runtime.lyrical.win64";', catalog)
         self.assertIn("public static class TerunRos2CustomTypesupportMetadata", catalog)
         self.assertIn("public const int InterfaceRevision = 1;", catalog)
         self.assertIn('public const string InterfaceDigest = "' + interface_digest + '";', catalog)
@@ -331,7 +342,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            source = fixture.root / "Packages" / addon_package_id("humble") / "package.json"
+            source = fixture.root / "Packages" / "ros2" / "runtimes" / addon_package_id("humble") / "package.json"
             source.parent.mkdir(parents=True)
             source.write_text(
                 json.dumps(
@@ -340,7 +351,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
                         "version": "0.1.0-preview.1",
                         "dependencies": {
                             "dev.unity2foxglove.ros2forunity": "0.1.0-preview.1",
-                            "dev.unity2foxglove.ros2forunity.runtime.humble.win64": "0.1.0-preview.1",
+                            "dev.terun.ros2.runtime.humble.win64": "0.1.0-preview.1",
                         },
                     }
                 ),
@@ -375,7 +386,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
             (fixture.root / "Unity2Foxglove").mkdir()
             request = replace(fixture.request, repo_root=fixture.root, unity_executable=editor)
             candidate = candidate_package_root(request)
-            installed = fixture.root / "Packages" / addon_package_id(request.distro)
+            installed = fixture.root / "Packages" / "ros2" / "runtimes" / addon_package_id(request.distro)
             plugins = Path("Runtime/Ros2ForUnity/Plugins")
             native = plugins / "Windows/x86_64"
             generated_guid = b"e" * 32
@@ -434,7 +445,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
     def test_catalog_repair_regenerates_only_the_tracked_catalog_and_inventory(self) -> None:
         """Verify catalog repair regenerates only the tracked catalog and inventory."""
         with self._fixture() as fixture:
-            target = fixture.root / "Packages" / addon_package_id("humble")
+            target = fixture.root / "Packages" / "ros2" / "runtimes" / addon_package_id("humble")
             generated = target / "Runtime" / "Terun" / "Generated"
             generated.mkdir(parents=True)
             (target / "RuntimeSupport").mkdir()
@@ -448,7 +459,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
                             "interfaceDigest": fixture.digest,
                         },
                         "baseRuntime": {
-                            "packageId": "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+                            "packageId": "dev.terun.ros2.runtime.humble.win64",
                         },
                         "supportedRmwImplementations": ["rmw_fastrtps_cpp"],
                         "managed": {
@@ -472,7 +483,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
             request = CandidateBuildRequest(
                 distro="humble",
                 static_interface_package=fixture.static,
-                base_runtime_package=fixture.root / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+                base_runtime_package=fixture.root / "Packages" / "ros2" / "runtimes" / "dev.terun.ros2.runtime.humble.win64",
                 ros2_root=fixture.root / "ros2-windows" / "ros2_humble",
                 ros2cs_source=fixture.root / "ros2cs",
                 ros2cs_install=fixture.root / "ros2cs" / "install-humble",
@@ -486,7 +497,7 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
             self.assertEqual(stale_catalog, repaired)
             catalog = repaired.read_text(encoding="utf-8")
             self.assertIn('return "' + STATIC_INTERFACE_PACKAGE_ID + '";', catalog)
-            self.assertIn('return "dev.unity2foxglove.ros2forunity.runtime.humble.win64";', catalog)
+            self.assertIn('return "dev.terun.ros2.runtime.humble.win64";', catalog)
             inventory = json.loads(
                 (target / "RuntimeSupport" / "typesupport-inventory.json").read_text(encoding="utf-8")
             )
@@ -505,13 +516,97 @@ class CustomTypesupportCandidateBuildTests(unittest.TestCase):
             self.assertEqual(license_path.stat().st_size, license_entry["byteLength"])
             self.assertEqual(file_sha256(license_path), license_entry["sha256"])
 
+    def test_interface_identity_repair_refreshes_the_base_runtime_identity(self) -> None:
+        """A renamed base runtime updates its package ID and manifest hash without a payload rebuild."""
+        with self._fixture() as fixture:
+            request = replace(fixture.request, repo_root=fixture.root)
+            runtime_manifest = {"packageName": base_runtime_package_id("humble"), "rosDistro": "humble"}
+            runtime_support = request.base_runtime_package / "RuntimeSupport"
+            runtime_support.mkdir(parents=True)
+            (runtime_support / "runtime-manifest.json").write_text(json.dumps(runtime_manifest), encoding="utf-8")
+            target = fixture.root / "Packages" / "ros2" / "runtimes" / addon_package_id("humble")
+            generated = target / "Runtime" / "Terun" / "Generated"
+            generated.mkdir(parents=True)
+            (generated / "TerunCustomTypesupportCatalog.g.cs").write_text("stale catalog", encoding="utf-8")
+            payload = target / "Runtime" / "payload.bin"
+            payload.write_bytes(b"payload must remain unchanged")
+            manifest_path = target / "RuntimeSupport" / "typesupport-manifest.json"
+            manifest_path.parent.mkdir()
+            manifest_path.write_text(
+                json.dumps(
+                    {
+                        "source": {
+                            "upmPackageId": STATIC_INTERFACE_PACKAGE_ID,
+                            "rosPackageName": ROS_PACKAGE_NAME,
+                            "interfaceRevision": 1,
+                            "interfaceDigest": "0" * 64,
+                        },
+                        "baseRuntime": {
+                            "packageId": "dev.example.old.runtime",
+                            "runtimeManifestSha256": "0" * 64,
+                            "rosDistro": "humble",
+                        },
+                        "supportedRmwImplementations": ["rmw_fastrtps_cpp"],
+                        "managed": {
+                            "typeMap": [
+                                {
+                                    "canonicalRosType": ROS_PACKAGE_NAME + "/msg/State",
+                                    "managedType": ROS_PACKAGE_NAME + ".msg.State",
+                                },
+                            ],
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            _repair_tracked_addon_interface_identity(request)
+
+            repaired = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(fixture.digest, repaired["source"]["interfaceDigest"])
+            self.assertEqual(
+                {
+                    "packageId": base_runtime_package_id("humble"),
+                    "runtimeManifestSha256": normalized_json_sha256(runtime_manifest),
+                    "rosDistro": "humble",
+                },
+                repaired["baseRuntime"],
+            )
+            self.assertEqual(b"payload must remain unchanged", payload.read_bytes())
+
+    def test_tool_defaults_match_the_package_catalog(self) -> None:
+        """Every interface tool finds the packages where the repository keeps them."""
+        folder = {package_id: ROOT / entry.directory for package_id, entry in PACKAGES.items()}
+        static = folder[STATIC_INTERFACE_PACKAGE_ID]
+        self.assertEqual(static, interface_digest._default_package_root())
+        for distro in ("humble", "jazzy", "lyrical"):
+            with self.subTest(distro=distro):
+                addon = folder[addon_package_id(distro)]
+                runtime = folder[base_runtime_package_id(distro)]
+                build = parse_args(("--distro", distro))[0]
+                self.assertEqual((static, runtime), (build.static_interface_package, build.base_runtime_package))
+                check = validate_terun_custom_typesupport_addon.parse_args(("--distro", distro))
+                self.assertEqual(
+                    (addon, static, runtime),
+                    (check.addon_package, check.static_interface_package, check.base_runtime_package),
+                )
+                sync = sync_terun_custom_typesupport_addon.parse_args(("--distro", distro))
+                self.assertEqual(
+                    (addon, static, runtime),
+                    (
+                        sync.target_package,
+                        sync.validation_request.static_interface_package,
+                        sync.validation_request.base_runtime_package,
+                    ),
+                )
+
     def _request(self) -> CandidateBuildRequest:
         """Implement the internal request step."""
         root = Path(__file__).resolve().parents[4] / "build" / "Tests" / "Phase181" / "request"
         return CandidateBuildRequest(
             distro="humble",
-            static_interface_package=root / "Packages" / "dev.terun.ros2.interfaces",
-            base_runtime_package=root / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+            static_interface_package=root / "Packages" / "ros2" / "dev.terun.ros2.interfaces",
+            base_runtime_package=root / "Packages" / "ros2" / "runtimes" / "dev.terun.ros2.runtime.humble.win64",
             ros2_root=root / "ros2-windows" / "ros2_humble",
             ros2cs_source=root / "ros2cs",
             ros2cs_install=root / "ros2cs" / "install-humble",
@@ -532,7 +627,7 @@ class _Fixture:
         self.root = Path(self._temporary.name)
         (self.root / "LICENSE").write_bytes(b"fixture license\r\nsecond line\r\n")
         (self.root / "THIRD_PARTY_NOTICES.md").write_text("fixture notice\n", encoding="utf-8")
-        self.static = self.root / "Packages" / "dev.terun.ros2.interfaces"
+        self.static = self.root / "Packages" / "ros2" / "dev.terun.ros2.interfaces"
         (self.static / "Ros2Package~" / "msg").mkdir(parents=True)
         (self.static / "Ros2Package~" / "msg" / "State.msg").write_text("string value\n", encoding="utf-8")
         self.digest = compute_static_interface_digest(self.static)
@@ -551,7 +646,7 @@ class _Fixture:
         self.request = CandidateBuildRequest(
             distro="humble",
             static_interface_package=self.static,
-            base_runtime_package=self.root / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+            base_runtime_package=self.root / "Packages" / "ros2" / "runtimes" / "dev.terun.ros2.runtime.humble.win64",
             ros2_root=self.root / "ros2-windows" / "ros2_humble",
             ros2cs_source=self.root / "ros2cs",
             ros2cs_install=self.root / "ros2cs" / "install-humble",

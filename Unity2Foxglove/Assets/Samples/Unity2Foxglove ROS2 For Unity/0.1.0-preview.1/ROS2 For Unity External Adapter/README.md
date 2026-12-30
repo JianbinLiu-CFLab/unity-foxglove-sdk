@@ -6,9 +6,9 @@ Recommended setup:
 
 ```text
 dev.unity2foxglove.ros2forunity
-dev.unity2foxglove.ros2forunity.runtime.humble.win64
-dev.unity2foxglove.ros2forunity.runtime.jazzy.win64
-dev.unity2foxglove.ros2forunity.runtime.lyrical.win64
+dev.terun.ros2.runtime.humble.win64
+dev.terun.ros2.runtime.jazzy.win64
+dev.terun.ros2.runtime.lyrical.win64
 ```
 
 Keep candidate runtime packages under the repository root `Packages/` directory. In the Foxglove Manager Inspector, use the `ROS2 For Unity Runtime` active runtime dropdown to choose the single runtime package that should be resolved by `Unity2Foxglove/Packages/manifest.json`. Switching runtimes triggers a Unity package reimport and script compilation. If this Editor session already entered Play Mode with a different ROS2 runtime, restart Unity before entering Play Mode again; native ROS2 runtime DLLs stay in the Editor process until it exits.
@@ -38,7 +38,7 @@ For an external, non-package ROS2 For Unity import, add that symbol manually.
 ## Unity Setup
 
 1. Install the `dev.unity2foxglove.ros2forunity` package.
-2. Keep at least one runtime candidate package under repository-root `Packages/`, such as `dev.unity2foxglove.ros2forunity.runtime.humble.win64`, `dev.unity2foxglove.ros2forunity.runtime.jazzy.win64`, or `dev.unity2foxglove.ros2forunity.runtime.lyrical.win64`.
+2. Keep at least one runtime candidate package under repository-root `Packages/`, such as `dev.terun.ros2.runtime.humble.win64`, `dev.terun.ros2.runtime.jazzy.win64`, or `dev.terun.ros2.runtime.lyrical.win64`.
 3. Import this package sample: `ROS2 For Unity External Adapter`.
 4. Add the ROS2 For Unity string smoke component to a scene object.
 5. Enter Play Mode.

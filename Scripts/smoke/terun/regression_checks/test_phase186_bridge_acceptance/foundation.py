@@ -335,7 +335,7 @@ class _Phase186BridgeAcceptanceTests_support:
             (sdk / 'package.json').write_text(json.dumps({'name': 'dev.unity2foxglove.sdk'}), encoding='utf-8')
             (bridge / 'package.json').write_text(json.dumps({'name': 'dev.unity2foxglove.ros2bridge', 'dependencies': {'dev.unity2foxglove.sdk': '1.9.6'}}), encoding='utf-8')
             self.assertEqual('dev.unity2foxglove.ros2bridge', acceptance.validate_package_manifests(repo)['bridgePackage'])
-            for forbidden in ('dev.unity2foxglove.ros2forunity', 'dev.terun.ros2.interfaces.typesupport.jazzy.win64'):
+            for forbidden in ('dev.unity2foxglove.ros2forunity', 'dev.terun.ros2.interfaces.jazzy.win64'):
                 with self.subTest(forbidden=forbidden):
                     (bridge / 'package.json').write_text(json.dumps({'name': 'dev.unity2foxglove.ros2bridge', 'dependencies': {'dev.unity2foxglove.sdk': '1.9.6', forbidden: '0.9.0'}}), encoding='utf-8')
                     with self.assertRaises(protocol.ProtocolFailure):
@@ -350,7 +350,7 @@ class _Phase186BridgeAcceptanceTests_support:
             (base / 'ProjectSettings').mkdir(parents=True)
             (base / 'ProjectSettings' / 'ProjectVersion.txt').write_text('m_EditorVersion: 6000.3.14f1\n', encoding='utf-8')
             (base / 'Packages').mkdir()
-            (base / 'Packages' / 'manifest.json').write_text(json.dumps({'dependencies': {'com.unity.modules.jsonserialize': '1.0.0', 'com.unity.inputsystem': '1.19.0', 'dev.unity2foxglove.sdk': 'file:../../Packages/dev.unity2foxglove.sdk', 'dev.unity2foxglove.ros2bridge': 'file:../../Packages/dev.unity2foxglove.ros2bridge', 'dev.unity2foxglove.ros2forunity': 'file:../../Packages/dev.unity2foxglove.ros2forunity', 'dev.terun.ros2.interfaces': 'file:../../Packages/dev.terun.ros2.interfaces'}}), encoding='utf-8')
+            (base / 'Packages' / 'manifest.json').write_text(json.dumps({'dependencies': {'com.unity.modules.jsonserialize': '1.0.0', 'com.unity.inputsystem': '1.19.0', 'dev.unity2foxglove.sdk': 'file:../../Packages/dev.unity2foxglove.sdk', 'dev.unity2foxglove.ros2bridge': 'file:../../Packages/dev.unity2foxglove.ros2bridge', 'dev.unity2foxglove.ros2forunity': 'file:../../Packages/dev.unity2foxglove.ros2forunity', 'dev.terun.ros2.interfaces': 'file:../../Packages/ros2/dev.terun.ros2.interfaces'}}), encoding='utf-8')
             for package in ('dev.unity2foxglove.sdk', 'dev.unity2foxglove.ros2bridge'):
                 (repository / 'Packages' / package).mkdir(parents=True)
             for relative_text in bridge_project._ASSET_PATHS:

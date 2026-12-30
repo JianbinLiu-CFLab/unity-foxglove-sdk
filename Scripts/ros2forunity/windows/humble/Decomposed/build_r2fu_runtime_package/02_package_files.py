@@ -421,8 +421,8 @@ def package_json() -> dict[str, object]:
             "win64",
         ],
         "unity2foxgloveConflicts": [
-            "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
-            "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+            "dev.terun.ros2.runtime.jazzy.win64",
+            "dev.terun.ros2.runtime.lyrical.win64",
         ],
         "author": {"name": "Unity2Foxglove"},
     }
@@ -476,13 +476,13 @@ This package is an optional Windows x64 runtime for the Unity2Foxglove ROS2 For 
 
 ## Package Role
 
-For the combined Unity2Foxglove workflow, install the [core SDK](../dev.unity2foxglove.sdk/README.md) and the ROS2 For Unity adapter, then select Humble under **Active Runtime** in the Manager Inspector. The adapter declares the SDK as a dependency. [Adapter installation and runtime selection](../dev.unity2foxglove.ros2forunity/README.md#runtime-selection)
+For the combined Unity2Foxglove workflow, install the [core SDK](../../../dev.unity2foxglove.sdk/README.md) and the ROS2 For Unity adapter, then select Humble under **Active Runtime** in the Manager Inspector. The adapter declares the SDK as a dependency. [Adapter installation and runtime selection](../../../dev.unity2foxglove.ros2forunity/README.md#runtime-selection)
 
-For a runtime-only installation or diagnostics, use Unity Package Manager's **Install package from disk** and select `Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/package.json` in the checkout. The runtime declares no UPM dependencies.
+For a runtime-only installation or diagnostics, use Unity Package Manager's **Install package from disk** and select `Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/package.json` in the checkout. The runtime declares no UPM dependencies.
 
 ## One Runtime Policy
 
-Install only one `dev.unity2foxglove.ros2forunity.runtime.*` package in a Unity project. Multiple ROS2 runtime packages can load conflicting native DLLs or generated message assemblies.
+Install only one `dev.terun.ros2.runtime.*` package in a Unity project. Multiple ROS2 runtime packages can load conflicting native DLLs or generated message assemblies.
 
 Do not import the old `Assets/Ros2ForUnity` asset folder and this package in the same project. Use either an external asset-folder runtime or this package runtime.
 
@@ -515,7 +515,7 @@ The current Humble artifact still carries OpenSSL 1.1.x runtime DLLs through its
 The bundled `ROS2ForUnity.cs` keeps the upstream `Assets/Ros2ForUnity` lookup and adds a package-path fallback so Unity Editor can load this runtime from:
 
 ```text
-Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity
+Packages/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity
 ```
 
 In a Windows Player, the runtime reads metadata and the ROS share tree from `<PlayerName>_Data/StreamingAssets/Ros2ForUnity` and loads native plugins from `<PlayerName>_Data/Plugins/x86_64`.

@@ -22,8 +22,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("lyrical")]
         public void InstalledRuntimeAgreesWithItsAdoptedRelease(string distro)
         {
-            var packageName = $"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64";
-            var package = $"Packages/{packageName}/";
+            var packageName = $"dev.terun.ros2.runtime.{distro}.win64";
+            var package = $"Packages/ros2/runtimes/{packageName}/";
             using var pkgJson = JsonDocument.Parse(TestSources.Text(package + "package.json"));
             Assert.Equal(packageName, pkgJson.RootElement.GetProperty("name").GetString());
             Assert.Equal($"r2fu-{distro}-win64", pkgJson.RootElement.GetProperty("unity2foxgloveRuntimeId").GetString());

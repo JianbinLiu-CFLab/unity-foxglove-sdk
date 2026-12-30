@@ -125,17 +125,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase146BLyricalRuntimePackageDocsAndSelectorContractsHold()
         {
             using (var lyricalPkg = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/package.json"))
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/package.json"))
             {
                 var root = lyricalPkg.RootElement;
-                Assert.Equal("dev.unity2foxglove.ros2forunity.runtime.lyrical.win64", root.GetProperty("name").GetString());
+                Assert.Equal("dev.terun.ros2.runtime.lyrical.win64", root.GetProperty("name").GetString());
                 Assert.Contains("Lyrical Win64", root.GetProperty("displayName").GetString() ?? string.Empty, StringComparison.Ordinal);
                 Assert.Equal("r2fu-lyrical-win64", root.GetProperty("unity2foxgloveRuntimeId").GetString());
                 Assert.Empty(root.GetProperty("dependencies").EnumerateObject());
             }
 
             using (var lyricalAsmdef = StructuredConfigContract.LoadJsonDocument(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.LyricalWin64.asmdef"))
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.LyricalWin64.asmdef"))
             {
                 var raw = lyricalAsmdef.RootElement.GetRawText();
                 Assert.DoesNotContain("UNITY2FOXGLOVE_ROS2_FOR_UNITY", raw, StringComparison.Ordinal);
@@ -149,14 +149,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var r2fuReadme = MarkdownContractDocument.LoadRepositoryFile(
                 "Packages/dev.unity2foxglove.ros2forunity/README.md");
             var r2fuLines = B4B2AllDocLines(r2fuReadme);
-            B4B2AssertContainsLine(r2fuLines, "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64", StringComparison.Ordinal);
+            B4B2AssertContainsLine(r2fuLines, "dev.terun.ros2.runtime.lyrical.win64", StringComparison.Ordinal);
             B4B2AssertContainsLine(r2fuLines, "active runtime dropdown", StringComparison.Ordinal);
             B4B2AssertContainsLine(r2fuLines, "After an Editor session has loaded one ROS2 runtime", StringComparison.Ordinal);
 
             var adapterSampleReadme = MarkdownContractDocument.LoadRepositoryFile(
                 "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter/README.md");
             var adapterSampleLines = B4B2AllDocLines(adapterSampleReadme);
-            B4B2AssertContainsLine(adapterSampleLines, "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64", StringComparison.Ordinal);
+            B4B2AssertContainsLine(adapterSampleLines, "dev.terun.ros2.runtime.lyrical.win64", StringComparison.Ordinal);
             B4B2AssertContainsLine(adapterSampleLines, "active runtime dropdown", StringComparison.Ordinal);
             B4B2AssertContainsLine(adapterSampleLines, "If this Editor session already entered Play Mode", StringComparison.Ordinal);
 

@@ -63,7 +63,7 @@ class RuntimeReleaseGateTests:
         """A passed acceptance record must identify the published candidate lineage."""
         manifest = {
             "runtimeId": "r2fu-lyrical-win64",
-            "packageName": "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+            "packageName": "dev.terun.ros2.runtime.lyrical.win64",
             "packageVersion": "0.1.0-preview.1",
             "rosDistro": "lyrical",
             "artifactName": "Ros2ForUnity_lyrical_standalone_windows_x86_64.zip",
@@ -74,7 +74,7 @@ class RuntimeReleaseGateTests:
             "freshProjectAcceptance": {
                 "status": "passed",
                 "runtimeId": "r2fu-lyrical-win64",
-                "packageName": "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+                "packageName": "dev.terun.ros2.runtime.lyrical.win64",
                 "packageVersion": "0.1.0-preview.1",
                 "rosDistro": "lyrical",
                 "artifactName": "Ros2ForUnity_lyrical_standalone_windows_x86_64.zip",
@@ -107,7 +107,7 @@ class RuntimeReleaseGateTests:
         """A published package may reuse acceptance from an ancestor while its payload is unchanged."""
         manifest = {
             "runtimeId": "r2fu-lyrical-win64",
-            "packageName": "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+            "packageName": "dev.terun.ros2.runtime.lyrical.win64",
             "packageVersion": "0.1.0-preview.1",
             "rosDistro": "lyrical",
             "artifactName": "Ros2ForUnity_lyrical_standalone_windows_x86_64.zip",
@@ -118,7 +118,7 @@ class RuntimeReleaseGateTests:
             "freshProjectAcceptance": {
                 "status": "passed",
                 "runtimeId": "r2fu-lyrical-win64",
-                "packageName": "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+                "packageName": "dev.terun.ros2.runtime.lyrical.win64",
                 "packageVersion": "0.1.0-preview.1",
                 "rosDistro": "lyrical",
                 "artifactName": "Ros2ForUnity_lyrical_standalone_windows_x86_64.zip",

@@ -186,7 +186,7 @@ print('OK')
             P47ScAssertPythonProbe(pyR2fuProbe, "R2FU package validators and core smoke AST contracts");
 
             var lyricalReadmeLines = File.ReadLines(P47ScResolveFile(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/README.md")).ToArray();
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/README.md")).ToArray();
             Assert.Contains(lyricalReadmeLines, l => P47ScHasSub(l, "StreamingAssets/Ros2ForUnity/share"));
             Assert.Contains(lyricalReadmeLines, l => P47ScHasSub(l, "byte-identical"));
         }

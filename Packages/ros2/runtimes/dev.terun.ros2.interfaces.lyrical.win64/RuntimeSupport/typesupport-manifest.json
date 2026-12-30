@@ -1,8 +1,8 @@
 {
   "architecture": "x86_64",
   "baseRuntime": {
-    "packageId": "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
-    "runtimeManifestSha256": "6b74fc6d5f826287c3d3a321a94f43bd151e1d5b9c8af9153b1923328cea884d",
+    "packageId": "dev.terun.ros2.runtime.lyrical.win64",
+    "runtimeManifestSha256": "349e328a161fd0347b830b341bcd786202d772afd4063fe432c096cbe52b4f98",
     "runtimeManifestVersion": 1
   },
   "distro": "lyrical",
@@ -199,7 +199,7 @@
   "schemaVersion": 1,
   "source": {
     "generatorSchemaVersion": 1,
-    "interfaceDigest": "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52",
+    "interfaceDigest": "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16",
     "interfaceRevision": 1,
     "rosPackageName": "terun_interfaces_v1",
     "upmPackageId": "dev.terun.ros2.interfaces"

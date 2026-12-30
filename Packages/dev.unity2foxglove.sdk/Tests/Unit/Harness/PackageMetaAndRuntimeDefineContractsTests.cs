@@ -20,7 +20,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void JazzyTransformAndSupportCachesStayReusable()
         {
-            var tfRoot = PkgMetaDefineParse("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Transformations.cs");
+            var tfRoot = PkgMetaDefineParse("Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Transformations.cs");
             PkgMetaDefineAssertStaticReadOnlyField(tfRoot, "Unity2RosMatrix", "Matrix4x4");
             var ros2Unity = PkgMetaDefineAssertStaticReadOnlyField(tfRoot, "Ros2UnityMatrix", "Matrix4x4");
             Assert.Equal("Unity2RosMatrix.inverse", ros2Unity.Declaration.Variables.Single(v => v.Identifier.ValueText == "Ros2UnityMatrix").Initializer?.Value.ToString());
@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(unity2RosMethod.DescendantNodes().OfType<ReturnStatementSyntax>()
                 .Any(r => r.Expression?.ToString() == "Unity2RosMatrix"));
 
-            var ros2Root = PkgMetaDefineParse("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
+            var ros2Root = PkgMetaDefineParse("Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             PkgMetaDefineAssertStaticReadOnlyField(ros2Root, "supportedVersionsOrdered", "string[]", SyntaxKind.PrivateKeyword);
             PkgMetaDefineAssertStaticReadOnlyField(ros2Root, "supportedVersions", "HashSet<string>", SyntaxKind.PrivateKeyword);
             PkgMetaDefineAssertStaticReadOnlyField(ros2Root, "supportedVersionsString", "string", SyntaxKind.PrivateKeyword);

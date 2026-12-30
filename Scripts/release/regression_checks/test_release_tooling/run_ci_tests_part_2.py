@@ -504,7 +504,7 @@ class _RunCiTestsPart2:
             f"{sdk}/Runtime/Foo.cs.meta",
         ))
         for distro, expected in (("humble", full_unity), ("lyrical", full_unity), ("jazzy", packaged)):
-            path = f"Packages/dev.terun.ros2.interfaces.typesupport.{distro}.win64/Runtime/Foo.cs"
+            path = f"Packages/ros2/runtimes/dev.terun.ros2.interfaces.{distro}.win64/Runtime/Foo.cs"
             cases.append((path, {path: "new"}, expected))
         for path in (
             "Packages/dev.unity2foxglove.rerun/Tests/Runtime/Unity.RerunSDK.Core.Tests/TransportTests.cs",

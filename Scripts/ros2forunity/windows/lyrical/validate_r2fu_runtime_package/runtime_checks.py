@@ -140,7 +140,7 @@ def check_package_path_patch(results: list[CheckResult]) -> None:
     """Validate the ROS2ForUnity.cs package path patch."""
     source = RUNTIME_ROOT / "Scripts" / "ROS2ForUnity.cs"
     text = source.read_text(encoding="utf-8", errors="replace") if source.exists() else ""
-    text += "\n" + read_optional_text(source.parent / "Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs")
+    text += "\n" + read_optional_text(source.parent / "ROS2ForUnity.Lifecycle.cs")
     required = [
         "Unity2Foxglove package path support",
         PACKAGE_NAME,
@@ -257,7 +257,7 @@ def check_runtime_source_patches(results: list[CheckResult]) -> None:
     )
 
     runtime = read_optional_text(scripts / "ROS2ForUnity.cs")
-    runtime += "\n" + read_optional_text(scripts / "Decomposed" / "ROS2ForUnity" / "ROS2ForUnity.Lifecycle.cs")
+    runtime += "\n" + read_optional_text(scripts / "ROS2ForUnity.Lifecycle.cs")
     add(
         results,
         "ROS2ForUnity uses RC lifecycle ownership",

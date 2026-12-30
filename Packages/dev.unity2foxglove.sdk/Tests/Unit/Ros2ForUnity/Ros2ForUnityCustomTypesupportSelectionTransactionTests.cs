@@ -62,7 +62,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             fixture.WriteAddOn("humble", valid: false);
             fixture.WriteManifest(
                 fixture.HumbleRuntimePackage,
-                "dev.terun.ros2.interfaces.typesupport.jazzy.win64");
+                "dev.terun.ros2.interfaces.jazzy.win64");
             var resolveCalls = 0;
 
             var result = Ros2ForUnityCustomTypesupportSelectionTransaction.Apply(

@@ -182,7 +182,7 @@ def _load_ros_message_types(config: Mapping[str, object]):
     """Load ROS message types."""
 
     peer = _phase181_peer_module()
-    static_package = repository_root() / "Packages" / INTERFACE_PACKAGE_ID
+    static_package = repository_root() / "Packages" / "ros2" / INTERFACE_PACKAGE_ID
     lock = peer.load_static_interface_lock(static_package)
     if lock.interface_digest != config["interfaceDigest"]:
         raise AcceptanceFailure("FAIL_PEER", "Worker interface digest drifted.")

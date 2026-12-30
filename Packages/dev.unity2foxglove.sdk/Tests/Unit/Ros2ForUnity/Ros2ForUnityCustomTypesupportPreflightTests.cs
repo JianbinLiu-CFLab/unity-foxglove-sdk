@@ -233,8 +233,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 PackagesDirectory = Path.Combine(Root, "Packages");
                 Directory.CreateDirectory(Path.Combine(ProjectDirectory, "Packages"));
                 Directory.CreateDirectory(PackagesDirectory);
-                AddOnPackage = "dev.terun.ros2.interfaces.typesupport.humble.win64";
-                OtherAddOnPackage = "dev.terun.ros2.interfaces.typesupport.jazzy.win64";
+                AddOnPackage = "dev.terun.ros2.interfaces.humble.win64";
+                OtherAddOnPackage = "dev.terun.ros2.interfaces.jazzy.win64";
                 CanonicalEnvelopeType = RosPackageName + "/msg/StateEnvelope";
                 WriteStaticLock();
                 WriteAddOnManifest();
@@ -279,7 +279,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     new Ros2ForUnityCustomTypesupportPreflightInput(
                         ProjectDirectory,
                         required,
-                        "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+                        "dev.terun.ros2.runtime.humble.win64",
                         "humble",
                         rmw,
                         editorReloadSettled,
@@ -406,7 +406,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                         ["distro"] = distro,
                         ["baseRuntime"] = new JObject
                         {
-                            ["packageId"] = "dev.unity2foxglove.ros2forunity.runtime.humble.win64"
+                            ["packageId"] = "dev.terun.ros2.runtime.humble.win64"
                         },
                         ["platform"] = "win64",
                         ["architecture"] = "x86_64",

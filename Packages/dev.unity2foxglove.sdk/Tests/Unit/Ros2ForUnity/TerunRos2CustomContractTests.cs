@@ -18,7 +18,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
     [Trait("Domain", "CustomNativeTransport")]
     public sealed class TerunRos2CustomContractTests
     {
-        private const string Digest = "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52";
+        private const string Digest = "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16";
 
         [Fact]
         public void LegacyCameraTimestampClampsFirstUnrepresentableSecond()
@@ -84,7 +84,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 "terun_interfaces_v1",
                 1,
                 Digest,
-                "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                "dev.terun.ros2.runtime.jazzy.win64",
                 TerunFlow.PublishAndSubscribe,
                 TerunQosProfile.Default,
                 hasExplicitQosProfile: true,
@@ -105,7 +105,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             Assert.True(contract.SupportsNativeOutput);
             Assert.True(contract.IsPublishAndSubscribe);
             Assert.Equal("/phase181/state", contract.Topic);
-            Assert.Equal("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", contract.BaseRuntimePackageId);
+            Assert.Equal("dev.terun.ros2.runtime.jazzy.win64", contract.BaseRuntimePackageId);
             Assert.Equal((TerunRos2RouteEndpoint)0, contract.DeclaredSource);
             Assert.False(contract.HasExplicitSource);
             Assert.Equal((TerunRos2RouteEndpoint)0, contract.DeclaredTargets);
@@ -281,7 +281,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 "terun_interfaces_v1",
                 1,
                 Digest,
-                "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                "dev.terun.ros2.runtime.jazzy.win64",
                 mode,
                 qosProfile,
                 hasExplicitQosProfile,

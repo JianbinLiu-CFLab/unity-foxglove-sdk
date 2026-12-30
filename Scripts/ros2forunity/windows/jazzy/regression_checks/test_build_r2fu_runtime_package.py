@@ -56,7 +56,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
                 with self.subTest(newline=newline, damage=damage), tempfile.TemporaryDirectory() as temp:
                     main = Path(temp) / "ROS2ForUnity.cs"
                     main.write_bytes(source.replace(b"\n", newline))
-                    section = main.parent / "Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs"
+                    section = main.parent / "ROS2ForUnity.Lifecycle.cs"
                     original_write = Path.write_bytes
 
                     def write_file(path, data):
@@ -101,8 +101,8 @@ class RuntimePackageExtractionTests(unittest.TestCase):
 
         self.assertEqual(
             [
-                "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
-                "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+                "dev.terun.ros2.runtime.humble.win64",
+                "dev.terun.ros2.runtime.lyrical.win64",
             ],
             manifest["unity2foxgloveConflicts"],
         )
@@ -263,7 +263,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
         """A failed regeneration should not leave the package directory destroyed."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            package = root / "Packages" / self.builder.PACKAGE_NAME
+            package = root / "Packages" / "ros2" / "runtimes" / self.builder.PACKAGE_NAME
             package.mkdir(parents=True)
             sentinel = package / "sentinel.txt"
             sentinel.write_text("keep", encoding="utf-8")
@@ -290,7 +290,7 @@ class RuntimePackageExtractionTests(unittest.TestCase):
         """A failed rollback must retain the only recoverable copy of the old package."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            package = root / "Packages" / self.builder.PACKAGE_NAME
+            package = root / "Packages" / "ros2" / "runtimes" / self.builder.PACKAGE_NAME
             package.mkdir(parents=True)
             (package / "sentinel.txt").write_text("keep", encoding="utf-8")
             paths = self.builder.BuildPaths(

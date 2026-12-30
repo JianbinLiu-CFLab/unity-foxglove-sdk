@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string AdapterAllowedNativeRoutePath =
             "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2Route.cs";
         private const string JazzyPluginsPrefix =
-            "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/";
+            "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/";
         private const int MsBuildEvaluationTimeoutMilliseconds = 60_000;
 
         private static readonly string[] JazzyReferenceNames =

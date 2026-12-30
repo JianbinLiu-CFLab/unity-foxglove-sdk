@@ -305,7 +305,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var p127Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Unity2Foxglove/Assets/Scripts/ManualAcceptance/Phase127R2FURealProjectSmoke.cs");
-            R5PfeAssertNoTokenOrLiteral(p127Roots, "ros2forunity.runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal);
+            R5PfeAssertNoTokenOrLiteral(p127Roots, "dev.terun.ros2.runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal);
 
             var p132CamRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 R2fuRoot + "/Samples~/ROS2 Standard Message Expansion/Ros2StandardCameraSampleSource.cs");

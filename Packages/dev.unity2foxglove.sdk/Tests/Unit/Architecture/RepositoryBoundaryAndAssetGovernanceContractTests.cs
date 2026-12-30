@@ -212,7 +212,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 "sensor_msgs",
                 "visualization_msgs",
             };
-            var companionRoots = FindCompanionPackageRoots(Path.Combine(repoRoot, "Packages"), "dev.unity2foxglove.ros2");
+            var companionRoots = FindCompanionPackageRoots(Path.Combine(repoRoot, "Packages"), "dev.unity2foxglove.ros2", "dev.terun.ros2.");
             var companionAssemblies = new HashSet<string>(StringComparer.Ordinal);
             foreach (var path in companionRoots.SelectMany(
                          directory => Directory.EnumerateFiles(directory, "*.asmdef", SearchOption.AllDirectories)))
@@ -324,7 +324,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                 var backendPkg = Path.Combine(packagesRoot, "backends", "dev.example.pkg");
                 var innerFakeCompanion = Path.Combine(backendPkg, "Tests", "Fixtures", "dev.unity2foxglove.ros2fake");
                 var ros2Adapter = Path.Combine(packagesRoot, "ros2", "dev.unity2foxglove.ros2forunity");
-                var ros2Runtime = Path.Combine(packagesRoot, "ros2", "runtimes", "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64");
+                var ros2Runtime = Path.Combine(packagesRoot, "ros2", "runtimes", "dev.terun.ros2.runtime.jazzy.win64");
                 var unrelatedRuntime = Path.Combine(packagesRoot, "ros2", "runtimes", "dev.example.pkg");
 
                 foreach (var pkg in new[] { backendPkg, innerFakeCompanion, ros2Adapter, ros2Runtime, unrelatedRuntime })
@@ -333,7 +333,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     File.WriteAllText(Path.Combine(pkg, "package.json"), "{}");
                 }
 
-                var discovered = FindCompanionPackageRoots(packagesRoot, "dev.unity2foxglove.ros2")
+                var discovered = FindCompanionPackageRoots(packagesRoot, "dev.unity2foxglove.ros2", "dev.terun.ros2.")
                     .Select(path => Path.GetRelativePath(packagesRoot, path).Replace('\\', '/'))
                     .OrderBy(path => path, StringComparer.Ordinal)
                     .ToArray();
@@ -342,7 +342,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
                     new[]
                     {
                         "ros2/dev.unity2foxglove.ros2forunity",
-                        "ros2/runtimes/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                        "ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64",
                     },
                     discovered);
             }
@@ -353,26 +353,26 @@ namespace Unity.FoxgloveSDK.UnitTests.Architecture
             }
         }
 
-        private static string[] FindCompanionPackageRoots(string packagesRoot, string prefix)
+        private static string[] FindCompanionPackageRoots(string packagesRoot, params string[] prefixes)
         {
             var results = new List<string>();
-            CollectPackageRoots(packagesRoot, prefix, results);
+            CollectPackageRoots(packagesRoot, prefixes, results);
             results.Sort(StringComparer.Ordinal);
             return results.ToArray();
         }
 
-        private static void CollectPackageRoots(string directory, string prefix, List<string> results)
+        private static void CollectPackageRoots(string directory, string[] prefixes, List<string> results)
         {
             foreach (var subDir in Directory.EnumerateDirectories(directory).OrderBy(path => path, StringComparer.Ordinal))
             {
                 if (File.Exists(Path.Combine(subDir, "package.json")))
                 {
-                    if (Path.GetFileName(subDir).StartsWith(prefix, StringComparison.Ordinal))
+                    if (prefixes.Any(prefix => Path.GetFileName(subDir).StartsWith(prefix, StringComparison.Ordinal)))
                         results.Add(subDir);
                 }
                 else
                 {
-                    CollectPackageRoots(subDir, prefix, results);
+                    CollectPackageRoots(subDir, prefixes, results);
                 }
             }
         }

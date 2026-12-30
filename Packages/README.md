@@ -19,8 +19,8 @@ flowchart TB
         INTERFACES["dev.terun.ros2.interfaces"]
     end
     subgraph Runtimes["ROS 2 binaries: choose one distribution"]
-        RUNTIME["dev.unity2foxglove.ros2forunity.runtime.DISTRO.win64"]
-        TYPESUPPORT["dev.terun.ros2.interfaces.typesupport.DISTRO.win64"]
+        RUNTIME["dev.terun.ros2.runtime.DISTRO.win64"]
+        TYPESUPPORT["dev.terun.ros2.interfaces.DISTRO.win64"]
     end
     GATEWAY --> SDK
     BRIDGE --> SDK

@@ -22,7 +22,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ScriptContractTestPath = "Scripts/smoke/ros2/regression_checks/test_rviz_and_r2fu_script_contracts.py";
         private const string ScriptContractTestModule = "Scripts.smoke.ros2.regression_checks.test_rviz_and_r2fu_script_contracts";
         private const string ScriptContractTestSha256 = "12faf95d5edffc1bbae6e9fdf2c7ae3a0d4dca747485cde6f29f815ffbce1eee";
-        private const string RuntimeScripts = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts";
+        private const string RuntimeScripts = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts";
         private const string SamplePath = "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 For Unity External Adapter";
 
         [Fact]
@@ -94,8 +94,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             var r2fuEditorRoot = ParseR2fuCSharp(RuntimeScripts + "/ROS2ForUnity.cs", includeEditor: true);
             var r2fuPlayerRoot = ParseR2fuCSharp(RuntimeScripts + "/ROS2ForUnity.cs", includeEditor: false);
-            var r2fuLifecycleEditor = ParseR2fuCSharp(RuntimeScripts + "/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs", includeEditor: true);
-            var r2fuLifecyclePlayer = ParseR2fuCSharp(RuntimeScripts + "/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs", includeEditor: false);
+            var r2fuLifecycleEditor = ParseR2fuCSharp(RuntimeScripts + "/ROS2ForUnity.Lifecycle.cs", includeEditor: true);
+            var r2fuLifecyclePlayer = ParseR2fuCSharp(RuntimeScripts + "/ROS2ForUnity.Lifecycle.cs", includeEditor: false);
 
             Assert.Contains(r2fuEditorRoot.Usings, u => u.Name.ToString() == "UnityEditor");
             Assert.DoesNotContain(r2fuPlayerRoot.Usings, u => u.Name.ToString() == "UnityEditor");

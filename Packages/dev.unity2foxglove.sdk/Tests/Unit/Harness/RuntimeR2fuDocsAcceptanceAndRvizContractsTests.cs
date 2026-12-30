@@ -121,7 +121,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(optionalReadme.HasHeading("External Adapter Sample", level: 2));
             Assert.True(optionalReadme.HasInlineCodeToken("std_msgs/msg/String"));
             B2R2AssertContainsLine(optionalReadmeLines, "not bundled", StringComparison.OrdinalIgnoreCase);
-            B2R2AssertContainsLine(optionalReadmeLines, "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", StringComparison.Ordinal);
+            B2R2AssertContainsLine(optionalReadmeLines, "dev.terun.ros2.runtime.jazzy.win64", StringComparison.Ordinal);
         }
 
         /// <summary>

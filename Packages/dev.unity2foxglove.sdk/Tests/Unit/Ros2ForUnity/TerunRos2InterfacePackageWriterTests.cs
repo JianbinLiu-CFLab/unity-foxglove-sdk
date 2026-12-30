@@ -70,7 +70,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
             var rendered = TerunRos2InterfacePackageRenderer.Render(BuildModel(typeof(SampleCustomState)));
 
             Assert.Equal(
-                "fb078961c512c61b4aaa92638d8e6bde312a4871f073c2aee95bd0e8ac16cdb4",
+                "0820db3e235f6e8772d672663d24add12b193c04a67f4d81ddb15892b08cd80a",
                 rendered.InterfaceDigest);
             Assert.Contains(
                 "Deterministic source-only ROS2 interface package",
@@ -88,7 +88,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                 var first = TerunRos2InterfacePackageWriter.Generate(repoRoot, packageRoot, model);
 
                 Assert.Equal(
-                    "fb078961c512c61b4aaa92638d8e6bde312a4871f073c2aee95bd0e8ac16cdb4",
+                    "0820db3e235f6e8772d672663d24add12b193c04a67f4d81ddb15892b08cd80a",
                     first.Lock.InterfaceDigest);
 
                 var preflight = TerunRos2InterfacePackagePreflight.Evaluate(packageRoot, model);
@@ -148,7 +148,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
                 Path.Combine(repoRoot, "Packages", "dev.unity2foxglove.sdk", "Tests", "Unit", "Terun", "Fixtures", "CustomInterfaceGolden"),
                 rendered.Files);
             AssertGoldenEquals(
-                Path.Combine(repoRoot, "Packages", TerunRos2InterfaceIdentity.UnityPackageId),
+                Path.Combine(repoRoot, "Packages", "ros2", TerunRos2InterfaceIdentity.UnityPackageId),
                 rendered.Files);
         }
 

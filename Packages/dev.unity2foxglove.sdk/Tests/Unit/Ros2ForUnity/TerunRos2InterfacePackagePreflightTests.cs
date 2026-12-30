@@ -72,7 +72,7 @@ namespace Unity.FoxgloveSDK.Tests.Terun
         public void CheckedInStaticSourcePackagePassesTheSamePreflightAsACleanCheckout()
         {
             var repoRoot = FindRepoRoot();
-            var packageRoot = Path.Combine(repoRoot, "Packages", TerunRos2InterfaceIdentity.UnityPackageId);
+            var packageRoot = Path.Combine(repoRoot, "Packages", "ros2", TerunRos2InterfaceIdentity.UnityPackageId);
 
             var result = TerunRos2InterfacePackagePreflight.Evaluate(
                 packageRoot,

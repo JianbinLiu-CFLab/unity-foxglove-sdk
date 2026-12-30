@@ -174,7 +174,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Ros2RuntimeContextProfilerSmokeAndOverlayContractsHold()
         {
             var lyricalTrees = P45McParseWithPartials(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var lyricalCtor = lyricalTrees.SelectMany(t => t.DescendantNodes().OfType<ConstructorDeclarationSyntax>())
                 .First(c => c.Identifier.ValueText == "ROS2ForUnity");
             var winIf = lyricalCtor.DescendantNodes().OfType<IfStatementSyntax>()

@@ -236,9 +236,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var readme = MarkdownContractDocument.LoadRepositoryFile("README.md");
-            Assert.True(readme.HasInlineCodeToken("dev.unity2foxglove.ros2forunity.runtime.humble.win64"));
-            Assert.True(readme.HasInlineCodeToken("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"));
-            Assert.True(readme.HasInlineCodeToken("dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"));
+            Assert.True(readme.HasInlineCodeToken("dev.terun.ros2.runtime.humble.win64"));
+            Assert.True(readme.HasInlineCodeToken("dev.terun.ros2.runtime.jazzy.win64"));
+            Assert.True(readme.HasInlineCodeToken("dev.terun.ros2.runtime.lyrical.win64"));
         }
 
         /// <summary>

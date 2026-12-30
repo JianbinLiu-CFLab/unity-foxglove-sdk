@@ -38,7 +38,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "UNITY_EDITOR_WIN",
                 "UNITY2FOXGLOVE_ROS2_FOR_UNITY");
             var p127Strings = GatherStringValues(p127);
-            Assert.Contains(p127Strings, s => s.IndexOf("dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal) >= 0);
+            Assert.Contains(p127Strings, s => s.IndexOf("dev.terun.ros2.runtime.", StringComparison.Ordinal) >= 0);
             Assert.Contains(p127Strings, s => s.IndexOf("/runtime/ros2forunity", StringComparison.Ordinal) >= 0);
             var cleanedUp = FindFieldDeclarator(p127, "_cleanedUp");
             var cleanedDecl = Assert.IsType<FieldDeclarationSyntax>(cleanedUp.Parent.Parent);

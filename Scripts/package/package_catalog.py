@@ -29,13 +29,13 @@ PACKAGES = {
         PackageEntry("dev.unity2foxglove.rerun", "backends", "Packages/dev.unity2foxglove.rerun"),
         PackageEntry("dev.unity2foxglove.ros2bridge", "ros2", "Packages/dev.unity2foxglove.ros2bridge"),
         PackageEntry("dev.unity2foxglove.ros2forunity", "ros2", "Packages/dev.unity2foxglove.ros2forunity"),
-        PackageEntry("dev.terun.ros2.interfaces", "ros2", "Packages/dev.terun.ros2.interfaces"),
+        PackageEntry("dev.terun.ros2.interfaces", "ros2", "Packages/ros2/dev.terun.ros2.interfaces"),
         *(
-            PackageEntry(package_id, "ros2/runtimes", f"Packages/{package_id}")
+            PackageEntry(package_id, "ros2/runtimes", f"Packages/ros2/runtimes/{package_id}")
             for distro in ("humble", "jazzy", "lyrical")
             for package_id in (
-                f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64",
-                f"dev.terun.ros2.interfaces.typesupport.{distro}.win64",
+                f"dev.terun.ros2.runtime.{distro}.win64",
+                f"dev.terun.ros2.interfaces.{distro}.win64",
             )
         ),
     )

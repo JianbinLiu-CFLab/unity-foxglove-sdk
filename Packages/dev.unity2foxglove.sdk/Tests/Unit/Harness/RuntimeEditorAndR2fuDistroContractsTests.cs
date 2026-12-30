@@ -35,9 +35,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string R2fuInspectorPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
         private const string R2fuSetupDrawerPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityManagerSetupDrawer.cs";
         private const string CustomPublisherBindingPath = "Packages/dev.unity2foxglove.ros2forunity/Runtime/Native/Terun/TerunRos2CustomPublisherBinding.cs";
-        private const string HumbleRos2ForUnityPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
-        private const string JazzyRos2ForUnityPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
-        private const string LyricalRos2ForUnityPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
+        private const string HumbleRos2ForUnityPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
+        private const string JazzyRos2ForUnityPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
+        private const string LyricalRos2ForUnityPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
 
         /// <summary>
         /// Verifies Phase 163-25 Manager and Camera Inspector UI isolation and undo contracts.
@@ -356,6 +356,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var fullPath = RoslynNegativeContractAssert.ResolveRepositoryFile(relativePath);
             var dir = Path.GetDirectoryName(fullPath);
             var stem = Path.GetFileNameWithoutExtension(fullPath);
+            foreach (var sibling in Directory.GetFiles(dir, stem + ".*.cs").OrderBy(p => p, StringComparer.Ordinal))
+                results.Add(Path.GetRelativePath(repoRoot, sibling).Replace('\\', '/'));
             var decomposedDir = Path.Combine(dir, "Decomposed", stem);
             if (Directory.Exists(decomposedDir))
             {

@@ -14,7 +14,7 @@ if str(_PHASE192_PARENT) not in _phase192_sys.path:
 from . import implementation_jazzy as _phase192_section_0
 
 _phase192_section_0.ROOT = _Phase192Path(_phase192_section_0.__file__).resolve().parents[5]
-_phase192_section_0.PACKAGE = _phase192_section_0.ROOT / "Packages" / _phase192_section_0.PACKAGE_NAME
+_phase192_section_0.PACKAGE = _phase192_section_0.ROOT / "Packages" / "ros2" / "runtimes" / _phase192_section_0.PACKAGE_NAME
 _phase192_section_0.ADAPTER_PACKAGE = _phase192_section_0.ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
 _phase192_section_0.CORE_PACKAGE = _phase192_section_0.ROOT / "Packages" / "dev.unity2foxglove.sdk"
 _phase192_section_0.RUNTIME_ROOT = _phase192_section_0.PACKAGE / "Runtime" / "Ros2ForUnity"

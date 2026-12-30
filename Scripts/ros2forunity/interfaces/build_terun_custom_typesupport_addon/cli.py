@@ -62,7 +62,7 @@ def parse_args(argv: Sequence[str] | None = None) -> tuple[CandidateBuildRequest
     root = _default_repo_root()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--distro", required=True, choices=("humble", "jazzy", "lyrical"))
-    parser.add_argument("--static-interface-package", type=Path, default=root / "Packages" / STATIC_INTERFACE_PACKAGE_ID)
+    parser.add_argument("--static-interface-package", type=Path, default=root / "Packages" / "ros2" / STATIC_INTERFACE_PACKAGE_ID)
     parser.add_argument("--base-runtime-package", type=Path)
     parser.add_argument("--ros2-root", type=Path)
     parser.add_argument("--ros2cs-source", type=Path)
@@ -90,7 +90,7 @@ def parse_args(argv: Sequence[str] | None = None) -> tuple[CandidateBuildRequest
         CandidateBuildRequest(
             distro=args.distro,
             static_interface_package=args.static_interface_package,
-            base_runtime_package=args.base_runtime_package or root / "Packages" / base_runtime_package_id(args.distro),
+            base_runtime_package=args.base_runtime_package or root / "Packages" / "ros2" / "runtimes" / base_runtime_package_id(args.distro),
             ros2_root=ros2_root,
             ros2cs_source=args.ros2cs_source,
             ros2cs_install=ros2cs_install,

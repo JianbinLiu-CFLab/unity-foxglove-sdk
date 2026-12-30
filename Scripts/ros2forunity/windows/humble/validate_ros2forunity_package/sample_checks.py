@@ -63,7 +63,7 @@ def check_sample_source_boundary(results: list[CheckResult]) -> None:
     add(
         results,
         "sample README documents runtime package activation",
-        "dev.unity2foxglove.ros2forunity.runtime.humble.win64" in readme
+        "dev.terun.ros2.runtime.humble.win64" in readme
         and "UNITY2FOXGLOVE_ROS2_FOR_UNITY" in readme,
         rel(ADAPTER_SAMPLE / "README.md"),
     )

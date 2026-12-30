@@ -101,7 +101,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--domain-id", type=parse_domain_id, default=0)
     parser.add_argument("--discovery-range", choices=("LOCALHOST", "SUBNET", "SYSTEM_DEFAULT", "OFF"), default="SUBNET")
     parser.add_argument("--workspace", type=pathlib.Path, required=True)
-    parser.add_argument("--static-interface-package", type=pathlib.Path, default=root / "Packages" / peer.STATIC_INTERFACE_PACKAGE_ID)
+    parser.add_argument("--static-interface-package", type=pathlib.Path, default=root / "Packages" / "ros2" / peer.STATIC_INTERFACE_PACKAGE_ID)
     parser.add_argument("--interface-digest", default="")
     parser.add_argument("--unity-log", type=pathlib.Path, required=True)
     parser.add_argument("--unity-log-offset", type=int, default=None)

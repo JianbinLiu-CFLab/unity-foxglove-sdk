@@ -31,9 +31,9 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
         "Assets/Scenes/ManualAcceptance/Phase181TerunCustomRos2InterfaceAcceptance.unity";
 
     private const string RuntimePackagePrefix =
-        "dev.unity2foxglove.ros2forunity.runtime.";
+        "dev.terun.ros2.runtime.";
     private const string TypesupportPackagePrefix =
-        "dev.terun.ros2.interfaces.typesupport.";
+        "dev.terun.ros2.interfaces.";
     private const string StaticInterfacePackageId =
         "dev.terun.ros2.interfaces";
     private const string StaticInterfaceLockRelativePath =
@@ -507,6 +507,7 @@ public static class Phase181CustomRos2InterfacePlayerBuilder
         var lockPath = Path.Combine(
             RepositoryRoot(),
             "Packages",
+            "ros2",
             StaticInterfacePackageId,
             StaticInterfaceLockRelativePath.Replace('/', Path.DirectorySeparatorChar));
         if (!File.Exists(lockPath))

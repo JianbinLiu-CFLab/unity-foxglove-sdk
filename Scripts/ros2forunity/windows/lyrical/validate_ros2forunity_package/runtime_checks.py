@@ -47,7 +47,7 @@ def check_runtime_inventory(results: list[CheckResult]) -> None:
             item
             for item in supported
             if isinstance(item, dict)
-            and item.get("packageName") == "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"
+            and item.get("packageName") == "dev.terun.ros2.runtime.lyrical.win64"
         ),
         {},
     )

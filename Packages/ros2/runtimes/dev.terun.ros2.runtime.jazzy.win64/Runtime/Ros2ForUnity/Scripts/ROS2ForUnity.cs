@@ -72,9 +72,9 @@ internal partial class ROS2ForUnity : IDisposable
     // Prevents repeatedly prepending the plugin path across multiple ROS2ForUnity instances.
     private static bool pathConfigured = false;
     private static string ros2ForUnityAssetFolderName = "Ros2ForUnity";
-    private const string unity2FoxgloveRuntimePackageName = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
+    private const string unity2FoxgloveRuntimePackageName = "dev.terun.ros2.runtime.jazzy.win64";
     private const string unity2FoxgloveRuntimePackageAssetPath =
-        "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity";
+        "Packages/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity";
     private static readonly string[] supportedVersionsOrdered = { "foxy", "galactic", "humble", "jazzy", "lyrical", "rolling" };
     private static readonly HashSet<string> supportedVersions = new HashSet<string>(supportedVersionsOrdered);
     private static readonly string supportedVersionsString = String.Join(", ", supportedVersionsOrdered);

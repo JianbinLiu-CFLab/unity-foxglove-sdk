@@ -12,8 +12,8 @@ class RuntimeArchiveExtractionTests:
 
         self.assertEqual(
             [
-                "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
-                "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+                "dev.terun.ros2.runtime.jazzy.win64",
+                "dev.terun.ros2.runtime.lyrical.win64",
             ],
             manifest["unity2foxgloveConflicts"],
         )

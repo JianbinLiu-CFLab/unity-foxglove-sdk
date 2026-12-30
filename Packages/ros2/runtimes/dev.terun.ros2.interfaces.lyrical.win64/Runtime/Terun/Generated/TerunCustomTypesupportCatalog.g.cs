@@ -15,8 +15,8 @@ namespace Terun.CustomRos2Typesupport
         public const string SourcePackageId = "dev.terun.ros2.interfaces";
         public const string RosPackageName = "terun_interfaces_v1";
         public const int InterfaceRevision = 1;
-        public const string InterfaceDigest = "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52";
-        public const string BaseRuntimePackageId = "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64";
+        public const string InterfaceDigest = "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16";
+        public const string BaseRuntimePackageId = "dev.terun.ros2.runtime.lyrical.win64";
     }
 
     internal sealed class TerunCustomTypesupportCatalog : ITerunRos2CustomTypesupportCatalog
@@ -32,8 +32,8 @@ namespace Terun.CustomRos2Typesupport
         public string SourcePackageId { get { return "dev.terun.ros2.interfaces"; } }
         public string RosPackageName { get { return "terun_interfaces_v1"; } }
         public int InterfaceRevision { get { return 1; } }
-        public string InterfaceDigest { get { return "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52"; } }
-        public string BaseRuntimePackageId { get { return "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"; } }
+        public string InterfaceDigest { get { return "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16"; } }
+        public string BaseRuntimePackageId { get { return "dev.terun.ros2.runtime.lyrical.win64"; } }
         public string Platform { get { return "win64"; } }
         public IReadOnlyList<string> SupportedRmwImplementations { get { return s_rmws; } }
         public IReadOnlyList<TerunRos2CustomTypesupportTypeMapEntry> TypeMap { get { return s_typeMap; } }

@@ -162,7 +162,7 @@ def verify_package(package_root: Union[str, Path]) -> str:
 
 def _default_package_root() -> Path:
     """Implement the internal default package root step."""
-    return Path(__file__).resolve().parents[3] / "Packages" / "dev.terun.ros2.interfaces"
+    return Path(__file__).resolve().parents[3] / "Packages" / "ros2" / "dev.terun.ros2.interfaces"
 
 
 def main(argv: list[str] | None = None) -> int:

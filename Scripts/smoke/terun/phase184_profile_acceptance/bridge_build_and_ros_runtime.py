@@ -100,7 +100,7 @@ def _prepare_ros_runtime(
     distro = str(config["rosDistro"])
     rmw = str(config["rmw"])
     profile = str(config["profile"])
-    static_package = repository / "Packages" / INTERFACE_PACKAGE_ID
+    static_package = repository / "Packages" / "ros2" / INTERFACE_PACKAGE_ID
     lock = peer.load_static_interface_lock(static_package)
     if (
         lock.interface_digest != config["interfaceDigest"]

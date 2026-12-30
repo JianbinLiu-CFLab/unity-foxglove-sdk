@@ -1,8 +1,8 @@
 {
   "architecture": "x86_64",
   "baseRuntime": {
-    "packageId": "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
-    "runtimeManifestSha256": "97cb0b5bcbf271f2aed6a3d6ec25d5e4d52444619d76cda07edf97722a2e504c",
+    "packageId": "dev.terun.ros2.runtime.jazzy.win64",
+    "runtimeManifestSha256": "7a526aacd383d59fa991cb6218493414605032cf19c8aa72aee20ab856f82656",
     "runtimeManifestVersion": 1
   },
   "distro": "jazzy",
@@ -175,7 +175,7 @@
   "schemaVersion": 1,
   "source": {
     "generatorSchemaVersion": 1,
-    "interfaceDigest": "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52",
+    "interfaceDigest": "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16",
     "interfaceRevision": 1,
     "rosPackageName": "terun_interfaces_v1",
     "upmPackageId": "dev.terun.ros2.interfaces"

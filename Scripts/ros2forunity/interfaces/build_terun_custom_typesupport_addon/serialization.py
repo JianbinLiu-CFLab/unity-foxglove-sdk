@@ -93,7 +93,7 @@ def _write_candidate_texts(package_root: Path, repo_root: Path, distro: str) -> 
 
 def _package_metadata(request: CandidateBuildRequest, package_root: Path) -> None:
     """Copy normalized add-on package metadata into the disposable candidate package."""
-    source = _repo_root(request) / "Packages" / addon_package_id(request.distro) / "package.json"
+    source = _repo_root(request) / "Packages" / "ros2" / "runtimes" / addon_package_id(request.distro) / "package.json"
     payload = _load_json(source, "repair-addon-package-json")
     static_package = _load_json(
         Path(request.static_interface_package) / "package.json",

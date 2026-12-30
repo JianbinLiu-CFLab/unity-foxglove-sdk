@@ -18,8 +18,8 @@ WORKFLOW_PATH = ".github/workflows/unity-compile.yml"
 REPOSITORY = "Brotarbeiter/csharp-terun-sdk"
 MUTATION_MARKER = "UNITY_FOXGLOVE_PHASE195_MUTATION"
 LYRICAL_PACKAGE_PREFIXES = (
-    "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/",
-    "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/",
+    "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/",
+    "Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64/",
 )
 EXPECTED_CASES = {
     "W2": frozenset(
@@ -213,9 +213,9 @@ def _workflow_w4(checks: list[audit_lib.Check], output: Path, head_sha: str | No
     evidence.parent.mkdir(parents=True, exist_ok=True)
     lines = [f"{name}={needle in text}" for name, needle in required.items()]
     distro_path_markers = (
-        r"Packages/dev\.(unity2foxglove\.ros2forunity\.runtime|terun\.ros2\.interfaces\.typesupport)\.(humble|lyrical)\.win64",
-        "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
-        "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+        r"Packages/ros2/runtimes/dev\.terun\.ros2\.(runtime|interfaces)\.(humble|lyrical)\.win64",
+        "dev.terun.ros2.runtime.humble.win64",
+        "dev.terun.ros2.runtime.lyrical.win64",
     )
     distro_paths = any(re.search(marker, text) for marker in distro_path_markers)
     lines.append(f"distro_paths={distro_paths}")
@@ -553,7 +553,7 @@ def _manifest_roots() -> list[Path]:
 
 def _guid_audit(checks: list[audit_lib.Check], output: Path, base_sha: str, head_sha: str) -> None:
     """Classify committed metadata changes, enabled-scope GUID duplicates, and Editor.log conflicts."""
-    package = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
+    package = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64"
     diff_command = ["git", "diff", f"{base_sha}...{head_sha}", "--", package]
     diff = subprocess.run(diff_command, cwd=audit_lib.ROOT, capture_output=True, text=True, check=False)
     if diff.returncode != 0:

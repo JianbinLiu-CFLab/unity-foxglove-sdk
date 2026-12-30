@@ -122,7 +122,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void TimeSourceDiagnosticsEmitterAndValidatorsContractsHold()
         {
             var jazzyTime = ParseTree(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs");
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2ScalableTimeSource.cs");
             VerifyPrivateReadOnlyObjectField(jazzyTime, "mutex");
             VerifyPrivateReadOnlyObjectField(jazzyTime, "clockMutex");
             Assert.Contains(jazzyTime.DescendantNodes().OfType<FieldDeclarationSyntax>()

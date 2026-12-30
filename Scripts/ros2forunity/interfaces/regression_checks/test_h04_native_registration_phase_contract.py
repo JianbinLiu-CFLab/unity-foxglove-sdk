@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parents[4]
 
 def packaged_context_lifecycle(distro: str) -> str:
     """Read the release context partial that owns native registration and rollback."""
-    package = ROOT / "Packages" / f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64"
-    lifecycle = package / "Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs"
+    package = ROOT / "Packages" / "ros2" / "runtimes" / f"dev.terun.ros2.runtime.{distro}.win64"
+    lifecycle = package / "Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.Lifecycle.cs"
     return lifecycle.read_text(encoding="utf-8")
 
 

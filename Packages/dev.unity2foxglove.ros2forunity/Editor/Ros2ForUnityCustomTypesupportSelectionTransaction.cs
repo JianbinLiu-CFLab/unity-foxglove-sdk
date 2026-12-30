@@ -83,8 +83,8 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
     internal static partial class Ros2ForUnityCustomTypesupportSelectionTransaction
     {
         internal const string CustomTypesupportPackagePrefix =
-            "dev.terun.ros2.interfaces.typesupport.";
-        private const string RuntimePackagePrefix = "dev.unity2foxglove.ros2forunity.runtime.";
+            "dev.terun.ros2.interfaces.";
+        private const string RuntimePackagePrefix = "dev.terun.ros2.runtime.";
         internal const string StaticInterfacePackageId = "dev.terun.ros2.interfaces";
         private const string OptionalFacadePackageId = "dev.unity2foxglove.ros2forunity";
         private const string NativePluginRelativeDirectory =

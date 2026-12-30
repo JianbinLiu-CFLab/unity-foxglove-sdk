@@ -21,7 +21,7 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
         for distro, digest in expected_archives.items():
             with self.subTest(distro=distro):
                 entry, = [r for r in adoption["supportedRuntimePackages"] if r["rosDistro"] == distro]
-                package = ROOT / "Packages" / entry["packageName"]
+                package = ROOT / "Packages" / "ros2" / "runtimes" / entry["packageName"]
                 manifest = json.loads((package / "RuntimeSupport/runtime-manifest.json").read_bytes())
                 inventory = json.loads((compliance / f"r2fu-{distro}-win64-runtime-inventory.json").read_bytes())
                 self.assertEqual(digest, inventory["sha256"])
@@ -67,9 +67,9 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            package_name = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
+            package_name = "dev.terun.ros2.runtime.jazzy.win64"
             compliance = root / "Packages/dev.unity2foxglove.ros2forunity/Compliance"
-            package = root / "Packages" / package_name
+            package = root / "Packages" / "ros2" / "runtimes" / package_name
             (package / "RuntimeSupport").mkdir(parents=True)
             compliance.mkdir(parents=True)
             adoption = {
@@ -83,7 +83,7 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
                 },
                 "supportedRuntimePackages": [
                     {
-                        "packageName": "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+                        "packageName": "dev.terun.ros2.runtime.humble.win64",
                         "artifactSha256": "keep-humble",
                         "artifactSize": 10,
                     },
@@ -141,9 +141,9 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            package_name = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
+            package_name = "dev.terun.ros2.runtime.jazzy.win64"
             compliance = root / "Packages/dev.unity2foxglove.ros2forunity/Compliance"
-            package = root / "Packages" / package_name
+            package = root / "Packages" / "ros2" / "runtimes" / package_name
             (package / "RuntimeSupport").mkdir(parents=True)
             compliance.mkdir(parents=True)
             adoption_path = compliance / "ros2-for-unity-adoption-manifest.json"
@@ -224,8 +224,8 @@ class R2fuArtifactHandoffTests(unittest.TestCase):
                 manifest_path.parent.mkdir(parents=True)
                 manifest = {
                     "dependencies": {
-                        "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64": (
-                            "file:../../Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"
+                        "dev.terun.ros2.runtime.lyrical.win64": (
+                            "file:../../Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64"
                         )
                     }
                 }

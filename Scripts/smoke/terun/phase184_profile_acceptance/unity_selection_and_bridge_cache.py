@@ -11,18 +11,18 @@ def _current_unity_runtime_selection_evidence(
     """Prove an exact default-RMW selection before skipping Package Manager."""
 
     runtime_package = (
-        f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64"
+        f"dev.terun.ros2.runtime.{distro}.win64"
     )
     typesupport_package = (
-        "dev.terun.ros2.interfaces.typesupport."
+        "dev.terun.ros2.interfaces."
         f"{distro}.win64"
     )
-    runtime_reference = f"file:../../Packages/{runtime_package}"
-    typesupport_reference = f"file:../../Packages/{typesupport_package}"
+    runtime_reference = f"file:../../Packages/ros2/runtimes/{runtime_package}"
+    typesupport_reference = f"file:../../Packages/ros2/runtimes/{typesupport_package}"
     root = pathlib.Path(repository)
     project = root / "Unity2Foxglove"
-    runtime_root = root / "Packages" / runtime_package
-    typesupport_root = root / "Packages" / typesupport_package
+    runtime_root = root / "Packages" / "ros2" / "runtimes" / runtime_package
+    typesupport_root = root / "Packages" / "ros2" / "runtimes" / typesupport_package
 
     def read_mapping(path: pathlib.Path) -> Mapping[str, Any] | None:
         """Read mapping."""

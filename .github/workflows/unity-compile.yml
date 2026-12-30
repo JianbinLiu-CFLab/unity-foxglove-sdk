@@ -413,18 +413,18 @@ jobs:
           $lock = Join-Path $project 'Packages/packages-lock.json'
           $manifestObject = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
           foreach ($name in @(
-            'dev.unity2foxglove.ros2forunity.runtime.humble.win64',
-            'dev.unity2foxglove.ros2forunity.runtime.jazzy.win64',
-            'dev.unity2foxglove.ros2forunity.runtime.lyrical.win64',
-            'dev.terun.ros2.interfaces.typesupport.humble.win64',
-            'dev.terun.ros2.interfaces.typesupport.jazzy.win64',
-            'dev.terun.ros2.interfaces.typesupport.lyrical.win64'
+            'dev.terun.ros2.runtime.humble.win64',
+            'dev.terun.ros2.runtime.jazzy.win64',
+            'dev.terun.ros2.runtime.lyrical.win64',
+            'dev.terun.ros2.interfaces.humble.win64',
+            'dev.terun.ros2.interfaces.jazzy.win64',
+            'dev.terun.ros2.interfaces.lyrical.win64'
           )) { $manifestObject.dependencies.PSObject.Properties.Remove($name) }
           foreach ($packageName in @(
-            ("dev.unity2foxglove.ros2forunity.runtime.{0}.win64" -f $env:DISTRO),
-            ("dev.terun.ros2.interfaces.typesupport.{0}.win64" -f $env:DISTRO)
+            ("dev.terun.ros2.runtime.{0}.win64" -f $env:DISTRO),
+            ("dev.terun.ros2.interfaces.{0}.win64" -f $env:DISTRO)
           )) {
-            $manifestObject.dependencies | Add-Member -NotePropertyName $packageName -NotePropertyValue ("file:../../Packages/{0}" -f $packageName)
+            $manifestObject.dependencies | Add-Member -NotePropertyName $packageName -NotePropertyValue ("file:../../Packages/ros2/runtimes/{0}" -f $packageName)
           }
           $manifestObject | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $manifest -Encoding utf8
           Remove-Item -LiteralPath $lock -Force -ErrorAction SilentlyContinue

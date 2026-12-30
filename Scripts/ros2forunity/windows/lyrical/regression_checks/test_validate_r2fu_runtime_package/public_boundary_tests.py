@@ -51,7 +51,7 @@ class RuntimePublicBoundaryTests:
 
             readme.write_text(
                 "runtime.lyrical.win64 adapter combined Unity2Foxglove workflow\n"
-                "Install only one dev.unity2foxglove.ros2forunity.runtime.lyrical.win64 package\n"
+                "Install only one dev.terun.ros2.runtime.lyrical.win64 package\n"
                 "WSL2 NAT diagnostic-only Windows Defender Firewall\n"
                 + artifact_sha,
                 encoding="utf-8",
@@ -82,7 +82,7 @@ class RuntimePublicBoundaryTests:
 
             readme.write_text(
                 "runtime.lyrical.win64 adapter combined Unity2Foxglove workflow\n"
-                "Install only one dev.unity2foxglove.ros2forunity.runtime.lyrical.win64 package\n"
+                "Install only one dev.terun.ros2.runtime.lyrical.win64 package\n"
                 "WSL2 NAT diagnostic-only Windows Defender Firewall\n"
                 + artifact_sha,
                 encoding="utf-8",

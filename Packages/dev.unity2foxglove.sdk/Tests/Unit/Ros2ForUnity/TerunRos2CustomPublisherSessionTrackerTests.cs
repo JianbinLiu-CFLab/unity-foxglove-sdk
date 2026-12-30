@@ -546,8 +546,8 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
                 "dev.terun.ros2.interfaces",
                 "terun_interfaces_v1",
                 1,
-                "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52",
-                "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16",
+                "dev.terun.ros2.runtime.jazzy.win64",
                 TerunFlow.Publish,
                 TerunQosProfile.Default,
                 hasExplicitQosProfile: true,
@@ -644,9 +644,9 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
             public string RosPackageName => "terun_interfaces_v1";
             public int InterfaceRevision => 1;
             public string InterfaceDigest =>
-                "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52";
+                "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16";
             public string BaseRuntimePackageId =>
-                "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
+                "dev.terun.ros2.runtime.jazzy.win64";
             public string Platform => "win64";
             public IReadOnlyList<string> SupportedRmwImplementations =>
                 new[] { "rmw_fastrtps_cpp" };

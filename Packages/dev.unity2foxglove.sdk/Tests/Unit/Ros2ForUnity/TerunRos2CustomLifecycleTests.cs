@@ -131,8 +131,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 staticInterfacePackageId: "dev.terun.ros2.interfaces",
                 rosPackageName: "terun_interfaces_v1",
                 interfaceRevision: 1,
-                interfaceDigest: "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52",
-                baseRuntimePackageId: "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                interfaceDigest: "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16",
+                baseRuntimePackageId: "dev.terun.ros2.runtime.jazzy.win64",
                 canonicalPayloadType: "terun_interfaces_v1/msg/SampleCustomStateE57FAE86F8FE");
         }
 

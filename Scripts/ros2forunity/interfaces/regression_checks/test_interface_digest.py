@@ -73,9 +73,9 @@ class InterfaceDigestTests(unittest.TestCase):
     def test_checked_in_source_package_matches_its_lock(self) -> None:
         """Verify checked in source package matches its lock."""
         root = Path(__file__).resolve().parents[4]
-        package_root = root / "Packages" / "dev.terun.ros2.interfaces"
+        package_root = root / "Packages" / "ros2" / "dev.terun.ros2.interfaces"
         self.assertEqual(
-            "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52",
+            "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16",
             verify_package(package_root),
         )
 

@@ -162,8 +162,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             foreach (var distro in new[] { "humble", "jazzy", "lyrical" })
             {
                 var clockPath = Path.Combine(
-                    "Packages",
-                    $"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64",
+                    "Packages", "ros2", "runtimes",
+                    $"dev.terun.ros2.runtime.{distro}.win64",
                     "Runtime", "Ros2ForUnity", "Scripts", "Time", "ROS2Clock.cs");
                 var root = ParseVideoPipelineFile(clockPath);
                 Assert.Contains(root.DescendantNodes().OfType<UsingDirectiveSyntax>(),

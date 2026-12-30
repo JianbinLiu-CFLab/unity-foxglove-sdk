@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void JazzyTimeGuardsReadbackPointCloudAndPythonLoaderContractsHold()
         {
-            var timeSourceRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs");
+            var timeSourceRoot = RuntimeGuardParse("Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/ROS2TimeSource.cs");
             var mutexField = timeSourceRoot.DescendantNodes().OfType<FieldDeclarationSyntax>()
                 .Single(f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "clockMutex"));
             Assert.True(mutexField.Modifiers.Any(m => m.IsKind(SyntaxKind.PrivateKeyword)));
@@ -91,7 +91,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(timeSourceRoot.DescendantNodes().OfType<LockStatementSyntax>()
                 .Any(ls => ls.Expression.ToString() == "clockMutex"));
 
-            var timeUtilsRoot = RuntimeGuardParse("Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/TimeUtils.cs");
+            var timeUtilsRoot = RuntimeGuardParse("Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Time/TimeUtils.cs");
             Assert.True(timeUtilsRoot.DescendantNodes().OfType<IfStatementSyntax>()
                 .Any(ifs => RuntimeGuardHasInvocation(ifs.Condition, "Double.IsNaN", "secondsIn")));
             Assert.True(timeUtilsRoot.DescendantNodes().OfType<IfStatementSyntax>()

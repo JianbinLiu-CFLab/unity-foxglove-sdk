@@ -31,7 +31,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 && m.Modifiers.Any(SyntaxKind.PrivateKeyword) && m.Modifiers.Any(SyntaxKind.StaticKeyword));
 
             var jazzyTrees = P44RbParseWithPartials(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             Assert.Contains(
                 jazzyTrees.SelectMany(t => t.DescendantNodes().OfType<EnumDeclarationSyntax>()),
                 e => e.Identifier.ValueText == "LifecycleState");
@@ -54,7 +54,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && i.ArgumentList.Arguments[0].Expression.IsKind(SyntaxKind.ThisExpression));
 
             var lyricalTrees = P44RbParseWithPartials(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var lyricalCtor = lyricalTrees.SelectMany(t => t.DescendantNodes().OfType<ConstructorDeclarationSyntax>())
                 .First(c => c.Identifier.ValueText == "ROS2ForUnity");
             var winIf = lyricalCtor.DescendantNodes().OfType<IfStatementSyntax>()

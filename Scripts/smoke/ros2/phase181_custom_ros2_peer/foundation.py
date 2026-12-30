@@ -224,7 +224,7 @@ def workspace_root() -> pathlib.Path:
 def default_static_interface_package(root: pathlib.Path | None = None) -> pathlib.Path:
     """Return the tracked static source package, never a generated runtime add-on."""
 
-    return (root or workspace_root()) / "Packages" / STATIC_INTERFACE_PACKAGE_ID
+    return (root or workspace_root()) / "Packages" / "ros2" / STATIC_INTERFACE_PACKAGE_ID
 def resolve_windows_peer_toolchain(ros2_root: pathlib.Path) -> WindowsPeerToolchain:
     """Resolve only the selected repository-local ROS2 Python and colcon executable."""
 
@@ -268,9 +268,9 @@ def require_selected_typesupport_addon(repository: pathlib.Path, distro: str) ->
     dependencies = manifest.get("dependencies") if isinstance(manifest, Mapping) else None
     if not isinstance(dependencies, Mapping):
         raise PeerFailure("FAIL_TYPESUPPORT_SELECTION", "Unity's package manifest has no dependency map.")
-    runtime = "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64"
-    expected = "dev.terun.ros2.interfaces.typesupport." + distro + ".win64"
-    prefix = "dev.terun.ros2.interfaces.typesupport."
+    runtime = "dev.terun.ros2.runtime." + distro + ".win64"
+    expected = "dev.terun.ros2.interfaces." + distro + ".win64"
+    prefix = "dev.terun.ros2.interfaces."
     active = sorted(name for name in dependencies if isinstance(name, str) and name.startswith(prefix))
     if runtime not in dependencies or active != [expected]:
         raise PeerFailure("FAIL_TYPESUPPORT_SELECTION", "Unity has not selected exactly one matching custom typesupport add-on.")
@@ -282,14 +282,14 @@ def resolve_editor_batch_runtime_plugin_directory(
 ) -> pathlib.Path:
     """Resolve the runtime plugin directory after checking the selected runtime and add-on pair."""
 
-    runtime_package = "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64"
-    expected_addon = "dev.terun.ros2.interfaces.typesupport." + distro + ".win64"
+    runtime_package = "dev.terun.ros2.runtime." + distro + ".win64"
+    expected_addon = "dev.terun.ros2.interfaces." + distro + ".win64"
     if selected_addon != expected_addon:
         raise PeerFailure("FAIL_TYPESUPPORT_SELECTION", "The selected custom typesupport add-on does not match the requested Editor Batch runtime.")
     suffix = pathlib.Path("Runtime") / "Ros2ForUnity" / "Plugins" / "Windows" / "x86_64"
     root = pathlib.Path(repository).resolve()
-    runtime_plugins = root / "Packages" / runtime_package / suffix
-    custom_plugins = root / "Packages" / selected_addon / suffix
+    runtime_plugins = root / "Packages" / "ros2" / "runtimes" / runtime_package / suffix
+    custom_plugins = root / "Packages" / "ros2" / "runtimes" / selected_addon / suffix
     if not runtime_plugins.is_dir() or not custom_plugins.is_dir():
         raise PeerFailure("FAIL_EDITOR_BATCH", "The selected Unity native runtime or custom-interface plugin directory is unavailable.")
     return runtime_plugins

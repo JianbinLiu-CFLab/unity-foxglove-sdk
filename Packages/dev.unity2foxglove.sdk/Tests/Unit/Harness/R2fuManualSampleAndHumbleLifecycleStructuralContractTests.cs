@@ -144,7 +144,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         && inv.ArgumentList.Arguments.Count >= 1
                         && inv.ArgumentList.Arguments[0].Expression.ToString() == "packagesRoot");
                 Assert.DoesNotContain(GetStringLiterals(p132),
-                    s => s.Contains("dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal));
+                    s => s.Contains("dev.terun.ros2.runtime.", StringComparison.Ordinal));
 
                 var p130 = ParseCSharp(
                     "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArrayMessageBuilder.cs",
@@ -198,8 +198,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void HumbleRuntimeLifecycleAndShutdownContracts()
         {
-            var r2fuMain = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs", PlayerR2fuSymbols);
-            var r2fuLife = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs", PlayerR2fuSymbols);
+            var r2fuMain = ParseCSharp("Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs", PlayerR2fuSymbols);
+            var r2fuLife = ParseCSharp("Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.Lifecycle.cs", PlayerR2fuSymbols);
 
             var checkIntegrity = GetMethod(r2fuMain, "CheckIntegrity");
             Assert.True(checkIntegrity.Modifiers.Any(SyntaxKind.PublicKeyword));
@@ -231,7 +231,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.DoesNotContain(r2fuLife.DescendantTokens(),
                 t => t.IsKind(SyntaxKind.IdentifierToken) && t.ValueText == "StackTrace");
 
-            var comp = ParseCSharp("Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs", PlayerR2fuSymbols);
+            var comp = ParseCSharp("Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs", PlayerR2fuSymbols);
             Assert.Contains(comp.DescendantNodes().OfType<FieldDeclarationSyntax>(),
                 f => f.Declaration.Variables.Any(v => v.Identifier.ValueText == "runtimeShutdownRequested"));
             foreach (var name in new[] { "StopAllExecutorsForRosShutdown", "StopForRosShutdown", "DisposeNodes", "TryDetachRuntimeState" })

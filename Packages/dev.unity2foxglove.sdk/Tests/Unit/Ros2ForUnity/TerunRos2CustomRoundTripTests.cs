@@ -17,7 +17,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
     [Trait("Domain", "CustomNativeTransport")]
     public sealed class TerunRos2CustomRoundTripTests
     {
-        private const string Digest = "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52";
+        private const string Digest = "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16";
 
         [Fact]
         public void SameOriginIsDeepCopiedThenDroppedBeforeDtoConstructionAndDisposedExactlyOnce()
@@ -123,7 +123,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 rosPackageName: "terun_interfaces_v1",
                 interfaceRevision: 1,
                 interfaceDigest: Digest,
-                baseRuntimePackageId: "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                baseRuntimePackageId: "dev.terun.ros2.runtime.jazzy.win64",
                 canonicalPayloadType: "terun_interfaces_v1/msg/SampleCustomState",
                 customEnvelopeOriginAccessor:
                     value => value is TestEnvelope envelope ? envelope.Origin : string.Empty);

@@ -55,13 +55,13 @@ class _Fixture:
 
         packages = self.root / "Unity2Foxglove" / "Packages"
         packages.mkdir(parents=True)
-        package = "dev.unity2foxglove.ros2forunity.runtime.humble.win64"
+        package = "dev.terun.ros2.runtime.humble.win64"
         (packages / "manifest.json").write_text(
-            json.dumps({"dependencies": {package: "file:../../Packages/" + package}}),
+            json.dumps({"dependencies": {package: "file:../../Packages/ros2/runtimes/" + package}}),
             encoding="utf-8",
         )
         (packages / "packages-lock.json").write_text(
-            json.dumps({"dependencies": {package: {"version": "file:../../Packages/" + package}}}),
+            json.dumps({"dependencies": {package: {"version": "file:../../Packages/ros2/runtimes/" + package}}}),
             encoding="utf-8",
         )
 
@@ -70,8 +70,8 @@ class _Fixture:
 
         manifest_path = self.root / "Unity2Foxglove" / "Packages" / "manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        package = "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64"
-        manifest["dependencies"][package] = "file:../../Packages/" + package
+        package = "dev.terun.ros2.runtime." + distro + ".win64"
+        manifest["dependencies"][package] = "file:../../Packages/ros2/runtimes/" + package
         manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
     def add_runtime_lock_entry(self, distro: str) -> None:
@@ -79,14 +79,14 @@ class _Fixture:
 
         lock_path = self.root / "Unity2Foxglove" / "Packages" / "packages-lock.json"
         lock = json.loads(lock_path.read_text(encoding="utf-8"))
-        package = "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64"
-        lock["dependencies"][package] = {"version": "file:../../Packages/" + package}
+        package = "dev.terun.ros2.runtime." + distro + ".win64"
+        lock["dependencies"][package] = {"version": "file:../../Packages/ros2/runtimes/" + package}
         lock_path.write_text(json.dumps(lock), encoding="utf-8")
 
     def _write_static_interface(self) -> None:
         """Write the minimum static interface lock needed by the refresher."""
 
-        support = self.root / "Packages" / "dev.terun.ros2.interfaces" / "RuntimeSupport"
+        support = self.root / "Packages" / "ros2" / "dev.terun.ros2.interfaces" / "RuntimeSupport"
         support.mkdir(parents=True)
         (support / "terun-ros2-interface-lock.json").write_text(
             json.dumps({"interfaceDigest": "b" * 64}),
@@ -96,7 +96,7 @@ class _Fixture:
     def _write_runtime(self) -> None:
         """Write the selected runtime manifest used for identity comparison."""
 
-        support = self.root / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.humble.win64" / "RuntimeSupport"
+        support = self.root / "Packages" / "ros2" / "runtimes" / "dev.terun.ros2.runtime.humble.win64" / "RuntimeSupport"
         support.mkdir(parents=True)
         (support / "runtime-manifest.json").write_text(json.dumps(self.runtime_manifest), encoding="utf-8")
 
@@ -106,7 +106,9 @@ class _Fixture:
         self._write_typesupport_manifest(
             self.root
             / "Packages"
-            / "dev.terun.ros2.interfaces.typesupport.humble.win64"
+            / "ros2"
+            / "runtimes"
+            / "dev.terun.ros2.interfaces.humble.win64"
             / "RuntimeSupport",
             runtime_manifest_sha,
         )

@@ -13,7 +13,7 @@ colcon build --packages-select terun_interfaces_v1
 Before copying, verify the checked-in source bytes from the Unity2Foxglove repository root:
 
 ```bash
-python Scripts/ros2forunity/interfaces/interface_digest.py --package-root Packages/dev.terun.ros2.interfaces
+python Scripts/ros2forunity/interfaces/interface_digest.py
 ```
 
 The command must print the lock digest before building. A wire-changing DTO edit requires an explicit `_vN` package revision; generation never silently chooses one.

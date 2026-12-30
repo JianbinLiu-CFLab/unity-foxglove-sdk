@@ -55,7 +55,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     var check = Assert.Single(methods, method => method.Identifier.ValueText == "IsPackageRuntimeRoot");
                     var predicate = Assert.Single(check.DescendantNodes().OfType<ReturnStatementSyntax>());
                     Assert.True(SyntaxFactory.AreEquivalent(predicate.Expression, SyntaxFactory.ParseExpression(
-                        "normalized.Contains(\"/packages/dev.unity2foxglove.ros2forunity.runtime.\") && normalized.Contains(\"/runtime/ros2forunity\") && !normalized.Contains(\"/unity2foxglove/assets/ros2forunity\")")));
+                        "normalized.Contains(\"/dev.terun.ros2.runtime.\") && normalized.Contains(\"/runtime/ros2forunity\") && !normalized.Contains(\"/unity2foxglove/assets/ros2forunity\")")));
                 }
             }
         }

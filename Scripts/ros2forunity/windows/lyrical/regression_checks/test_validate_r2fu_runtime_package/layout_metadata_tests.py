@@ -188,7 +188,7 @@ class RuntimeLayoutMetadataTests:
 
             readme.write_text(
                 "runtime.lyrical.win64 adapter combined Unity2Foxglove workflow\n"
-                "Install only one dev.unity2foxglove.ros2forunity.runtime.* package\n",
+                "Install only one dev.terun.ros2.runtime.* package\n",
                 encoding="utf-8",
             )
             notices.write_text(artifact_sha, encoding="utf-8")
@@ -244,7 +244,7 @@ class RuntimeLayoutMetadataTests:
     def test_runtime_validator_detects_missing_post_init_rmw_check(self) -> None:
         """Remove the native middleware check and require the package validator to detect it."""
         scripts = self.validator.RUNTIME_ROOT / "Scripts"
-        relative = Path("Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs")
+        relative = Path("ROS2ForUnity.Lifecycle.cs")
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "Scripts"
             (target / relative.parent).mkdir(parents=True)
@@ -279,7 +279,7 @@ class RuntimeLayoutMetadataTests:
         with tempfile.TemporaryDirectory() as temp:
             package = Path(temp)
             (package / "package.json").write_text(
-                '{"name":"dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",'
+                '{"name":"dev.terun.ros2.runtime.lyrical.win64",'
                 '"version":"0.1.0-preview.1",'
                 '"displayName":"Unity2Foxglove ROS2 For Unity Runtime - Lyrical Win64",'
                 '"license":"Apache-2.0",'

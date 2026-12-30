@@ -13,6 +13,7 @@ import unittest
 from unittest import mock
 
 from Scripts.package import run_package_topology_unity_matrix as topology
+from Scripts.package.package_catalog import PACKAGES
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -44,7 +45,7 @@ class ComposeUnityManifestTests(unittest.TestCase):
                     self.assertTrue(selected)
                     package_data = {
                         name: json.loads(
-                            (ROOT / "Packages" / name / "package.json").read_text(encoding="utf-8")
+                            (ROOT / PACKAGES[name].directory / "package.json").read_text(encoding="utf-8")
                         )
                         for name in selected
                     }
@@ -73,17 +74,17 @@ class ComposeUnityManifestTests(unittest.TestCase):
             manifest = self._read_manifest(project)
             manifest["dependencies"] = {
                 "com.unity.modules.jsonserialize": "1.0.0",
-                "dev.unity2foxglove.ros2forunity.runtime.humble.win64": (
+                "dev.terun.ros2.runtime.humble.win64": (
                     "file:"
                     + os.path.relpath(
-                        ROOT / "Packages" / "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+                        ROOT / "Packages" / "ros2" / "runtimes" / "dev.terun.ros2.runtime.humble.win64",
                         manifest_path.parent,
                     ).replace(os.sep, "/")
                 ),
-                "dev.terun.ros2.interfaces.typesupport.jazzy.win64": (
+                "dev.terun.ros2.interfaces.jazzy.win64": (
                     "file:"
                     + os.path.relpath(
-                        ROOT / "Packages" / "dev.terun.ros2.interfaces.typesupport.jazzy.win64",
+                        ROOT / "Packages" / "ros2" / "runtimes" / "dev.terun.ros2.interfaces.jazzy.win64",
                         manifest_path.parent,
                     ).replace(os.sep, "/")
                 ),
@@ -92,8 +93,8 @@ class ComposeUnityManifestTests(unittest.TestCase):
             result = self._run(project, "native-custom", "jazzy")
             self.assertEqual(0, result.returncode, result.stderr)
             dependencies = self._read_manifest(project)["dependencies"]
-            self.assertNotIn("dev.unity2foxglove.ros2forunity.runtime.humble.win64", dependencies)
-            self.assertIn("dev.terun.ros2.interfaces.typesupport.jazzy.win64", dependencies)
+            self.assertNotIn("dev.terun.ros2.runtime.humble.win64", dependencies)
+            self.assertIn("dev.terun.ros2.interfaces.jazzy.win64", dependencies)
             self.assertEqual("1.0.0", dependencies["com.unity.modules.jsonserialize"])
 
     def test_profile_switch_removes_custom_interface_closure(self) -> None:
@@ -104,13 +105,13 @@ class ComposeUnityManifestTests(unittest.TestCase):
             dependencies = self._read_manifest(project)["dependencies"]
             self.assertNotIn("dev.terun.ros2.interfaces", dependencies)
             self.assertNotIn(
-                "dev.terun.ros2.interfaces.typesupport.jazzy.win64",
+                "dev.terun.ros2.interfaces.jazzy.win64",
                 dependencies,
             )
-            self.assertIn("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", dependencies)
+            self.assertIn("dev.terun.ros2.runtime.jazzy.win64", dependencies)
             self.assertEqual(0, self._run(project, "core", None).returncode)
             dependencies = self._read_manifest(project)["dependencies"]
-            self.assertNotIn("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", dependencies)
+            self.assertNotIn("dev.terun.ros2.runtime.jazzy.win64", dependencies)
             self.assertNotIn("dev.unity2foxglove.ros2forunity", dependencies)
 
     def test_profile_switch_removes_native_facade_from_non_native_profiles(self) -> None:

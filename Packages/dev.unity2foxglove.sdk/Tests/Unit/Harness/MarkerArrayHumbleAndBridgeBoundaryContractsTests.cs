@@ -194,7 +194,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Phase160HumbleRuntimePackageDocsAndRegistryContractsHold()
         {
             var humbleRoots = R1P130ParseWithPartials(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             Assert.NotEmpty(humbleRoots);
             foreach (var root in humbleRoots)
             {
@@ -204,7 +204,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             using (var humbleAsmdef = StructuredConfigContract.LoadJsonDocument(
-                       "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.HumbleWin64.asmdef"))
+                       "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.HumbleWin64.asmdef"))
             {
                 var raw = humbleAsmdef.RootElement.GetRawText();
                 Assert.DoesNotContain("UNITY2FOXGLOVE_ROS2_FOR_UNITY", raw, StringComparison.Ordinal);
@@ -230,7 +230,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var adapterLines = R1P130AllDocLines(adapterReadme);
             foreach (var token in new[]
             {
-                "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+                "dev.terun.ros2.runtime.humble.win64",
                 "ros2-windows/ros2_humble",
                 "Humble, Jazzy, and Lyrical",
             })
@@ -241,7 +241,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var extSampleReadme = MarkdownContractDocument.LoadRepositoryFile(
                 OptionalPackage + "/Samples~/ROS2 For Unity External Adapter/README.md");
             var extSampleLines = R1P130AllDocLines(extSampleReadme);
-            Assert.Contains(extSampleLines, l => l.IndexOf("dev.unity2foxglove.ros2forunity.runtime.humble.win64", StringComparison.Ordinal) >= 0);
+            Assert.Contains(extSampleLines, l => l.IndexOf("dev.terun.ros2.runtime.humble.win64", StringComparison.Ordinal) >= 0);
             Assert.Contains(extSampleLines, l => l.IndexOf("active runtime dropdown", StringComparison.Ordinal) >= 0);
 
             var selectorRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(

@@ -144,7 +144,9 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
             return Path.Combine(
                 FindRepoRoot(),
                 "Packages",
-                "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64",
+                "ros2",
+                "runtimes",
+                "dev.terun.ros2.runtime." + distro + ".win64",
                 "Runtime",
                 "Ros2ForUnity");
         }

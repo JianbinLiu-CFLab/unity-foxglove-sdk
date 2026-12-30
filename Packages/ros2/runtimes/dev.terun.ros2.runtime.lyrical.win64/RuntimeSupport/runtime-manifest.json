@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "runtimeId": "r2fu-lyrical-win64",
-  "packageName": "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+  "packageName": "dev.terun.ros2.runtime.lyrical.win64",
   "packageVersion": "0.1.0-preview.1",
   "rosDistro": "lyrical",
   "unityVersion": "6000.3.14f1",

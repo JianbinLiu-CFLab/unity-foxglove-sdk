@@ -48,8 +48,8 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
             public string ScratchDirectory => _root;
             public string ManifestPath => Path.Combine(ProjectDirectory, "Packages", "manifest.json");
             public string PackagesLockPath => Path.Combine(ProjectDirectory, "Packages", "packages-lock.json");
-            public string HumbleRuntimePackage => "dev.unity2foxglove.ros2forunity.runtime.humble.win64";
-            public string JazzyRuntimePackage => "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
+            public string HumbleRuntimePackage => "dev.terun.ros2.runtime.humble.win64";
+            public string JazzyRuntimePackage => "dev.terun.ros2.runtime.jazzy.win64";
             public string StaticInterfacePackage => "dev.terun.ros2.interfaces";
 
             public string PackageReference(string packageName)
@@ -72,7 +72,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
 
             public string WriteAddOn(string suffix, bool valid, string baseRuntime = null)
             {
-                var packageName = "dev.terun.ros2.interfaces.typesupport." + suffix + ".win64";
+                var packageName = "dev.terun.ros2.interfaces." + suffix + ".win64";
                 var runtime = baseRuntime ?? HumbleRuntimePackage;
                 var directory = PackageDirectory(packageName);
                 Directory.CreateDirectory(Path.Combine(directory, "RuntimeSupport"));
@@ -217,8 +217,8 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
                 var dependencies = ReadJson(ManifestPath)["dependencies"] as JObject;
                 return dependencies.Properties()
                     .Select(property => property.Name)
-                    .Where(name => name.StartsWith("dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal)
-                                   || name.StartsWith("dev.terun.ros2.interfaces.typesupport.", StringComparison.Ordinal)
+                    .Where(name => name.StartsWith("dev.terun.ros2.runtime.", StringComparison.Ordinal)
+                                   || name.StartsWith("dev.terun.ros2.interfaces.", StringComparison.Ordinal)
                                    || string.Equals(name, StaticInterfacePackage, StringComparison.Ordinal))
                     .OrderBy(name => name, StringComparer.Ordinal)
                     .ToArray();
@@ -247,7 +247,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
 
             private void WriteBaseRuntime(string distro)
             {
-                var packageName = "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64";
+                var packageName = "dev.terun.ros2.runtime." + distro + ".win64";
                 var support = Path.Combine(PackageDirectory(packageName), "RuntimeSupport");
                 var native = Path.Combine(PackageDirectory(packageName), "Runtime", "Ros2ForUnity", "Plugins", "Windows", "x86_64");
                 var managed = Path.Combine(PackageDirectory(packageName), "Runtime", "Ros2ForUnity", "Plugins");

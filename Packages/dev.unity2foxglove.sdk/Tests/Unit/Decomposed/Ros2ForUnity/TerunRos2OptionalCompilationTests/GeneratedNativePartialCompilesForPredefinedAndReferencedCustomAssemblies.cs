@@ -382,7 +382,9 @@ namespace Demo
             => MetadataReference.CreateFromFile(Path.Combine(
                 FindRepoRoot(),
                 "Packages",
-                "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                "ros2",
+                "runtimes",
+                "dev.terun.ros2.runtime.jazzy.win64",
                 "Runtime",
                 "Ros2ForUnity",
                 "Plugins",

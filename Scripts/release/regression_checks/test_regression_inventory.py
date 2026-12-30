@@ -59,7 +59,7 @@ class RegressionInventoryTests(unittest.TestCase):
         """A generated library with a phase number in its name is rejected in every distro package."""
         for distro in ("humble", "jazzy", "lyrical"):
             path = (
-                f"Packages/dev.terun.ros2.interfaces.typesupport.{distro}.win64/"
+                f"Packages/ros2/runtimes/dev.terun.ros2.interfaces.{distro}.win64/"
                 "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/"
                 "terun_interfaces_v1_phase181_state295_c529_ac988__rosidl_typesupport_c_native.dll"
             )
@@ -71,7 +71,7 @@ class RegressionInventoryTests(unittest.TestCase):
         """Unknown ROS distro packages cannot bypass the path guard."""
         errors = maintained_name_path_guard.check_new_paths(
             {
-                "Packages/dev.terun.ros2.interfaces.typesupport.evil.win64/"
+                "Packages/ros2/runtimes/dev.terun.ros2.interfaces.evil.win64/"
                 "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/phase999/Unexpected.dll"
             },
             baseline_paths=set(),
@@ -83,7 +83,7 @@ class RegressionInventoryTests(unittest.TestCase):
         """Known ROS distro packages only allow reviewed generated artifacts."""
         errors = maintained_name_path_guard.check_new_paths(
             {
-                "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/"
+                "Packages/ros2/runtimes/dev.terun.ros2.interfaces.humble.win64/"
                 "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/phase999/Unexpected.dll"
             },
             baseline_paths=set(),

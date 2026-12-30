@@ -125,7 +125,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "Packages/dev.unity2foxglove.sdk/Runtime/Schemas/Proto/Publishers/FoxgloveTransformPublisher.cs");
             RoslynNegativeContractAssert.AssertNoIdentifierDeclarationOrReference(transformRoots, "PublishRos2Transform");
 
-            const string r2fuScripts = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts";
+            const string r2fuScripts = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts";
 
             var r2fuRuntimeRoots = B1aCiParseDecomposedAcrossProfiles(r2fuScripts + "/ROS2ForUnity.cs");
             foreach (var root in r2fuRuntimeRoots)
@@ -267,10 +267,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var facadeFullPath = RoslynNegativeContractAssert.ResolveRepositoryFile(relativeFacadePath);
             var trees = new List<CompilationUnitSyntax>();
             trees.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(relativeFacadePath));
-            var decomposedDir = Path.Combine(
-                Path.GetDirectoryName(facadeFullPath) ?? string.Empty,
-                "Decomposed",
-                Path.GetFileNameWithoutExtension(facadeFullPath));
+            var directory = Path.GetDirectoryName(facadeFullPath) ?? string.Empty;
+            var stem = Path.GetFileNameWithoutExtension(facadeFullPath);
+            foreach (var full in Directory.GetFiles(directory, stem + ".*.cs").OrderBy(p => p, StringComparer.Ordinal))
+            {
+                var rel = Path.GetRelativePath(repoRoot, full).Replace('\\', '/');
+                trees.AddRange(RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(rel));
+            }
+            var decomposedDir = Path.Combine(directory, "Decomposed", stem);
             if (Directory.Exists(decomposedDir))
             {
                 foreach (var full in Directory.GetFiles(decomposedDir, "*.cs", SearchOption.AllDirectories)

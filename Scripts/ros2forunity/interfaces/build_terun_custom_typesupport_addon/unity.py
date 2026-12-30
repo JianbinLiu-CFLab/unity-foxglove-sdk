@@ -133,7 +133,7 @@ def _run_unity_plugin_importer(
     result = subprocess.run(command, shell=False, capture_output=True, text=True, errors="replace", check=False)
     if result.returncode != 0 or not all(path.is_file() for path in expected_meta):
         raise CandidateBuildError("repair-unity-plugin-importer-metadata")
-    installed = _repo_root(request) / "Packages" / addon_package_id(request.distro)
+    installed = _repo_root(request) / "Packages" / "ros2" / "runtimes" / addon_package_id(request.distro)
     candidate = candidate_package_root(request)
     for meta in expected_meta:
         _retain_installed_plugin_guid(meta, installed / meta.relative_to(candidate))

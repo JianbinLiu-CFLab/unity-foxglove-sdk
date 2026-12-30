@@ -259,11 +259,11 @@ class _RunCiTestsPart1:
         self.assertNotIn("Library*/'", job)
         self.assertIn("-e 'build/unity-batch-compile/'", job)
         self.assertIn(
-            '("dev.unity2foxglove.ros2forunity.runtime.{0}.win64" -f $env:DISTRO)',
+            '("dev.terun.ros2.runtime.{0}.win64" -f $env:DISTRO)',
             job,
         )
         self.assertIn(
-            '("dev.terun.ros2.interfaces.typesupport.{0}.win64" -f $env:DISTRO)',
+            '("dev.terun.ros2.interfaces.{0}.win64" -f $env:DISTRO)',
             job,
         )
         self.assertNotIn("junction", job.lower())
