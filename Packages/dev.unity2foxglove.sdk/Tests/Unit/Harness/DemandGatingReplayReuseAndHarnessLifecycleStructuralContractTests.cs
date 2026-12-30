@@ -208,47 +208,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReplayReuseAndCursorEndpointAllocationContractsHold()
         {
-            var engine = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var snapshotField = FindFieldDeclarator(engine, "_snapshotLatestByChannel");
-            var snapshotFieldDecl = Assert.IsType<FieldDeclarationSyntax>(snapshotField.Parent.Parent);
-            Assert.DoesNotContain(snapshotFieldDecl.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            Assert.Contains(snapshotFieldDecl.Modifiers, m => m.IsKind(SyntaxKind.ReadOnlyKeyword));
-
-            var load = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/Load.cs");
-            var snapshot = FindMethod(load, "Snapshot");
-            var latestVar = snapshot.DescendantNodes().OfType<VariableDeclaratorSyntax>()
-                .First(v => v.Identifier.ValueText == "latestByChannel"
-                    && v.Initializer != null
-                    && v.Initializer.Value.ToString() == "_snapshotLatestByChannel");
-            var clearCall = snapshot.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(i => i.Expression.ToString() == "latestByChannel.Clear"
-                    && i.ArgumentList.Arguments.Count == 0);
-            Assert.True(latestVar.SpanStart < clearCall.SpanStart);
-
-            var historyFile = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/History.cs");
-            var history4 = historyFile.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .First(m => m.Identifier.ValueText == "History" && m.ParameterList.Parameters.Count == 4);
-            Assert.NotNull(history4.ExpressionBody);
-            Assert.True(SyntaxFactory.AreEquivalent(
-                history4.ExpressionBody.Expression,
-                SyntaxFactory.ParseExpression("History(fromTimeNs, toTimeNs, result, maxMessages, null)")));
-
-            var history5 = historyFile.DescendantNodes().OfType<MethodDeclarationSyntax>()
-                .First(m => m.Identifier.ValueText == "History" && m.ParameterList.Parameters.Count == 5);
-            Assert.Contains(history5.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "result.Add"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && i.ArgumentList.Arguments[0].Expression is ObjectCreationExpressionSyntax obj
-                    && obj.Type.ToString() == "McapMessage");
-            Assert.True(HasCall(history5, "result.Sort", "CompareMessages"));
-            Assert.True(HasCall(history5, "TrimHistoryToLatestMessages", "result", "maxMessages"));
-
-            var historyCandidate = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/HistoryCandidate.cs");
-            var trim = FindMethod(historyCandidate, "TrimHistoryToLatestMessages");
-            Assert.Contains(trim.Modifiers, m => m.IsKind(SyntaxKind.PrivateKeyword));
-            Assert.Contains(trim.Modifiers, m => m.IsKind(SyntaxKind.StaticKeyword));
-            Assert.Equal("void", trim.ReturnType.ToString());
-
             var endpoint = ParseTree("Packages/dev.unity2foxglove.sdk/Runtime/Core/Replay/UnityReplayCursorEndpoint.cs");
             var acceptedField = FindFieldDeclarator(endpoint, "AcceptedCursorResponseBytes");
             var acceptedDecl = Assert.IsType<FieldDeclarationSyntax>(acceptedField.Parent.Parent);

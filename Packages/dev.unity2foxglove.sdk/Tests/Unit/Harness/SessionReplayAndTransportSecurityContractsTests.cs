@@ -180,51 +180,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                            && inv.ArgumentList.Arguments[0].Expression.ToString() == handlerField);
             }
 
-            var replayLoad = P48SesParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/Load.cs");
-            var replayHistory = P48SesParseSingle(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/History.cs");
-
-            var tickMethod = P48SesFindMethod(new[] { replayLoad }, "Tick", 2);
-            var tickFilter = tickMethod.DescendantNodes().OfType<IfStatementSyntax>()
-                .First(iff => iff.Condition is BinaryExpressionSyntax b
-                              && b.IsKind(SyntaxKind.LessThanExpression)
-                              && b.Left.ToString() == "logNs"
-                              && b.Right.ToString() == "emitAfter");
-            var tickAlloc = tickMethod.DescendantNodes().OfType<ArrayCreationExpressionSyntax>()
-                .First(a => a.Type.ToString() == "byte[dataLen]");
-            Assert.True(tickFilter.SpanStart < tickAlloc.SpanStart);
-            Assert.Contains(tickMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "McapReplayChunkRecordReader.ReadNext");
-
-            var snapshotMethod = P48SesFindMethod(new[] { replayLoad }, "Snapshot", 2);
-            var snapshotFilter = snapshotMethod.DescendantNodes().OfType<IfStatementSyntax>()
-                .First(iff => iff.Condition is BinaryExpressionSyntax b
-                              && b.IsKind(SyntaxKind.GreaterThanExpression)
-                              && b.Left.ToString() == "logNs"
-                              && b.Right.ToString() == "clampedTime");
-            var snapshotCopy = snapshotMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .First(inv => inv.Expression.ToString() == "McapSnapshotPayloadReader.CopyChunkPayloads");
-            Assert.True(snapshotFilter.SpanStart < snapshotCopy.SpanStart);
-            Assert.Contains(snapshotMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "McapReplayChunkRecordReader.ReadNext");
-
-            var historyMethod = P48SesFindMethod(new[] { replayHistory }, "History", 5);
-            var historyFilter = historyMethod.DescendantNodes().OfType<IfStatementSyntax>()
-                .First(iff => iff.Condition.ToString() == "logNs < clampedFrom || logNs > clampedTo");
-            var historyAlloc = historyMethod.DescendantNodes().OfType<ArrayCreationExpressionSyntax>()
-                .First(a => a.Type.ToString() == "byte[dataLen]");
-            Assert.True(historyFilter.SpanStart < historyAlloc.SpanStart);
-            var historySort = historyMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Single(inv => inv.Expression.ToString() == "result.Sort"
-                               && inv.ArgumentList.Arguments.Count == 1
-                               && inv.ArgumentList.Arguments[0].Expression.ToString() == "CompareMessages");
-            var historyTrim = historyMethod.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                .Single(inv => inv.Expression.ToString() == "TrimHistoryToLatestMessages");
-            Assert.True(historySort.SpanStart < historyTrim.SpanStart);
-            Assert.Contains(historyMethod.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                inv => inv.Expression.ToString() == "McapReplayChunkRecordReader.ReadNext");
-
             var chunkRecordReader = P48SesParseSingle(
                 "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayChunkRecordReader.cs");
             Assert.Single(chunkRecordReader.DescendantNodes().OfType<LiteralExpressionSyntax>(),

@@ -65,6 +65,50 @@ namespace FoxgloveSdk.UnitTests.Mcap
         }
 
         [Fact]
+        public void SnapshotClearsChannelCacheBetweenConsecutiveCalls()
+        {
+            var path = Path.Combine(Path.GetTempPath(), "snapshot-cache-clear-" + Guid.NewGuid().ToString("N") + ".mcap");
+            try
+            {
+                using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read))
+                using (var recorder = new McapRecorder(
+                    stream,
+                    null,
+                    new McapWriterOptions
+                    {
+                        UseChunking = true,
+                        ChunkSizeBytes = 128,
+                        IndexTypes = McapIndexTypes.Chunk,
+                        UseStatistics = true
+                    },
+                    leaveOpen: true))
+                {
+                    recorder.AddChannel(1, "/snap/a", "json", "A", "jsonschema", "{}");
+                    recorder.AddChannel(2, "/snap/b", "json", "B", "jsonschema", "{}");
+                    recorder.WriteMessage(1, 10, new byte[] { 1 });
+                    recorder.WriteMessage(2, 50, new byte[] { 2 });
+                    recorder.Close();
+                }
+
+                using var engine = new McapReplayEngine();
+                engine.Load(path);
+
+                var later = engine.Snapshot(50, new List<McapMessage>());
+                Assert.Equal(new ushort[] { 1, 2 }, later.Select(m => m.ChannelId).ToArray());
+
+                var earlier = engine.Snapshot(20, new List<McapMessage>());
+                var only = Assert.Single(earlier);
+                Assert.Equal((ushort)1, only.ChannelId);
+                Assert.Equal(10UL, only.LogTime);
+            }
+            finally
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+        }
+
+        [Fact]
         public void HistoryMaterializesOnlyBoundedFinalCandidates()
         {
             var path = Path.Combine(Path.GetTempPath(), "phase188-history-metrics-" + Guid.NewGuid().ToString("N") + ".mcap");

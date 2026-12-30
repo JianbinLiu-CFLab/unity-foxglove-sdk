@@ -2,53 +2,126 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Runtime/IO/Mcap/Replay
-// Purpose: MCAP replay engine - loads an .mcap file, seeks by timestamp,
-// plays/pauses, and emits messages to FoxgloveSession in log-time order.
-// Supports LZ4/Zstd compressed chunks via McapReader.
+// Purpose: Deferred future-record queue, chunk owner reference tracking, and bounded retry cursors for MCAP replay.
 
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Unity.FoxgloveSDK.Core;
 
 namespace Unity.FoxgloveSDK.IO
 {
     /// <summary>
-    /// MCAP replay engine. Loads an .mcap file via McapReader, extracts
-    /// channels and messages, and replays them in log-time order into
-    /// a live FoxgloveSession. Supports play, pause, and seek.
-    /// Instances are not thread-safe; call Load, Tick, Seek, Play, Pause,
-    /// Snapshot, and History from one owner thread, normally Unity's main
-    /// thread.
+    /// Tracks future MCAP replay messages as zero-copy views into decompressed chunks
+    /// with reference-counted chunk-owner byte limits, plus bounded cursor-only retry
+    /// records for future entries rejected by the owner/count ceiling.
     /// </summary>
-    public partial class McapReplayEngine : IDisposable
+    internal sealed class McapReplayDeferredQueue
     {
-        private void SortPending()
+        // Retry entries contain only bounded scalar metadata and are not
+        // counted as owner-retained payloads. Keep a separate hard ceiling so
+        // a file with an unbounded number of rejected future records cannot
+        // grow the metadata queue indefinitely.
+        internal const int DefaultMaxDeferredRetryRecords = 100000;
+
+        internal sealed class DeferredReplayRetry
         {
-            // The materialized-only fast path remains equivalent to
-            // `=> _pending.Sort(CompareMessages)` for the established hot-path
-            // contract; deferred views are sorted alongside it below.
-            _pending.Sort(CompareMessages);
+            internal int ChunkIndex;
+            internal int RecordOffset;
+            internal ushort ChannelId;
+            internal uint Sequence;
+            internal ulong LogTime;
+            internal ulong PublishTime;
+        }
+
+        private sealed class DeferredReplayMessage
+        {
+            internal ushort ChannelId;
+            internal uint Sequence;
+            internal ulong LogTime;
+            internal ulong PublishTime;
+            internal ulong SourceOffset;
+            internal ulong SourceRecordOffset;
+            internal byte[] Owner;
+            internal int DataOffset;
+            internal int DataLength;
+
+            internal McapMessage Materialize()
+            {
+                var data = new byte[DataLength];
+                if (DataLength > 0)
+                    Buffer.BlockCopy(Owner, DataOffset, data, 0, DataLength);
+                Owner = null;
+                return new McapMessage
+                {
+                    ChannelId = ChannelId,
+                    Sequence = Sequence,
+                    LogTime = LogTime,
+                    PublishTime = PublishTime,
+                    SourceOffset = SourceOffset,
+                    SourceRecordOffset = SourceRecordOffset,
+                    Data = data
+                };
+            }
+        }
+
+        // Future records retain a view into their owning decompressed chunk
+        // instead of allocating a second payload-sized array.
+        private readonly List<DeferredReplayMessage> _deferredPending = new();
+        private int _deferredPendingHead;
+        // Records that could not be admitted because the owner/count bound was
+        // reached keep only a chunk/record cursor. Their payload is re-read
+        // when the record becomes due, so the scan can continue without
+        // retaining another decompressed chunk owner.
+        private readonly List<DeferredReplayRetry> _deferredRetries = new();
+        private readonly Dictionary<ulong, DeferredReplayRetry> _deferredRetryByKey = new();
+        private readonly Dictionary<int, byte[]> _deferredRetryOwners = new();
+        private readonly Dictionary<int, int> _deferredRetryOwnerReferences = new();
+        private bool _deferredRetriesSorted;
+        private bool _deferredPendingSorted = true;
+        private readonly Dictionary<byte[], int> _deferredOwnerReferences = new();
+        private long _deferredOwnerBytes;
+
+        internal int PendingCount => _deferredPending.Count - _deferredPendingHead;
+        internal int RetryCount => _deferredRetryByKey.Count;
+        internal long OwnerBytes => _deferredOwnerBytes;
+        internal int RetryOwnerCount => _deferredRetryOwners.Count;
+
+        internal bool IsOwnerReferenced(byte[] owner)
+            => owner != null && _deferredOwnerReferences.ContainsKey(owner);
+
+        internal ulong PeekPendingLogTime()
+            => _deferredPending[_deferredPendingHead].LogTime;
+
+        internal int CompareHeadToMessage(McapMessage right)
+            => CompareDeferredToMessage(_deferredPending[_deferredPendingHead], right);
+
+        internal void SortPending()
+        {
             CompactDeferredPending();
-            if (!_deferredPendingSorted && DeferredPendingCount > 1)
+            if (!_deferredPendingSorted && PendingCount > 1)
             {
                 _deferredPending.Sort(CompareDeferredMessages);
                 _deferredPendingSorted = true;
             }
         }
 
-        private bool TryAddDeferred(McapReplayChunkRecord record, byte[] owner)
+        internal bool TryAddPending(
+            McapReplayChunkRecord record,
+            ulong chunkStartOffset,
+            byte[] owner,
+            int maxDeferredMessages,
+            long maxDeferredOwnerBytes)
         {
             if (owner == null)
                 return false;
-            if (MaxDeferredMessages > 0 && DeferredPendingCount >= MaxDeferredMessages)
+            if (maxDeferredMessages > 0 && PendingCount >= maxDeferredMessages)
                 return false;
 
             if (!_deferredOwnerReferences.TryGetValue(owner, out var ownerReferences))
             {
                 var ownerBytes = owner.LongLength;
-                if (MaxDeferredOwnerBytes > 0 &&
-                    (_deferredOwnerBytes > MaxDeferredOwnerBytes - ownerBytes))
+                if (maxDeferredOwnerBytes > 0 &&
+                    (_deferredOwnerBytes > maxDeferredOwnerBytes - ownerBytes))
                     return false;
 
                 _deferredOwnerReferences[owner] = 1;
@@ -65,7 +138,7 @@ namespace Unity.FoxgloveSDK.IO
                 Sequence = record.Sequence,
                 LogTime = record.LogTime,
                 PublishTime = record.PublishTime,
-                SourceOffset = _currentChunkStartOffset,
+                SourceOffset = chunkStartOffset,
                 SourceRecordOffset = (ulong)record.RecordOffset,
                 Owner = owner,
                 DataOffset = record.DataOffset,
@@ -75,7 +148,26 @@ namespace Unity.FoxgloveSDK.IO
             return true;
         }
 
-        private bool TryQueueDeferredRetry(
+        internal McapMessage PopPending()
+        {
+            var deferred = _deferredPending[_deferredPendingHead++];
+            var owner = deferred.Owner;
+            var message = deferred.Materialize();
+            ReleaseDeferredOwner(owner);
+            CompactDeferredPendingIfUseful();
+            return message;
+        }
+
+        internal void DropPending()
+        {
+            var deferred = _deferredPending[_deferredPendingHead++];
+            var owner = deferred.Owner;
+            deferred.Owner = null;
+            ReleaseDeferredOwner(owner);
+            CompactDeferredPendingIfUseful();
+        }
+
+        internal bool TryQueueRetry(
             int chunkIndex,
             int recordOffset,
             ushort channelId,
@@ -109,7 +201,7 @@ namespace Unity.FoxgloveSDK.IO
             return true;
         }
 
-        private void RemoveDeferredRetry(int chunkIndex, int recordOffset)
+        internal void RemoveRetry(int chunkIndex, int recordOffset)
         {
             if (!_deferredRetryByKey.Remove(MakeDeferredRetryKey(chunkIndex, recordOffset)))
                 return;
@@ -125,21 +217,13 @@ namespace Unity.FoxgloveSDK.IO
                 _deferredRetryOwnerReferences[chunkIndex] = ownerReferences - 1;
         }
 
-        private int DeferredRetryCount => _deferredRetryByKey.Count;
-
-        private static ulong MakeDeferredRetryKey(int chunkIndex, int recordOffset)
-            => ((ulong)(uint)chunkIndex << 32) | (uint)recordOffset;
-
-        private void FlushDeferredRetries(
-            ulong clampedNow,
-            ulong emitAfter,
-            List<McapMessage> result)
+        internal int PrepareRetryFlush()
         {
-            if (DeferredRetryCount == 0)
+            if (RetryCount == 0)
             {
                 _deferredRetries.Clear();
                 _deferredRetriesSorted = true;
-                return;
+                return 0;
             }
 
             if (!_deferredRetriesSorted && _deferredRetries.Count > 1)
@@ -148,59 +232,48 @@ namespace Unity.FoxgloveSDK.IO
                 _deferredRetriesSorted = true;
             }
 
-            var writeIndex = 0;
-            for (var readIndex = 0; readIndex < _deferredRetries.Count; readIndex++)
+            return _deferredRetries.Count;
+        }
+
+        internal bool TryGetActiveRetry(int index, out DeferredReplayRetry retry)
+        {
+            var candidate = _deferredRetries[index];
+            var key = MakeDeferredRetryKey(candidate.ChunkIndex, candidate.RecordOffset);
+            if (!_deferredRetryByKey.TryGetValue(key, out var activeRetry) ||
+                !ReferenceEquals(activeRetry, candidate))
             {
-                var retry = _deferredRetries[readIndex];
-                var key = MakeDeferredRetryKey(retry.ChunkIndex, retry.RecordOffset);
-                if (!_deferredRetryByKey.TryGetValue(key, out var activeRetry) ||
-                    !ReferenceEquals(activeRetry, retry))
-                    continue;
-
-                if (retry.LogTime < emitAfter)
-                {
-                    RemoveDeferredRetry(
-                        retry.ChunkIndex,
-                        retry.RecordOffset);
-                    continue;
-                }
-
-                if (retry.LogTime > clampedNow || ShouldStopBeforeDueRecord(retry.LogTime, result))
-                {
-                    _deferredRetries[writeIndex++] = retry;
-                    continue;
-                }
-
-                var message = ReadDeferredRetry(retry);
-                RemoveDeferredRetry(retry.ChunkIndex, retry.RecordOffset);
-                if (message != null)
-                    AddTickResult(result, message);
+                retry = null;
+                return false;
             }
 
+            retry = candidate;
+            return true;
+        }
+
+        internal void KeepRetryAt(int writeIndex, DeferredReplayRetry retry)
+            => _deferredRetries[writeIndex] = retry;
+
+        internal void TruncateRetries(int writeIndex)
+        {
             if (writeIndex < _deferredRetries.Count)
                 _deferredRetries.RemoveRange(writeIndex, _deferredRetries.Count - writeIndex);
         }
 
-        private static int CompareDeferredRetries(DeferredReplayRetry left, DeferredReplayRetry right)
+        internal McapMessage ReadRetry(
+            DeferredReplayRetry retry,
+            McapReader reader,
+            McapFileSummary summary,
+            Func<string, bool, bool, bool> shouldUseChunkRecords)
         {
-            var cmp = left.LogTime.CompareTo(right.LogTime);
-            if (cmp != 0) return cmp;
-            cmp = left.ChunkIndex.CompareTo(right.ChunkIndex);
-            if (cmp != 0) return cmp;
-            return left.RecordOffset.CompareTo(right.RecordOffset);
-        }
-
-        private McapMessage ReadDeferredRetry(DeferredReplayRetry retry)
-        {
-            if (_summary?.ChunkIndexes == null ||
-                retry.ChunkIndex < 0 || retry.ChunkIndex >= _summary.ChunkIndexes.Count)
+            if (summary?.ChunkIndexes == null ||
+                retry.ChunkIndex < 0 || retry.ChunkIndex >= summary.ChunkIndexes.Count)
                 throw new InvalidDataException("Deferred replay retry references an invalid chunk.");
 
-            var chunk = _summary.ChunkIndexes[retry.ChunkIndex];
+            var chunk = summary.ChunkIndexes[retry.ChunkIndex];
             if (!_deferredRetryOwners.TryGetValue(retry.ChunkIndex, out var owner))
             {
-                owner = _reader.ReadChunkRecords(chunk.ChunkStartOffset, chunk.ChunkLength, out var crcValid);
-                if (!ShouldUseChunkRecords($"Deferred retry chunk {retry.ChunkIndex}", crcValid))
+                owner = reader.ReadChunkRecords(chunk.ChunkStartOffset, chunk.ChunkLength, out var crcValid);
+                if (!shouldUseChunkRecords($"Deferred retry chunk {retry.ChunkIndex}", crcValid, true))
                     return null;
                 _deferredRetryOwners[retry.ChunkIndex] = owner;
             }
@@ -229,26 +302,7 @@ namespace Unity.FoxgloveSDK.IO
             };
         }
 
-        private McapMessage PopDeferred()
-        {
-            var deferred = _deferredPending[_deferredPendingHead++];
-            var owner = deferred.Owner;
-            var message = deferred.Materialize();
-            ReleaseDeferredOwner(owner);
-            CompactDeferredPendingIfUseful();
-            return message;
-        }
-
-        private void DropDeferred()
-        {
-            var deferred = _deferredPending[_deferredPendingHead++];
-            var owner = deferred.Owner;
-            deferred.Owner = null;
-            ReleaseDeferredOwner(owner);
-            CompactDeferredPendingIfUseful();
-        }
-
-        private void ClearDeferredPending()
+        internal void Clear()
         {
             _deferredPending.Clear();
             _deferredPendingHead = 0;
@@ -262,18 +316,19 @@ namespace Unity.FoxgloveSDK.IO
             _deferredOwnerBytes = 0;
         }
 
-        private void AddTickResult(List<McapMessage> result, McapMessage message)
-        {
-            result.Add(message);
-            if (MaxMessagesPerTick <= 0)
-                return;
+        internal void SetRetryOwnerCacheEntry(int chunkIndex, byte[] owner)
+            => _deferredRetryOwners[chunkIndex] = owner;
 
-            var index = _scanBoundaryCandidates.BinarySearch(message, MessageComparer);
-            if (index < 0)
-                index = ~index;
-            _scanBoundaryCandidates.Insert(index, message);
-            if (_scanBoundaryCandidates.Count > MaxMessagesPerTick)
-                _scanBoundaryCandidates.RemoveAt(_scanBoundaryCandidates.Count - 1);
+        private static ulong MakeDeferredRetryKey(int chunkIndex, int recordOffset)
+            => ((ulong)(uint)chunkIndex << 32) | (uint)recordOffset;
+
+        private static int CompareDeferredRetries(DeferredReplayRetry left, DeferredReplayRetry right)
+        {
+            var cmp = left.LogTime.CompareTo(right.LogTime);
+            if (cmp != 0) return cmp;
+            cmp = left.ChunkIndex.CompareTo(right.ChunkIndex);
+            if (cmp != 0) return cmp;
+            return left.RecordOffset.CompareTo(right.RecordOffset);
         }
 
         private void ReleaseDeferredOwner(byte[] owner)
@@ -344,21 +399,6 @@ namespace Unity.FoxgloveSDK.IO
             if (cmp != 0) return cmp;
             cmp = left.SourceOffset.CompareTo(right.SourceOffset);
             return cmp != 0 ? cmp : left.SourceRecordOffset.CompareTo(right.SourceRecordOffset);
-        }
-
-        private bool ShouldUseChunkRecords(string scope, bool crcValid, bool emitWarning = true)
-        {
-            if (crcValid)
-                return true;
-
-            var message = $"[McapReplayEngine] {scope} CRC mismatch; data may be corrupted.";
-            if (emitWarning)
-                _logger.LogWarning(message);
-
-            if (CrcMismatchPolicy == CorruptChunkPolicy.Throw)
-                throw new InvalidDataException(message);
-
-            return CrcMismatchPolicy == CorruptChunkPolicy.UseWithWarning;
         }
     }
 }

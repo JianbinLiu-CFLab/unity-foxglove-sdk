@@ -108,37 +108,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void ReplayPendingQueueCursorEndpointAndTransportSecurityContractsHold()
         {
-            var engine = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayEngine.cs");
-            var history = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/HistoryCandidate.cs");
-            var sortFile = P42MrParse(
-                "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/Decomposed/McapReplayEngine/SortPending.cs");
             var pendingQueue = P42MrParse(
                 "Packages/dev.unity2foxglove.sdk/Runtime/IO/Mcap/Replay/McapReplayPendingQueue.cs");
-
-            Assert.Contains(
-                engine.DescendantNodes().OfType<FieldDeclarationSyntax>(),
-                f => P42MrHasExactMods(f, SyntaxKind.PrivateKeyword, SyntaxKind.ReadOnlyKeyword)
-                    && f.Declaration.Type.ToString() == "McapReplayPendingQueue"
-                    && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "_pending"
-                        && v.Initializer?.Value is ImplicitObjectCreationExpressionSyntax));
-            var addPending = P42MrSingleMethod(history, "AddPending");
-            Assert.Contains(
-                addPending.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "_pending.Add"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "message");
-            var sortPending = P42MrSingleMethod(sortFile, "SortPending");
-            Assert.Contains(
-                sortPending.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "_pending.Sort"
-                    && i.ArgumentList.Arguments.Count == 1
-                    && i.ArgumentList.Arguments[0].Expression.ToString() == "CompareMessages");
-            var seek = P42MrSingleMethod(history, "Seek");
-            Assert.Contains(
-                seek.DescendantNodes().OfType<InvocationExpressionSyntax>(),
-                i => i.Expression.ToString() == "_pending.Clear");
             var isSortedTrueCount = pendingQueue.DescendantNodes().OfType<AssignmentExpressionSyntax>()
                 .Count(a => a.IsKind(SyntaxKind.SimpleAssignmentExpression)
                     && a.Left.ToString() == "_isSorted"
