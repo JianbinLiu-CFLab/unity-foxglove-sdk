@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\..\..\build\Tests\Unit\</BaseOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)..\..\..\..\..\build\Tests\Unit\</BaseOutputPath>
     <BaseIntermediateOutputPath>$(BaseOutputPath)obj\</BaseIntermediateOutputPath>
     <MSBuildProjectExtensionsPath>$(BaseOutputPath)obj\</MSBuildProjectExtensionsPath>
     <RestoreOutputPath>$(BaseOutputPath)obj\</RestoreOutputPath>
@@ -13,7 +13,7 @@
   -->
   <Target Name="ValidateUnitTestOutputsStayInsideRepositoryBuildRoot" BeforeTargets="Restore;PrepareForBuild">
     <PropertyGroup>
-      <_RepositoryBuildRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\..\..\build\'))</_RepositoryBuildRoot>
+      <_RepositoryBuildRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\..\..\..\build\'))</_RepositoryBuildRoot>
       <_UnitTestOutputPath>$([System.IO.Path]::GetFullPath('$(BaseOutputPath)'))</_UnitTestOutputPath>
       <_UnitTestIntermediatePath>$([System.IO.Path]::GetFullPath('$(BaseIntermediateOutputPath)'))</_UnitTestIntermediatePath>
       <_UnitTestExtensionsPath>$([System.IO.Path]::GetFullPath('$(MSBuildProjectExtensionsPath)'))</_UnitTestExtensionsPath>

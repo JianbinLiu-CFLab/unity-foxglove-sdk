@@ -55,6 +55,8 @@ SDK_GIT_URL_BASE = (
     "https://github.com/Brotarbeiter/csharp-terun-sdk.git"
     f"?path=/{SDK_PACKAGE}"
 )
+# Folder that the install docs name until the first release after v1.9.8.
+FORMER_SDK_GIT_URL_BASE = SDK_GIT_URL_BASE.replace(SDK_PACKAGE, "Packages/dev.unity2foxglove.sdk")
 SDK_INSTALL_URL_DOC_PATHS = (
     "README.md",
     f"{SDK_PACKAGE}/Documentation~/en/02_Installation_and_Quick_Start.md",

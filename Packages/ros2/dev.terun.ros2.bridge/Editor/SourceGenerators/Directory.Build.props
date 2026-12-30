@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <SgBuildRoot>$(MSBuildThisFileDirectory)..\..\..\..\build\SourceGenerators\Ros2Bridge\</SgBuildRoot>
+    <SgBuildRoot>$(MSBuildThisFileDirectory)..\..\..\..\..\build\SourceGenerators\Ros2Bridge\</SgBuildRoot>
     <BaseOutputPath>$(SgBuildRoot)</BaseOutputPath>
     <BaseIntermediateOutputPath>$(SgBuildRoot)obj\</BaseIntermediateOutputPath>
     <MSBuildProjectExtensionsPath>$(SgBuildRoot)obj\</MSBuildProjectExtensionsPath>

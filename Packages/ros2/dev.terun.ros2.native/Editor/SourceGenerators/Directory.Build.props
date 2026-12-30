@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <SgBuildRoot>$(MSBuildThisFileDirectory)..\..\..\..\build\SourceGenerators\R2FU\</SgBuildRoot>
+    <SgBuildRoot>$(MSBuildThisFileDirectory)..\..\..\..\..\build\SourceGenerators\R2FU\</SgBuildRoot>
     <BaseOutputPath>$(SgBuildRoot)</BaseOutputPath>
     <BaseIntermediateOutputPath>$(SgBuildRoot)obj\</BaseIntermediateOutputPath>
     <MSBuildProjectExtensionsPath>$(SgBuildRoot)obj\</MSBuildProjectExtensionsPath>

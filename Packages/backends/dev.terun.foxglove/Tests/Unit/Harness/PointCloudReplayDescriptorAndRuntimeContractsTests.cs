@@ -144,10 +144,10 @@ print('OK')
             Assert.Contains(GatherStringLiterals(locator), s => s == "Unity2Foxglove");
             Assert.Contains(locator.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 i => i.Expression.ToString() == "Path.Combine"
-                    && i.ArgumentList.Arguments.Count == 4
+                    && i.ArgumentList.Arguments.Count == 5
                     && i.ArgumentList.Arguments[1].Expression.ToString() == "\"Packages\""
-                    && i.ArgumentList.Arguments[2].Expression.ToString() == "\"dev.terun.foxglove\""
-                    && i.ArgumentList.Arguments[3].Expression.ToString() == "\"package.json\"");
+                    && i.ArgumentList.Arguments[3].Expression.ToString() == "\"dev.terun.foxglove\""
+                    && i.ArgumentList.Arguments[4].Expression.ToString() == "\"package.json\"");
 
             Assert.True(File.Exists(ResolveFile("Packages/backends/dev.terun.foxglove/Tests/Unit/TestHelpers/TestRepoRootLocator.cs")));
 

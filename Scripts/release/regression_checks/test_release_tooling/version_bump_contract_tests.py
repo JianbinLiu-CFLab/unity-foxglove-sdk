@@ -180,6 +180,19 @@ class VersionBumpContractTests(unittest.TestCase):
                 self.assertIn(f"{base_url}#v1.9.9\n", text)
                 self.assertNotIn("#v1.9.8", text)
 
+    def test_update_install_doc_urls_replaces_the_former_package_path(self) -> None:
+        """URLs pinned to the package folder used up to v1.9.8 move to the current folder."""
+        repository = "https://github.com/Brotarbeiter/csharp-terun-sdk.git?path=/Packages/"
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "README.md"
+            path.write_text(f"{repository}dev.unity2foxglove.sdk#v1.9.8\n", encoding="utf-8")
+
+            self.bump_module.VersionBump(Path(temp), "1.9.9", "2027-01-10", False).update_install_doc_urls()
+
+            self.assertEqual(
+                f"{repository}backends/dev.terun.foxglove#v1.9.9\n", path.read_text(encoding="utf-8")
+            )
+
     def test_create_release_notes_populates_from_promoted_changelog(self) -> None:
         """Non-empty Unreleased changelog notes populate RELEASE_NOTES with unwrapped list items."""
         with tempfile.TemporaryDirectory() as temp:
@@ -224,7 +237,7 @@ class VersionBumpContractTests(unittest.TestCase):
             notes = notes_path.read_text(encoding="utf-8")
             self.assertIn("# Unity2Foxglove v1.9.8 Release Notes", notes)
             self.assertIn("Release date: 2026-12-27", notes)
-            self.assertIn("dev.unity2foxglove.sdk#v1.9.8", notes)
+            self.assertIn("backends/dev.terun.foxglove#v1.9.8", notes)
             self.assertIn("## Changes", notes)
             self.assertIn(
                 "- Fixed 64 MiB bridge sidecar limit. It previously rejected large point clouds.\n",
