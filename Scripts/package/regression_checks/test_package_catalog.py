@@ -18,6 +18,7 @@ from Scripts.package.package_catalog import (
 )
 
 ROOT = Path(__file__).resolve().parents[3]
+REGISTERED = sorted((entry.package_id, entry.directory) for entry in PACKAGES.values())
 
 
 def write_package(packages: Path, directory: str) -> Path:
@@ -28,17 +29,34 @@ def write_package(packages: Path, directory: str) -> Path:
     return package
 
 
+def package_locations(repository: Path) -> list[tuple[str, str]]:
+    """Return the manifest name and the folder of every package in a repository."""
+    return sorted(
+        (
+            json.loads((root / "package.json").read_text(encoding="utf-8"))["name"],
+            root.relative_to(repository).as_posix(),
+        )
+        for root in iter_package_roots(repository / "Packages")
+    )
+
+
 class PackageCatalogTests(unittest.TestCase):
     """Keep package discovery independent of the folder depth."""
 
     def test_registry_matches_the_packages_in_the_repository(self) -> None:
         """Every package on disk is registered with its real folder and manifest name."""
-        found = {
-            json.loads((root / "package.json").read_text(encoding="utf-8"))["name"]: root.relative_to(ROOT).as_posix()
-            for root in iter_package_roots(ROOT / "Packages")
-        }
-        self.assertEqual(found, {package_id: entry.directory for package_id, entry in PACKAGES.items()})
+        self.assertEqual(REGISTERED, package_locations(ROOT))
         self.assertEqual([], [entry for entry in PACKAGES.values() if Path(entry.directory).name != entry.package_id])
+
+    def test_registry_check_reports_a_package_in_two_folders(self) -> None:
+        """A folder that is left behind after a move does not hide behind the registered one."""
+        with tempfile.TemporaryDirectory() as temporary:
+            repository = Path(temporary)
+            for _package_id, directory in REGISTERED:
+                write_package(repository, directory)
+            self.assertEqual(REGISTERED, package_locations(repository))
+            write_package(repository, "Packages/backends/dev.unity2foxglove.sdk")
+            self.assertNotEqual(REGISTERED, package_locations(repository))
 
     def test_flat_and_nested_packages_are_found_once(self) -> None:
         """Layer folders are searched at any depth, but the inside of a package is not."""

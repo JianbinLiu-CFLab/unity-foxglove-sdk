@@ -160,6 +160,30 @@ class Phase186AssemblyReferenceTests:
                 )
             )
 
+    def test_guid_reference_finds_a_runtime_package_in_another_layer_folder(self) -> None:
+        """The runtime packages belong to the R2FU boundary wherever their folders are."""
+        r2fu = "dev.unity2foxglove.ros2forunity"
+        for r2fu_folder, runtime_folder in (("ros2", "."), (".", "ros2/runtimes"), ("ros2", "ros2/runtimes")):
+            with self.subTest(r2fu=r2fu_folder, runtime=runtime_folder), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                forbidden_root = root / "Packages" / r2fu_folder / r2fu
+                runtime = root / "Packages" / runtime_folder / f"{r2fu}.runtime.humble.win64"
+                for package, name, guid in (
+                    (forbidden_root, "Unity2Foxglove.Ros2ForUnity", "1" * 32),
+                    (runtime, "Unity2Foxglove.Ros2ForUnity.Runtime", "2" * 32),
+                ):
+                    package.mkdir(parents=True)
+                    (package / "package.json").write_text("{}", encoding="utf-8")
+                    (package / "Package.asmdef").write_text(json.dumps({"name": name}), encoding="utf-8")
+                    (package / "Package.asmdef.meta").write_text(
+                        f"fileFormatVersion: 2\nguid: {guid}\n", encoding="utf-8")
+                consumer = root / "Consumer.asmdef"
+                consumer.write_text(
+                    json.dumps({"name": "Consumer", "references": ["GUID:" + "2" * 32]}), encoding="utf-8")
+                with mock.patch.object(self.validator, "ROOT", root):
+                    self.assertTrue(self.validator._references_forbidden_assembly(
+                        consumer, "Unity2Foxglove.Ros2ForUnity", forbidden_root))
+
     def test_named_child_asmdef_reference_resolves_to_forbidden_package(self) -> None:
         """Named references to a forbidden package's child assembly must be rejected."""
         with tempfile.TemporaryDirectory() as temp:

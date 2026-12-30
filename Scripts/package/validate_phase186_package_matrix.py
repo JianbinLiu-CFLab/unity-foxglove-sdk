@@ -206,25 +206,20 @@ def _assembly_guids(package_root: Path, assembly_name: str) -> set[str]:
     """Return GUIDs owned by a named assembly and its child assemblies.
 
     Unity resolves an assembly-reference GUID across the package graph.
-    Runtime child assemblies are deliberately shipped in sibling UPM packages,
-    so restricting the lookup to ``package_root`` would make a sibling-owned
-    reference invisible.  Search the named package and its declared R2FU
-    runtime siblings in deterministic order; unrelated packages are not part
+    Runtime child assemblies are deliberately shipped in separate UPM packages,
+    so restricting the lookup to ``package_root`` would make a reference to
+    them invisible.  Search the named package and its R2FU runtime packages in
+    every layer folder, in deterministic order; unrelated packages are not part
     of this ownership boundary.
     """
     result: set[str] = set()
+    runtime_prefix = package_root.name.casefold() + ".runtime."
     search_roots = [package_root]
-    package_parent = package_root.parent
-    if package_parent.is_dir():
-        runtime_prefix = package_root.name.casefold() + ".runtime."
-        search_roots.extend(
-            child
-            for child in iter_package_roots(package_parent)
-            if (
-                child != package_root
-                and child.name.casefold().startswith(runtime_prefix)
-            )
-        )
+    search_roots.extend(
+        root
+        for root in iter_package_roots(ROOT / "Packages")
+        if root.name.casefold().startswith(runtime_prefix)
+    )
     for search_root in search_roots:
         for asmdef in sorted(search_root.rglob("*.asmdef"), key=lambda path: path.as_posix().casefold()):
             descriptor = load_json(asmdef)
