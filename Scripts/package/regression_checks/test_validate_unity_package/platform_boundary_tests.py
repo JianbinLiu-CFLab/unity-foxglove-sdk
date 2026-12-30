@@ -1,10 +1,46 @@
 from __future__ import annotations
 
+from Scripts.package.package_catalog import iter_package_roots
 from .foundation import *
 
 
 class PackagePlatformBoundaryTests:
     """Exercise platform guards and release-gate wiring."""
+
+    @staticmethod
+    def _find_runtime_package_files(packages_root: Path, relative_glob: str) -> list[Path]:
+        """Return matching files inside ROS2 For Unity runtime packages beneath packages_root."""
+        return sorted(
+            match
+            for root in iter_package_roots(packages_root)
+            if root.name.startswith("dev.unity2foxglove.ros2forunity.runtime.") and root.name.endswith(".win64")
+            for match in root.glob(relative_glob)
+        )
+
+    def test_nested_runtime_packages_are_discovered_for_staging_and_asmdef_checks(self) -> None:
+        """Runtime package checks must find nested runtime packages without entering other packages."""
+        with tempfile.TemporaryDirectory() as temp:
+            packages_root = Path(temp) / "Packages"
+            nested_runtime = packages_root / "ros2" / "runtimes" / "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
+            scripts_dir = nested_runtime / "Runtime" / "Ros2ForUnity" / "Scripts"
+            scripts_dir.mkdir(parents=True)
+            (nested_runtime / "package.json").write_text("{}", encoding="utf-8")
+            ros2_cs = scripts_dir / "ROS2ForUnity.cs"
+            ros2_asmdef = scripts_dir / "ROS2ForUnity.asmdef"
+            ros2_cs.write_text("class ROS2ForUnity {}", encoding="utf-8")
+            ros2_asmdef.write_text("{}", encoding="utf-8")
+
+            other_pkg = packages_root / "backends" / "dev.example.pkg"
+            other_pkg.mkdir(parents=True)
+            (other_pkg / "package.json").write_text("{}", encoding="utf-8")
+            inner_fake = other_pkg / "Tests" / "dev.unity2foxglove.ros2forunity.runtime.fake.win64" / "Runtime" / "Ros2ForUnity" / "Scripts"
+            inner_fake.mkdir(parents=True)
+            (inner_fake.parents[2] / "package.json").write_text("{}", encoding="utf-8")
+            (inner_fake / "ROS2ForUnity.cs").write_text("class Fake {}", encoding="utf-8")
+            (inner_fake / "ROS2ForUnity.asmdef").write_text("{}", encoding="utf-8")
+
+            self.assertEqual([ros2_cs], self._find_runtime_package_files(packages_root, "Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs"))
+            self.assertEqual([ros2_asmdef], self._find_runtime_package_files(packages_root, "Runtime/Ros2ForUnity/Scripts/*.asmdef"))
 
     def test_ros2_player_staging_is_atomic_and_matches_player_layout(self) -> None:
         """Build staging must fail for missing metadata and target StreamingAssets."""
@@ -16,7 +52,7 @@ class PackagePlatformBoundaryTests:
         self.assertNotIn('Path.Combine(project, "Packages", packageName)', staging)
         self.assertIn("StreamingAssets", staging)
 
-        runtime_files = list((ROOT / "Packages").glob("dev.unity2foxglove.ros2forunity.runtime.*.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs"))
+        runtime_files = self._find_runtime_package_files(ROOT / "Packages", "Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs")
         self.assertEqual(3, len(runtime_files))
         for path in runtime_files:
             source = path.read_text(encoding="utf-8")
@@ -103,11 +139,7 @@ class PackagePlatformBoundaryTests:
         """Win64 ROS2 assemblies must not compile in a non-Windows Editor."""
         import json
 
-        runtime_asmdefs = list(
-            (ROOT / "Packages").glob(
-                "dev.unity2foxglove.ros2forunity.runtime.*.win64/Runtime/Ros2ForUnity/Scripts/*.asmdef"
-            )
-        )
+        runtime_asmdefs = self._find_runtime_package_files(ROOT / "Packages", "Runtime/Ros2ForUnity/Scripts/*.asmdef")
         self.assertEqual(3, len(runtime_asmdefs))
         for path in runtime_asmdefs:
             data = json.loads(path.read_text(encoding="utf-8"))
