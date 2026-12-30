@@ -96,11 +96,8 @@ namespace Unity2Foxglove.Tests.EditMode
         {
             foreach (var file in assembly.sourceFiles)
             {
-                var path = file.Replace('\\', '/');
-                if (path.StartsWith(PackagePath, StringComparison.Ordinal))
-                    yield return Path.Combine(ProjectPath, "..", path);
-                else
-                    yield return file;
+                var physical = FileUtil.GetPhysicalPath(file.Replace('\\', '/'));
+                yield return string.IsNullOrEmpty(physical) ? file : physical;
             }
         }
 
