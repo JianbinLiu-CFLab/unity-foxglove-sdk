@@ -17,12 +17,12 @@ using Unity2Foxglove.Ros2Bridge.Protocol;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Terun
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Terun
 {
     [Trait("Phase", "184-D")]
     [Trait("Domain", "Ros2Bridge")]
     [Collection(
-        Unity2Foxglove.Ros2Bridge.UnitTests
+        Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
             .Ros2BridgeNetworkTimingSerialCollection.Name)]
     /// <remarks>Phase192 source sections: PublisherRuntimeBehaviorTests.cs, PublisherTransportLifecycle.cs, PublisherAuthorityFixtures.cs, PublisherFrameCodec.cs</remarks>
     public sealed partial class Ros2BridgePublisherPreparationTests

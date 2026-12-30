@@ -18,7 +18,7 @@ from . import audit_lib
 
 PROJECT = audit_lib.ROOT / "Packages" / "ros2" / "dev.terun.ros2.bridge" / "Tests" / "Unit" / "Unity2Foxglove.Ros2Bridge.UnitTests.csproj"
 TEST_NAME = "GeneratedSubscribersShareOnePhysicalLeaseAndApplyOnPumpThread"
-FULL_TEST_NAME = f"Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeConnectionTests.{TEST_NAME}"
+FULL_TEST_NAME = f"Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeConnectionTests.{TEST_NAME}"
 FILTER = f"FullyQualifiedName={FULL_TEST_NAME}"
 PROJECT_DISPLAY = "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Unity2Foxglove.Ros2Bridge.UnitTests.csproj"
 

@@ -20,7 +20,7 @@ using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.UnitTests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
     [CollectionDefinition(Name, DisableParallelization = true)]
     public sealed class Ros2BridgeNetworkTimingSerialCollection

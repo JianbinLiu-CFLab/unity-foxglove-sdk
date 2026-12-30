@@ -5,7 +5,6 @@
   "partial_types": {
     "Packages/ros2/dev.terun.ros2.bridge|Unity2Foxglove.Ros2Bridge.Editor|TerunBridgeSourceEmitter": 2079,
     "Packages/ros2/dev.terun.ros2.bridge|Unity2Foxglove.Ros2Bridge.Tests.Unit.Protocol|U2R2ProtocolAuthorityTests": 3755,
-    "Packages/ros2/dev.terun.ros2.bridge|Unity2Foxglove.Ros2Bridge.Tests|Ros2BridgeConnectionTests": 2057,
     "Packages/ros2/dev.terun.ros2.bridge|Unity2Foxglove.Ros2Bridge|Ros2BridgeWorkerLease": 2479,
     "Packages/ros2/dev.terun.ros2.native|Unity2Foxglove.Ros2ForUnity.Native|TerunRos2SubscriptionHub": 2122,
     "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.Components|FoxgloveManager": 5454,
@@ -17,7 +16,6 @@
     "Packages/backends/dev.terun.foxglove|Unity.FoxgloveSDK.UnitTests.Ros2ForUnity|TerunRos2NativeSubscriptionAdapterTests": 2480
   },
   "phase_paths": [
-    "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Ros2BridgeRuntimeValidation/Phase186ManualInteractionTests.cs",
     "Packages/backends/dev.terun.foxglove/Tests/Performance/Phase188ReplayPerformanceMetrics.cs",
     "Packages/backends/dev.terun.foxglove/Tests/Performance/Phase188ReplayPerformanceProtocol.cs",
     "Packages/backends/dev.terun.foxglove/Tests/Performance/Phase188ReplayPerformanceResult.cs",

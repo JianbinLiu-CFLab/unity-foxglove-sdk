@@ -17,7 +17,7 @@ using Unity2Foxglove.Ros2Bridge;
 using Unity2Foxglove.Ros2Bridge.Protocol;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
     public sealed class Ros2BridgeHealthProbeDeadlineTests
     {

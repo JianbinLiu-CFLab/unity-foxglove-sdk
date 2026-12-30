@@ -17,7 +17,7 @@ using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2Bridge.Protocol;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
     /// <remarks>Phase192 source sections: V2SessionFramingTests.cs</remarks>
     public sealed partial class Ros2BridgeV2PublishSessionTests

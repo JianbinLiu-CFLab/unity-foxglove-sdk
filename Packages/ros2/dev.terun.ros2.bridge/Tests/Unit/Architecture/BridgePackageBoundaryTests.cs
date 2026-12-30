@@ -13,7 +13,7 @@ using Unity.FoxgloveSDK.UnitTests.Harness;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Architecture
 {
     public sealed class BridgePackageBoundaryTests
     {

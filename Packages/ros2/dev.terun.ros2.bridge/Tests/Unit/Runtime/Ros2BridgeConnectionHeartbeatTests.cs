@@ -14,10 +14,11 @@ using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2Bridge.Protocol;
 using Xunit;
+using static Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeConnectionTests;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
-    public sealed partial class Ros2BridgeConnectionTests
+    public sealed class Ros2BridgeConnectionHeartbeatTests
     {
         [Fact]
         public void ReadyConnectionSendsSessionBoundHeartbeatBeforeReadLeaseExpires()

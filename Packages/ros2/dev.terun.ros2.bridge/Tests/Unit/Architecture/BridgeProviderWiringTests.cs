@@ -12,12 +12,12 @@ using System.Threading;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Unity.FoxgloveSDK.UnitTests.Harness;
+using Unity2Foxglove.Ros2Bridge.UnitTests.Harness;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Architecture
 {
-    public sealed class BridgeProviderWiringContractTests
+    public sealed class BridgeProviderWiringTests
     {
         private const string RuntimePath = "Packages/ros2/dev.terun.ros2.bridge/Runtime/";
         private const string WorkerPath = RuntimePath + "Ros2Bridge/Decomposed/Ros2BridgeWorkerLease/";

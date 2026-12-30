@@ -15,9 +15,9 @@ using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2Bridge.Protocol;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
-    /// <remarks>Phase192 source sections: ConnectionHeartbeatTests.cs, ConnectionProtocolFailureTests.cs, ConnectionInboundReadTests.cs, ConnectionWireHelpers.cs, ConnectionFixtureBuilders.cs</remarks>
+    /// <remarks>Partial files: Ros2BridgeConnectionTests.ProtocolFailure.cs, Ros2BridgeConnectionTests.InboundRead.cs, Ros2BridgeConnectionTests.WireHelpers.cs, Ros2BridgeConnectionTests.Fixtures.cs</remarks>
     public sealed partial class Ros2BridgeConnectionTests
     {
         [Fact]

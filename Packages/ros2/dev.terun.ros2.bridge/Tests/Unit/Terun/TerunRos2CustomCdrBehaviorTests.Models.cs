@@ -18,7 +18,7 @@ using Unity2Foxglove.Ros2Bridge.Editor;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Terun
 {
     public sealed partial class TerunRos2CustomCdrBehaviorTests
     {

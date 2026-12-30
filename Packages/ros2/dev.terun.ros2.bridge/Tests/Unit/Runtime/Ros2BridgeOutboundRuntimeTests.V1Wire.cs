@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
     public sealed partial class Ros2BridgeOutboundRuntimeTests
     {

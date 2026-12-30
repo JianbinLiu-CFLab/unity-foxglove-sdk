@@ -13,9 +13,9 @@ using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
-    public sealed class Ros2BridgeShutdownFaultGuardContractTests
+    public sealed class Ros2BridgeShutdownFaultTests
     {
         private static readonly TerunTransportId ShutdownGuardProviderId =
             new TerunTransportId("unity2foxglove.ros2bridge.shutdown-fault-guard-tests");

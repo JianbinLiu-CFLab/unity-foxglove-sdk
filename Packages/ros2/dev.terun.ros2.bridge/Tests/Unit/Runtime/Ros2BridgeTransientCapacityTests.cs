@@ -10,7 +10,7 @@ using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2Bridge.Protocol;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
     [CollectionDefinition(Name, DisableParallelization = true)]
     public sealed class Ros2BridgeTransientCapacitySerialCollection
@@ -19,7 +19,7 @@ namespace Unity2Foxglove.Ros2Bridge.Tests
     }
 
     [Collection(Ros2BridgeTransientCapacitySerialCollection.Name)]
-    public sealed class Ros2BridgeConnectionTransientCapacityTests
+    public sealed class Ros2BridgeTransientCapacityTests
     {
         [Fact]
         public void TransientCapacityWaitDoesNotStarveHeartbeat()

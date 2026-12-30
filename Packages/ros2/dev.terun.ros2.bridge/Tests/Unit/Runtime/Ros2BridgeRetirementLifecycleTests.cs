@@ -17,7 +17,7 @@ using System.Threading;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
     /// <remarks>Phase192 source sections: RetirementTcpDisconnectTests.cs, RetirementLeaseTests.cs, RetirementControlledSink.cs</remarks>
     public sealed partial class Ros2BridgeRetirementLifecycleTests

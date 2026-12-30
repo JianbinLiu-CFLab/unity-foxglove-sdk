@@ -4,9 +4,9 @@
 using Unity2Foxglove.ManualAcceptance;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
-    public sealed class Phase186ManualInteractionTests
+    public sealed class Ros2BridgeManualInteractionTests
     {
         [Fact]
         public void ManualStepsAdvanceOnlyThroughExternalAThenBThenPeerEvidence()

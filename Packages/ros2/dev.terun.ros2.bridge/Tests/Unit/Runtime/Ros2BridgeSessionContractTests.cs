@@ -10,7 +10,7 @@ using System.Linq;
 using Unity.FoxgloveSDK.Components;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
     public sealed class Ros2BridgeSessionContractTests
     {

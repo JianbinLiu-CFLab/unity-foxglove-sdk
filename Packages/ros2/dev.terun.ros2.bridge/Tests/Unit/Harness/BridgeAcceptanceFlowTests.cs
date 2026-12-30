@@ -16,7 +16,7 @@ using Terun;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests.Unit.Phase186
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Harness
 {
     public sealed class BridgeAcceptanceFlowTests : IDisposable
     {

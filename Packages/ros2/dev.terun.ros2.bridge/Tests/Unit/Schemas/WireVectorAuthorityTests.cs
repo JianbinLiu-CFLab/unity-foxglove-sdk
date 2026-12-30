@@ -19,12 +19,12 @@ using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Phase186
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
 {
     [Trait("Phase", "186-A")]
     [Trait("Domain", "PreMoveAuthority")]
     /// <remarks>Phase192 source sections: McapAuthorityFixtures.cs</remarks>
-    public sealed partial class PreMoveBridgeAndMcapAuthorityTests
+    public sealed partial class WireVectorAuthorityTests
     {
         private const ulong SampleTimeNs = 1_700_092_000_000_000_000UL;
 

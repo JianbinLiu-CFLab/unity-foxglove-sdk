@@ -17,7 +17,7 @@ using Unity2Foxglove.Ros2Bridge.Protocol;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Terun
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Terun
 {
 
 

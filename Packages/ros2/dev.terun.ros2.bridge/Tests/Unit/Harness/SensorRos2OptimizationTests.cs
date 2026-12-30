@@ -14,6 +14,7 @@ using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Unity.FoxgloveSDK.Sensors.Lidar;
 using Unity.FoxgloveSDK.Util;
+using Unity2Foxglove.Ros2Bridge.UnitTests.Harness;
 using Xunit;
 
 namespace Unity.FoxgloveSDK.UnitTests.Harness

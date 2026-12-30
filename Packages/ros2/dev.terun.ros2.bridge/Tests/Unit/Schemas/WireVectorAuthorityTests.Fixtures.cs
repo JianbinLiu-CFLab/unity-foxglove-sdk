@@ -19,11 +19,11 @@ using Unity.FoxgloveSDK.Schemas.PointCloud;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Phase186
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
 {
     [Trait("Phase", "186-A")]
     [Trait("Domain", "PreMoveAuthority")]
-    public sealed partial class PreMoveBridgeAndMcapAuthorityTests
+    public sealed partial class WireVectorAuthorityTests
     {
         private static JObject LoadFixture()
         {

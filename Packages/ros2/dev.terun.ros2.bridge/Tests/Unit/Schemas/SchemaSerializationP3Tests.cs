@@ -11,7 +11,7 @@ using Unity.FoxgloveSDK.IO;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.UnitTests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
 {
     [Trait("Phase", "Module8")]
     [Trait("Domain", "Schemas")]

@@ -10,9 +10,9 @@ using System.Threading;
 using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2Bridge.Protocol;
 using Xunit;
-using static Unity2Foxglove.Ros2Bridge.Tests.Ros2BridgeConnectionTests;
+using static Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeConnectionTests;
 
-namespace Unity2Foxglove.Ros2Bridge.Tests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Runtime
 {
     public sealed class Ros2BridgeConnectionRequestOrderingTests
     {

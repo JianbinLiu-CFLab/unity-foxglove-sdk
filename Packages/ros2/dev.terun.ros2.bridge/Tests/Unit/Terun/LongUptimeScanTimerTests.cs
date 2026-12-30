@@ -5,10 +5,10 @@
 // Purpose: Locks production discovery scans to double-precision monotonic deadlines.
 
 using System;
-using Unity.FoxgloveSDK.UnitTests.Harness;
+using Unity2Foxglove.Ros2Bridge.UnitTests.Harness;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.UnitTests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Terun
 {
     [Trait("Phase", "187")]
     [Trait("Domain", "LongUptime")]

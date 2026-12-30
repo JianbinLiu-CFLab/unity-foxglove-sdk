@@ -11,7 +11,7 @@ using Unity.FoxgloveSDK.Components;
 using Unity2Foxglove.Ros2Bridge;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Terun
 {
     public sealed class TerunRos2BridgeQosMapperTests
     {

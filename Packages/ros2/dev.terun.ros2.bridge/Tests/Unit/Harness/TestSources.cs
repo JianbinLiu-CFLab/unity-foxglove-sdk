@@ -11,7 +11,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit.Sdk;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Harness
 {
     internal static partial class TestSources
     {
