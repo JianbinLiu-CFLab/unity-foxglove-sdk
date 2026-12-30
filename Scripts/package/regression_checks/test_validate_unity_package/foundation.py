@@ -24,6 +24,7 @@ def load_module(name: str, path: Path):
     if path == VALIDATE_PACKAGE_PATH:
         section_names = (
             "foundation",
+            "layout_contracts",
             "asset_contracts",
             "content_contracts",
             "notice_contracts",

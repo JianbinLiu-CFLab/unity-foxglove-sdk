@@ -10,6 +10,7 @@ _PHASE192_FACADE_FILE = _Phase192Path(__file__).resolve().parents[1] / "validate
 __file__ = str(_PHASE192_FACADE_FILE)
 
 from . import foundation as _phase192_foundation
+from . import layout_contracts as _phase192_layout
 from . import package_contracts as _phase192_package
 from . import asset_contracts as _phase192_asset
 from . import content_contracts as _phase192_content
@@ -18,6 +19,7 @@ from . import cli as _phase192_cli
 
 _PHASE192_SECTION_MODULES = (
     _phase192_foundation,
+    _phase192_layout,
     _phase192_package,
     _phase192_asset,
     _phase192_content,

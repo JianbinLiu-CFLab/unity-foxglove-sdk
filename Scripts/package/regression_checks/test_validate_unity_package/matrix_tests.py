@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .content_policy_tests import PackageContentPolicyTests
 from .foundation import *
+from .layout_tests import PackageLayoutTests
 from .meta_contract_tests import PackageMetaContractTests
 from .notice_inventory_tests import PackageNoticeInventoryTests
 from .package_structure_tests import PackageStructureTests
@@ -18,6 +19,7 @@ from .source_generator_parity_tests import SourceGeneratorParityTests
 class ValidatePackageTests(
     PackagePlatformBoundaryTests,
     PackageStructureTests,
+    PackageLayoutTests,
     PackageMetaContractTests,
     PackageNoticeInventoryTests,
     PackageContentPolicyTests,
