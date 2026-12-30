@@ -206,8 +206,8 @@ class ComposeUnityManifestTests(unittest.TestCase):
         """A package under its former name is reported instead of being kept next to its replacement."""
         for package_id, reference in (
             ("dev.unity2foxglove.sdk", "file:../../Packages/dev.unity2foxglove.sdk"),
-            ("dev.unity2foxglove.sdk", "https://example.invalid/sdk.git?path=/Packages/dev.unity2foxglove.sdk#v1.9.8"),
-            ("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", "1.9.8"),
+            ("dev.unity2foxglove.sdk", "https://example.invalid/sdk.git?path=/Packages/dev.unity2foxglove.sdk#v0.0.0"),
+            ("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", "0.0.0"),
         ):
             with self.subTest(package_id=package_id, reference=reference), self._project() as project:
                 manifest_path = project / "Packages" / "manifest.json"
