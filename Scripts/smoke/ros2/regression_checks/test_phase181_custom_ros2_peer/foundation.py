@@ -47,7 +47,7 @@ class _Phase181CustomRos2PeerTests_support:
     def test_static_interface_lock_requires_identity_and_full_digest(self):
         """Verify Phase181 behavior: static interface lock requires identity and full digest."""
         peer = load_peer_module()
-        static_package = ROOT / "Packages" / "dev.terun.ros2.interfaces"
+        static_package = ROOT / "Packages" / "ros2" / "dev.terun.ros2.interfaces"
         lock = peer.load_static_interface_lock(static_package)
 
         self.assertEqual("terun_interfaces_v1", lock.ros_package_name)

@@ -115,11 +115,11 @@ public sealed partial class Phase173087ReviewTests
 
         private static Assembly CompilePackagedContext(string distro)
         {
-            var runtime = Path.Combine(TestSources.RepoRoot, "Packages", "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64", "Runtime");
+            var runtime = Path.Combine(TestSources.RepoRoot, "Packages", "ros2", "runtimes", "dev.terun.ros2.runtime." + distro + ".win64", "Runtime");
             var scripts = Path.Combine(runtime, "Ros2ForUnity", "Scripts");
             var sources = new[] {
                 File.ReadAllText(Path.Combine(scripts, "ROS2ForUnity.cs")),
-                File.ReadAllText(Path.Combine(scripts, "Decomposed", "ROS2ForUnity", "ROS2ForUnity.Lifecycle.cs")),
+                File.ReadAllText(Path.Combine(scripts, "ROS2ForUnity.Lifecycle.cs")),
                 PackagedR2fuProbeSources.Context
             };
             var assembly = CompilePackagedRuntimeProbe("PackagedContext_" + distro, sources);
@@ -195,7 +195,7 @@ public sealed partial class Phase173087ReviewTests
 
         private static string RuntimeSource(string distro, string file)
             => TestSources.Text(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime." + distro +
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime." + distro +
                 ".win64/Runtime/Ros2ForUnity/Scripts/" + file);
 
         private static void AssertTimeoutRetainsOwner(string source, string shutdownSignature)

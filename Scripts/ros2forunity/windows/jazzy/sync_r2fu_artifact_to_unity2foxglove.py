@@ -28,8 +28,8 @@ from sync_transaction import DurableSnapshot
 
 
 ROOT = Path(__file__).resolve().parents[4]
-PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
-RUNTIME_PACKAGE_PREFIX = "dev.unity2foxglove.ros2forunity.runtime."
+PACKAGE_NAME = "dev.terun.ros2.runtime.jazzy.win64"
+RUNTIME_PACKAGE_PREFIX = "dev.terun.ros2.runtime."
 EXPECTED_ARTIFACT_SHA256 = "25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d"
 DEFAULT_ARTIFACT_ROOT = Path(os.environ.get("R2FU_ARTIFACT_ROOT", str(ROOT / "r2fu-runtime-artifacts")))
 DEFAULT_ARTIFACT = (
@@ -122,10 +122,10 @@ def write_json(path: Path, data: dict[str, object]) -> None:
 
 def runtime_package_version(project_root: Path) -> str:
     """Read the checked-in Jazzy runtime package version."""
-    package_json = read_json(project_root / "Packages" / PACKAGE_NAME / "package.json")
+    package_json = read_json(project_root / "Packages" / "ros2" / "runtimes" / PACKAGE_NAME / "package.json")
     version = package_json.get("version")
     if not isinstance(version, str) or not version:
-        raise RuntimeError(f"Missing version in Packages/{PACKAGE_NAME}/package.json")
+        raise RuntimeError(f"Missing version in Packages/ros2/runtimes/{PACKAGE_NAME}/package.json")
     return version
 
 
@@ -160,7 +160,7 @@ def ensure_project_uses_runtime_package(
     direct_asset = project_root / "Unity2Foxglove" / "Assets" / "Ros2ForUnity"
     manifest = read_json(manifest_path)
     dependencies = manifest.setdefault("dependencies", {})
-    runtime_ref = f"file:../../Packages/{PACKAGE_NAME}"
+    runtime_ref = f"file:../../Packages/ros2/runtimes/{PACKAGE_NAME}"
 
     changed = False
     other_runtimes = [
@@ -327,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
 
     artifact_info = assert_artifact_matches_manifest(artifact, args.artifact_manifest)
     inventory_path = project_root / "Packages" / "dev.unity2foxglove.ros2forunity" / "Compliance" / "r2fu-jazzy-win64-runtime-inventory.json"
-    package_path = project_root / "Packages" / PACKAGE_NAME
+    package_path = project_root / "Packages" / "ros2" / "runtimes" / PACKAGE_NAME
     inspect_script = project_root / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "inspect_r2fu_runtime_artifact.py"
     build_script = project_root / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "build_r2fu_runtime_package.py"
     validate_script = project_root / "Scripts" / "ros2forunity" / "windows" / "jazzy" / "validate_r2fu_runtime_package.py"

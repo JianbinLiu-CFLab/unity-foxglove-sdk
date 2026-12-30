@@ -40,7 +40,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 
             foreach (var distro in new[] { "humble", "jazzy", "lyrical" })
             {
-                var scripts = "Packages/dev.unity2foxglove.ros2forunity.runtime."
+                var scripts = "Packages/ros2/runtimes/dev.terun.ros2.runtime."
                               + distro + ".win64/Runtime/Ros2ForUnity/Scripts/";
                 var actual = RelevantSignatures(
                     Text(scripts + "ROS2UnityComponent.cs")
@@ -184,7 +184,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
             foreach (var distro in new[] { "humble", "jazzy", "lyrical" })
             {
                 var runtimeRoot = ParseR2fuEditorCSharp(Text(
-                    "Packages/dev.unity2foxglove.ros2forunity.runtime."
+                    "Packages/ros2/runtimes/dev.terun.ros2.runtime."
                     + distro
                     + ".win64/Runtime/Ros2ForUnity/Scripts/Ros2ForUnityNativePluginBootstrap.cs"));
                 Assert.True(runtimeRoot.DescendantNodes().OfType<MethodDeclarationSyntax>()

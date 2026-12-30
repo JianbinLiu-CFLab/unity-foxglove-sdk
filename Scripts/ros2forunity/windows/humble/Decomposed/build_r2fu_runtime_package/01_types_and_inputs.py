@@ -79,7 +79,7 @@ def require_inputs(paths: BuildPaths) -> tuple[dict[str, object], RuntimeArtifac
 
 def validate_package_target(package: Path) -> Path:
     """Authorize the exact repository package target without mutating it."""
-    expected_parent = (ROOT / "Packages").resolve()
+    expected_parent = (ROOT / "Packages" / "ros2" / "runtimes").resolve()
     resolved = package.resolve()
     if resolved.name != PACKAGE_NAME or resolved.parent != expected_parent:
         raise ValueError(f"Refusing unauthorized package target: {resolved}")

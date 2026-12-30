@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>disable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <RuntimePackageRoot>$(RepoRoot)Packages\dev.unity2foxglove.ros2forunity.runtime.$(Distro).win64\Runtime\Ros2ForUnity</RuntimePackageRoot>
+    <RuntimePackageRoot>$(RepoRoot)Packages\ros2\runtimes\dev.terun.ros2.runtime.$(Distro).win64\Runtime\Ros2ForUnity</RuntimePackageRoot>
     <PluginsRoot>$(RuntimePackageRoot)\Plugins</PluginsRoot>
     <BaseOutputPath>$(RepoRoot)build\smoke\ros2\packaged-message-lifetime\$(Distro)\bin\</BaseOutputPath>
   </PropertyGroup>

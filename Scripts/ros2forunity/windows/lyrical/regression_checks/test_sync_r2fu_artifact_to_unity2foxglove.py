@@ -41,7 +41,7 @@ class SyncR2fuArtifactTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             compliance = root / "Packages" / "dev.unity2foxglove.ros2forunity" / "Compliance"
-            package = root / "Packages" / self.sync.PACKAGE_NAME
+            package = root / "Packages" / "ros2" / "runtimes" / self.sync.PACKAGE_NAME
             runtime_support = package / "RuntimeSupport"
             compliance.mkdir(parents=True)
             runtime_support.mkdir(parents=True)
@@ -111,13 +111,13 @@ class SyncR2fuArtifactTests(unittest.TestCase):
             root = Path(temp)
             packages = root / "Unity2Foxglove" / "Packages"
             packages.mkdir(parents=True)
-            runtime_package = root / "Packages" / self.sync.PACKAGE_NAME
+            runtime_package = root / "Packages" / "ros2" / "runtimes" / self.sync.PACKAGE_NAME
             runtime_package.mkdir(parents=True)
             (runtime_package / "package.json").write_text(
                 json.dumps({"name": self.sync.PACKAGE_NAME, "version": "0.1.0-test"}),
                 encoding="utf-8",
             )
-            foreign = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
+            foreign = "dev.terun.ros2.runtime.jazzy.win64"
             (packages / "manifest.json").write_text(
                 json.dumps({"dependencies": {foreign: "file:../../Packages/jazzy"}}),
                 encoding="utf-8",

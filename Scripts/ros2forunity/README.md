@@ -32,7 +32,7 @@ The script:
 
 - Verifies the artifact SHA-256 against the adjacent manifest when present.
 - Regenerates `Packages/dev.unity2foxglove.ros2forunity/Compliance/r2fu-jazzy-win64-runtime-inventory.json`.
-- Rebuilds `Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64`.
+- Rebuilds `Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64`.
 - Reapplies Unity2Foxglove local patches, including package path support and the
   `ITimeSource.GetTime` bool-return contract for newer ros2cs.
 - Runs `Scripts/ros2forunity/windows/jazzy/validate_r2fu_runtime_package.py`.

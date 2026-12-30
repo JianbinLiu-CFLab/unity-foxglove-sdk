@@ -33,14 +33,14 @@ def addon_package_id(distro: str) -> str:
     """Return the sole supported custom typesupport add-on identity."""
 
     normalized = _normalize_distro(distro)
-    return "dev.terun.ros2.interfaces.typesupport." + normalized + ".win64"
+    return "dev.terun.ros2.interfaces." + normalized + ".win64"
 
 
 def base_runtime_package_id(distro: str) -> str:
     """Return the exact R2FU base-runtime package identity for a distro."""
 
     normalized = _normalize_distro(distro)
-    return "dev.unity2foxglove.ros2forunity.runtime." + normalized + ".win64"
+    return "dev.terun.ros2.runtime." + normalized + ".win64"
 
 
 def normalized_json_sha256(value: object) -> str:

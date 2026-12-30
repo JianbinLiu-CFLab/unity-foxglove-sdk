@@ -28,7 +28,7 @@ namespace Unity2Foxglove.ManualAcceptance
     public sealed partial class Phase186Ros2BridgeAcceptance : MonoBehaviour
     {
         public const string InterfaceDigest =
-            "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52";
+            "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16";
 
         private const int MaximumTextLength = 256;
         private const int MaximumSlowMainThreadDelayMs = 25;

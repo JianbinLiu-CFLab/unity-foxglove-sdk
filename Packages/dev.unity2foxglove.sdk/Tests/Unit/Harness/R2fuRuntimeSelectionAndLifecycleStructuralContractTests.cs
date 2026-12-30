@@ -28,11 +28,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string InspectorPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeSelectorInspector.cs";
         private const string CapabilityPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimeCapabilityModel.cs";
         private const string GuardPath = "Packages/dev.unity2foxglove.ros2forunity/Editor/Ros2ForUnityRuntimePlayModeGuard.cs";
-        private const string LyricalRuntimePath = "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
-        private const string LyricalComponentPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs";
-        private const string JazzyRuntimePath = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
-        private const string JazzyComponentPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs";
-        private const string JazzyCorePath = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs";
+        private const string LyricalRuntimePath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
+        private const string LyricalComponentPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs";
+        private const string JazzyRuntimePath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs";
+        private const string JazzyComponentPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs";
+        private const string JazzyCorePath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2UnityCore.cs";
         private const string CsprojPath = "Packages/dev.unity2foxglove.sdk/Tests/FoxgloveSdk.TestSurface.props";
 
         private static readonly string[] EditorSymbols = { "UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_5_3_OR_NEWER", "UNITY2FOXGLOVE_ROS2_FOR_UNITY" };
@@ -506,14 +506,16 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             Assert.True(File.Exists(fullPath), "Missing expected C# file: " + relativePath);
             var options = new CSharpParseOptions(preprocessorSymbols: symbols);
             var mainRoot = CSharpSyntaxTree.ParseText(File.ReadAllText(fullPath), options).GetCompilationUnitRoot();
-            var decomposedDir = Path.Combine(
-                Path.GetDirectoryName(fullPath) ?? string.Empty,
-                "Decomposed",
-                Path.GetFileNameWithoutExtension(fullPath));
-            if (!Directory.Exists(decomposedDir))
+            var directory = Path.GetDirectoryName(fullPath) ?? string.Empty;
+            var stem = Path.GetFileNameWithoutExtension(fullPath);
+            var decomposedDir = Path.Combine(directory, "Decomposed", stem);
+            var partFiles = Directory.GetFiles(directory, stem + ".*.cs");
+            if (Directory.Exists(decomposedDir))
+                partFiles = partFiles.Concat(Directory.GetFiles(decomposedDir, "*.cs")).ToArray();
+            if (partFiles.Length == 0)
                 return mainRoot;
 
-            var parts = Directory.GetFiles(decomposedDir, "*.cs").OrderBy(p => p, StringComparer.Ordinal)
+            var parts = partFiles.OrderBy(p => p, StringComparer.Ordinal)
                 .Select(p => CSharpSyntaxTree.ParseText(File.ReadAllText(p), options).GetCompilationUnitRoot())
                 .ToArray();
             var usings = mainRoot.Usings.AddRange(parts.SelectMany(p => p.Usings));

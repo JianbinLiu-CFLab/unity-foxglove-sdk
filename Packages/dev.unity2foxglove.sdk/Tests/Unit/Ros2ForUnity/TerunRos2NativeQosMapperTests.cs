@@ -352,7 +352,9 @@ namespace Unity2Foxglove.Tests.Ros2ForUnity
             var runtime = Path.Combine(
                 root,
                 "Packages",
-                "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64",
+                "ros2",
+                "runtimes",
+                "dev.terun.ros2.runtime." + distro + ".win64",
                 "Runtime",
                 "Ros2ForUnity");
             var assembly = Assembly.LoadFile(Path.Combine(runtime, "Plugins", "ros2cs_core.dll"));

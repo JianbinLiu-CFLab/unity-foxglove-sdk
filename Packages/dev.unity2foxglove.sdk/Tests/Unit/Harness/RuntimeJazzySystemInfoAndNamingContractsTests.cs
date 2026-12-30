@@ -27,9 +27,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private const string ManagerServerPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Manager/FoxgloveManager.Server.cs";
         private const string BridgePackageJsonPath = "Packages/dev.unity2foxglove.ros2bridge/package.json";
         private const string BridgeHealthOptionsPath = "Packages/dev.unity2foxglove.ros2bridge/Runtime/Ros2Bridge/Diagnostics/Ros2BridgeHealthOptions.cs";
-        private const string JazzyPackageJsonPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/package.json";
-        private const string JazzyAsmdefPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.JazzyWin64.asmdef";
-        private const string JazzyInventoryPath = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/RuntimeSupport/r2fu-jazzy-win64-runtime-inventory.json";
+        private const string JazzyPackageJsonPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/package.json";
+        private const string JazzyAsmdefPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.JazzyWin64.asmdef";
+        private const string JazzyInventoryPath = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/RuntimeSupport/r2fu-jazzy-win64-runtime-inventory.json";
         private const string AdoptionManifestPath = "Packages/dev.unity2foxglove.ros2forunity/Compliance/ros2-for-unity-adoption-manifest.json";
         private const string SystemInfoPublisherPath = "Packages/dev.unity2foxglove.sdk/Runtime/Components/Publishing/FoxgloveSystemInfoPublisher.cs";
 
@@ -96,7 +96,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             using (var pkgDoc = StructuredConfigContract.LoadJsonDocument(JazzyPackageJsonPath))
             {
                 var root = pkgDoc.RootElement;
-                Assert.Equal("dev.unity2foxglove.ros2forunity.runtime.jazzy.win64", root.GetProperty("name").GetString());
+                Assert.Equal("dev.terun.ros2.runtime.jazzy.win64", root.GetProperty("name").GetString());
                 Assert.Contains("Jazzy Win64", root.GetProperty("displayName").GetString() ?? string.Empty, StringComparison.Ordinal);
                 Assert.Equal("r2fu-jazzy-win64", root.GetProperty("unity2foxgloveRuntimeId").GetString());
             }

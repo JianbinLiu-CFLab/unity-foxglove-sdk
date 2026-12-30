@@ -108,7 +108,7 @@ namespace Unity.FoxgloveSDK.Tests
         }
 
         public static bool IsExplicitRuntimePackagePath(string path)
-            => path.StartsWith("Packages/dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal);
+            => path.StartsWith("Packages/ros2/runtimes/dev.terun.ros2.runtime.", StringComparison.Ordinal);
 
         public static IReadOnlyList<string> GitLsFiles(string repoRoot)
         {

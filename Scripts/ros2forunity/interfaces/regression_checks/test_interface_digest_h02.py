@@ -7,7 +7,7 @@ class H02DigestParityTests(unittest.TestCase):
     """Cover interface digest parity and fail-closed drift handling."""
     def _copy(self):
         """Copy the interface package into an isolated fixture."""
-        root = Path.cwd(); scratch = root / "build/phase187-round4/scratch/r41-h02-source-digest-20260909"; scratch.mkdir(parents=True, exist_ok=True); source = root / "Packages/dev.terun.ros2.interfaces"
+        root = Path.cwd(); scratch = root / "build/phase187-round4/scratch/r41-h02-source-digest-20260909"; scratch.mkdir(parents=True, exist_ok=True); source = root / "Packages/ros2/dev.terun.ros2.interfaces"
         tmp = tempfile.TemporaryDirectory(dir=scratch)
         package = Path(tmp.name) / source.name; shutil.copytree(source, package)
         return tmp, package

@@ -28,8 +28,8 @@ from sync_transaction import DurableSnapshot
 
 
 ROOT = Path(__file__).resolve().parents[4]
-PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.humble.win64"
-RUNTIME_PACKAGE_PREFIX = "dev.unity2foxglove.ros2forunity.runtime."
+PACKAGE_NAME = "dev.terun.ros2.runtime.humble.win64"
+RUNTIME_PACKAGE_PREFIX = "dev.terun.ros2.runtime."
 EXPECTED_ARTIFACT_SHA256 = "fa6310404c6f3f418b33c19987c2187ce4ebdf3976113c591df5ae887990f5f1"
 DEFAULT_ARTIFACT_ROOT = Path(os.environ.get("R2FU_ARTIFACT_ROOT", str(ROOT / "r2fu-runtime-artifacts")))
 DEFAULT_ARTIFACT = (
@@ -122,10 +122,10 @@ def write_json(path: Path, data: dict[str, object]) -> None:
 
 def runtime_package_version(project_root: Path) -> str:
     """Read the checked-in Humble runtime package version."""
-    package_json = read_json(project_root / "Packages" / PACKAGE_NAME / "package.json")
+    package_json = read_json(project_root / "Packages" / "ros2" / "runtimes" / PACKAGE_NAME / "package.json")
     version = package_json.get("version")
     if not isinstance(version, str) or not version:
-        raise RuntimeError(f"Missing version in Packages/{PACKAGE_NAME}/package.json")
+        raise RuntimeError(f"Missing version in Packages/ros2/runtimes/{PACKAGE_NAME}/package.json")
     return version
 
 
@@ -160,7 +160,7 @@ def ensure_project_uses_runtime_package(
     direct_asset = project_root / "Unity2Foxglove" / "Assets" / "Ros2ForUnity"
     manifest = read_json(manifest_path)
     dependencies = manifest.setdefault("dependencies", {})
-    runtime_ref = f"file:../../Packages/{PACKAGE_NAME}"
+    runtime_ref = f"file:../../Packages/ros2/runtimes/{PACKAGE_NAME}"
 
     changed = False
     active_runtime_packages = sorted(
@@ -299,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
 
     artifact_info = assert_artifact_matches_manifest(artifact, args.artifact_manifest)
     inventory_path = project_root / "Packages" / "dev.unity2foxglove.ros2forunity" / "Compliance" / "r2fu-humble-win64-runtime-inventory.json"
-    package_path = project_root / "Packages" / PACKAGE_NAME
+    package_path = project_root / "Packages" / "ros2" / "runtimes" / PACKAGE_NAME
     inspect_script = project_root / "Scripts" / "ros2forunity" / "windows" / "humble" / "inspect_r2fu_runtime_artifact.py"
     build_script = project_root / "Scripts" / "ros2forunity" / "windows" / "humble" / "build_r2fu_runtime_package.py"
     validate_script = project_root / "Scripts" / "ros2forunity" / "windows" / "humble" / "validate_r2fu_runtime_package.py"

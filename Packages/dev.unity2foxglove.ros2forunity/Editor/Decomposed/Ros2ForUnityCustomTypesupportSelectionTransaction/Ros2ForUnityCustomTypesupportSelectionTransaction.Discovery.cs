@@ -26,7 +26,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             baseRuntime = null;
             if (!packageId.StartsWith(RuntimePackagePrefix, StringComparison.Ordinal))
                 return false;
-            var directory = Path.Combine(packagesDirectory, packageId);
+            var directory = Ros2ForUnityRepositoryPackages.Resolve(packagesDirectory, packageId);
             if (!IsChildPath(directory, packagesDirectory))
                 return false;
             if (!TryReadObject(Path.Combine(directory, "RuntimeSupport", "runtime-manifest.json"), out var manifest))
@@ -52,6 +52,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         }
 
         private static bool TryReadCandidate(
+            string packagesDirectory,
             string directory,
             BaseRuntime baseRuntime,
             out Candidate candidate,
@@ -86,7 +87,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 var source = manifest["source"] as JObject;
                 var baseRuntimeToken = manifest["baseRuntime"] as JObject;
                 if (source == null || baseRuntimeToken == null
-                    || !TryReadStaticSourceLock(directory, out var staticSource))
+                    || !TryReadStaticSourceLock(packagesDirectory, out var staticSource))
                 {
                     validationCode = Ros2ForUnityCustomTypesupportCandidateValidationCode.StaticSource;
                     return false;

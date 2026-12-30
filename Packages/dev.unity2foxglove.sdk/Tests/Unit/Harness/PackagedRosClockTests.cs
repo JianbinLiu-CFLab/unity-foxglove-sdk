@@ -46,7 +46,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         internal static string PackagedClockPath(string distro, string typeName)
-            => "Packages/dev.unity2foxglove.ros2forunity.runtime." + distro
+            => "Packages/ros2/runtimes/dev.terun.ros2.runtime." + distro
                 + ".win64/Runtime/Ros2ForUnity/Scripts/Time/" + typeName + ".cs";
 
         internal static Assembly CompileInstalledClock(string path, string source)

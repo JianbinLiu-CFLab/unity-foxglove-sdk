@@ -21,8 +21,8 @@ from Scripts.package.package_catalog import resolve_package_dir  # noqa: E402
 
 PACKAGE_ROOT = REPO_ROOT / "Packages"
 LOCAL_PACKAGE_PREFIXES = ("dev.unity2foxglove.", "dev.terun.")
-RUNTIME_PREFIX = "dev.unity2foxglove.ros2forunity.runtime."
-TYPESUPPORT_PREFIX = "dev.terun.ros2.interfaces.typesupport."
+RUNTIME_PREFIX = "dev.terun.ros2.runtime."
+TYPESUPPORT_PREFIX = "dev.terun.ros2.interfaces."
 STATIC_INTERFACE_PACKAGE_ID = "dev.terun.ros2.interfaces"
 DISTROS = ("humble", "jazzy", "lyrical")
 PROFILE_BASE_PACKAGES = {

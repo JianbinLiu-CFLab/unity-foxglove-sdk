@@ -8,9 +8,9 @@ class LyricalLifecycleZenohTests:
 
     def test_standalone_isolation_keeps_windows_env_setup_single_pass(self) -> None:
         """Standalone env ownership should not be repeated in the Windows PATH block."""
-        scripts = ROOT / "Packages" / self.builder.PACKAGE_NAME / "Runtime" / "Ros2ForUnity" / "Scripts"
+        scripts = ROOT / "Packages" / "ros2" / "runtimes" / self.builder.PACKAGE_NAME / "Runtime" / "Ros2ForUnity" / "Scripts"
         context = (scripts / "ROS2ForUnity.cs").read_text(encoding="utf-8")
-        lifecycle = (scripts / "Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs").read_text(encoding="utf-8")
+        lifecycle = (scripts / "ROS2ForUnity.Lifecycle.cs").read_text(encoding="utf-8")
         before_windows, windows = lifecycle.split("if (GetOS() == Platform.Windows)", 1)
 
         self.assertIn('[DllImport("ucrtbase.dll"', context)

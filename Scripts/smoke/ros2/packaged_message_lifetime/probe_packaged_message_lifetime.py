@@ -31,7 +31,7 @@ def repo_root() -> Path:
 def clean_path(path_value: str) -> list[str]:
     """Remove previously selected ROS2/runtime entries from a PATH value."""
 
-    markers = ("ros2-windows", "ros2_humble", "ros2_jazzy", "ros2_lyrical", "ros2forunity.runtime.")
+    markers = ("ros2-windows", "ros2_humble", "ros2_jazzy", "ros2_lyrical", "dev.terun.ros2.runtime.")
     return [
         entry
         for entry in path_value.split(os.pathsep)
@@ -42,7 +42,7 @@ def clean_path(path_value: str) -> list[str]:
 def distro_environment(root: Path, distro: str) -> dict[str, str]:
     """Build an isolated environment for one packaged ROS2 distribution."""
 
-    runtime = root / "Packages" / f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64" / "Runtime" / "Ros2ForUnity"
+    runtime = root / "Packages" / "ros2" / "runtimes" / f"dev.terun.ros2.runtime.{distro}.win64" / "Runtime" / "Ros2ForUnity"
     plugins = runtime / "Plugins"
     native = plugins / "Windows" / "x86_64"
     ros_bin = root / "ros2-windows" / f"ros2_{distro}" / "bin"

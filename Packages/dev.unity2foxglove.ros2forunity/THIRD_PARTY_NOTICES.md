@@ -2,7 +2,7 @@
 
 This optional package provides the ROS2 For Unity adapter boundary for Unity2Foxglove.
 
-This package does not bundle the ROS2 For Unity runtime asset, generated message assemblies, native ROS2 libraries, Fast DDS/RMW components, or ros2cs binaries. Runtime binaries belong in separate runtime packages such as `dev.unity2foxglove.ros2forunity.runtime.jazzy.win64`.
+This package does not bundle the ROS2 For Unity runtime asset, generated message assemblies, native ROS2 libraries, Fast DDS/RMW components, or ros2cs binaries. Runtime binaries belong in separate runtime packages such as `dev.terun.ros2.runtime.jazzy.win64`.
 
 ## RobotecAI ROS2 For Unity
 

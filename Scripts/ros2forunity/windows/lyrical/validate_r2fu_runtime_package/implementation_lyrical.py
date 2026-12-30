@@ -4,7 +4,7 @@
 #
 # Purpose: Validate the ROS2 For Unity Lyrical Win64 runtime Unity package prototype.
 # Usage: python Scripts/ros2forunity/windows/lyrical/validate_r2fu_runtime_package.py
-# Inputs: Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64 package directory.
+# Inputs: Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64 package directory.
 # Outputs: Prints runtime package checks and exits nonzero on failure.
 
 """Validate the ROS2 For Unity Lyrical Win64 runtime package prototype."""
@@ -39,8 +39,8 @@ from lyrical_artifact_config import ARTIFACT_NAME, EXPECTED_ARTIFACT_SHA256
 if len(EXPECTED_ARTIFACT_SHA256) != 64:
     raise ValueError("EXPECTED_ARTIFACT_SHA256 must be a 64-character SHA-256 hex digest.")
 
-PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"
-PACKAGE = ROOT / "Packages" / PACKAGE_NAME
+PACKAGE_NAME = "dev.terun.ros2.runtime.lyrical.win64"
+PACKAGE = ROOT / "Packages" / "ros2" / "runtimes" / PACKAGE_NAME
 ADAPTER_PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
 CORE_PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.sdk"
 RUNTIME_ROOT = PACKAGE / "Runtime" / "Ros2ForUnity"
@@ -496,7 +496,7 @@ def check_public_docs(results: list[CheckResult]) -> None:
     add(
         results,
         "README documents one-runtime policy",
-        "Install only one" in readme and re.search(r"dev\.unity2foxglove\.ros2forunity\.runtime\.\S+", readme) is not None,
+        "Install only one" in readme and re.search(r"dev\.terun\.ros2\.runtime\.\S+", readme) is not None,
         "README.md",
     )
     add(
@@ -563,7 +563,7 @@ def core_runtime_has_forbidden_tokens() -> bool:
     if not core_runtime.is_dir():
         raise FileNotFoundError(f"Missing core Runtime folder: {core_runtime}")
 
-    tokens = ("ROS2UnityComponent", "ros2forunity.runtime")
+    tokens = ("ROS2UnityComponent", "dev.terun.ros2.runtime")
     for path in iter_files(core_runtime):
         text = path.read_text(encoding="utf-8", errors="ignore")
         if any(token in text for token in tokens):

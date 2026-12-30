@@ -30,7 +30,7 @@ public static class Phase179AcceptancePlayerBuilder
         "Assets/Scenes/Phase179TerunRos2NativeSubscribeAcceptance.unity";
 
     private const string RuntimePackagePrefix =
-        "dev.unity2foxglove.ros2forunity.runtime.";
+        "dev.terun.ros2.runtime.";
     private const string ExecutableName =
         "TerunRos2NativeSubscribeSample.exe";
     private const string SampleDirectoryAssetPath =

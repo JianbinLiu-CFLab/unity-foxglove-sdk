@@ -33,8 +33,8 @@ class Phase186CrossPackageBoundaryTests:
             r2fu = packages / "dev.unity2foxglove.ros2forunity"
             bridge = packages / "dev.unity2foxglove.ros2bridge"
             gateway = packages / "dev.unity2foxglove.remotegateway.win64"
-            sibling = packages / "dev.unity2foxglove.ros2forunity.runtime.humble.win64"
-            nested_sibling = packages / "ros2/runtimes/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
+            sibling = packages / "dev.terun.ros2.runtime.humble.win64"
+            nested_sibling = packages / "ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64"
             unrelated = packages / "unrelated.package"
             for package in (sdk, r2fu, bridge, gateway, sibling, nested_sibling, unrelated):
                 package.mkdir(parents=True)
@@ -87,7 +87,7 @@ class Phase186CrossPackageBoundaryTests:
             (sibling / "package.json").write_text(
                 json.dumps(
                     {
-                        "name": "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+                        "name": "dev.terun.ros2.runtime.humble.win64",
                         "version": "0.1.0-preview.1",
                         "dependencies": {},
                     }

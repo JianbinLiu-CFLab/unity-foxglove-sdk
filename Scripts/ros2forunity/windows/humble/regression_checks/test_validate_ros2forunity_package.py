@@ -36,7 +36,7 @@ class Ros2ForUnityPackageValidatorTests(unittest.TestCase):
     def configure_package_paths(self, root: Path) -> None:
         """Redirect validator globals to a temporary package layout."""
         package = root / "Packages" / "dev.unity2foxglove.ros2forunity"
-        runtime = root / "Packages" / self.validator.RUNTIME_PACKAGE_NAME
+        runtime = root / "Packages" / "ros2" / "runtimes" / self.validator.RUNTIME_PACKAGE_NAME
         self.validator.ROOT = root
         self.validator.PACKAGE = package
         self.validator.MANIFEST = package / "Compliance" / "ros2-for-unity-adoption-manifest.json"

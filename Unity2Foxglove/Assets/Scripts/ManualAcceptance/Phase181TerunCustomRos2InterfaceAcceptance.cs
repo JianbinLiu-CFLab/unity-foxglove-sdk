@@ -102,7 +102,7 @@ namespace Unity2Foxglove.ManualAcceptance
 #if UNITY2FOXGLOVE_ROS2_FOR_UNITY && TERUN_CUSTOM_ROS2_INTERFACES && (UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN)
         [SerializeField] private string _runtime = string.Empty;
         [SerializeField] private string _rmwImplementation = string.Empty;
-        [SerializeField] private string _interfaceDigestPrefix = "ee19613c3b34";
+        [SerializeField] private string _interfaceDigestPrefix = "3a699ddd52e1";
         [SerializeField] private string _subscribeMessage = string.Empty;
         [SerializeField] private string _subscribeNestedLabel = string.Empty;
         [SerializeField] private int _subscribeCount;

@@ -20,17 +20,17 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void Ros2RuntimePackagesDeclareSiblingConflictMetadata()
         {
             AssertSiblingConflicts(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/package.json",
-                "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
-                "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64");
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/package.json",
+                "dev.terun.ros2.runtime.jazzy.win64",
+                "dev.terun.ros2.runtime.lyrical.win64");
             AssertSiblingConflicts(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/package.json",
-                "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
-                "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64");
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/package.json",
+                "dev.terun.ros2.runtime.humble.win64",
+                "dev.terun.ros2.runtime.lyrical.win64");
             AssertSiblingConflicts(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/package.json",
-                "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
-                "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64");
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/package.json",
+                "dev.terun.ros2.runtime.humble.win64",
+                "dev.terun.ros2.runtime.jazzy.win64");
         }
 
         [Fact]
@@ -73,9 +73,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         {
             foreach (var path in new[]
             {
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.HumbleWin64.asmdef",
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.JazzyWin64.asmdef",
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.LyricalWin64.asmdef"
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.HumbleWin64.asmdef",
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.JazzyWin64.asmdef",
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.LyricalWin64.asmdef"
             })
             {
                 using var doc = JsonDocument.Parse(TestSources.Text(path));
@@ -85,9 +85,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var path in new[]
             {
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/README.md",
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/README.md",
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/README.md"
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/README.md",
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/README.md",
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/README.md"
             })
             {
                 var readme = TestSources.Text(path);

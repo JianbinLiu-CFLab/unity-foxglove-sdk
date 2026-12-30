@@ -61,7 +61,7 @@ class SyncR2fuArtifactTests(unittest.TestCase):
 
             lock = json.loads((packages / "packages-lock.json").read_text(encoding="utf-8"))
             entry = lock["dependencies"][sync.PACKAGE_NAME]
-            self.assertEqual("file:../../Packages/" + sync.PACKAGE_NAME, entry["version"])
+            self.assertEqual("file:../../Packages/ros2/runtimes/" + sync.PACKAGE_NAME, entry["version"])
 
 
 if __name__ == "__main__":

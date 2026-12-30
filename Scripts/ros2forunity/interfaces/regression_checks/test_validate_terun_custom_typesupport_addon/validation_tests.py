@@ -27,7 +27,7 @@ class CustomTypesupportAddonValidationTests(unittest.TestCase):
 
             self.assertEqual("humble", result.distro)
             self.assertEqual(
-                "dev.terun.ros2.interfaces.typesupport.humble.win64",
+                "dev.terun.ros2.interfaces.humble.win64",
                 result.package_id,
             )
 

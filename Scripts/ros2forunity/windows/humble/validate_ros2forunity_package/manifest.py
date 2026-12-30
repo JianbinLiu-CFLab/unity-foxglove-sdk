@@ -56,7 +56,7 @@ def check_manifest(results: list[CheckResult]) -> None:
             "distributionLevel": "Prototype",
             "artifact": RUNTIME_ARTIFACT,
             "inventoryFile": "Compliance/r2fu-humble-win64-runtime-inventory.json",
-            "runtimeNoticesFile": f"Packages/{RUNTIME_PACKAGE_NAME}/THIRD_PARTY_NOTICES.md",
+            "runtimeNoticesFile": f"Packages/ros2/runtimes/{RUNTIME_PACKAGE_NAME}/THIRD_PARTY_NOTICES.md",
         }
         for key, value in current_expected.items():
             add(
@@ -122,9 +122,9 @@ def check_manifest(results: list[CheckResult]) -> None:
         "manifest planned runtime packages contain only future candidates",
         isinstance(packages, list)
         and RUNTIME_PACKAGE_NAME not in packages
-        and "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64" not in packages
-        and "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64" not in packages
-        and "dev.unity2foxglove.ros2forunity.runtime.lyrical.ubuntu2604.x64" in packages,
+        and "dev.terun.ros2.runtime.jazzy.win64" not in packages
+        and "dev.terun.ros2.runtime.lyrical.win64" not in packages
+        and "dev.terun.ros2.runtime.lyrical.ubuntu2604.x64" in packages,
         f"plannedRuntimePackages={packages!r}",
     )
     composition = data.get("packageComposition", {})

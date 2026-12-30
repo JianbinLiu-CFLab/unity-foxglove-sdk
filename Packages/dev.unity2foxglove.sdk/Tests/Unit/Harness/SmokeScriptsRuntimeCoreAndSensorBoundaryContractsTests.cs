@@ -65,7 +65,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 "GetDirectories",
                 inv => inv.ArgumentList.Arguments.Count > 0
                        && string.Equals(inv.ArgumentList.Arguments[0].Expression.ToString(), "packagesRoot", StringComparison.Ordinal));
-            R4SrcAssertNoTokenOrLiteral(p132SmokeRoots, "dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal);
+            R4SrcAssertNoTokenOrLiteral(p132SmokeRoots, "dev.terun.ros2.runtime.", StringComparison.Ordinal);
 
             var p132CamRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 R2fuRoot + "/Samples~/ROS2 Standard Message Expansion/Ros2StandardCameraSampleSource.cs");

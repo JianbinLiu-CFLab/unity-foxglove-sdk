@@ -77,18 +77,18 @@ class _Phase184ProfileAcceptanceOrchestratorTests_support:
         """Write reusable runtime selection."""
 
         runtime_package = (
-            f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64"
+            f"dev.terun.ros2.runtime.{distro}.win64"
         )
         addon_package = (
-            "dev.terun.ros2.interfaces.typesupport."
+            "dev.terun.ros2.interfaces."
             f"{distro}.win64"
         )
-        runtime_reference = f"file:../../Packages/{runtime_package}"
-        addon_reference = f"file:../../Packages/{addon_package}"
+        runtime_reference = f"file:../../Packages/ros2/runtimes/{runtime_package}"
+        addon_reference = f"file:../../Packages/ros2/runtimes/{addon_package}"
         packages = repository / "Unity2Foxglove" / "Packages"
         project_settings = repository / "Unity2Foxglove" / "ProjectSettings"
-        runtime_root = repository / "Packages" / runtime_package
-        addon_root = repository / "Packages" / addon_package
+        runtime_root = repository / "Packages" / "ros2" / "runtimes" / runtime_package
+        addon_root = repository / "Packages" / "ros2" / "runtimes" / addon_package
         for directory in (
             packages,
             project_settings,

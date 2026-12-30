@@ -128,10 +128,9 @@ def split_rc_context_source(main: Path) -> None:
             != sum(line.strip() == b"#endif" for line in lines)):
         raise ValueError("AcquireContextOwner must start at an unconditional member boundary")
 
-    section = main.parent / "Decomposed" / "ROS2ForUnity" / "ROS2ForUnity.Lifecycle.cs"
+    section = main.parent / "ROS2ForUnity.Lifecycle.cs"
     if section.exists():
         raise ValueError(f"Refusing to overwrite upstream lifecycle section: {section}")
-    section.parent.mkdir(parents=True, exist_ok=True)
     header = original[:original.index(namespace) + len(namespace)]
     section_header = header + eol + b"internal partial class ROS2ForUnity" + eol + b"{" + eol
     partial = declaration.replace(b"internal class", b"internal partial class")

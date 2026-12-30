@@ -213,12 +213,11 @@ def _assembly_guids(package_root: Path, assembly_name: str) -> set[str]:
     of this ownership boundary.
     """
     result: set[str] = set()
-    runtime_prefix = package_root.name.casefold() + ".runtime."
     search_roots = [package_root]
     search_roots.extend(
         root
         for root in iter_package_roots(ROOT / "Packages")
-        if root.name.casefold().startswith(runtime_prefix)
+        if root.name.startswith("dev.terun.ros2.runtime.")
     )
     for search_root in search_roots:
         for asmdef in sorted(search_root.rglob("*.asmdef"), key=lambda path: path.as_posix().casefold()):

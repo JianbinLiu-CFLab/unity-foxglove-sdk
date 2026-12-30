@@ -18,13 +18,11 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
 {
     internal static partial class Ros2ForUnityCustomTypesupportSelectionTransaction
     {
-        private static bool TryReadStaticSourceLock(string candidateDirectory, out StaticSourceLock staticSource)
+        private static bool TryReadStaticSourceLock(string packagesDirectory, out StaticSourceLock staticSource)
         {
             staticSource = null;
-            var packagesDirectory = Directory.GetParent(candidateDirectory)?.FullName;
             var staticLock = Path.Combine(
-                packagesDirectory ?? string.Empty,
-                StaticInterfacePackageId,
+                Ros2ForUnityRepositoryPackages.Resolve(packagesDirectory, StaticInterfacePackageId),
                 "RuntimeSupport",
                 "terun-ros2-interface-lock.json");
             if (!TryReadObject(staticLock, out var sourceLock))

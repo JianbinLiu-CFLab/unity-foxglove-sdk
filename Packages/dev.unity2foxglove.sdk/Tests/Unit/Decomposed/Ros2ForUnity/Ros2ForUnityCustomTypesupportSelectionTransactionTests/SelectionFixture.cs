@@ -25,9 +25,11 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
         private sealed class SelectionFixture : IDisposable
         {
             private readonly string _root;
+            private readonly bool _tieredLayout;
 
-            public SelectionFixture()
+            public SelectionFixture(bool tieredLayout = false)
             {
+                _tieredLayout = tieredLayout;
                 _root = Path.Combine(
                     RepositoryBuildTestRoot(),
                     "u2f-phase181-" + Guid.NewGuid().ToString("N"));
@@ -46,9 +48,18 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
             public string ScratchDirectory => _root;
             public string ManifestPath => Path.Combine(ProjectDirectory, "Packages", "manifest.json");
             public string PackagesLockPath => Path.Combine(ProjectDirectory, "Packages", "packages-lock.json");
-            public string HumbleRuntimePackage => "dev.unity2foxglove.ros2forunity.runtime.humble.win64";
-            public string JazzyRuntimePackage => "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
+            public string HumbleRuntimePackage => "dev.terun.ros2.runtime.humble.win64";
+            public string JazzyRuntimePackage => "dev.terun.ros2.runtime.jazzy.win64";
             public string StaticInterfacePackage => "dev.terun.ros2.interfaces";
+
+            public string PackageReference(string packageName)
+                => "Packages/" + (!_tieredLayout
+                    ? string.Empty
+                    : packageName == StaticInterfacePackage ? "ros2/" : "ros2/runtimes/") + packageName;
+
+            public string PackageDirectory(string packageName)
+                => Path.Combine(_root, PackageReference(packageName).Replace('/', Path.DirectorySeparatorChar));
+
             private string StaticRosPackageName { get; set; } = "terun_interfaces_v1";
             private int StaticInterfaceRevision { get; set; } = 1;
 
@@ -61,13 +72,13 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
 
             public string WriteAddOn(string suffix, bool valid, string baseRuntime = null)
             {
-                var packageName = "dev.terun.ros2.interfaces.typesupport." + suffix + ".win64";
+                var packageName = "dev.terun.ros2.interfaces." + suffix + ".win64";
                 var runtime = baseRuntime ?? HumbleRuntimePackage;
-                var directory = Path.Combine(PackagesDirectory, packageName);
+                var directory = PackageDirectory(packageName);
                 Directory.CreateDirectory(Path.Combine(directory, "RuntimeSupport"));
                 Directory.CreateDirectory(Path.Combine(directory, "Runtime", "Ros2ForUnity", "Plugins", "Windows", "x86_64"));
                 var sourceDigest = StaticInterfaceDigest();
-                var runtimeManifest = ReadJson(Path.Combine(PackagesDirectory, runtime, "RuntimeSupport", "runtime-manifest.json"));
+                var runtimeManifest = ReadJson(Path.Combine(PackageDirectory(runtime), "RuntimeSupport", "runtime-manifest.json"));
                 var nativePath = "Runtime/Ros2ForUnity/Plugins/Windows/x86_64/custom.dll";
                 var nativeFile = Path.Combine(directory, nativePath.Replace('/', Path.DirectorySeparatorChar));
                 File.WriteAllText(nativeFile, "native");
@@ -112,7 +123,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
                             ["version"] = "0.0.0.0",
                             ["publicKeyToken"] = "",
                             ["mvid"] = Ros2csMvid(runtime),
-                            ["sha256"] = FileSha256(Path.Combine(PackagesDirectory, runtime, "Runtime", "Ros2ForUnity", "Plugins", "ros2cs_common.dll"))
+                            ["sha256"] = FileSha256(Path.Combine(PackageDirectory(runtime), "Runtime", "Ros2ForUnity", "Plugins", "ros2cs_common.dll"))
                         }
                     },
                     ["nativeLibraries"] = new JArray
@@ -159,8 +170,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
             public FileStream OpenRos2csCommonWithUnityLikeSharing(string runtime)
             {
                 var assemblyPath = Path.Combine(
-                    PackagesDirectory,
-                    runtime,
+                    PackageDirectory(runtime),
                     "Runtime",
                     "Ros2ForUnity",
                     "Plugins",
@@ -171,8 +181,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
             public void ReplaceRos2csMvid(string packageName, string mvid)
             {
                 var path = Path.Combine(
-                    PackagesDirectory,
-                    packageName,
+                    PackageDirectory(packageName),
                     "RuntimeSupport",
                     "typesupport-manifest.json");
                 var manifest = ReadJson(path);
@@ -184,7 +193,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
             {
                 var dependencies = new JObject { ["dev.unity2foxglove.sdk"] = "file:../../Packages/dev.unity2foxglove.sdk" };
                 foreach (var packageName in packageNames)
-                    dependencies[packageName] = "file:../../Packages/" + packageName;
+                    dependencies[packageName] = "file:../../" + PackageReference(packageName);
                 File.WriteAllText(ManifestPath, new JObject { ["dependencies"] = dependencies }.ToString(Formatting.Indented) + "\n");
             }
 
@@ -200,13 +209,16 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
                 File.WriteAllText(PackagesLockPath, text);
             }
 
+            public string ManifestReference(string packageName)
+                => (string)ReadJson(ManifestPath)["dependencies"]![packageName];
+
             public string[] ManifestDependencyNames()
             {
                 var dependencies = ReadJson(ManifestPath)["dependencies"] as JObject;
                 return dependencies.Properties()
                     .Select(property => property.Name)
-                    .Where(name => name.StartsWith("dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal)
-                                   || name.StartsWith("dev.terun.ros2.interfaces.typesupport.", StringComparison.Ordinal)
+                    .Where(name => name.StartsWith("dev.terun.ros2.runtime.", StringComparison.Ordinal)
+                                   || name.StartsWith("dev.terun.ros2.interfaces.", StringComparison.Ordinal)
                                    || string.Equals(name, StaticInterfacePackage, StringComparison.Ordinal))
                     .OrderBy(name => name, StringComparer.Ordinal)
                     .ToArray();
@@ -220,7 +232,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
 
             private void WriteStaticSourceLock()
             {
-                var support = Path.Combine(PackagesDirectory, "dev.terun.ros2.interfaces", "RuntimeSupport");
+                var support = Path.Combine(PackageDirectory(StaticInterfacePackage), "RuntimeSupport");
                 Directory.CreateDirectory(support);
                 File.WriteAllText(
                     Path.Combine(support, "terun-ros2-interface-lock.json"),
@@ -235,10 +247,10 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
 
             private void WriteBaseRuntime(string distro)
             {
-                var packageName = "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64";
-                var support = Path.Combine(PackagesDirectory, packageName, "RuntimeSupport");
-                var native = Path.Combine(PackagesDirectory, packageName, "Runtime", "Ros2ForUnity", "Plugins", "Windows", "x86_64");
-                var managed = Path.Combine(PackagesDirectory, packageName, "Runtime", "Ros2ForUnity", "Plugins");
+                var packageName = "dev.terun.ros2.runtime." + distro + ".win64";
+                var support = Path.Combine(PackageDirectory(packageName), "RuntimeSupport");
+                var native = Path.Combine(PackageDirectory(packageName), "Runtime", "Ros2ForUnity", "Plugins", "Windows", "x86_64");
+                var managed = Path.Combine(PackageDirectory(packageName), "Runtime", "Ros2ForUnity", "Plugins");
                 Directory.CreateDirectory(support);
                 Directory.CreateDirectory(native);
                 Directory.CreateDirectory(managed);
@@ -283,8 +295,7 @@ public sealed partial class Ros2ForUnityCustomTypesupportSelectionTransactionTes
             private string Ros2csMvid(string runtime)
             {
                 var assemblyPath = Path.Combine(
-                    PackagesDirectory,
-                    runtime,
+                    PackageDirectory(runtime),
                     "Runtime",
                     "Ros2ForUnity",
                     "Plugins",

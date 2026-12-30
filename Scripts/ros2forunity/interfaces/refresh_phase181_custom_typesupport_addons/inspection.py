@@ -55,7 +55,7 @@ def inspect_addon_state(root: Path, distro: str) -> _foundation.AddonRefreshStat
     return _inspect_typesupport_package(
         root,
         distro,
-        root / "Packages" / _foundation.addon_package_id(distro),
+        root / "Packages" / "ros2" / "runtimes" / _foundation.addon_package_id(distro),
         missing_reason="missing-addon",
     )
 

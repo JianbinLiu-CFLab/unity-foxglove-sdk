@@ -99,7 +99,7 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
         self.assertIsInstance(consts.get("RUNTIME_ID"), ast.Constant)
         self.assertEqual(consts["RUNTIME_ID"].value, "r2fu-lyrical-win64")
         self.assertIsInstance(consts.get("PACKAGE_NAME"), ast.Constant)
-        self.assertEqual(consts["PACKAGE_NAME"].value, "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64")
+        self.assertEqual(consts["PACKAGE_NAME"].value, "dev.terun.ros2.runtime.lyrical.win64")
         self.assertIn("patch_rmw_guard", _function_names(build))
         self.assertTrue(any("ValidateRmwImplementation" in s for s in _string_constants(build)))
 
@@ -255,7 +255,7 @@ class R2fuRuntimeScriptContractTests(unittest.TestCase):
         build_consts = _top_level_constants(build)
         self.assertEqual(getattr(build_consts["ARTIFACT_NAME"], "value", None), "Ros2ForUnity_humble_standalone_windows_x86_64.zip")
         self.assertEqual(getattr(build_consts["RUNTIME_ID"], "value", None), "r2fu-humble-win64")
-        self.assertEqual(getattr(build_consts["PACKAGE_NAME"], "value", None), "dev.unity2foxglove.ros2forunity.runtime.humble.win64")
+        self.assertEqual(getattr(build_consts["PACKAGE_NAME"], "value", None), "dev.terun.ros2.runtime.humble.win64")
 
         smoke = _parse_group(
             "Scripts/smoke/ros2/phase160_humble_lidar_deskew_acceptance/cli.py",

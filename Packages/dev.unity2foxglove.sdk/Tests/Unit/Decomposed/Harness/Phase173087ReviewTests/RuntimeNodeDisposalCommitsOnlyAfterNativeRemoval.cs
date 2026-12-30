@@ -71,9 +71,11 @@ public sealed partial class Phase173087ReviewTests
         public void MechanicalLifecycleSplitKeepsInitializersAndTypeMetadataInTheFacade(string distro)
         {
             var scripts = Path.Combine(TestSources.RepoRoot, "Packages",
-                "dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64", "Runtime", "Ros2ForUnity", "Scripts");
+                "ros2",
+                "runtimes",
+                "dev.terun.ros2.runtime." + distro + ".win64", "Runtime", "Ros2ForUnity", "Scripts");
             var path = Path.Combine(scripts, "ROS2ForUnity.cs");
-            var section = Path.Combine(scripts, "Decomposed", "ROS2ForUnity", "ROS2ForUnity.Lifecycle.cs");
+            var section = Path.Combine(scripts, "ROS2ForUnity.Lifecycle.cs");
             foreach (var symbols in new[] { new[] { "UNITY_EDITOR", "UNITY_EDITOR_WIN" }, new[] { "UNITY_STANDALONE_WIN" } })
             {
                 var options = new CSharpParseOptions(preprocessorSymbols: symbols);
@@ -103,7 +105,7 @@ public sealed partial class Phase173087ReviewTests
             foreach (var distro in RuntimeDistros)
             {
                 var readme = TestSources.Text(
-                    "Packages/dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64/README.md");
+                    "Packages/ros2/runtimes/dev.terun.ros2.runtime." + distro + ".win64/README.md");
                 Assert.True(HasReadmeSubstring(readme, "process-wide", StringComparison.OrdinalIgnoreCase));
                 var normalizedReadme = readme.Replace("\r", " ").Replace("\n", " ");
                 Assert.True(HasReadmeSubstring(normalizedReadme, "restart Unity", StringComparison.OrdinalIgnoreCase));

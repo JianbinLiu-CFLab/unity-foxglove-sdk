@@ -192,7 +192,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         private static string BuildRuntimePackageReference(string projectDirectory, string packageName)
         {
             var projectPackagesDirectory = Path.Combine(projectDirectory, "Packages");
-            var runtimePackageDirectory = Path.Combine(RepositoryPackagesDirectory(projectDirectory), packageName);
+            var runtimePackageDirectory = Ros2ForUnityRepositoryPackages.Resolve(Ros2ForUnityRepositoryPackages.Root(projectDirectory), packageName);
             var relativePath = GetRelativePath(projectPackagesDirectory, runtimePackageDirectory)
                 .Replace('\\', '/')
                 .TrimStart('/');

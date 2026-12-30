@@ -328,7 +328,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             AssertHasStringLiteralContaining(postReady, "ROS2 For Unity endpoint setup failed");
             AssertAssignment(postReady, "_postReadyInitializationBlocked", "true");
             AssertHasStringLiteralContaining(p128, "StartExecutor reflection hook was not found");
-            AssertHasStringLiteralContaining(p128, "dev.unity2foxglove.ros2forunity.runtime.");
+            AssertHasStringLiteralContaining(p128, "dev.terun.ros2.runtime.");
             AssertHasStringLiteralContaining(p128, "/runtime/ros2forunity");
             Assert.DoesNotContain(p128.DescendantNodes().OfType<LiteralExpressionSyntax>(),
                 l => l.IsKind(SyntaxKind.StringLiteralExpression) && l.Token.ValueText.Contains("runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal));

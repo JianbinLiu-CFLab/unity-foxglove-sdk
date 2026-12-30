@@ -106,7 +106,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SensorParticipantCreationRejectsAnExistingPublisher(string distro)
         {
             var method = Method(
-                $"Packages/dev.unity2foxglove.ros2forunity.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Sensor.cs",
+                $"Packages/ros2/runtimes/dev.terun.ros2.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Sensor.cs",
                 "CreateROSParticipants");
             var publisherCreation = method.DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
@@ -128,7 +128,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SensorPublishNeverExecutesInsideReadingsLock(string distro)
         {
             var method = Method(
-                $"Packages/dev.unity2foxglove.ros2forunity.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Sensor.cs",
+                $"Packages/ros2/runtimes/dev.terun.ros2.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Sensor.cs",
                 "ExecutorThreadSensorPublishAction");
             var publish = method.DescendantNodes()
                 .OfType<InvocationExpressionSyntax>()
@@ -271,7 +271,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void SensorBufferedReadingCanBeClearedDuringTeardown(string distro)
         {
             var root = CSharpSyntaxTree.ParseText(TestSources.Text(
-                    $"Packages/dev.unity2foxglove.ros2forunity.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Sensor.cs"))
+                    $"Packages/ros2/runtimes/dev.terun.ros2.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Sensor.cs"))
                 .GetCompilationUnitRoot();
             var sensor = root.DescendantNodes()
                 .OfType<ClassDeclarationSyntax>()
@@ -341,7 +341,7 @@ namespace ROS2
         internal static Assembly CompileSensorProbe(string distro, string lifecycleProbe = "")
         {
             var path =
-                $"Packages/dev.unity2foxglove.ros2forunity.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Sensor.cs";
+                $"Packages/ros2/runtimes/dev.terun.ros2.runtime.{distro}.win64/Runtime/Ros2ForUnity/Scripts/Sensor.cs";
             const string probe = @"
 using System;
 using System.Collections.Generic;

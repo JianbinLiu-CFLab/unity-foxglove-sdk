@@ -157,25 +157,25 @@ class CiScopeUnityRoutingTests(unittest.TestCase):
             cases = (
                 (
                     "humble only",
-                    {"Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/A.cs": "x"},
+                    {"Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/A.cs": "x"},
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="humble", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
                     "lyrical only",
-                    {"Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/A.cs": "x"},
+                    {"Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64/Runtime/A.cs": "x"},
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="lyrical", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
                     "both distros",
                     {
-                        "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64/Runtime/A.cs": "x",
-                        "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/B.cs": "x",
+                        "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64/Runtime/A.cs": "x",
+                        "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/B.cs": "x",
                     },
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="both", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 (
                     "jazzy typesupport only",
-                    {"Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/A.cs": "x"},
+                    {"Packages/ros2/runtimes/dev.terun.ros2.interfaces.jazzy.win64/Runtime/A.cs": "x"},
                     dict(unity_required=True, graphics_required=False, packaged_typesupport=True, distro_targets="none", rerun_modes=(), rerun_il2cpp="none"),
                 ),
                 *((
@@ -366,7 +366,7 @@ class CiScopeUnityRoutingTests(unittest.TestCase):
             self.assertFalse(decision.unity_required, path)
 
         for distro in ("humble", "jazzy", "lyrical"):
-            for family in ("unity2foxglove.ros2forunity.runtime", "terun.ros2.interfaces.typesupport"):
+            for family in ("terun.ros2.runtime", "terun.ros2.interfaces"):
                 package = f"dev.{family}.{distro}.win64"
                 for path in (
                     manifests[package],

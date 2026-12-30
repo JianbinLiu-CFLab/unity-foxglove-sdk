@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests
             foreach (var name in new[] { "stereo_msgs_assembly", "visualization_msgs_assembly" })
             {
                 using var depsDoc = JsonDocument.Parse(
-                    TestSources.Text("Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity/Plugins/" + name + ".deps.json"));
+                    TestSources.Text("Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity/Plugins/" + name + ".deps.json"));
                 VerifyDepsJsonClean(depsDoc.RootElement, name);
             }
 

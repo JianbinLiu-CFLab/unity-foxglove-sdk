@@ -352,7 +352,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && string.Equals(inv.ArgumentList.Arguments[2].Expression.ToString(), "-1", StringComparison.Ordinal));
 
             var transformRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Transformations.cs");
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/Transformations.cs");
             var unity2Ros = transformRoots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "Unity2RosMatrix4x4"))
                 .ToArray();
@@ -361,7 +361,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             RoslynNegativeContractAssert.AssertNoMemberAccess(unity2Ros, "transpose");
 
             var jazzyRos2Roots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
+                "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs");
             var checkRosSupport = jazzyRos2Roots
                 .SelectMany(r => RoslynNegativeContractAssert.FindMethodsByName(r, "CheckROSSupport"))
                 .ToArray();

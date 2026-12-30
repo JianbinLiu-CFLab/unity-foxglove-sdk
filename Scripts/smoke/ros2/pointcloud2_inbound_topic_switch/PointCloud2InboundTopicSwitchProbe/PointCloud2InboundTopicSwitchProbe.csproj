@@ -11,7 +11,7 @@
     <DefineConstants>$(DefineConstants);UNITY2FOXGLOVE_ROS2_FOR_UNITY;UNITY_EDITOR_WIN</DefineConstants>
     <NoWarn>$(NoWarn);CS0067;CS0414;CS0649;CS1998;CS8632</NoWarn>
     <SdkTestsRoot>$(RepoRoot)Packages\dev.unity2foxglove.sdk\Tests</SdkTestsRoot>
-    <PluginsRoot>$(RepoRoot)Packages\dev.unity2foxglove.ros2forunity.runtime.$(Distro).win64\Runtime\Ros2ForUnity\Plugins</PluginsRoot>
+    <PluginsRoot>$(RepoRoot)Packages\ros2\runtimes\dev.terun.ros2.runtime.$(Distro).win64\Runtime\Ros2ForUnity\Plugins</PluginsRoot>
     <BaseOutputPath>$(RepoRoot)build\smoke\ros2\pointcloud2-inbound-topic-switch\$(Distro)\bin\</BaseOutputPath>
   </PropertyGroup>
 

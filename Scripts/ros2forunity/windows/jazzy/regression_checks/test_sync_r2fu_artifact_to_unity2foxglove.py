@@ -40,7 +40,7 @@ class JazzyRuntimeSelectionTests(unittest.TestCase):
             root = Path(temp)
             packages = root / "Unity2Foxglove" / "Packages"
             packages.mkdir(parents=True)
-            foreign = "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"
+            foreign = "dev.terun.ros2.runtime.lyrical.win64"
             (packages / "manifest.json").write_text(
                 json.dumps({"dependencies": {foreign: "file:../../Packages/lyrical"}}),
                 encoding="utf-8",
@@ -60,7 +60,7 @@ class JazzyRuntimeSelectionTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            runtime_package = root / "Packages" / sync.PACKAGE_NAME
+            runtime_package = root / "Packages" / "ros2" / "runtimes" / sync.PACKAGE_NAME
             runtime_package.mkdir(parents=True)
             (runtime_package / "package.json").write_text(
                 json.dumps({"name": sync.PACKAGE_NAME, "version": "0.1.0-test"}),

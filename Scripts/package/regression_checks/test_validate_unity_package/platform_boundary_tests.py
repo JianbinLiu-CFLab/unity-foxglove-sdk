@@ -13,7 +13,7 @@ class PackagePlatformBoundaryTests:
         return sorted(
             match
             for root in iter_package_roots(packages_root)
-            if root.name.startswith("dev.unity2foxglove.ros2forunity.runtime.") and root.name.endswith(".win64")
+            if root.name.startswith("dev.terun.ros2.runtime.") and root.name.endswith(".win64")
             for match in root.glob(relative_glob)
         )
 
@@ -21,7 +21,7 @@ class PackagePlatformBoundaryTests:
         """Runtime package checks must find nested runtime packages without entering other packages."""
         with tempfile.TemporaryDirectory() as temp:
             packages_root = Path(temp) / "Packages"
-            nested_runtime = packages_root / "ros2" / "runtimes" / "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
+            nested_runtime = packages_root / "ros2" / "runtimes" / "dev.terun.ros2.runtime.jazzy.win64"
             scripts_dir = nested_runtime / "Runtime" / "Ros2ForUnity" / "Scripts"
             scripts_dir.mkdir(parents=True)
             (nested_runtime / "package.json").write_text("{}", encoding="utf-8")
@@ -33,7 +33,7 @@ class PackagePlatformBoundaryTests:
             other_pkg = packages_root / "backends" / "dev.example.pkg"
             other_pkg.mkdir(parents=True)
             (other_pkg / "package.json").write_text("{}", encoding="utf-8")
-            inner_fake = other_pkg / "Tests" / "dev.unity2foxglove.ros2forunity.runtime.fake.win64" / "Runtime" / "Ros2ForUnity" / "Scripts"
+            inner_fake = other_pkg / "Tests" / "dev.terun.ros2.runtime.fake.win64" / "Runtime" / "Ros2ForUnity" / "Scripts"
             inner_fake.mkdir(parents=True)
             (inner_fake.parents[2] / "package.json").write_text("{}", encoding="utf-8")
             (inner_fake / "ROS2ForUnity.cs").write_text("class Fake {}", encoding="utf-8")
@@ -181,7 +181,7 @@ class PackagePlatformBoundaryTests:
         )
 
         addon_asmdefs = list(
-            ROOT.glob("Packages/dev.terun.ros2.interfaces.typesupport.*.win64/Runtime/Terun/Generated/*.asmdef")
+            ROOT.glob("Packages/ros2/runtimes/dev.terun.ros2.interfaces.*.win64/Runtime/Terun/Generated/*.asmdef")
         )
         self.assertEqual(3, len(addon_asmdefs))
         for path in addon_asmdefs:
@@ -231,21 +231,21 @@ class PackagePlatformBoundaryTests:
     def test_tracked_files_exclude_r2fu_assets_and_unapproved_binaries(self) -> None:
         """Tracked files omit R2FU imports, packages, metadata XML, and unapproved ROS2 binaries."""
         approved_binaries = frozenset({
-            "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
-            "Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.humble.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_c.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1__rosidl_typesupport_fastrtps_cpp.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_custom_state_e57_fae86_f8_fe_envelope__rosidl_typesupport_fastrtps_c_native.dll",
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64/terun_interfaces_v1_sample_nested_state2_d648_bba9_f42__rosidl_typesupport_fastrtps_c_native.dll",
             "Packages/dev.unity2foxglove.ros2bridge/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2Bridge.TerunSourceGenerator.dll",
             "Packages/dev.unity2foxglove.ros2forunity/Editor/SourceGenerators/analyzers/dotnet/cs/Unity2Foxglove.Ros2ForUnity.TerunSourceGenerator.dll",
         })
@@ -273,7 +273,7 @@ class PackagePlatformBoundaryTests:
                 offenders.append(normalized)
             elif suffix == ".unitypackage" or (lower_name.startswith("ros2forunity") and lower_name.endswith(".zip")):
                 offenders.append(normalized)
-            elif normalized.startswith("Packages/dev.unity2foxglove.ros2forunity.runtime."):
+            elif normalized.startswith("Packages/ros2/runtimes/dev.terun.ros2.runtime."):
                 continue
             elif normalized in approved_binaries:
                 continue

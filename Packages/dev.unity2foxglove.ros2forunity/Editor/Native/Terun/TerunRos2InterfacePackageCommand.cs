@@ -10,6 +10,7 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using Unity2Foxglove.Ros2ForUnity.Editor;
 using Unity2Foxglove.Ros2ForUnity.Native;
 
 namespace Unity.FoxgloveSDK.Editor
@@ -84,7 +85,9 @@ namespace Unity.FoxgloveSDK.Editor
         }
 
         internal static string GetSourcePackageRoot()
-            => Path.Combine(GetRepositoryRoot(), "Packages", TerunRos2InterfaceIdentity.UnityPackageId);
+            => Ros2ForUnityRepositoryPackages.Resolve(
+                Path.Combine(GetRepositoryRoot(), "Packages"),
+                TerunRos2InterfaceIdentity.UnityPackageId);
 
         internal static string GetRepositoryRoot()
         {

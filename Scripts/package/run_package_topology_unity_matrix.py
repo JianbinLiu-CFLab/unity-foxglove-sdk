@@ -132,11 +132,11 @@ def _resolution_cases(root: Path) -> Iterable[tuple[str, Path, bool]]:
             "com.unity.modules.jsonserialize": "1.0.0",
             "dev.unity2foxglove.sdk": _reference(missing_interface, "dev.unity2foxglove.sdk"),
             "dev.unity2foxglove.ros2forunity": _reference(missing_interface, "dev.unity2foxglove.ros2forunity"),
-            f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64": _reference(
-                missing_interface, f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64"
+            f"dev.terun.ros2.runtime.{distro}.win64": _reference(
+                missing_interface, f"dev.terun.ros2.runtime.{distro}.win64"
             ),
-            f"dev.terun.ros2.interfaces.typesupport.{distro}.win64": _reference(
-                missing_interface, f"dev.terun.ros2.interfaces.typesupport.{distro}.win64"
+            f"dev.terun.ros2.interfaces.{distro}.win64": _reference(
+                missing_interface, f"dev.terun.ros2.interfaces.{distro}.win64"
             ),
         },
     )

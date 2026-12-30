@@ -1,0 +1,24 @@
+{
+  "name": "dev.terun.ros2.runtime.lyrical.win64",
+  "version": "0.1.0-preview.1",
+  "unity2foxgloveRuntimeId": "r2fu-lyrical-win64",
+  "displayName": "Unity2Foxglove ROS2 For Unity Runtime - Lyrical Win64",
+  "license": "Apache-2.0",
+  "unity": "6000.0",
+  "description": "Optional Lyrical Windows x64 runtime package for Unity2Foxglove ROS2 For Unity integration.",
+  "keywords": [
+    "unity2foxglove",
+    "ros2",
+    "ros2-for-unity",
+    "lyrical",
+    "win64"
+  ],
+  "unity2foxgloveConflicts": [
+    "dev.terun.ros2.runtime.humble.win64",
+    "dev.terun.ros2.runtime.jazzy.win64"
+  ],
+  "dependencies": {},
+  "author": {
+    "name": "Unity2Foxglove"
+  }
+}

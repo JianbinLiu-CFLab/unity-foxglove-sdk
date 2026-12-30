@@ -172,7 +172,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
         public const string BaseCompileSymbol = "UNITY2FOXGLOVE_ROS2_FOR_UNITY";
         public const string CustomTypesupportCompileSymbol =
             "TERUN_CUSTOM_ROS2_INTERFACES";
-        public const string RuntimePackagePrefix = "dev.unity2foxglove.ros2forunity.runtime.";
+        public const string RuntimePackagePrefix = "dev.terun.ros2.runtime.";
         public const string CustomTypesupportPackagePrefix =
             Ros2ForUnityCustomTypesupportSelectionTransaction.CustomTypesupportPackagePrefix;
         public const string FastDdsCommunicationMode = Ros2ForUnityRuntimeCapabilityParser.FastDdsCommunicationMode;

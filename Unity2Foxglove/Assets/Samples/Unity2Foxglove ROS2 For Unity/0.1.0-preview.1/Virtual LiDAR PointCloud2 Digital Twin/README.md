@@ -20,7 +20,7 @@ component.
 ## Prerequisites
 
 - `dev.unity2foxglove.ros2forunity` package installed
-- `dev.unity2foxglove.ros2forunity.runtime.jazzy.win64` package installed
+- `dev.terun.ros2.runtime.jazzy.win64` package installed
 - `UNITY2FOXGLOVE_ROS2_FOR_UNITY` scripting define added to Project Settings
 
 ## Optional Diagnostic Setup

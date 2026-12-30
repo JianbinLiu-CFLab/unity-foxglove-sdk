@@ -5,7 +5,7 @@
 # Purpose: Build the ROS2 For Unity Lyrical Win64 runtime Unity package from a vetted artifact.
 # Usage: python Scripts/ros2forunity/windows/lyrical/build_r2fu_runtime_package.py
 # Inputs: build/dist/Ros2ForUnity_lyrical_standalone_windows_x86_64.zip and compliance inventory.
-# Outputs: Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64 package directory.
+# Outputs: Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64 package directory.
 
 """Build the ROS2 For Unity Lyrical Win64 runtime package prototype."""
 
@@ -39,7 +39,7 @@ REPO_ROOT_PARENT_DEPTH = 4
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
 
-PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"
+PACKAGE_NAME = "dev.terun.ros2.runtime.lyrical.win64"
 PACKAGE_VERSION = "0.1.0-preview.1"
 RUNTIME_ID = "r2fu-lyrical-win64"
 ARTIFACT_NAME = "Ros2ForUnity_lyrical_standalone_windows_x86_64.zip"
@@ -71,7 +71,7 @@ DEFAULT_INVENTORY = (
     / "Compliance"
     / "r2fu-lyrical-win64-runtime-inventory.json"
 )
-DEFAULT_PACKAGE = ROOT / "Packages" / PACKAGE_NAME
+DEFAULT_PACKAGE = ROOT / "Packages" / "ros2" / "runtimes" / PACKAGE_NAME
 UPSTREAM_LICENSE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity" / "Upstream" / "LICENSE.AL2"
 
 UNITY_PACKAGE_PATH_PATCH_MARKER = "Unity2Foxglove package path support"
@@ -231,9 +231,9 @@ PACKAGE_COMPUTE_PATH_BLOCK = """    private static string ComputeRos2ForUnityPat
     }
 """
 
-PACKAGE_CONSTANTS_BLOCK = """    private const string unity2FoxgloveRuntimePackageName = "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64";
+PACKAGE_CONSTANTS_BLOCK = """    private const string unity2FoxgloveRuntimePackageName = "dev.terun.ros2.runtime.lyrical.win64";
     private const string unity2FoxgloveRuntimePackageAssetPath =
-        "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/Ros2ForUnity";
+        "Packages/dev.terun.ros2.runtime.lyrical.win64/Runtime/Ros2ForUnity";
 """
 
 RMW_CONSTANT_BLOCK = """    private const string defaultRmwImplementation = "rmw_fastrtps_cpp";

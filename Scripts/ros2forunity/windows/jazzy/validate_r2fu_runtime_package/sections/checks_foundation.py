@@ -4,7 +4,7 @@
 #
 # Purpose: Validate the ROS2 For Unity Jazzy Win64 runtime Unity package prototype.
 # Usage: python Scripts/ros2forunity/windows/jazzy/validate_r2fu_runtime_package.py
-# Inputs: Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64 package directory.
+# Inputs: Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64 package directory.
 # Outputs: Prints runtime package checks and exits nonzero on failure.
 
 """Validate the ROS2 For Unity Jazzy Win64 runtime package prototype."""
@@ -28,8 +28,8 @@ EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
 
 ROOT = Path(__file__).resolve().parents[REPO_ROOT_PARENT_DEPTH]
-PACKAGE_NAME = "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"
-PACKAGE = ROOT / "Packages" / PACKAGE_NAME
+PACKAGE_NAME = "dev.terun.ros2.runtime.jazzy.win64"
+PACKAGE = ROOT / "Packages" / "ros2" / "runtimes" / PACKAGE_NAME
 ADAPTER_PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.ros2forunity"
 CORE_PACKAGE = ROOT / "Packages" / "dev.unity2foxglove.sdk"
 RUNTIME_ROOT = PACKAGE / "Runtime" / "Ros2ForUnity"

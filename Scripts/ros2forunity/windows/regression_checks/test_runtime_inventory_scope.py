@@ -68,7 +68,7 @@ class RuntimeInventoryScopeTests(unittest.TestCase):
                     / "Compliance"
                     / f"r2fu-{distro}-win64-runtime-inventory.json"
                 )
-                package_root = ROOT / f"Packages/dev.unity2foxglove.ros2forunity.runtime.{distro}.win64"
+                package_root = ROOT / f"Packages/ros2/runtimes/dev.terun.ros2.runtime.{distro}.win64"
                 runtime_inv_path = package_root / "RuntimeSupport" / f"r2fu-{distro}-win64-runtime-inventory.json"
                 runtime_manifest = json.loads(
                     (package_root / "RuntimeSupport/runtime-manifest.json").read_text(encoding="utf-8")

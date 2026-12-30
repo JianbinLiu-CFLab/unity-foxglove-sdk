@@ -44,10 +44,10 @@ def parse_args(argv: Sequence[str] | None = None) -> AddonValidationRequest:
     args = parser.parse_args(argv)
     return AddonValidationRequest(
         distro=args.distro,
-        addon_package=args.addon_package or root / "Packages" / addon_package_id(args.distro),
+        addon_package=args.addon_package or root / "Packages" / "ros2" / "runtimes" / addon_package_id(args.distro),
         static_interface_package=args.static_interface_package
-        or root / "Packages" / "dev.terun.ros2.interfaces",
-        base_runtime_package=args.base_runtime_package or root / "Packages" / base_runtime_package_id(args.distro),
+        or root / "Packages" / "ros2" / "dev.terun.ros2.interfaces",
+        base_runtime_package=args.base_runtime_package or root / "Packages" / "ros2" / "runtimes" / base_runtime_package_id(args.distro),
         require_rmws=tuple(args.require_rmw),
     )
 

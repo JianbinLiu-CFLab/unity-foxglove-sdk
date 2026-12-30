@@ -196,7 +196,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         """A passed acceptance record must identify the published candidate lineage."""
         manifest = {
             "runtimeId": "r2fu-jazzy-win64",
-            "packageName": "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+            "packageName": "dev.terun.ros2.runtime.jazzy.win64",
             "packageVersion": "0.1.0-preview.1",
             "rosDistro": "jazzy",
             "artifactName": "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip",
@@ -207,7 +207,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
             "freshProjectAcceptance": {
                 "status": "passed",
                 "runtimeId": "r2fu-jazzy-win64",
-                "packageName": "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                "packageName": "dev.terun.ros2.runtime.jazzy.win64",
                 "packageVersion": "0.1.0-preview.1",
                 "rosDistro": "jazzy",
                 "artifactName": "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip",
@@ -240,7 +240,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         """A published package may reuse acceptance from an ancestor while its payload is unchanged."""
         manifest = {
             "runtimeId": "r2fu-jazzy-win64",
-            "packageName": "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+            "packageName": "dev.terun.ros2.runtime.jazzy.win64",
             "packageVersion": "0.1.0-preview.1",
             "rosDistro": "jazzy",
             "artifactName": "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip",
@@ -251,7 +251,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
             "freshProjectAcceptance": {
                 "status": "passed",
                 "runtimeId": "r2fu-jazzy-win64",
-                "packageName": "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                "packageName": "dev.terun.ros2.runtime.jazzy.win64",
                 "packageVersion": "0.1.0-preview.1",
                 "rosDistro": "jazzy",
                 "artifactName": "Ros2ForUnity_jazzy_standalone_windows_x86_64.zip",
@@ -397,7 +397,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
 
             readme.write_text(
                 "runtime.jazzy.win64 adapter combined Unity2Foxglove workflow\n"
-                "Install only one ros2forunity.runtime. package\n",
+                "Install only one dev.terun.ros2.runtime. package\n",
                 encoding="utf-8",
             )
             notices.write_text("notices without artifact hash", encoding="utf-8")
@@ -457,7 +457,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
                 "UnityEditor.PackageManager.PackageInfo packageInfo = UnityEditor.PackageManager.PackageInfo.FindForAssetPath(\"Packages/demo\");\n"
                 "#endif\n"
                 "// Unity2Foxglove package path support\n"
-                "const string packageName = \"dev.unity2foxglove.ros2forunity.runtime.jazzy.win64\";\n"
+                "const string packageName = \"dev.terun.ros2.runtime.jazzy.win64\";\n"
                 "var resolvedPath = unity2FoxgloveRuntimePackageAssetPath;\n"
                 "SetProcessEnvironmentPathVariable(GetEnvPathVariableName(), resolvedPath, resolvedPath, Path.PathSeparator);\n"
                 "Path.Combine(\"Packages\", \"Runtime\");\n"
@@ -478,7 +478,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
     def test_runtime_validator_detects_missing_post_init_rmw_check(self) -> None:
         """Remove the native middleware check and require the package validator to detect it."""
         scripts = self.validator.RUNTIME_ROOT / "Scripts"
-        relative = Path("Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs")
+        relative = Path("ROS2ForUnity.Lifecycle.cs")
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "Scripts"
             (target / relative.parent).mkdir(parents=True)

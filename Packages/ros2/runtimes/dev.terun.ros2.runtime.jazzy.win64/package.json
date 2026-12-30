@@ -1,0 +1,23 @@
+{
+  "name": "dev.terun.ros2.runtime.jazzy.win64",
+  "version": "0.1.0-preview.1",
+  "unity2foxgloveRuntimeId": "r2fu-jazzy-win64",
+  "displayName": "Unity2Foxglove ROS2 For Unity Runtime - Jazzy Win64",
+  "license": "Apache-2.0",
+  "unity": "6000.0",
+  "description": "Optional prototype Jazzy Windows x64 runtime package for Unity2Foxglove ROS2 For Unity integration; fresh-project acceptance and legal attribution review are required before production redistribution.",
+  "keywords": [
+    "unity2foxglove",
+    "ros2",
+    "ros2-for-unity",
+    "jazzy",
+    "win64"
+  ],
+  "unity2foxgloveConflicts": [
+    "dev.terun.ros2.runtime.humble.win64",
+    "dev.terun.ros2.runtime.lyrical.win64"
+  ],
+  "author": {
+    "name": "Unity2Foxglove"
+  }
+}

@@ -546,7 +546,7 @@ public sealed class Rviz2PointCloud2Sample : MonoBehaviour
     private static bool IsPackageRuntimeRoot(string path)
     {
         var normalized = NormalizePath(path);
-        return normalized.Contains("/packages/dev.unity2foxglove.ros2forunity.runtime.")
+        return normalized.Contains("/dev.terun.ros2.runtime.")
                && normalized.Contains("/runtime/ros2forunity")
                && !normalized.Contains("/unity2foxglove/assets/ros2forunity");
     }

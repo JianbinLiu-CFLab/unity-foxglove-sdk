@@ -539,7 +539,7 @@ public sealed class Ros2StandardMessagesSample : MonoBehaviour
         _runtimeRoot = root ?? string.Empty;
         if (string.IsNullOrEmpty(root))
             Debug.LogWarning(LogPrefix + " Could not resolve ROS2 For Unity runtime root via reflection.");
-        const string runtimePackagePrefix = "Packages/dev.unity2foxglove.ros2forunity" + ".runtime.";
+        const string runtimePackagePrefix = "/dev.terun.ros2" + ".runtime.";
         _runtimeRootIsPackage = !string.IsNullOrEmpty(root)
             && root.Replace('\\', '/').Contains(runtimePackagePrefix, StringComparison.OrdinalIgnoreCase)
             && root.Replace('\\', '/').Contains("/Runtime/Ros2ForUnity", StringComparison.OrdinalIgnoreCase);

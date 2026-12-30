@@ -174,13 +174,13 @@ def _validate_target_path(request: AddonSyncRequest) -> None:
     target = Path(request.target_package)
     candidate_root = _candidate_root(request)
     repo_root = candidate_root.parents[3]
-    expected = repo_root / "Packages" / addon_package_id(request.distro)
+    expected = repo_root / "Packages" / "ros2" / "runtimes" / addon_package_id(request.distro)
     target_lexical = os.path.normcase(os.path.abspath(target))
     expected_lexical = os.path.normcase(os.path.abspath(expected))
     if target_lexical != expected_lexical:
         raise AddonSyncError("use-matching-addon-package-target")
     current = repo_root
-    for component in ("Packages", addon_package_id(request.distro)):
+    for component in ("Packages", "ros2", "runtimes", addon_package_id(request.distro)):
         current /= component
         try:
             is_reparse = _is_reparse_path(current)
@@ -313,9 +313,9 @@ def parse_args(argv: Sequence[str] | None = None) -> AddonSyncRequest:
     parser.add_argument("--base-runtime-package", type=Path)
     args = parser.parse_args(argv)
     candidate = args.candidate_package or root / "build" / "phase181" / args.distro / "candidate" / "package"
-    target = args.target_package or root / "Packages" / addon_package_id(args.distro)
-    static = args.static_interface_package or root / "Packages" / "dev.terun.ros2.interfaces"
-    base = args.base_runtime_package or root / "Packages" / base_runtime_package_id(args.distro)
+    target = args.target_package or root / "Packages" / "ros2" / "runtimes" / addon_package_id(args.distro)
+    static = args.static_interface_package or root / "Packages" / "ros2" / "dev.terun.ros2.interfaces"
+    base = args.base_runtime_package or root / "Packages" / "ros2" / "runtimes" / base_runtime_package_id(args.distro)
     return AddonSyncRequest(
         distro=args.distro,
         candidate_package=candidate,

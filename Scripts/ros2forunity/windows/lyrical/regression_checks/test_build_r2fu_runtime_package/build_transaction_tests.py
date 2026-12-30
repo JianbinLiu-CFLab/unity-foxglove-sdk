@@ -10,7 +10,7 @@ class LyricalBuildTransactionTests:
         """A failed regeneration should not leave the package directory destroyed."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            package = root / "Packages" / self.builder.PACKAGE_NAME
+            package = root / "Packages" / "ros2" / "runtimes" / self.builder.PACKAGE_NAME
             package.mkdir(parents=True)
             sentinel = package / "sentinel.txt"
             sentinel.write_text("keep", encoding="utf-8")
@@ -37,7 +37,7 @@ class LyricalBuildTransactionTests:
         """A failed rollback must retain the only recoverable copy of the old package."""
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            package = root / "Packages" / self.builder.PACKAGE_NAME
+            package = root / "Packages" / "ros2" / "runtimes" / self.builder.PACKAGE_NAME
             package.mkdir(parents=True)
             (package / "sentinel.txt").write_text("keep", encoding="utf-8")
             paths = self.builder.BuildPaths(root / "runtime.zip", root / "inventory.json", package)

@@ -453,7 +453,7 @@ def native_xunit_environment(
     if not windows:
         return None
     env = dict(os.environ if environ is None else environ)
-    plugins = REPO_ROOT / "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64"
+    plugins = REPO_ROOT / "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64"
     if not (plugins / "rcl.dll").is_file():
         print(red(f"{FAIL} Native xUnit cannot load rcl.dll: {plugins} is missing; tests that start ROS2 will fail"))
     entries = [str(plugins)]

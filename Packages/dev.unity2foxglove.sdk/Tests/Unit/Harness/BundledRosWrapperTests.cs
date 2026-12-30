@@ -16,7 +16,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class BundledRosWrapperTests
     {
         private const string Scripts =
-            "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/";
+            "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Scripts/";
 
         [Fact]
         public void JazzyAssemblyAndSensorStayPlatformAndPublisherBound()
@@ -51,7 +51,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         public void JazzyRuntimeUsesMetadataBeforeClaimingStandaloneEnvironment()
         {
             var wrapper = WrapperTree("ROS2ForUnity");
-            var lifecycle = WrapperTree("Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle");
+            var lifecycle = WrapperTree("ROS2ForUnity.Lifecycle");
             var constructor = lifecycle.DescendantNodes().OfType<ConstructorDeclarationSyntax>()
                 .Single(c => c.Identifier.ValueText == "ROS2ForUnity" && !c.Modifiers.Any(SyntaxKind.StaticKeyword));
             var version = WrapperInvocation(constructor, "GetROSVersion");

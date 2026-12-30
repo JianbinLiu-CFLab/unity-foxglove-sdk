@@ -287,7 +287,7 @@ jobs:
                         "Library",
                         "distro_compile: ${{ steps.scope.outputs.distro_compile }}",
                         "needs.unity_scope.outputs.distro_compile == 'true'",
-                        "Packages/dev.terun.ros2.interfaces.typesupport.humble.win64",
+                        "Packages/ros2/runtimes/dev.terun.ros2.interfaces.humble.win64",
                     )
                 ),
                 encoding="utf-8",
@@ -379,7 +379,7 @@ jobs:
             mutation_patch = output / "mutation.patch"
             mutation_patch.write_bytes(
                 json.dumps(
-                    [{"filename": "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/CompileError.cs", "patch": "@@\n+#error UNITY_FOXGLOVE_PHASE195_MUTATION\n"}],
+                    [{"filename": "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/CompileError.cs", "patch": "@@\n+#error UNITY_FOXGLOVE_PHASE195_MUTATION\n"}],
                     sort_keys=True,
                     separators=(",", ":"),
                 ).encode("utf-8")
@@ -434,7 +434,7 @@ jobs:
                     return {
                         "exit_code": 0,
                         "timed_out": False,
-                        "output": json.dumps({"files": [{"filename": "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64/Runtime/CompileError.cs", "patch": "@@\n+#error UNITY_FOXGLOVE_PHASE195_MUTATION\n"}]}),
+                        "output": json.dumps({"files": [{"filename": "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64/Runtime/CompileError.cs", "patch": "@@\n+#error UNITY_FOXGLOVE_PHASE195_MUTATION\n"}]}),
                     }
                 self.assertEqual(
                     [
@@ -628,7 +628,7 @@ jobs:
                 unity_coverage._guid_audit(checks, output, "base", "head")
 
         self.assertEqual(
-            ["git", "diff", "base...head", "--", "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"],
+            ["git", "diff", "base...head", "--", "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64"],
             calls[0],
         )
 
@@ -637,7 +637,7 @@ jobs:
         with tempfile.TemporaryDirectory(dir=audit_lib.BUILD_ROOT) as temp:
             root = Path(temp)
             output = root / "output"
-            diff_text = "diff --git a/Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/package.meta b/Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/package.meta\n--- a/Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/package.meta\n+++ b/Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/package.meta\n@@\n-guid: old\n+guid: new\n"
+            diff_text = "diff --git a/Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/package.meta b/Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/package.meta\n--- a/Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/package.meta\n+++ b/Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/package.meta\n@@\n-guid: old\n+guid: new\n"
 
             def fake_run(command, **kwargs):
                 """Return one committed metadata diff."""
@@ -653,7 +653,7 @@ jobs:
             evidence = json.loads((output / "logs" / "jazzy-meta.log").read_text(encoding="utf-8"))
         self.assertEqual("PASS", checks[0].status)
         self.assertEqual(
-            ["Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/package.meta"],
+            ["Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/package.meta"],
             evidence["changed_meta"],
         )
         self.assertEqual(2, evidence["guid_changes"])

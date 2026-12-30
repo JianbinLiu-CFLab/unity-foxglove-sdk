@@ -51,26 +51,26 @@ UNITY_SOURCE_PACKAGES = (
     REMOTE_GATEWAY_PACKAGE,
 )
 ROS2_RUNTIME_PACKAGES = (
-    ROOT / PACKAGES["dev.unity2foxglove.ros2forunity.runtime.humble.win64"].directory,
-    ROOT / PACKAGES["dev.unity2foxglove.ros2forunity.runtime.jazzy.win64"].directory,
-    ROOT / PACKAGES["dev.unity2foxglove.ros2forunity.runtime.lyrical.win64"].directory,
+    ROOT / PACKAGES["dev.terun.ros2.runtime.humble.win64"].directory,
+    ROOT / PACKAGES["dev.terun.ros2.runtime.jazzy.win64"].directory,
+    ROOT / PACKAGES["dev.terun.ros2.runtime.lyrical.win64"].directory,
 )
 ROS2_TYPESUPPORT_PACKAGES = (
-    ROOT / PACKAGES["dev.terun.ros2.interfaces.typesupport.humble.win64"].directory,
-    ROOT / PACKAGES["dev.terun.ros2.interfaces.typesupport.jazzy.win64"].directory,
-    ROOT / PACKAGES["dev.terun.ros2.interfaces.typesupport.lyrical.win64"].directory,
+    ROOT / PACKAGES["dev.terun.ros2.interfaces.humble.win64"].directory,
+    ROOT / PACKAGES["dev.terun.ros2.interfaces.jazzy.win64"].directory,
+    ROOT / PACKAGES["dev.terun.ros2.interfaces.lyrical.win64"].directory,
 )
 CONSUMER_LOCAL_DEPENDENCIES = (
     "dev.unity2foxglove.sdk",
     "dev.unity2foxglove.ros2bridge",
     "dev.unity2foxglove.ros2forunity",
-    "dev.terun.ros2.interfaces.typesupport.lyrical.win64",
+    "dev.terun.ros2.interfaces.lyrical.win64",
     "dev.terun.ros2.interfaces",
-    "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64",
+    "dev.terun.ros2.runtime.lyrical.win64",
 )
 CONSUMER_LOCAL_DEPENDENCY_PREFIXES = (
-    "dev.terun.ros2.interfaces.typesupport.",
-    "dev.unity2foxglove.ros2forunity.runtime.",
+    "dev.terun.ros2.interfaces.",
+    "dev.terun.ros2.runtime.",
 )
 SAMPLES = PACKAGE / "Samples~"
 DOCS = PACKAGE / "Documentation~"

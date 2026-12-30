@@ -69,7 +69,7 @@ class RuntimeDependencySafetyTests:
 
             readme.write_text(
                 "runtime.lyrical.win64 adapter combined Unity2Foxglove workflow\n"
-                "Install only one dev.unity2foxglove.ros2forunity.runtime.* package\n"
+                "Install only one dev.terun.ros2.runtime.* package\n"
                 f"{artifact_sha}\n"
                 "WSL2 NAT diagnostic-only Windows Defender Firewall\n",
                 encoding="utf-8",

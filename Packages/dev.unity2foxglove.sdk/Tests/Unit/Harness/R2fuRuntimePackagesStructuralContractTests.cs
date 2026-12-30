@@ -23,13 +23,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string ScriptTestPath = "Scripts/smoke/ros2/regression_checks/test_r2fu_runtime_script_contracts.py";
         private const string ScriptTestModule = "Scripts.smoke.ros2.regression_checks.test_r2fu_runtime_script_contracts";
-        private const string ScriptTestSha256 = "0b82bc9fe9ad48cf15254001284b643ef266e678e17db39dfd2188930380edb4";
+        private const string ScriptTestSha256 = "e16ce289137a6d314bdaa1c521e95dbbacacc964819637e4b8897b8915edcecc";
 
         private const string JazzyExpectedSha = "25040a5326aa756d31093771ffb3e461e17a4dc0e117a14567ac488bbfb8275d";
         private const string AdapterPackage = "Packages/dev.unity2foxglove.ros2forunity";
-        private const string HumblePackage = "Packages/dev.unity2foxglove.ros2forunity.runtime.humble.win64";
-        private const string JazzyPackage = "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64";
-        private const string LyricalPackage = "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64";
+        private const string HumblePackage = "Packages/ros2/runtimes/dev.terun.ros2.runtime.humble.win64";
+        private const string JazzyPackage = "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64";
+        private const string LyricalPackage = "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64";
 
         private static readonly string[] R2fuEditorSymbols =
         {
@@ -60,8 +60,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var lyricalRuntime = ParseTree(LyricalPackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs", R2fuEditorSymbols);
-            var lyricalLifecycle = ParseTree(LyricalPackage + "/Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs", R2fuEditorSymbols);
-            RequireLiteralPresent(CollectStrings(lyricalRuntime), "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64");
+            var lyricalLifecycle = ParseTree(LyricalPackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.Lifecycle.cs", R2fuEditorSymbols);
+            RequireLiteralPresent(CollectStrings(lyricalRuntime), "dev.terun.ros2.runtime.lyrical.win64");
             VerifyRuntimeAsmdef(LyricalPackage + "/Runtime/Ros2ForUnity/Scripts/Unity2Foxglove.Ros2ForUnity.Runtime.LyricalWin64.asmdef");
             VerifyNativeAsmdef(AdapterPackage + "/Runtime/Native/Unity2Foxglove.Ros2ForUnity.Native.asmdef");
 
@@ -340,9 +340,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var jazzyRt = ParseTree(JazzyPackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs", R2fuEditorSymbols);
-            var jazzyLife = ParseTree(JazzyPackage + "/Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs", R2fuEditorSymbols);
+            var jazzyLife = ParseTree(JazzyPackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.Lifecycle.cs", R2fuEditorSymbols);
             var jazzyStrings = CollectStrings(jazzyRt);
-            RequireLiteralPresent(jazzyStrings, "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64");
+            RequireLiteralPresent(jazzyStrings, "dev.terun.ros2.runtime.jazzy.win64");
             RequireLiteralPresent(jazzyStrings, "rmw_fastrtps_cpp");
             RequireLiteralPresent(jazzyStrings, "AMENT_PREFIX_PATH");
             RequireLiteralPresent(jazzyStrings, "RMW_IMPLEMENTATION");
@@ -385,10 +385,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             VerifyScriptContractPin();
 
             var humbleRt = ParseTree(HumblePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.cs", R2fuEditorSymbols);
-            var humbleLife = ParseTree(HumblePackage + "/Runtime/Ros2ForUnity/Scripts/Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs", R2fuEditorSymbols);
+            var humbleLife = ParseTree(HumblePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2ForUnity.Lifecycle.cs", R2fuEditorSymbols);
             var humbleComp = ParseTree(HumblePackage + "/Runtime/Ros2ForUnity/Scripts/ROS2UnityComponent.cs", R2fuEditorSymbols);
 
-            RequireLiteralPresent(CollectStrings(humbleRt), "dev.unity2foxglove.ros2forunity.runtime.humble.win64");
+            RequireLiteralPresent(CollectStrings(humbleRt), "dev.terun.ros2.runtime.humble.win64");
             Assert.Contains(humbleLife.DescendantNodes().OfType<InvocationExpressionSyntax>(),
                 inv => inv.Expression.ToString() == "ROS2UnityComponent.StopAllExecutorsForRosShutdown");
             Assert.Contains("StopAllExecutorsForRosShutdown", CollectIdentifiers(humbleComp));
@@ -427,7 +427,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 var planned = doc.RootElement.GetProperty("plannedRuntimePackages").EnumerateArray().Select(e => e.GetString()).ToList();
                 var supported = doc.RootElement.GetProperty("supportedRuntimePackages").EnumerateArray()
                     .Select(e => e.GetProperty("packageName").GetString()).ToList();
-                Assert.Contains("dev.unity2foxglove.ros2forunity.runtime.lyrical.ubuntu2604.x64", planned);
+                Assert.Contains("dev.terun.ros2.runtime.lyrical.ubuntu2604.x64", planned);
                 Assert.DoesNotContain(planned, p => supported.Any(s => string.Equals(s, p, StringComparison.Ordinal)));
             }
 
@@ -478,7 +478,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
         private static void VerifyUnityManifestLocalReference()
         {
-            const string prefix = "dev.unity2foxglove.ros2forunity.runtime.";
+            const string prefix = "dev.terun.ros2.runtime.";
             string activeRuntimePackage;
             using (var doc = ReadJson("Unity2Foxglove/Packages/manifest.json"))
             {
@@ -488,7 +488,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .ToList();
                 Assert.Single(matches);
                 activeRuntimePackage = matches[0].Name;
-                Assert.Equal("file:../../Packages/" + activeRuntimePackage, matches[0].Value.GetString());
+                Assert.Equal("file:../../Packages/ros2/runtimes/" + activeRuntimePackage, matches[0].Value.GetString());
             }
 
             using (var lockDoc = ReadJson("Unity2Foxglove/Packages/packages-lock.json"))
@@ -499,11 +499,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     .ToList();
                 Assert.Single(lockMatches);
                 Assert.Equal(activeRuntimePackage, lockMatches[0].Name);
-                Assert.Equal("file:../../Packages/" + activeRuntimePackage, lockMatches[0].Value.GetProperty("version").GetString());
+                Assert.Equal("file:../../Packages/ros2/runtimes/" + activeRuntimePackage, lockMatches[0].Value.GetProperty("version").GetString());
                 Assert.Equal("local", lockMatches[0].Value.GetProperty("source").GetString());
             }
 
-            using (var runtimeDoc = ReadJson("Packages/" + activeRuntimePackage + "/RuntimeSupport/runtime-manifest.json"))
+            using (var runtimeDoc = ReadJson("Packages/ros2/runtimes/" + activeRuntimePackage + "/RuntimeSupport/runtime-manifest.json"))
             {
                 var expectedId = "r2fu-" + activeRuntimePackage.Substring(prefix.Length).Replace('.', '-');
                 Assert.Equal(expectedId, runtimeDoc.RootElement.GetProperty("runtimeId").GetString());

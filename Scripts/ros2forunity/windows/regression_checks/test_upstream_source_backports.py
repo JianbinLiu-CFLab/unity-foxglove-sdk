@@ -50,7 +50,7 @@ LIFECYCLE = "ROS2ExecutorLifecycle.cs"
 
 def _write_release_sources(scripts: Path) -> None:
     """Reconstruct the v1.1.0 release sources from the packaged Jazzy scripts by undoing every backport."""
-    package = ROOT / "Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64" / SCRIPTS
+    package = ROOT / "Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64" / SCRIPTS
     for path in usb.packaged_script_hashes(usb.upstream_source_backport_provenance()):
         name = Path(path).name
         source = (package / name).read_bytes()
@@ -108,8 +108,8 @@ class UpstreamSourceBackportsTests(unittest.TestCase):
 
         for distro in ("humble", "jazzy", "lyrical"):
             with self.subTest(distro=distro):
-                package_name = f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64"
-                pkg = ROOT / "Packages" / package_name
+                package_name = f"dev.terun.ros2.runtime.{distro}.win64"
+                pkg = ROOT / "Packages" / "ros2" / "runtimes" / package_name
                 manifest = json.loads((pkg / "RuntimeSupport/runtime-manifest.json").read_text(encoding="utf-8"))
                 self.assertEqual("v1.1.0", manifest["release"]["releaseTag"])
                 self.assertEqual("8ca6fc21ca035c1f70e62a20b124bb60cc666a24", manifest["release"]["ros2ForUnitySha"])

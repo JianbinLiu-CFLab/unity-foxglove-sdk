@@ -12,8 +12,8 @@ class LyricalArchiveMetadataTests:
 
         self.assertEqual(
             [
-                "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
-                "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+                "dev.terun.ros2.runtime.humble.win64",
+                "dev.terun.ros2.runtime.jazzy.win64",
             ],
             manifest["unity2foxgloveConflicts"],
         )

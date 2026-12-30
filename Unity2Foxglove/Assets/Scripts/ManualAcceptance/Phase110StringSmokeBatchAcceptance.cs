@@ -324,7 +324,7 @@ public sealed class Phase110StringSmokeBatchAcceptance : MonoBehaviour
         private static bool IsPackageRuntimeRoot(string path)
         {
             var normalized = NormalizePath(path);
-            return normalized.Contains("/packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/runtime/ros2forunity")
+            return normalized.Contains("/dev.terun.ros2.runtime.jazzy.win64/runtime/ros2forunity")
                    && !normalized.Contains("/unity2foxglove/assets/ros2forunity");
         }
 

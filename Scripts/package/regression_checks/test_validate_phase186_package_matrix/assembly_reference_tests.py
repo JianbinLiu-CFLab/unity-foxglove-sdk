@@ -167,7 +167,7 @@ class Phase186AssemblyReferenceTests:
             with self.subTest(r2fu=r2fu_folder, runtime=runtime_folder), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
                 forbidden_root = root / "Packages" / r2fu_folder / r2fu
-                runtime = root / "Packages" / runtime_folder / f"{r2fu}.runtime.humble.win64"
+                runtime = root / "Packages" / runtime_folder / "dev.terun.ros2.runtime.humble.win64"
                 for package, name, guid in (
                     (forbidden_root, "Unity2Foxglove.Ros2ForUnity", "1" * 32),
                     (runtime, "Unity2Foxglove.Ros2ForUnity.Runtime", "2" * 32),

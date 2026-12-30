@@ -8,12 +8,12 @@ class _Fixture:
         self._temporary = temporary_directory("typesupport-validate-")
         self.root = Path(self._temporary.name)
         self.distro = distro
-        self.static = self.root / "Packages/dev.terun.ros2.interfaces"
+        self.static = self.root / "Packages/ros2/dev.terun.ros2.interfaces"
         self.base_runtime = self.root / (
-            "Packages/dev.unity2foxglove.ros2forunity.runtime." + distro + ".win64"
+            "Packages/ros2/runtimes/dev.terun.ros2.runtime." + distro + ".win64"
         )
         self.addon = self.root / (
-            "Packages/dev.terun.ros2.interfaces.typesupport." + distro + ".win64"
+            "Packages/ros2/runtimes/dev.terun.ros2.interfaces." + distro + ".win64"
         )
         self._create()
         self.request = AddonValidationRequest(
@@ -55,7 +55,7 @@ class _Fixture:
         interface_digest = compute_static_interface_digest(self.static)
         runtime = {
             "schemaVersion": 1,
-            "packageName": "dev.unity2foxglove.ros2forunity.runtime." + self.distro + ".win64",
+            "packageName": "dev.terun.ros2.runtime." + self.distro + ".win64",
             "packageVersion": "0.1.0-preview.1",
             "rosDistro": self.distro,
             "platform": "win64",
@@ -107,9 +107,9 @@ class _Fixture:
         self.write("LICENSE", b"Apache-2.0\n")
         self.write("README.md", b"fixture\n")
         self.write("THIRD_PARTY_NOTICES.md", b"fixture notice\n")
-        package_id = "dev.terun.ros2.interfaces.typesupport." + self.distro + ".win64"
+        package_id = "dev.terun.ros2.interfaces." + self.distro + ".win64"
         others = [
-            "dev.terun.ros2.interfaces.typesupport." + candidate + ".win64"
+            "dev.terun.ros2.interfaces." + candidate + ".win64"
             for candidate in ("humble", "jazzy", "lyrical")
             if candidate != self.distro
         ]

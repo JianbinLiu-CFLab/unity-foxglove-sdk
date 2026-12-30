@@ -28,7 +28,7 @@ def _repair_tracked_addon_package_metadata(request: CandidateBuildRequest) -> Pa
     """Regenerate tracked add-on package metadata through the canonical generator."""
     verify_candidate_source_lock(request)
     repository_root = _repo_root(request).resolve()
-    package_root = repository_root / "Packages" / addon_package_id(request.distro)
+    package_root = repository_root / "Packages" / "ros2" / "runtimes" / addon_package_id(request.distro)
     if not package_root.is_dir():
         raise CandidateBuildError("repair-tracked-typesupport-package")
     _write_candidate_texts(package_root, repository_root, request.distro)
@@ -38,18 +38,34 @@ def _repair_tracked_addon_package_metadata(request: CandidateBuildRequest) -> Pa
 
 
 def _repair_tracked_addon_interface_identity(request: CandidateBuildRequest) -> Path:
-    """Refresh generated add-on digest references after interface regeneration."""
+    """Refresh the interface digest and a renamed base runtime's identity without rebuilding a payload."""
     import json
 
     interface_digest = verify_candidate_source_lock(request)
     repository_root = _repo_root(request).resolve()
-    package_root = repository_root / "Packages" / addon_package_id(request.distro)
+    package_root = repository_root / "Packages" / "ros2" / "runtimes" / addon_package_id(request.distro)
     manifest_path = package_root / "RuntimeSupport" / "typesupport-manifest.json"
     manifest = _load_json(manifest_path, "repair-typesupport-manifest")
     source = manifest.get("source")
     if not isinstance(source, dict):
         raise CandidateBuildError("repair-typesupport-source-identity")
     source["interfaceDigest"] = interface_digest
+    base_runtime = manifest.get("baseRuntime")
+    if not isinstance(base_runtime, dict):
+        raise CandidateBuildError("repair-typesupport-base-runtime-identity")
+    runtime_manifest = _load_json(
+        Path(request.base_runtime_package) / "RuntimeSupport" / "runtime-manifest.json",
+        "repair-base-runtime-manifest",
+    )
+    package_id = base_runtime_package_id(request.distro)
+    recorded_manifest = {**runtime_manifest, "packageName": base_runtime.get("packageId")}
+    if (
+        runtime_manifest.get("packageName") != package_id
+        or normalized_json_sha256(recorded_manifest) != base_runtime.get("runtimeManifestSha256")
+    ):
+        raise CandidateBuildError("repair-base-runtime-requires-rebuild")
+    base_runtime["packageId"] = package_id
+    base_runtime["runtimeManifestSha256"] = normalized_json_sha256(runtime_manifest)
     _write_utf8_lf(manifest_path, json.dumps(manifest, sort_keys=True, indent=2) + "\n")
     _repair_tracked_addon_catalog(request)
     return manifest_path
@@ -64,7 +80,7 @@ def _repair_tracked_addon_catalog(request: CandidateBuildRequest) -> Path:
 
     interface_digest = verify_candidate_source_lock(request)
     repository_root = _repo_root(request).resolve()
-    package_root = repository_root / "Packages" / addon_package_id(request.distro)
+    package_root = repository_root / "Packages" / "ros2" / "runtimes" / addon_package_id(request.distro)
     if not package_root.is_dir():
         raise CandidateBuildError("repair-tracked-typesupport-package")
 
@@ -148,7 +164,7 @@ def _repair_tracked_addon_license_eol(request: CandidateBuildRequest) -> bool:
 
     verify_candidate_source_lock(request)
     repository_root = _repo_root(request).resolve()
-    package_root = repository_root / "Packages" / addon_package_id(request.distro)
+    package_root = repository_root / "Packages" / "ros2" / "runtimes" / addon_package_id(request.distro)
     license_path = package_root / "LICENSE"
     if not license_path.is_file():
         raise CandidateBuildError("repair-typesupport-license-inventory")

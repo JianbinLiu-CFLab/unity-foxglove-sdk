@@ -78,7 +78,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
                             self.assertEqual(raised.exception.code, 0)
                     loaded = sys.modules["validate_r2fu_runtime_package"]
                     self.assertEqual(Path(loaded.__file__).resolve(), facade.resolve())
-                    self.assertEqual(loaded.PACKAGE_NAME, f"dev.unity2foxglove.ros2forunity.runtime.{distro}.win64")
+                    self.assertEqual(loaded.PACKAGE_NAME, f"dev.terun.ros2.runtime.{distro}.win64")
                     if previous is not None:
                         self.assertIsNot(previous, loaded)
                     previous = loaded
@@ -124,7 +124,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
                 ROOT / "Scripts" / "ros2forunity" / "windows" / "humble"
                 / "validate_ros2forunity_package.py",
             )
-            self.assertEqual("dev.unity2foxglove.ros2forunity.runtime.humble.win64", validator.RUNTIME_PACKAGE_NAME)
+            self.assertEqual("dev.terun.ros2.runtime.humble.win64", validator.RUNTIME_PACKAGE_NAME)
             self.assertIsInstance(validator.TEXT_CACHE, dict)
         finally:
             sys.path[:] = original_path
@@ -226,7 +226,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         """A passed acceptance record must identify the published candidate lineage."""
         manifest = {
             "runtimeId": "r2fu-humble-win64",
-            "packageName": "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+            "packageName": "dev.terun.ros2.runtime.humble.win64",
             "packageVersion": "0.1.0-preview.1",
             "rosDistro": "humble",
             "artifactName": "Ros2ForUnity_humble_standalone_windows_x86_64.zip",
@@ -237,7 +237,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
             "freshProjectAcceptance": {
                 "status": "passed",
                 "runtimeId": "r2fu-humble-win64",
-                "packageName": "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+                "packageName": "dev.terun.ros2.runtime.humble.win64",
                 "packageVersion": "0.1.0-preview.1",
                 "rosDistro": "humble",
                 "artifactName": "Ros2ForUnity_humble_standalone_windows_x86_64.zip",
@@ -270,7 +270,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
         """A published package may reuse acceptance from an ancestor while its payload is unchanged."""
         manifest = {
             "runtimeId": "r2fu-humble-win64",
-            "packageName": "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+            "packageName": "dev.terun.ros2.runtime.humble.win64",
             "packageVersion": "0.1.0-preview.1",
             "rosDistro": "humble",
             "artifactName": "Ros2ForUnity_humble_standalone_windows_x86_64.zip",
@@ -281,7 +281,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
             "freshProjectAcceptance": {
                 "status": "passed",
                 "runtimeId": "r2fu-humble-win64",
-                "packageName": "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+                "packageName": "dev.terun.ros2.runtime.humble.win64",
                 "packageVersion": "0.1.0-preview.1",
                 "rosDistro": "humble",
                 "artifactName": "Ros2ForUnity_humble_standalone_windows_x86_64.zip",
@@ -419,7 +419,7 @@ class RuntimePackageValidatorTests(unittest.TestCase):
     def test_runtime_validator_detects_missing_post_init_rmw_check(self) -> None:
         """Remove the native middleware check and require the package validator to detect it."""
         scripts = self.validator.RUNTIME_ROOT / "Scripts"
-        relative = Path("Decomposed/ROS2ForUnity/ROS2ForUnity.Lifecycle.cs")
+        relative = Path("ROS2ForUnity.Lifecycle.cs")
         with tempfile.TemporaryDirectory() as temp:
             target = Path(temp) / "Scripts"
             (target / relative.parent).mkdir(parents=True)

@@ -117,7 +117,7 @@ jobs:
         shell: pwsh
         run: |
           $rosRoot = $env:PHASE186_ROS2_JAZZY_ROOT
-          $plugins = Join-Path $env:GITHUB_WORKSPACE 'Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64'
+          $plugins = Join-Path $env:GITHUB_WORKSPACE 'Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64/Runtime/Ros2ForUnity/Plugins/Windows/x86_64'
           foreach ($required in @(
               (Join-Path $rosRoot 'bin/sensor_msgs__rosidl_typesupport_c.dll'),
               (Join-Path $plugins 'sensor_msgs_imu__rosidl_typesupport_c_native.dll'))) {

@@ -331,8 +331,7 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
             Ros2ForUnityRuntimeDescriptor runtime)
         {
             return Path.Combine(
-                RepositoryPackagesDirectory(projectDirectory),
-                runtime?.PackageName ?? string.Empty,
+                Ros2ForUnityRepositoryPackages.Resolve(Ros2ForUnityRepositoryPackages.Root(projectDirectory), runtime?.PackageName ?? string.Empty),
                 WindowsNativePluginRelativeDirectory);
         }
 

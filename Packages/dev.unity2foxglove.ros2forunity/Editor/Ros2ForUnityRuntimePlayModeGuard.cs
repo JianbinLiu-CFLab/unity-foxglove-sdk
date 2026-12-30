@@ -254,8 +254,9 @@ namespace Unity2Foxglove.Ros2ForUnity.Editor
                 return false;
 
             var projectDirectory = Ros2ForUnityRuntimeSelection.ProjectDirectoryFromApplication();
-            var packagesDirectory = Ros2ForUnityRuntimeSelection.RepositoryPackagesDirectory(projectDirectory);
-            var packageDirectory = Path.Combine(packagesDirectory, status.SelectedRuntime.PackageName);
+            var packageDirectory = Ros2ForUnityRepositoryPackages.Resolve(
+                Ros2ForUnityRepositoryPackages.Root(projectDirectory),
+                status.SelectedRuntime.PackageName);
             if (!Directory.Exists(packageDirectory))
                 return true;
 

@@ -106,7 +106,7 @@ jobs:
         if: github.event.inputs.mode == 'matrix' || github.event.inputs.mode == 'all'
         shell: pwsh
         run: |
-          $generatedPackage = 'Packages/dev.terun.ros2.interfaces'
+          $generatedPackage = 'Packages/ros2/dev.terun.ros2.interfaces'
           $generatedMetadata = Get-Content (Join-Path $generatedPackage 'package.json') -Raw
           $generatedReadme = Get-Content (Join-Path $generatedPackage 'README.md') -Raw
           if ($generatedMetadata -notmatch 'Sample source-only' -or $generatedReadme -notmatch 'generate their own interface package') {
@@ -169,10 +169,10 @@ jobs:
           $destination = 'build/phase202/unity/generated-packages'
           New-Item -ItemType Directory -Force -Path $destination | Out-Null
           $packages = @(
-            'Packages/dev.terun.ros2.interfaces',
-            'Packages/dev.terun.ros2.interfaces.typesupport.humble.win64',
-            'Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64',
-            'Packages/dev.terun.ros2.interfaces.typesupport.lyrical.win64'
+            'Packages/ros2/dev.terun.ros2.interfaces',
+            'Packages/ros2/runtimes/dev.terun.ros2.interfaces.humble.win64',
+            'Packages/ros2/runtimes/dev.terun.ros2.interfaces.jazzy.win64',
+            'Packages/ros2/runtimes/dev.terun.ros2.interfaces.lyrical.win64'
           )
           foreach ($package in $packages) {
             $target = Join-Path $destination $package

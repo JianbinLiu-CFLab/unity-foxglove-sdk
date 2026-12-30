@@ -179,8 +179,8 @@ class _Phase181CustomRos2PeerTests_runtime:
                 json.dumps(
                     {
                         "dependencies": {
-                            "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64": "file:../../Packages/runtime",
-                            "dev.terun.ros2.interfaces.typesupport.lyrical.win64": "file:../../Packages/addon",
+                            "dev.terun.ros2.runtime.lyrical.win64": "file:../../Packages/runtime",
+                            "dev.terun.ros2.interfaces.lyrical.win64": "file:../../Packages/addon",
                         }
                     }
                 ),
@@ -188,7 +188,7 @@ class _Phase181CustomRos2PeerTests_runtime:
             )
 
             self.assertEqual(
-                "dev.terun.ros2.interfaces.typesupport.lyrical.win64",
+                "dev.terun.ros2.interfaces.lyrical.win64",
                 peer.require_selected_typesupport_addon(root, "lyrical"),
             )
 
@@ -196,8 +196,8 @@ class _Phase181CustomRos2PeerTests_runtime:
                 json.dumps(
                     {
                         "dependencies": {
-                            "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64": "file:../../Packages/runtime",
-                            "dev.terun.ros2.interfaces.typesupport.jazzy.win64": "file:../../Packages/wrong",
+                            "dev.terun.ros2.runtime.lyrical.win64": "file:../../Packages/runtime",
+                            "dev.terun.ros2.interfaces.jazzy.win64": "file:../../Packages/wrong",
                         }
                     }
                 ),

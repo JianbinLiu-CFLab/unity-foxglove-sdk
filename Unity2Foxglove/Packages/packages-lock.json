@@ -201,20 +201,26 @@
       "url": "https://packages.unity.com"
     },
     "dev.terun.ros2.interfaces": {
-      "version": "file:../../Packages/dev.terun.ros2.interfaces",
+      "version": "file:../../Packages/ros2/dev.terun.ros2.interfaces",
       "depth": 0,
       "source": "local",
       "dependencies": {}
     },
-    "dev.terun.ros2.interfaces.typesupport.jazzy.win64": {
-      "version": "file:../../Packages/dev.terun.ros2.interfaces.typesupport.jazzy.win64",
+    "dev.terun.ros2.interfaces.jazzy.win64": {
+      "version": "file:../../Packages/ros2/runtimes/dev.terun.ros2.interfaces.jazzy.win64",
       "depth": 0,
       "source": "local",
       "dependencies": {
         "dev.terun.ros2.interfaces": "0.1.0-preview.1",
-        "dev.unity2foxglove.ros2forunity": "0.1.0-preview.1",
-        "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64": "0.1.0-preview.1"
+        "dev.terun.ros2.runtime.jazzy.win64": "0.1.0-preview.1",
+        "dev.unity2foxglove.ros2forunity": "0.1.0-preview.1"
       }
+    },
+    "dev.terun.ros2.runtime.jazzy.win64": {
+      "version": "file:../../Packages/ros2/runtimes/dev.terun.ros2.runtime.jazzy.win64",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {}
     },
     "dev.unity2foxglove.ros2bridge": {
       "version": "file:../../Packages/dev.unity2foxglove.ros2bridge",
@@ -231,12 +237,6 @@
       "dependencies": {
         "dev.unity2foxglove.sdk": "1.9.8"
       }
-    },
-    "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64": {
-      "version": "file:../../Packages/dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
-      "depth": 0,
-      "source": "local",
-      "dependencies": {}
     },
     "dev.unity2foxglove.sdk": {
       "version": "file:../../Packages/dev.unity2foxglove.sdk",

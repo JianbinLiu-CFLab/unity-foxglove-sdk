@@ -54,6 +54,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
         }
 
         [Fact]
+        public void StaticSourcePackageIsFoundInItsTierFolder()
+        {
+            using var fixture = new PreflightFixture();
+            fixture.MoveStaticSourceToTier("ros2");
+
+            Assert.Equal(Ros2ForUnityCustomTypesupportPreflightCode.Ready, fixture.Evaluate().Code);
+        }
+
+        [Fact]
         public void StaleStaticSourceLockIsReportedBeforeAddOnActivation()
         {
             using var fixture = new PreflightFixture();
@@ -224,8 +233,8 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                 PackagesDirectory = Path.Combine(Root, "Packages");
                 Directory.CreateDirectory(Path.Combine(ProjectDirectory, "Packages"));
                 Directory.CreateDirectory(PackagesDirectory);
-                AddOnPackage = "dev.terun.ros2.interfaces.typesupport.humble.win64";
-                OtherAddOnPackage = "dev.terun.ros2.interfaces.typesupport.jazzy.win64";
+                AddOnPackage = "dev.terun.ros2.interfaces.humble.win64";
+                OtherAddOnPackage = "dev.terun.ros2.interfaces.jazzy.win64";
                 CanonicalEnvelopeType = RosPackageName + "/msg/StateEnvelope";
                 WriteStaticLock();
                 WriteAddOnManifest();
@@ -270,7 +279,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     new Ros2ForUnityCustomTypesupportPreflightInput(
                         ProjectDirectory,
                         required,
-                        "dev.unity2foxglove.ros2forunity.runtime.humble.win64",
+                        "dev.terun.ros2.runtime.humble.win64",
                         "humble",
                         rmw,
                         editorReloadSettled,
@@ -299,6 +308,15 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                     "RuntimeSupport",
                     "terun-ros2-interface-lock.json");
                 File.Delete(path);
+                Ros2ForUnityCustomTypesupportDiscovery.InvalidateCache();
+            }
+
+            public void MoveStaticSourceToTier(string tier)
+            {
+                Directory.CreateDirectory(Path.Combine(PackagesDirectory, tier));
+                Directory.Move(
+                    Path.Combine(PackagesDirectory, StaticPackageId),
+                    Path.Combine(PackagesDirectory, tier, StaticPackageId));
                 Ros2ForUnityCustomTypesupportDiscovery.InvalidateCache();
             }
 
@@ -388,7 +406,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
                         ["distro"] = distro,
                         ["baseRuntime"] = new JObject
                         {
-                            ["packageId"] = "dev.unity2foxglove.ros2forunity.runtime.humble.win64"
+                            ["packageId"] = "dev.terun.ros2.runtime.humble.win64"
                         },
                         ["platform"] = "win64",
                         ["architecture"] = "x86_64",

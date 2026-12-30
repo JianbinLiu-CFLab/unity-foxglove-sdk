@@ -65,7 +65,7 @@ def check_manifest(results: list[CheckResult]) -> None:
     )
     if isinstance(current, dict):
         current_expected = {
-            "packageName": "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64",
+            "packageName": "dev.terun.ros2.runtime.jazzy.win64",
             "runtimeId": "r2fu-jazzy-win64",
             "rosDistro": "jazzy",
             "platform": "win64",
@@ -145,10 +145,10 @@ def check_manifest(results: list[CheckResult]) -> None:
         results,
         "manifest planned runtime packages contain only future candidates",
         isinstance(packages, list)
-        and "dev.unity2foxglove.ros2forunity.runtime.jazzy.win64" not in packages
-        and "dev.unity2foxglove.ros2forunity.runtime.humble.win64" not in packages
-        and "dev.unity2foxglove.ros2forunity.runtime.lyrical.win64" not in packages
-        and "dev.unity2foxglove.ros2forunity.runtime.lyrical.ubuntu2604.x64" in packages,
+        and "dev.terun.ros2.runtime.jazzy.win64" not in packages
+        and "dev.terun.ros2.runtime.humble.win64" not in packages
+        and "dev.terun.ros2.runtime.lyrical.win64" not in packages
+        and "dev.terun.ros2.runtime.lyrical.ubuntu2604.x64" in packages,
         f"plannedRuntimePackages={packages!r}",
     )
     composition = data.get("packageComposition", {})

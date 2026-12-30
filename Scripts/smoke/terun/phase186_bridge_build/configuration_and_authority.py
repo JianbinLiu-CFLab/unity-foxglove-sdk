@@ -45,7 +45,7 @@ INTERFACE_TYPE = (
     "SampleCustomStateE57FAE86F8FEEnvelope"
 )
 INTERFACE_DIGEST = (
-    "ee19613c3b34365c29ff6c7ac712768d999bd77c8d266033edf1cfac09a88e52"
+    "3a699ddd52e101002a29bdfaf097fb53a5bca1311435c17fda99620d1f4fec16"
 )
 ROS_PACKAGE_NAME = "terun_interfaces_v1"
 STANDARD_ROS_PACKAGE_NAME = "foxglove_msgs"
@@ -140,6 +140,7 @@ def load_interface_authority(repository: pathlib.Path) -> dict[str, object]:
     package = (
         root
         / "Packages"
+        / "ros2"
         / "dev.terun.ros2.interfaces"
     )
     try:

@@ -28,7 +28,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         private const string CoreRoot = "Packages/dev.unity2foxglove.sdk";
         private const string R2fuRoot = "Packages/dev.unity2foxglove.ros2forunity";
-        private const string LyricalRoot = "Packages/dev.unity2foxglove.ros2forunity.runtime.lyrical.win64";
+        private const string LyricalRoot = "Packages/ros2/runtimes/dev.terun.ros2.runtime.lyrical.win64";
 
         /// <summary>
         /// Verifies R2FU active runtime selector, Lyrical Zenoh README/runtime/lifecycle,
