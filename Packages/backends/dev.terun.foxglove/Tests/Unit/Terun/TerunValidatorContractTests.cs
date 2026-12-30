@@ -173,7 +173,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 "TerunProtobufReflectionTypeShapeBuilder.cs"));
         }
 
-        internal static void EnforceTerunCodeGeneratorDecompositionContract()
+        private static void EnforceTerunCodeGeneratorDecompositionContract()
         {
             var codegenRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunCodeGenerator.cs");
@@ -188,7 +188,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
             }
         }
 
-        internal static void EnforceTerunAssemblyScannerTraversalContract()
+        private static void EnforceTerunAssemblyScannerTraversalContract()
         {
             var scannerRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
                 "Packages/backends/dev.terun.foxglove/Editor/Terun/TerunAssemblyScanner.cs");
