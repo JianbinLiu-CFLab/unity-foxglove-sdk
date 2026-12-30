@@ -11,13 +11,16 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit.Sdk;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Harness
 {
     internal static partial class TestSources
     {
         private static readonly string CachedRepoRoot = FindRepoRoot();
 
         public static string Text(string relativePath)
+            => Text(CachedRepoRoot, relativePath);
+
+        internal static string Text(string repoRoot, string relativePath)
         {
             if (string.Equals(
                     relativePath.Replace('\\', '/'),
@@ -26,7 +29,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 return ReadUnity2FoxgloveRos2BridgeSources();
 
             var path = Path.Combine(
-                CachedRepoRoot,
+                repoRoot,
                 relativePath.Replace('/', Path.DirectorySeparatorChar));
             if (!File.Exists(path))
                 throw new FileNotFoundException("Source file not found: " + relativePath + " (" + path + ")", path);

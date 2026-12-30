@@ -304,5 +304,34 @@ namespace Unity.FoxgloveSDK.UnitTests.Sensors
             Assert.Throws<ArgumentOutOfRangeException>(() => LaserScanMessageBuilder.CreateJson(1UL, "laser", double.NaN, 0.5, new[] { 1.0 }));
             Assert.Throws<ArgumentOutOfRangeException>(() => LaserScanMessageBuilder.CreateProtobuf(1UL, "laser", 1.0, double.PositiveInfinity, new[] { 1.0 }));
         }
+
+        [Fact]
+        public void ReusedPointCloudLayoutPreservesPackedAndProtobufPayloads()
+        {
+            var frame = new PointCloudFrame
+            {
+                UnixNs = 123UL,
+                FrameId = "lidar",
+                EmitAbsoluteTimeNs = true
+            };
+            frame.Points.Add(new PointCloudPoint(1f, 2f, 3f)
+            {
+                Intensity = 0.5f,
+                Reflectivity = 0.25f,
+                Ring = 7,
+                TimeOffsetSeconds = 0.001f
+            });
+            frame.Points.Add(new PointCloudPoint(4f, 5f, 6f));
+
+            var defaultPacked = PointCloudPackedDataBuilder.Build(frame);
+            var layout = PointCloudPackedDataBuilder.BuildLayout(frame);
+            var reusedPacked = PointCloudPackedDataBuilder.Build(frame, layout);
+
+            Assert.Equal(defaultPacked.PointStride, reusedPacked.PointStride);
+            Assert.Equal(defaultPacked.Fields.Count, reusedPacked.Fields.Count);
+            Assert.True(defaultPacked.Data.SequenceEqual(reusedPacked.Data));
+            Assert.True(PointCloudMessageBuilder.SerializeProtobuf(frame)
+                .SequenceEqual(PointCloudMessageBuilder.SerializeProtobuf(frame, layout)));
+        }
     }
 }

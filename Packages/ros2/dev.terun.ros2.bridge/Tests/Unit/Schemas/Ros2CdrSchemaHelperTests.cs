@@ -25,7 +25,7 @@ using Unity2Foxglove.Ros2Bridge;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
-namespace Unity2Foxglove.Ros2Bridge.UnitTests
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Schemas
 {
     /// <summary>ROS2 CDR helpers reject impossible lengths, missing required fields and unknown enum values.</summary>
     [Trait("Domain", "Schemas")]

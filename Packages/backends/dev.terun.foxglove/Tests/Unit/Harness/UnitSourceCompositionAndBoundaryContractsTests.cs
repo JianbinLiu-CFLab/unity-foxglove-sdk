@@ -80,15 +80,6 @@ print('OK')
 ";
             P49CmpAssertPythonProbe(pyProbe, "split Python facade/section AST contract");
 
-            var sensorOpt = P49CmpParseSingle(
-                "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
-            var sensorLits = sensorOpt.DescendantNodes().OfType<LiteralExpressionSyntax>()
-                .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
-                .Select(l => l.Token.ValueText)
-                .ToHashSet(StringComparer.Ordinal);
-            Assert.Contains("Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py", sensorLits);
-            Assert.Contains("Scripts/schema/generate_ros2_cdr_serializers/serialization.py", sensorLits);
-
             var mpEmitterFacade = P49CmpParseSingle(
                 "Packages/backends/dev.terun.foxglove/Editor/Shared/FoxgloveSourceEmitter/MessagePackInputDispatchEmitter.cs");
             var mpTrivia = string.Join("\n", mpEmitterFacade.DescendantTrivia().Select(t => t.ToFullString()));

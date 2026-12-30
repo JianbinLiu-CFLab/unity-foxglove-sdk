@@ -19,7 +19,7 @@ using Unity2Foxglove.Ros2Bridge.Editor;
 using Unity2Foxglove.Ros2Bridge.Schemas.Ros2Msg;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Unit.Terun
+namespace Unity2Foxglove.Ros2Bridge.UnitTests.Terun
 {
     /// <remarks>Phase192 source sections: GeneratedCdrBehaviorTests.cs, GeneratedContractCompilation.cs, CdrOracleEncoding.cs, CdrFixtureModels.cs</remarks>
     public sealed partial class TerunRos2CustomCdrBehaviorTests

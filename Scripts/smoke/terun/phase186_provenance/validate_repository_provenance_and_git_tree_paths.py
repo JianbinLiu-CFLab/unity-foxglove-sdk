@@ -4,15 +4,15 @@ from .foundation import __decomposed_authority_paths
 
 __ALLOWED_DECOMPOSED_SOURCE_PART_PATHS = frozenset(
     {
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.AdmissionAndBudget.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Cleanup.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Concurrency.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.CountersAndReplay.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Identity.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Lifecycle.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Limits.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Scenarios.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.TestHelpers.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Admission.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Cleanup.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Concurrency.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Replay.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Identity.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Lifecycle.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Limits.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Scenarios.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolAuthorityTests/U2R2ProtocolAuthorityTests.Helpers.cs",
         "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Decomposed/U2R2ProtocolLimits/ResourceAccounting.cs",
     }
 )
@@ -30,11 +30,11 @@ __KNOWN_DECOMPOSED_PROTOCOL_SOURCE_PATHS = __ALLOWED_DECOMPOSED_SOURCE_PART_PATH
         "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Decomposed/U2R2ProtocolCodec/JsonParser.cs",
         "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Decomposed/U2R2ProtocolCodec/LegacyCodec.cs",
         "Packages/ros2/dev.terun.ros2.bridge/Runtime/Protocol/Decomposed/U2R2ProtocolCodec/MessageParsing.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolV2Tests/DecoderAndDialect.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolV2Tests/EnvelopeAndCorrelation.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolV2Tests/FixtureHelpers.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolV2Tests/NegativeVectors.cs",
-        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/Decomposed/U2R2ProtocolV2Tests/ResponseContracts.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolV2Tests/U2R2ProtocolV2Tests.Decoder.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolV2Tests/U2R2ProtocolV2Tests.Envelope.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolV2Tests/U2R2ProtocolV2Tests.Fixtures.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolV2Tests/U2R2ProtocolV2Tests.NegativeVectors.cs",
+        "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Protocol/U2R2ProtocolV2Tests/U2R2ProtocolV2Tests.Responses.cs",
     }
 )
 _PHASE192_FACADE_FILE = __import__("pathlib").Path(__file__).resolve().parents[1] / "phase186_provenance.py"
