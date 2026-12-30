@@ -3,8 +3,8 @@
 //
 // Module: Virtual LiDAR PointCloud2 Digital Twin sample
 // Purpose: Maps SDK packed point-cloud frames to sensor_msgs/msg/PointCloud2.
-// Colocated from RViz2 PointCloud2 Acceptance sample (Phase 129).
-// Modified for Phase 138C: explicit frame_id parameter instead of reading from frame.
+// Colocated from the RViz2 PointCloud2 Acceptance sample.
+// Uses an explicit frame_id parameter for the managed fallback instead of reading from the frame.
 
 using System;
 using Unity.FoxgloveSDK.Schemas;

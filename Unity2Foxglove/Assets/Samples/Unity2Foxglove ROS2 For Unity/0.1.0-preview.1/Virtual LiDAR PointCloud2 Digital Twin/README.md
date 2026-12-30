@@ -1,6 +1,6 @@
 # Virtual LiDAR PointCloud2 Digital Twin (ROS2)
 
-Optional ROS2 For Unity diagnostic sample for the Phase 138L PointCloud2 Native
+Optional ROS2 For Unity diagnostic sample for the PointCloud2 Native
 handoff. It is not required for the product path.
 
 For the product path, configure the scene directly:
@@ -41,7 +41,7 @@ topic and TF anchor.
 
 ## Important Note
 
-The Phase 138L product path and this optional diagnostic sample do not read
+The PointCloud2 Native product path and this optional diagnostic sample do not read
 `VirtualLidar.LastFrame.Points` and does not pack points on the Unity main
 thread. The core SDK worker prepares the packed PointCloud2 data and raises a
 schema-neutral handoff event.

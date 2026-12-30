@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Sample
-// Purpose: Publishes Phase129 RViz2 TF and PointCloud2 acceptance topics.
+// Purpose: Publishes RViz2 TF and PointCloud2 acceptance topics.
 
 using System;
 using System.IO;
@@ -90,7 +90,7 @@ public sealed class Rviz2PointCloud2Sample : MonoBehaviour
         _pointStep = 0;
         _rowStep = 0;
         _lastError = string.Empty;
-        _statusMessage = "Starting Phase129 RViz2 PointCloud2 smoke.";
+        _statusMessage = "Starting RViz2 PointCloud2 smoke.";
         _runtimeRoot = string.Empty;
         _runtimeRootIsPackage = false;
         _assetRuntimePresent = false;
@@ -224,7 +224,7 @@ public sealed class Rviz2PointCloud2Sample : MonoBehaviour
             EnsureRos2UnityComponent();
             if (_ros2Unity != null && _ros2Unity.Ok())
             {
-                _statusMessage = "ROS2 For Unity is ready for Phase129 PointCloud2 acceptance.";
+                _statusMessage = "ROS2 For Unity is ready for RViz2 PointCloud2 acceptance.";
                 _lastError = string.Empty;
                 return true;
             }
@@ -302,7 +302,7 @@ public sealed class Rviz2PointCloud2Sample : MonoBehaviour
         if (!_endpointsLogged && _tfPublisher != null && _pointCloudPublisher != null)
         {
             _endpointsLogged = true;
-            _statusMessage = "Phase129 RViz2 PointCloud2 endpoints ready.";
+            _statusMessage = "RViz2 PointCloud2 endpoints ready.";
             Debug.Log(LogPrefix + " READY node=" + NodeName + " tf=" + TfTopic + " points=" + PointsTopic);
         }
     }

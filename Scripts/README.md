@@ -425,6 +425,7 @@ Maintainer-only manual acceptance evidence templates for the optional ROS2 For U
 - [rviz2_standard_visualization_evidence_template.md](smoke/ros2/evidence_templates/rviz2_standard_visualization_evidence_template.md) — RViz2 Standard Visualization v1 consolidated kit
 - [ros2_standard_messages_evidence_template.md](smoke/ros2/evidence_templates/ros2_standard_messages_evidence_template.md) — ROS2 Standard Message Expansion (six standard topics)
 - [virtual_lidar_pointcloud2_evidence_template.md](smoke/ros2/evidence_templates/virtual_lidar_pointcloud2_evidence_template.md) — Virtual LiDAR PointCloud2 Digital Twin
+
 ## ROS2 Sample Acceptance Helpers
 
 Maintainer-only automated acceptance helpers for the optional ROS2 For Unity samples live under `Scripts/smoke/ros2/` and are kept out of distributed UPM `Samples~/` READMEs. On Windows, these helpers invoke `<ros2-root>\.pixi\envs\default\python.exe <ros2-root>\Scripts\ros2-script.py` and launch `<ros2-root>\bin\rviz2.exe` directly with required DLL paths added. Leave `ROS_AUTOMATIC_DISCOVERY_RANGE` unset for same-machine RViz2 acceptance unless deliberately debugging discovery behavior.
@@ -499,6 +500,17 @@ python Scripts/smoke/ros2/phase179_humble_fastrtps_acceptance.py --role correlat
 
 ```bash
 python3 <repo>/Scripts/smoke/ros2/phase179_humble_fastrtps_acceptance.py --role linux-peer --surface editor --token "$token"
+```
+
+Manual Player sequence (same evidence contract; the Player helper never inherits `ros2-windows` PATH/DLL state):
+
+```powershell
+python Scripts/smoke/ros2/phase179_humble_fastrtps_acceptance.py --role windows-player --player <Player.exe> --player-log <Player.log> --token <token>
+python Scripts/smoke/ros2/phase179_humble_fastrtps_acceptance.py --role correlate --surface player --linux-summary-json build/phase179/humble-fastrtps/linux-player.json --windows-summary-json build/phase179/humble-fastrtps/windows-player.json
+```
+
+```bash
+python3 <repo>/Scripts/smoke/ros2/phase179_humble_fastrtps_acceptance.py --role linux-peer --surface player --token <token>
 ```
 
 For Lyrical Zenoh, pass `--zenoh-topology-id` plus one router ownership flag (`--zenoh-router <router>`, `--zenoh-router <session.json5>` setting `ZENOH_SESSION_CONFIG_URI`, or `--no-zenoh-router`), and configure Unity's Zenoh environment before its first `Ok()`.

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Sample
-// Purpose: Publishes Phase128 RViz2 TF and LaserScan acceptance topics.
+// Purpose: Publishes RViz2 TF and LaserScan acceptance topics.
 
 using System;
 using System.IO;
@@ -79,7 +79,7 @@ public sealed class Rviz2TfLaserScanSample : MonoBehaviour
         _publishedTfCount = 0;
         _publishedScanCount = 0;
         _lastError = string.Empty;
-        _statusMessage = "Starting Phase128 RViz2 TF/LaserScan smoke.";
+        _statusMessage = "Starting RViz2 TF/LaserScan smoke.";
         _runtimeRoot = string.Empty;
         _runtimeRootIsPackage = false;
         _assetRuntimePresent = false;
@@ -225,7 +225,7 @@ public sealed class Rviz2TfLaserScanSample : MonoBehaviour
             EnsureRos2UnityComponent();
             if (_ros2Unity != null && _ros2Unity.Ok())
             {
-                _statusMessage = "ROS2 For Unity is ready for Phase128 RViz2 acceptance.";
+                _statusMessage = "ROS2 For Unity is ready for RViz2 TF/LaserScan acceptance.";
                 _lastError = string.Empty;
                 return true;
             }
@@ -281,7 +281,7 @@ public sealed class Rviz2TfLaserScanSample : MonoBehaviour
         if (!_endpointsLogged && _tfPublisher != null && _scanPublisher != null)
         {
             _endpointsLogged = true;
-            _statusMessage = "Phase128 RViz2 endpoints ready.";
+            _statusMessage = "RViz2 TF/LaserScan endpoints ready.";
             Debug.Log(LogPrefix + " READY node=" + NodeName + " tf=" + TfTopic + " scan=" + ScanTopic);
         }
     }

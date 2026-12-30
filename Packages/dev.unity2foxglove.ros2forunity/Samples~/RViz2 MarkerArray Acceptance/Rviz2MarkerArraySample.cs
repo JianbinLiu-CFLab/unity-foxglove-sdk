@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 // Module: Ros2ForUnity.Sample
-// Purpose: Publishes Phase130 RViz2 MarkerArray acceptance topics.
+// Purpose: Publishes RViz2 MarkerArray acceptance topics.
 
 using System;
 using System.IO;
@@ -84,7 +84,7 @@ public sealed class Rviz2MarkerArraySample : MonoBehaviour
         _lastMarkerId = Rviz2MarkerArrayMessageBuilder.CreateDeterministicId(MarkerStableName);
         _lastAction = string.Empty;
         _lastError = string.Empty;
-        _statusMessage = "Starting Phase130 RViz2 MarkerArray smoke.";
+        _statusMessage = "Starting RViz2 MarkerArray smoke.";
         _runtimeRoot = string.Empty;
         _runtimeRootIsPackage = false;
         _assetRuntimePresent = false;
@@ -186,7 +186,7 @@ public sealed class Rviz2MarkerArraySample : MonoBehaviour
             EnsureRos2UnityComponent();
             if (_ros2Unity != null && _ros2Unity.Ok())
             {
-                _statusMessage = "ROS2 For Unity is ready for Phase130 MarkerArray acceptance.";
+                _statusMessage = "ROS2 For Unity is ready for RViz2 MarkerArray acceptance.";
                 _lastError = string.Empty;
                 return true;
             }
@@ -264,7 +264,7 @@ public sealed class Rviz2MarkerArraySample : MonoBehaviour
         if (!_endpointsLogged && _tfPublisher != null && _markerPublisher != null)
         {
             _endpointsLogged = true;
-            _statusMessage = "Phase130 RViz2 MarkerArray endpoints ready.";
+            _statusMessage = "RViz2 MarkerArray endpoints ready.";
             Debug.Log(LogPrefix + " READY node=" + NodeName + " tf=" + TfTopic + " markers=" + MarkersTopic);
         }
     }
