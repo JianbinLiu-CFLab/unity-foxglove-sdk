@@ -12,7 +12,7 @@ using System.Reflection;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace FoxgloveSdk.UnitTests.Mcap
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     /// <summary>Reuses the replay chunk buffer only when no deferred message still owns it.</summary>
     public sealed class McapReplayChunkBufferReuseTests

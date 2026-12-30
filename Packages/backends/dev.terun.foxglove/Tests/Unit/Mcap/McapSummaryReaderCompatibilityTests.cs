@@ -4,7 +4,7 @@ using System.Text;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     public sealed class McapSummaryReaderCompatibilityTests
     {

@@ -16,7 +16,7 @@ using Unity.FoxgloveSDK.Transport;
 using Unity.FoxgloveSDK.UnitTests.Harness;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     [Trait("Phase", "168")]
     [Trait("Domain", "Mcap")]

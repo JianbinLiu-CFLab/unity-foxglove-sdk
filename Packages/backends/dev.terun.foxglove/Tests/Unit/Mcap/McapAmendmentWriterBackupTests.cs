@@ -11,6 +11,9 @@ using System.Linq;
 using System.Text;
 using Unity.FoxgloveSDK.IO;
 using Xunit;
+using Unity.FoxgloveSDK.Core;
+using System.Text.RegularExpressions;
+using Unity.FoxgloveSDK.Core;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
@@ -99,5 +102,53 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
 
         private static string[] BackupsOf(string path)
             => Directory.GetFiles(Path.GetDirectoryName(path), Path.GetFileName(path) + "*.bak");
-    }
+
+        [Fact]
+                public void AmendmentWriterAllowsConcurrentReadersAndDisposeSwallowsCloseFailures()
+                {
+                    var path = Path.Combine(Path.GetTempPath(), "u2f-amend-shared-" + Guid.NewGuid().ToString("N") + ".mcap");
+                    try
+                    {
+                        using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.Read))
+                        using (var recorder = new McapRecorder(stream, null, chunkSizeBytes: 4096, compression: "", leaveOpen: true))
+                        {
+                            recorder.AddChannel(1, "/amend/shared", "json", "amend.Shared", "jsonschema", "{}");
+                            recorder.WriteMessage(1, 1, new byte[] { 1 });
+                            recorder.Close();
+                        }
+
+                        var original = File.ReadAllBytes(path);
+                        var operations = new ThrowingReplaceOperations();
+                        var writer = new McapAmendmentWriter(path, enableCrcs: true, operations);
+                        using (var reader = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+                            Assert.Equal(original.Length, reader.Length);
+
+                        writer.AddAttachment("pending.txt", "text/plain", new byte[] { 2 }, 1);
+                        writer.Dispose();
+
+                        Assert.Equal(1, operations.ReplaceCalls);
+                        Assert.Equal(original, File.ReadAllBytes(path));
+                    }
+                    finally
+                    {
+                        File.Delete(path);
+                    }
+                }
+
+        private sealed class ThrowingReplaceOperations : IMcapAmendmentFileOperations
+                {
+                    public int ReplaceCalls { get; private set; }
+
+                    public void Replace(string sourcePath, string destinationPath, string backupPath)
+                    {
+                        ReplaceCalls++;
+                        throw new IOException("injected replace failure");
+                    }
+
+                    public void Move(string sourcePath, string destinationPath)
+                        => throw new IOException("unexpected move");
+
+                    public bool Exists(string path) => File.Exists(path);
+                }
+}
 }

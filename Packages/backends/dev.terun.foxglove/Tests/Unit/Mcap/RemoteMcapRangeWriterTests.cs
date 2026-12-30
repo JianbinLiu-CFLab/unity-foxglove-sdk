@@ -9,7 +9,7 @@ using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Util;
 using Xunit;
 
-namespace FoxgloveSdk.UnitTests.Mcap
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     [Trait("Phase", "187-R4-F03")]
     [Trait("Domain", "MCAP")]

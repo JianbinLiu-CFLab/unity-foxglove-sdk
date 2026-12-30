@@ -18,7 +18,7 @@ using Unity.FoxgloveSDK.Schemas;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Transport
 {
     /// <summary>
     /// Transport stats snapshot counters, immutability, and unsupported fallback.

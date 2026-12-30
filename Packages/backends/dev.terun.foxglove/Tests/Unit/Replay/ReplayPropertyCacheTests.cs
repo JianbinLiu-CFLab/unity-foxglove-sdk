@@ -5,7 +5,7 @@ using System.Reflection;
 using Unity.FoxgloveSDK.Core;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Replay
+namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
     public sealed class ReplayPropertyCacheTests
     {

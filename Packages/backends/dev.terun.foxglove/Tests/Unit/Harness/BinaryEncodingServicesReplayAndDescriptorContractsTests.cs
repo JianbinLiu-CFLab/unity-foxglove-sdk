@@ -206,7 +206,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && f.Declaration.Type.ToString() == "byte[]"
                     && f.Declaration.Variables.Any(v => v.Identifier.ValueText == "SimpleFiveMessageMcap"));
             var readerIdxHelper = P43BeParse(
-                "Packages/backends/dev.terun.foxglove/Tests/Unit/Decomposed/Mcap/McapReaderIndexingTests/CreateSimpleMessageMcap.cs");
+                "Packages/backends/dev.terun.foxglove/Tests/Unit/Mcap/McapReaderIndexingTests.Fixtures.cs");
             var createSimple = P43BeSingleMethod(readerIdxHelper, "CreateSimpleMessageMcapBytes");
             Assert.Single(createSimple.ParameterList.Parameters);
             Assert.Equal("int", createSimple.ParameterList.Parameters[0].Type?.ToString());

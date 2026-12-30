@@ -9,6 +9,12 @@ using System.Reflection;
 using System.Text;
 using Unity.FoxgloveSDK.Protocol;
 using Xunit;
+using System.Diagnostics;
+using Newtonsoft.Json.Linq;
+using System.Linq;
+using Unity.FoxgloveSDK.Core;
+using Unity.FoxgloveSDK.Schemas;
+using Unity.FoxgloveSDK.Transport;
 
 namespace Unity.FoxgloveSDK.UnitTests
 {
@@ -219,5 +225,15 @@ namespace Unity.FoxgloveSDK.UnitTests
             Assert.Equal(123UL, logTime);
             Assert.Empty(payload);
         }
-    }
+
+        [Fact]
+                public void TimeFrameFormat()
+                {
+                    var frame = BinaryEncoding.EncodeTime(12345678901234567890UL);
+                    Assert.True(frame[0] == 2, "Time frame opcode is 2");
+                    Assert.True(frame.Length == 9, "Time frame is 9 bytes (opcode + 8 byte timestamp)");
+                    var decoded = BitConverter.ToUInt64(frame, 1);
+                    Assert.True(decoded == 12345678901234567890UL, "Time frame timestamp roundtrips");
+                }
+}
 }

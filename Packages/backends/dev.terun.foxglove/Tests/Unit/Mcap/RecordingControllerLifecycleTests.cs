@@ -15,6 +15,10 @@ using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Protocol;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
+using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
+using Unity.FoxgloveSDK.Components;
+using Unity.FoxgloveSDK.Schemas;
 
 namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
@@ -266,5 +270,62 @@ namespace Unity.FoxgloveSDK.UnitTests.Mcap
             public void SendBinary(uint clientId, byte[] data) { }
             public void Dispose() { }
         }
-    }
+
+        /// <summary>RecordingController logs finalization failures and clears enabled state on DetachFromSession.</summary>
+                [Fact]
+                public void RecordingDetachLogsCloseFailureAndClearsRecorderState()
+                {
+                    var logger = new CaptureLogger();
+                    var stream = new ThrowingStream();
+                    using var controller = new RecordingController(logger, new FakeClock(), null, _ => stream);
+                    using var session = new FoxgloveSession("detach-failure", new NoopTransport());
+                    var parameters = new FoxgloveParameterStore(logger);
+
+                    controller.Enable("ignored-by-factory.mcap", new McapWriterOptions { UseChunking = false }, string.Empty);
+                    controller.AttachToSession(parameters, session);
+                    stream.ThrowOnWrite = true;
+                    stream.ThrowOnFlush = true;
+
+                    controller.DetachFromSession();
+
+                    Assert.Single(logger.Warnings, m => m.Contains("MCAP recorder", StringComparison.OrdinalIgnoreCase));
+                    // Calling DetachFromSession again must not retry closing the failed recorder.
+                    controller.DetachFromSession();
+                    Assert.Single(logger.Warnings, m => m.Contains("MCAP recorder", StringComparison.OrdinalIgnoreCase));
+                    controller.Disable();
+                    Assert.False(controller.IsEnabled);
+                }
+
+        private sealed class CaptureLogger : IFoxgloveLogger
+                {
+                    public readonly List<string> Warnings = new();
+                    public readonly List<string> Errors = new();
+                    public void LogWarning(string message) => Warnings.Add(message ?? string.Empty);
+                    public void LogError(string message) => Errors.Add(message ?? string.Empty);
+                }
+
+        private sealed class FakeClock : IFoxgloveClock
+                {
+                    public ulong NowNs { get; private set; }
+                    public void AdvanceNs(ulong deltaNs) => NowNs += deltaNs;
+                }
+
+        private sealed class ThrowingStream : Stream
+                {
+                    private readonly MemoryStream _inner = new();
+                    public bool ThrowOnWrite { get; set; }
+                    public bool ThrowOnFlush { get; set; }
+                    public override bool CanRead => true;
+                    public override bool CanSeek => true;
+                    public override bool CanWrite => true;
+                    public override long Length => _inner.Length;
+                    public override long Position { get => _inner.Position; set => _inner.Position = value; }
+                    public override void Flush() { if (ThrowOnFlush) throw new IOException("flush failure"); _inner.Flush(); }
+                    public override int Read(byte[] buffer, int offset, int count) => _inner.Read(buffer, offset, count);
+                    public override long Seek(long offset, SeekOrigin origin) => _inner.Seek(offset, origin);
+                    public override void SetLength(long value) => _inner.SetLength(value);
+                    public override void Write(byte[] buffer, int offset, int count) { if (ThrowOnWrite) throw new IOException("write failure"); _inner.Write(buffer, offset, count); }
+                    public override void Write(ReadOnlySpan<byte> buffer) { if (ThrowOnWrite) throw new IOException("write failure"); _inner.Write(buffer); }
+                }
+}
 }

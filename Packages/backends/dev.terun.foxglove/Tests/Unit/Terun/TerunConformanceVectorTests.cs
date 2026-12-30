@@ -108,11 +108,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         [Fact]
         public void SchemaReplayVector()
         {
-            new FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests().DeferredFutureMessageCountBoundIsIndependentOfOwnerByteBound();
-            var replay = new Unity.FoxgloveSDK.Tests.Replay.ReplayFileValidatorTests();
+            new Unity.FoxgloveSDK.UnitTests.Replay.McapReplayBoundsTests().DeferredFutureMessageCountBoundIsIndependentOfOwnerByteBound();
+            var replay = new Unity.FoxgloveSDK.UnitTests.Replay.ReplayFileValidatorTests();
             replay.ValidateReplayFileForLoadRejectsEmptyMissingAndUnfinalizedFiles();
             replay.ValidateReplayFileForLoadAcceptsFinalizedMcapEnvelope();
-            var schema = new Unity.FoxgloveSDK.UnitTests.Harness.SchemaManifestJsonWriterTests();
+            var schema = new Unity.FoxgloveSDK.UnitTests.SchemaManifestJsonWriterTests();
             schema.WriteReportRejectsNullManifestWithParameterName();
         }
 

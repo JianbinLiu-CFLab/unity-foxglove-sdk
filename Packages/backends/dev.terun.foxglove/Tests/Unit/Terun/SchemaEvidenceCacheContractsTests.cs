@@ -61,6 +61,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
                 || HasCall(drawSettings, "Directory.CreateDirectory", exactArgs: new[] { "resolvedRoot" }));
             Assert.True(HasCall(drawSettings, "EditorUtility.RevealInFinder", exactArgs: new[] { "resolvedRoot" }));
 
+            var directResolveCalls = settingsRoot.DescendantNodes().OfType<InvocationExpressionSyntax>()
+                .Where(inv => inv.Expression.ToString() == "Unity2FoxgloveSchemaEvidencePaths.ResolveCurrentEvidenceRoot")
+                .ToArray();
+            var onlyResolveCall = Assert.Single(directResolveCalls);
+            var enclosingMethod = onlyResolveCall.Ancestors().OfType<MethodDeclarationSyntax>().FirstOrDefault();
+            Assert.NotNull(enclosingMethod);
+            Assert.Equal("ResolveCurrentEvidenceRootCached", enclosingMethod.Identifier.ValueText);
+
             var builderRoot = Parse("Packages/backends/dev.terun.foxglove/Editor/Shared/SchemaManifest/Unity2FoxgloveSchemaManifestBuilder.cs");
             var buildTerun = FindMethod(builderRoot, "BuildTerunSection");
             var typeLoop = buildTerun.DescendantNodes().OfType<ForEachStatementSyntax>()

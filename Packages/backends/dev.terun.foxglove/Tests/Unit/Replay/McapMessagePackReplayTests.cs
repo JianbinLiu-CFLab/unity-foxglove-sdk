@@ -11,7 +11,7 @@ using Unity.FoxgloveSDK.IO;
 using Unity.FoxgloveSDK.Schemas.MsgPack;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Replay
+namespace Unity.FoxgloveSDK.UnitTests.Replay
 {
     public sealed class McapMessagePackReplayTests
     {

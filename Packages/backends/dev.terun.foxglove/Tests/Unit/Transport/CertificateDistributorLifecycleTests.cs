@@ -15,6 +15,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
+using System.Collections.Generic;
+using System.Net.Security;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using Unity.FoxgloveSDK.Core;
+using Unity.FoxgloveSDK.Schemas;
 
 namespace Unity.FoxgloveSDK.UnitTests.Transport
 {
@@ -277,5 +283,144 @@ namespace Unity.FoxgloveSDK.UnitTests.Transport
                    BindingFlags.Instance | BindingFlags.NonPublic)
                ?? throw new InvalidOperationException(
                    "Required certificate distributor field is missing: " + name);
-    }
+
+        [Fact]
+                public void CertificateDistributorServesExpectedHttpResponsesAndIgnoresIdleTimeout()
+                {
+                    using var fixture = SelfSignedCertFixture.Create();
+                    var port = GetFreeTcpPort();
+                    var logger = new CaptureLogger();
+                    using (var distributor = new FoxgloveCertificateDistributor(
+                        fixture.RootCaPath,
+                        logger: logger,
+                        clientIoTimeoutMs: 100))
+                    {
+                        distributor.Start("127.0.0.1", port);
+
+                        var rootPage = SendHttpGet(port, "/");
+                        Assert.StartsWith("HTTP/1.1 200", rootPage, StringComparison.Ordinal);
+                        Assert.Contains(distributor.RootCaSha256Fingerprint, rootPage, StringComparison.Ordinal);
+
+                        var crt = SendHttpGet(port, "/rootCA.crt");
+                        Assert.StartsWith("HTTP/1.1 200", crt, StringComparison.Ordinal);
+                        Assert.Contains("application/x-x509-ca-cert", crt, StringComparison.Ordinal);
+
+                        var missing = SendHttpGet(port, "/missing");
+                        Assert.StartsWith("HTTP/1.1 404", missing, StringComparison.Ordinal);
+
+                        using (var idleClient = new TcpClient())
+                        {
+                            idleClient.Connect("127.0.0.1", port);
+                            SpinWait.SpinUntil(() => logger.ErrorCount > 0, 600);
+                        }
+
+                        distributor.Stop();
+                        Assert.Equal(0, logger.ErrorCount);
+                    }
+
+                    using var listener = new TcpListener(IPAddress.Loopback, port);
+                    listener.Start();
+                    listener.Stop();
+                }
+
+        private const int TestTimeoutMs = 5000;
+
+        private static string SendHttpGet(int port, string target)
+                {
+                    using var client = new TcpClient();
+                    client.Connect("127.0.0.1", port);
+                    using var stream = client.GetStream();
+                    stream.ReadTimeout = TestTimeoutMs;
+                    stream.WriteTimeout = TestTimeoutMs;
+                    var request = Encoding.ASCII.GetBytes(
+                        $"GET {target} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n");
+                    stream.Write(request, 0, request.Length);
+                    stream.Flush();
+                    using var output = new MemoryStream();
+                    var buffer = new byte[1024];
+                    int read;
+                    while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+                        output.Write(buffer, 0, read);
+                    return Encoding.UTF8.GetString(output.ToArray());
+                }
+
+        private static int GetFreeTcpPort()
+                {
+                    var listener = new TcpListener(IPAddress.Loopback, 0);
+                    listener.Start();
+                    try
+                    {
+                        return ((IPEndPoint)listener.LocalEndpoint).Port;
+                    }
+                    finally
+                    {
+                        listener.Stop();
+                    }
+                }
+
+        private sealed class CaptureLogger : IFoxgloveLogger
+                {
+                    public int WarningCount { get; private set; }
+                    public int ErrorCount { get; private set; }
+                    public string LastWarning { get; private set; } = string.Empty;
+
+                    public void LogWarning(string message)
+                    {
+                        WarningCount++;
+                        LastWarning = message ?? string.Empty;
+                    }
+
+                    public void LogError(string message) => ErrorCount++;
+                }
+
+        private sealed class SelfSignedCertFixture : IDisposable
+                {
+                    private SelfSignedCertFixture(string directoryPath, string pfxPath, string rootCaPath, string password)
+                    {
+                        DirectoryPath = directoryPath;
+                        PfxPath = pfxPath;
+                        RootCaPath = rootCaPath;
+                        Password = password;
+                    }
+
+                    public string DirectoryPath { get; }
+                    public string PfxPath { get; }
+                    public string RootCaPath { get; }
+                    public string Password { get; }
+
+                    public static SelfSignedCertFixture Create()
+                    {
+                        var dir = Path.Combine(Path.GetTempPath(), "terun-wss-test-" + Guid.NewGuid().ToString("N"));
+                        Directory.CreateDirectory(dir);
+                        var pfx = Path.Combine(dir, "server.pfx");
+                        var root = Path.Combine(dir, "root.crt");
+                        const string password = "test-cert-password";
+
+                        using var rsa = RSA.Create(2048);
+                        var request = new CertificateRequest(
+                            "CN=localhost",
+                            rsa,
+                            HashAlgorithmName.SHA256,
+                            RSASignaturePadding.Pkcs1);
+                        request.CertificateExtensions.Add(new X509BasicConstraintsExtension(false, false, 0, false));
+                        request.CertificateExtensions.Add(new X509KeyUsageExtension(
+                            X509KeyUsageFlags.DigitalSignature | X509KeyUsageFlags.KeyEncipherment,
+                            false));
+                        request.CertificateExtensions.Add(new X509SubjectKeyIdentifierExtension(request.PublicKey, false));
+
+                        using var cert = request.CreateSelfSigned(
+                            DateTimeOffset.UtcNow.AddDays(-1),
+                            DateTimeOffset.UtcNow.AddDays(7));
+                        File.WriteAllBytes(pfx, cert.Export(X509ContentType.Pfx, password));
+                        File.WriteAllBytes(root, cert.Export(X509ContentType.Cert));
+
+                        return new SelfSignedCertFixture(dir, pfx, root, password);
+                    }
+
+                    public void Dispose()
+                    {
+                        try { Directory.Delete(DirectoryPath, recursive: true); } catch { }
+                    }
+                }
+}
 }

@@ -16,7 +16,7 @@ using Unity.FoxgloveSDK.Tests; // McapRecordReader (shared test helper)
 using Unity.FoxgloveSDK.Transport;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests
+namespace Unity.FoxgloveSDK.UnitTests.Mcap
 {
     /// <summary>
     /// MCAP magic bytes, record roundtrips (header/schema/channel/message/chunk),
