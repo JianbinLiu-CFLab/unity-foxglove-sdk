@@ -9,7 +9,8 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+using Unity.FoxgloveSDK.UnitTests.Harness;
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     public sealed class NativeBridgeSceneGateTests
     {

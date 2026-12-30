@@ -1,7 +1,7 @@
 from pathlib import Path
 import unittest
 ROOT = Path(__file__).resolve().parents[4]
-SRC = ROOT / 'Packages/backends/dev.terun.foxglove/Tests/Unit/Ros2ForUnity/CreateCustomMember.cs'
+SRC = ROOT / 'Packages/backends/dev.terun.foxglove/Tests/Unit/Ros2ForUnity/TerunRos2CustomMapperGenTests.Fixtures.cs'
 
 class H02EnumWidthTests(unittest.TestCase):
     """R4.1 regression contract."""

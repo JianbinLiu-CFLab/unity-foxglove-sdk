@@ -249,8 +249,7 @@ class WindowsRos2NativeTests(unittest.TestCase):
         native_only = [path for path in SDK_UNIT.rglob("*.cs")
                        if NATIVE_ONLY_FILE.match(path.read_text(encoding="utf-8-sig"))]
         self.assertTrue(native_only)
-        sources = [*(SDK_UNIT / "Ros2ForUnity").rglob("*.cs"), *(SDK_UNIT / "Decomposed/Ros2ForUnity").rglob("*.cs"),
-                   *native_only, SDK_UNIT / "Sensors/ImuInboundTests.cs"]
+        sources = [*(SDK_UNIT / "Ros2ForUnity").rglob("*.cs"), *native_only, SDK_UNIT / "Sensors/ImuInboundTests.cs"]
         self.assertGreater(len(sources), 1)
         for path in sources:
             source = path.read_text(encoding="utf-8-sig")

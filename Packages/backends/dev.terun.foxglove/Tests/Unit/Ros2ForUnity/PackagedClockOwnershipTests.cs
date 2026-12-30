@@ -7,7 +7,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+using Unity.FoxgloveSDK.UnitTests.Harness;
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     public sealed class PackagedClockOwnershipTests
     {

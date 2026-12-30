@@ -9,7 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     [Trait("Phase", "213")]
     [Trait("Domain", "R2FU ownership")]
@@ -21,7 +21,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("lyrical")]
         public void SensorDisposesEachReplacedPublishedOrRetiredReading(string distro)
         {
-            var assembly = R2fuOwnershipReviewTests.CompileSensorProbe(distro, SensorLifecycleHooks);
+            var assembly = R2fuSensorOwnershipTests.CompileSensorProbe(distro, SensorLifecycleHooks);
             var sensorType = assembly.GetType("ROS2.SensorProbe", true);
             var componentType = assembly.GetType("ROS2.ROS2UnityComponent", true);
             var sensor = Activator.CreateInstance(sensorType);
@@ -77,7 +77,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("lyrical")]
         public async Task SensorAcquiresOnUpdateAndRetriesFailedRemovalAfterUnregistering(string distro)
         {
-            var host = R2fuOwnershipReviewTests.CompileSensorProbe(distro);
+            var host = R2fuSensorOwnershipTests.CompileSensorProbe(distro);
             var sensor = Activator.CreateInstance(host.GetType("ROS2.SensorProbe", true));
             var component = Activator.CreateInstance(host.GetType("ROS2.ROS2UnityComponent", true));
             var node = Activator.CreateInstance(host.GetType("ROS2.ROS2Node", true));
@@ -120,7 +120,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("lyrical")]
         public void EmptyAcquisitionReturnsWithoutPublishing(string distro)
         {
-            var assembly = R2fuOwnershipReviewTests.CompileSensorProbe(distro, SensorLifecycleHooks);
+            var assembly = R2fuSensorOwnershipTests.CompileSensorProbe(distro, SensorLifecycleHooks);
             var type = assembly.GetType("ROS2.EmptyReadingProbe", true);
             var sensor = Activator.CreateInstance(type);
             var component = Activator.CreateInstance(assembly.GetType("ROS2.ROS2UnityComponent", true));

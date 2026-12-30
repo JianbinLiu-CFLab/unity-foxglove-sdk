@@ -9,7 +9,7 @@ using System.Reflection;
 using Unity.FoxgloveSDK.Editor;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.Tests.Terun
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     public sealed class TerunRos2CustomDtoShapeTests
     {

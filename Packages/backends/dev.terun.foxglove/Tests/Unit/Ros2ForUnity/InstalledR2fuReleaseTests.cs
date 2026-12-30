@@ -12,7 +12,8 @@ using Newtonsoft.Json.Linq;
 using Unity.FoxgloveSDK.UnitTests.Harness.Contracts;
 using Xunit;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+using Unity.FoxgloveSDK.UnitTests.Harness;
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     public sealed class InstalledR2fuReleaseTests
     {

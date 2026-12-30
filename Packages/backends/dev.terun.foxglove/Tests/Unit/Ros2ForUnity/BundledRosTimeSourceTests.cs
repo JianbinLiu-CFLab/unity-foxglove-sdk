@@ -8,9 +8,10 @@ using System.Linq;
 using Microsoft.CodeAnalysis.CSharp;
 using System.Threading;
 using Xunit;
-using static Unity.FoxgloveSDK.UnitTests.Harness.PackagedRosClockTests;
+using static Unity.FoxgloveSDK.UnitTests.Ros2ForUnity.PackagedRosClockTests;
 
-namespace Unity.FoxgloveSDK.UnitTests.Harness
+using Unity.FoxgloveSDK.UnitTests.Harness;
+namespace Unity.FoxgloveSDK.UnitTests.Ros2ForUnity
 {
     public sealed class BundledRosTimeSourceTests
     {
