@@ -487,6 +487,26 @@ namespace Unity.FoxgloveSDK.UnitTests
             Assert.Equal(1, snapshot.ProfileInvalidations);
         }
 
+        [Fact]
+        public void LidarModelRegistryPreservesOrderAndSingletonCatalog()
+        {
+            var all = LidarModelRegistry.All;
+            var allAgain = LidarModelRegistry.All;
+            Assert.Same(all, allAgain);
+            Assert.NotEmpty(all);
+            Assert.True(LidarModelRegistry.TryGet(LidarVendor.Ouster, "OS-1-32", out var os132));
+            Assert.NotNull(os132);
+            Assert.Equal(LidarVendor.Ouster, os132.Vendor);
+            Assert.Equal("OS-1-32", os132.Model);
+            Assert.False(LidarModelRegistry.TryGet(LidarVendor.Ouster, "missing-model", out var missing));
+            Assert.Null(missing);
+
+            var ouster = LidarModelRegistry.ForVendor(LidarVendor.Ouster).ToList();
+            Assert.NotEmpty(ouster);
+            Assert.All(ouster, spec => Assert.Equal(LidarVendor.Ouster, spec.Vendor));
+            Assert.True(ouster.Select(s => s.Model).SequenceEqual(all.Where(s => s.Vendor == LidarVendor.Ouster).Select(s => s.Model)));
+        }
+
         private static LidarProfile ValidProfile()
             => new LidarProfile
             {

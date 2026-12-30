@@ -322,15 +322,6 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
             }
 
-            var sensorOptRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                "Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
-            foreach (var root in sensorOptRoots)
-            {
-                Assert.DoesNotContain(
-                    root.DescendantNodes().OfType<LiteralExpressionSyntax>().Where(l => l.IsKind(SyntaxKind.StringLiteralExpression)),
-                    l => string.Equals(l.Token.ValueText, "Scripts/schema/generate_ros2_cdr_serializers.py", StringComparison.Ordinal));
-            }
-
             var selectionRoots = RoslynNegativeContractAssert.ParseRepositoryFileWithDecomposedAcrossProfiles(
                 "Packages/ros2/dev.terun.ros2.native/Editor/Ros2ForUnityRuntimeSelection.cs");
             var restartMethods = selectionRoots

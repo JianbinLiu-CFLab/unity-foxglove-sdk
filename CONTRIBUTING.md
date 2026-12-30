@@ -59,7 +59,7 @@ After cloning, run `python Scripts/setup/restore_third_party.py --restore` to re
 
 - Non-test directories under SDK `Tests/Unit/`: `Fixtures` (compiled Unity stubs), `TestHelpers` (shared helpers), and `TestHelpers/Fixtures` (non-compiled source samples and golden files).
 - If a test still fits two directories, follow the directory of the production code under test. Do not add new files at the `Tests/Unit/` root or inside `Decomposed/` directories; `SdkRosBoundaryValidation` is legacy and merges into `Architecture`.
-- Bridge `Tests/Unit/` uses `Protocol`, `Schemas`, `Terun`, `Harness`, `Runtime` (clock, connection, queue, session), and `Architecture` (package boundaries and wiring). Do not add new files at the Bridge root or inside `Ros2BridgeRuntimeValidation/`.
+- Bridge `Tests/Unit/` uses `Protocol`, `Schemas`, `Terun`, `Harness`, `Runtime` (clock, connection, queue, session), and `Architecture` (package boundaries and wiring). Do not add new files at the Bridge root.
 - **Naming and splitting rules**:
   - Name files after the subject under test (e.g., `<Subject>Tests.cs`); put scenarios in test method names.
   - Never include internal numbering (`Phase###`, `Plan###`, `Workstream`), batch words (`Review`, `Optimization`, `Closure`, `Workstream`, `StructuralContract`, `RuntimeValidation`, case-sensitive), or mechanical split suffixes.

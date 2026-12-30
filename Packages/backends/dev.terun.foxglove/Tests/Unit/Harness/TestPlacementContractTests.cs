@@ -34,11 +34,11 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         private static readonly IReadOnlyDictionary<string, int> BridgeLegacyCounts =
             new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                { "Ros2BridgeRuntimeValidation", 43 },
-                { "(root)", 2 },
+                { "Ros2BridgeRuntimeValidation", 0 },
+                { "(root)", 0 },
             };
 
-        private const int LegacyBatchWordCount = 73;
+        private const int LegacyBatchWordCount = 72;
 
         // Composite conformance vectors executed by name via Scripts/validation/conformance/run_conformance.py.
         private static readonly HashSet<string> AllowedForwardingMethods = new HashSet<string>(StringComparer.Ordinal)

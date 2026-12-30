@@ -31,10 +31,10 @@
     "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrSchemaHelperTests.EveryCatalogSchemaHasOneSampleThatRoundTripsThroughCdr",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrSchemaHelperTests.SceneUpdateAndPointCloudWritersFailFastForFutureEnumExpansion",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrSchemaHelperTests.SixteenBitIntegersAreAlignedAndRoundTrip",
-    "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.PointCloudAndLaserScanReuseContractsHold",
-    "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.VirtualLidarAndRegistryCachingContractsHold",
-    "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.CdrWriterAndBuilderSpanContractsHold",
-    "Unity.FoxgloveSDK.UnitTests.Harness.SensorCdrAndBridgeContractsTests.BridgePayloadStreamingDeadlineAndHealthContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrBuilderContractsTests.PointCloudAndLaserScanReuseContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrBuilderContractsTests.VirtualLidarAndRegistryCachingContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrBuilderContractsTests.CdrWriterAndBuilderSpanContractsHold",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeStreamingContractsTests.BridgePayloadStreamingDeadlineAndHealthContractsHold",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrSchemaHelperTests.CdrReaderAndRegistryRejectMalformedPayloadsAndUnknownSchemas",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrSchemaHelperTests.Ros2SchemaCatalogsRejectNullRegistry",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrSchemaHelperTests.Ros2MsgCatalogRegistrySessionAndMcapContractsHold",
@@ -56,7 +56,15 @@
     "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeManualInteractionTests.LocalBRejectsEveryMissingPrerequisite",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeManualInteractionTests.CompleteUsesPostBEvidenceAndIsOneShot",
     "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeManualInteractionTests.ExternalInputRequiresExactTokenScopedWireValue",
-    "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeManualInteractionTests.FanoutFailureEvidenceRequiresReadyThenPostInjectionFailure"
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeManualInteractionTests.FanoutFailureEvidenceRequiresReadyThenPostInjectionFailure",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrWriterTests.CdrWriterEncodesScalarsStringsAndSpanBytesWithoutExtraPadding",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Schemas.Ros2CdrWriterTests.CdrWriterGrowthAndBudgetExceededFailClosed",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeFramePayloadTests.BridgeFrameOwnedPayloadPathPreservesPublicCopySemantics",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeFramePayloadTests.FrameWriterStreamingOutputMatchesBufferedBytesAndRejectsNullArguments",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Runtime.Ros2BridgeConnectionRequestOrderingTests.CorrelatedReplyWinsWhenDeadlineWaitHasAlreadyReturned",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Harness.TestSourcesTests.TextLoadsOrderedSectionsWhenMarkerMatchesDirectory",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Harness.TestSourcesTests.TextFailsClosedWithoutSectionMarker",
+    "Unity2Foxglove.Ros2Bridge.UnitTests.Harness.TestSourcesTests.TextFailsClosedOnDuplicateMissingOrExtraSectionNames"
   ],
   "sdk-xunit": [
     "FoxgloveSdk.UnitTests.Mcap.McapReplayBoundsTests.DeferredRetryDoesNotReplayDueRecordsAfterBlockedFuture",
@@ -1175,7 +1183,9 @@
     "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.DisconnectedClientDropsAreRetainedInAggregateStats",
     "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.OversizedDataFrameDoesNotEvictExistingBacklog",
     "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.QueueByteCapacityCheckDoesNotOverflowNearIntMax",
-    "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.RuntimeStatsSnapshotTracksStartAndStopLifecycle"
+    "Unity.FoxgloveSDK.UnitTests.TransportStatsSnapshotTests.RuntimeStatsSnapshotTracksStartAndStopLifecycle",
+    "Unity.FoxgloveSDK.UnitTests.Sensors.SensorMessageBuilderTests.ReusedPointCloudLayoutPreservesPackedAndProtobufPayloads",
+    "Unity.FoxgloveSDK.UnitTests.LidarProfileAndPatternTests.LidarModelRegistryPreservesOrderAndSingletonCatalog"
   ],
   "unity-editmode": [
     "Unity2Foxglove.Tests.EditMode.ManagerInspector.ManagerInspectorRegistrationTests.AssetRootDrawerControlsTheSerializedFoldoutHeight",

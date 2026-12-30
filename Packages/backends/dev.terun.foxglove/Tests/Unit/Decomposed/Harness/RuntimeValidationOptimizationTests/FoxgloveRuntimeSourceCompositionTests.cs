@@ -116,15 +116,6 @@ print('OK')
                 Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def capacity_hint_for_schema", StringComparison.Ordinal)));
                 Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def writer_for_field", StringComparison.Ordinal)));
                 Assert.True(sourceLines.Any(l => l.TrimStart().StartsWith("def generate_serializers", StringComparison.Ordinal)));
-
-                var sensor = TestSources.Text("Packages/ros2/dev.terun.ros2.bridge/Tests/Unit/Harness/SensorRos2OptimizationTests.cs");
-                var sensorLits = CSharpSyntaxTree.ParseText(sensor).GetRoot()
-                    .DescendantNodes().OfType<LiteralExpressionSyntax>()
-                    .Where(l => l.IsKind(SyntaxKind.StringLiteralExpression))
-                    .Select(l => l.Token.ValueText)
-                    .ToHashSet(StringComparer.Ordinal);
-                Assert.True(sensorLits.Any(v => string.Equals(v, "Scripts/schema/generate_ros2_cdr_serializers/generation_helpers.py", StringComparison.Ordinal)));
-                Assert.True(sensorLits.Any(v => string.Equals(v, "Scripts/schema/generate_ros2_cdr_serializers/serialization.py", StringComparison.Ordinal)));
             }
             [Fact]
             public void MessagePackInputDispatchEmitterCompositionPreservesDeclaredSections()
