@@ -944,7 +944,6 @@ print('OK')
 
                 foreach (var (path, methodName) in new[]
                 {
-                    ("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/McapReplayEngineReviewTests.cs", "ReplaySourceCompositionPreservesOriginalMemberOrder"),
                     ("Packages/dev.unity2foxglove.sdk/Tests/Unit/Harness/RuntimeHarnessTests.cs", "FoxgloveSessionCompositionHasValidSyntaxAndContainsAllMethods"),
                 })
                 {
