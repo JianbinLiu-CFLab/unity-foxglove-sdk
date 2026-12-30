@@ -172,7 +172,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                         o.ArgumentList.Arguments[0].Expression,
                         SyntaxFactory.ParseExpression("!OpenH264OfficialBinaryInstaller.IsAutomaticInstallSupported")));
 
-            var batch = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/Phase181Ros2RuntimeBatchSelection.cs", "UNITY_EDITOR");
+            var batch = ParseTree("Packages/dev.unity2foxglove.ros2forunity/Editor/BatchMode/Ros2RuntimeBatchSelection.cs", "UNITY_EDITOR");
             Assert.Contains(batch.DescendantNodes().OfType<IdentifierNameSyntax>(),
                 id => id.Identifier.ValueText == "Ros2ForUnityInteractiveSelectionCoordinatorCore");
             Assert.Contains(batch.DescendantNodes().OfType<MemberAccessExpressionSyntax>(),

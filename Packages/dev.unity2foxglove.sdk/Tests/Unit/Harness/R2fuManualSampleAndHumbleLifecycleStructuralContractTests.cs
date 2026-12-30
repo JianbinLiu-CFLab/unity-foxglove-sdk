@@ -102,7 +102,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             foreach (var symbols in new[] { EditorR2fuSymbols, PlayerR2fuSymbols })
             {
                 var p132 = ParseCSharp(
-                    "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/Phase132StandardMessagesSmoke.cs",
+                    "Packages/dev.unity2foxglove.ros2forunity/Samples~/ROS2 Standard Message Expansion/Ros2StandardMessagesSample.cs",
                     symbols);
                 var createStamp = GetMethod(p132, "CreateStamp");
                 var nanosDecl = Assert.Single(createStamp.DescendantNodes().OfType<VariableDeclaratorSyntax>(),
@@ -147,7 +147,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     s => s.Contains("dev.unity2foxglove.ros2forunity.runtime.", StringComparison.Ordinal));
 
                 var p130 = ParseCSharp(
-                    "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Phase130MarkerArrayMessageBuilder.cs",
+                    "Packages/dev.unity2foxglove.ros2forunity/Samples~/RViz2 MarkerArray Acceptance/Rviz2MarkerArrayMessageBuilder.cs",
                     symbols);
                 var buildAdd = GetMethod(p130, "BuildAddOrModify");
                 Assert.Contains(buildAdd.ParameterList.Parameters,

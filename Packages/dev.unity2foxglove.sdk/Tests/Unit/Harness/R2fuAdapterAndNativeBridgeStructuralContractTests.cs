@@ -32,14 +32,14 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [Fact]
         public void Phase110ExternalAdapterContracts()
         {
-            var factoryRoot = ParseCSharp(SamplePath + "/Phase110Ros2ForUnityContextFactory.cs", ParseMode.WindowsEditor);
-            var factoryClass = GetClass(factoryRoot, "Phase110Ros2ForUnityContextFactory");
+            var factoryRoot = ParseCSharp(SamplePath + "/Ros2ForUnityExternalContextFactory.cs", ParseMode.WindowsEditor);
+            var factoryClass = GetClass(factoryRoot, "Ros2ForUnityExternalContextFactory");
             var factoryCreate = GetMethod(factoryClass, "Create");
             Assert.Contains(factoryCreate.ParameterList.Parameters, p => p.Type?.ToString() == "GameObject" && p.Identifier.ValueText == "host");
             Assert.Contains(factoryCreate.DescendantNodes().OfType<ObjectCreationExpressionSyntax>(),
-                oc => oc.Type.ToString() == "Phase110Ros2ForUnityContext" && oc.ArgumentList?.Arguments.Count == 1);
+                oc => oc.Type.ToString() == "Ros2ForUnityExternalContext" && oc.ArgumentList?.Arguments.Count == 1);
 
-            var ctxRoot = ParseCSharp(SamplePath + "/Phase110Ros2ForUnityContext.cs", ParseMode.WindowsEditor);
+            var ctxRoot = ParseCSharp(SamplePath + "/Ros2ForUnityExternalContext.cs", ParseMode.WindowsEditor);
             Assert.Contains(ctxRoot.DescendantNodes().OfType<BinaryExpressionSyntax>(),
                 b => b.IsKind(SyntaxKind.EqualsExpression)
                      && b.Left is TypeOfExpressionSyntax tl && tl.Type.ToString() == "T"
@@ -63,9 +63,9 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var sampleFile in new[]
                      {
-                         SamplePath + "/Phase110Ros2ForUnityContextFactory.cs",
-                         SamplePath + "/Phase110Ros2ForUnityContext.cs",
-                         SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs",
+                         SamplePath + "/Ros2ForUnityExternalContextFactory.cs",
+                         SamplePath + "/Ros2ForUnityExternalContext.cs",
+                         SamplePath + "/Ros2ForUnityStringPublishSample.cs",
                      })
             {
                 foreach (var disabledMode in new[] { ParseMode.NoDefine, ParseMode.WindowsEditorNoRos2, ParseMode.WindowsPlayerNoRos2 })
@@ -76,13 +76,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 }
             }
 
-            var smokeRoot = ParseCSharp(SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs", ParseMode.WindowsEditor);
-            var smokePlayer = ParseCSharp(SamplePath + "/Phase110Ros2ForUnityStringSmoke.cs", ParseMode.WindowsPlayer);
+            var smokeRoot = ParseCSharp(SamplePath + "/Ros2ForUnityStringPublishSample.cs", ParseMode.WindowsEditor);
+            var smokePlayer = ParseCSharp(SamplePath + "/Ros2ForUnityStringPublishSample.cs", ParseMode.WindowsPlayer);
             AssertNoIdentifierToken(smokeRoot, "SpinOnce");
             AssertNoIdentifierToken(smokeRoot, "QualityOfServiceProfile");
             AssertNoIdentifierToken(smokePlayer, "SpinOnce");
             AssertNoIdentifierToken(smokePlayer, "QualityOfServiceProfile");
-            var smokeClass = GetClass(smokeRoot, "Phase110Ros2ForUnityStringSmoke");
+            var smokeClass = GetClass(smokeRoot, "Ros2ForUnityStringPublishSample");
             AssertConstString(smokeClass, "NodeName", "unity2foxglove_ros2forunity_string_smoke");
             AssertConstString(smokeClass, "OutTopic", "/unity2foxglove/ros2forunity/string/out");
             AssertConstString(smokeClass, "InTopic", "/unity2foxglove/ros2forunity/string/in");

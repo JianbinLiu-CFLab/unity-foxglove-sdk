@@ -220,8 +220,8 @@ class Ros2SmokeRvizAndBridgeScriptContractTests(unittest.TestCase):
                 and node.targets[0].id == "required"
             )
             req_strings = _string_constants(required_expr)
-            self.assertIn("rviz2_phase129_pointcloud2.rviz", req_strings, rel_path)
-            self.assertIn("rviz2_phase132_standard_messages.rviz", req_strings, rel_path)
+            self.assertIn("rviz2_pointcloud2.rviz", req_strings, rel_path)
+            self.assertIn("rviz2_standard_messages.rviz", req_strings, rel_path)
             self.assertTrue(
                 any(
                     isinstance(n, ast.For)

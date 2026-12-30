@@ -19,7 +19,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         [InlineData("Unity2Foxglove/Assets/Samples/Unity2Foxglove ROS2 For Unity/0.1.0-preview.1")]
         public void VirtualLidarSampleExposesThePackedPointCloudBuilder(string samples)
         {
-            const string name = "Phase138CPointCloud2MessageBuilder";
+            const string name = "VirtualLidarPointCloud2MessageBuilder";
             var path = Path.Combine(TestSources.RepoRoot, samples, "Virtual LiDAR PointCloud2 Digital Twin", name + ".cs");
             var root = CSharpSyntaxTree.ParseText(File.ReadAllText(path), CSharpParseOptions.Default
                 .WithPreprocessorSymbols("UNITY2FOXGLOVE_ROS2_FOR_UNITY", "UNITY_EDITOR_WIN")).GetRoot();

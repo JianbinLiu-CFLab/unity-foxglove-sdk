@@ -79,10 +79,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             var mazeCodePaths = new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Phase138MazeDemoBootstrap.cs",
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
-                importedDemoRoot + "/Phase138MazeDemoBootstrap.cs",
-                importedDemoRoot + "/Editor/Phase138MazeDemoSceneBuilder.cs",
+                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/VirtualLidarMazeDemoBootstrap.cs",
+                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
+                importedDemoRoot + "/VirtualLidarMazeDemoBootstrap.cs",
+                importedDemoRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
             };
             foreach (var path in mazeCodePaths)
             {
@@ -92,12 +92,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
 
             foreach (var builderPath in new[]
             {
-                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/Phase138MazeDemoSceneBuilder.cs",
-                importedDemoRoot + "/Editor/Phase138MazeDemoSceneBuilder.cs",
+                "Packages/dev.unity2foxglove.sdk/Samples~/Virtual LiDAR Maze Demo/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
+                importedDemoRoot + "/Editor/VirtualLidarMazeDemoSceneBuilder.cs",
             })
             {
                 var roots = B3R2ParseRequiredSourceSet(builderPath);
-                B3R2AssertNoSymbolOrLiteralContaining(roots, "Phase138VirtualLidarPointCloud2Smoke", StringComparison.Ordinal);
+                B3R2AssertNoSymbolOrLiteralContaining(roots, "VirtualLidarPointCloud2Sample", StringComparison.Ordinal);
             }
 
             var mazeReadme = MarkdownContractDocument.LoadRepositoryFile(

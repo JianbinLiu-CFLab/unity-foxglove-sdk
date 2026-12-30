@@ -263,11 +263,11 @@ class _Phase181CustomRos2PeerTests_support:
         )
 
         self.assertEqual(
-            "Unity2Foxglove.Ros2ForUnity.Editor.Phase181Ros2RuntimeBatchSelection.SelectFromCommandLine",
+            "Unity2Foxglove.Ros2ForUnity.Editor.Ros2RuntimeBatchSelection.SelectFromCommandLine",
             command[command.index("-executeMethod") + 1],
         )
-        self.assertEqual("humble", command[command.index("-phase181Ros2Distro") + 1])
-        self.assertEqual("fastdds", command[command.index("-phase181Ros2CommunicationMode") + 1])
+        self.assertEqual("humble", command[command.index("-u2fRos2Distro") + 1])
+        self.assertEqual("fastdds", command[command.index("-u2fRos2CommunicationMode") + 1])
         self.assertEqual(
             str(pathlib.Path("C:/repo/build/phase181/humble-fastrtps/runtime-selection.log")),
             command[command.index("-logFile") + 1],

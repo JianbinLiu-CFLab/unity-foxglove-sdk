@@ -64,7 +64,7 @@ class Ros2ForUnityPackageValidatorTests(unittest.TestCase):
             text=True,
         )
         self.assertEqual(0, result.returncode, result.stderr)
-        self.assertIn("validate_ros2forunity_package: 155 check(s) passed.", result.stdout)
+        self.assertIn("validate_ros2forunity_package: 150 check(s) passed.", result.stdout)
 
     def test_runpy_sequence_isolates_optional_package_submodules(self) -> None:
         """Sequential Humble/Jazzy runpy loads must not reuse section modules."""

@@ -13,10 +13,10 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     public sealed class R2fuSmokeLifecycleTests
     {
         [Theory]
-        [InlineData("RViz2 Standard Visualization Acceptance/Phase128Rviz2TfLaserScanSmoke.cs")]
-        [InlineData("RViz2 PointCloud2 Acceptance/Phase129Rviz2PointCloud2Smoke.cs")]
-        [InlineData("RViz2 MarkerArray Acceptance/Phase130Rviz2MarkerArraySmoke.cs")]
-        [InlineData("ROS2 Standard Message Expansion/Phase132StandardMessagesSmoke.cs")]
+        [InlineData("RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs")]
+        [InlineData("RViz2 PointCloud2 Acceptance/Rviz2PointCloud2Sample.cs")]
+        [InlineData("RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs")]
+        [InlineData("ROS2 Standard Message Expansion/Ros2StandardMessagesSample.cs")]
         public void SmokeSamplesReleaseBackgroundLeaseAndRetryEndpointsSeparately(string file)
         {
             foreach (var root in new[]
@@ -50,7 +50,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     handler => handler.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call =>
                         call.Expression is IdentifierNameSyntax name && name.Identifier.ValueText == "WarnCleanupFailure"));
 
-                if (sample.Identifier.ValueText is "Phase129Rviz2PointCloud2Smoke" or "Phase130Rviz2MarkerArraySmoke")
+                if (sample.Identifier.ValueText is "Rviz2PointCloud2Sample" or "Rviz2MarkerArraySample")
                 {
                     var check = Assert.Single(methods, method => method.Identifier.ValueText == "IsPackageRuntimeRoot");
                     var predicate = Assert.Single(check.DescendantNodes().OfType<ReturnStatementSyntax>());
@@ -77,12 +77,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
         }
 
         [Theory]
-        [InlineData("ROS2 For Unity External Adapter/Phase110Ros2ForUnityStringSmoke.cs")]
-        [InlineData("RViz2 Standard Visualization Acceptance/Phase128Rviz2TfLaserScanSmoke.cs")]
-        [InlineData("RViz2 PointCloud2 Acceptance/Phase129Rviz2PointCloud2Smoke.cs")]
-        [InlineData("RViz2 MarkerArray Acceptance/Phase130Rviz2MarkerArraySmoke.cs")]
-        [InlineData("ROS2 Standard Message Expansion/Phase132StandardMessagesSmoke.cs")]
-        [InlineData("Virtual LiDAR PointCloud2 Digital Twin/Phase138VirtualLidarPointCloud2Smoke.cs")]
+        [InlineData("ROS2 For Unity External Adapter/Ros2ForUnityStringPublishSample.cs")]
+        [InlineData("RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs")]
+        [InlineData("RViz2 PointCloud2 Acceptance/Rviz2PointCloud2Sample.cs")]
+        [InlineData("RViz2 MarkerArray Acceptance/Rviz2MarkerArraySample.cs")]
+        [InlineData("ROS2 Standard Message Expansion/Ros2StandardMessagesSample.cs")]
+        [InlineData("Virtual LiDAR PointCloud2 Digital Twin/VirtualLidarPointCloud2Sample.cs")]
         public void SmokeSamplesDisposePublishedRos2Messages(string file)
         {
             foreach (var root in new[]
