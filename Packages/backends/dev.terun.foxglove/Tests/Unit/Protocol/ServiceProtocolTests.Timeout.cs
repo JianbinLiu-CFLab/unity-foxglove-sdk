@@ -32,12 +32,12 @@ namespace Unity.FoxgloveSDK.UnitTests
     /// </summary>
 
 
-public partial class ParameterAndServiceTests
+public partial class ServiceProtocolTests
     {
         [Fact]
         public void ServiceCallTimeout()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var timestamp = Stopwatch.Frequency;
             var services = new FoxgloveServiceRegistry(() => timestamp);
             var session = new FoxgloveSession("Test", fake, serviceRegistry: services);
@@ -64,7 +64,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ServiceHandlerExceptionIsDetailedLocallyAndRedactedRemotely()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var logger = new CaptureLogger();
             var services = new FoxgloveServiceRegistry();
             var serviceId = services.Register(
@@ -107,7 +107,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void DirectlyEnqueuedJsonServiceCallIsParsedDuringDrain()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var handled = false;
             var services = new FoxgloveServiceRegistry();
             var serviceId = services.Register(
@@ -151,7 +151,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ReentrantServiceDrainDoesNotInvalidateTheOuterDispatch()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             FoxgloveSession session = null;
             var handled = false;
             var services = new FoxgloveServiceRegistry();
@@ -180,7 +180,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void MalformedPlaybackControlIsConsumedAndDiagnosed()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var logger = new CaptureLogger();
             using var session = new FoxgloveSession(
                 "phase187-playback",
@@ -255,7 +255,7 @@ public partial class ParameterAndServiceTests
             public void LogError(string message) => Errors.Add(message);
         }
 
-        private sealed class Phase6FakeTransport : IFoxgloveTransport
+        private sealed class FakeTransport : IFoxgloveTransport
         {
             public bool IsRunning => true;
             public event Action<uint> OnClientConnected;

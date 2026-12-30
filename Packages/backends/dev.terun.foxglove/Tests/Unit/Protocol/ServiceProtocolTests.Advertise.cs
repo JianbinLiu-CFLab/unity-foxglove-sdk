@@ -31,12 +31,12 @@ namespace Unity.FoxgloveSDK.UnitTests
     /// </summary>
 
 
-public partial class ParameterAndServiceTests
+public partial class ServiceProtocolTests
     {
         [Fact]
         public void ServiceAdvertiseBeforeConnect()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             session.RegisterService(new ServiceDescriptor
             {
@@ -55,7 +55,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ServiceSnapshotPrecedesTopicSnapshotForPanelReadiness()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             session.RegisterChannel(new AdvertiseChannel
             {
@@ -85,7 +85,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ServiceAdvertiseAfterConnect()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             fake.SimulateConnect(1);
 
@@ -107,7 +107,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ServiceCallFailureUnknown()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             fake.SimulateConnect(1);
 
@@ -122,7 +122,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ServiceCallFailureEncoding()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             session.Services.Register(new ServiceDescriptor
             {
@@ -141,7 +141,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void InvalidUtf8ServicePayloadIsRejectedBeforeHandlerDispatch()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var calls = 0;
             var session = new FoxgloveSession("Test", fake);
             var serviceId = session.Services.Register(
@@ -171,7 +171,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ServicePublicationFailureLeavesRegistryRetryable()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             var descriptor = new ServiceDescriptor
             {
@@ -198,7 +198,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ChannelPublicationFailureLeavesRegistryRetryable()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             var channel = new AdvertiseChannel
             {
@@ -226,7 +226,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void RecordingOnlyChannelCanSwitchDescriptorAndAdvertiseBeforeGraphUpdate()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             session.RegisterRecordingOnlyChannel(new AdvertiseChannel
             {
@@ -258,7 +258,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void LiveChannelCanSwitchToRecordingOnlyAndUnadvertiseBeforeGraphUpdate()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             session.RegisterChannel(new AdvertiseChannel
             {
@@ -298,7 +298,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ChannelPublicationFailureRetractsPartiallyBroadcastAdvertisement()
         {
-            var fake = new Phase6FakeTransport
+            var fake = new FakeTransport
             {
                 ThrowBroadcastCount = 1,
                 RecordBroadcastBeforeThrow = true
@@ -318,7 +318,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void IdempotentLiveChannelFailureDoesNotRetractExistingAdvertisement()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             var channel = new AdvertiseChannel
             {
@@ -342,7 +342,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void IdempotentLiveChannelFailureTreatsNullAndEmptySchemaAsEquivalent()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             session.RegisterChannel(new AdvertiseChannel
             {
@@ -381,7 +381,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ReplayChannelLookupDoesNotCrossChannelLifecycleWrite()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var logger = new CaptureLogger();
             using var session = new FoxgloveSession("Test", fake, logger: logger);
             session.RegisterChannel(new AdvertiseChannel

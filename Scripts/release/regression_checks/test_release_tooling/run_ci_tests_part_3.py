@@ -405,7 +405,7 @@ class _RunCiTestsPart3:
 
     def test_phase13_recording_fixture_owns_and_cleans_temp_path(self) -> None:
         """Recording validation must retain the temp-path identity through cleanup."""
-        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "Replay" / "ReplayPipelineAndArbitrationTests.cs").read_text(encoding="utf-8")
+        source = (ROOT / "Packages" / "backends" / "dev.terun.foxglove" / "Tests" / "Unit" / "Replay" / "ReplayPipelineLifecycleTests.cs").read_text(encoding="utf-8")
         self.assertIn("var recordingPath = Path.GetTempFileName()", source)
         self.assertIn("File.Delete(recordingPath)", source)
 

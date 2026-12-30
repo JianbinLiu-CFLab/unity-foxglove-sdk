@@ -31,12 +31,12 @@ namespace Unity.FoxgloveSDK.UnitTests
     /// </summary>
 
 
-public partial class ParameterAndServiceTests
+public partial class ParameterProtocolTests
     {
         [Fact]
         public void ChannelGraphPublicationFailureLeavesRegistryRetryable()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             fake.SimulateConnect(7);
             fake.SimulateText(7, "{\"op\":\"subscribeConnectionGraph\"}");
@@ -60,7 +60,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ChannelUnregisterGraphFailureRestoresChannelForRetry()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             var channel = new AdvertiseChannel { Id = 10, Topic = "/unregister-graph-channel", Encoding = "json" };
             session.RegisterChannel(channel);
@@ -159,7 +159,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ServicePublicationFailureRetractsPartiallyBroadcastAdvertisement()
         {
-            var fake = new Phase6FakeTransport
+            var fake = new FakeTransport
             {
                 ThrowBroadcastCount = 1,
                 RecordBroadcastBeforeThrow = true
@@ -182,7 +182,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void UnregisterGraphFailureDoesNotWithdrawClientAdvertisement()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             var serviceId = session.RegisterService(new ServiceDescriptor
             {
@@ -208,7 +208,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void UnregisterPartialBroadcastRestoresClientAdvertisement()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             var serviceId = session.RegisterService(new ServiceDescriptor
             {
@@ -302,7 +302,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ServiceCallEnqueueComplete()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var session = new FoxgloveSession("Test", fake);
             session.Services.Register(new ServiceDescriptor
             {
@@ -326,7 +326,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ServiceCallResponseSendFailureDoesNotDropLaterResponses()
         {
-            var fake = new Phase6FakeTransport { ThrowBinaryForClientId = 1 };
+            var fake = new FakeTransport { ThrowBinaryForClientId = 1 };
             var session = new FoxgloveSession("Test", fake);
             var serviceId = session.Services.Register(new ServiceDescriptor
             {
@@ -347,7 +347,7 @@ public partial class ParameterAndServiceTests
         [Fact]
         public void ServiceCallRecordingFailureDoesNotDropLaterResponses()
         {
-            var fake = new Phase6FakeTransport();
+            var fake = new FakeTransport();
             var clock = new ThrowOnceClock();
             var session = new FoxgloveSession("Test", fake, clock);
             var serviceId = session.Services.Register(new ServiceDescriptor

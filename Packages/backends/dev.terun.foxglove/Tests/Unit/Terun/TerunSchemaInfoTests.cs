@@ -8,6 +8,13 @@ using Unity.FoxgloveSDK.Components;
 using Unity.FoxgloveSDK.Editor;
 using Unity.FoxgloveSDK.Schemas;
 using Xunit;
+using System.Collections.Generic;
+using System.Text;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+using Unity.FoxgloveSDK.Core;
+using Unity.FoxgloveSDK.IO;
+using Unity.FoxgloveSDK.Transport;
 
 namespace Unity.FoxgloveSDK.UnitTests.Terun
 {
@@ -180,5 +187,50 @@ namespace Unity.FoxgloveSDK.UnitTests.Terun
         {
             try { if (Directory.Exists(path)) Directory.Delete(path, recursive: true); } catch { }
         }
-    }
+
+        /// <summary>TerunSchemaInfoRegistry stays readable under concurrent registration and TerunSchemaContractInfo clamps invalid policy values.</summary>
+                [Fact]
+                public void SchemaRegistryConcurrencyAndContractPolicyClampingHold()
+                {
+                    var first = CreateManifest(new string('a', 64));
+                    var same = CreateManifest(first.GlobalManifestHash);
+                    var conflict = CreateManifest(new string('b', 64));
+                    TerunSchemaInfoRegistry.ClearForTests();
+                    try
+                    {
+                        Parallel.Invoke(
+                            () => TerunSchemaInfoRegistry.RegisterGenerated(first),
+                            () => TerunSchemaInfoRegistry.RegisterGenerated(same),
+                            () => TerunSchemaInfoRegistry.RegisterGenerated(conflict),
+                            () => { _ = TerunSchemaInfoRegistry.Current; });
+
+                        Assert.True(TerunSchemaInfoRegistry.HasGeneratedSchemaInfo);
+                        Assert.NotNull(TerunSchemaInfoRegistry.Current);
+                        Assert.True(TerunSchemaInfoRegistry.HasConflict);
+                    }
+                    finally
+                    {
+                        TerunSchemaInfoRegistry.ClearForTests();
+                    }
+
+                    var negativeTolerance = new TerunSchemaContractInfo(
+                        "Type", "/topic", "schema", "json", "contract", "binding", "policy", "FixedRate", 1f, -0.5f, Array.Empty<TerunSchemaFieldInfo>());
+                    Assert.Equal(0f, negativeTolerance.Tolerance);
+
+                    var nanRate = new TerunSchemaContractInfo(
+                        "Type", "/topic", "schema", "json", "contract", "binding", "policy", "FixedRate", float.NaN, 0f, Array.Empty<TerunSchemaFieldInfo>());
+                    Assert.Equal(0f, nanRate.Hz);
+                }
+
+        private static TerunSchemaManifestInfo CreateManifest(string hash)
+                    => new TerunSchemaManifestInfo(
+                        1, "dev.terun.foxglove", "Unity2Foxglove.Terun", 1, hash, hash,
+                        new List<TerunSchemaTypeInfo>
+                        {
+                            new TerunSchemaTypeInfo("Fixture", new[]
+                            {
+                                new TerunSchemaContractInfo("Fixture", "/fixture", "Fixture", "json", hash, hash, hash, "FixedRate", 1f, 0f, Array.Empty<TerunSchemaFieldInfo>())
+                            })
+                        });
+}
 }
