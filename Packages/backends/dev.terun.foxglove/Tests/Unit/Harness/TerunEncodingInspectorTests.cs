@@ -12,7 +12,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void ManagerPopupMapsSerializedEnumValuesInsteadOfEnumNameIndices()
-            => UnitSensorsAndTerunNegativeContractsTests
+            => Unity.FoxgloveSDK.UnitTests.Editor.EditorInspectorContractTests
                 .EnforceTerunEncodingEditorLabelsContract();
     }
 }

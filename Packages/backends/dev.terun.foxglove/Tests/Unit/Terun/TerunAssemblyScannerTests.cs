@@ -111,6 +111,20 @@ namespace Unity.FoxgloveSDK.Tests.Unit.Terun
         }
 
         [Fact]
+        public void SchemaEvidencePathsNormalizeAssetsRootAndRejectEscapes()
+        {
+            Assert.Equal("Assets/Generated", Unity2FoxgloveSchemaEvidencePaths.DefaultCurrentEvidenceRoot);
+            Assert.True(Unity2FoxgloveSchemaEvidencePaths.TryNormalizeAssetsRoot("Assets/Generated/Sub/", out var normalized, out var error), error);
+            Assert.Equal("Assets/Generated/Sub", normalized);
+
+            Assert.False(Unity2FoxgloveSchemaEvidencePaths.TryNormalizeAssetsRoot("Assets/../Outside", out _, out var escapeError));
+            Assert.Equal("Schema evidence root must stay inside Assets.", escapeError);
+
+            Assert.EndsWith("Terun", Unity2FoxgloveSchemaEvidencePaths.ResolveTerunOutputDirectory(), StringComparison.Ordinal);
+            Assert.EndsWith("Unity2Foxglove", Unity2FoxgloveSchemaEvidencePaths.ResolveUnity2FoxgloveOutputDirectory(), StringComparison.Ordinal);
+        }
+
+        [Fact]
         public void StrictScanStillFailsClosedForUnsupportedHost()
         {
             var error = Assert.Throws<InvalidOperationException>(

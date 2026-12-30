@@ -11,12 +11,12 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
     {
         [Fact]
         public void TerunCodeGeneratorDelegatesScannerValidatorAndMemberData()
-            => UnitSensorsAndTerunNegativeContractsTests
+            => Unity.FoxgloveSDK.UnitTests.Terun.TerunValidatorContractTests
                 .EnforceTerunCodeGeneratorDecompositionContract();
 
         [Fact]
         public void AssemblyScannerSharesLoadedComponentTraversalAcrossScanVariants()
-            => UnitSensorsAndTerunNegativeContractsTests
+            => Unity.FoxgloveSDK.UnitTests.Terun.TerunValidatorContractTests
                 .EnforceTerunAssemblyScannerTraversalContract();
     }
 }
