@@ -8,7 +8,7 @@
 """Validate Phase129 RViz2 PointCloud2 standard visualization topics.
 
 Start Unity manually first, import the RViz2 PointCloud2 Acceptance sample, add
-Phase129Rviz2PointCloud2Smoke to a scene object, and enter Play Mode. This
+Rviz2PointCloud2Sample to a scene object, and enter Play Mode. This
 helper then uses the pinned Windows ROS2 Jazzy Python entry point to check the
 external ROS2 graph and launch RViz2 by default.
 """
@@ -26,7 +26,7 @@ import _ros2_windows_env as ros2env
 DEFAULT_ROS2_ROOT = ros2env.DEFAULT_ROS2_ROOT
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
-    r"\RViz2 PointCloud2 Acceptance\rviz2_phase129_pointcloud2.rviz"
+    r"\RViz2 PointCloud2 Acceptance\rviz2_pointcloud2.rviz"
 )
 NODE_NAME = "unity2foxglove_phase129_pointcloud2"
 TF_TOPIC = "/tf"

@@ -8,7 +8,7 @@
 """Validate Phase128 RViz2 standard visualization topics.
 
 Start Unity manually first, import the RViz2 Standard Visualization Acceptance
-sample, add Phase128Rviz2TfLaserScanSmoke to a scene object, and enter Play
+sample, add Rviz2TfLaserScanSample to a scene object, and enter Play
 Mode. This helper then uses the pinned Windows ROS2 Jazzy Python entry point to
 check the external ROS2 graph and launch RViz2 by default.
 """
@@ -27,7 +27,7 @@ import _ros2_windows_env as ros2env
 DEFAULT_ROS2_ROOT = ros2env.DEFAULT_ROS2_ROOT
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
-    r"\RViz2 Standard Visualization Acceptance\rviz2_phase128_tf_laserscan.rviz"
+    r"\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
 )
 NODE_NAME = "unity2foxglove_phase128_rviz2"
 TF_TOPIC = "/tf"

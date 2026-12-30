@@ -21,7 +21,7 @@ def main() -> int:
             "Run only one suite: dotnet, mediafoundation-native-smoke, xunit, xunit-adapter, xunit-native, "
             "analyzer, terun-publish-panel, phase179-ros2-regression, "
             "phase181-ros2-regression, phase188-replay-regression, phase184-acceptance-tooling, "
-            "ros2bridge-xunit, xunit-manager-boundary, performance-regression, phase186-bridge-tooling, phase186-bridge-windows-live, "
+            "ros2bridge-xunit, xunit-manager-boundary, performance-regression, phase186-bridge-tooling, ros2-bridge-windows-live, "
             "mcap-conformance, packages, boundary"
         ),
     )
@@ -427,11 +427,11 @@ def main() -> int:
         )
 
     # --- specifically provisioned Windows Unity + ROS/RMW live certification ---
-    if args.only == "phase186-bridge-windows-live":
+    if args.only == "ros2-bridge-windows-live":
         head = current_git_head()
         ensure_clean_source(PHASE186_CERTIFICATION_MODULE.replace(".", "/") + ".py")
         certification_run_id = phase186_certification_run_id(head)
-        results["phase186-bridge-windows-live"] = run(
+        results["ros2-bridge-windows-live"] = run(
             [
                 sys.executable,
                 "-m",
@@ -443,7 +443,7 @@ def main() -> int:
                 "--run-id",
                 certification_run_id,
             ],
-            "Phase186 provisioned Windows Unity and ROS/RMW live certification",
+            "ROS2 Bridge provisioned Windows Unity and ROS/RMW live certification",
             timeout_seconds=job_timeout_seconds(),
         )
 

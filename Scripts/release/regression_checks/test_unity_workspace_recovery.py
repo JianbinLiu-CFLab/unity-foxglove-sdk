@@ -616,8 +616,8 @@ class UnityWorkspaceRecoveryTests(unittest.TestCase):
         workflows = (
             ROOT / ".github/workflows/unity-compile.yml",
             ROOT / ".github/workflows/windows-ros2-native.yml",
-            ROOT / ".github/workflows/phase186-bridge-windows-live.yml",
-            ROOT / ".github/workflows/phase202-package-topology.yml",
+            ROOT / ".github/workflows/ros2-bridge-windows-live.yml",
+            ROOT / ".github/workflows/package-topology-unity.yml",
         )
         for workflow_path in workflows:
             workflow = workflow_path.read_text(encoding="utf-8")

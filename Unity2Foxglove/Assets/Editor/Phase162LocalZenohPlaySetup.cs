@@ -106,7 +106,7 @@ public static class Phase162LocalZenohPlaySetup
             SetField(publisher, "_motionCompensationReferenceTime", PointCloudMotionCompensationReferenceTime.ScanStart, "configure deskew reference time");
             SetField(publisher, "_motionCompensationSource", PointCloudMotionCompensationSource.SensorTransform, "configure deskew motion source");
 
-            var controller = UnityEngine.Object.FindFirstObjectByType<Phase138LidarVehicleController>();
+            var controller = UnityEngine.Object.FindFirstObjectByType<LidarMazeVehicleController>();
             if (controller != null)
             {
                 SetField(controller, "_useAutoWander", true, "enable Phase162 vehicle motion");

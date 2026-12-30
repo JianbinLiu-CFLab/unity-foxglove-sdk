@@ -57,7 +57,7 @@ public sealed class Phase110StringSmokeBatchAcceptance : MonoBehaviour
         private readonly float _startedAt;
         private readonly string _initialPath;
 
-        private Phase110Ros2ForUnityStringSmoke _smoke;
+        private Ros2ForUnityStringPublishSample _smoke;
         private MethodInfo _startExecutor;
         private bool _readyLogged;
         private bool _completed;
@@ -127,9 +127,9 @@ public sealed class Phase110StringSmokeBatchAcceptance : MonoBehaviour
 
         private void ConfigureSmoke()
         {
-            _smoke = UnityEngine.Object.FindFirstObjectByType<Phase110Ros2ForUnityStringSmoke>();
+            _smoke = UnityEngine.Object.FindFirstObjectByType<Ros2ForUnityStringPublishSample>();
             if (_smoke == null)
-                throw new InvalidOperationException("Could not find Phase110Ros2ForUnityStringSmoke in " + ScenePath);
+                throw new InvalidOperationException("Could not find Ros2ForUnityStringPublishSample in " + ScenePath);
 
             _smoke.ConfigureForBatch(
                 _directMode,

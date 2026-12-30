@@ -40,7 +40,7 @@ UNITY_IL2CPP_PATH = ROOT / "Scripts" / "unity_build" / "unity_il2cpp.py"
 UNITY_BATCH_COMPILE_PATH = ROOT / "Scripts" / "release" / "run_unity_batch_compile.py"
 LOCAL_ENTRYPOINT_VALIDATOR_PATH = ROOT / "Scripts" / "package" / "validate_local_entrypoints.py"
 PHASE186_WINDOWS_LIVE_WORKFLOW_PATH = (
-    ROOT / ".github" / "workflows" / "phase186-bridge-windows-live.yml"
+    ROOT / ".github" / "workflows" / "ros2-bridge-windows-live.yml"
 )
 DOCS_WORKFLOW_PATH = ROOT / ".github" / "workflows" / "docs-check.yml"
 DOTNET_WORKFLOW_PATH = ROOT / ".github" / "workflows" / "dotnet-tests.yml"

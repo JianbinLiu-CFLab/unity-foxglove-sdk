@@ -9,7 +9,7 @@
 
 This launcher avoids project-owned PowerShell scripts while preserving the
 Windows Jazzy DLL search path needed by RViz2. Keep Unity in Play Mode with
-Phase128Rviz2TfLaserScanSmoke publishing before launching RViz2.
+Rviz2TfLaserScanSample publishing before launching RViz2.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ import _ros2_windows_env as ros2env
 DEFAULT_ROS2_ROOT = ros2env.DEFAULT_ROS2_ROOT
 DEFAULT_RVIZ_CONFIG = pathlib.Path(
     r"Packages\dev.unity2foxglove.ros2forunity\Samples~"
-    r"\RViz2 Standard Visualization Acceptance\rviz2_phase128_tf_laserscan.rviz"
+    r"\RViz2 Standard Visualization Acceptance\rviz2_tf_laserscan.rviz"
 )
 
 

@@ -175,13 +175,7 @@ var summary = McapStrictValidator.Validate(stream);
 - `McapWriterOptions.Normalize(...)` 返回防御性复制并修复相互依赖的配置，使结果保持可互操作。
 - `McapWriterOptions.ValidateStrict()` 拒绝任何会被 normalization 修复或丢弃的值；不允许静默改写请求配置时，应在写入前调用它。
 
-仓库 CI 还会对固定提交的官方 `foxglove/mcap` 实现运行 release-blocking 差分：
-
-```text
-python Scripts/mcap/conformance/run_phase121_conformance.py --release-blocking
-```
-
-该命令在 `build/mcap-conformance/` 下临时引导精确的上游提交，对比有效 reader fixture、indexed read 和 chunked writer 字节，并生成 JSON 报告。外部 checkout 只属于验证工具，不会作为 SDK 依赖发布。
+仓库 CI 还会对固定提交的官方 `foxglove/mcap` 实现运行 release-blocking 差分合规检查（命令见仓库根目录 `Scripts/README.md`），对比有效 reader fixture、indexed read 和 chunked writer 字节并生成 JSON 报告。外部 checkout 只属于验证工具，不会作为 SDK 依赖发布。
 
 ## 注意事项
 
@@ -212,7 +206,7 @@ Recordings/session_20260521_135001_1234567Z.schema/
 - `CreateIterator(query)`：按 topic、channel ID 和 log time 范围迭代原始消息。
 - `GetBackfill(query)`：按选中的 channel 返回请求时间点之前的 latest raw message。
 
-Phase 116 的 DataLoader 只暴露 raw serialized payload bytes，不解码 JSON、protobuf、CDR、image、point cloud 或 Terun payload。Terun schema metadata mismatch 在 DataLoader 中只是 diagnostic；严格 replay 仍然由 Phase 114 的 replay blocker 控制。
+DataLoader 只暴露 raw serialized payload bytes，不解码 JSON、protobuf、CDR、image、point cloud 或 Terun payload。Terun schema metadata mismatch 在 DataLoader 中只是 diagnostic；严格 replay 仍然由 strict replay schema blocker 控制。
 
 这不是 official Foxglove data-loader host ABI，也不包含 WASM bindings、remote data loading、HTTP range serving、Remote Access Gateway、multi-file timeline merge 或 typed payload views。
 

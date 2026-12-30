@@ -35,13 +35,13 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             var sidecarLines = B4B2AllDocLines(sidecarReadme);
             foreach (var token in new[]
             {
-                "Phase 94 Gate B",
+                "Gate B validates only",
                 "/unity/tf",
                 "/unity/laser_scan",
                 "/unity/point_cloud",
                 "ros2 interface show",
                 "nlohmann-json3-dev",
-                "Phase 95",
+                "Unity Inspector controls and background queue status",
             })
             {
                 B4B2AssertContainsLine(sidecarLines, token, StringComparison.Ordinal);

@@ -78,7 +78,7 @@ Then launch it explicitly:
 ros2 launch unity2foxglove_ros2_bridge unity2foxglove_bridge.launch.py host:=127.0.0.1 port:=8767 payload_format:=cdr-with-encapsulation
 ```
 
-Phase186 is IPv4-loopback-only (`127.0.0.1`). The sidecar validates the
+The ROS2 Bridge sidecar is IPv4-loopback-only (`127.0.0.1`). The sidecar validates the
 accepted peer family and address. Arbitrary remote hosts, wildcard/LAN/public
 peers, TLS, ROS services, ROS actions, and ROS parameters are outside this
 product boundary.
@@ -206,5 +206,5 @@ comments were copied. The exact inspected revision, files, license blob, and
 `Tools/ros2_bridge/unity2foxglove_ros2_bridge/PROVENANCE.json`. No additional
 third-party notice is claimed for material that was not reused.
 
-See [PHASE186_BREAKING_UPGRADE.md](PHASE186_BREAKING_UPGRADE.md) before opening
-pre-Phase186 scenes or rebuilding scripts.
+See [ROS2_PACKAGE_SPLIT_MIGRATION.md](ROS2_PACKAGE_SPLIT_MIGRATION.md) before opening
+pre-split scenes or rebuilding scripts.

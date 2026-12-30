@@ -339,7 +339,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                     && v.Initializer.Value.ToString() == "inverseRotation * -position");
             Assert.True(invRot.SpanStart < invPos.SpanStart);
 
-            var mazeCamRoot = ParseTree(CoreRoot + "/Samples~/Virtual LiDAR Maze Demo/Phase138MazeCameraFollow.cs");
+            var mazeCamRoot = ParseTree(CoreRoot + "/Samples~/Virtual LiDAR Maze Demo/MazeCameraFollow.cs");
             Assert.NotNull(FindFieldDeclarator(mazeCamRoot, "_hasLastTargetPose"));
             var lateUpdate = FindMethod(mazeCamRoot, "LateUpdate");
             var skipIf = lateUpdate.DescendantNodes().OfType<IfStatementSyntax>()
@@ -357,7 +357,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
                 .First(a => a.Left.ToString() == "transform.position");
             Assert.True(skipIf.SpanStart < firstTransformWrite.SpanStart);
 
-            var mazeBuilderRoot = ParseTree(CoreRoot + "/Samples~/Virtual LiDAR Maze Demo/Phase138MazeBuilder.cs");
+            var mazeBuilderRoot = ParseTree(CoreRoot + "/Samples~/Virtual LiDAR Maze Demo/ProceduralMazeBuilder.cs");
             var build = FindMethod(mazeBuilderRoot, "Build");
             var neighboursVar = build.DescendantNodes().OfType<VariableDeclaratorSyntax>()
                 .First(v => v.Identifier.ValueText == "neighbours"

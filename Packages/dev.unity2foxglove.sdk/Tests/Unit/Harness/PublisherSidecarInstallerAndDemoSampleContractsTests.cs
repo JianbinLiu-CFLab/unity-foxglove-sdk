@@ -90,7 +90,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var p110ContextRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Samples~/ROS2 For Unity External Adapter/Phase110Ros2ForUnityContext.cs");
+                R2fuRoot + "/Samples~/ROS2 For Unity External Adapter/Ros2ForUnityExternalContext.cs");
             foreach (var propName in new[] { "IsAvailable", "Status", "StatusMessage" })
             {
                 var props = p110ContextRoots
@@ -110,7 +110,7 @@ namespace Unity.FoxgloveSDK.UnitTests.Harness
             }
 
             var p128SmokeRoots = RoslynNegativeContractAssert.ParseRepositoryFileAcrossProfiles(
-                R2fuRoot + "/Samples~/RViz2 Standard Visualization Acceptance/Phase128Rviz2TfLaserScanSmoke.cs");
+                R2fuRoot + "/Samples~/RViz2 Standard Visualization Acceptance/Rviz2TfLaserScanSample.cs");
             R3PsiAssertNoTokenOrLiteral(p128SmokeRoots, "runtime.jazzy.win64/runtime/ros2forunity", StringComparison.Ordinal);
         }
 

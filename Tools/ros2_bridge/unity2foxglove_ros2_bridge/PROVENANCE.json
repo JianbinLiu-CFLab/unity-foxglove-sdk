@@ -282,7 +282,7 @@
   "implementations": [
     {
       "path": "Packages/dev.unity2foxglove.ros2bridge/Documentation~/en/U2R2_PROTOCOL.md",
-      "sha256": "0c55737ed0fb09035e8c6b0834414edeb92c1f762c4f2442f19a24919c05bcff",
+      "sha256": "bd258d8f56918bee91d2691d94e41ed0d5ed789839b726494e183b20274b73a1",
       "classification": "original",
       "influence": "Original package-facing protocol, limits, compatibility, and clean-room documentation."
     },
@@ -452,7 +452,7 @@
     },
     {
       "path": "Tools/ros2_bridge/unity2foxglove_ros2_bridge/U2R2_PROTOCOL.md",
-      "sha256": "0cd162485639b1bd217dd7a32f2ff1f9b268f258f7a29b7026fee99960631ffb",
+      "sha256": "29539cd5b941d9bb047f8a942c371c310e562e852eda7221c658347d65264859",
       "classification": "original",
       "influence": "Original sidecar protocol, limits, compatibility, and clean-room documentation."
     },
