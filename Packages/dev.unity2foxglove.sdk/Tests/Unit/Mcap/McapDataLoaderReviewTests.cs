@@ -174,6 +174,82 @@ namespace Unity.FoxgloveSDK.UnitTests
         }
 
         [Fact]
+        public void IndexedReaderCachesMetadataIndexCompletenessAcrossMisses()
+        {
+            using var source = BuildCompleteMetadataIndexMcap();
+            using var stream = new CountingReadStream(source.ToArray());
+            using var reader = new McapIndexedReader(stream, leaveOpen: true);
+
+            stream.ResetReadOperations();
+
+            Assert.Null(reader.FindMetadata("missing-first"));
+            Assert.Equal(3, stream.ReadOperations);
+
+            stream.ResetReadOperations();
+
+            Assert.Null(reader.FindMetadata("missing-second"));
+            Assert.Equal(0, stream.ReadOperations);
+        }
+
+        [Fact]
+        public void ReplayEngineFindMetadataRevalidatesIndexCompletenessAfterSummaryMutation()
+        {
+            var path = Path.Combine(Path.GetTempPath(), $"w6-s1-summary-mutation-{Guid.NewGuid():N}.mcap");
+            try
+            {
+                using (var source = BuildCompleteMetadataIndexMcap())
+                    File.WriteAllBytes(path, source.ToArray());
+
+                using var engine = new McapReplayEngine();
+                engine.Load(path);
+
+                // Trigger completeness verification before mutating the exposed summary list.
+                Assert.Null(engine.FindMetadata("missing"));
+
+                engine.Summary.MetadataIndexes.Clear();
+
+                // Data-section fallback must still locate the record after Summary mutation.
+                var metadata = engine.FindMetadata("indexed");
+                Assert.NotNull(metadata);
+                Assert.Equal("indexed", metadata.Metadata["k"]);
+            }
+            finally
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+        }
+
+        [Fact]
+        public void ReplayEngineReloadIsolatesMetadataLookupCacheBetweenFiles()
+        {
+            var firstPath = Path.Combine(Path.GetTempPath(), $"w6-s1-reload-first-{Guid.NewGuid():N}.mcap");
+            var secondPath = Path.Combine(Path.GetTempPath(), $"w6-s1-reload-second-{Guid.NewGuid():N}.mcap");
+            try
+            {
+                using (var first = BuildCompleteMetadataIndexMcap())
+                    File.WriteAllBytes(firstPath, first.ToArray());
+                File.WriteAllBytes(secondPath, BuildUnindexedAttachmentMetadataMcap());
+
+                using var engine = new McapReplayEngine();
+                engine.Load(firstPath);
+                Assert.Equal("indexed", engine.FindMetadata("indexed")?.Metadata["k"]);
+                Assert.Null(engine.FindMetadata("old"));
+
+                engine.Load(secondPath);
+                Assert.Null(engine.FindMetadata("indexed"));
+                Assert.Equal("v", engine.FindMetadata("old")?.Metadata["k"]);
+            }
+            finally
+            {
+                if (File.Exists(firstPath))
+                    File.Delete(firstPath);
+                if (File.Exists(secondPath))
+                    File.Delete(secondPath);
+            }
+        }
+
+        [Fact]
         public void ReplayMetadataLookupFallsBackWhenIndexCountMatchesButCoverageIsIncomplete()
         {
             var path = Path.Combine(Path.GetTempPath(), "mcap-replay-duplicate-index-" + Guid.NewGuid().ToString("N") + ".mcap");

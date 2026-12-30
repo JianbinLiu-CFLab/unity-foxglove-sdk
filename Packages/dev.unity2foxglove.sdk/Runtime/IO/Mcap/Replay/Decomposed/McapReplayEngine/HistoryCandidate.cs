@@ -222,8 +222,7 @@ namespace Unity.FoxgloveSDK.IO
             // McapReader borrows the stream; disposing it releases reader-owned
             // scratch buffers without closing the stream.
             _reader = null;
-            _metadataFallbackCache = null;
-            _metadataFallbackScanComplete = false;
+            _metadataLookup = null;
             _summary = null;
             _snapshotChunkIndexesByDescendingEndTime = null;
             _historyChunkOrder.Clear();

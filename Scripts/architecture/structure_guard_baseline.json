@@ -12,7 +12,7 @@
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Core|FoxgloveSession": 2812,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Editor|FoxgloveManagerEditor": 2740,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Editor|TerunCodeGenerator": 2012,
-    "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.IO|McapReplayEngine": 2519,
+    "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.IO|McapReplayEngine": 2460,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Tests.Unit.Terun|TerunDeclarationModelTests": 4765,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.Tests|PhaseValidationSourceHelpers": 2375,
     "Packages/dev.unity2foxglove.sdk|Unity.FoxgloveSDK.UnitTests.Terun|TerunTypeShapeTests": 2358,
