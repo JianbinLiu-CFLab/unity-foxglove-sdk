@@ -19,6 +19,8 @@ def main() -> int:
     samples_entries = [path for path in package_entries if path_is_relative_to(path, SAMPLES)]
     samples_files = [path for path in samples_entries if path.is_file()]
     docs_files = [path for path in package_files if path_is_relative_to(path, DOCS)]
+    check_packages_root_layout(results)
+    check_package_directory_names(results)
     check_package_matrix(results)
     check_consumer_local_bindings(results)
     data = load_package_json(results)
